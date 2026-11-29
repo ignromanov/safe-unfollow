@@ -14,7 +14,7 @@ import { join } from 'path';
  *    `window.dataLayer`, whereas standalone `gtag.js` (`G-JQFNBYQQXZ`) only
  *    processes `Arguments` tuples and ignores plain `{ event }` objects.
  * 2. `window.dataLayer` itself may ONLY appear in the audited GA4 bootstrap
- *    files (`index.html`, `src/lib/ga4-loader.ts`, and its unit test) — where
+ *    files (`index.html`, `src/lib/ga4-loader.ts`, and the tests that execute them) — where
  *    Google's certified Funding Choices CMP (`fundingchoicesmessages.google.com`)
  *    requires standard `window.dataLayer` to deliver EEA/UK/CH Consent Mode v2
  *    updates (`analytics_storage`). Any new file touching `dataLayer` fails here.
@@ -29,6 +29,8 @@ const ALLOWED_DATALAYER_PATHS = new Set([
   join('src', 'lib', 'ga4-loader.ts'),
   join('src', '__tests__', 'lib', 'ga4-loader.test.ts'),
   join('src', '__tests__', 'index-html.test.ts'),
+  // Runs the GA4 head bootstrap under the Pro flag and asserts it leaves dataLayer unset (v1.8 · 08).
+  join('src', '__tests__', 'pro-head-flag.test.ts'),
 ]);
 
 function collectFiles(root: string): string[] {

@@ -11,7 +11,12 @@ import type { LicenseFailureReason } from '@/lib/export/license';
 import { activateLicense, isLicenseKeyFormat } from '@/lib/export/license';
 import { resolvePlan } from '@/lib/export/pro-plans';
 import { SUPPORT_EMAIL } from '@/lib/export/support-email';
-import { getCustomerPortalUrl, getStoredLicense, storeLicense } from '@/lib/export/unlock';
+import {
+  applyProNow,
+  getCustomerPortalUrl,
+  getStoredLicense,
+  storeLicense,
+} from '@/lib/export/unlock';
 import { analytics } from '@/lib/stats';
 
 export interface LicenseDialogProps {
@@ -382,6 +387,7 @@ export function LicenseDialog({
 
         if (result.ok) {
           storeLicense(key.trim(), result.instanceId, resolvePlan(result.productId));
+          applyProNow();
           if (source === 'redirect') {
             analytics.purchaseSuccess();
           } else {

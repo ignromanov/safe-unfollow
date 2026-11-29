@@ -16,6 +16,8 @@
  * which sets no cookies and makes no network calls.
  */
 
+import { hasProFlag } from '../pro/pro-flag';
+
 /** Id of the injected script tag; used to keep injection idempotent. */
 const AD_SCRIPT_ID = 'adsbygoogle-js';
 
@@ -53,6 +55,8 @@ function ensureAdScript(client: string): void {
  */
 export function pushAdSlot(client: string): void {
   if (typeof window === 'undefined') return;
+  // A slot mounted before an activation can still approach the viewport after it.
+  if (hasProFlag()) return;
   try {
     ensureAdScript(client);
     (window.adsbygoogle = window.adsbygoogle || []).push({});
