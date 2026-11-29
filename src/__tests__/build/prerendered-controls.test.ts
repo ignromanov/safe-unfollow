@@ -29,6 +29,8 @@ const LOCALES = ['ar', 'de', 'es', 'fr', 'id', 'ja', 'pt', 'ru', 'tr'];
 const ACTIONS: Record<string, string> = {
   'System Mode': 'theme toggle — cycles system/light/dark in place',
   'Disable anonymous analytics': 'analytics opt-out toggle',
+  Pro: 'header Pro button (v1.8 · 06) — opens the Pro sheet in place',
+  'Remove ads': 'link under an ad slot (v1.8 · 06) — opens the Pro sheet in place',
 };
 
 // 'Add Reminder to Calendar' was here until the /wizard routes went (GH#102). It only

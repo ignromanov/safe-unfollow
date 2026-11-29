@@ -22,9 +22,11 @@ vi.mock('@/components/export/LicenseDialog', () => ({
   ),
 }));
 vi.mock('@/lib/export/export-resume', () => ({ forgetExportModal: vi.fn() }));
+vi.mock('@/lib/stats', () => ({ analytics: { proHeaderClick: vi.fn() } }));
 
 import { ProSheetMount } from '@/components/pro/ProSheetMount';
 import { forgetExportModal } from '@/lib/export/export-resume';
+import { analytics } from '@/lib/stats';
 import { openProSheet, openProStatus, resetProSheetOpener } from '@/lib/pro/pro-sheet-opener';
 
 describe('ProSheetMount', () => {
@@ -74,5 +76,25 @@ describe('ProSheetMount', () => {
 
     await screen.findByRole('dialog', { name: 'sheet export' });
     expect(vi.mocked(forgetExportModal)).toHaveBeenCalled();
+  });
+
+  it('counts a header press once the sheet opened, with the page it came from', async () => {
+    window.history.replaceState({}, '', '/ru/upload');
+    render(<ProSheetMount />);
+
+    act(() => openProSheet('header'));
+
+    await screen.findByRole('dialog', { name: 'sheet header' });
+    expect(vi.mocked(analytics.proHeaderClick)).toHaveBeenCalledWith('upload');
+    expect(vi.mocked(analytics.proHeaderClick)).toHaveBeenCalledTimes(1);
+  });
+
+  it('counts no header press for other ways in', async () => {
+    render(<ProSheetMount />);
+
+    act(() => openProSheet('ads'));
+
+    await screen.findByRole('dialog', { name: 'sheet ads' });
+    expect(vi.mocked(analytics.proHeaderClick)).not.toHaveBeenCalled();
   });
 });

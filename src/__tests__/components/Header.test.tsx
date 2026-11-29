@@ -49,7 +49,7 @@ describe('HeaderV2', () => {
     vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_x');
     renderWithRouter(<Header />);
 
-    expect(screen.getByRole('button', { name: commonEN.pro.header.aria })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: commonEN.pro.header.button })).toBeInTheDocument();
     vi.unstubAllEnvs();
   });
 

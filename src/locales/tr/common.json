@@ -74,9 +74,7 @@
   "pro": {
     "header": {
       "button": "Pro",
-      "buttonActive": "Pro ✓",
-      "aria": "Pro: full export and an ad-free site",
-      "ariaActive": "Pro is active"
+      "buttonActive": "Pro ✓"
     },
     "sheet": {
       "title": {

@@ -1,21 +1,18 @@
-import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { isProActive, subscribeUnlock } from '@/lib/export/unlock';
 import { openProSheet } from '@/lib/pro/pro-sheet-opener';
 
-const getServerSnapshot = (): boolean => false;
-
 /**
- * "Remove ads" under an ad slot (design §5.4). Small and set apart from the
- * unit: it must not cover the ad or invite an accidental ad click. Hidden for a
- * Pro owner after hydration here, and before it by `html.su-pro [data-pro-hide]`.
+ * "Remove ads" under an ad slot (design §5.4). Small and set apart from the unit:
+ * it must not cover the ad or invite an accidental ad click. A Pro owner never
+ * sees it: `html.su-pro [data-pro-hide]` hides it before hydration (the head
+ * flag) and after an activation (`applyProNow` sets the same class) — a JS check
+ * here would only repeat that rule in the entry chunk.
  */
 export function RemoveAdsLink() {
   const { t } = useTranslation('common');
-  const isPro = useSyncExternalStore(subscribeUnlock, isProActive, getServerSnapshot);
 
-  if (isPro || !import.meta.env.VITE_ADSENSE_CLIENT) return null;
+  if (!import.meta.env.VITE_ADSENSE_CLIENT) return null;
 
   return (
     <button
