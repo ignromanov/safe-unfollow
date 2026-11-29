@@ -2,7 +2,7 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getDisplayPrice } from '@/lib/export/country-price';
+import { formatPassPrice } from '@/lib/export/pro-plans';
 import resultsEN from '@/locales/en/results.json';
 import { createI18nMock } from '@/__tests__/utils/mockI18n';
 
@@ -55,13 +55,14 @@ const defaultProps = {
 
 const triggerLabel = resultsEN.export.trigger;
 
-// The paywall states the price it is handed, and the value is resolved from the
-// browser's timezone (country-price.ts). jsdom's is not one of the three priced
-// markets, so these render at the base amount — read from the resolver rather
+// The paywall states the default pass's price — read from the formatter rather
 // than written out, so a test looking for a label the component never rendered
 // cannot outlive a change to either side.
-const ctaLabel = resultsEN.export.paywall.cta.replace('{{price}}', getDisplayPrice());
-const termsLabel = resultsEN.export.paywall.terms.replace('{{price}}', getDisplayPrice());
+const ctaLabel = resultsEN.export.paywall.cta.replace('{{price}}', formatPassPrice('month', 'en'));
+const termsLabel = resultsEN.export.paywall.terms.replace(
+  '{{price}}',
+  formatPassPrice('month', 'en')
+);
 
 /** Observed elements, in observe() order, with their observer callbacks. */
 let observed: Array<{ element: Element; callback: IntersectionObserverCallback }>;
@@ -865,7 +866,7 @@ describe('ResultsExportControls', () => {
 
       // The count handed to checkout is the one the headline showed, not a
       // freshly recomputed selection: what is recorded must be what was seen.
-      expect(startCheckout).toHaveBeenCalledWith('en', defaultProps.totalCount);
+      expect(startCheckout).toHaveBeenCalledWith('en', 'month', defaultProps.totalCount);
       expect(vi.mocked(analytics.paywallDismiss)).not.toHaveBeenCalled();
     });
 

@@ -22,6 +22,7 @@ import {
   freeReportSampleLimit,
   isFreeExportCapped,
 } from '@/lib/export/free-tier';
+import { DEFAULT_PASS } from '@/lib/export/pro-plans';
 import { buildReportContext } from '@/lib/export/report-context';
 import { isStaleChunkReloadPending } from '@/lib/stale-chunk-recovery';
 import { analytics } from '@/lib/stats';
@@ -375,7 +376,7 @@ export function ResultsExportControls({
               <PaywallModal
                 open={isPaywallOpen}
                 onOpenChange={handlePaywallOpenChange}
-                onCheckout={() => startCheckout(i18n.language, saved.total)}
+                onCheckout={() => startCheckout(i18n.language, DEFAULT_PASS, saved.total)}
                 onManualEntry={openLicenseDialog}
                 savedFilename={saved.filename}
                 totalRows={saved.total}

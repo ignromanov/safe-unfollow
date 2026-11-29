@@ -7,6 +7,7 @@ import { createI18nMock } from '@/__tests__/utils/mockI18n';
 vi.mock('react-i18next', () => createI18nMock(resultsEN));
 
 import { CheckoutHandoff } from '@/components/export/CheckoutHandoff';
+import type { PassPlan } from '@/lib/export/pro-plans';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 
 /**
@@ -15,11 +16,11 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
  * dialog while the redirect is in flight. Rendering it bare would be testing
  * something the product never renders.
  */
-function renderHandoff(rows = 8930) {
+function renderHandoff(rows = 8930, plan: PassPlan = 'month') {
   return render(
     <Dialog open onOpenChange={vi.fn()}>
       <DialogContent>
-        <CheckoutHandoff rows={rows} />
+        <CheckoutHandoff rows={rows} plan={plan} />
       </DialogContent>
     </Dialog>
   );
@@ -60,29 +61,17 @@ describe('CheckoutHandoff', () => {
     expect(screen.queryByAltText(/visa|mastercard|qris/i)).not.toBeInTheDocument();
   });
 
-  // This used to read "quote no currency but dollars", and the reasoning was
-  // that a converted amount would be a third exchange rate shipping beside two
-  // others — $7 ≈ Rp 115 000 implies ~16 400 IDR/USD while id/faq.json already
-  // converts $5–10 at ~15 000. The objection was to the *conversion*, not to
-  // the currency, and it no longer applies: the local amounts are set in the
-  // processor's dashboard in their own currency and read back off the live
-  // checkout, so nothing here computes a rate.
-  //
-  // What remains worth pinning is the invariant that replaced it, and it is a
-  // stronger one: this screen quotes whatever the resolver resolved, and the
-  // checkout link is built from that same value. The timezone is stubbed rather
-  // than inherited from the host — without the stub this case would assert one
-  // thing on a machine in Berlin and the opposite on one in Jakarta, and pass
-  // in CI for a reason unrelated to what it is checking.
-  it('should quote the price its own resolver resolved, and no other', () => {
+  // One price everywhere since v1.8: the pass price in dollars, whatever the
+  // timezone says. Jakarta is stubbed because it used to resolve to rupiah.
+  it('should quote the chosen pass in dollars wherever the reader is', () => {
     vi.spyOn(Intl, 'DateTimeFormat').mockReturnValue({
       resolvedOptions: () => ({ timeZone: 'Asia/Jakarta' }),
     } as unknown as Intl.DateTimeFormat);
 
-    renderHandoff();
+    renderHandoff(8930, 'year');
 
-    expect(screen.getByText(/Rp50\.000/)).toBeInTheDocument();
-    expect(screen.queryByText(/\$|₹|₱|€/)).not.toBeInTheDocument();
+    expect(screen.getByText(/\$19\.99/)).toBeInTheDocument();
+    expect(screen.queryByText(/Rp|₹|₱|€/)).not.toBeInTheDocument();
 
     vi.restoreAllMocks();
   });

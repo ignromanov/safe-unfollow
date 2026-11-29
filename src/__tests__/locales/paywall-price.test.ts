@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { currencyAmountIn } from '@/__tests__/utils/currency';
-import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '@/config/languages';
+import { SUPPORTED_LANGUAGES } from '@/config/languages';
 
 const BUNDLES = import.meta.glob<Record<string, unknown>>('../../locales/*/results.json', {
   eager: true,
@@ -50,23 +50,20 @@ function placeholdersIn(text: string): string[] {
 // (`$7`, `7 $`, `7$`); a locale missed by such a sweep advertises a price this
 // product does not sell at. A locale missed by this change does something
 // worse — it quotes dollars to a reader being charged rupiah.
+//
+// 2026-11-29, v1.8 · 07 · цены (код): the local grid is gone and every reader
+// sees one dollar price per pass (`formatPassPrice`). The invariant stands for
+// the same reason it did before: the amount lives in Dodo and in one constant,
+// never in a bundle.
 describe('paywall price copy', () => {
-  // `subtitle` used to be excluded from this sweep: it carried the contrast
-  // anchor, whose $5–10 was price-shaped but not our price, so a
-  // no-hardcoded-amount rule could not be applied to the string as a whole.
-  // That reason expired when the anchor itself became a value — it now
-  // resolves from the same per-country table as `price`
-  // (`getRivalMonthlyRange`), so a locale hardcoding either amount is exactly
-  // the drift this sweep exists to catch, and `subtitle` rejoins it.
   it('interpolates the price rather than spelling it out, in every language', () => {
     for (const language of SUPPORTED_LANGUAGES) {
       const paywall = bundleFor(language).export?.paywall;
 
       expect(paywall?.terms, `${language} terms`).toBeTruthy();
       expect(paywall?.cta, `${language} cta`).toBeTruthy();
-      expect(paywall?.subtitle, `${language} subtitle`).toBeTruthy();
 
-      for (const text of [paywall.terms, paywall.cta, paywall.subtitle]) {
+      for (const text of [paywall.terms, paywall.cta]) {
         expect(String(text), `${language} takes the price as a value`).toContain('{{price}}');
         expect(
           currencyAmountIn(String(text)),
@@ -153,10 +150,6 @@ describe('paywall sample-size copy', () => {
     const VALUES: Record<string, string[]> = {
       cta: ['price'],
       terms: ['price'],
-      // Both amounts in this sentence are now values: `price` is ours,
-      // `rivals` is the category's monthly range, and both resolve from the
-      // same per-country table so they can never disagree on currency.
-      subtitle: ['price', 'rivals'],
       refund: ['email'],
       gap: ['rows', 'total'],
       legendSample: ['rows'],
@@ -188,69 +181,18 @@ describe('paywall sample-size copy', () => {
   });
 });
 
-// The subtitle is the only place the buyer is given something to compare our
-// price against. The comparison is to what the category charges, resolved
-// per country (`country-price.ts`'s `RIVAL_MONTHLY_BY_COUNTRY` /
-// `DEFAULT_RIVAL_MONTHLY`) rather than restated here — see that file's own
-// comment for sources. It is a comparison of pricing *models*, because none
-// of those trackers sells a data export at all; a locale that turned it into
-// a feature comparison would be making a false claim, and that a test cannot
-// catch. The range invariants (currency agreement, low < high) live in
-// `country-price.test.ts`, where both halves of the comparison are computed
-// and can be checked against each other. What this file still owns is the
-// locale copy: that the recurrence word is present, and that both amounts
-// are values, not literals.
-describe('paywall contrast anchor', () => {
-  /**
-   * Proof, per language, that the range is a *monthly* rate.
-   *
-   * A numeral-only check passes "{{rivals}} once", which inverts the
-   * comparison, so each entry pins the recurrence word this locale's copy
-   * actually uses. Substrings are chosen long enough not to hit by accident:
-   * Turkish "ayda" rather than the bare "ay", Japanese "月額" rather than "月".
-   */
-  const MONTHLY: Record<SupportedLanguage, string> = {
-    ar: 'شهريًا',
-    de: 'im Monat',
-    en: 'a month',
-    es: 'al mes',
-    fr: 'par mois',
-    id: 'per bulan',
-    ja: '月額',
-    pt: 'por mês',
-    ru: 'в месяц',
-    tr: 'ayda',
-  };
-
-  it('anchors against the same monthly range in every supported language', () => {
+// The rival anchor ("similar trackers charge $5–10 a month") is retired with
+// the local price grid in v1.8 · 07 · цены (код): next to "$7.99 for 30 days"
+// it suggests we cost the same (lumen-cro). A locale that keeps the key would
+// bring the comparison back the day anything renders it again.
+describe('paywall contrast anchor (retired)', () => {
+  it('carries no rival comparison in any supported language', () => {
     for (const language of SUPPORTED_LANGUAGES) {
-      const subtitle = String(bundleFor(language).export.paywall.subtitle);
+      const paywall = bundleFor(language).export.paywall as Record<string, string>;
 
-      expect(subtitle, `${language} subtitle says the range is monthly`).toContain(
-        MONTHLY[language]
+      expect(paywall, `${language} still has export.paywall.subtitle`).not.toHaveProperty(
+        'subtitle'
       );
-    }
-  });
-
-  // Separate assertion from the recurrence word: the anchor only works if our
-  // own price stands next to it. A subtitle that quotes the category and
-  // forgets to say what we charge is an advert for the competition. Each
-  // placeholder is checked for exactly-once, the same way — a second
-  // occurrence of either would mean a locale duplicated the sentence rather
-  // than translating it.
-  it('takes our price and the rival range as values, each exactly once', () => {
-    for (const language of SUPPORTED_LANGUAGES) {
-      const subtitle = String(bundleFor(language).export.paywall.subtitle);
-
-      for (const placeholder of ['price', 'rivals']) {
-        expect(subtitle, `${language} subtitle takes ${placeholder} as a value`).toContain(
-          `{{${placeholder}}}`
-        );
-        expect(
-          subtitle.match(new RegExp(`\\{\\{${placeholder}\\}\\}`, 'g'))?.length,
-          `${language} subtitle interpolates ${placeholder} once`
-        ).toBe(1);
-      }
     }
   });
 });
