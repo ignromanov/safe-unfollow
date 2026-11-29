@@ -412,3 +412,76 @@ describe('returnUpload (T5 / v1.8 task 09)', () => {
     expect(payload).not.toHaveProperty('file_hash');
   });
 });
+
+/**
+ * v1.8 · 09: where the Pro sheet was opened from rides on every paywall step,
+ * and `row_count` only on the export path — the header and the ads link open
+ * the sheet with no list in hand, and a count there would be a number about
+ * nothing (absent, never zero).
+ */
+describe('Pro sheet funnel sources', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('sends paywall_view from the header with no row count', () => {
+    analytics.paywallView('en', 'header');
+
+    expect(enqueueEvent).toHaveBeenCalledWith('paywall_view', { locale: 'en', source: 'header' });
+  });
+
+  it('carries the row count on the export path', () => {
+    analytics.paywallView('en', 'export', 42);
+
+    expect(enqueueEvent).toHaveBeenCalledWith('paywall_view', {
+      locale: 'en',
+      source: 'export',
+      row_count: 42,
+    });
+  });
+
+  it('drops a row count handed to a non-export source', () => {
+    analytics.paywallView('en', 'ads', 42);
+    analytics.paywallDismiss('en', 'expired', 42);
+
+    expect(enqueueEvent).toHaveBeenCalledWith('paywall_view', { locale: 'en', source: 'ads' });
+    expect(enqueueEvent).toHaveBeenCalledWith('paywall_dismiss', {
+      locale: 'en',
+      source: 'expired',
+    });
+  });
+
+  it('sends paywall_dismiss with the same dimensions as the view', () => {
+    analytics.paywallDismiss('id', 'export', 8930);
+
+    expect(enqueueEvent).toHaveBeenCalledWith('paywall_dismiss', {
+      locale: 'id',
+      source: 'export',
+      row_count: 8930,
+    });
+  });
+
+  it('sends checkout_start with the source and the pass', () => {
+    analytics.checkoutStart('en', 'export', 'year', 42);
+    analytics.checkoutStart('en', 'header', 'month');
+
+    expect(trackNavigating).toHaveBeenCalledWith('checkout_start', {
+      locale: 'en',
+      source: 'export',
+      plan: 'year',
+      row_count: 42,
+    });
+    expect(trackNavigating).toHaveBeenCalledWith('checkout_start', {
+      locale: 'en',
+      source: 'header',
+      plan: 'month',
+    });
+  });
+
+  it('queues the header click with its page', () => {
+    analytics.proHeaderClick('home');
+
+    expect(enqueueEvent).toHaveBeenCalledWith('pro_header_click', { page: 'home' });
+    expect(trackEvent).not.toHaveBeenCalled();
+  });
+});
