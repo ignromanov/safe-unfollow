@@ -51,7 +51,8 @@ export async function revalidateIfDue(): Promise<void> {
  * Counts this visit when the browser is Pro (v1.8 · 09, `pro_visit`). Run
  * after `revalidateIfDue` settles, so a key the check just ended is not a
  * Pro visit. Not tied to the daily check itself: that runs once in 24 hours,
- * and the visit is counted on every visit (`recordProVisit` dedupes).
+ * while this runs on every Pro page load and `recordProVisit` decides whether
+ * the load starts a new visit (30 minutes without one).
  */
 export function trackProVisitIfActive(): void {
   const plan = getProPlan();

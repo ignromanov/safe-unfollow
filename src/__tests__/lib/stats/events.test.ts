@@ -441,6 +441,15 @@ describe('Pro sheet funnel sources', () => {
   });
 
   it('drops a row count handed to a non-export source', () => {
+    analytics.paywallView('en', 'header', 42);
+    analytics.checkoutStart('en', 'header', 'year', 42);
+    expect(enqueueEvent).toHaveBeenCalledWith('paywall_view', { locale: 'en', source: 'header' });
+    expect(trackNavigating).toHaveBeenCalledWith('checkout_start', {
+      locale: 'en',
+      source: 'header',
+      plan: 'year',
+    });
+
     analytics.paywallView('en', 'ads', 42);
     analytics.paywallDismiss('en', 'expired', 42);
 

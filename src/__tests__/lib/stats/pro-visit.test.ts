@@ -64,9 +64,29 @@ describe('recordProVisit', () => {
     expect(localStorage.getItem(PRO_LAST_VISIT_KEY)).toBe(String(NOW));
   });
 
-  // A new visit is a fresh sessionStorage. Two tabs of one visit are two
-  // sessionStorages too, so they count twice — a property of the browser
-  // this event accepts rather than a defect.
+  // A visit ends after 30 minutes without a Pro page load, as Umami defines a
+  // session — not when a tab's sessionStorage ends. Phones keep tabs (and their
+  // sessionStorage) alive for days, so a tab-lifetime unit would miss the
+  // reader who comes back to the same open tab.
+  it('counts a return to the same open tab after 30 minutes away', () => {
+    localStorage.setItem(PRO_LAST_VISIT_KEY, String(NOW - 31 * 60 * 1000));
+    sessionStorage.setItem('su-pro-visit-sent', '1');
+
+    recordProVisit('month');
+
+    expect(vi.mocked(proTelemetry.visit)).toHaveBeenCalledWith('month', '0');
+  });
+
+  // Two tabs opened in one sitting are one visit.
+  it('does not count a page load within 30 minutes of the last one', () => {
+    localStorage.setItem(PRO_LAST_VISIT_KEY, String(NOW - 10 * 60 * 1000));
+
+    recordProVisit('month');
+
+    expect(vi.mocked(proTelemetry.visit)).not.toHaveBeenCalled();
+    expect(localStorage.getItem(PRO_LAST_VISIT_KEY)).toBe(String(NOW));
+  });
+
   it('sends the days since the previous visit on a new visit', () => {
     localStorage.setItem(PRO_LAST_VISIT_KEY, String(NOW - 3 * DAY));
 
@@ -88,11 +108,11 @@ describe('recordProVisit', () => {
   // jsdom's Storage does not dispatch through Storage.prototype, so the object
   // is replaced (same as locale-hint.test.ts).
   it('sends nothing, and does not throw, when storage refuses', () => {
-    const real = window.sessionStorage;
+    const real = window.localStorage;
     const refuse = (): never => {
       throw new DOMException('denied', 'SecurityError');
     };
-    Object.defineProperty(window, 'sessionStorage', {
+    Object.defineProperty(window, 'localStorage', {
       configurable: true,
       value: { getItem: () => null, setItem: refuse, removeItem: refuse, clear: refuse },
     });
@@ -100,7 +120,7 @@ describe('recordProVisit', () => {
       expect(() => recordProVisit('month')).not.toThrow();
       expect(vi.mocked(proTelemetry.visit)).not.toHaveBeenCalled();
     } finally {
-      Object.defineProperty(window, 'sessionStorage', { configurable: true, value: real });
+      Object.defineProperty(window, 'localStorage', { configurable: true, value: real });
     }
   });
 });
