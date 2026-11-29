@@ -1,4 +1,4 @@
-import { Check, Loader2, X } from 'lucide-react';
+import { Loader2, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -22,6 +22,10 @@ import { analytics } from '@/lib/stats';
 import { cn } from '@/lib/utils';
 import { proTelemetry, type SoonFeature } from '@/lib/stats/pro-events';
 
+import { ProBenefitRows } from './ProBenefitRows';
+import { ProMark } from './ProMark';
+import { ProPassPicker } from './ProPassPicker';
+
 const SOON: readonly SoonFeature[] = [
   'queue',
   'no_daily_limit',
@@ -29,8 +33,6 @@ const SOON: readonly SoonFeature[] = [
   'smart_lists',
   'date_sort',
 ];
-
-const PASSES: readonly PassPlan[] = ['month', 'year'];
 
 /** Only the title changes with the way in (design §5.3). */
 const TITLE_KEY = {
@@ -104,137 +106,133 @@ export function ProSheet({ open, onOpenChange, source, rowCount, onManualEntry }
 
   const isOpening = checkoutState === 'opening';
 
+  // Layout from the design system's ProPaywallSheet: Pro chip and close, title,
+  // benefit rows (lead first), PassPicker, then a footer under a hairline with the
+  // CTA, the trust line, the terms and the key link. Content stays design §5.3.
   return (
     <ExportSheet open={open} onOpenChange={handleOpenChange} showCloseButton={false}>
-      <DialogClose
-        className={cn(DIALOG_CLOSE_CONTROL_CLASS, 'absolute top-1 end-1')}
-        aria-label={t('pro.sheet.close')}
-      >
-        <X aria-hidden="true" />
-      </DialogClose>
-
-      <DialogHeader className="pe-8 text-start">
-        <DialogTitle className="text-xl leading-7 text-balance">{t(TITLE_KEY[source])}</DialogTitle>
-      </DialogHeader>
-
-      <ul className="flex flex-col gap-2 text-sm">
-        {(['export', 'adFree'] as const).map(item => (
-          <li key={item} className="flex items-start gap-2">
-            <Check className="mt-0.5 size-4 shrink-0 text-emerald-500" aria-hidden="true" />
-            <span>{t(`pro.sheet.included.${item}`)}</span>
-          </li>
-        ))}
-      </ul>
-
-      <section aria-labelledby="pro-soon-heading" className="flex flex-col gap-1">
-        <h3
-          id="pro-soon-heading"
-          className="text-[11px] leading-4 font-medium tracking-[0.04em] text-muted-foreground uppercase"
-        >
-          {t('pro.sheet.soonHeading')}
-        </h3>
-        <ul className="flex flex-col">
-          {SOON.map(feature => {
-            const isExpanded = expanded === feature;
-            return (
-              <li key={feature}>
-                <button
-                  type="button"
-                  aria-expanded={isExpanded}
-                  onClick={() => toggleSoon(feature)}
-                  className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md text-start text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="size-3.5 shrink-0 rounded-full border border-muted-foreground"
-                  />
-                  <span className="grow">{t(`pro.sheet.soon.${feature}.title`)}</span>
-                  <span className="inline-flex shrink-0 items-center rounded-full border border-border bg-background px-2 py-0.5 text-[11px] leading-4 font-bold">
-                    {t('pro.sheet.soonTag')}
-                  </span>
-                </button>
-                {isExpanded ? (
-                  <p className="ps-5.5 pb-2 text-xs leading-normal text-muted-foreground">
-                    {t(`pro.sheet.soon.${feature}.hint`)}
-                  </p>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      <fieldset className="flex flex-col gap-2">
-        <legend className="sr-only">{t('pro.sheet.planLegend')}</legend>
-        {PASSES.map(pass => (
-          <label
-            key={pass}
-            className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-border bg-background px-4 py-2 has-[:checked]:border-2 has-[:checked]:border-primary has-[:checked]:bg-primary/8 has-[:checked]:px-[15px] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring"
+      <div className="flex flex-col gap-3.5">
+        <div className="flex items-center justify-between">
+          <span className="pro-chip pro-outline h-8 [--pro-ground:var(--background)]">
+            <ProMark />
+            Pro
+          </span>
+          <DialogClose
+            className={cn(DIALOG_CLOSE_CONTROL_CLASS, '-me-2.5 text-muted-foreground opacity-100')}
+            aria-label={t('pro.sheet.close')}
           >
-            <input
-              type="radio"
-              name="pro-pass"
-              value={pass}
-              checked={plan === pass}
-              onChange={() => choosePlan(pass)}
-              className="size-5 shrink-0 cursor-pointer appearance-none rounded-full border-2 border-muted-foreground outline-none checked:border-primary checked:bg-[radial-gradient(circle,var(--color-primary)_5px,transparent_6px)]"
-            />
-            <span className="flex grow flex-col">
-              <span className="text-sm font-semibold">{t(`pro.sheet.plan.${pass}`)}</span>
-              {pass === 'year' ? (
-                <span className="text-xs text-muted-foreground">
-                  {t('pro.sheet.plan.yearNote')}
-                </span>
-              ) : null}
-            </span>
-            <span className="text-base font-bold tabular-nums">
-              {formatPassPrice(pass, i18n.language)}
-            </span>
-          </label>
-        ))}
-      </fieldset>
+            <X className="size-5" aria-hidden="true" />
+          </DialogClose>
+        </div>
 
-      <div className="flex flex-col gap-1">
-        <Button
-          size="lg"
-          onClick={() => startCheckout(i18n.language, plan, source, rowCount)}
-          disabled={isOpening}
-          aria-busy={isOpening}
-          className="min-h-12 touch-manipulation rounded-2xl px-5 text-base font-bold shadow-2xl shadow-primary/30"
-        >
-          {isOpening ? (
-            <span className="animate-spin motion-reduce:animate-none">
-              <Loader2 className="h-4 w-4" aria-hidden="true" />
-            </span>
+        <DialogHeader className="text-start">
+          <DialogTitle className="font-display text-[26px] leading-8 font-extrabold tracking-[-0.04em] text-balance">
+            {t(TITLE_KEY[source])}
+          </DialogTitle>
+        </DialogHeader>
+
+        <ProBenefitRows source={source} />
+
+        <SoonList expanded={expanded} onToggle={toggleSoon} />
+
+        <ProPassPicker plan={plan} onChange={choosePlan} />
+
+        <div className="flex flex-col gap-2.5 border-t border-border pt-3">
+          <Button
+            size="lg"
+            onClick={() => startCheckout(i18n.language, plan, source, rowCount)}
+            disabled={isOpening}
+            aria-busy={isOpening}
+            className="min-h-13 touch-manipulation gap-2 rounded-2xl px-5 text-base font-bold shadow-[0_8px_24px_color-mix(in_oklch,var(--primary)_35%,transparent)] disabled:shadow-none"
+          >
+            {isOpening ? (
+              <span className="animate-spin motion-reduce:animate-none">
+                <Loader2 className="size-[18px]" aria-hidden="true" />
+              </span>
+            ) : (
+              <Sparkles className="size-[18px]" aria-hidden="true" />
+            )}
+            {t(PAY_KEY[checkoutState], { price: formatPassPrice(plan, i18n.language) })}
+          </Button>
+          {checkoutState === 'failed' ? (
+            <p role="alert" className="text-center text-sm leading-5 text-destructive-text">
+              {t('pro.sheet.failedCause')}
+            </p>
           ) : null}
-          {t(PAY_KEY[checkoutState], { price: formatPassPrice(plan, i18n.language) })}
-        </Button>
-        {isOpening ? (
-          <p role="status" className="text-center text-xs leading-normal text-foreground">
-            {t('pro.sheet.handoff')}
+          {isOpening ? (
+            <p role="status" className="sr-only">
+              {t('pro.sheet.handoff')}
+            </p>
+          ) : null}
+          <p className="flex gap-2 text-xs leading-[17px]" aria-hidden={isOpening || undefined}>
+            <ShieldCheck className="mt-px size-[18px] shrink-0 text-success" aria-hidden="true" />
+            <span>{t('pro.sheet.handoff')}</span>
           </p>
-        ) : null}
-        {checkoutState === 'failed' ? (
-          <p role="alert" className="text-center text-xs leading-normal text-destructive">
-            {t('pro.sheet.failedCause')}
-          </p>
-        ) : null}
+          <div className="flex flex-col gap-1 text-center text-xs leading-[17px] text-muted-foreground">
+            <DialogDescription className="text-xs leading-[17px]">
+              {t('pro.sheet.terms')}
+            </DialogDescription>
+            <p>{t('pro.sheet.currencyNote')}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onManualEntry}
+            className="min-h-11 cursor-pointer self-center rounded-sm px-1 text-[13px] font-medium text-primary-strong hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            {t('pro.sheet.havePurchase')}
+          </button>
+        </div>
       </div>
-
-      <div className="flex flex-col gap-4 text-center text-xs leading-normal text-muted-foreground">
-        <p>{t('pro.sheet.currencyNote')}</p>
-        <DialogDescription className="text-xs leading-normal">
-          {t('pro.sheet.terms')}
-        </DialogDescription>
-      </div>
-
-      <button
-        type="button"
-        onClick={onManualEntry}
-        className="min-h-11 cursor-pointer justify-self-center rounded-sm px-1 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
-        {t('pro.sheet.havePurchase')}
-      </button>
     </ExportSheet>
+  );
+}
+
+interface SoonListProps {
+  expanded: SoonFeature | null;
+  onToggle: (feature: SoonFeature) => void;
+}
+
+/** The five greyed "soon" rows (design §5.3), headed like the sheet's section label. */
+function SoonList({ expanded, onToggle }: SoonListProps) {
+  const { t } = useTranslation('common');
+
+  return (
+    <section aria-labelledby="pro-soon-heading" className="flex flex-col gap-1">
+      <h3
+        id="pro-soon-heading"
+        className="font-sans text-xs leading-4 font-bold tracking-[0.06em] text-muted-foreground uppercase"
+      >
+        {t('pro.sheet.soonHeading')}
+      </h3>
+      <ul className="flex flex-col">
+        {SOON.map(feature => {
+          const isExpanded = expanded === feature;
+          return (
+            <li key={feature}>
+              <button
+                type="button"
+                aria-expanded={isExpanded}
+                onClick={() => onToggle(feature)}
+                className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md text-start text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                {/* Not available yet: the Ended look of the mark, muted, no gradient. */}
+                <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-muted">
+                  <Sparkles className="size-4" aria-hidden="true" />
+                </span>
+                <span className="grow">{t(`pro.sheet.soon.${feature}.title`)}</span>
+                <span className="inline-flex h-[22px] shrink-0 items-center rounded-full bg-muted px-2 text-[11px] leading-none font-bold">
+                  {t('pro.sheet.soonTag')}
+                </span>
+              </button>
+              {isExpanded ? (
+                <p className="ps-12 pb-2 text-xs leading-[17px] text-muted-foreground">
+                  {t(`pro.sheet.soon.${feature}.hint`)}
+                </p>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

@@ -155,6 +155,8 @@ describe('ProSheet', () => {
 
     expect(screen.getByRole('button', { name: S.failed })).toBeEnabled();
     expect(screen.getByRole('alert')).toHaveTextContent(S.failedCause);
+    // Error TEXT uses destructive-text: destructive is 3.7:1 on the dark background.
+    expect(screen.getByRole('alert').className).toContain('text-destructive-text');
   });
 
   // Review Focus 2: a dismiss mid-redirect clears the checkout state too.
@@ -214,9 +216,30 @@ describe('ProSheet', () => {
     }
   });
 
-  it('gives the pay button a 48px touch target', () => {
+  // ProPaywallSheet (design system): the CTA is 52px, above the 48px touch floor.
+  it('gives the pay button a 52px touch target', () => {
     renderSheet();
 
-    expect(screen.getByRole('button', { name: PAY }).className).toContain('min-h-12');
+    expect(screen.getByRole('button', { name: PAY }).className).toContain('min-h-13');
+  });
+
+  // The reason you came leads: the first benefit row is the one on the Pro tint.
+  it.each([
+    ['header', S.included.export],
+    ['export', S.included.export],
+    ['ads', S.included.adFree],
+  ] as const)('leads with the benefit the %s entry came for', (source, lead) => {
+    renderSheet({ source });
+
+    const first = screen.getAllByRole('listitem')[0];
+    expect(first).toHaveTextContent(lead);
+    expect(first.className).toContain('bg-pro-bg');
+  });
+
+  it('keeps the trust line on screen before checkout opens', () => {
+    renderSheet();
+
+    expect(screen.getByText(S.handoff)).toBeVisible();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 });

@@ -52,6 +52,18 @@
   --sidebar-accent-foreground: oklch(0.15 0.01 264);
   --sidebar-border: oklch(0.92 0.01 264);
   --sidebar-ring: oklch(0.7 0.02 264);
+  /* Design system tokens (SafeUnfollow.app design system, Pro v1.8). The three
+     brand stops are the ones .text-gradient and .bg-gradient-brand already draw. */
+  --brand-start: oklch(0.6 0.18 264);
+  --brand-mid: oklch(0.65 0.22 285);
+  --brand-end: oklch(0.65 0.2 340);
+  /* Tint behind what a Pro owner already has; pro-fg on it is 6.7:1. */
+  --pro-bg: #8771ff17;
+  --pro-fg: oklch(0.48 0.2 285);
+  /* Confirmations and the privacy shield: 5.4:1 on background (emerald-500 was 2.5:1). */
+  --success: oklch(0.5 0.13 160);
+  /* Error TEXT on background or card; --destructive stays for fills. */
+  --destructive-text: oklch(0.52 0.21 25);
 }
 
 .dark {
@@ -98,6 +110,11 @@
   --sidebar-accent-foreground: oklch(0.98 0.005 264);
   --sidebar-border: oklch(0.25 0.02 264);
   --sidebar-ring: oklch(0.45 0.02 264);
+  --pro-bg: #8771ff29;
+  --pro-fg: oklch(0.8 0.13 285);
+  --success: oklch(0.75 0.15 160);
+  /* --destructive as text is 3.7:1 on this background; this is 7.0:1. */
+  --destructive-text: oklch(0.7 0.19 25);
 }
 
 @theme inline {
@@ -128,6 +145,11 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-text: var(--destructive-text);
+  --color-success: var(--success);
+  --color-pro-bg: var(--pro-bg);
+  --color-pro-fg: var(--pro-fg);
+  --color-brand-mid: var(--brand-mid);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -325,6 +347,65 @@
   .group:hover .group-hover\:shadow-2xl {
     box-shadow: none !important;
   }
+}
+
+/* Pro v1.8 · 06: the gradient outline of an Available ProChip and of the selected
+   pass (design system: ProChip, PassPicker). Transparent border, the ground painted
+   on the padding box, the brand gradient on the border box; --pro-ground is the
+   surface the element sits on, so the inside matches it. */
+@utility pro-outline {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--pro-ground, var(--card)), var(--pro-ground, var(--card))) padding-box,
+    linear-gradient(135deg, var(--brand-start), var(--brand-mid), var(--brand-end)) border-box;
+}
+
+/* ProChip (design system): a 36px pill, display face 800 14px. Available adds
+   `pro-outline` and an outline mark; Yours is the pro-bg tint with a filled mark.
+   Kept in CSS because the header chip ships in the entry chunk on every page. */
+@utility pro-chip {
+  display: inline-flex;
+  height: 2.25rem;
+  align-items: center;
+  gap: 5px;
+  border: 1.5px solid transparent;
+  border-radius: 9999px;
+  padding-inline: 9px 12px;
+  font-family: 'Plus Jakarta Sans Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+@utility pro-chip-yours {
+  background: var(--pro-bg);
+  color: var(--pro-fg);
+}
+
+/* ProMark (design system: ProChip): Lucide `sparkles` drawn as a CSS mask, so the
+   brand gradient fills the stroke and the glyph costs the entry chunk no JS. Outline
+   = Pro you can get (gradient stroke); filled = Pro that is yours (currentColor). */
+@utility pro-mark {
+  display: inline-block;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--brand-start), var(--brand-mid), var(--brand-end));
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z'/%3E%3Cpath d='M20 3v4M22 5h-4'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+@utility pro-mark-filled {
+  background: currentColor;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z'/%3E%3Cpath d='M20 3v4M22 5h-4'/%3E%3C/svg%3E");
+}
+
+/* A Yours chip shows the filled mark: decided here from the chip's state, so the
+   header passes no variant through the entry chunk. Unlayered, so it wins over
+   the pro-mark utility. */
+.pro-chip-yours .pro-mark {
+  background: currentColor;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z'/%3E%3Cpath d='M20 3v4M22 5h-4'/%3E%3C/svg%3E");
 }
 
 /* Pro (v1.8 task 08): set by the #su-pro-flag script in index.html and by applyProNow().

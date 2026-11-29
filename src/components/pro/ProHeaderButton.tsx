@@ -20,14 +20,21 @@ export function ProHeaderButton() {
 
   if (!isExportFeatureEnabled()) return null;
 
+  // ProChip (design system): a 36px pill inside a 44px hit area. Available is a
+  // card fill with the 1.5px gradient outline and an outline spark; Yours is the
+  // pro-bg tint, no outline, a filled spark and the label in pro-fg.
   return (
     <button
       type="button"
       data-pro-header=""
       onClick={() => (isProActive() ? openProStatus() : openProSheet('header'))}
-      className="min-h-11 cursor-pointer rounded-xl px-3 py-3 text-xs font-bold text-primary-strong transition-colors hover:bg-[oklch(0.5_0_0_/_0.05)] md:px-3 md:py-2 md:text-sm"
+      className="grid min-h-11 place-items-center rounded-full"
     >
-      {t(isPro ? 'pro.header.buttonActive' : 'pro.header.button')}
+      <span className={`pro-chip ${isPro ? 'pro-chip-yours' : 'pro-outline'}`}>
+        {/* ProMark, inlined to keep it out of the entry chunk; a Yours chip fills it in CSS. */}
+        <span aria-hidden="true" className="pro-mark size-[18px]" />
+        {t(isPro ? 'pro.header.buttonActive' : 'pro.header.button')}
+      </span>
     </button>
   );
 }
