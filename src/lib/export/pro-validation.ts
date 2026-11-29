@@ -12,6 +12,7 @@ import {
   clearLicense,
   getStoredLicense,
   isExportFeatureEnabled,
+  isStillStoredLicense,
   markValidatedThisSession,
   needsDailyValidation,
   recordValidationSuccess,
@@ -29,7 +30,9 @@ export async function revalidateIfDue(): Promise<void> {
   if (!license) return;
 
   const result = await validateLicense(license.key, license.instanceId);
-  if (result.ok) {
+  if (!isStillStoredLicense(license)) {
+    // Replaced while validating: the verdict is about a key this browser no longer holds.
+  } else if (result.ok) {
     recordValidationSuccess();
   } else if (
     result.reason === 'invalid' ||

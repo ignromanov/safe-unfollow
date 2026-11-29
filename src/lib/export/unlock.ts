@@ -299,6 +299,17 @@ export function storeLicense(
   notifyUnlockChanged();
 }
 
+/**
+ * Whether `checked` is still the stored license. A validate verdict arrives up to
+ * 4s after it was asked for, and a checkout return can store a new key meanwhile
+ * (Layout runs both on the same page load): a late `valid:false` for the old key
+ * must not delete the one just bought.
+ */
+export function isStillStoredLicense(checked: StoredLicense): boolean {
+  const current = getStoredLicense();
+  return current?.key === checked.key && current.instanceId === checked.instanceId;
+}
+
 /** Refreshes `validatedAt` after a successful `POST /licenses/validate` check. */
 export function recordValidationSuccess(now: number = Date.now()): void {
   const existing = getStoredLicense();

@@ -100,6 +100,32 @@ describe('export/pro-validation', () => {
     expect(analytics.licenseRevoked).not.toHaveBeenCalled();
   });
 
+  // Final review I1: Layout checks the stored key while the checkout return activates a
+  // new one. A late valid:false for the old key must not delete the key just bought.
+  it('ignores a verdict for a license that was replaced while validating', async () => {
+    storeDue();
+    let resolveValidate: (result: { ok: false; reason: 'invalid' }) => void = () => {};
+    vi.mocked(validateLicense).mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          resolveValidate = resolve;
+        })
+    );
+
+    const pending = revalidateIfDue();
+    storeLicense(
+      '9f6c5b2a-1234-4d5e-8f9a-0b1c2d3e4f5a',
+      'a1b2c3d4-5e6f-4789-9abc-def012345678',
+      'year'
+    );
+    resolveValidate({ ok: false, reason: 'invalid' });
+    await pending;
+
+    expect(getStoredLicense()?.key).toBe('9f6c5b2a-1234-4d5e-8f9a-0b1c2d3e4f5a');
+    expect(isProLapsed()).toBe(false);
+    expect(analytics.licenseRevoked).not.toHaveBeenCalled();
+  });
+
   it('validates at most once per session', async () => {
     // A pre-v1.8 record has no validatedAt, so it is due at once.
     localStorage.setItem('su-pro-export', JSON.stringify({ v: 1, key: KEY, instanceId: INSTANCE }));
