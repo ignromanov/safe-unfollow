@@ -21,7 +21,7 @@ export function RemoveAdsLink({ slot }: { slot: string | undefined }) {
       type="button"
       data-pro-hide=""
       onClick={() => openProSheet('ads')}
-      className="ms-auto mt-6 block min-h-6 cursor-pointer px-1 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+      className="me-auto mt-6 block min-h-6 cursor-pointer text-[13px] text-foreground underline underline-offset-2 hover:decoration-2"
     >
       {t('pro.removeAds')}
     </button>

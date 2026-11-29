@@ -4,7 +4,13 @@ import { useTranslation } from 'react-i18next';
 
 import { ExportSheet } from '@/components/export/ExportSheet';
 import { Button } from '@/components/ui/button';
-import { DialogClose, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  DIALOG_CLOSE_CONTROL_CLASS,
+  DialogClose,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { useProExport } from '@/hooks/useProExport';
 import {
   DEFAULT_PASS,
@@ -13,6 +19,7 @@ import {
   type ProSheetSource,
 } from '@/lib/export/pro-plans';
 import { analytics } from '@/lib/stats';
+import { cn } from '@/lib/utils';
 import { proTelemetry, type SoonFeature } from '@/lib/stats/pro-events';
 
 const SOON: readonly SoonFeature[] = [
@@ -100,20 +107,20 @@ export function ProSheet({ open, onOpenChange, source, rowCount, onManualEntry }
   return (
     <ExportSheet open={open} onOpenChange={handleOpenChange} showCloseButton={false}>
       <DialogClose
-        className="absolute top-1 end-1 grid size-11 cursor-pointer place-items-center rounded-full text-foreground/70 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        className={cn(DIALOG_CLOSE_CONTROL_CLASS, 'absolute top-1 end-1')}
         aria-label={t('pro.sheet.close')}
       >
-        <X className="size-5" aria-hidden="true" />
+        <X aria-hidden="true" />
       </DialogClose>
 
       <DialogHeader className="pe-8 text-start">
-        <DialogTitle className="text-xl font-bold">{t(TITLE_KEY[source])}</DialogTitle>
+        <DialogTitle className="text-xl leading-7 text-balance">{t(TITLE_KEY[source])}</DialogTitle>
       </DialogHeader>
 
       <ul className="flex flex-col gap-2 text-sm">
         {(['export', 'adFree'] as const).map(item => (
           <li key={item} className="flex items-start gap-2">
-            <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden="true" />
+            <Check className="mt-0.5 size-4 shrink-0 text-emerald-500" aria-hidden="true" />
             <span>{t(`pro.sheet.included.${item}`)}</span>
           </li>
         ))}
@@ -122,7 +129,7 @@ export function ProSheet({ open, onOpenChange, source, rowCount, onManualEntry }
       <section aria-labelledby="pro-soon-heading" className="flex flex-col gap-1">
         <h3
           id="pro-soon-heading"
-          className="text-xs font-medium tracking-wide text-muted-foreground uppercase"
+          className="text-[11px] leading-4 font-medium tracking-[0.04em] text-muted-foreground uppercase"
         >
           {t('pro.sheet.soonHeading')}
         </h3>
@@ -142,7 +149,9 @@ export function ProSheet({ open, onOpenChange, source, rowCount, onManualEntry }
                     className="size-3.5 shrink-0 rounded-full border border-muted-foreground"
                   />
                   <span className="grow">{t(`pro.sheet.soon.${feature}.title`)}</span>
-                  <span className="shrink-0 text-xs">{t('pro.sheet.soonTag')}</span>
+                  <span className="inline-flex shrink-0 items-center rounded-full border border-border bg-background px-2 py-0.5 text-[11px] leading-4 font-bold">
+                    {t('pro.sheet.soonTag')}
+                  </span>
                 </button>
                 {isExpanded ? (
                   <p className="ps-5.5 pb-2 text-xs leading-normal text-muted-foreground">
@@ -160,7 +169,7 @@ export function ProSheet({ open, onOpenChange, source, rowCount, onManualEntry }
         {PASSES.map(pass => (
           <label
             key={pass}
-            className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-border px-4 py-2 has-[:checked]:border-2 has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring"
+            className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-border bg-background px-4 py-2 has-[:checked]:border-2 has-[:checked]:border-primary has-[:checked]:bg-primary/8 has-[:checked]:px-[15px] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring"
           >
             <input
               type="radio"
@@ -168,31 +177,24 @@ export function ProSheet({ open, onOpenChange, source, rowCount, onManualEntry }
               value={pass}
               checked={plan === pass}
               onChange={() => choosePlan(pass)}
-              className="size-4 accent-primary"
+              className="size-5 shrink-0 cursor-pointer appearance-none rounded-full border-2 border-muted-foreground outline-none checked:border-primary checked:bg-[radial-gradient(circle,var(--color-primary)_5px,transparent_6px)]"
             />
             <span className="flex grow flex-col">
-              <span className="text-sm font-bold">{t(`pro.sheet.plan.${pass}`)}</span>
+              <span className="text-sm font-semibold">{t(`pro.sheet.plan.${pass}`)}</span>
               {pass === 'year' ? (
                 <span className="text-xs text-muted-foreground">
                   {t('pro.sheet.plan.yearNote')}
                 </span>
               ) : null}
             </span>
-            <span className="text-sm font-bold tabular-nums">
+            <span className="text-base font-bold tabular-nums">
               {formatPassPrice(pass, i18n.language)}
             </span>
           </label>
         ))}
       </fieldset>
 
-      <div className="flex flex-col gap-1.5 text-xs leading-normal text-muted-foreground">
-        <p>{t('pro.sheet.currencyNote')}</p>
-        <DialogDescription className="text-xs text-muted-foreground">
-          {t('pro.sheet.terms')}
-        </DialogDescription>
-      </div>
-
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1">
         <Button
           size="lg"
           onClick={() => startCheckout(i18n.language, plan, source, rowCount)}
@@ -205,7 +207,7 @@ export function ProSheet({ open, onOpenChange, source, rowCount, onManualEntry }
               <Loader2 className="h-4 w-4" aria-hidden="true" />
             </span>
           ) : null}
-          {t(PAY_KEY[checkoutState])}
+          {t(PAY_KEY[checkoutState], { price: formatPassPrice(plan, i18n.language) })}
         </Button>
         {isOpening ? (
           <p role="status" className="text-center text-xs leading-normal text-foreground">
@@ -217,14 +219,22 @@ export function ProSheet({ open, onOpenChange, source, rowCount, onManualEntry }
             {t('pro.sheet.failedCause')}
           </p>
         ) : null}
-        <button
-          type="button"
-          onClick={onManualEntry}
-          className="mx-auto min-h-11 cursor-pointer rounded-sm px-1 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          {t('pro.sheet.havePurchase')}
-        </button>
       </div>
+
+      <div className="flex flex-col gap-4 text-center text-xs leading-normal text-muted-foreground">
+        <p>{t('pro.sheet.currencyNote')}</p>
+        <DialogDescription className="text-xs leading-normal">
+          {t('pro.sheet.terms')}
+        </DialogDescription>
+      </div>
+
+      <button
+        type="button"
+        onClick={onManualEntry}
+        className="min-h-11 cursor-pointer justify-self-center rounded-sm px-1 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        {t('pro.sheet.havePurchase')}
+      </button>
     </ExportSheet>
   );
 }

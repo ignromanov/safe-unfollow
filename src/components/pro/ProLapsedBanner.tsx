@@ -19,7 +19,7 @@ export function ProLapsedBanner() {
         <button
           type="button"
           onClick={() => openProSheet('expired')}
-          className="min-h-11 cursor-pointer rounded-xl bg-primary px-3 text-xs font-bold text-primary-foreground"
+          className="min-h-11 shrink-0 cursor-pointer rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground shadow-xs hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           {t('pro.lapsed.renew')}
         </button>

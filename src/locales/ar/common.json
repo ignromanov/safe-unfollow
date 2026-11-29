@@ -118,7 +118,7 @@
       },
       "currencyNote": "At checkout the amount is shown in your currency.",
       "terms": "One-time payment. No auto-renewal. No Instagram login.",
-      "pay": "Pay",
+      "pay": "Pay {{price}}",
       "opening": "Opening checkout…",
       "failed": "Checkout didn't open — try again",
       "failedCause": "The payment page did not load. Check your connection and try again.",

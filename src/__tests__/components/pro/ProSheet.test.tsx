@@ -32,6 +32,10 @@ import { analytics } from '@/lib/stats';
 import { proTelemetry } from '@/lib/stats/pro-events';
 
 const S = commonEN.pro.sheet;
+/** The pay button names the chosen pass's price (PR #344: "Pay <price>"). */
+const payLabel = (plan: 'month' | 'year'): string =>
+  S.pay.replace('{{price}}', formatPassPrice(plan, 'en'));
+const PAY = new RegExp(`^${S.pay.replace('{{price}}', '.+')}$`);
 
 function renderSheet(overrides: Partial<ProSheetProps> = {}) {
   const props: ProSheetProps = {
@@ -112,7 +116,7 @@ describe('ProSheet', () => {
     await user.click(screen.getByRole('radio', { name: new RegExp(S.plan.year) }));
     expect(vi.mocked(proTelemetry.planSelect)).toHaveBeenCalledWith('year');
 
-    await user.click(screen.getByRole('button', { name: S.pay }));
+    await user.click(screen.getByRole('button', { name: PAY }));
     expect(hook.startCheckout).toHaveBeenCalledWith('en', 'year', 'export', 8930);
   });
 
@@ -121,7 +125,7 @@ describe('ProSheet', () => {
     const user = userEvent.setup();
     renderSheet({ source: 'header' });
 
-    await user.click(screen.getByRole('button', { name: S.pay }));
+    await user.click(screen.getByRole('button', { name: PAY }));
 
     expect(hook.startCheckout).toHaveBeenCalledWith('en', 'month', 'header', undefined);
     expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledWith('en', 'header', undefined);
@@ -186,9 +190,33 @@ describe('ProSheet', () => {
     expect(container.ownerDocument.body.innerHTML).not.toContain('line-through');
   });
 
+  it('names the chosen pass price on the pay button', async () => {
+    const user = userEvent.setup();
+    renderSheet();
+
+    expect(screen.getByRole('button', { name: payLabel('month') })).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: new RegExp(S.plan.year) }));
+    expect(screen.getByRole('button', { name: payLabel('year') })).toBeInTheDocument();
+  });
+
+  // PR #344 order: passes, then the pay button, then the fine print and the key link.
+  it('puts the currency note, terms and key link under the pay button', () => {
+    renderSheet();
+
+    const pay = screen.getByRole('button', { name: PAY });
+    const below = [
+      screen.getByText(S.currencyNote),
+      screen.getByText(S.terms),
+      screen.getByRole('button', { name: S.havePurchase }),
+    ];
+    for (const node of below) {
+      expect(pay.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+  });
+
   it('gives the pay button a 48px touch target', () => {
     renderSheet();
 
-    expect(screen.getByRole('button', { name: S.pay }).className).toContain('min-h-12');
+    expect(screen.getByRole('button', { name: PAY }).className).toContain('min-h-12');
   });
 });

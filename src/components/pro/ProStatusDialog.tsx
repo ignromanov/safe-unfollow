@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { ExportSheet } from '@/components/export/ExportSheet';
@@ -23,11 +24,12 @@ export function ProStatusDialog({ open, onOpenChange, onEnterKey }: ProStatusDia
 
   return (
     <ExportSheet open={open} onOpenChange={onOpenChange}>
-      <DialogHeader className="text-start">
-        <DialogTitle className="text-xl font-bold">{t('pro.status.title')}</DialogTitle>
-        <DialogDescription className="text-sm text-foreground">
-          {t('pro.status.body')}
-        </DialogDescription>
+      <DialogHeader className="pe-8 text-start">
+        <DialogTitle className="flex items-center gap-2">
+          <Check className="size-5 shrink-0 text-emerald-500" aria-hidden="true" />
+          {t('pro.status.title')}
+        </DialogTitle>
+        <DialogDescription>{t('pro.status.body')}</DialogDescription>
       </DialogHeader>
       <div className="flex flex-col gap-2">
         <Button
@@ -43,7 +45,7 @@ export function ProStatusDialog({ open, onOpenChange, onEnterKey }: ProStatusDia
             href={portal}
             target="_blank"
             rel="noopener noreferrer"
-            className="mx-auto inline-flex min-h-11 items-center px-1 text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground"
+            className="mx-auto inline-flex min-h-11 items-center px-1 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {t('pro.status.portal')}
           </a>
