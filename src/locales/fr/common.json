@@ -70,5 +70,76 @@
   },
   "ads": {
     "label": "Publicité"
+  },
+  "pro": {
+    "header": {
+      "button": "Pro",
+      "buttonActive": "Pro ✓",
+      "aria": "Pro: full export and an ad-free site",
+      "ariaActive": "Pro is active"
+    },
+    "sheet": {
+      "title": {
+        "header": "Pro",
+        "export": "Full export",
+        "ads": "Ad-free"
+      },
+      "included": {
+        "export": "Full export — CSV, JSON, HTML",
+        "adFree": "Ad scripts and Google Analytics aren't loaded"
+      },
+      "soonHeading": "Soon",
+      "soonTag": "soon",
+      "soon": {
+        "queue": {
+          "title": "Cleanup queue, one by one",
+          "hint": "Go through the accounts to unfollow one at a time, at a safe pace."
+        },
+        "no_daily_limit": {
+          "title": "No daily limit on the queue",
+          "hint": "Free readers will get a few accounts a day; with Pro you set the pace."
+        },
+        "suggestions": {
+          "title": "“Who to unfollow first”",
+          "hint": "A short list ranked from your own export, worked out in this browser."
+        },
+        "smart_lists": {
+          "title": "Ready-made lists",
+          "hint": "Inactive accounts, brands and other groups, one tap each."
+        },
+        "date_sort": {
+          "title": "Sort by follow date",
+          "hint": "See who you followed first and who most recently."
+        }
+      },
+      "planLegend": "Choose a pass",
+      "plan": {
+        "month": "30 days",
+        "year": "1 year",
+        "yearNote": "Future features are included as they ship"
+      },
+      "currencyNote": "At checkout the amount is shown in your currency.",
+      "terms": "One-time payment. No auto-renewal. No Instagram login.",
+      "pay": "Pay",
+      "opening": "Opening checkout…",
+      "failed": "Checkout didn't open — try again",
+      "failedCause": "The payment page did not load. Check your connection and try again.",
+      "handoff": "Your Instagram export stays in this browser — the payment page never sees it.",
+      "havePurchase": "Already purchased? Enter your key",
+      "close": "Close"
+    },
+    "status": {
+      "title": "Pro is active",
+      "body": "The full export is unlocked in this browser.",
+      "otherKey": "Enter another key",
+      "portal": "Find my key",
+      "close": "Close"
+    },
+    "lapsed": {
+      "text": "Pro is no longer active",
+      "renew": "Renew",
+      "dismiss": "Dismiss"
+    },
+    "removeAds": "Remove ads"
   }
 }

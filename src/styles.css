@@ -337,3 +337,9 @@ html.su-pro [data-ad-name] {
 html.su-pro [data-upload-ad-reserve] {
   display: none !important;
 }
+
+/* v1.8 · 06: UI that only a reader without Pro should see ("Remove ads"),
+   hidden before hydration so a prerendered page does not flash it to a Pro owner. */
+html.su-pro [data-pro-hide] {
+  display: none !important;
+}
