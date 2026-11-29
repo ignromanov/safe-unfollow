@@ -25,10 +25,48 @@ describe('export/schedule-pro-validation', () => {
   it('loads the validation chunk and runs it when a license is stored', async () => {
     storeLicense(KEY, INSTANCE, 'month');
     const revalidateIfDue = vi.fn().mockResolvedValue(undefined);
+    const trackProVisitIfActive = vi.fn();
 
-    scheduleProRevalidation(() => Promise.resolve({ revalidateIfDue }));
+    scheduleProRevalidation(() => Promise.resolve({ revalidateIfDue, trackProVisitIfActive }));
 
     await vi.waitFor(() => expect(revalidateIfDue).toHaveBeenCalledTimes(1));
+  });
+
+  // After, not alongside: a key the check just ended must not count as a Pro visit.
+  it('counts the visit only once the daily check has settled', async () => {
+    storeLicense(KEY, INSTANCE, 'month');
+    const order: string[] = [];
+    let settle: () => void = () => {};
+    const revalidateIfDue = vi.fn(
+      () =>
+        new Promise<void>(resolve => {
+          settle = () => {
+            order.push('revalidated');
+            resolve();
+          };
+        })
+    );
+    const trackProVisitIfActive = vi.fn(() => order.push('visit'));
+
+    scheduleProRevalidation(() => Promise.resolve({ revalidateIfDue, trackProVisitIfActive }));
+    await vi.waitFor(() => expect(revalidateIfDue).toHaveBeenCalled());
+    expect(trackProVisitIfActive).not.toHaveBeenCalled();
+
+    settle();
+
+    await vi.waitFor(() => expect(order).toEqual(['revalidated', 'visit']));
+  });
+
+  // A check that threw (network, a bug) touched no license, so the reader is
+  // still Pro on this visit.
+  it('still counts the visit when the daily check threw', async () => {
+    storeLicense(KEY, INSTANCE, 'month');
+    const revalidateIfDue = vi.fn().mockRejectedValue(new Error('network'));
+    const trackProVisitIfActive = vi.fn();
+
+    scheduleProRevalidation(() => Promise.resolve({ revalidateIfDue, trackProVisitIfActive }));
+
+    await vi.waitFor(() => expect(trackProVisitIfActive).toHaveBeenCalledTimes(1));
   });
 
   it('swallows a failed chunk load', async () => {

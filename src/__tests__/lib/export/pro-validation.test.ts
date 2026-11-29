@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { validateLicense } from '@/lib/export/license';
-import { revalidateIfDue } from '@/lib/export/pro-validation';
+import { revalidateIfDue, trackProVisitIfActive } from '@/lib/export/pro-validation';
+import { recordProVisit } from '@/lib/stats/pro-visit';
 import {
   getProPlan,
   getStoredLicense,
@@ -19,6 +20,8 @@ vi.mock('@/lib/export/license', async importOriginal => {
 });
 
 vi.mock('@/lib/stats', () => ({ analytics: { licenseRevoked: vi.fn() } }));
+
+vi.mock('@/lib/stats/pro-visit', () => ({ recordProVisit: vi.fn() }));
 
 describe('export/pro-validation', () => {
   const KEY = '38b1460a-5104-4067-a91d-77b872934d51';
@@ -136,5 +139,40 @@ describe('export/pro-validation', () => {
     await revalidateIfDue();
 
     expect(validateLicense).toHaveBeenCalledTimes(1);
+  });
+
+  describe('trackProVisitIfActive', () => {
+    it('counts a visit with the active pass', () => {
+      storeLicense(KEY, INSTANCE, 'year');
+
+      trackProVisitIfActive();
+
+      expect(vi.mocked(recordProVisit)).toHaveBeenCalledWith('year');
+    });
+
+    it('names a pre-v1.8 record lifetime', () => {
+      storeLicense(KEY, INSTANCE);
+
+      trackProVisitIfActive();
+
+      expect(vi.mocked(recordProVisit)).toHaveBeenCalledWith('lifetime');
+    });
+
+    it('counts nothing without a license', () => {
+      trackProVisitIfActive();
+
+      expect(vi.mocked(recordProVisit)).not.toHaveBeenCalled();
+    });
+
+    // The order Layout runs them in: a key that validate just ended is not a Pro visit.
+    it('counts nothing after the daily check ended the license', async () => {
+      storeDue('month');
+      vi.mocked(validateLicense).mockResolvedValue({ ok: false, reason: 'invalid' });
+
+      await revalidateIfDue();
+      trackProVisitIfActive();
+
+      expect(vi.mocked(recordProVisit)).not.toHaveBeenCalled();
+    });
   });
 });
