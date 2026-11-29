@@ -183,7 +183,7 @@ function TerminalErrorBody({ reason }: { reason: LicenseFailureReason | 'format'
           href={portalUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline underline-offset-4"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-strong underline underline-offset-4"
         >
           {t('export.license.cantFindKey')}
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
