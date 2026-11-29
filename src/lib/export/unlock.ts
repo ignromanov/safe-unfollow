@@ -10,8 +10,11 @@
 
 import { resolveCheckoutCountry } from './country-price';
 import { getApiBase } from './license';
+import { isProPlan, type ProPlan } from './pro-plans';
 
 const UNLOCK_STORAGE_KEY = 'su-pro-export';
+/** Set when `validate` ended a license, so the UI can say Pro is no longer active (task 06). */
+const LAPSED_STORAGE_KEY = 'su-pro-lapsed';
 const LICENSE_QUERY_PARAM = 'license_key';
 
 /**
@@ -28,6 +31,8 @@ export interface StoredLicense {
   instanceId: string;
   /** Epoch ms of the last successful activate or validate call (v1.8 task 03). */
   validatedAt?: number;
+  /** Which product the key was bought as. Absent = `lifetime`. A label only: `validate` grants Pro. */
+  plan?: ProPlan;
 }
 
 /** Re-validate a stored license at most once every 24 hours. */
@@ -209,10 +214,13 @@ function readStoredLicense(): StoredLicense | null {
       typeof (parsed as StoredLicense).key === 'string' &&
       typeof (parsed as StoredLicense).instanceId === 'string'
     ) {
-      const { key, instanceId, validatedAt } = parsed as StoredLicense;
-      return typeof validatedAt === 'number' && Number.isFinite(validatedAt)
-        ? { v: 1, key, instanceId, validatedAt }
-        : { v: 1, key, instanceId };
+      const { key, instanceId, validatedAt, plan } = parsed as StoredLicense;
+      const license: StoredLicense = { v: 1, key, instanceId };
+      if (typeof validatedAt === 'number' && Number.isFinite(validatedAt)) {
+        license.validatedAt = validatedAt;
+      }
+      if (isProPlan(plan)) license.plan = plan;
+      return license;
     }
   } catch {
     // Anything that isn't even valid JSON is not a license.
@@ -240,16 +248,53 @@ export function isOfflineGraceExpired(now: number = Date.now()): boolean {
   return now - license.validatedAt > OFFLINE_GRACE_MS;
 }
 
-export function isExportUnlocked(now: number = Date.now()): boolean {
+/**
+ * The one entitlement rule: a stored license, and either no `validatedAt` (a
+ * pre-v1.8 record, Pro until its first check) or one within the offline grace.
+ * Task 08's `<head>` check repeats it, inclusive boundary included.
+ */
+export function isProActive(now: number = Date.now()): boolean {
   return getStoredLicense() !== null && !isOfflineGraceExpired(now);
 }
 
-/** Persists an activated license (key + instanceId + validatedAt only, never PII) and notifies subscribers. */
-export function storeLicense(key: string, instanceId: string, now: number = Date.now()): void {
+/** The pre-v1.8 name of `isProActive`, kept for its existing callers. */
+export const isExportUnlocked = isProActive;
+
+/** The active license's plan, or null when Pro is not active. */
+export function getProPlan(): ProPlan | null {
+  if (!isProActive()) return null;
+  return getStoredLicense()?.plan ?? 'lifetime';
+}
+
+/** True after `validate` ended a license on this browser, until dismissed or a new one is stored. */
+export function isProLapsed(): boolean {
+  if (typeof window === 'undefined') return false;
+  return localStorage.getItem(LAPSED_STORAGE_KEY) !== null;
+}
+
+export function dismissProLapsed(): void {
+  if (typeof window === 'undefined') return;
+  localStorage.removeItem(LAPSED_STORAGE_KEY);
+  notifyUnlockChanged();
+}
+
+/**
+ * Persists an activated license (key, instanceId, validatedAt and plan — never PII) and notifies
+ * subscribers. An undefined plan writes no `plan` key, so a pre-v1.8 record keeps its shape.
+ */
+export function storeLicense(
+  key: string,
+  instanceId: string,
+  plan: ProPlan | undefined,
+  now: number = Date.now()
+): void {
   if (typeof window === 'undefined') return;
 
   const license: StoredLicense = { v: 1, key, instanceId, validatedAt: now };
+  if (plan !== undefined) license.plan = plan;
   localStorage.setItem(UNLOCK_STORAGE_KEY, JSON.stringify(license));
+  // A new purchase after a pass ended must not keep showing the end of the old one.
+  localStorage.removeItem(LAPSED_STORAGE_KEY);
   licenseCache = license;
   notifyUnlockChanged();
 }
@@ -258,14 +303,18 @@ export function storeLicense(key: string, instanceId: string, now: number = Date
 export function recordValidationSuccess(now: number = Date.now()): void {
   const existing = getStoredLicense();
   if (!existing) return;
-  storeLicense(existing.key, existing.instanceId, now);
+  storeLicense(existing.key, existing.instanceId, existing.plan, now);
 }
 
-/** Removes the license — used when validation returns an explicit negative. */
+/**
+ * Removes the license — used only when validation returns an explicit negative,
+ * which is why it also records the lapse.
+ */
 export function clearLicense(): void {
   if (typeof window === 'undefined') return;
 
   localStorage.removeItem(UNLOCK_STORAGE_KEY);
+  localStorage.setItem(LAPSED_STORAGE_KEY, '1');
   licenseCache = null;
   notifyUnlockChanged();
 }
