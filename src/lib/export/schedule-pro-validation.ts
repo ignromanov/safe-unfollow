@@ -6,7 +6,10 @@
 
 import { getStoredLicense } from './unlock';
 
-type ProValidationModule = { revalidateIfDue: () => Promise<void> };
+type ProValidationModule = {
+  revalidateIfDue: () => Promise<void>;
+  trackProVisitIfActive: () => void;
+};
 
 /**
  * `load` exists so a test can see that `import()` was never called — the
@@ -18,6 +21,12 @@ export function scheduleProRevalidation(
 ): void {
   if (getStoredLicense() === null) return;
   load()
-    .then(module => module.revalidateIfDue())
+    .then(module =>
+      // A check that threw touched no license, so the visit still counts.
+      module
+        .revalidateIfDue()
+        .catch(() => {})
+        .then(() => module.trackProVisitIfActive())
+    )
     .catch(() => {});
 }
