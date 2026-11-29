@@ -229,8 +229,8 @@ describe('export/unlock', () => {
     });
 
     // A prefill, never `disableCountry`. An Indonesian speaker in the
-    // Netherlands has to be able to correct it, and the price recomputes when
-    // they do — a locked field would charge the wrong price with no way out.
+    // Netherlands has to be able to correct it — a locked field would bill
+    // them in a currency they cannot change.
     it('should leave the country field correctable', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
       stubTimeZone('Asia/Manila');

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useProExport } from '@/hooks/useProExport';
 import { validateLicense } from '@/lib/export/license';
 import {
+  buildCheckoutUrl,
   resetUnlockCache,
   resetValidationFlag,
   storeLicense,
@@ -17,6 +18,13 @@ vi.mock('@/lib/stats', async importOriginal => {
     ...actual,
     analytics: { ...actual.analytics, checkoutStart: vi.fn() },
   };
+});
+
+// Pass-through spy: the real link is still built, so every other case here
+// exercises the actual checkout path; only the arguments are observed.
+vi.mock('@/lib/export/unlock', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/lib/export/unlock')>();
+  return { ...actual, buildCheckoutUrl: vi.fn(actual.buildCheckoutUrl) };
 });
 
 vi.mock('@/lib/export/license', async importOriginal => {
@@ -34,6 +42,8 @@ describe('useProExport', () => {
     resetValidationFlag();
     vi.clearAllMocks();
     vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_x');
+    vi.stubEnv('VITE_DODO_PRODUCT_MONTH', 'pdt_month');
+    vi.stubEnv('VITE_DODO_PRODUCT_YEAR', 'pdt_year');
     window.history.replaceState({}, '', '/results');
   });
 
@@ -113,10 +123,21 @@ describe('useProExport', () => {
     const { result } = renderHook(() => useProExport());
 
     act(() => {
-      result.current.startCheckout('id', 8930);
+      result.current.startCheckout('id', 'month', 8930);
     });
 
     expect(vi.mocked(analytics.checkoutStart)).toHaveBeenCalledWith('id', 8930);
+  });
+
+  // The pass the reader picked is the product they are sent to buy.
+  it('should build the checkout link for the chosen pass', () => {
+    const { result } = renderHook(() => useProExport());
+
+    act(() => {
+      result.current.startCheckout('en', 'year', 500);
+    });
+
+    expect(vi.mocked(buildCheckoutUrl)).toHaveBeenCalledWith('en', 'year');
   });
 
   describe('checkout state', () => {
@@ -130,7 +151,7 @@ describe('useProExport', () => {
       const { result } = renderHook(() => useProExport());
 
       act(() => {
-        result.current.startCheckout('id', 8930);
+        result.current.startCheckout('id', 'month', 8930);
       });
 
       expect(result.current.checkoutState).toBe('opening');
@@ -145,8 +166,8 @@ describe('useProExport', () => {
       const { result } = renderHook(() => useProExport());
 
       act(() => {
-        result.current.startCheckout('id', 8930);
-        result.current.startCheckout('id', 8930);
+        result.current.startCheckout('id', 'month', 8930);
+        result.current.startCheckout('id', 'month', 8930);
       });
 
       expect(vi.mocked(analytics.checkoutStart)).toHaveBeenCalledTimes(1);
@@ -158,7 +179,7 @@ describe('useProExport', () => {
         const { result } = renderHook(() => useProExport());
 
         act(() => {
-          result.current.startCheckout('id', 8930);
+          result.current.startCheckout('id', 'month', 8930);
         });
         act(() => {
           vi.advanceTimersByTime(8_000);
@@ -176,13 +197,13 @@ describe('useProExport', () => {
         const { result } = renderHook(() => useProExport());
 
         act(() => {
-          result.current.startCheckout('id', 8930);
+          result.current.startCheckout('id', 'month', 8930);
         });
         act(() => {
           vi.advanceTimersByTime(8_000);
         });
         act(() => {
-          result.current.startCheckout('id', 8930);
+          result.current.startCheckout('id', 'month', 8930);
         });
 
         expect(result.current.checkoutState).toBe('opening');
@@ -196,7 +217,7 @@ describe('useProExport', () => {
       const { result } = renderHook(() => useProExport());
 
       act(() => {
-        result.current.startCheckout('id', 8930);
+        result.current.startCheckout('id', 'month', 8930);
       });
       act(() => {
         result.current.resetCheckout();
@@ -226,7 +247,7 @@ describe('useProExport', () => {
         const { result } = renderHook(() => useProExport());
 
         act(() => {
-          result.current.startCheckout('id', 8930);
+          result.current.startCheckout('id', 'month', 8930);
         });
         act(() => {
           restoreFromBfcache(true);
@@ -246,7 +267,7 @@ describe('useProExport', () => {
           const { result } = renderHook(() => useProExport());
 
           act(() => {
-            result.current.startCheckout('id', 8930);
+            result.current.startCheckout('id', 'month', 8930);
           });
           act(() => {
             restoreFromBfcache(true);
@@ -267,13 +288,13 @@ describe('useProExport', () => {
         const { result } = renderHook(() => useProExport());
 
         act(() => {
-          result.current.startCheckout('id', 8930);
+          result.current.startCheckout('id', 'month', 8930);
         });
         act(() => {
           restoreFromBfcache(true);
         });
         act(() => {
-          result.current.startCheckout('id', 8930);
+          result.current.startCheckout('id', 'month', 8930);
         });
 
         expect(result.current.checkoutState).toBe('opening');
@@ -288,7 +309,7 @@ describe('useProExport', () => {
         const { result } = renderHook(() => useProExport());
 
         act(() => {
-          result.current.startCheckout('id', 8930);
+          result.current.startCheckout('id', 'month', 8930);
         });
         act(() => {
           restoreFromBfcache(false);
@@ -309,7 +330,7 @@ describe('useProExport', () => {
       const { result } = renderHook(() => useProExport());
 
       act(() => {
-        result.current.startCheckout('id', 8930);
+        result.current.startCheckout('id', 'month', 8930);
       });
 
       expect(result.current.checkoutState).toBe('failed');
