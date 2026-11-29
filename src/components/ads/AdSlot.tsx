@@ -6,6 +6,7 @@ import { useIsClient } from '@/hooks/useIsClient';
 import { isSampleRoute } from '@/lib/ads/eligibility';
 import { pushAdSlot } from '@/lib/ads/loader';
 import { analytics } from '@/lib/analytics';
+import { hasProFlag } from '@/lib/pro/pro-flag';
 import { cn } from '@/lib/utils';
 
 /**
@@ -66,6 +67,7 @@ const MAX_AD_WIDTH = 1200;
  * Renders nothing (null, no reserved space) unless ALL conditions hold:
  * - `VITE_ADSENSE_CLIENT` and the placement `slot` are configured
  * - the current route is not `/sample`
+ * - the page is not Pro (`hasProFlag()`, set in `<head>` or by `applyProNow()`)
  *
  * Consent for EEA/UK/CH visitors is handled by Google's certified CMP on top
  * of the ad script — there is no client-side geo-gate.
@@ -92,7 +94,7 @@ export function AdSlot({
   const containerRef = useRef<HTMLDivElement>(null);
   const pushedRef = useRef(false);
 
-  const eligible = Boolean(client) && Boolean(slot) && !isSampleRoute();
+  const eligible = Boolean(client) && Boolean(slot) && !isSampleRoute() && !hasProFlag();
 
   useEffect(() => {
     if (!mounted || !eligible || approaching) return;
