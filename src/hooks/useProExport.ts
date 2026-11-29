@@ -14,7 +14,7 @@ import {
   isExportUnlocked,
   subscribeUnlock,
 } from '@/lib/export/unlock';
-import type { PassPlan } from '@/lib/export/pro-plans';
+import type { PassPlan, ProSheetSource } from '@/lib/export/pro-plans';
 import { analytics } from '@/lib/stats';
 
 /**
@@ -34,12 +34,17 @@ export interface UseProExportResult {
   isUnlocked: boolean;
   checkoutState: CheckoutState;
   /**
-   * The caller supplies the pass and both dimensions because this hook holds
-   * none of them. The pass picks the product the link opens; locale and row
-   * count ride on `checkout_start` so the paywall funnel can be split by
-   * locale and by how much the reader was actually about to buy — see events.ts.
+   * The caller supplies the pass, the source and the dimensions because this
+   * hook holds none of them. The pass picks the product the link opens; the
+   * rest ride on `checkout_start` so the funnel splits by where the sheet was
+   * opened and by locale. `rowCount` only on the export path — see events.ts.
    */
-  startCheckout: (locale: string, plan: PassPlan, rowCount: number) => void;
+  startCheckout: (
+    locale: string,
+    plan: PassPlan,
+    source: ProSheetSource,
+    rowCount?: number
+  ) => void;
   /** Returns the control to `idle` — for a modal that closed and may reopen. */
   resetCheckout: () => void;
 }
@@ -114,7 +119,12 @@ export function useProExport(): UseProExportResult {
     return () => window.removeEventListener('pageshow', handlePageShow);
   }, []);
 
-  const startCheckout = (locale: string, plan: PassPlan, rowCount: number): void => {
+  const startCheckout = (
+    locale: string,
+    plan: PassPlan,
+    source: ProSheetSource,
+    rowCount?: number
+  ): void => {
     if (isOpeningRef.current) return;
 
     // The locale and device class `checkout_start` also carries, handed to the
@@ -136,7 +146,7 @@ export function useProExport(): UseProExportResult {
 
     // After the guard, never before: an event reporting a checkout that never
     // started would inflate the only funnel step we can act on.
-    analytics.checkoutStart(locale, rowCount);
+    analytics.checkoutStart(locale, source, plan, rowCount);
 
     timeoutRef.current = window.setTimeout(() => {
       isOpeningRef.current = false;

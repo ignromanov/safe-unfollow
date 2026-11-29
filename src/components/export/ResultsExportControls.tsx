@@ -177,7 +177,7 @@ export function ResultsExportControls({
     //   the measured harm (the repeat downloads seen were all capped sample
     //   CSVs), so the narrower scope is intentional, just unwritten until now.
     if (saved !== null && saved.capped && saved.total === rowCount) {
-      analytics.paywallView(i18n.language, rowCount);
+      analytics.paywallView(i18n.language, 'export', rowCount);
       rememberExportModal({ modal: 'paywall', fileHash, saved });
       setIsPaywallOpen(true);
       return;
@@ -224,7 +224,7 @@ export function ResultsExportControls({
       analytics.freeExportDownload(capped, 'html');
 
       if (capped) {
-        analytics.paywallView(i18n.language, rowCount);
+        analytics.paywallView(i18n.language, 'export', rowCount);
         rememberExportModal({ modal: 'paywall', fileHash, saved: receipt });
         setIsPaywallOpen(true);
       }
@@ -259,7 +259,7 @@ export function ResultsExportControls({
     // `saved` is what the modal's headline counts, so it is what the dismiss
     // reports; no `saved` means no modal, and therefore nothing to dismiss.
     if (!open && saved) {
-      analytics.paywallDismiss(i18n.language, saved.total);
+      analytics.paywallDismiss(i18n.language, 'export', saved.total);
       // The modal is what draws the checkout state, so a dismissal has to clear
       // it. Without this a reader who leaves during a slow redirect and reopens
       // the paywall meets a disabled button explaining a checkout they already
@@ -376,7 +376,7 @@ export function ResultsExportControls({
               <PaywallModal
                 open={isPaywallOpen}
                 onOpenChange={handlePaywallOpenChange}
-                onCheckout={() => startCheckout(i18n.language, DEFAULT_PASS, saved.total)}
+                onCheckout={() => startCheckout(i18n.language, DEFAULT_PASS, 'export', saved.total)}
                 onManualEntry={openLicenseDialog}
                 savedFilename={saved.filename}
                 totalRows={saved.total}

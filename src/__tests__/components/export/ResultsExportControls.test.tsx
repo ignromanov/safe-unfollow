@@ -270,7 +270,11 @@ describe('ResultsExportControls', () => {
       // The two dimensions the paywall is tuned against, read from the state
       // the component already holds — asserted here because tsconfig excludes
       // src/__tests__, so a stale zero-argument call site type-checks clean.
-      expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledWith('en', defaultProps.totalCount);
+      expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledWith(
+        'en',
+        'export',
+        defaultProps.totalCount
+      );
       expect(vi.mocked(analytics.exportClick)).toHaveBeenCalledWith(false);
     });
 
@@ -818,6 +822,7 @@ describe('ResultsExportControls', () => {
       expect(vi.mocked(analytics.paywallDismiss)).toHaveBeenCalledTimes(1);
       expect(vi.mocked(analytics.paywallDismiss)).toHaveBeenCalledWith(
         'en',
+        'export',
         defaultProps.totalCount
       );
       expect(screen.queryByText(paywallLabel)).not.toBeInTheDocument();
@@ -838,6 +843,7 @@ describe('ResultsExportControls', () => {
       expect(vi.mocked(analytics.paywallDismiss)).toHaveBeenCalledTimes(1);
       expect(vi.mocked(analytics.paywallDismiss)).toHaveBeenCalledWith(
         'en',
+        'export',
         defaultProps.totalCount
       );
       expect(screen.queryByText(paywallLabel)).not.toBeInTheDocument();
@@ -866,7 +872,7 @@ describe('ResultsExportControls', () => {
 
       // The count handed to checkout is the one the headline showed, not a
       // freshly recomputed selection: what is recorded must be what was seen.
-      expect(startCheckout).toHaveBeenCalledWith('en', 'month', defaultProps.totalCount);
+      expect(startCheckout).toHaveBeenCalledWith('en', 'month', 'export', defaultProps.totalCount);
       expect(vi.mocked(analytics.paywallDismiss)).not.toHaveBeenCalled();
     });
 
