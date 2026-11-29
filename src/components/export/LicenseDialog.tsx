@@ -9,6 +9,7 @@ import { RevokedLicenseNotice, SupportMailtoLink } from '@/components/export/Rev
 import { Input } from '@/components/ui/input';
 import type { LicenseFailureReason } from '@/lib/export/license';
 import { activateLicense, isLicenseKeyFormat } from '@/lib/export/license';
+import { resolvePlan } from '@/lib/export/pro-plans';
 import { SUPPORT_EMAIL } from '@/lib/export/support-email';
 import { getCustomerPortalUrl, getStoredLicense, storeLicense } from '@/lib/export/unlock';
 import { analytics } from '@/lib/stats';
@@ -380,7 +381,7 @@ export function LicenseDialog({
         const result = await activateLicense(key);
 
         if (result.ok) {
-          storeLicense(key.trim(), result.instanceId);
+          storeLicense(key.trim(), result.instanceId, resolvePlan(result.productId));
           if (source === 'redirect') {
             analytics.purchaseSuccess();
           } else {
