@@ -357,6 +357,7 @@
   border-color: transparent;
   background:
     linear-gradient(var(--pro-ground, var(--card)), var(--pro-ground, var(--card))) padding-box,
+    conic-gradient(from var(--su-a), transparent 0 70%, var(--su-g) 80%, transparent 90%) border-box,
     linear-gradient(135deg, var(--brand-start), var(--brand-mid), var(--brand-end)) border-box;
 }
 
@@ -380,13 +381,16 @@
 }
 
 @utility pro-chip-yours {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   background: var(--pro-bg);
   color: var(--pro-fg);
 }
 
 /* ProMark (design system: ProChip): Lucide `sparkles` drawn as a CSS mask, so the
    brand gradient fills the stroke and the glyph costs the entry chunk no JS. Outline
-   = Pro you can get (gradient stroke); filled = Pro that is yours (currentColor). */
+   = Pro you can get (gradient stroke); filled = Pro that is yours (gradient fill). */
 @utility pro-mark {
   display: inline-block;
   flex-shrink: 0;
@@ -396,7 +400,6 @@
 }
 
 @utility pro-mark-filled {
-  background: currentColor;
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z'/%3E%3Cpath d='M20 3v4M22 5h-4'/%3E%3C/svg%3E");
 }
 
@@ -404,8 +407,164 @@
    header passes no variant through the entry chunk. Unlayered, so it wins over
    the pro-mark utility. */
 .pro-chip-yours .pro-mark {
-  background: currentColor;
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z'/%3E%3Cpath d='M20 3v4M22 5h-4'/%3E%3C/svg%3E");
+}
+
+/* ProChip motion (design system: ProChip → Motion). CSS only, so the header chip
+   adds no JS to the entry chunk; the moments that start it are classes and :has().
+   --su-a turns a conic highlight round the gradient outline; --su-g is its colour,
+   transparent at rest, so an outline that is not animating shows no light. */
+@property --su-a {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@property --su-g {
+  syntax: '<color>';
+  initial-value: transparent;
+  inherits: false;
+}
+@keyframes su-run {
+  0% {
+    --su-a: 0deg;
+    --su-g: transparent;
+  }
+  8%,
+  92% {
+    --su-g: rgb(255 255 255 / 0.95);
+  }
+  100% {
+    --su-a: 360deg;
+    --su-g: transparent;
+  }
+}
+@keyframes su-runc {
+  from {
+    --su-a: 0deg;
+    --su-g: rgb(255 255 255 / 0.95);
+  }
+  to {
+    --su-a: 360deg;
+    --su-g: rgb(255 255 255 / 0.95);
+  }
+}
+@keyframes su-pop {
+  0% {
+    transform: scale(0.5) rotate(-30deg);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.18) rotate(6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes su-glow {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--brand-mid) 50%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
+/* One 1.2s sweep in a 30s cycle: 4% of the timeline. */
+@keyframes su-sheen {
+  0% {
+    background-position: 150% 0;
+  }
+  4%,
+  100% {
+    background-position: -50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Available: twice round when results first open (the results view mounts),
+     once when an in-place lock is tapped, and on loop only while hovered or focused. */
+  html:has([data-results-view]) [data-pro-header] .pro-outline {
+    animation: su-run 2.6s cubic-bezier(0.45, 0, 0.25, 1) 0.5s 2;
+  }
+  /* `html` keeps this above the rule before it, so hover still loops on /results. */
+  html [data-pro-header]:is(:hover, :focus-visible) .pro-outline {
+    animation: su-run 2.6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  }
+  /* Activating: the light loops while a key is being checked (LicenseDialog sets
+     the class for exactly that long). */
+  html.su-pro-checking [data-pro-header] .pro-chip {
+    animation: su-runc 1.4s linear infinite;
+  }
+  html.su-pro-checking [data-pro-header] .pro-chip:not(.pro-outline) {
+    border-color: transparent;
+    background:
+      linear-gradient(var(--card), var(--card)) padding-box,
+      conic-gradient(from var(--su-a), transparent 0 70%, var(--su-g) 80%, transparent 90%)
+        border-box,
+      linear-gradient(135deg, var(--brand-start), var(--brand-mid), var(--brand-end)) border-box;
+  }
+  /* Activation: once, the spark pops in and a soft ring fades; then still. */
+  html.su-pro-pop [data-pro-header] .pro-chip-yours {
+    animation: su-glow 1.6s ease-out;
+  }
+  html.su-pro-pop [data-pro-header] .pro-chip-yours .pro-mark {
+    animation: su-pop 0.9s ease-out both;
+  }
+  /* Yours at rest: a sheen 2s after results open, then every 30s. Hidden tabs do
+     not paint, so nothing runs where nobody sees it. */
+  html:has([data-results-view]) [data-pro-header] .pro-chip-yours::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    pointer-events: none;
+    background: linear-gradient(
+        105deg,
+        transparent 35%,
+        rgb(255 255 255 / 0.75) 50%,
+        transparent 65%
+      )
+      no-repeat;
+    background-size: 300% 100%;
+    background-position: 150% 0;
+    animation: su-sheen 30s ease-in-out 2s infinite;
+  }
+  .dark [data-pro-header] .pro-chip-yours::after {
+    background-image: linear-gradient(
+      105deg,
+      transparent 35%,
+      rgb(255 255 255 / 0.22) 50%,
+      transparent 65%
+    );
+  }
+}
+
+/* The same moments as utilities, for Pro chips and tiles inside the sheets (a
+   Tailwind variant can carry them, e.g. has-[:checked]:pro-run-once on a pass). */
+@utility pro-run-twice {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: su-run 2.6s cubic-bezier(0.45, 0, 0.25, 1) 0.5s 2;
+  }
+}
+@utility pro-run-once {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: su-run 2.6s cubic-bezier(0.45, 0, 0.25, 1);
+  }
+}
+@utility pro-run-loop {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: su-runc 1.4s linear infinite;
+  }
+}
+@utility pro-pop {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: su-pop 0.9s ease-out both;
+  }
+}
+@utility pro-pop-ring {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: su-glow 1.6s ease-out;
+  }
 }
 
 /* Pro (v1.8 task 08): set by the #su-pro-flag script in index.html and by applyProNow().

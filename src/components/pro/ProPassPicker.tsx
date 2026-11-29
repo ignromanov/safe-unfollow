@@ -12,7 +12,7 @@ export interface ProPassPickerProps {
 /**
  * PassPicker (design system): two 60px rows on `card`. Unselected: 1px `border`,
  * dot ring in `muted-foreground`. Selected: the 2px gradient outline from ProChip,
- * dot in `brand-mid`. Label 15px 700, price in the display face 17px 800. Native
+ * dot in `brand-mid`; the light runs round the new row once. Label 15px 700, price in the display face 17px 800. Native
  * radios, so arrow keys move the selection and the group is a fieldset.
  */
 export function ProPassPicker({ plan, onChange }: ProPassPickerProps) {
@@ -24,7 +24,7 @@ export function ProPassPicker({ plan, onChange }: ProPassPickerProps) {
       {PASSES.map(pass => (
         <label
           key={pass}
-          className="flex min-h-15 cursor-pointer items-center gap-3 rounded-2xl border border-border bg-card px-4 py-2 [--pro-ground:var(--card)] has-[:checked]:pro-outline has-[:checked]:border-2 has-[:checked]:px-[15px] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
+          className="flex min-h-15 cursor-pointer items-center gap-3 rounded-2xl border border-border bg-card px-4 py-2 [--pro-ground:var(--card)] has-[:checked]:pro-outline has-[:checked]:pro-run-once has-[:checked]:border-2 has-[:checked]:px-[15px] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
         >
           <input
             type="radio"
@@ -36,11 +36,9 @@ export function ProPassPicker({ plan, onChange }: ProPassPickerProps) {
           />
           <span className="flex min-w-0 grow flex-col">
             <span className="text-[15px] leading-5 font-bold">{t(`pro.sheet.plan.${pass}`)}</span>
-            {pass === 'year' ? (
-              <span className="text-xs leading-[17px] text-muted-foreground">
-                {t('pro.sheet.plan.yearNote')}
-              </span>
-            ) : null}
+            <span className="text-xs leading-[17px] text-muted-foreground">
+              {t(pass === 'year' ? 'pro.sheet.plan.yearNote' : 'pro.sheet.plan.monthNote')}
+            </span>
           </span>
           <span className="font-display shrink-0 text-[17px] font-extrabold tabular-nums">
             {formatPassPrice(pass, i18n.language)}

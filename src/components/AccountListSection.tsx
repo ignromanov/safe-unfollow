@@ -282,7 +282,11 @@ export function AccountListSection({
   const notFollowingBackCount = filterCounts.notFollowingBack || 0;
 
   return (
-    <div className="max-w-7xl mx-auto py-6 md:py-16 space-y-6 md:space-y-12 animate-in fade-in duration-500 mb-12 px-4">
+    // data-results-view: styles.css starts the header ProChip's light when this mounts.
+    <div
+      data-results-view=""
+      className="max-w-7xl mx-auto py-6 md:py-16 space-y-6 md:space-y-12 animate-in fade-in duration-500 mb-12 px-4"
+    >
       {/* Sample Data Indicator Banner */}
       {isSample && (
         <Alert className="border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950/50">

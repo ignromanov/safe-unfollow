@@ -34,8 +34,8 @@ import { proTelemetry } from '@/lib/stats/pro-events';
 const S = commonEN.pro.sheet;
 /** The pay button names the chosen pass's price (PR #344: "Pay <price>"). */
 const payLabel = (plan: 'month' | 'year'): string =>
-  S.pay.replace('{{price}}', formatPassPrice(plan, 'en'));
-const PAY = new RegExp(`^${S.pay.replace('{{price}}', '.+')}$`);
+  S.pay.replace('{{pass}}', S.plan[plan]).replace('{{price}}', formatPassPrice(plan, 'en'));
+const PAY = new RegExp(`^${S.pay.replace('{{pass}}', '.+').replace('{{price}}', '.+')}$`);
 
 function renderSheet(overrides: Partial<ProSheetProps> = {}) {
   const props: ProSheetProps = {

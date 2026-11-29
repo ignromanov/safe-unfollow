@@ -44,7 +44,7 @@ describe('LicenseDialog', () => {
   });
 
   afterEach(() => {
-    document.documentElement.classList.remove('su-pro');
+    document.documentElement.classList.remove('su-pro', 'su-pro-checking', 'su-pro-pop');
     delete window.__suPro;
   });
 
@@ -89,7 +89,7 @@ describe('LicenseDialog', () => {
 
       render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={vi.fn()} />);
 
-      await screen.findByText(resultsEN.export.license.successTitle);
+      await screen.findByRole('heading', { name: resultsEN.export.license.successTitle });
       expect(getStoredLicense()).toMatchObject({ plan: 'year' });
       expect(getProPlan()).toBe('year');
     });
@@ -99,7 +99,7 @@ describe('LicenseDialog', () => {
 
       render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={vi.fn()} />);
 
-      await screen.findByText(resultsEN.export.license.successTitle);
+      await screen.findByRole('heading', { name: resultsEN.export.license.successTitle });
       expect(getStoredLicense()).toMatchObject({ plan: 'lifetime' });
     });
   });
@@ -110,7 +110,9 @@ describe('LicenseDialog', () => {
 
     render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={onOpenChange} />);
 
-    expect(await screen.findByText(resultsEN.export.license.successTitle)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: resultsEN.export.license.successTitle })
+    ).toBeInTheDocument();
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
   });
 
@@ -124,7 +126,9 @@ describe('LicenseDialog', () => {
 
       render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={vi.fn()} />);
 
-      expect(await screen.findByText(resultsEN.export.license.successTitle)).toBeInTheDocument();
+      expect(
+        await screen.findByRole('heading', { name: resultsEN.export.license.successTitle })
+      ).toBeInTheDocument();
       expect(screen.getAllByRole('heading')).toHaveLength(1);
       expect(screen.queryByText(resultsEN.export.license.title)).not.toBeInTheDocument();
     });
@@ -223,6 +227,42 @@ describe('LicenseDialog', () => {
       resultsEN.export.license.errorFormat
     );
     expect(activateLicense).not.toHaveBeenCalled();
+  });
+
+  // ProKeyDialog: the field is labelled, and a rejected key marks it invalid.
+  it('should label the key field and mark it invalid when the key is rejected', async () => {
+    const user = userEvent.setup();
+    render(<LicenseDialog open initialKey={null} source="manual" onOpenChange={vi.fn()} />);
+
+    const field = screen.getByRole('textbox', { name: resultsEN.export.license.keyInputLabel });
+    expect(field).not.toHaveAttribute('aria-invalid');
+
+    await user.type(field, 'nope');
+    await user.click(screen.getByRole('button', { name: resultsEN.export.license.submit }));
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  // ProChip motion: the header chip loops while a key is checked, pops once after.
+  it('should mark the page while a key is checked and once it turned Pro on', async () => {
+    let finish: (value: { ok: true; instanceId: string }) => void = () => {};
+    vi.mocked(activateLicense).mockReturnValue(
+      new Promise(resolve => {
+        finish = resolve;
+      })
+    );
+    render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(document.documentElement.classList.contains('su-pro-checking')).toBe(true);
+    });
+    finish({ ok: true, instanceId: INSTANCE });
+
+    await waitFor(() => {
+      expect(document.documentElement.classList.contains('su-pro-checking')).toBe(false);
+    });
+    expect(document.documentElement.classList.contains('su-pro-pop')).toBe(true);
   });
 
   it('should report a manual activation as restored, not as a purchase', async () => {
@@ -325,11 +365,10 @@ describe('LicenseDialog', () => {
     render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={vi.fn()} />);
 
     // Radix portals DialogContent into document.body, not the RTL container.
-    // The description stays fixed (not "Activating…") so the role="status"
-    // region is the only element announcing that state change — otherwise a
-    // screen reader would hear "Activating…" twice.
+    // ProCheckout step 3: the description says what is happening, not the button's
+    // "Turning on…", so the role="status" region is the only one announcing it.
     expect(document.body.querySelector('[data-slot="dialog-description"]')).toHaveTextContent(
-      resultsEN.export.paywall.instantNote
+      resultsEN.export.license.checkingBodyRedirect
     );
 
     await waitFor(() => {
@@ -349,7 +388,7 @@ describe('LicenseDialog', () => {
 
     render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={vi.fn()} />);
 
-    await screen.findByText(resultsEN.export.license.successTitle);
+    await screen.findByRole('heading', { name: resultsEN.export.license.successTitle });
     expect(screen.queryByText(KEY)).not.toBeInTheDocument();
     expect(screen.getByText(new RegExp(KEY.slice(-4)))).toBeInTheDocument();
   });

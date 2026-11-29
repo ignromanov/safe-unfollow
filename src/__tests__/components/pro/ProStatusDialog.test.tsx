@@ -8,6 +8,7 @@ import { createI18nMock } from '@/__tests__/utils/mockI18n';
 vi.mock('react-i18next', () => createI18nMock(commonEN));
 
 import { ProStatusDialog } from '@/components/pro/ProStatusDialog';
+import { resetUnlockCache, storeLicense } from '@/lib/export/unlock';
 
 const S = commonEN.pro.status;
 
@@ -22,6 +23,22 @@ describe('ProStatusDialog', () => {
     const dialog = screen.getByRole('dialog', { name: S.title });
     expect(dialog).toHaveTextContent(S.body);
     expect(dialog.textContent).not.toMatch(/\d{1,2}[./]\d{1,2}[./]\d{2,4}|\d{4}/);
+  });
+
+  // ProStatus: the pass, and the key masked to its last four, never in full.
+  it('names the pass and shows the key masked', () => {
+    storeLicense('aaaabbbb-cccc-dddd-eeee-ffffffffwxyz', 'instance', 'year');
+    try {
+      render(<ProStatusDialog open onOpenChange={vi.fn()} onEnterKey={vi.fn()} />);
+
+      const dialog = screen.getByRole('dialog', { name: S.title });
+      expect(dialog).toHaveTextContent(S.meta.replace('{{plan}}', commonEN.pro.sheet.plan.year));
+      expect(dialog).toHaveTextContent('••••••••wxyz');
+      expect(dialog).not.toHaveTextContent('aaaabbbb');
+    } finally {
+      localStorage.clear();
+      resetUnlockCache();
+    }
   });
 
   it('offers another key', async () => {

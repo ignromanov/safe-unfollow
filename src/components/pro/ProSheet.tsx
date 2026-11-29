@@ -23,23 +23,24 @@ import { cn } from '@/lib/utils';
 import { proTelemetry, type SoonFeature } from '@/lib/stats/pro-events';
 
 import { ProBenefitRows } from './ProBenefitRows';
+import { ProCheckoutOpening } from './ProCheckoutOpening';
 import { ProMark } from './ProMark';
 import { ProPassPicker } from './ProPassPicker';
+import { ProSoonList } from './ProSoonList';
 
-const SOON: readonly SoonFeature[] = [
-  'queue',
-  'no_daily_limit',
-  'suggestions',
-  'smart_lists',
-  'date_sort',
-];
-
-/** Only the title changes with the way in (design §5.3). */
+/** Title and subtitle change with the way in (design §5.3, ProPaywallSheet). */
 const TITLE_KEY = {
   header: 'pro.sheet.title.header',
   expired: 'pro.sheet.title.header',
   export: 'pro.sheet.title.export',
   ads: 'pro.sheet.title.ads',
+} as const satisfies Record<ProSheetSource, string>;
+
+const SUBTITLE_KEY = {
+  header: 'pro.sheet.subtitle.header',
+  expired: 'pro.sheet.subtitle.header',
+  export: 'pro.sheet.subtitle.export',
+  ads: 'pro.sheet.subtitle.ads',
 } as const satisfies Record<ProSheetSource, string>;
 
 const PAY_KEY = {
@@ -59,11 +60,11 @@ export interface ProSheetProps {
 }
 
 /**
- * The one Pro screen (v1.8 · 06). Layout from the PR #344 mockups (bottom sheet
- * below 640px, 56px pass rows, 48px pay button); content from design §5.3: two
- * things Pro includes now, five greyed "soon" rows, two passes in dollars with
- * the 30 days preselected. No dates, timers, struck-through prices or rival
- * comparison. It never opens itself: only `openProSheet` mounts it.
+ * The one Pro screen (v1.8 · 06). Layout from the design system's ProPaywallSheet
+ * and, while the payment page opens, ProCheckout step 1; content from design §5.3:
+ * two things Pro includes now, five greyed "soon" rows, two passes with the 30 days
+ * preselected. No dates, timers, struck-through prices or rival comparison (the
+ * card's rival line waits for lumen-cro). Only `openProSheet` mounts it.
  */
 export function ProSheet({ open, onOpenChange, source, rowCount, onManualEntry }: ProSheetProps) {
   const { t, i18n } = useTranslation('common');
@@ -106,16 +107,20 @@ export function ProSheet({ open, onOpenChange, source, rowCount, onManualEntry }
 
   const isOpening = checkoutState === 'opening';
 
-  // Layout from the design system's ProPaywallSheet: Pro chip and close, title,
-  // benefit rows (lead first), PassPicker, then a footer under a hairline with the
-  // CTA, the trust line, the terms and the key link. Content stays design §5.3.
+  const price = formatPassPrice(plan, i18n.language);
+
   return (
     <ExportSheet open={open} onOpenChange={handleOpenChange} showCloseButton={false}>
       <div className="flex flex-col gap-3.5">
         <div className="flex items-center justify-between">
-          <span className="pro-chip pro-outline h-8 [--pro-ground:var(--background)]">
-            <ProMark />
-            Pro
+          <span className="flex items-center gap-2">
+            <span className="pro-chip pro-outline pro-run-twice h-8 [--pro-ground:var(--background)]">
+              <ProMark />
+              Pro
+            </span>
+            <span className="text-xs leading-[17px] text-muted-foreground">
+              {t('pro.sheet.forApp')}
+            </span>
           </span>
           <DialogClose
             className={cn(DIALOG_CLOSE_CONTROL_CLASS, '-me-2.5 text-muted-foreground opacity-100')}
@@ -125,17 +130,24 @@ export function ProSheet({ open, onOpenChange, source, rowCount, onManualEntry }
           </DialogClose>
         </div>
 
-        <DialogHeader className="text-start">
+        <DialogHeader className="gap-1.5 text-start">
           <DialogTitle className="font-display text-[26px] leading-8 font-extrabold tracking-[-0.04em] text-balance">
             {t(TITLE_KEY[source])}
           </DialogTitle>
+          <DialogDescription className="text-sm leading-[21px]">
+            {t(SUBTITLE_KEY[source])}
+          </DialogDescription>
         </DialogHeader>
 
-        <ProBenefitRows source={source} />
-
-        <SoonList expanded={expanded} onToggle={toggleSoon} />
-
-        <ProPassPicker plan={plan} onChange={choosePlan} />
+        {isOpening ? (
+          <ProCheckoutOpening plan={plan} />
+        ) : (
+          <>
+            <ProBenefitRows source={source} rowCount={rowCount} />
+            <ProSoonList expanded={expanded} onToggle={toggleSoon} />
+            <ProPassPicker plan={plan} onChange={choosePlan} />
+          </>
+        )}
 
         <div className="flex flex-col gap-2.5 border-t border-border pt-3">
           <Button
@@ -152,7 +164,7 @@ export function ProSheet({ open, onOpenChange, source, rowCount, onManualEntry }
             ) : (
               <Sparkles className="size-[18px]" aria-hidden="true" />
             )}
-            {t(PAY_KEY[checkoutState], { price: formatPassPrice(plan, i18n.language) })}
+            {t(PAY_KEY[checkoutState], { pass: t(`pro.sheet.plan.${plan}`), price })}
           </Button>
           {checkoutState === 'failed' ? (
             <p role="alert" className="text-center text-sm leading-5 text-destructive-text">
@@ -160,79 +172,33 @@ export function ProSheet({ open, onOpenChange, source, rowCount, onManualEntry }
             </p>
           ) : null}
           {isOpening ? (
-            <p role="status" className="sr-only">
-              {t('pro.sheet.handoff')}
-            </p>
-          ) : null}
-          <p className="flex gap-2 text-xs leading-[17px]" aria-hidden={isOpening || undefined}>
-            <ShieldCheck className="mt-px size-[18px] shrink-0 text-success" aria-hidden="true" />
-            <span>{t('pro.sheet.handoff')}</span>
-          </p>
-          <div className="flex flex-col gap-1 text-center text-xs leading-[17px] text-muted-foreground">
-            <DialogDescription className="text-xs leading-[17px]">
-              {t('pro.sheet.terms')}
-            </DialogDescription>
-            <p>{t('pro.sheet.currencyNote')}</p>
-          </div>
-          <button
-            type="button"
-            onClick={onManualEntry}
-            className="min-h-11 cursor-pointer self-center rounded-sm px-1 text-[13px] font-medium text-primary-strong hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            {t('pro.sheet.havePurchase')}
-          </button>
+            <DialogClose className="min-h-11 cursor-pointer rounded-2xl text-[15px] font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+              {t('pro.sheet.notNow')}
+            </DialogClose>
+          ) : (
+            <>
+              <p className="flex gap-2 text-xs leading-[17px]">
+                <ShieldCheck
+                  className="mt-px size-[18px] shrink-0 text-success"
+                  aria-hidden="true"
+                />
+                <span>{t('pro.sheet.handoff')}</span>
+              </p>
+              <div className="flex flex-col gap-1 text-center text-xs leading-[17px] text-muted-foreground">
+                <p>{t('pro.sheet.terms')}</p>
+                <p>{t('pro.sheet.currencyNote')}</p>
+              </div>
+              <button
+                type="button"
+                onClick={onManualEntry}
+                className="min-h-11 cursor-pointer self-center rounded-sm px-1 text-[13px] font-medium text-primary-strong hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {t('pro.sheet.havePurchase')}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </ExportSheet>
-  );
-}
-
-interface SoonListProps {
-  expanded: SoonFeature | null;
-  onToggle: (feature: SoonFeature) => void;
-}
-
-/** The five greyed "soon" rows (design §5.3), headed like the sheet's section label. */
-function SoonList({ expanded, onToggle }: SoonListProps) {
-  const { t } = useTranslation('common');
-
-  return (
-    <section aria-labelledby="pro-soon-heading" className="flex flex-col gap-1">
-      <h3
-        id="pro-soon-heading"
-        className="font-sans text-xs leading-4 font-bold tracking-[0.06em] text-muted-foreground uppercase"
-      >
-        {t('pro.sheet.soonHeading')}
-      </h3>
-      <ul className="flex flex-col">
-        {SOON.map(feature => {
-          const isExpanded = expanded === feature;
-          return (
-            <li key={feature}>
-              <button
-                type="button"
-                aria-expanded={isExpanded}
-                onClick={() => onToggle(feature)}
-                className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md text-start text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                {/* Not available yet: the Ended look of the mark, muted, no gradient. */}
-                <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-muted">
-                  <Sparkles className="size-4" aria-hidden="true" />
-                </span>
-                <span className="grow">{t(`pro.sheet.soon.${feature}.title`)}</span>
-                <span className="inline-flex h-[22px] shrink-0 items-center rounded-full bg-muted px-2 text-[11px] leading-none font-bold">
-                  {t('pro.sheet.soonTag')}
-                </span>
-              </button>
-              {isExpanded ? (
-                <p className="ps-12 pb-2 text-xs leading-[17px] text-muted-foreground">
-                  {t(`pro.sheet.soon.${feature}.hint`)}
-                </p>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
   );
 }
