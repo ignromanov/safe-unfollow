@@ -4,7 +4,9 @@ on:
   push:
     branches: [main, develop]
   pull_request:
-    branches: [main, develop]
+    # feat/v18 is the v1.8 integration branch: the filter matches a PR's BASE,
+    # so without it no PR into that branch would run this gate at all.
+    branches: [main, develop, feat/v18]
 
 concurrency:
   # A superseded run proves nothing. Cancel only PR runs: a cancelled push to
