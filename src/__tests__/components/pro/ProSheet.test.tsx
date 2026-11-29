@@ -1,0 +1,194 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import commonEN from '@/locales/en/common.json';
+import { createI18nMock } from '@/__tests__/utils/mockI18n';
+
+vi.mock('react-i18next', () => createI18nMock(commonEN));
+
+const hook = vi.hoisted(() => ({
+  startCheckout: vi.fn(),
+  resetCheckout: vi.fn(),
+  checkoutState: 'idle' as 'idle' | 'opening' | 'failed',
+}));
+vi.mock('@/hooks/useProExport', () => ({
+  useProExport: () => ({
+    isEnabled: true,
+    isUnlocked: false,
+    checkoutState: hook.checkoutState,
+    startCheckout: hook.startCheckout,
+    resetCheckout: hook.resetCheckout,
+  }),
+}));
+vi.mock('@/lib/stats', () => ({ analytics: { paywallView: vi.fn(), paywallDismiss: vi.fn() } }));
+vi.mock('@/lib/stats/pro-events', () => ({
+  proTelemetry: { featureInterest: vi.fn(), planSelect: vi.fn() },
+}));
+
+import { ProSheet, type ProSheetProps } from '@/components/pro/ProSheet';
+import { formatPassPrice } from '@/lib/export/pro-plans';
+import { analytics } from '@/lib/stats';
+import { proTelemetry } from '@/lib/stats/pro-events';
+
+const S = commonEN.pro.sheet;
+
+function renderSheet(overrides: Partial<ProSheetProps> = {}) {
+  const props: ProSheetProps = {
+    open: true,
+    onOpenChange: vi.fn(),
+    source: 'header',
+    onManualEntry: vi.fn(),
+    ...overrides,
+  };
+  return { props, ...render(<ProSheet {...props} />) };
+}
+
+describe('ProSheet', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    hook.checkoutState = 'idle';
+  });
+
+  it.each([
+    ['header', S.title.header],
+    ['expired', S.title.header],
+    ['export', S.title.export],
+    ['ads', S.title.ads],
+  ] as const)('titles the sheet by where it was opened from (%s)', (source, title) => {
+    renderSheet({ source });
+
+    expect(screen.getByRole('dialog', { name: title })).toBeInTheDocument();
+  });
+
+  it('lists what Pro includes today', () => {
+    renderSheet();
+
+    expect(screen.getByText(S.included.export)).toBeInTheDocument();
+    expect(screen.getByText(S.included.adFree)).toBeInTheDocument();
+  });
+
+  it('lists the five soon features in order, each expandable with one interest event', async () => {
+    const user = userEvent.setup();
+    renderSheet();
+    const order = ['queue', 'no_daily_limit', 'suggestions', 'smart_lists', 'date_sort'] as const;
+    const rows = order.map(feature =>
+      screen.getByRole('button', { name: new RegExp(S.soon[feature].title.replace(/[“”]/g, '.')) })
+    );
+
+    for (let i = 1; i < rows.length; i++) {
+      expect(
+        rows[i - 1].compareDocumentPosition(rows[i]) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    }
+
+    await user.click(rows[3]);
+    expect(rows[3]).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText(S.soon.smart_lists.hint)).toBeInTheDocument();
+    expect(vi.mocked(proTelemetry.featureInterest)).toHaveBeenCalledWith('smart_lists');
+
+    await user.click(rows[3]);
+    expect(rows[3]).toHaveAttribute('aria-expanded', 'false');
+    expect(vi.mocked(proTelemetry.featureInterest)).toHaveBeenCalledTimes(1);
+  });
+
+  it('preselects the 30-day pass and prices both from formatPassPrice', () => {
+    renderSheet();
+
+    const month = screen.getByRole('radio', { name: new RegExp(S.plan.month) });
+    const year = screen.getByRole('radio', { name: new RegExp(S.plan.year) });
+    expect(month).toBeChecked();
+    expect(year).not.toBeChecked();
+    expect(screen.getByText(formatPassPrice('month', 'en'))).toBeInTheDocument();
+    expect(screen.getByText(formatPassPrice('year', 'en'))).toBeInTheDocument();
+    expect(screen.getByText(S.currencyNote)).toBeInTheDocument();
+    expect(screen.getByText(S.terms)).toBeInTheDocument();
+  });
+
+  it('reports a pass choice and pays for the chosen pass', async () => {
+    const user = userEvent.setup();
+    renderSheet({ source: 'export', rowCount: 8930 });
+
+    await user.click(screen.getByRole('radio', { name: new RegExp(S.plan.year) }));
+    expect(vi.mocked(proTelemetry.planSelect)).toHaveBeenCalledWith('year');
+
+    await user.click(screen.getByRole('button', { name: S.pay }));
+    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'year', 'export', 8930);
+  });
+
+  // Review Focus 1: from the header there is no list, so no row count anywhere.
+  it('checks out from the header with no row count', async () => {
+    const user = userEvent.setup();
+    renderSheet({ source: 'header' });
+
+    await user.click(screen.getByRole('button', { name: S.pay }));
+
+    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'month', 'header', undefined);
+    expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledWith('en', 'header', undefined);
+  });
+
+  it('counts one view per opening', () => {
+    const { rerender, props } = renderSheet({ source: 'ads' });
+    rerender(<ProSheet {...props} />);
+
+    expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledWith('en', 'ads', undefined);
+  });
+
+  it('acknowledges the press while checkout opens, and says the export stays here', () => {
+    hook.checkoutState = 'opening';
+    renderSheet();
+
+    const pay = screen.getByRole('button', { name: S.opening });
+    expect(pay).toBeDisabled();
+    expect(pay).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('status')).toHaveTextContent(S.handoff);
+  });
+
+  it('names a cause when checkout did not open', () => {
+    hook.checkoutState = 'failed';
+    renderSheet();
+
+    expect(screen.getByRole('button', { name: S.failed })).toBeEnabled();
+    expect(screen.getByRole('alert')).toHaveTextContent(S.failedCause);
+  });
+
+  // Review Focus 2: a dismiss mid-redirect clears the checkout state too.
+  it('reports a dismissal and resets checkout when closed', async () => {
+    const user = userEvent.setup();
+    const { props } = renderSheet({ source: 'export', rowCount: 42 });
+
+    await user.click(screen.getByRole('button', { name: S.close }));
+
+    expect(vi.mocked(analytics.paywallDismiss)).toHaveBeenCalledWith('en', 'export', 42);
+    expect(hook.resetCheckout).toHaveBeenCalled();
+    expect(props.onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  // Review Focus 3: entering a key is a purchase path, not a refusal.
+  it('hands over to key entry without counting a dismissal', async () => {
+    const user = userEvent.setup();
+    const { props } = renderSheet();
+
+    await user.click(screen.getByRole('button', { name: S.havePurchase }));
+
+    expect(props.onManualEntry).toHaveBeenCalled();
+    expect(vi.mocked(analytics.paywallDismiss)).not.toHaveBeenCalled();
+  });
+
+  it('shows no date, countdown or struck-through price', () => {
+    const { container } = renderSheet();
+    const text = within(document.body).getByRole('dialog').textContent ?? '';
+
+    expect(text).not.toMatch(/\d{1,2}[./]\d{1,2}[./]\d{2,4}/);
+    expect(text).not.toMatch(/left|осталось/i);
+    expect(document.querySelector('s, del')).toBeNull();
+    expect(container.ownerDocument.body.innerHTML).not.toContain('line-through');
+  });
+
+  it('gives the pay button a 48px touch target', () => {
+    renderSheet();
+
+    expect(screen.getByRole('button', { name: S.pay }).className).toContain('min-h-12');
+  });
+});
