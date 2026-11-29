@@ -18,6 +18,7 @@ import { useLanguageRedirect } from '@/hooks/useLanguageRedirect';
 import { useLayoutAnalytics } from '@/hooks/useLayoutAnalytics';
 import { useLayoutNavigation } from '@/hooks/useLayoutNavigation';
 import { useLayoutState } from '@/hooks/useLayoutState';
+import { scheduleProRevalidation } from '@/lib/export/schedule-pro-validation';
 import { consumeLicenseParam, getStoredLicense, isExportFeatureEnabled } from '@/lib/export/unlock';
 import { RTL_LANGUAGES, type SupportedLanguage } from '@/locales';
 
@@ -108,6 +109,13 @@ export function Layout({ lang }: LayoutProps) {
     if (getStoredLicense()?.key === trimmed) return;
 
     setIsLicenseDialogOpen(true);
+  }, []);
+
+  // Daily license validation on every page (v1.8 · 03 ключ Pro): an expired pass
+  // must stop being Pro on / and /upload too, not only where the export mounts.
+  // Passive: nothing here needs to happen before paint.
+  useEffect(() => {
+    scheduleProRevalidation();
   }, []);
 
   // SSG: Switch language synchronously BEFORE rendering
