@@ -10,7 +10,7 @@
 
 import { resolveCheckoutCountry } from './country-price';
 import { getApiBase } from './license';
-import { isProPlan, type ProPlan } from './pro-plans';
+import { isProPlan, passProductId, type PassPlan, type ProPlan } from './pro-plans';
 
 const UNLOCK_STORAGE_KEY = 'su-pro-export';
 /** Set when `validate` ended a license, so the UI can say Pro is no longer active (task 06). */
@@ -106,8 +106,9 @@ export function isExportFeatureEnabled(): boolean {
 const DESKTOP_MIN_WIDTH_PX = 768;
 
 /**
- * The checkout URL with the return address and the buyer's context attached,
- * or null if not configured.
+ * The checkout URL for one pass, with the return address and the buyer's
+ * context attached, or null if checkout or that pass's product is not
+ * configured.
  *
  * `redirect_url` is built from the live location rather than baked into the
  * configured value, for two reasons found the hard way. Without the parameter,
@@ -117,14 +118,15 @@ const DESKTOP_MIN_WIDTH_PX = 768;
  * ever complete a purchase loop; testing the paid path would require shipping
  * it first.
  *
- * The current pathname is the results route in the buyer's own language, so
- * this also returns them to /ru/results rather than bouncing them through the
- * language redirect with their key in tow.
+ * The current pathname is the page the buyer is on, in their own language, so
+ * this returns them to /ru/results (or /ru/ from the header) rather than
+ * bouncing them through the language redirect with their key in tow.
  *
  * `country` is a prefill and never `disableCountry`: an Indonesian speaker in
- * the Netherlands has to be able to correct it, and the processor recomputes
- * the price when they do. It is omitted rather than sent empty when the
- * timezone resolves to no priced market, because an absent parameter is what
+ * the Netherlands has to be able to correct it. There is no local price any
+ * more; the prefill is what Dodo's Adaptive Currency reads to pick the
+ * buyer's currency. It is omitted rather than sent empty when the
+ * timezone resolves to none of the prefilled markets, because an absent parameter is what
  * lets the processor fall back to its own detection.
  *
  * The two `metadata_*` values are the join our own funnel has never had.
@@ -143,13 +145,16 @@ const DESKTOP_MIN_WIDTH_PX = 768;
  * via `row_count` on `paywall_view` plus device, locale, country and time.
  * Ruled 2026-09-03 (velum-cdpo), GH#176.
  */
-export function buildCheckoutUrl(locale: string): string | null {
+export function buildCheckoutUrl(locale: string, plan: PassPlan): string | null {
   const configured = getCheckoutUrl();
-  if (configured === null || typeof window === 'undefined') return configured;
+  const productId = passProductId(plan);
+  if (configured === null || productId === null || typeof window === 'undefined') return null;
 
   try {
-    const url = new URL(configured);
-    // set(), not append(): a dashboard-issued link already carries one.
+    // Only the host survives from the configured link: it decides test or live
+    // mode. Its path is the pre-v1.8 product and its query a dashboard default,
+    // so neither may ride along on a pass checkout.
+    const url = new URL(`/buy/${encodeURIComponent(productId)}`, new URL(configured).origin);
     url.searchParams.set('redirect_url', window.location.origin + window.location.pathname);
 
     const country = resolveCheckoutCountry();
@@ -167,10 +172,11 @@ export function buildCheckoutUrl(locale: string): string | null {
       window.innerWidth >= DESKTOP_MIN_WIDTH_PX ? 'desktop' : 'mobile'
     );
     url.searchParams.set('metadata_locale', locale);
+    url.searchParams.set('metadata_plan', plan);
 
     return url.toString();
   } catch {
-    return configured;
+    return null;
   }
 }
 
