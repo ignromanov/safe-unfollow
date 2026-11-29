@@ -283,9 +283,23 @@
             font-size: 14px;
         }
     </style>
+    <script id="su-pro-flag">
+      (function () {
+        try {
+          var r = JSON.parse(localStorage.getItem('su-pro-export') || 'null');
+          if (!r || typeof r !== 'object') return;
+          if (typeof r.key !== 'string' || typeof r.instanceId !== 'string') return;
+          var t = r.validatedAt;
+          if (typeof t === 'number' && isFinite(t) && Date.now() - t > 604800000) return;
+          document.documentElement.classList.add('su-pro');
+          window.__suPro = true;
+        } catch (e) {}
+      })();
+    </script>
     <script>
       (function () {
         if (location.hostname !== 'safeunfollow.app' || window.top !== window.self) return;
+        if (window.__suPro) return;
         try {
           if (localStorage.getItem('umami-opt-out') === 'true') {
             window['ga-disable-G-JQFNBYQQXZ'] = true;

@@ -8,6 +8,7 @@ describe('ads/loader', () => {
   beforeEach(() => {
     delete (window as { adsbygoogle?: unknown[] }).adsbygoogle;
     document.getElementById('adsbygoogle-js')?.remove();
+    delete window.__suPro;
   });
 
   it('initializes the adsbygoogle queue and pushes a fill request', () => {
@@ -20,6 +21,15 @@ describe('ads/loader', () => {
     window.adsbygoogle = [{}];
     pushAdSlot(CLIENT);
     expect(window.adsbygoogle).toHaveLength(2);
+  });
+
+  it('injects nothing once the page is Pro, even for a slot mounted before activation', () => {
+    window.__suPro = true;
+
+    pushAdSlot(CLIENT);
+
+    expect(document.getElementById('adsbygoogle-js')).toBeNull();
+    expect(window.adsbygoogle).toBeUndefined();
   });
 
   it('injects the adsbygoogle script exactly once with the client id', () => {

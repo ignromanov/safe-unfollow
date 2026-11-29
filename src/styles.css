@@ -326,3 +326,14 @@
     box-shadow: none !important;
   }
 }
+
+/* Pro (v1.8 task 08): set by the #su-pro-flag script in index.html and by applyProNow().
+   Hides the ad containers that were already on the page when an activation landed. */
+html.su-pro [data-ad-name] {
+  display: none !important;
+}
+
+/* UploadAdSlot prerenders its 312px reserve outside [data-ad-name]; collapse it before first paint. */
+html.su-pro [data-upload-ad-reserve] {
+  display: none !important;
+}

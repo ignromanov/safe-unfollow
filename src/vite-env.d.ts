@@ -59,6 +59,11 @@ interface ImportMeta {
  */
 declare const __APP_VERSION__: string;
 
+interface Window {
+  /** Set by the `#su-pro-flag` script in `<head>` and by `applyProNow()`: this page is Pro, so no ads or GA4 load. */
+  __suPro?: boolean;
+}
+
 /**
  * `package.json`'s semver, inlined by `define` in vite.config.ts and vitest.config.ts.
  * Distinct from `__APP_VERSION__`, which becomes a commit sha in CI builds: this one is

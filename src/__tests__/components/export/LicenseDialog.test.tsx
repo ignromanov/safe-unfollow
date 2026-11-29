@@ -43,6 +43,11 @@ describe('LicenseDialog', () => {
     vi.clearAllMocks();
   });
 
+  afterEach(() => {
+    document.documentElement.classList.remove('su-pro');
+    delete window.__suPro;
+  });
+
   it('should activate immediately when opened with a key from the redirect', async () => {
     vi.mocked(activateLicense).mockResolvedValue({ ok: true, instanceId: INSTANCE });
 
@@ -61,6 +66,8 @@ describe('LicenseDialog', () => {
       });
     });
     expect(analytics.purchaseSuccess).toHaveBeenCalled();
+    // Ads and GA4 stop on this page now, not on the next load (v1.8 · 08).
+    expect(document.documentElement.classList.contains('su-pro')).toBe(true);
   });
 
   describe('the plan the key was bought as (v1.8 · 03 ключ Pro)', () => {
@@ -155,6 +162,7 @@ describe('LicenseDialog', () => {
     );
     expect(analytics.licenseError).toHaveBeenCalledWith('limit_reached');
     expect(getStoredLicense()).toBeNull();
+    expect(document.documentElement.classList.contains('su-pro')).toBe(false);
   });
 
   it('should show the not-found message for an unknown key', async () => {
