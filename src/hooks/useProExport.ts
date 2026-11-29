@@ -14,6 +14,7 @@ import {
   isExportUnlocked,
   subscribeUnlock,
 } from '@/lib/export/unlock';
+import type { PassPlan } from '@/lib/export/pro-plans';
 import { analytics } from '@/lib/stats';
 
 /**
@@ -33,11 +34,12 @@ export interface UseProExportResult {
   isUnlocked: boolean;
   checkoutState: CheckoutState;
   /**
-   * Both dimensions are supplied by the caller because this hook holds neither.
-   * They ride on `checkout_start` so the paywall funnel can be split by locale
-   * and by how much the reader was actually about to buy — see events.ts.
+   * The caller supplies the pass and both dimensions because this hook holds
+   * none of them. The pass picks the product the link opens; locale and row
+   * count ride on `checkout_start` so the paywall funnel can be split by
+   * locale and by how much the reader was actually about to buy — see events.ts.
    */
-  startCheckout: (locale: string, rowCount: number) => void;
+  startCheckout: (locale: string, plan: PassPlan, rowCount: number) => void;
   /** Returns the control to `idle` — for a modal that closed and may reopen. */
   resetCheckout: () => void;
 }
@@ -112,20 +114,19 @@ export function useProExport(): UseProExportResult {
     return () => window.removeEventListener('pageshow', handlePageShow);
   }, []);
 
-  const startCheckout = (locale: string, rowCount: number): void => {
+  const startCheckout = (locale: string, plan: PassPlan, rowCount: number): void => {
     if (isOpeningRef.current) return;
 
     // The locale and device class `checkout_start` also carries, handed to the
     // processor as metadata so a settled payment can be joined back to the
     // paywall view that produced it. `rowCount` stays out of that link and
     // reaches only our own event below — see buildCheckoutUrl's note.
-    const checkoutUrl = buildCheckoutUrl(locale);
+    const checkoutUrl = buildCheckoutUrl(locale, plan);
     if (!checkoutUrl) {
-      // Unreachable from the UI, and still not a bare `return`. `getApiBase`
-      // and `getCheckoutUrl` read the same VITE_DODO_CHECKOUT_URL
-      // (license.ts:101, unlock.ts:118), so an unset value disables the feature
-      // and the paywall never mounts (ResultsExportControls.tsx:81). The state
-      // machine has no hole through which a press can produce nothing.
+      // Not a bare `return`: the state machine has no hole through which a
+      // press can produce nothing. An unset VITE_DODO_CHECKOUT_URL disables the
+      // feature before the paywall mounts, but an unset pass product id does
+      // not, and lands here — a named failure rather than the old $7 product.
       setCheckoutState('failed');
       return;
     }
