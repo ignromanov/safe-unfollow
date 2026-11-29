@@ -41,7 +41,7 @@ describe('export/country-price', () => {
       expect(resolveCheckoutCountry()).toBe(country);
     });
 
-    // Null is the answer for everyone outside the three priced markets, which
+    // Null is the answer for everyone outside the three prefilled markets, which
     // is most buyers and both settled sales so far. It is a complete answer,
     // not a failure: it is what makes the `country` parameter absent, which is
     // what lets the processor apply its own detection.

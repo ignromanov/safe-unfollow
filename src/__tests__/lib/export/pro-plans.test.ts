@@ -32,6 +32,15 @@ describe('export/pro-plans', () => {
       expect(resolvePlan('pdt_legacy')).toBe('lifetime');
     });
 
+    // The link opens the trimmed id (passProductId), and Dodo hands that id
+    // back from activate. A pasted variable with a trailing newline must not
+    // turn every pass into lifetime on the way back.
+    it('maps a product id configured with stray whitespace to its pass', () => {
+      vi.stubEnv('VITE_DODO_PRODUCT_MONTH', ' pdt_month\n');
+
+      expect(resolvePlan('pdt_month')).toBe('month');
+    });
+
     it('maps a missing product id to lifetime', () => {
       expect(resolvePlan(undefined)).toBe('lifetime');
     });

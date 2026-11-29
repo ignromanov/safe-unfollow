@@ -53,7 +53,22 @@ export function isProPlan(value: unknown): value is ProPlan {
  */
 export function resolvePlan(productId: string | undefined): ProPlan {
   if (!productId) return 'lifetime';
-  if (productId === import.meta.env.VITE_DODO_PRODUCT_MONTH) return 'month';
-  if (productId === import.meta.env.VITE_DODO_PRODUCT_YEAR) return 'year';
+  if (productId === passProductId('month')) return 'month';
+  if (productId === passProductId('year')) return 'year';
   return 'lifetime';
+}
+
+/**
+ * The Dodo product a pass is sold as, trimmed, or null when unset. The one
+ * reader of `VITE_DODO_PRODUCT_MONTH` / `_YEAR`: the checkout link opens this
+ * id and `resolvePlan` names it on the way back, so a pasted value with a
+ * stray newline cannot make the two disagree.
+ */
+export function passProductId(plan: PassPlan): string | null {
+  const raw =
+    plan === 'month'
+      ? import.meta.env.VITE_DODO_PRODUCT_MONTH
+      : import.meta.env.VITE_DODO_PRODUCT_YEAR;
+  const id = raw?.trim();
+  return id ? id : null;
 }

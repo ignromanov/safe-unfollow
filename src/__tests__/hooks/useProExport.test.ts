@@ -319,12 +319,24 @@ describe('useProExport', () => {
       });
     });
 
-    // Unreachable through the UI, and deliberately still covered. `getApiBase`
-    // and `getCheckoutUrl` read the same VITE_DODO_CHECKOUT_URL
-    // (license.ts:101, unlock.ts:118), so an unset value disables the feature
-    // and ResultsExportControls.tsx:81 never mounts the paywall. A bare
-    // `return` inside a state machine is still a hole: it would leave the
+    // An unset VITE_DODO_CHECKOUT_URL is unreachable through the UI (it
+    // disables the feature before the paywall mounts) and deliberately still
+    // covered: a bare `return` inside a state machine is a hole that leaves the
     // control looking pressable with nothing pending.
+    // Reachable through the UI: the checkout URL is set, so the paywall mounts,
+    // but this pass has no product. Named failure, no checkout_start.
+    it('should report failure when the chosen pass has no product configured', () => {
+      vi.stubEnv('VITE_DODO_PRODUCT_YEAR', '');
+      const { result } = renderHook(() => useProExport());
+
+      act(() => {
+        result.current.startCheckout('en', 'year', 500);
+      });
+
+      expect(result.current.checkoutState).toBe('failed');
+      expect(vi.mocked(analytics.checkoutStart)).not.toHaveBeenCalled();
+    });
+
     it('should report failure instead of doing nothing when no checkout URL is configured', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', '');
       const { result } = renderHook(() => useProExport());

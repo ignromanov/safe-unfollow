@@ -10,7 +10,7 @@
 
 import { resolveCheckoutCountry } from './country-price';
 import { getApiBase } from './license';
-import { isProPlan, type PassPlan, type ProPlan } from './pro-plans';
+import { isProPlan, passProductId, type PassPlan, type ProPlan } from './pro-plans';
 
 const UNLOCK_STORAGE_KEY = 'su-pro-export';
 /** Set when `validate` ended a license, so the UI can say Pro is no longer active (task 06). */
@@ -126,7 +126,7 @@ const DESKTOP_MIN_WIDTH_PX = 768;
  * the Netherlands has to be able to correct it. There is no local price any
  * more; the prefill is what Dodo's Adaptive Currency reads to pick the
  * buyer's currency. It is omitted rather than sent empty when the
- * timezone resolves to no priced market, because an absent parameter is what
+ * timezone resolves to none of the prefilled markets, because an absent parameter is what
  * lets the processor fall back to its own detection.
  *
  * The two `metadata_*` values are the join our own funnel has never had.
@@ -178,19 +178,6 @@ export function buildCheckoutUrl(locale: string, plan: PassPlan): string | null 
   } catch {
     return null;
   }
-}
-
-/**
- * The Dodo product a pass is sold as — the same variables `resolvePlan` reads,
- * so the link and the plan label name one id. Null when unset: the fallback
- * would be the configured link, which is the old $7 product.
- */
-function passProductId(plan: PassPlan): string | null {
-  const id =
-    plan === 'month'
-      ? import.meta.env.VITE_DODO_PRODUCT_MONTH
-      : import.meta.env.VITE_DODO_PRODUCT_YEAR;
-  return id?.trim() ? id.trim() : null;
 }
 
 /** The Dodo Payments hosted checkout URL as configured, or null if unset. */

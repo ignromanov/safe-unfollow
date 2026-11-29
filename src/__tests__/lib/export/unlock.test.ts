@@ -204,9 +204,7 @@ describe('export/unlock', () => {
       vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(width);
     }
 
-    // The whole point of resolving a country in this module rather than reading
-    // one off the checkout page: the amount on our button and the amount the
-    // processor charges come from the same value, so they cannot disagree.
+    // The prefill Adaptive Currency reads to show the buyer their own currency.
     it('should prefill the country the timezone resolves to', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
       stubTimeZone('Asia/Jakarta');
@@ -219,7 +217,7 @@ describe('export/unlock', () => {
     // Omitted, not sent empty. An absent parameter is what lets the processor
     // fall back to its own detection; `country=` would override it with
     // nothing, which is worse than never having asked.
-    it('should omit the country outside the priced markets', () => {
+    it('should omit the country outside the prefilled markets', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
       stubTimeZone('Europe/Berlin');
 
@@ -279,7 +277,7 @@ describe('export/unlock', () => {
       const built = new URL(buildCheckoutUrl('id', 'year') ?? '');
 
       // An allow-list rather than an exact set: `country` is omitted when the
-      // time zone resolves to no priced market, so an equality assertion would
+      // time zone resolves to no prefilled market, so an equality assertion would
       // pin the test to the runner's zone instead of to the rule.
       const allowed = [
         'country',
@@ -306,8 +304,9 @@ describe('export/unlock', () => {
     });
 
     // None of the above may cost us the return address. A malformed configured
-    // value returns null (no checkout beats the wrong product), and the parameter that carries the licence key home is the one thing whose
-    // loss is unrecoverable — the buyer pays and never gets the file.
+    // value returns null (no checkout beats the wrong product), and the
+    // parameter that carries the licence key home is the one thing whose loss
+    // is unrecoverable — the buyer pays and never gets the file.
     it('should keep the return address alongside the new parameters', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
       stubTimeZone('Asia/Kolkata');
