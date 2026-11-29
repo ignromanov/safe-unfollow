@@ -2,7 +2,13 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useProExport } from '@/hooks/useProExport';
-import { resetUnlockCache, storeLicense } from '@/lib/export/unlock';
+import { validateLicense } from '@/lib/export/license';
+import {
+  resetUnlockCache,
+  resetValidationFlag,
+  storeLicense,
+  VALIDATION_INTERVAL_MS,
+} from '@/lib/export/unlock';
 import { analytics } from '@/lib/stats';
 
 vi.mock('@/lib/stats', async importOriginal => {
@@ -13,10 +19,19 @@ vi.mock('@/lib/stats', async importOriginal => {
   };
 });
 
+vi.mock('@/lib/export/license', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/lib/export/license')>();
+  return {
+    ...actual,
+    validateLicense: vi.fn().mockResolvedValue({ ok: false, reason: 'network' }),
+  };
+});
+
 describe('useProExport', () => {
   beforeEach(() => {
     localStorage.clear();
     resetUnlockCache();
+    resetValidationFlag();
     vi.clearAllMocks();
     vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_x');
     window.history.replaceState({}, '', '/results');
@@ -61,6 +76,25 @@ describe('useProExport', () => {
     });
 
     expect(result.current.isUnlocked).toBe(true);
+  });
+
+  // Daily validation moved to lib/export/pro-validation, loaded by Layout on every
+  // page. A copy left here would run first on /results (a child's effect precedes
+  // its parent's) and hide a broken Layout path.
+  it('should no longer validate the license itself — Layout does', async () => {
+    storeLicense(
+      '38b1460a-5104-4067-a91d-77b872934d51',
+      'f90ec370-fd83-46a5-8bbd-44a241e78665',
+      'month',
+      Date.now() - VALIDATION_INTERVAL_MS
+    );
+
+    renderHook(() => useProExport());
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(validateLicense).not.toHaveBeenCalled();
   });
 
   it('should leave the `license` param in the URL for the Layout-level capture', () => {

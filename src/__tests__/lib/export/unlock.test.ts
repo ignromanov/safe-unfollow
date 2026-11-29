@@ -4,16 +4,26 @@ import {
   clearLicense,
   consumeLicenseParam,
   getCheckoutUrl,
+  getCustomerPortalUrl,
+  dismissProLapsed,
+  getProPlan,
   getStoredLicense,
   isExportFeatureEnabled,
   isExportUnlocked,
+  isOfflineGraceExpired,
+  isProActive,
+  isProLapsed,
   markValidatedThisSession,
+  needsDailyValidation,
+  OFFLINE_GRACE_MS,
+  recordValidationSuccess,
   resetUnlockCache,
   resetValidationFlag,
   shouldValidateThisSession,
   storeLicense,
   stripCheckoutReturnParams,
   subscribeUnlock,
+  VALIDATION_INTERVAL_MS,
 } from '@/lib/export/unlock';
 
 describe('export/unlock', () => {
@@ -267,7 +277,12 @@ describe('export/unlock', () => {
       storeLicense(KEY, INSTANCE);
 
       expect(isExportUnlocked()).toBe(true);
-      expect(getStoredLicense()).toEqual({ v: 1, key: KEY, instanceId: INSTANCE });
+      expect(getStoredLicense()).toEqual({
+        v: 1,
+        key: KEY,
+        instanceId: INSTANCE,
+        validatedAt: expect.any(Number),
+      });
     });
 
     it('should lock again after clearLicense', () => {
@@ -503,6 +518,189 @@ describe('export/unlock', () => {
       storeLicense(KEY, INSTANCE);
 
       expect(seen).toBe(true);
+    });
+  });
+
+  describe('daily validation & 7-day offline grace (v1.8 task 03)', () => {
+    const T0 = 1_700_000_000_000;
+
+    it('persists validatedAt on storeLicense and stays unlocked within 7 days', () => {
+      storeLicense(KEY, INSTANCE, undefined, T0);
+
+      expect(getStoredLicense()).toEqual({
+        v: 1,
+        key: KEY,
+        instanceId: INSTANCE,
+        validatedAt: T0,
+      });
+      expect(isOfflineGraceExpired(T0 + OFFLINE_GRACE_MS)).toBe(false);
+      expect(isExportUnlocked(T0 + OFFLINE_GRACE_MS)).toBe(true);
+    });
+
+    it('locks Pro after the 7-day offline grace expires without clearing the stored key', () => {
+      storeLicense(KEY, INSTANCE, undefined, T0);
+
+      const pastGrace = T0 + OFFLINE_GRACE_MS + 1;
+      expect(isOfflineGraceExpired(pastGrace)).toBe(true);
+      expect(isExportUnlocked(pastGrace)).toBe(false);
+      // Key remains stored so a later validate refreshes it without spending a new activation.
+      expect(getStoredLicense()?.key).toBe(KEY);
+    });
+
+    it('requires daily re-validation once 24h have elapsed, and refreshes on success', () => {
+      storeLicense(KEY, INSTANCE, undefined, T0);
+
+      expect(needsDailyValidation(T0 + VALIDATION_INTERVAL_MS - 1)).toBe(false);
+      expect(needsDailyValidation(T0 + VALIDATION_INTERVAL_MS)).toBe(true);
+
+      recordValidationSuccess(T0 + VALIDATION_INTERVAL_MS);
+      expect(needsDailyValidation(T0 + VALIDATION_INTERVAL_MS + 1000)).toBe(false);
+    });
+
+    it('treats legacy records without validatedAt as needing validation, not expired', () => {
+      localStorage.setItem(
+        'su-pro-export',
+        JSON.stringify({ v: 1, key: KEY, instanceId: INSTANCE })
+      );
+      resetUnlockCache();
+
+      expect(isOfflineGraceExpired(T0)).toBe(false);
+      expect(isExportUnlocked(T0)).toBe(true);
+      expect(needsDailyValidation(T0)).toBe(true);
+    });
+  });
+
+  describe('pro plan and lapse (v1.8 · 03 ключ Pro)', () => {
+    const T0 = 1_700_000_000_000;
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('stores the plan and reports it while Pro is active', () => {
+      storeLicense(KEY, INSTANCE, 'month', T0);
+
+      expect(getStoredLicense()).toMatchObject({ plan: 'month', validatedAt: T0 });
+      expect(isProActive(T0 + 1)).toBe(true);
+      vi.useFakeTimers({ now: T0 + 1 });
+      expect(getProPlan()).toBe('month');
+    });
+
+    // Every buyer before v1.8 holds exactly this record.
+    it('treats a pre-v1.8 record as active lifetime Pro', () => {
+      localStorage.setItem(
+        'su-pro-export',
+        JSON.stringify({ v: 1, key: KEY, instanceId: INSTANCE })
+      );
+      resetUnlockCache();
+
+      expect(isProActive()).toBe(true);
+      expect(getProPlan()).toBe('lifetime');
+    });
+
+    it('reads an unknown stored plan as absent', () => {
+      localStorage.setItem(
+        'su-pro-export',
+        JSON.stringify({ v: 1, key: KEY, instanceId: INSTANCE, validatedAt: T0, plan: T0 })
+      );
+      resetUnlockCache();
+
+      expect(getStoredLicense()).not.toHaveProperty('plan');
+      vi.useFakeTimers({ now: T0 });
+      expect(getProPlan()).toBe('lifetime');
+    });
+
+    it('ends Pro, and the plan with it, once the offline grace has run out', () => {
+      storeLicense(KEY, INSTANCE, 'year', T0);
+
+      // The boundary is inclusive, as isOfflineGraceExpired has it; task 08's
+      // <head> check must match this exactly.
+      expect(isProActive(T0 + OFFLINE_GRACE_MS)).toBe(true);
+      expect(isProActive(T0 + OFFLINE_GRACE_MS + 1)).toBe(false);
+      vi.useFakeTimers({ now: T0 + OFFLINE_GRACE_MS + 1 });
+      expect(getProPlan()).toBeNull();
+    });
+
+    it('keeps isExportUnlocked as the same rule', () => {
+      storeLicense(KEY, INSTANCE, 'month', T0);
+
+      expect(isExportUnlocked(T0 + OFFLINE_GRACE_MS + 1)).toBe(
+        isProActive(T0 + OFFLINE_GRACE_MS + 1)
+      );
+    });
+
+    it('keeps the plan through a daily validation refresh', () => {
+      storeLicense(KEY, INSTANCE, 'month', T0);
+
+      recordValidationSuccess(T0 + VALIDATION_INTERVAL_MS);
+
+      expect(getStoredLicense()).toMatchObject({
+        plan: 'month',
+        validatedAt: T0 + VALIDATION_INTERVAL_MS,
+      });
+    });
+
+    it('does not write a plan key for a legacy record it refreshes', () => {
+      localStorage.setItem(
+        'su-pro-export',
+        JSON.stringify({ v: 1, key: KEY, instanceId: INSTANCE })
+      );
+      resetUnlockCache();
+
+      recordValidationSuccess(T0);
+
+      expect(JSON.parse(localStorage.getItem('su-pro-export') ?? '{}')).not.toHaveProperty('plan');
+    });
+
+    it('marks Pro as lapsed when the license is cleared', () => {
+      storeLicense(KEY, INSTANCE, 'month', T0);
+
+      clearLicense();
+
+      expect(isProLapsed()).toBe(true);
+    });
+
+    it('is not lapsed for someone who never held a license', () => {
+      expect(isProLapsed()).toBe(false);
+    });
+
+    it('forgets the lapse once dismissed, and notifies', () => {
+      clearLicense();
+      const listener = vi.fn();
+      const unsubscribe = subscribeUnlock(listener);
+
+      dismissProLapsed();
+      unsubscribe();
+
+      expect(isProLapsed()).toBe(false);
+      expect(listener).toHaveBeenCalledTimes(1);
+    });
+
+    it('clears the lapse when a new license is stored', () => {
+      clearLicense();
+
+      storeLicense(KEY, INSTANCE, 'year', T0);
+
+      expect(isProLapsed()).toBe(false);
+    });
+  });
+
+  describe('getCustomerPortalUrl (v1.8 task 03)', () => {
+    it('returns null when VITE_DODO_BUSINESS_ID is unset', () => {
+      vi.stubEnv('VITE_DODO_BUSINESS_ID', '');
+      expect(getCustomerPortalUrl()).toBeNull();
+    });
+
+    it('returns live portal URL for live checkout mode', () => {
+      vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_123');
+      vi.stubEnv('VITE_DODO_BUSINESS_ID', 'bus_abc');
+      expect(getCustomerPortalUrl()).toBe('https://customer.dodopayments.com/login/bus_abc');
+    });
+
+    it('returns test portal URL for test checkout mode', () => {
+      vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://test.checkout.dodopayments.com/buy/pdt_123');
+      vi.stubEnv('VITE_DODO_BUSINESS_ID', 'bus_abc');
+      expect(getCustomerPortalUrl()).toBe('https://test.customer.dodopayments.com/login/bus_abc');
     });
   });
 });

@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import resultsEN from '@/locales/en/results.json';
 import { createI18nMock } from '@/__tests__/utils/mockI18n';
@@ -28,7 +28,7 @@ vi.mock('@/lib/stats', async importOriginal => {
 
 import { LicenseDialog } from '@/components/export/LicenseDialog';
 import { activateLicense } from '@/lib/export/license';
-import { getStoredLicense, resetUnlockCache, storeLicense } from '@/lib/export/unlock';
+import { getProPlan, getStoredLicense, resetUnlockCache, storeLicense } from '@/lib/export/unlock';
 import { analytics } from '@/lib/stats';
 
 const KEY = '38b1460a-5104-4067-a91d-77b872934d51';
@@ -52,9 +52,49 @@ describe('LicenseDialog', () => {
       expect(activateLicense).toHaveBeenCalledWith(KEY);
     });
     await waitFor(() => {
-      expect(getStoredLicense()).toEqual({ v: 1, key: KEY, instanceId: INSTANCE });
+      expect(getStoredLicense()).toEqual({
+        v: 1,
+        key: KEY,
+        instanceId: INSTANCE,
+        validatedAt: expect.any(Number),
+        plan: 'lifetime',
+      });
     });
     expect(analytics.purchaseSuccess).toHaveBeenCalled();
+  });
+
+  describe('the plan the key was bought as (v1.8 · 03 ключ Pro)', () => {
+    beforeEach(() => {
+      vi.stubEnv('VITE_DODO_PRODUCT_MONTH', 'pdt_month');
+      vi.stubEnv('VITE_DODO_PRODUCT_YEAR', 'pdt_year');
+    });
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it('should store the pass plan the activation named', async () => {
+      vi.mocked(activateLicense).mockResolvedValue({
+        ok: true,
+        instanceId: INSTANCE,
+        productId: 'pdt_year',
+      });
+
+      render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={vi.fn()} />);
+
+      await screen.findByText(resultsEN.export.license.successTitle);
+      expect(getStoredLicense()).toMatchObject({ plan: 'year' });
+      expect(getProPlan()).toBe('year');
+    });
+
+    it('should store lifetime when the activation named no product', async () => {
+      vi.mocked(activateLicense).mockResolvedValue({ ok: true, instanceId: INSTANCE });
+
+      render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={vi.fn()} />);
+
+      await screen.findByText(resultsEN.export.license.successTitle);
+      expect(getStoredLicense()).toMatchObject({ plan: 'lifetime' });
+    });
   });
 
   it('should confirm the unlock instead of closing itself', async () => {
@@ -240,7 +280,13 @@ describe('LicenseDialog', () => {
       expect(activateLicense).toHaveBeenCalledWith(OTHER_KEY);
     });
     await waitFor(() => {
-      expect(getStoredLicense()).toEqual({ v: 1, key: OTHER_KEY, instanceId: OTHER_INSTANCE });
+      expect(getStoredLicense()).toEqual({
+        v: 1,
+        key: OTHER_KEY,
+        instanceId: OTHER_INSTANCE,
+        validatedAt: expect.any(Number),
+        plan: 'lifetime',
+      });
     });
   });
 

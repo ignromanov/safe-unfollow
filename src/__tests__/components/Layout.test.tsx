@@ -82,6 +82,10 @@ vi.mock('@/components/export/LicenseDialogMount', () => ({
 
 // Wraps (not replaces) the real consumeLicenseParam so the URL-stripping
 // behavior stays real while call count stays observable.
+vi.mock('@/lib/export/schedule-pro-validation', () => ({
+  scheduleProRevalidation: vi.fn(),
+}));
+
 vi.mock('@/lib/export/unlock', async importOriginal => {
   const actual = await importOriginal<typeof import('@/lib/export/unlock')>();
   return {
@@ -724,6 +728,18 @@ describe('Layout', () => {
       renderLayout();
 
       expect(screen.queryByTestId('license-dialog')).not.toBeInTheDocument();
+    });
+  });
+
+  // Daily licence validation runs on every page, not only /results (v1.8 · 03 ключ Pro).
+  describe('license revalidation', () => {
+    it('should schedule it once on mount, with the default lazy loader', async () => {
+      const { scheduleProRevalidation } = await import('@/lib/export/schedule-pro-validation');
+
+      renderLayout('/');
+
+      expect(vi.mocked(scheduleProRevalidation)).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(scheduleProRevalidation)).toHaveBeenCalledWith();
     });
   });
 });
