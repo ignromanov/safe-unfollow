@@ -53,4 +53,17 @@ describe('ProLapsedBanner', () => {
     fireEvent.click(screen.getByRole('button', { name: L.dismiss }));
     expect(screen.queryByText(L.text)).toBeNull();
   });
+
+  it('gives Renew and Dismiss 44px touch targets', async () => {
+    storeLicense(
+      '38b1460a-5104-4067-a91d-77b872934d51',
+      'f90ec370-fd83-46a5-8bbd-44a241e78665',
+      'month'
+    );
+    act(() => clearLicense());
+    render(<ProLapsedBannerMount />);
+
+    expect((await screen.findByRole('button', { name: L.renew })).className).toContain('min-h-11');
+    expect(screen.getByRole('button', { name: L.dismiss }).className).toContain('size-11');
+  });
 });

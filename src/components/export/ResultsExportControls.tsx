@@ -106,9 +106,9 @@ export function ResultsExportControls({
   }, [isEnabled]);
 
   // The page a chunk-failure reload produced: put back the modal the reader asked for and
-  // never saw (lib/export/export-resume.ts). The paywall comes back against the sample
-  // already saved — no second build, no second file, and no second `paywall_view`, which
-  // was counted on the click that failed to draw it.
+  // never saw (lib/export/export-resume.ts). The Pro sheet comes back against the sample
+  // already saved — no second build, no second file. Its `paywall_view` is counted when it
+  // draws (ProSheet), so the click whose chunk failed counted none and this one counts once.
   useEffect(() => {
     if (!isEnabled) return;
     const resume = takeExportResume(fileHash);
@@ -137,7 +137,7 @@ export function ResultsExportControls({
       import('./ExportDialog').catch(() => {});
       return;
     }
-    import('@/components/pro/ProSheet').catch(() => {});
+    import('@/components/pro/ProFlows').catch(() => {});
   };
 
   /**

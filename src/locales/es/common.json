@@ -130,8 +130,7 @@
       "title": "Pro is active",
       "body": "The full export is unlocked in this browser.",
       "otherKey": "Enter another key",
-      "portal": "Find my key",
-      "close": "Close"
+      "portal": "Find my key"
     },
     "lapsed": {
       "text": "Pro is no longer active",

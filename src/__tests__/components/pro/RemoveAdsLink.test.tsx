@@ -15,6 +15,7 @@ describe('RemoveAdsLink', () => {
     resetUnlockCache();
     vi.clearAllMocks();
     vi.stubEnv('VITE_ADSENSE_CLIENT', 'ca-pub-test');
+    vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_x');
   });
 
   afterEach(() => {
@@ -22,7 +23,7 @@ describe('RemoveAdsLink', () => {
   });
 
   it('opens the Pro sheet from the ads', () => {
-    render(<RemoveAdsLink />);
+    render(<RemoveAdsLink slot="111" />);
 
     fireEvent.click(screen.getByRole('button', { name: commonEN.pro.removeAds }));
 
@@ -32,7 +33,7 @@ describe('RemoveAdsLink', () => {
   // CSS hides it before hydration (html.su-pro [data-pro-hide]); this is the
   // other half, after hydration.
   it('carries the pre-hydration hide marker', () => {
-    render(<RemoveAdsLink />);
+    render(<RemoveAdsLink slot="111" />);
 
     expect(screen.getByRole('button', { name: commonEN.pro.removeAds })).toHaveAttribute(
       'data-pro-hide'
@@ -41,8 +42,32 @@ describe('RemoveAdsLink', () => {
 
   it('is not rendered when ads are not configured', () => {
     vi.stubEnv('VITE_ADSENSE_CLIENT', '');
-    render(<RemoveAdsLink />);
+    render(<RemoveAdsLink slot="111" />);
 
     expect(screen.queryByRole('button', { name: commonEN.pro.removeAds })).toBeNull();
+  });
+
+  // A sheet that can only fail is worse than no link.
+  it('is not rendered when checkout is not configured', () => {
+    vi.stubEnv('VITE_DODO_CHECKOUT_URL', '');
+    render(<RemoveAdsLink slot="111" />);
+
+    expect(screen.queryByRole('button', { name: commonEN.pro.removeAds })).toBeNull();
+  });
+
+  it('is not rendered under a slot that is not configured', () => {
+    render(<RemoveAdsLink slot={undefined} />);
+
+    expect(screen.queryByRole('button', { name: commonEN.pro.removeAds })).toBeNull();
+  });
+
+  // AdSense polices accidental clicks: a thumb that misses this link must not
+  // land on the creative right above it.
+  it('keeps 24px of clearance from the unit above it', () => {
+    render(<RemoveAdsLink slot="111" />);
+
+    expect(screen.getByRole('button', { name: commonEN.pro.removeAds }).className).toContain(
+      'mt-6'
+    );
   });
 });

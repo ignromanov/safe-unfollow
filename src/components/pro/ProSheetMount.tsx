@@ -30,8 +30,9 @@ export const ProSheetMount = memo(function ProSheetMount() {
   if (shown === null) return null;
 
   return (
-    // Keyed per request: a boundary that caught a failed chunk would otherwise keep
-    // showing nothing for every later press. A fresh one retries.
+    // Keyed per request so each press gets a fresh boundary. It does not retry a
+    // failed chunk: React caches a rejected lazy() for good. Recovery is the
+    // stale-chunk reload, and on the export path the resume note it reads.
     <ErrorBoundary key={shown.id} fallback={null}>
       <Suspense fallback={null}>
         <ProFlows key={shown.id} request={shown.request} onDone={() => setShown(null)} />

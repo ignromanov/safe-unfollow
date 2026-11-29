@@ -474,7 +474,7 @@ export function AccountListSection({
           // with the unit; data-pro-hide drops the margins too for a Pro owner.
           <div data-pro-hide="" className="my-4 lg:order-first lg:col-span-2 lg:mt-0">
             <AdSlot name="results" slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS} />
-            <RemoveAdsLink />
+            <RemoveAdsLink slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS} />
           </div>
         )}
 
@@ -542,7 +542,7 @@ export function AccountListSection({
             slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS_END}
             minHeight={100}
           />
-          <RemoveAdsLink />
+          <RemoveAdsLink slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS_END} />
         </div>
       )}
 

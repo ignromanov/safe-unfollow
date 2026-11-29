@@ -25,7 +25,7 @@ export function ProHeaderButton() {
       type="button"
       data-pro-header=""
       onClick={() => (isProActive() ? openProStatus() : openProSheet('header'))}
-      className="cursor-pointer rounded-xl px-3 py-3 text-xs font-bold text-primary-strong transition-colors hover:bg-[oklch(0.5_0_0_/_0.05)] md:px-3 md:py-2 md:text-sm"
+      className="min-h-11 cursor-pointer rounded-xl px-3 py-3 text-xs font-bold text-primary-strong transition-colors hover:bg-[oklch(0.5_0_0_/_0.05)] md:px-3 md:py-2 md:text-sm"
     >
       {t(isPro ? 'pro.header.buttonActive' : 'pro.header.button')}
     </button>

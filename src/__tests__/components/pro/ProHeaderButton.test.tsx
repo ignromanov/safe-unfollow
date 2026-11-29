@@ -68,4 +68,10 @@ describe('ProHeaderButton', () => {
 
     expect(screen.queryByRole('button', { name: H.button })).toBeNull();
   });
+
+  it('gives the header button a 44px touch target', () => {
+    render(<ProHeaderButton />);
+
+    expect(screen.getByRole('button', { name: H.button }).className).toContain('min-h-11');
+  });
 });

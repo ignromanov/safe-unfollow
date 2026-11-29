@@ -19,7 +19,7 @@ export function ProLapsedBanner() {
         <button
           type="button"
           onClick={() => openProSheet('expired')}
-          className="min-h-9 cursor-pointer rounded-xl bg-primary px-3 text-xs font-bold text-primary-foreground"
+          className="min-h-11 cursor-pointer rounded-xl bg-primary px-3 text-xs font-bold text-primary-foreground"
         >
           {t('pro.lapsed.renew')}
         </button>
@@ -27,7 +27,7 @@ export function ProLapsedBanner() {
           type="button"
           onClick={dismissProLapsed}
           aria-label={t('pro.lapsed.dismiss')}
-          className="grid size-9 cursor-pointer place-items-center rounded-full text-muted-foreground hover:text-foreground"
+          className="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground hover:text-foreground"
         >
           <X className="size-4" aria-hidden="true" />
         </button>

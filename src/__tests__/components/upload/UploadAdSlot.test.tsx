@@ -65,6 +65,7 @@ describe('UploadAdSlot', () => {
   // Outside the reserve, so the ad arriving after hydration cannot move it.
   it('puts the Remove ads link after the reserved box', () => {
     vi.stubEnv('VITE_ADSENSE_CLIENT', 'ca-pub-test');
+    vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_x');
     vi.stubEnv('VITE_ADSENSE_SLOT_UPLOAD', '444');
 
     const { container } = render(<UploadAdSlot />);

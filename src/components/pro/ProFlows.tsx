@@ -9,6 +9,7 @@ import {
   subscribeExportOpener,
 } from '@/lib/export/export-opener';
 import { forgetExportModal } from '@/lib/export/export-resume';
+import { isProActive } from '@/lib/export/unlock';
 import { pageOf } from '@/lib/pro/pro-page';
 import type { ProSheetRequest } from '@/lib/pro/pro-sheet-opener';
 import { analytics } from '@/lib/stats';
@@ -72,7 +73,9 @@ export function ProFlows({ request, onDone }: ProFlowsProps) {
     );
   }
 
-  if (request.kind === 'status') {
+  // A Pro owner is never sold Pro: a purchase in another tab makes this tab Pro
+  // without html.su-pro, so a stray "Remove ads" or an export resume lands here.
+  if (request.kind === 'status' || isProActive()) {
     return <ProStatusDialog open onOpenChange={close} onEnterKey={enterKey} />;
   }
 

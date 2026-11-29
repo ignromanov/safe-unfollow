@@ -34,7 +34,7 @@ export function UploadAdSlot(): ReactElement | null {
       <div data-upload-ad-reserve="" style={{ minHeight: RESERVED_HEIGHT }}>
         <AdSlot name="upload" slot={slot} minHeight={AD_MIN_HEIGHT} className="mt-3" />
       </div>
-      <RemoveAdsLink />
+      <RemoveAdsLink slot={slot} />
     </>
   );
 }
