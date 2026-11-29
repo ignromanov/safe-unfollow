@@ -1,0 +1,114 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { validateLicense } from '@/lib/export/license';
+import { revalidateIfDue } from '@/lib/export/pro-validation';
+import {
+  getProPlan,
+  getStoredLicense,
+  isProLapsed,
+  resetUnlockCache,
+  resetValidationFlag,
+  storeLicense,
+  VALIDATION_INTERVAL_MS,
+} from '@/lib/export/unlock';
+import { analytics } from '@/lib/stats';
+
+vi.mock('@/lib/export/license', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/lib/export/license')>();
+  return { ...actual, validateLicense: vi.fn() };
+});
+
+vi.mock('@/lib/stats', () => ({ analytics: { licenseRevoked: vi.fn() } }));
+
+describe('export/pro-validation', () => {
+  const KEY = '38b1460a-5104-4067-a91d-77b872934d51';
+  const INSTANCE = 'f90ec370-fd83-46a5-8bbd-44a241e78665';
+
+  beforeEach(() => {
+    localStorage.clear();
+    resetUnlockCache();
+    resetValidationFlag();
+    vi.clearAllMocks();
+    vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_x');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  const storeDue = (plan: 'month' | 'year' = 'month'): void => {
+    storeLicense(KEY, INSTANCE, plan, Date.now() - VALIDATION_INTERVAL_MS);
+  };
+
+  it('does nothing without a stored license', async () => {
+    await revalidateIfDue();
+
+    expect(validateLicense).not.toHaveBeenCalled();
+  });
+
+  it('does nothing when the feature is not configured', async () => {
+    storeDue();
+    vi.stubEnv('VITE_DODO_CHECKOUT_URL', '');
+
+    await revalidateIfDue();
+
+    expect(validateLicense).not.toHaveBeenCalled();
+  });
+
+  it('does not validate a license checked less than a day ago', async () => {
+    storeLicense(KEY, INSTANCE, 'month', Date.now());
+
+    await revalidateIfDue();
+
+    expect(validateLicense).not.toHaveBeenCalled();
+  });
+
+  it('refreshes validatedAt and keeps the plan on a valid answer', async () => {
+    storeDue('year');
+    const before = getStoredLicense()?.validatedAt ?? 0;
+    vi.mocked(validateLicense).mockResolvedValue({ ok: true });
+
+    await revalidateIfDue();
+
+    expect(validateLicense).toHaveBeenCalledWith(KEY, INSTANCE);
+    expect(getStoredLicense()?.validatedAt).toBeGreaterThan(before);
+    expect(getProPlan()).toBe('year');
+  });
+
+  it.each(['invalid', 'disabled', 'not_found'] as const)(
+    'clears the license and marks the lapse on %s',
+    async reason => {
+      storeDue();
+      vi.mocked(validateLicense).mockResolvedValue({ ok: false, reason });
+
+      await revalidateIfDue();
+
+      expect(getStoredLicense()).toBeNull();
+      expect(isProLapsed()).toBe(true);
+      expect(analytics.licenseRevoked).toHaveBeenCalledTimes(1);
+    }
+  );
+
+  it.each(['network', 'unknown'] as const)('keeps the license on %s', async reason => {
+    storeDue();
+    vi.mocked(validateLicense).mockResolvedValue({ ok: false, reason });
+
+    await revalidateIfDue();
+
+    expect(getStoredLicense()).not.toBeNull();
+    expect(isProLapsed()).toBe(false);
+    expect(analytics.licenseRevoked).not.toHaveBeenCalled();
+  });
+
+  it('validates at most once per session', async () => {
+    // A pre-v1.8 record has no validatedAt, so it is due at once.
+    localStorage.setItem('su-pro-export', JSON.stringify({ v: 1, key: KEY, instanceId: INSTANCE }));
+    resetUnlockCache();
+    vi.mocked(validateLicense).mockResolvedValue({ ok: false, reason: 'network' });
+
+    await revalidateIfDue();
+    await revalidateIfDue();
+
+    expect(validateLicense).toHaveBeenCalledTimes(1);
+  });
+});
