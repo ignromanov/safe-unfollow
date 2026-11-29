@@ -8,6 +8,7 @@ import { LicenseDialogMount } from '@/components/export/LicenseDialogMount';
 import { LocaleHint } from '@/components/LocaleHint';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
+import { ProSheetMount } from '@/components/pro/ProSheetMount';
 import { OrganizationSchema } from '@/components/OrganizationSchema';
 import { ThemeProvider } from '@/components/theme-provider';
 import { useEventQueueFlush } from '@/hooks/useEventQueueFlush';
@@ -176,6 +177,8 @@ export function Layout({ lang }: LayoutProps) {
           {/* Structured data for SEO */}
           <BreadcrumbSchema />
           <OrganizationSchema />
+
+          <ProSheetMount />
 
           {capturedLicenseKey !== null && isLicenseDialogOpen ? (
             <LicenseDialogMount

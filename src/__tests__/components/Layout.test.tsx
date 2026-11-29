@@ -198,6 +198,12 @@ describe('Layout', () => {
       expect(screen.getByTestId('header')).toBeInTheDocument();
     });
 
+    // v1.8 · 06: the Pro sheet is mounted here and never opens itself.
+    it('should open no dialog without a press', () => {
+      renderLayout();
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
     it('should render all main sections', () => {
       renderLayout();
 
