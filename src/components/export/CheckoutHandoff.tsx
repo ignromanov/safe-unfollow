@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next';
 
-import { getDisplayPrice } from '@/lib/export/country-price';
+import { formatPassPrice, type PassPlan } from '@/lib/export/pro-plans';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 export interface CheckoutHandoffProps {
   /** Rows in the view the sample was cut from — what the buyer is paying for */
   rows: number;
+  /** The pass being bought; its price is the one restated here */
+  plan: PassPlan;
 }
 
 /**
@@ -30,7 +32,7 @@ export interface CheckoutHandoffProps {
  * heading. Same reason LicenseDialog.tsx:154-156 keeps purpose text in its
  * description: a screen reader would otherwise read the status twice.
  */
-export function CheckoutHandoff({ rows }: CheckoutHandoffProps) {
+export function CheckoutHandoff({ rows, plan }: CheckoutHandoffProps) {
   const { t, i18n } = useTranslation('results');
 
   return (
@@ -61,7 +63,7 @@ export function CheckoutHandoff({ rows }: CheckoutHandoffProps) {
       <DialogDescription className="text-sm leading-normal text-foreground">
         {t('export.checkout.summary', {
           rows: rows.toLocaleString(i18n.language),
-          price: getDisplayPrice(),
+          price: formatPassPrice(plan, i18n.language),
         })}
       </DialogDescription>
 

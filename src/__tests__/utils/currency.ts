@@ -11,7 +11,8 @@
  * Every symbol a price can wear in this product, plus the ones a translator
  * reaches for unprompted.
  *
- * The first three are what `country-price.ts` can actually emit. The rest are
+ * `$` is what `formatPassPrice` emits; `Rp`, `₹` and `₱` are the retired
+ * local grid, kept so a bundle that brings one back is caught. The rest are
  * there because the failure this guards against is not our code choosing a
  * currency — it is a translator "helpfully" converting an amount into their
  * own, which is how `de` ended up comparing euros to dollars inside one
