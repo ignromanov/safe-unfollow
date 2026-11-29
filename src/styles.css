@@ -326,3 +326,9 @@
     box-shadow: none !important;
   }
 }
+
+/* Pro (v1.8 task 08): set by the #su-pro-flag script in index.html and by applyProNow().
+   Hides the ad containers that were already on the page when an activation landed. */
+html.su-pro [data-ad-name] {
+  display: none !important;
+}

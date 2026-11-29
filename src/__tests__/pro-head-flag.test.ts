@@ -184,3 +184,10 @@ describe('GA4 / Funding Choices head bootstrap under the Pro flag', () => {
     });
   });
 });
+
+describe('styles.css under the Pro flag', () => {
+  it('hides our ad containers once the page is Pro', () => {
+    const css = readFileSync(resolve(ROOT, 'src/styles.css'), 'utf-8');
+    expect(css).toMatch(/html\.su-pro \[data-ad-name\]\s*\{\s*display:\s*none !important;\s*\}/);
+  });
+});

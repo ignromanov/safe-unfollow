@@ -260,6 +260,22 @@ export function isProActive(now: number = Date.now()): boolean {
 /** The pre-v1.8 name of `isProActive`, kept for its existing callers. */
 export const isExportUnlocked = isProActive;
 
+/**
+ * Makes the current page Pro right after an activation, as the `#su-pro-flag` script in
+ * `index.html` does on load: `html.su-pro` (CSS hides our ad containers) and
+ * `window.__suPro` (no new AdSense or GA4 load). Google's Auto ads are removed outright; the
+ * `<ins>` inside our own `[data-ad-name]` slots is left to CSS, because React owns it and
+ * would throw on unmount if it were gone. What already loaded stays loaded until the next page.
+ */
+export function applyProNow(): void {
+  if (typeof document === 'undefined') return;
+  document.documentElement.classList.add('su-pro');
+  window.__suPro = true;
+  document.querySelectorAll('ins.adsbygoogle').forEach(node => {
+    if (!node.closest('[data-ad-name]')) node.remove();
+  });
+}
+
 /** The active license's plan, or null when Pro is not active. */
 export function getProPlan(): ProPlan | null {
   if (!isProActive()) return null;
