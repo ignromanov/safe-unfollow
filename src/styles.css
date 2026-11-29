@@ -332,3 +332,8 @@
 html.su-pro [data-ad-name] {
   display: none !important;
 }
+
+/* UploadAdSlot prerenders its 312px reserve outside [data-ad-name]; collapse it before first paint. */
+html.su-pro [data-upload-ad-reserve] {
+  display: none !important;
+}

@@ -597,6 +597,23 @@ describe('export/unlock', () => {
       expect(document.getElementById('auto')).toBeNull();
       expect(document.getElementById('ours')).not.toBeNull();
     });
+
+    // adsbygoogle.js stays loaded for the rest of the SPA session, and Auto ads keep placing
+    // units on later routes: one sweep at activation is not enough for someone who just paid.
+    it('keeps removing Auto ads that Google places after the activation', async () => {
+      document.body.innerHTML =
+        '<div data-ad-name="results"><ins class="adsbygoogle" id="ours"></ins></div>';
+      applyProNow();
+
+      const late = document.createElement('div');
+      late.className = 'google-auto-placed';
+      late.innerHTML = '<ins class="adsbygoogle" id="late"></ins>';
+      document.body.appendChild(late);
+      await new Promise(resolve => setTimeout(resolve, 0));
+
+      expect(document.getElementById('late')).toBeNull();
+      expect(document.getElementById('ours')).not.toBeNull();
+    });
   });
 
   describe('pro plan and lapse (v1.8 · 03 ключ Pro)', () => {
