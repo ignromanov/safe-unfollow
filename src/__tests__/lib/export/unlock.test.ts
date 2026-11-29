@@ -94,13 +94,65 @@ describe('export/unlock', () => {
   describe('buildCheckoutUrl', () => {
     const CHECKOUT = 'https://test.checkout.dodopayments.com/buy/pdt_x';
 
+    beforeEach(() => {
+      vi.stubEnv('VITE_DODO_PRODUCT_MONTH', 'pdt_month');
+      vi.stubEnv('VITE_DODO_PRODUCT_YEAR', 'pdt_year');
+    });
+
+    // The link is the pass's own product. The configured URL names the host,
+    // and so test or live mode; the product comes from the same variable
+    // resolvePlan reads, so the link and the plan label cannot disagree.
+    it('should open the product of the pass the reader chose', () => {
+      vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
+
+      const month = new URL(buildCheckoutUrl('en', 'month') ?? '');
+      const year = new URL(buildCheckoutUrl('en', 'year') ?? '');
+
+      expect(month.origin).toBe('https://test.checkout.dodopayments.com');
+      expect(month.pathname).toBe('/buy/pdt_month');
+      expect(year.pathname).toBe('/buy/pdt_year');
+    });
+
+    it('should name the pass in the metadata', () => {
+      vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
+
+      expect(new URL(buildCheckoutUrl('en', 'month') ?? '').searchParams.get('metadata_plan')).toBe(
+        'month'
+      );
+      expect(new URL(buildCheckoutUrl('en', 'year') ?? '').searchParams.get('metadata_plan')).toBe(
+        'year'
+      );
+    });
+
+    // One price everywhere: the language changes the metadata, never the product.
+    it('should open the same product in every language', () => {
+      vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
+
+      const ru = new URL(buildCheckoutUrl('ru', 'year') ?? '');
+      const id = new URL(buildCheckoutUrl('id', 'year') ?? '');
+
+      expect(ru.pathname).toBe(id.pathname);
+    });
+
+    // Never the configured link as a fallback: that link is the pre-v1.8 $7
+    // product, and opening it under a "$7.99 for 30 days" label sells the
+    // wrong thing. CI builds with only VITE_DODO_CHECKOUT_URL set, which is
+    // exactly this case.
+    it('should return null when the pass has no product configured', () => {
+      vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
+      vi.stubEnv('VITE_DODO_PRODUCT_YEAR', '');
+
+      expect(buildCheckoutUrl('en', 'year')).toBeNull();
+      expect(buildCheckoutUrl('en', 'month')).not.toBeNull();
+    });
+
     it('should attach the current page as the return address', () => {
       // Without redirect_url Dodo keeps the buyer on its own status page and
       // the key never reaches us — observed on a real test purchase.
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
       window.history.replaceState({}, '', '/results');
 
-      const built = new URL(buildCheckoutUrl('en') ?? '');
+      const built = new URL(buildCheckoutUrl('en', 'month') ?? '');
 
       expect(built.searchParams.get('redirect_url')).toBe(`${window.location.origin}/results`);
     });
@@ -112,12 +164,12 @@ describe('export/unlock', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
       window.history.replaceState({}, '', '/ru/results');
 
-      const built = new URL(buildCheckoutUrl('en') ?? '');
+      const built = new URL(buildCheckoutUrl('en', 'month') ?? '');
 
       expect(built.searchParams.get('redirect_url')).toBe(`${window.location.origin}/ru/results`);
     });
 
-    it('should replace a redirect_url already baked into the configured URL', () => {
+    it('should carry nothing from the configured URL but its host', () => {
       // The dashboard hands out links with redirect_url pre-filled to the
       // production host. Kept as-is, no preview deploy or localhost could ever
       // complete a purchase loop.
@@ -127,18 +179,18 @@ describe('export/unlock', () => {
       );
       window.history.replaceState({}, '', '/results');
 
-      const built = new URL(buildCheckoutUrl('en') ?? '');
+      const built = new URL(buildCheckoutUrl('en', 'month') ?? '');
 
       expect(built.searchParams.getAll('redirect_url')).toEqual([
         `${window.location.origin}/results`,
       ]);
-      expect(built.searchParams.get('quantity')).toBe('1');
+      expect(built.searchParams.has('quantity')).toBe(false);
     });
 
     it('should return null when checkout is not configured', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', '');
 
-      expect(buildCheckoutUrl('en')).toBeNull();
+      expect(buildCheckoutUrl('en', 'month')).toBeNull();
     });
 
     /** What the browser reports as its timezone — the only country signal we take. */
@@ -159,7 +211,7 @@ describe('export/unlock', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
       stubTimeZone('Asia/Jakarta');
 
-      const built = new URL(buildCheckoutUrl('id') ?? '');
+      const built = new URL(buildCheckoutUrl('id', 'month') ?? '');
 
       expect(built.searchParams.get('country')).toBe('ID');
     });
@@ -171,7 +223,7 @@ describe('export/unlock', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
       stubTimeZone('Europe/Berlin');
 
-      const built = new URL(buildCheckoutUrl('de') ?? '');
+      const built = new URL(buildCheckoutUrl('de', 'month') ?? '');
 
       expect(built.searchParams.has('country')).toBe(false);
     });
@@ -183,7 +235,7 @@ describe('export/unlock', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
       stubTimeZone('Asia/Manila');
 
-      const built = new URL(buildCheckoutUrl('en') ?? '');
+      const built = new URL(buildCheckoutUrl('en', 'month') ?? '');
 
       expect(built.searchParams.has('disableCountry')).toBe(false);
     });
@@ -193,7 +245,7 @@ describe('export/unlock', () => {
     it('should hide the discount field and enable single page checkout', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
 
-      const built = new URL(buildCheckoutUrl('en') ?? '');
+      const built = new URL(buildCheckoutUrl('en', 'month') ?? '');
 
       expect(built.searchParams.get('showDiscounts')).toBe('false');
       expect(built.searchParams.get('singlePage')).toBe('true');
@@ -208,7 +260,7 @@ describe('export/unlock', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
       stubViewportWidth(390);
 
-      const built = new URL(buildCheckoutUrl('id') ?? '');
+      const built = new URL(buildCheckoutUrl('id', 'month') ?? '');
 
       expect(built.searchParams.get('metadata_device')).toBe('mobile');
       expect(built.searchParams.get('metadata_locale')).toBe('id');
@@ -224,7 +276,7 @@ describe('export/unlock', () => {
     it('should send no row count, and nothing else derived from the export', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
 
-      const built = new URL(buildCheckoutUrl('id') ?? '');
+      const built = new URL(buildCheckoutUrl('id', 'year') ?? '');
 
       // An allow-list rather than an exact set: `country` is omitted when the
       // time zone resolves to no priced market, so an equality assertion would
@@ -233,6 +285,7 @@ describe('export/unlock', () => {
         'country',
         'metadata_device',
         'metadata_locale',
+        'metadata_plan',
         'redirect_url',
         'showDiscounts',
         'singlePage',
@@ -247,21 +300,20 @@ describe('export/unlock', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
       stubViewportWidth(1280);
 
-      const built = new URL(buildCheckoutUrl('en') ?? '');
+      const built = new URL(buildCheckoutUrl('en', 'month') ?? '');
 
       expect(built.searchParams.get('metadata_device')).toBe('desktop');
     });
 
     // None of the above may cost us the return address. A malformed configured
-    // value already falls back to the raw string (the catch below the try), and
-    // the parameter that carries the licence key home is the one thing whose
+    // value returns null (no checkout beats the wrong product), and the parameter that carries the licence key home is the one thing whose
     // loss is unrecoverable — the buyer pays and never gets the file.
     it('should keep the return address alongside the new parameters', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
       stubTimeZone('Asia/Kolkata');
       window.history.replaceState({}, '', '/ru/results');
 
-      const built = new URL(buildCheckoutUrl('ru') ?? '');
+      const built = new URL(buildCheckoutUrl('ru', 'month') ?? '');
 
       expect(built.searchParams.get('redirect_url')).toBe(`${window.location.origin}/ru/results`);
       expect(built.searchParams.get('country')).toBe('IN');
