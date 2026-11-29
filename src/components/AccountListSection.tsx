@@ -20,6 +20,7 @@ import { StatCard } from './StatCard';
 import { FeedbackPrompt } from './FeedbackPrompt';
 import { PrefixedLink } from './PrefixedLink';
 import { AdSlot } from './ads/AdSlot';
+import { RemoveAdsLink } from '@/components/pro/RemoveAdsLink';
 import { RescuePlanBanner } from './RescuePlanBanner';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { ResultsExportControls } from './export/ResultsExportControls';
@@ -469,11 +470,12 @@ export function AccountListSection({
             are tappable on one side and account rows on the other, and an ad
             butted against either invites accidental clicks. */}
         {!isSample && (
-          <AdSlot
-            name="results"
-            slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS}
-            className="my-4 lg:order-first lg:col-span-2 lg:mt-0"
-          />
+          // The wrapper takes the grid placement so the Remove ads link travels
+          // with the unit; data-pro-hide drops the margins too for a Pro owner.
+          <div data-pro-hide="" className="my-4 lg:order-first lg:col-span-2 lg:mt-0">
+            <AdSlot name="results" slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS} />
+            <RemoveAdsLink />
+          </div>
         )}
 
         {/* Account List */}
@@ -534,11 +536,14 @@ export function AccountListSection({
           height preserves the zero-CLS path, and at 26.4% worst-case mobile
           density there is no slack for a unit that sizes itself. */}
       {!isSample && (
-        <AdSlot
-          name="results_end"
-          slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS_END}
-          minHeight={100}
-        />
+        <div data-pro-hide="">
+          <AdSlot
+            name="results_end"
+            slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS_END}
+            minHeight={100}
+          />
+          <RemoveAdsLink />
+        </div>
       )}
 
       {/* Reciprocity ordering: after the value and behind the paid tail ad,

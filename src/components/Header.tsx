@@ -17,6 +17,7 @@ import { useTheme } from 'next-themes';
 import { useTranslation } from 'react-i18next';
 
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { ProHeaderButton } from './pro/ProHeaderButton';
 import { Logo } from './Logo';
 import { PrefixedLink } from './PrefixedLink';
 
@@ -129,6 +130,9 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
 
           {/* Divider */}
           <div className="w-[1px] h-6 md:h-8 bg-border" />
+
+          {/* v1.8 · 06: Pro, on every page */}
+          <ProHeaderButton />
 
           {/* Language Switcher */}
           <LanguageSwitcher />

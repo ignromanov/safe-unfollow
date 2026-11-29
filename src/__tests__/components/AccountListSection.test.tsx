@@ -845,10 +845,14 @@ describe('AccountListSection', () => {
         expect(filters.compareDocumentPosition(ad) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         expect(ad.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
-        expect(ad.className).toContain('lg:order-first');
+        // The grid item is the unit's wrapper since v1.8 · 06, which carries
+        // the Remove ads link under it; the placement classes moved with it.
+        const item = ad.closest('[data-pro-hide]') as HTMLElement;
+        expect(item.className).toContain('lg:order-first');
         // No mobile-order override may survive, or it would silently reinstate
         // the old position while the DOM assertions above stayed green.
-        expect(ad.className).not.toMatch(/(^|\s)order-\d/);
+        expect(item.className).not.toMatch(/(^|\s)order-\d/);
+        expect(ad.className).not.toMatch(/(^|\s)(lg:)?order-/);
       });
     });
 

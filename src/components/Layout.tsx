@@ -8,6 +8,7 @@ import { LicenseDialogMount } from '@/components/export/LicenseDialogMount';
 import { LocaleHint } from '@/components/LocaleHint';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
+import { ProLapsedBannerMount } from '@/components/pro/ProLapsedBannerMount';
 import { ProSheetMount } from '@/components/pro/ProSheetMount';
 import { OrganizationSchema } from '@/components/OrganizationSchema';
 import { ThemeProvider } from '@/components/theme-provider';
@@ -165,6 +166,8 @@ export function Layout({ lang }: LayoutProps) {
             activeScreen={activeScreen}
             onClear={() => handleClear(handleClearData)}
           />
+
+          <ProLapsedBannerMount />
 
           <main id="main-content" className="flex-1 container mx-auto px-4">
             <Outlet />

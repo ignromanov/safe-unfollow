@@ -61,4 +61,18 @@ describe('UploadAdSlot', () => {
     expect(html).not.toContain('adsbygoogle');
     expect(html).not.toContain('data-ad-name');
   });
+
+  // Outside the reserve, so the ad arriving after hydration cannot move it.
+  it('puts the Remove ads link after the reserved box', () => {
+    vi.stubEnv('VITE_ADSENSE_CLIENT', 'ca-pub-test');
+    vi.stubEnv('VITE_ADSENSE_SLOT_UPLOAD', '444');
+
+    const { container } = render(<UploadAdSlot />);
+
+    const reserve = container.querySelector('[data-upload-ad-reserve]') as HTMLElement;
+    const link = container.querySelector('[data-pro-hide]') as HTMLElement;
+    expect(link).not.toBeNull();
+    expect(reserve.contains(link)).toBe(false);
+    expect(reserve.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });

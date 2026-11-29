@@ -44,6 +44,15 @@ describe('HeaderV2', () => {
     expect(header).toBeInTheDocument();
   });
 
+  // v1.8 · 06: the Pro button sits in the header on every page.
+  it('should render the Pro button', () => {
+    vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_x');
+    renderWithRouter(<Header />);
+
+    expect(screen.getByRole('button', { name: commonEN.pro.header.aria })).toBeInTheDocument();
+    vi.unstubAllEnvs();
+  });
+
   it('should render brand logo and wordmark', () => {
     renderWithRouter(<Header />);
 
