@@ -21,7 +21,9 @@ import {
 import {
   clearLicense,
   getStoredLicense,
+  isStillStoredLicense,
   markValidatedThisSession,
+  recordValidationSuccess,
   shouldValidateThisSession,
 } from '@/lib/export/unlock';
 import { analytics } from '@/lib/stats';
@@ -125,8 +127,18 @@ export function ExportDialog({
 
     void validateLicense(license.key, license.instanceId).then(result => {
       // Fail open: only an explicit negative revokes. A network problem must not
-      // take the export away from someone who paid for it.
-      const revoked = !result.ok && (result.reason === 'disabled' || result.reason === 'not_found');
+      // take the export away from someone who paid for it. A verdict about a key
+      // replaced meanwhile (a checkout return) is about nothing this browser holds.
+      const isSameLicense = isStillStoredLicense(license);
+      if (isSameLicense && result.ok) {
+        recordValidationSuccess();
+      }
+      const revoked =
+        isSameLicense &&
+        !result.ok &&
+        (result.reason === 'invalid' ||
+          result.reason === 'disabled' ||
+          result.reason === 'not_found');
       if (revoked) {
         clearLicense();
         analytics.licenseRevoked();
