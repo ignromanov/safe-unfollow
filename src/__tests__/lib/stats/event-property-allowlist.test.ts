@@ -135,9 +135,16 @@ const ALLOWED_EVENT_PROPERTIES: Record<AnalyticsEventName, readonly string[]> = 
   [AnalyticsEvents.EXPORT_TRIGGER_VIEWABLE]: ['is_unlocked'],
   [AnalyticsEvents.EXPORT_CLICK]: ['is_unlocked'],
   [AnalyticsEvents.FREE_EXPORT_DOWNLOAD]: ['capped', 'export_format'],
-  [AnalyticsEvents.PAYWALL_VIEW]: ['locale', 'row_count'],
-  [AnalyticsEvents.PAYWALL_DISMISS]: ['locale', 'row_count'],
-  [AnalyticsEvents.CHECKOUT_START]: ['locale', 'row_count'],
+  [AnalyticsEvents.PAYWALL_VIEW]: ['locale', 'source', 'row_count'],
+  [AnalyticsEvents.PAYWALL_DISMISS]: ['locale', 'source', 'row_count'],
+  [AnalyticsEvents.CHECKOUT_START]: ['locale', 'source', 'plan', 'row_count'],
+
+  // v1.8 Pro (design §6.6; velum-cdpo В2)
+  [AnalyticsEvents.PRO_HEADER_CLICK]: ['page'],
+  [AnalyticsEvents.PRO_FEATURE_INTEREST]: ['feature'],
+  [AnalyticsEvents.PRO_PLAN_SELECT]: ['plan'],
+  [AnalyticsEvents.EXPORT_FORMAT_SELECT]: ['export_format', 'unlocked'],
+  [AnalyticsEvents.PRO_VISIT]: ['plan', 'days_since_last'],
   [AnalyticsEvents.PURCHASE_SUCCESS]: [],
   [AnalyticsEvents.DOWNLOAD]: ['format', 'row_count'],
   [AnalyticsEvents.EXPORT_ERROR]: ['format'],
@@ -403,6 +410,7 @@ describe('Umami event property allowlist (T5 / v1.8 task 09)', () => {
       'src/lib/stats/events.ts',
       'src/lib/stats/filter-step-events.ts',
       'src/lib/stats/locale-hint-events.ts',
+      'src/lib/stats/pro-events.ts',
       'src/lib/stats/results-click-events.ts',
     ]);
   });
