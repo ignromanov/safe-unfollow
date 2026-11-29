@@ -122,6 +122,25 @@
       window.__VITE_REACT_SSG_STATIC_LOADER_MANIFEST__ = {};
     </script>
 
+    <!-- Pro flag (v1.8 task 08). Runs before the GA4 / Funding Choices bootstrap below and applies
+         the entitlement rule of isProActive() in src/lib/export/unlock.ts to the stored license:
+         a Pro owner gets html.su-pro and window.__suPro, and then no GA4, CMP or AdSense loads.
+         docs/_layouts/default.html carries a byte-identical copy; src/__tests__/pro-head-flag.test.ts
+         runs both copies against isProActive() on the same records. -->
+    <script id="su-pro-flag">
+      (function () {
+        try {
+          var r = JSON.parse(localStorage.getItem('su-pro-export') || 'null');
+          if (!r || typeof r !== 'object') return;
+          if (typeof r.key !== 'string' || typeof r.instanceId !== 'string') return;
+          var t = r.validatedAt;
+          if (typeof t === 'number' && isFinite(t) && Date.now() - t > 604800000) return;
+          document.documentElement.classList.add('su-pro');
+          window.__suPro = true;
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- Google tag (gtag.js) + Google Funding Choices CMP (EEA/UK/CH).
          Placed in <head> AFTER the language-redirect IIFE above so:
          1. Language redirects happen before firing a page_view.
