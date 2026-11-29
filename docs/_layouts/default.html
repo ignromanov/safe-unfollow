@@ -299,6 +299,7 @@
     <script>
       (function () {
         if (location.hostname !== 'safeunfollow.app' || window.top !== window.self) return;
+        if (window.__suPro) return;
         try {
           if (localStorage.getItem('umami-opt-out') === 'true') {
             window['ga-disable-G-JQFNBYQQXZ'] = true;

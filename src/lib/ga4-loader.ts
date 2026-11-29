@@ -21,6 +21,7 @@
  *    passed to Google Analytics.
  */
 
+import { hasProFlag } from './pro/pro-flag';
 import { isTrackingOptedOut } from './stats/consent';
 
 export const GA4_MEASUREMENT_ID = 'G-JQFNBYQQXZ';
@@ -144,6 +145,7 @@ export function loadGa4(): void {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (window.location.hostname !== PRODUCTION_HOSTNAME) return;
   if (isFramed()) return;
+  if (hasProFlag()) return;
 
   if (isTrackingOptedOut()) {
     disableGa4();

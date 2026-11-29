@@ -159,6 +159,7 @@
       (function () {
         var GA_ID = 'G-JQFNBYQQXZ';
         if (location.hostname !== 'safeunfollow.app' || window.top !== window.self) return;
+        if (window.__suPro) return;
         try {
           if (localStorage.getItem('umami-opt-out') === 'true') {
             window['ga-disable-' + GA_ID] = true;

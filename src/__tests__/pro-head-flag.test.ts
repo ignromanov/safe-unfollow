@@ -126,3 +126,61 @@ describe('Pro flag in <head>', () => {
     );
   });
 });
+
+/** The first bare `<script>` carrying the GA4 id: the GA4 + Funding Choices bootstrap. */
+function gaBootstrap(html: string): string {
+  const bodies = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
+  const found = bodies.find(body => body.includes('G-JQFNBYQQXZ'));
+  if (!found) throw new Error('GA4 head bootstrap not found');
+  return found;
+}
+
+describe('GA4 / Funding Choices head bootstrap under the Pro flag', () => {
+  const PRODUCTION = {
+    hostname: 'safeunfollow.app',
+    href: 'https://safeunfollow.app/',
+    pathname: '/',
+  };
+
+  function cleanGoogle(): void {
+    document.getElementById('ga4-gtag-js')?.remove();
+    document.getElementById('google-fc-cmp')?.remove();
+    document.querySelector('iframe[name="googlefcPresent"]')?.remove();
+    delete window.dataLayer;
+    delete window.gtag;
+  }
+
+  beforeEach(() => {
+    localStorage.clear();
+    clearFlag();
+    cleanGoogle();
+  });
+
+  afterEach(() => {
+    clearFlag();
+    cleanGoogle();
+  });
+
+  describe.each(HEAD_NAMES)('%s', head => {
+    function runGa(): void {
+      new Function('location', gaBootstrap(HEADS[head]))(PRODUCTION);
+    }
+
+    it('loads gtag.js and the CMP for everyone else (control)', () => {
+      runGa();
+
+      expect(document.getElementById('ga4-gtag-js')).not.toBeNull();
+      expect(document.getElementById('google-fc-cmp')).not.toBeNull();
+    });
+
+    it('loads neither for a Pro owner', () => {
+      window.__suPro = true;
+
+      runGa();
+
+      expect(document.getElementById('ga4-gtag-js')).toBeNull();
+      expect(document.getElementById('google-fc-cmp')).toBeNull();
+      expect(window.dataLayer).toBeUndefined();
+    });
+  });
+});
