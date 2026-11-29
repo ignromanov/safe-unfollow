@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { isProPlan, resolvePlan } from '@/lib/export/pro-plans';
+import { SUPPORTED_LANGUAGES } from '@/config/languages';
+import {
+  DEFAULT_PASS,
+  PASS_PRICE_USD,
+  formatPassPrice,
+  isProPlan,
+  resolvePlan,
+} from '@/lib/export/pro-plans';
 
 describe('export/pro-plans', () => {
   describe('resolvePlan', () => {
@@ -46,6 +53,41 @@ describe('export/pro-plans', () => {
 
     it.each(['weekly', 1_700_000_000_000, null, undefined])('rejects %s', value => {
       expect(isProPlan(value)).toBe(false);
+    });
+  });
+
+  describe('pass prices', () => {
+    it('prices the two passes in USD, one price everywhere', () => {
+      expect(PASS_PRICE_USD).toEqual({ month: 7.99, year: 19.99 });
+    });
+
+    it('preselects the 30-day pass', () => {
+      expect(DEFAULT_PASS).toBe('month');
+    });
+
+    it('formats the English price the way the design draws it', () => {
+      expect(formatPassPrice('month', 'en')).toBe('$7.99');
+      expect(formatPassPrice('year', 'en')).toBe('$19.99');
+    });
+
+    it('follows the locale for the decimal mark and keeps the dollar sign', () => {
+      const ru = formatPassPrice('month', 'ru');
+      expect(ru).toContain('7,99');
+      expect(ru).toContain('$');
+    });
+
+    it('never prints a local currency in any supported language', () => {
+      for (const language of SUPPORTED_LANGUAGES) {
+        for (const plan of ['month', 'year'] as const) {
+          const price = formatPassPrice(plan, language);
+          expect(price, `${language} ${plan}`).toContain('$');
+          expect(price, `${language} ${plan}`).not.toMatch(/Rp|₹|₱/);
+        }
+      }
+    });
+
+    it('falls back to English formatting for a locale Intl rejects', () => {
+      expect(formatPassPrice('month', 'not a locale!')).toBe('$7.99');
     });
   });
 });
