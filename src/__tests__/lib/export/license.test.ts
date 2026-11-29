@@ -127,6 +127,29 @@ describe('export/license', () => {
       await expect(activateLicense(KEY)).resolves.toEqual({ ok: true, instanceId: INSTANCE });
     });
 
+    // Shape observed on gate В1 (2026-11-29): the product sits in a nested object.
+    it('should return the product id the activation answered with', async () => {
+      mockResponse(201, {
+        id: INSTANCE,
+        product: { product_id: 'pdt_month', name: 'Pro · 30 days' },
+      });
+
+      await expect(activateLicense(KEY)).resolves.toEqual({
+        ok: true,
+        instanceId: INSTANCE,
+        productId: 'pdt_month',
+      });
+    });
+
+    it('should still succeed when the answer names no product', async () => {
+      mockResponse(201, { id: INSTANCE, product: { product_id: '' } });
+
+      const result = await activateLicense(KEY);
+
+      expect(result).toEqual({ ok: true, instanceId: INSTANCE });
+      expect(result).not.toHaveProperty('productId', '');
+    });
+
     it('should trim the key before sending it', async () => {
       mockResponse(201, { id: INSTANCE });
 
@@ -268,6 +291,24 @@ describe('export/license', () => {
       await validateLicense(KEY, INSTANCE);
 
       expect(timeoutSpy).toHaveBeenCalledWith(4000);
+    });
+
+    it('drops buyer PII returned by Dodo activate and never exposes email, name, or phone', async () => {
+      mockResponse(201, {
+        id: INSTANCE,
+        license_key_id: 'lk_123',
+        customer: {
+          email: 'buyer@example.com',
+          name: 'Jane Doe',
+          phone: '+15551234567',
+        },
+      });
+
+      const result = await activateLicense(KEY);
+      expect(result).toEqual({ ok: true, instanceId: INSTANCE });
+      expect(JSON.stringify(result)).not.toContain('buyer@example.com');
+      expect(JSON.stringify(result)).not.toContain('Jane Doe');
+      expect(JSON.stringify(result)).not.toContain('+15551234567');
     });
   });
 });

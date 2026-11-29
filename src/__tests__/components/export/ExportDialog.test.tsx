@@ -42,6 +42,7 @@ import { buildReportContext } from '@/lib/export/report-context';
 import { HTML_REPORT_MAX_ROWS } from '@/lib/export/report-sections';
 import {
   getStoredLicense,
+  isProLapsed,
   resetUnlockCache,
   resetValidationFlag,
   storeLicense,
@@ -476,6 +477,31 @@ describe('ExportDialog', () => {
         expect(getStoredLicense()).toBeNull();
       });
       expect(analytics.licenseRevoked).toHaveBeenCalled();
+    });
+
+    // Final review I1: a key activated while this check was in flight is not the one
+    // the verdict is about.
+    it('should not revoke a license that replaced the one it validated', async () => {
+      const NEW_KEY = '9f6c5b2a-1234-4d5e-8f9a-0b1c2d3e4f5a';
+      let resolveValidate: (result: { ok: false; reason: 'invalid' }) => void = () => {};
+      vi.mocked(validateLicense).mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            resolveValidate = resolve;
+          })
+      );
+
+      render(<ExportDialog {...defaultProps} />);
+      await waitFor(() => expect(validateLicense).toHaveBeenCalledTimes(1));
+      storeLicense(NEW_KEY, 'a1b2c3d4-5e6f-4789-9abc-def012345678', 'year');
+      resolveValidate({ ok: false, reason: 'invalid' });
+
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: csvButtonName })).toBeEnabled();
+      });
+      expect(getStoredLicense()?.key).toBe(NEW_KEY);
+      expect(isProLapsed()).toBe(false);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
     it('should validate only once per session', async () => {
