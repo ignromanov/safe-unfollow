@@ -163,7 +163,8 @@
         "export": "istediğin zaman",
         "adFree": "yüklenmiyor"
       },
-      "keyLabel": "Anahtarın"
+      "keyLabel": "Anahtarın",
+      "checking": "Anahtarın kontrol ediliyor…"
     },
     "lapsed": {
       "text": "Pro artık etkin değil",

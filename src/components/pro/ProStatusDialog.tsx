@@ -1,10 +1,13 @@
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ExportSheet } from '@/components/export/ExportSheet';
 import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import type { ProPlan } from '@/lib/export/pro-plans';
+import { revalidateNow } from '@/lib/export/pro-validation';
 import { getCustomerPortalUrl, getProPlan, getStoredLicense } from '@/lib/export/unlock';
+import { setProChecking } from '@/lib/pro/pro-motion';
 
 import { ProMark } from './ProMark';
 
@@ -29,12 +32,39 @@ const WORKS = ['export', 'adFree'] as const;
  * tile, the pass, what works now, the key masked to its last four.
  * No end date anywhere: the public `validate` answers only `{valid}`, and a
  * date estimated from activation is wrong on every browser activated later.
+ * Opening it checks the key with Dodo; while that runs the sheet says so and the
+ * header chip loops, and a key the check ends closes it for the lapsed banner.
  */
 export function ProStatusDialog({ open, onOpenChange, onEnterKey }: ProStatusDialogProps) {
   const { t } = useTranslation('common');
   const portal = getCustomerPortalUrl();
   const plan = getProPlan();
   const key = getStoredLicense()?.key;
+  const [checking, setChecking] = useState(open);
+  // Read from the effect, so a parent's new callback each render does not re-run the check.
+  const onOpenChangeRef = useRef(onOpenChange);
+  useEffect(() => {
+    onOpenChangeRef.current = onOpenChange;
+  });
+
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    setChecking(true);
+    setProChecking(true);
+    revalidateNow()
+      .catch(() => 'unchecked' as const)
+      .then(outcome => {
+        if (!live) return;
+        setProChecking(false);
+        setChecking(false);
+        if (outcome === 'revoked') onOpenChangeRef.current(false);
+      });
+    return () => {
+      live = false;
+      setProChecking(false);
+    };
+  }, [open]);
 
   return (
     <ExportSheet open={open} onOpenChange={onOpenChange}>
@@ -51,6 +81,10 @@ export function ProStatusDialog({ open, onOpenChange, onEnterKey }: ProStatusDia
           </p>
         ) : null}
         <DialogDescription>{t('pro.status.body')}</DialogDescription>
+        {/* Always mounted, so the announcement is heard and the line does not jump. */}
+        <p role="status" className="min-h-4 text-xs leading-4 text-muted-foreground">
+          {checking ? t('pro.status.checking') : null}
+        </p>
       </DialogHeader>
 
       <ul className="flex flex-col">

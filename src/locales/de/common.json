@@ -163,7 +163,8 @@
         "export": "jederzeit",
         "adFree": "nicht geladen"
       },
-      "keyLabel": "Dein Schlüssel"
+      "keyLabel": "Dein Schlüssel",
+      "checking": "Dein Schlüssel wird geprüft…"
     },
     "lapsed": {
       "text": "Pro ist nicht mehr aktiv",

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import commonEN from '@/locales/en/common.json';
@@ -65,6 +66,28 @@ describe('ProHeaderButton', () => {
 
     expect(vi.mocked(openProStatus)).toHaveBeenCalled();
     expect(vi.mocked(openProSheet)).not.toHaveBeenCalled();
+  });
+
+  // Prerendered and on the hydration frame the status is unknown: localStorage is
+  // not read yet. The chip waits busy, neither sold nor owned, rather than offering
+  // Pro to an owner and then flipping to the filled chip.
+  it('prerenders a busy chip until the browser has read the status', () => {
+    storeLicense(
+      '38b1460a-5104-4067-a91d-77b872934d51',
+      'f90ec370-fd83-46a5-8bbd-44a241e78665',
+      'year'
+    );
+
+    const html = renderToString(<ProHeaderButton />);
+
+    expect(html).toContain('aria-busy="true"');
+    expect(html).not.toContain('pro-chip-yours');
+  });
+
+  it('is not busy once the status is read', () => {
+    render(<ProHeaderButton />);
+
+    expect(screen.getByRole('button', { name: H.button })).not.toHaveAttribute('aria-busy');
   });
 
   it('is absent when checkout is not configured', () => {

@@ -163,7 +163,8 @@
         "export": "kapan saja",
         "adFree": "tidak dimuat"
       },
-      "keyLabel": "Kunci Anda"
+      "keyLabel": "Kunci Anda",
+      "checking": "Memeriksa kunci Anda…"
     },
     "lapsed": {
       "text": "Pro sudah tidak aktif",

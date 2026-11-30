@@ -163,7 +163,8 @@
         "export": "quando quiser",
         "adFree": "não carregam"
       },
-      "keyLabel": "Sua chave"
+      "keyLabel": "Sua chave",
+      "checking": "Verificando sua chave…"
     },
     "lapsed": {
       "text": "O Pro não está mais ativo",

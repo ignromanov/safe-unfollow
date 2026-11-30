@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { validateLicense } from '@/lib/export/license';
-import { revalidateIfDue, trackProVisitIfActive } from '@/lib/export/pro-validation';
+import { revalidateIfDue, revalidateNow, trackProVisitIfActive } from '@/lib/export/pro-validation';
 import { recordProVisit } from '@/lib/stats/pro-visit';
 import {
   getProPlan,
@@ -197,6 +197,40 @@ describe('export/pro-validation', () => {
       await revalidateIfDue();
 
       expect(localStorage.getItem('su-pro-last-visit')).toBe('123');
+    });
+  });
+
+  // v1.8 · 06: opening "Your Pro" checks the key there and then, whatever the
+  // daily schedule says, and tells the dialog what it found.
+  describe('revalidateNow', () => {
+    it('checks a key validated a moment ago, and reports it valid', async () => {
+      storeLicense(KEY, INSTANCE, 'month', Date.now());
+      vi.mocked(validateLicense).mockResolvedValue({ ok: true });
+
+      await expect(revalidateNow()).resolves.toBe('valid');
+      expect(validateLicense).toHaveBeenCalledWith(KEY, INSTANCE);
+    });
+
+    it('ends the license on an explicit negative, and reports it revoked', async () => {
+      storeLicense(KEY, INSTANCE, 'month', Date.now());
+      vi.mocked(validateLicense).mockResolvedValue({ ok: false, reason: 'invalid' });
+
+      await expect(revalidateNow()).resolves.toBe('revoked');
+      expect(getStoredLicense()).toBeNull();
+      expect(isProLapsed()).toBe(true);
+    });
+
+    it('keeps the license when Dodo cannot be reached', async () => {
+      storeLicense(KEY, INSTANCE, 'month', Date.now());
+      vi.mocked(validateLicense).mockResolvedValue({ ok: false, reason: 'network' });
+
+      await expect(revalidateNow()).resolves.toBe('unchecked');
+      expect(getStoredLicense()?.key).toBe(KEY);
+    });
+
+    it('asks nothing without a stored license', async () => {
+      await expect(revalidateNow()).resolves.toBe('unchecked');
+      expect(validateLicense).not.toHaveBeenCalled();
     });
   });
 });

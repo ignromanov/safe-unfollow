@@ -17,6 +17,7 @@ import {
   markValidatedThisSession,
   needsDailyValidation,
   recordValidationSuccess,
+  type StoredLicense,
 } from './unlock';
 import { analytics } from '@/lib/stats';
 import { forgetProVisit, recordProVisit } from '@/lib/stats/pro-visit';
@@ -30,12 +31,31 @@ export async function revalidateIfDue(): Promise<void> {
   if (!isExportFeatureEnabled() || !needsDailyValidation()) return;
   const license = getStoredLicense();
   if (!license) return;
+  await validateStored(license);
+}
 
+/** What a check found: `unchecked` is no verdict (offline, replaced, nothing stored). */
+export type ValidationOutcome = 'valid' | 'revoked' | 'unchecked';
+
+/**
+ * Checks the stored key now, whatever the daily schedule says (v1.8 · 06): run
+ * when the owner opens "Your Pro", so the dialog never vouches for a key Dodo has
+ * since ended. Fails open like the daily check.
+ */
+export async function revalidateNow(): Promise<ValidationOutcome> {
+  const license = getStoredLicense();
+  if (!isExportFeatureEnabled() || !license) return 'unchecked';
+  return validateStored(license);
+}
+
+async function validateStored(license: StoredLicense): Promise<ValidationOutcome> {
   const result = await validateLicense(license.key, license.instanceId);
+  let outcome: ValidationOutcome = 'unchecked';
   if (!isStillStoredLicense(license)) {
     // Replaced while validating: the verdict is about a key this browser no longer holds.
   } else if (result.ok) {
     recordValidationSuccess();
+    outcome = 'valid';
   } else if (
     result.reason === 'invalid' ||
     result.reason === 'disabled' ||
@@ -44,8 +64,10 @@ export async function revalidateIfDue(): Promise<void> {
     clearLicense();
     forgetProVisit();
     analytics.licenseRevoked();
+    outcome = 'revoked';
   }
   markValidatedThisSession();
+  return outcome;
 }
 
 /**

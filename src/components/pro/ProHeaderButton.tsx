@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { isExportFeatureEnabled, isProActive, subscribeUnlock } from '@/lib/export/unlock';
 import { openProSheet, openProStatus } from '@/lib/pro/pro-sheet-opener';
 
-const getServerSnapshot = (): boolean => false;
+// Unknown until the browser reads the stored license: prerendered and on the
+// hydration frame the chip is busy, neither sold nor owned.
+const getServerSnapshot = (): boolean | null => null;
 
 /**
  * "Pro" in the header on every page (v1.8 · 06, entry chunk — kept minimal: the
@@ -17,7 +19,11 @@ const getServerSnapshot = (): boolean => false;
  */
 export function ProHeaderButton() {
   const { t } = useTranslation('common');
-  const isPro = useSyncExternalStore(subscribeUnlock, isProActive, getServerSnapshot);
+  const isPro = useSyncExternalStore<boolean | null>(
+    subscribeUnlock,
+    isProActive,
+    getServerSnapshot
+  );
 
   if (!isExportFeatureEnabled()) return null;
 
@@ -31,6 +37,7 @@ export function ProHeaderButton() {
       onClick={() => (isProActive() ? openProStatus() : openProSheet('header'))}
       className="grid min-h-11 shrink-0 place-items-center rounded-full"
       aria-label={isPro ? t('pro.header.activeAria') : undefined}
+      aria-busy={isPro === null || undefined}
     >
       <span className={`pro-chip ${isPro ? 'pro-chip-yours' : 'pro-outline'}`}>
         {/* ProMark, inlined to keep it out of the entry chunk; a Yours chip fills it in CSS. */}

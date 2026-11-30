@@ -8,7 +8,8 @@ import { describeDist } from '../utils/dist-gate';
  * v1.8 · 06: the Pro button is in the header of every page, including the
  * prerendered HTML a reader sees before hydration. `data-pro-header` is the
  * marker; the control is the English bundle's own label next to it, inside the
- * ProChip pill with its decorative mark.
+ * ProChip pill with its decorative mark. It is prerendered busy: the status lives
+ * in localStorage, which no prerender can read.
  */
 const dist = resolve(__dirname, '../../../dist');
 const built = existsSync(join(dist, 'index.html'));
@@ -19,5 +20,6 @@ describeDist('the Pro header button is prerendered', built, () => {
     expect(html).toMatch(
       /<button[^>]*\bdata-pro-header\b[^>]*><span class="pro-chip [^"]*">(?:(?!<\/button>).)*>Pro<\/span><\/button>/
     );
+    expect(html).toMatch(/<button(?=[^>]*\bdata-pro-header\b)[^>]*\baria-busy="true"/);
   });
 });

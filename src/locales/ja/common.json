@@ -163,7 +163,8 @@
         "export": "いつでも",
         "adFree": "読み込まない"
       },
-      "keyLabel": "あなたのキー"
+      "keyLabel": "あなたのキー",
+      "checking": "キーを確認しています…"
     },
     "lapsed": {
       "text": "Pro は有効ではなくなりました",

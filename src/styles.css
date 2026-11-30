@@ -491,9 +491,11 @@
   html [data-pro-header]:is(:hover, :focus-visible) .pro-outline {
     animation: su-run 2.6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
   }
-  /* Activating: the light loops while a key is being checked (LicenseDialog sets
-     the class for exactly that long). */
-  html.su-pro-checking [data-pro-header] .pro-chip {
+  /* Activating: the light loops while a key is being checked (LicenseDialog and
+     "Your Pro" set the class for exactly that long), and while the chip is busy
+     because the browser has not read the status yet (prerender, hydration). */
+  html.su-pro-checking [data-pro-header] .pro-chip,
+  html [data-pro-header][aria-busy='true'] .pro-chip {
     animation: su-runc 1.4s linear infinite;
   }
   html.su-pro-checking [data-pro-header] .pro-chip:not(.pro-outline) {
@@ -564,6 +566,13 @@
 @utility pro-pop-ring {
   @media (prefers-reduced-motion: no-preference) {
     animation: su-glow 1.6s ease-out;
+  }
+}
+
+/* A busy header chip under reduced motion: no loop, so it dims instead. */
+@media (prefers-reduced-motion: reduce) {
+  [data-pro-header][aria-busy='true'] .pro-chip {
+    opacity: 0.6;
   }
 }
 
