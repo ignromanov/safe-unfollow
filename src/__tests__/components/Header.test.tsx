@@ -75,11 +75,22 @@ describe('HeaderV2', () => {
   // is no component-level behavior left to assert here beyond the href check above, so
   // the old "Enter key" test is deleted rather than retargeted.
 
+  // The toggle names the theme in force (here light), not the one a press leads to:
+  // it said "Dark Mode" in light and "Light Mode" in dark, while a press from dark
+  // goes to system.
   it('should render theme toggle button', () => {
     renderWithRouter(<Header />);
 
-    const themeButton = screen.getByTitle('Dark Mode');
+    const themeButton = screen.getByTitle(commonEN.theme.light);
     expect(themeButton).toBeInTheDocument();
+  });
+
+  it('should move from the theme in force to the next one in the cycle', () => {
+    renderWithRouter(<Header />);
+
+    fireEvent.click(screen.getByTitle(commonEN.theme.light));
+
+    expect(mockSetTheme).toHaveBeenCalledWith('dark');
   });
 
   it('should render language switcher', () => {

@@ -48,7 +48,9 @@ describe('ProHeaderButton', () => {
     expect(vi.mocked(openProSheet)).toHaveBeenCalledWith('header');
   });
 
-  it('shows Pro ✓ and opens the status for a Pro owner', () => {
+  // ProChip Yours: the word stays "Pro"; the fill, the filled spark and the
+  // accessible name carry the state.
+  it('shows the filled chip, names the state and opens the status for a Pro owner', () => {
     storeLicense(
       '38b1460a-5104-4067-a91d-77b872934d51',
       'f90ec370-fd83-46a5-8bbd-44a241e78665',
@@ -56,7 +58,10 @@ describe('ProHeaderButton', () => {
     );
     render(<ProHeaderButton />);
 
-    fireEvent.click(screen.getByRole('button', { name: H.buttonActive }));
+    const button = screen.getByRole('button', { name: H.activeAria });
+    expect(button).toHaveTextContent(/^Pro$/);
+    expect(button.querySelector('.pro-chip-yours')).not.toBeNull();
+    fireEvent.click(button);
 
     expect(vi.mocked(openProStatus)).toHaveBeenCalled();
     expect(vi.mocked(openProSheet)).not.toHaveBeenCalled();
@@ -69,9 +74,12 @@ describe('ProHeaderButton', () => {
     expect(screen.queryByRole('button', { name: H.button })).toBeNull();
   });
 
-  it('gives the header button a 44px touch target', () => {
+  // shrink-0: at 320px a shrinking button let the chip overlap the language switch.
+  it('gives the header button a 44px touch target that does not shrink', () => {
     render(<ProHeaderButton />);
 
-    expect(screen.getByRole('button', { name: H.button }).className).toContain('min-h-11');
+    const { className } = screen.getByRole('button', { name: H.button });
+    expect(className).toContain('min-h-11');
+    expect(className).toContain('shrink-0');
   });
 });

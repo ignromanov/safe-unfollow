@@ -74,7 +74,7 @@
   "pro": {
     "header": {
       "button": "Pro",
-      "buttonActive": "Pro ✓"
+      "activeAria": "Pro включён, открыть «Ваш Pro»"
     },
     "sheet": {
       "title": {

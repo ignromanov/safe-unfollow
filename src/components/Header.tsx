@@ -27,16 +27,38 @@ interface HeaderProps {
   activeScreen?: AppState;
 }
 
+/*
+ * One recipe for every control in the bar (design system: Header), so they line up:
+ * a 44px target on touch, 36px tall from md where the pointer is fine, 20px icons,
+ * `radius-xl`, `accent` on hover, `muted-foreground` at rest (zinc-500 measured
+ * 3.5:1 on the dark card). Labels appear from lg: at md the wordmark and five
+ * labelled controls overran each other (measured at 768px).
+ */
+const CONTROL =
+  'flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold transition-colors md:min-h-9';
+const QUIET = 'text-muted-foreground hover:bg-accent hover:text-foreground';
+// The active screen is a primary fill; no shadow: the system keeps shadows for overlays.
+const ACTIVE = 'bg-primary text-primary-foreground';
+const LABEL = 'hidden lg:inline';
+
+const THEME_ICON = { system: SunMoon, light: Sun, dark: Moon } as const;
+type ThemeName = keyof typeof THEME_ICON;
+const NEXT_THEME: Record<ThemeName, ThemeName> = { system: 'light', light: 'dark', dark: 'system' };
+
 export function Header({ hasData = false, onClear, activeScreen = AppState.HERO }: HeaderProps) {
   const { t } = useTranslation('common');
   const { theme, setTheme } = useTheme();
 
   // Prevent hydration mismatch - theme is unknown on server
   const mounted = useIsClient();
+  // The button names and shows the theme in force; it used to show the next one
+  // for light and dark but the current one for system, so in dark it said "Light
+  // Mode" while a press went to system.
+  const current: ThemeName = mounted && (theme === 'light' || theme === 'dark') ? theme : 'system';
+  const ThemeIcon = THEME_ICON[current];
 
   const handleThemeToggle = () => {
-    // Cycle: system → light → dark → system
-    const nextTheme = theme === 'system' ? 'light' : theme === 'light' ? 'dark' : 'system';
+    const nextTheme = NEXT_THEME[current];
     setTheme(nextTheme);
     analytics.themeToggle(nextTheme);
   };
@@ -48,11 +70,11 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
 
   return (
     <header className="sticky top-0 z-[80] w-full border-b border-border bg-card md:bg-card/80 md:backdrop-blur-md">
-      <div className="container mx-auto px-4 h-16 md:h-20 flex items-center justify-between">
+      <div className="container mx-auto px-4 h-16 md:h-20 flex items-center justify-between gap-2">
         {/* Logo */}
         <PrefixedLink
           to="/"
-          className="flex items-center gap-3 cursor-pointer group"
+          className="flex shrink-0 items-center gap-3 cursor-pointer group"
           aria-label={t('header.logoAria')}
         >
           <Logo
@@ -64,37 +86,34 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
           </span>
         </PrefixedLink>
 
-        {/* Actions */}
-        <div className="flex items-center gap-2 md:gap-4">
+        {/* Actions. Below 375px six 44px targets and the Pro chip leave no room for
+            gaps, so the gaps go there instead of a target. */}
+        <div className="flex items-center gap-1 max-[374px]:gap-0 lg:gap-2">
           {hasData ? (
-            <div className="flex items-center gap-2">
+            <>
               <PrefixedLink
                 to="/results"
-                className={`cursor-pointer flex items-center gap-2 px-3 py-3 md:px-4 md:py-2 rounded-xl text-xs md:text-sm font-bold transition-all ${
-                  activeScreen === AppState.RESULTS
-                    ? 'bg-primary text-primary-foreground shadow-md'
-                    : 'text-zinc-500 hover:bg-[oklch(0.5_0_0_/_0.05)]'
-                }`}
+                className={`${CONTROL} ${activeScreen === AppState.RESULTS ? ACTIVE : QUIET}`}
                 aria-label={t('buttons.viewResults')}
               >
-                <LayoutDashboard size={18} />
-                <span className="hidden md:inline">{t('buttons.viewResults')}</span>
+                <LayoutDashboard size={20} />
+                <span className={LABEL}>{t('buttons.viewResults')}</span>
               </PrefixedLink>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <button
-                    className="cursor-pointer flex items-center gap-2 px-3 py-3 md:px-4 md:py-2 rounded-xl text-xs md:text-sm font-bold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-all"
+                    className={`${CONTROL} text-destructive-text hover:bg-destructive/10`}
                     title={t('header.deleteData')}
                     aria-label={t('header.deleteData')}
                   >
-                    <Trash2 size={18} />
-                    <span className="hidden md:inline">{t('buttons.delete')}</span>
+                    <Trash2 size={20} />
+                    <span className={LABEL}>{t('buttons.delete')}</span>
                   </button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <div className="mx-auto w-16 h-16 rounded-full bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center mb-2">
-                      <Trash2 size={28} className="text-rose-500" />
+                    <div className="mx-auto w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mb-2">
+                      <Trash2 size={28} className="text-destructive-text" />
                     </div>
                     <AlertDialogTitle>{t('header.clearDataTitle')}</AlertDialogTitle>
                     <AlertDialogDescription>
@@ -105,71 +124,40 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
                     <AlertDialogCancel>{t('buttons.cancel')}</AlertDialogCancel>
                     <AlertDialogAction
                       onClick={handleClear}
-                      className="bg-rose-500 text-white hover:bg-rose-600"
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                     >
                       {t('buttons.clearData')}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
-            </div>
+            </>
           ) : (
             <PrefixedLink
               to="/upload"
-              className={`cursor-pointer flex items-center gap-2 px-3 py-3 md:px-4 md:py-2 rounded-xl text-xs md:text-sm font-bold transition-all ${
-                activeScreen === AppState.UPLOAD
-                  ? 'bg-primary text-primary-foreground shadow-md'
-                  : 'text-zinc-500 hover:bg-[oklch(0.5_0_0_/_0.05)]'
-              }`}
+              className={`${CONTROL} ${activeScreen === AppState.UPLOAD ? ACTIVE : QUIET}`}
               aria-label={t('buttons.uploadFile')}
             >
-              <Upload size={18} />
-              <span className="hidden md:inline">{t('buttons.uploadFile')}</span>
+              <Upload size={20} />
+              <span className={LABEL}>{t('buttons.uploadFile')}</span>
             </PrefixedLink>
           )}
 
-          {/* Divider */}
-          <div className="w-[1px] h-6 md:h-8 bg-border" />
+          {/* Divider: what you do with your data | Pro and the page's settings. */}
+          <div className="mx-1 h-6 w-px shrink-0 bg-border max-[374px]:mx-0 md:h-8" />
 
           {/* v1.8 · 06: Pro, on every page */}
           <ProHeaderButton />
 
-          {/* Language Switcher */}
           <LanguageSwitcher />
 
-          {/* Theme Toggle */}
-          {/* HYDRATION FIX: Always render the same icon (SunMoon) during SSR and initial mount.
-              After mount, we can show the correct icon based on theme.
-              This avoids structural mismatch (div vs svg). */}
           <button
             onClick={handleThemeToggle}
-            className="cursor-pointer flex items-center justify-center p-3 md:px-3 md:py-2 rounded-2xl hover:bg-[oklch(0.5_0_0_/_0.05)] transition-colors text-zinc-500"
-            title={
-              mounted
-                ? theme === 'system'
-                  ? t('theme.system')
-                  : theme === 'light'
-                    ? t('theme.dark')
-                    : t('theme.light')
-                : t('theme.system')
-            }
-            aria-label={
-              mounted
-                ? theme === 'system'
-                  ? t('theme.system')
-                  : theme === 'light'
-                    ? t('theme.dark')
-                    : t('theme.light')
-                : t('theme.system')
-            }
+            className={`${CONTROL} ${QUIET}`}
+            title={t(`theme.${current}`)}
+            aria-label={t(`theme.${current}`)}
           >
-            {!mounted || theme === 'system' ? (
-              <SunMoon size={20} />
-            ) : theme === 'light' ? (
-              <Moon size={20} />
-            ) : (
-              <Sun size={20} />
-            )}
+            <ThemeIcon size={20} />
           </button>
         </div>
       </div>
