@@ -147,7 +147,8 @@
       },
       "handoffNote": "決済ページが受け取るのは、国、言語、デバイス、戻り先のアドレスです。カードと各国の決済方法は次のページに表示されます。",
       "summaryTerms": "1回払い、自動更新なし",
-      "notNow": "今はしない"
+      "notNow": "今はしない",
+      "soonSummary": "{{count}} more features on the way"
     },
     "status": {
       "title": "あなたの Pro",

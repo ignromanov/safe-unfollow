@@ -244,6 +244,22 @@ describe('LicenseDialog', () => {
     expect(field).toHaveAttribute('aria-invalid', 'true');
   });
 
+  // The form's Submit belongs to the form: once Pro is on, only Done/Continue remain.
+  it('should not offer Submit again once a typed key turned Pro on', async () => {
+    const user = userEvent.setup();
+    vi.mocked(activateLicense).mockResolvedValue({ ok: true, instanceId: INSTANCE });
+    render(<LicenseDialog open initialKey={null} source="manual" onOpenChange={vi.fn()} />);
+
+    await user.type(screen.getByRole('textbox'), KEY);
+    await user.click(screen.getByRole('button', { name: resultsEN.export.license.submit }));
+
+    await screen.findByRole('heading', { name: resultsEN.export.license.successTitle });
+    expect(
+      screen.queryByRole('button', { name: resultsEN.export.license.submit })
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(resultsEN.export.license.earlierNote)).not.toBeInTheDocument();
+  });
+
   // ProChip motion: the header chip loops while a key is checked, pops once after.
   it('should mark the page while a key is checked and once it turned Pro on', async () => {
     let finish: (value: { ok: true; instanceId: string }) => void = () => {};

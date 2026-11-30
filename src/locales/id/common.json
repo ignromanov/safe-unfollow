@@ -147,7 +147,8 @@
       },
       "handoffNote": "Halaman itu menerima negara, bahasa, perangkat, dan alamat untuk kembali ke sini. Kartu dan metode pembayaran lokal ditampilkan di halaman berikutnya.",
       "summaryTerms": "Sekali bayar, tanpa perpanjangan otomatis",
-      "notNow": "Nanti saja"
+      "notNow": "Nanti saja",
+      "soonSummary": "{{count}} more features on the way"
     },
     "status": {
       "title": "Pro Anda",

@@ -157,7 +157,7 @@ function LicenseFooterActions({
         </Button>
       ) : null}
 
-      {!isActivating && showManualForm && !isTerminal ? (
+      {!isActivating && showManualForm && !isTerminal && state.kind !== 'activated' ? (
         <>
           <Button size="lg" className={PRIMARY} onClick={onSubmit}>
             {t(submitKey)}

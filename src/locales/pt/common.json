@@ -147,7 +147,8 @@
       },
       "handoffNote": "Ela recebe seu país, idioma, dispositivo e um endereço de retorno. Cartões e métodos locais aparecem na próxima página.",
       "summaryTerms": "Um pagamento, sem renovação automática",
-      "notNow": "Agora não"
+      "notNow": "Agora não",
+      "soonSummary": "{{count}} more features on the way"
     },
     "status": {
       "title": "Seu Pro",

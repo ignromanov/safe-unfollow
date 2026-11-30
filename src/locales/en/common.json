@@ -147,7 +147,8 @@
       },
       "handoffNote": "It gets your country, language, device and a return address. Cards and local methods are shown on the next page.",
       "summaryTerms": "One payment, no auto-renewal",
-      "notNow": "Not now"
+      "notNow": "Not now",
+      "soonSummary": "{{count}} more features on the way"
     },
     "status": {
       "title": "Your Pro",

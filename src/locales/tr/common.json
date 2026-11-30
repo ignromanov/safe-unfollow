@@ -147,7 +147,8 @@
       },
       "handoffNote": "Ülkeni, dilini, cihazını ve bir dönüş adresini alır. Kartlar ve yerel ödeme yöntemleri sonraki sayfada gösterilir.",
       "summaryTerms": "Tek ödeme, otomatik yenileme yok",
-      "notNow": "Şimdi değil"
+      "notNow": "Şimdi değil",
+      "soonSummary": "{{count}} more features on the way"
     },
     "status": {
       "title": "Pro’n",

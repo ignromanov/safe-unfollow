@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 
 import { AdSlot } from '@/components/ads/AdSlot';
 import { RemoveAdsLink } from '@/components/pro/RemoveAdsLink';
+import { isExportFeatureEnabled } from '@/lib/export/unlock';
 
 /** The ad unit's own box — AdSlot's default, stated so the reservation below can use it. */
 const AD_MIN_HEIGHT = 280;
@@ -11,6 +12,9 @@ const AD_MIN_HEIGHT = 280;
  * and margin (~20px), and the `mt-3` the unit opens with.
  */
 const RESERVED_HEIGHT = AD_MIN_HEIGHT + 32;
+
+/** The "Remove ads" link inside the slot: its 24px clearance and its 24px line. */
+const REMOVE_ADS_HEIGHT = 48;
 
 /**
  * The AdSense unit in the `/upload` body, where the NordVPN block was
@@ -27,14 +31,19 @@ export function UploadAdSlot(): ReactElement | null {
   const slot = import.meta.env.VITE_ADSENSE_SLOT_UPLOAD;
   if (!import.meta.env.VITE_ADSENSE_CLIENT || !slot) return null;
 
-  // The link sits after the reserve, not in it: the unit arrives after
-  // hydration and would otherwise push the link down (CLS).
+  // The link is inside the slot, so it arrives with the unit after hydration; the
+  // reserve holds its height too, or it would push the tips down (CLS). Whether it
+  // renders is the same build-time constant RemoveAdsLink reads.
+  const reserved = RESERVED_HEIGHT + (isExportFeatureEnabled() ? REMOVE_ADS_HEIGHT : 0);
   return (
-    <>
-      <div data-upload-ad-reserve="" style={{ minHeight: RESERVED_HEIGHT }}>
-        <AdSlot name="upload" slot={slot} minHeight={AD_MIN_HEIGHT} className="mt-3" />
-      </div>
-      <RemoveAdsLink slot={slot} />
-    </>
+    <div data-upload-ad-reserve="" style={{ minHeight: reserved }}>
+      <AdSlot
+        name="upload"
+        slot={slot}
+        minHeight={AD_MIN_HEIGHT}
+        className="mt-3"
+        footer={<RemoveAdsLink slot={slot} />}
+      />
+    </div>
   );
 }

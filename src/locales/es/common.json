@@ -147,7 +147,8 @@
       },
       "handoffNote": "Recibe tu país, idioma, dispositivo y una dirección de regreso. Las tarjetas y los métodos locales aparecen en la página siguiente.",
       "summaryTerms": "Un pago, sin renovación automática",
-      "notNow": "Ahora no"
+      "notNow": "Ahora no",
+      "soonSummary": "{{count}} more features on the way"
     },
     "status": {
       "title": "Tu Pro",

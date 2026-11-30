@@ -75,6 +75,12 @@ describe('ProSheet', () => {
   it('lists the five soon features in order, each expandable with one interest event', async () => {
     const user = userEvent.setup();
     renderSheet();
+    // Folded into one row so the passes and pay fit a phone; opening it is not interest.
+    const summary = screen.getByRole('button', { name: S.soonSummary.replace('{{count}}', '5') });
+    expect(summary).toHaveAttribute('aria-expanded', 'false');
+    await user.click(summary);
+    expect(summary).toHaveAttribute('aria-expanded', 'true');
+    expect(vi.mocked(proTelemetry.featureInterest)).not.toHaveBeenCalled();
     const order = ['queue', 'no_daily_limit', 'suggestions', 'smart_lists', 'date_sort'] as const;
     const rows = order.map(feature =>
       screen.getByRole('button', { name: new RegExp(S.soon[feature].title.replace(/[“”]/g, '.')) })
@@ -105,8 +111,7 @@ describe('ProSheet', () => {
     expect(year).not.toBeChecked();
     expect(screen.getByText(formatPassPrice('month', 'en'))).toBeInTheDocument();
     expect(screen.getByText(formatPassPrice('year', 'en'))).toBeInTheDocument();
-    expect(screen.getByText(S.currencyNote)).toBeInTheDocument();
-    expect(screen.getByText(S.terms)).toBeInTheDocument();
+    expect(screen.getByText(`${S.terms} ${S.currencyNote}`)).toBeInTheDocument();
   });
 
   it('reports a pass choice and pays for the chosen pass', async () => {
@@ -202,17 +207,22 @@ describe('ProSheet', () => {
   });
 
   // PR #344 order: passes, then the pay button, then the fine print and the key link.
-  it('puts the currency note, terms and key link under the pay button', () => {
+  // The pinned bar holds pay and the key link; terms, currency and the trust line
+  // sit right above it, so they are read on the way to pay (measured: the whole
+  // sheet fits 390x844; at 375x667 the body scrolls under the bar).
+  it('pins pay and the key link, with terms and the trust line right above them', () => {
     renderSheet();
 
     const pay = screen.getByRole('button', { name: PAY });
-    const below = [
-      screen.getByText(S.currencyNote),
-      screen.getByText(S.terms),
-      screen.getByRole('button', { name: S.havePurchase }),
-    ];
-    for (const node of below) {
-      expect(pay.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const bar = pay.parentElement as HTMLElement;
+    expect(bar.className).toContain('sticky');
+    expect(bar).toContainElement(screen.getByRole('button', { name: S.havePurchase }));
+    for (const node of [
+      screen.getByText(`${S.terms} ${S.currencyNote}`),
+      screen.getByText(S.handoff),
+    ]) {
+      expect(bar).not.toContainElement(node);
+      expect(node.compareDocumentPosition(pay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
   });
 

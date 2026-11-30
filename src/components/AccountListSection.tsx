@@ -474,11 +474,14 @@ export function AccountListSection({
             are tappable on one side and account rows on the other, and an ad
             butted against either invites accidental clicks. */}
         {!isSample && (
-          // The wrapper takes the grid placement so the Remove ads link travels
-          // with the unit; data-pro-hide drops the margins too for a Pro owner.
+          // The wrapper takes the grid placement; data-pro-hide drops the margins
+          // too for a Pro owner. Remove ads sits inside the slot, under the unit.
           <div data-pro-hide="" className="my-4 lg:order-first lg:col-span-2 lg:mt-0">
-            <AdSlot name="results" slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS} />
-            <RemoveAdsLink slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS} />
+            <AdSlot
+              name="results"
+              slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS}
+              footer={<RemoveAdsLink slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS} />}
+            />
           </div>
         )}
 
@@ -545,8 +548,8 @@ export function AccountListSection({
             name="results_end"
             slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS_END}
             minHeight={100}
+            footer={<RemoveAdsLink slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS_END} />}
           />
-          <RemoveAdsLink slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS_END} />
         </div>
       )}
 

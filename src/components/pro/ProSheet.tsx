@@ -111,7 +111,7 @@ export function ProSheet({ open, onOpenChange, source, rowCount, onManualEntry }
 
   return (
     <ExportSheet open={open} onOpenChange={handleOpenChange} showCloseButton={false}>
-      <div className="flex flex-col gap-3.5">
+      <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2">
             <span className="pro-chip pro-outline pro-run-twice h-8 [--pro-ground:var(--background)]">
@@ -146,10 +146,29 @@ export function ProSheet({ open, onOpenChange, source, rowCount, onManualEntry }
             <ProBenefitRows source={source} rowCount={rowCount} />
             <ProSoonList expanded={expanded} onToggle={toggleSoon} />
             <ProPassPicker plan={plan} onChange={choosePlan} />
+            {/* Terms and currency as one caption under the passes they qualify. */}
+            <p className="text-center text-xs leading-[17px] text-muted-foreground">
+              {t('pro.sheet.terms')} {t('pro.sheet.currencyNote')}
+            </p>
+            {/* Right above the pinned bar, so it is in view whenever pay is reached
+                by scrolling; on a 390x844 phone nothing scrolls at all. */}
+            <p className="flex gap-2 text-xs leading-[17px]">
+              <ShieldCheck className="mt-px size-[18px] shrink-0 text-success" aria-hidden="true" />
+              <span>{t('pro.sheet.handoff')}</span>
+            </p>
           </>
         )}
 
-        <div className="flex flex-col gap-2.5 border-t border-border pt-3">
+        {/* Pinned (ProPaywallSheet's open decision, taken): when the sheet has to
+            scroll, the pay button (with the pass and price in its label) and the
+            key link stay on screen. Measured with Chromium: the content fits a
+            390x844 phone with no scroll; at 375x667 it cannot without dropping
+            content, so pay stays in view instead. Kept to the button and the link
+            so the bar leaves room for the passes. Sticky bottom is measured from the
+            scrollport's padding edge, so the bar's offset and negative margin equal
+            the sheet's bottom padding: stuck, it reaches the edge and nothing shows
+            under it. Its own padding is smaller: the 44px key link carries the air. */}
+        <div className="sticky -bottom-[calc(1.75rem+env(safe-area-inset-bottom))] -mx-5 -mb-[calc(1.75rem+env(safe-area-inset-bottom))] flex flex-col gap-1 border-t border-border bg-background px-5 pt-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-2">
           <Button
             size="lg"
             onClick={() => startCheckout(i18n.language, plan, source, rowCount)}
@@ -177,17 +196,6 @@ export function ProSheet({ open, onOpenChange, source, rowCount, onManualEntry }
             </DialogClose>
           ) : (
             <>
-              <p className="flex gap-2 text-xs leading-[17px]">
-                <ShieldCheck
-                  className="mt-px size-[18px] shrink-0 text-success"
-                  aria-hidden="true"
-                />
-                <span>{t('pro.sheet.handoff')}</span>
-              </p>
-              <div className="flex flex-col gap-1 text-center text-xs leading-[17px] text-muted-foreground">
-                <p>{t('pro.sheet.terms')}</p>
-                <p>{t('pro.sheet.currencyNote')}</p>
-              </div>
               <button
                 type="button"
                 onClick={onManualEntry}

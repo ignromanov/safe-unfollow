@@ -147,7 +147,8 @@
       },
       "handoffNote": "Die Bezahlseite erhält dein Land, deine Sprache, dein Gerät und eine Rücksprungadresse. Karten und lokale Zahlungsmethoden erscheinen auf der nächsten Seite.",
       "summaryTerms": "Eine Zahlung, keine automatische Verlängerung",
-      "notNow": "Jetzt nicht"
+      "notNow": "Jetzt nicht",
+      "soonSummary": "{{count}} more features on the way"
     },
     "status": {
       "title": "Dein Pro",

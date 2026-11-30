@@ -147,7 +147,8 @@
       },
       "handoffNote": "تتلقى بلدك ولغتك وجهازك وعنوانًا للعودة. تظهر البطاقات وطرق الدفع المحلية في الصفحة التالية.",
       "summaryTerms": "دفعة واحدة، بلا تجديد تلقائي",
-      "notNow": "ليس الآن"
+      "notNow": "ليس الآن",
+      "soonSummary": "{{count}} more features on the way"
     },
     "status": {
       "title": "Pro الخاص بك",

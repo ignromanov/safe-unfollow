@@ -147,7 +147,8 @@
       },
       "handoffNote": "Elle reçoit votre pays, votre langue, votre appareil et une adresse de retour. Les cartes et les moyens de paiement locaux s’affichent sur la page suivante.",
       "summaryTerms": "Un paiement, sans renouvellement automatique",
-      "notNow": "Pas maintenant"
+      "notNow": "Pas maintenant",
+      "soonSummary": "{{count}} more features on the way"
     },
     "status": {
       "title": "Votre Pro",
