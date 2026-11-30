@@ -91,11 +91,11 @@
       "soon": {
         "queue": {
           "title": "Cleanup queue, one by one",
-          "hint": "Go through the accounts to unfollow one at a time, at a safe pace."
+          "hint": "Go through the accounts to unfollow one at a time, without losing your place."
         },
         "no_daily_limit": {
           "title": "No daily limit on the queue",
-          "hint": "Free readers will get a few accounts a day; with Pro you set the pace."
+          "hint": "The free queue will have a daily cap. Pro has none."
         },
         "suggestions": {
           "title": "“Who to unfollow first”",
@@ -103,7 +103,7 @@
         },
         "smart_lists": {
           "title": "Ready-made lists",
-          "hint": "Inactive accounts, brands and other groups, one tap each."
+          "hint": "Groups built from your own export, such as years of following with no follow-back, or requests pending for over a year."
         },
         "date_sort": {
           "title": "Sort by follow date",
@@ -115,7 +115,7 @@
         "month": "30 days",
         "year": "1 year",
         "yearNote": "Future features are included as they ship",
-        "monthNote": "Enough for this export"
+        "monthNote": "Good for one export"
       },
       "currencyNote": "At checkout the amount is shown in your currency.",
       "terms": "One-time payment. No auto-renewal. No Instagram login.",

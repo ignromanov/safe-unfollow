@@ -199,7 +199,7 @@
       "title": "Turn on Pro in this browser",
       "activating": "Turning on…",
       "manualDescription": "Paste the key from your purchase email.",
-      "placeholder": "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX",
+      "placeholder": "Paste your key…",
       "submit": "Turn on Pro",
       "retry": "Try again",
       "havePurchase": "Already purchased? Enter your key",
