@@ -19,7 +19,7 @@ import {
   recordValidationSuccess,
 } from './unlock';
 import { analytics } from '@/lib/stats';
-import { recordProVisit } from '@/lib/stats/pro-visit';
+import { forgetProVisit, recordProVisit } from '@/lib/stats/pro-visit';
 
 /**
  * Validates at most once per session, and only when `validatedAt` is a day old
@@ -42,6 +42,7 @@ export async function revalidateIfDue(): Promise<void> {
     result.reason === 'not_found'
   ) {
     clearLicense();
+    forgetProVisit();
     analytics.licenseRevoked();
   }
   markValidatedThisSession();

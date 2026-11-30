@@ -1,4 +1,4 @@
-import { Check, CircleAlert, ClipboardPaste, Loader2, Share2 } from 'lucide-react';
+import { Check, CircleAlert, ClipboardPaste, Loader2, Copy } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -93,18 +93,17 @@ export function ActivatedBody({ activatedKey, plan }: { activatedKey: string; pl
   const { t } = useTranslation('results');
   const [copied, setCopied] = useState(false);
 
-  const handleSaveKey = async (): Promise<void> => {
+  // The clipboard only, never the share sheet: the key opens the buyer's email,
+  // name and phone through Dodo's `activate`, so it is a credential, and a share
+  // target is a third party (velum-cdpo, 2026-11-30).
+  const handleCopyKey = async (): Promise<void> => {
     try {
-      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-        await navigator.share({ text: activatedKey });
-        return;
-      }
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(activatedKey);
         setCopied(true);
       }
     } catch {
-      // User dismissed share sheet or clipboard permission denied
+      // Clipboard permission denied: the key is still in the purchase email.
     }
   };
 
@@ -143,12 +142,12 @@ export function ActivatedBody({ activatedKey, plan }: { activatedKey: string; pl
             variant="ghost"
             size="sm"
             className="min-h-11 gap-1.5 px-2 text-xs"
-            onClick={() => void handleSaveKey()}
+            onClick={() => void handleCopyKey()}
           >
             {copied ? (
               <Check className="h-3.5 w-3.5 text-success" />
             ) : (
-              <Share2 className="h-3.5 w-3.5" />
+              <Copy className="h-3.5 w-3.5" />
             )}
             {copied ? t('export.license.keyCopied') : t('export.license.saveKey')}
           </Button>

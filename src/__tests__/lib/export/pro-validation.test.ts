@@ -21,7 +21,10 @@ vi.mock('@/lib/export/license', async importOriginal => {
 
 vi.mock('@/lib/stats', () => ({ analytics: { licenseRevoked: vi.fn() } }));
 
-vi.mock('@/lib/stats/pro-visit', () => ({ recordProVisit: vi.fn() }));
+vi.mock('@/lib/stats/pro-visit', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/lib/stats/pro-visit')>();
+  return { ...actual, recordProVisit: vi.fn() };
+});
 
 describe('export/pro-validation', () => {
   const KEY = '38b1460a-5104-4067-a91d-77b872934d51';
@@ -173,6 +176,27 @@ describe('export/pro-validation', () => {
       trackProVisitIfActive();
 
       expect(vi.mocked(recordProVisit)).not.toHaveBeenCalled();
+    });
+
+    // velum-cdpo В2 §2: the visit clock is about a Pro browser; once Pro ends it goes too.
+    it('forgets the last Pro visit when the daily check ends the license', async () => {
+      storeDue('month');
+      localStorage.setItem('su-pro-last-visit', String(Date.now()));
+      vi.mocked(validateLicense).mockResolvedValue({ ok: false, reason: 'invalid' });
+
+      await revalidateIfDue();
+
+      expect(localStorage.getItem('su-pro-last-visit')).toBeNull();
+    });
+
+    it('keeps the last Pro visit when the check only failed to reach Dodo', async () => {
+      storeDue('month');
+      localStorage.setItem('su-pro-last-visit', '123');
+      vi.mocked(validateLicense).mockResolvedValue({ ok: false, reason: 'network' });
+
+      await revalidateIfDue();
+
+      expect(localStorage.getItem('su-pro-last-visit')).toBe('123');
     });
   });
 });
