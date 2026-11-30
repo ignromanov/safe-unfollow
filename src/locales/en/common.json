@@ -114,7 +114,7 @@
       "plan": {
         "month": "30 days",
         "year": "1 year",
-        "yearNote": "Future features are included as they ship",
+        "yearNote": "Export again any time for a year. New features join as they ship.",
         "monthNote": "Good for one export"
       },
       "currencyNote": "At checkout the amount is shown in your currency.",
@@ -128,7 +128,7 @@
       "close": "Close",
       "forApp": "for SafeUnfollow.app",
       "subtitle": {
-        "header": "Pro works on the export you open here, in this browser.",
+        "header": "Every account in your export, not just the first 10, and no ads in this browser.",
         "export": "Your free report has every count but lists only the first 10 accounts.",
         "ads": "While Pro is on, ad scripts and Google Analytics do not load in this browser."
       },
