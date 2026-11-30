@@ -78,9 +78,10 @@
     },
     "sheet": {
       "title": {
-        "header": "Pro",
+        "header": "Exportação completa, sem anúncios",
         "export": "Exportação completa",
-        "ads": "Sem anúncios"
+        "ads": "Sem anúncios",
+        "expired": "Seu passe Pro terminou"
       },
       "included": {
         "export": "Exportação completa",
@@ -131,7 +132,8 @@
       "subtitle": {
         "header": "Todas as contas da sua exportação, não só as 10 primeiras. Sem anúncios neste navegador.",
         "export": "Seu relatório gratuito traz todos os totais, mas lista só as primeiras 10 contas.",
-        "ads": "Enquanto o Pro está ativo, os scripts de anúncios e o Google Analytics não carregam neste navegador."
+        "ads": "Enquanto o Pro está ativo, os scripts de anúncios e o Google Analytics não carregam neste navegador.",
+        "expired": "Escolha um passe para liberar de novo a exportação completa e esconder os anúncios neste navegador."
       },
       "givesHeading": "O que o Pro oferece",
       "nowWithPro": "agora · com Pro",
@@ -148,11 +150,11 @@
       "handoffNote": "Ela recebe seu país, idioma, dispositivo e um endereço de retorno. Cartões e métodos locais aparecem na próxima página.",
       "summaryTerms": "Um pagamento, sem renovação automática",
       "notNow": "Agora não",
-      "soonSummary": "{{count}} more features on the way"
+      "soonSummary": "Mais recursos a caminho"
     },
     "status": {
       "title": "Seu Pro",
-      "body": "A exportação completa está liberada e os scripts de anúncios estão desligados neste navegador.",
+      "body": "A exportação completa está liberada neste navegador, e os anúncios ficam ocultos enquanto o Pro estiver ativo.",
       "otherKey": "Digitar outra chave",
       "portal": "Encontrar minha chave",
       "meta": "{{plan}} · este navegador",

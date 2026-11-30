@@ -78,9 +78,10 @@
     },
     "sheet": {
       "title": {
-        "header": "Pro",
+        "header": "Export complet, sans publicité",
         "export": "Export complet",
-        "ads": "Sans publicité"
+        "ads": "Sans publicité",
+        "expired": "Votre pass Pro a pris fin"
       },
       "included": {
         "export": "Export complet",
@@ -131,7 +132,8 @@
       "subtitle": {
         "header": "Tous les comptes de votre export, pas seulement les 10 premiers. Sans publicité dans ce navigateur.",
         "export": "Votre rapport gratuit donne tous les totaux, mais ne liste que les 10 premiers comptes.",
-        "ads": "Tant que Pro est actif, les scripts publicitaires et Google Analytics ne se chargent pas dans ce navigateur."
+        "ads": "Tant que Pro est actif, les scripts publicitaires et Google Analytics ne se chargent pas dans ce navigateur.",
+        "expired": "Choisissez un pass pour débloquer à nouveau l’export complet et masquer la publicité dans ce navigateur."
       },
       "givesHeading": "Ce que Pro vous apporte",
       "nowWithPro": "maintenant · avec Pro",
@@ -148,11 +150,11 @@
       "handoffNote": "Elle reçoit votre pays, votre langue, votre appareil et une adresse de retour. Les cartes et les moyens de paiement locaux s’affichent sur la page suivante.",
       "summaryTerms": "Un paiement, sans renouvellement automatique",
       "notNow": "Pas maintenant",
-      "soonSummary": "{{count}} more features on the way"
+      "soonSummary": "D’autres fonctions arrivent"
     },
     "status": {
       "title": "Votre Pro",
-      "body": "L’export complet est débloqué et les scripts publicitaires sont désactivés dans ce navigateur.",
+      "body": "L’export complet est débloqué dans ce navigateur, et la publicité reste masquée tant que Pro est actif.",
       "otherKey": "Saisir une autre clé",
       "portal": "Retrouver ma clé",
       "meta": "{{plan}} · ce navigateur",

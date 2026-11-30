@@ -41,9 +41,7 @@ export function ProSoonList({ expanded, onToggle }: ProSoonListProps) {
         <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-muted">
           <Sparkles className="size-4" aria-hidden="true" />
         </span>
-        <span className="grow font-medium">
-          {t('pro.sheet.soonSummary', { count: SOON.length })}
-        </span>
+        <span className="grow font-medium">{t('pro.sheet.soonSummary')}</span>
         <ChevronDown
           className={`size-4 shrink-0 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
           aria-hidden="true"

@@ -207,7 +207,7 @@
       "errorNotFound": "Bu lisans anahtarını bulamadık. Satın alma e-postandaki anahtarı kontrol et.",
       "errorGeneric": "Anahtar kontrolüne ulaşılamadı. Bağlantını kontrol et ve tekrar dene.",
       "successTitle": "Pro etkin",
-      "successBody": "Tam dışa aktarma açık, reklam betikleri bu tarayıcıda kapalı.",
+      "successBody": "Tam dışa aktarma bu tarayıcıda açık; Pro etkin olduğu sürece reklamlar gizli kalır.",
       "successMeta": "Tek seferlik ödeme · abonelik yok",
       "keyLabel": "Anahtarın",
       "keyNote": "Bu tarayıcıya kaydedildi. Satın alma e-postandaki bağlantı Pro’yu başka bir tarayıcıda etkinleştirir. Anahtarını kimseyle paylaşma — şifre gibi çalışır.",

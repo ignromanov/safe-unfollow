@@ -78,9 +78,10 @@
     },
     "sheet": {
       "title": {
-        "header": "Pro",
+        "header": "Full export, ad-free",
         "export": "Full export",
-        "ads": "Ad-free"
+        "ads": "Ad-free",
+        "expired": "Your Pro pass has ended"
       },
       "included": {
         "export": "Full export",
@@ -131,7 +132,8 @@
       "subtitle": {
         "header": "Every account in your export, not just the first 10. Ad-free in this browser.",
         "export": "Your free report has every count but lists only the first 10 accounts.",
-        "ads": "While Pro is on, ad scripts and Google Analytics do not load in this browser."
+        "ads": "While Pro is on, ad scripts and Google Analytics do not load in this browser.",
+        "expired": "Pick a pass to open the full export and hide ads in this browser again."
       },
       "givesHeading": "What Pro gives you",
       "nowWithPro": "now · with Pro",
@@ -148,11 +150,11 @@
       "handoffNote": "It gets your country, language, device and a return address. Cards and local methods are shown on the next page.",
       "summaryTerms": "One payment, no auto-renewal",
       "notNow": "Not now",
-      "soonSummary": "{{count}} more features on the way"
+      "soonSummary": "More features on the way"
     },
     "status": {
       "title": "Your Pro",
-      "body": "Full export is open and ad scripts are off in this browser.",
+      "body": "Full export is open in this browser, and ads stay hidden while Pro is on.",
       "otherKey": "Enter another key",
       "portal": "Find my key",
       "meta": "{{plan}} · this browser",

@@ -207,7 +207,7 @@
       "errorNotFound": "We could not find this license key. Check the key in your purchase email.",
       "errorGeneric": "Could not reach the key check. Check your connection and try again.",
       "successTitle": "Pro is on",
-      "successBody": "Full export is open and ad scripts are off in this browser.",
+      "successBody": "Full export is open in this browser, and ads stay hidden while Pro is on.",
       "successMeta": "One-time purchase · no subscription",
       "keyLabel": "Your key",
       "keyNote": "Saved in this browser. The link in your purchase email turns Pro on in another browser. Keep your key private — it works like a password.",

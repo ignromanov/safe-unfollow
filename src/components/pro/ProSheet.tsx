@@ -18,6 +18,7 @@ import {
   type PassPlan,
   type ProSheetSource,
 } from '@/lib/export/pro-plans';
+import { SUPPORT_EMAIL } from '@/lib/export/support-email';
 import { analytics } from '@/lib/stats';
 import { cn } from '@/lib/utils';
 import { proTelemetry, type SoonFeature } from '@/lib/stats/pro-events';
@@ -31,14 +32,14 @@ import { ProSoonList } from './ProSoonList';
 /** Title and subtitle change with the way in (design §5.3, ProPaywallSheet). */
 const TITLE_KEY = {
   header: 'pro.sheet.title.header',
-  expired: 'pro.sheet.title.header',
+  expired: 'pro.sheet.title.expired',
   export: 'pro.sheet.title.export',
   ads: 'pro.sheet.title.ads',
 } as const satisfies Record<ProSheetSource, string>;
 
 const SUBTITLE_KEY = {
   header: 'pro.sheet.subtitle.header',
-  expired: 'pro.sheet.subtitle.header',
+  expired: 'pro.sheet.subtitle.expired',
   export: 'pro.sheet.subtitle.export',
   ads: 'pro.sheet.subtitle.ads',
 } as const satisfies Record<ProSheetSource, string>;
@@ -150,6 +151,7 @@ export function ProSheet({ open, onOpenChange, source, rowCount, onManualEntry }
             <p className="text-center text-xs leading-[17px] text-muted-foreground">
               {t('pro.sheet.terms')} {t('pro.sheet.currencyNote')}
             </p>
+            <RefundLine />
             {/* Right above the pinned bar, so it is in view whenever pay is reached
                 by scrolling; on a 390x844 phone nothing scrolls at all. */}
             <p className="flex gap-2 text-xs leading-[17px]">
@@ -208,5 +210,27 @@ export function ProSheet({ open, onOpenChange, source, rowCount, onManualEntry }
         </div>
       </div>
     </ExportSheet>
+  );
+}
+
+/** An invisible separator, so the address can be split out of one whole sentence. */
+const EMAIL_SLOT = String.fromCodePoint(0x2063);
+
+/**
+ * The refund promise where the buyer pays (velum-cdpo, v1.8 В5), with the address
+ * as a mailto link. ToS §2.1 carries the binding window; v1.8 task 07b aligns it.
+ */
+function RefundLine() {
+  const { t } = useTranslation('common');
+  const [before, after = ''] = t('pro.sheet.refund', { email: EMAIL_SLOT }).split(EMAIL_SLOT);
+
+  return (
+    <p className="text-center text-xs leading-[17px] text-muted-foreground">
+      {before}
+      <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary-strong hover:underline">
+        {SUPPORT_EMAIL}
+      </a>
+      {after}
+    </p>
   );
 }

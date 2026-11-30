@@ -28,6 +28,7 @@ vi.mock('@/lib/stats/pro-events', () => ({
 
 import { ProSheet, type ProSheetProps } from '@/components/pro/ProSheet';
 import { formatPassPrice } from '@/lib/export/pro-plans';
+import { SUPPORT_EMAIL } from '@/lib/export/support-email';
 import { analytics } from '@/lib/stats';
 import { proTelemetry } from '@/lib/stats/pro-events';
 
@@ -55,14 +56,44 @@ describe('ProSheet', () => {
   });
 
   it.each([
-    ['header', S.title.header],
-    ['expired', S.title.header],
-    ['export', S.title.export],
-    ['ads', S.title.ads],
-  ] as const)('titles the sheet by where it was opened from (%s)', (source, title) => {
+    ['header', S.title.header, S.subtitle.header],
+    ['expired', S.title.expired, S.subtitle.expired],
+    ['export', S.title.export, S.subtitle.export],
+    ['ads', S.title.ads, S.subtitle.ads],
+  ] as const)('titles the sheet by where it was opened from (%s)', (source, title, subtitle) => {
     renderSheet({ source });
 
     expect(screen.getByRole('dialog', { name: title })).toBeInTheDocument();
+    expect(screen.getByText(subtitle)).toBeInTheDocument();
+  });
+
+  // The header entry is a tap on the Pro chip, so a title that reads "Pro" says
+  // nothing the reader did not already see: the four ways in get four headlines.
+  it('gives every way in its own headline, none of them the chip', () => {
+    const titles = (['header', 'expired', 'export', 'ads'] as const).map(source => {
+      const { unmount } = renderSheet({ source });
+      const name = screen.getByRole('dialog').getAttribute('aria-labelledby');
+      const title = name ? document.getElementById(name)?.textContent : null;
+      unmount();
+      return title;
+    });
+
+    expect(new Set(titles).size).toBe(4);
+    expect(titles).not.toContain('Pro');
+  });
+
+  // Velum В5: the refund promise is stated where the buyer pays, with the address
+  // as a link (the mailto the old paywall split out of export.paywall.refund).
+  it('states the refund window above pay, with the address as a mailto link', () => {
+    renderSheet();
+
+    const link = screen.getByRole('link', { name: SUPPORT_EMAIL });
+    expect(link).toHaveAttribute('href', `mailto:${SUPPORT_EMAIL}`);
+    const line = link.closest('p') as HTMLElement;
+    expect(line).toHaveTextContent(S.refund.replace('{{email}}', SUPPORT_EMAIL));
+    const pay = screen.getByRole('button', { name: PAY });
+    expect(pay.parentElement).not.toContainElement(line);
+    expect(line.compareDocumentPosition(pay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('lists what Pro includes today', () => {
@@ -76,7 +107,7 @@ describe('ProSheet', () => {
     const user = userEvent.setup();
     renderSheet();
     // Folded into one row so the passes and pay fit a phone; opening it is not interest.
-    const summary = screen.getByRole('button', { name: S.soonSummary.replace('{{count}}', '5') });
+    const summary = screen.getByRole('button', { name: S.soonSummary });
     expect(summary).toHaveAttribute('aria-expanded', 'false');
     await user.click(summary);
     expect(summary).toHaveAttribute('aria-expanded', 'true');

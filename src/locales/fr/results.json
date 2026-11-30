@@ -207,7 +207,7 @@
       "errorNotFound": "Nous n’avons pas trouvé cette clé de licence. Vérifiez la clé dans votre e-mail d’achat.",
       "errorGeneric": "Impossible de joindre la vérification de la clé. Vérifiez votre connexion et réessayez.",
       "successTitle": "Pro est activé",
-      "successBody": "L’export complet est débloqué et les scripts publicitaires sont désactivés dans ce navigateur.",
+      "successBody": "L’export complet est débloqué dans ce navigateur, et la publicité reste masquée tant que Pro est actif.",
       "successMeta": "Paiement unique · sans abonnement",
       "keyLabel": "Votre clé",
       "keyNote": "Enregistrée dans ce navigateur. Le lien de votre e-mail d’achat active Pro dans un autre navigateur. Gardez votre clé pour vous — elle fonctionne comme un mot de passe.",

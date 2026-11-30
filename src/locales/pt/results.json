@@ -207,7 +207,7 @@
       "errorNotFound": "Não encontramos essa chave de licença. Verifique a chave no seu e-mail de compra.",
       "errorGeneric": "Não foi possível acessar a verificação da chave. Verifique sua conexão e tente de novo.",
       "successTitle": "O Pro está ativo",
-      "successBody": "A exportação completa está liberada e os scripts de anúncios estão desligados neste navegador.",
+      "successBody": "A exportação completa está liberada neste navegador, e os anúncios ficam ocultos enquanto o Pro estiver ativo.",
       "successMeta": "Pagamento único · sem assinatura",
       "keyLabel": "Sua chave",
       "keyNote": "Salva neste navegador. O link do seu e-mail de compra ativa o Pro em outro navegador. Não compartilhe sua chave — ela funciona como uma senha.",

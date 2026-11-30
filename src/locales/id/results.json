@@ -207,7 +207,7 @@
       "errorNotFound": "Kami tidak menemukan kunci lisensi ini. Periksa kunci di email pembelian Anda.",
       "errorGeneric": "Pemeriksaan kunci tidak dapat dihubungi. Periksa koneksi Anda dan coba lagi.",
       "successTitle": "Pro aktif",
-      "successBody": "Ekspor lengkap terbuka dan skrip iklan nonaktif di browser ini.",
+      "successBody": "Ekspor lengkap terbuka di browser ini, dan iklan tetap tersembunyi selama Pro aktif.",
       "successMeta": "Sekali bayar · tanpa langganan",
       "keyLabel": "Kunci Anda",
       "keyNote": "Tersimpan di browser ini. Tautan di email pembelian mengaktifkan Pro di browser lain. Jaga kerahasiaan kunci Anda — kunci ini berfungsi seperti kata sandi.",

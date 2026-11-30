@@ -78,9 +78,10 @@
     },
     "sheet": {
       "title": {
-        "header": "Pro",
+        "header": "Vollständiger Export, werbefrei",
         "export": "Vollständiger Export",
-        "ads": "Werbefrei"
+        "ads": "Werbefrei",
+        "expired": "Dein Pro-Pass ist abgelaufen"
       },
       "included": {
         "export": "Vollständiger Export",
@@ -131,7 +132,8 @@
       "subtitle": {
         "header": "Alle Konten aus deinem Export, nicht nur die ersten 10. Werbefrei in diesem Browser.",
         "export": "Dein kostenloser Bericht zeigt alle Zahlen, listet aber nur die ersten 10 Konten.",
-        "ads": "Solange Pro aktiv ist, laden Werbeskripte und Google Analytics in diesem Browser nicht."
+        "ads": "Solange Pro aktiv ist, laden Werbeskripte und Google Analytics in diesem Browser nicht.",
+        "expired": "Wähle einen Pass, um den vollständigen Export wieder freizuschalten und Werbung in diesem Browser auszublenden."
       },
       "givesHeading": "Was Pro dir bringt",
       "nowWithPro": "jetzt · mit Pro",
@@ -148,11 +150,11 @@
       "handoffNote": "Die Bezahlseite erhält dein Land, deine Sprache, dein Gerät und eine Rücksprungadresse. Karten und lokale Zahlungsmethoden erscheinen auf der nächsten Seite.",
       "summaryTerms": "Eine Zahlung, keine automatische Verlängerung",
       "notNow": "Jetzt nicht",
-      "soonSummary": "{{count}} more features on the way"
+      "soonSummary": "Weitere Funktionen folgen"
     },
     "status": {
       "title": "Dein Pro",
-      "body": "Der vollständige Export ist freigeschaltet und Werbeskripte sind in diesem Browser aus.",
+      "body": "Der vollständige Export ist in diesem Browser freigeschaltet, und Werbung bleibt ausgeblendet, solange Pro aktiv ist.",
       "otherKey": "Anderen Schlüssel eingeben",
       "portal": "Meinen Schlüssel finden",
       "meta": "{{plan}} · dieser Browser",

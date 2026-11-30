@@ -78,9 +78,10 @@
     },
     "sheet": {
       "title": {
-        "header": "Pro",
+        "header": "Tam dışa aktarma, reklamsız",
         "export": "Tam dışa aktarma",
-        "ads": "Reklamsız"
+        "ads": "Reklamsız",
+        "expired": "Pro paketin sona erdi"
       },
       "included": {
         "export": "Tam dışa aktarma",
@@ -131,7 +132,8 @@
       "subtitle": {
         "header": "Dışa aktarımındaki tüm hesaplar, sadece ilk 10 değil. Bu tarayıcıda reklamsız.",
         "export": "Ücretsiz raporunda tüm sayılar var ama yalnızca ilk 10 hesap listeleniyor.",
-        "ads": "Pro etkinken reklam betikleri ve Google Analytics bu tarayıcıda yüklenmez."
+        "ads": "Pro etkinken reklam betikleri ve Google Analytics bu tarayıcıda yüklenmez.",
+        "expired": "Tam dışa aktarmayı yeniden açmak ve bu tarayıcıda reklamları gizlemek için bir paket seç."
       },
       "givesHeading": "Pro sana ne verir",
       "nowWithPro": "şimdi · Pro ile",
@@ -148,11 +150,11 @@
       "handoffNote": "Ülkeni, dilini, cihazını ve bir dönüş adresini alır. Kartlar ve yerel ödeme yöntemleri sonraki sayfada gösterilir.",
       "summaryTerms": "Tek ödeme, otomatik yenileme yok",
       "notNow": "Şimdi değil",
-      "soonSummary": "{{count}} more features on the way"
+      "soonSummary": "Daha fazla özellik yolda"
     },
     "status": {
       "title": "Pro’n",
-      "body": "Tam dışa aktarma açık, reklam betikleri bu tarayıcıda kapalı.",
+      "body": "Tam dışa aktarma bu tarayıcıda açık; Pro etkin olduğu sürece reklamlar gizli kalır.",
       "otherKey": "Başka bir anahtar gir",
       "portal": "Anahtarımı bul",
       "meta": "{{plan}} · bu tarayıcı",
