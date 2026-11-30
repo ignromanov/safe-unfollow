@@ -79,93 +79,94 @@
     "sheet": {
       "title": {
         "header": "Pro",
-        "export": "Full export",
-        "ads": "Ad-free"
+        "export": "完全版エクスポート",
+        "ads": "広告なし"
       },
       "included": {
-        "export": "Full export",
-        "adFree": "Ad scripts and Google Analytics"
+        "export": "完全版エクスポート",
+        "adFree": "広告スクリプトと Google Analytics"
       },
-      "soonHeading": "Soon",
-      "soonTag": "soon",
+      "soonHeading": "近日公開",
+      "soonTag": "近日",
       "soon": {
         "queue": {
-          "title": "Cleanup queue, one by one",
-          "hint": "Go through the accounts to unfollow one at a time, at a safe pace."
+          "title": "整理キュー（1件ずつ）",
+          "hint": "フォローを解除したいアカウントを1件ずつ確認できます。途中で止めても続きから再開できます。"
         },
         "no_daily_limit": {
-          "title": "No daily limit on the queue",
-          "hint": "Free readers will get a few accounts a day; with Pro you set the pace."
+          "title": "キューに1日の上限なし",
+          "hint": "無料のキューには1日の上限が設けられます。Pro には上限がありません。"
         },
         "suggestions": {
-          "title": "“Who to unfollow first”",
-          "hint": "A short list ranked from your own export, worked out in this browser."
+          "title": "「先にフォローを解除する相手」",
+          "hint": "あなた自身のエクスポートから順位を付けた短いリストです。計算はこのブラウザ内で行います。"
         },
         "smart_lists": {
-          "title": "Ready-made lists",
-          "hint": "Inactive accounts, brands and other groups, one tap each."
+          "title": "すぐ使えるリスト",
+          "hint": "あなた自身のエクスポートから作るグループです。たとえば、何年もフォローしているのにフォローバックがないアカウントや、1年以上保留中のリクエストなど。"
         },
         "date_sort": {
-          "title": "Sort by follow date",
-          "hint": "See who you followed first and who most recently."
+          "title": "フォローした日付で並べ替え",
+          "hint": "最初にフォローした相手と、最近フォローした相手がわかります。"
         }
       },
-      "planLegend": "Choose a pass",
+      "planLegend": "パスを選択",
       "plan": {
-        "month": "30 days",
-        "year": "1 year",
-        "yearNote": "Future features are included as they ship",
-        "monthNote": "Enough for this export"
+        "month": "30日間",
+        "year": "1年間",
+        "yearNote": "1年間、いつでも再エクスポートできます。新機能もリリースされ次第使えます。",
+        "monthNote": "エクスポート1回分に十分です"
       },
-      "currencyNote": "At checkout the amount is shown in your currency.",
-      "terms": "One-time payment. No auto-renewal. No Instagram login.",
-      "pay": "Get Pro for {{pass}} · {{price}}",
-      "opening": "Opening checkout…",
-      "failed": "Checkout didn't open — try again",
-      "failedCause": "The payment page did not load. Check your connection and try again.",
-      "handoff": "Your Instagram export stays in this browser. The payment page never sees it.",
-      "havePurchase": "Already purchased? Enter your key",
-      "close": "Close",
-      "forApp": "for SafeUnfollow.app",
+      "currencyNote": "決済時には、お使いの通貨で金額が表示されます。",
+      "terms": "1回払い。自動更新なし。Instagram へのログイン不要。",
+      "refund": "気が変わりましたか？14日以内に{{email}}までご連絡いただければ全額返金します。",
+      "pay": "Pro（{{pass}}）を購入 · {{price}}",
+      "opening": "決済ページを開いています…",
+      "failed": "決済ページが開きませんでした — もう一度お試しください",
+      "failedCause": "決済ページを読み込めませんでした。接続を確認して、もう一度お試しください。",
+      "handoff": "Instagramのエクスポートはこのブラウザに留まります。決済ページがそれを見ることはありません。",
+      "havePurchase": "すでに購入済みの方はキーを入力",
+      "close": "閉じる",
+      "forApp": "SafeUnfollow.app 用",
       "subtitle": {
-        "header": "Pro works on the export you open here, in this browser.",
-        "export": "Your free report has every count but lists only the first 10 accounts.",
-        "ads": "While Pro is on, ad scripts and Google Analytics do not load in this browser."
+        "header": "最初の10件だけでなく、エクスポート内のすべてのアカウント。このブラウザでは広告なし。",
+        "export": "無料レポートには件数がすべて載っていますが、アカウントは最初の10件だけです。",
+        "ads": "Pro が有効な間は、このブラウザで広告スクリプトと Google Analytics を読み込みません。"
       },
-      "givesHeading": "What Pro gives you",
-      "nowWithPro": "now · with Pro",
+      "givesHeading": "Pro でできること",
+      "nowWithPro": "現在 · Pro",
       "includedDetail": {
-        "export": "Report, CSV or JSON",
-        "adFree": "Not loaded while Pro is on"
+        "export": "レポート、CSV、JSON",
+        "adFree": "Pro が有効な間は読み込みません"
       },
       "value": {
         "exportNow": "10",
-        "exportPro": "All",
-        "adsNow": "On",
-        "adsPro": "Off"
+        "exportPro": "すべて",
+        "adsNow": "オン",
+        "adsPro": "オフ"
       },
-      "handoffNote": "It gets your country, language, device and a return address. Cards and local methods are shown on the next page.",
-      "summaryTerms": "One payment, no auto-renewal",
-      "notNow": "Not now"
+      "handoffNote": "決済ページが受け取るのは、国、言語、デバイス、戻り先のアドレスです。カードと各国の決済方法は次のページに表示されます。",
+      "summaryTerms": "1回払い、自動更新なし",
+      "notNow": "今はしない"
     },
     "status": {
-      "title": "Your Pro",
-      "body": "Full export is open and ad scripts are off in this browser.",
-      "otherKey": "Enter another key",
-      "portal": "Find my key",
-      "meta": "{{plan}} · this browser",
-      "planLifetime": "No end date",
+      "title": "あなたの Pro",
+      "body": "このブラウザでは完全版エクスポートが使え、広告スクリプトはオフです。",
+      "otherKey": "別のキーを入力",
+      "portal": "キーを探す",
+      "meta": "{{plan}} · このブラウザ",
+      "planLifetime": "期限なし",
       "state": {
-        "export": "any time",
-        "adFree": "not loaded"
+        "export": "いつでも",
+        "adFree": "読み込まない"
       },
-      "keyLabel": "Your key"
+      "keyLabel": "あなたのキー"
     },
     "lapsed": {
-      "text": "Pro is no longer active",
-      "renew": "Renew",
-      "dismiss": "Dismiss"
+      "text": "Pro は有効ではなくなりました",
+      "renew": "更新する",
+      "dismiss": "非表示"
     },
-    "removeAds": "Remove ads"
+    "removeAds": "広告を削除"
   }
 }

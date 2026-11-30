@@ -187,7 +187,7 @@
       "failedCause": "The payment page did not load. Check your connection and try again.",
       "dismiss": "Not now",
       "terms": "One-time {{price}}. Unlocks on up to 3 browsers.",
-      "refund": "Not what you expected? Email {{email}} within 30 days and we'll refund it.",
+      "refund": "Not what you expected? Email {{email}} within 14 days and we'll refund it.",
       "instantNote": "Instant unlock after checkout"
     },
     "checkout": {
@@ -210,7 +210,7 @@
       "successBody": "Full export is open and ad scripts are off in this browser.",
       "successMeta": "One-time purchase · no subscription",
       "keyLabel": "Your key",
-      "keyNote": "Saved in this browser. Your key works on up to 3 browsers — the link in your purchase email unlocks the next one.",
+      "keyNote": "Saved in this browser. The link in your purchase email turns Pro on in another browser. Keep your key private — it works like a password.",
       "continue": "Choose a format",
       "done": "Done",
       "enterManually": "Enter the key by hand",
@@ -222,7 +222,7 @@
       "emailSupport": "Email support",
       "paste": "Paste",
       "cantFindKey": "Cannot find your key? Open your purchase page",
-      "saveKey": "Save key",
+      "saveKey": "Copy key",
       "keyCopied": "Copied",
       "keyInputLabel": "Key",
       "earlierNote": "A key from an earlier Export purchase works too. It turns on Pro with no end date.",
@@ -236,7 +236,7 @@
       "planYear": "1 year",
       "planLifetime": "No end date",
       "itemExport": "Full export: report, CSV or JSON, as often as you like",
-      "itemAds": "Ad scripts and Google Analytics are not loaded",
+      "itemAds": "Ads on this page are hidden now. From your next page load, ad scripts and Google Analytics don't load at all.",
       "openPortal": "Open purchase page",
       "planMeta": "{{plan}} · in this browser"
     },

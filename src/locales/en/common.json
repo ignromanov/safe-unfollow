@@ -119,6 +119,7 @@
       },
       "currencyNote": "At checkout the amount is shown in your currency.",
       "terms": "One-time payment. No auto-renewal. No Instagram login.",
+      "refund": "Changed your mind? Email {{email}} within 14 days for a full refund.",
       "pay": "Get Pro for {{pass}} · {{price}}",
       "opening": "Opening checkout…",
       "failed": "Checkout didn't open — try again",

@@ -79,93 +79,94 @@
     "sheet": {
       "title": {
         "header": "Pro",
-        "export": "Full export",
-        "ads": "Ad-free"
+        "export": "Tam dışa aktarma",
+        "ads": "Reklamsız"
       },
       "included": {
-        "export": "Full export",
-        "adFree": "Ad scripts and Google Analytics"
+        "export": "Tam dışa aktarma",
+        "adFree": "Reklam betikleri ve Google Analytics"
       },
-      "soonHeading": "Soon",
-      "soonTag": "soon",
+      "soonHeading": "Yakında",
+      "soonTag": "yakında",
       "soon": {
         "queue": {
-          "title": "Cleanup queue, one by one",
-          "hint": "Go through the accounts to unfollow one at a time, at a safe pace."
+          "title": "Temizlik sırası, tek tek",
+          "hint": "Takibi bırakacağın hesapları tek tek geç, kaldığın yeri kaybetmeden."
         },
         "no_daily_limit": {
-          "title": "No daily limit on the queue",
-          "hint": "Free readers will get a few accounts a day; with Pro you set the pace."
+          "title": "Sırada günlük sınır yok",
+          "hint": "Ücretsiz sırada günlük bir sınır olacak. Pro’da yok."
         },
         "suggestions": {
-          "title": "“Who to unfollow first”",
-          "hint": "A short list ranked from your own export, worked out in this browser."
+          "title": "“Önce kimi takipten çıkmalı”",
+          "hint": "Kendi dışa aktarımından sıralanan kısa bir liste, bu tarayıcıda hesaplanır."
         },
         "smart_lists": {
-          "title": "Ready-made lists",
-          "hint": "Inactive accounts, brands and other groups, one tap each."
+          "title": "Hazır listeler",
+          "hint": "Kendi dışa aktarımından oluşturulan gruplar: örneğin yıllardır takip ettiğin ama seni geri takip etmeyen hesaplar ya da bir yıldan uzun süredir bekleyen istekler."
         },
         "date_sort": {
-          "title": "Sort by follow date",
-          "hint": "See who you followed first and who most recently."
+          "title": "Takip tarihine göre sırala",
+          "hint": "İlk kimi, en son kimi takip ettiğini gör."
         }
       },
-      "planLegend": "Choose a pass",
+      "planLegend": "Bir paket seç",
       "plan": {
-        "month": "30 days",
-        "year": "1 year",
-        "yearNote": "Future features are included as they ship",
-        "monthNote": "Enough for this export"
+        "month": "30 gün",
+        "year": "1 yıl",
+        "yearNote": "Bir yıl boyunca istediğin zaman yeniden dışa aktar. Yeni özellikler çıktıkça eklenir.",
+        "monthNote": "Bir dışa aktarma için yeterli"
       },
-      "currencyNote": "At checkout the amount is shown in your currency.",
-      "terms": "One-time payment. No auto-renewal. No Instagram login.",
-      "pay": "Get Pro for {{pass}} · {{price}}",
-      "opening": "Opening checkout…",
-      "failed": "Checkout didn't open — try again",
-      "failedCause": "The payment page did not load. Check your connection and try again.",
-      "handoff": "Your Instagram export stays in this browser. The payment page never sees it.",
-      "havePurchase": "Already purchased? Enter your key",
-      "close": "Close",
-      "forApp": "for SafeUnfollow.app",
+      "currencyNote": "Ödeme sırasında tutar kendi para biriminde gösterilir.",
+      "terms": "Tek seferlik ödeme. Otomatik yenileme yok. Instagram girişi yok.",
+      "refund": "Fikrini mi değiştirdin? 14 gün içinde {{email}} adresine yaz, ödediğin tutarın tamamını iade edelim.",
+      "pay": "Pro’yu al: {{pass}} · {{price}}",
+      "opening": "Ödeme açılıyor…",
+      "failed": "Ödeme açılmadı — tekrar dene",
+      "failedCause": "Ödeme sayfası yüklenmedi. Bağlantını kontrol et ve tekrar dene.",
+      "handoff": "Instagram dışa aktarman bu tarayıcıda kalır. Ödeme sayfası onu asla görmez.",
+      "havePurchase": "Zaten satın aldın mı? Anahtarını gir",
+      "close": "Kapat",
+      "forApp": "SafeUnfollow.app için",
       "subtitle": {
-        "header": "Pro works on the export you open here, in this browser.",
-        "export": "Your free report has every count but lists only the first 10 accounts.",
-        "ads": "While Pro is on, ad scripts and Google Analytics do not load in this browser."
+        "header": "Dışa aktarımındaki tüm hesaplar, sadece ilk 10 değil. Bu tarayıcıda reklamsız.",
+        "export": "Ücretsiz raporunda tüm sayılar var ama yalnızca ilk 10 hesap listeleniyor.",
+        "ads": "Pro etkinken reklam betikleri ve Google Analytics bu tarayıcıda yüklenmez."
       },
-      "givesHeading": "What Pro gives you",
-      "nowWithPro": "now · with Pro",
+      "givesHeading": "Pro sana ne verir",
+      "nowWithPro": "şimdi · Pro ile",
       "includedDetail": {
-        "export": "Report, CSV or JSON",
-        "adFree": "Not loaded while Pro is on"
+        "export": "Rapor, CSV veya JSON",
+        "adFree": "Pro etkinken yüklenmez"
       },
       "value": {
         "exportNow": "10",
-        "exportPro": "All",
-        "adsNow": "On",
-        "adsPro": "Off"
+        "exportPro": "Tümü",
+        "adsNow": "Açık",
+        "adsPro": "Kapalı"
       },
-      "handoffNote": "It gets your country, language, device and a return address. Cards and local methods are shown on the next page.",
-      "summaryTerms": "One payment, no auto-renewal",
-      "notNow": "Not now"
+      "handoffNote": "Ülkeni, dilini, cihazını ve bir dönüş adresini alır. Kartlar ve yerel ödeme yöntemleri sonraki sayfada gösterilir.",
+      "summaryTerms": "Tek ödeme, otomatik yenileme yok",
+      "notNow": "Şimdi değil"
     },
     "status": {
-      "title": "Your Pro",
-      "body": "Full export is open and ad scripts are off in this browser.",
-      "otherKey": "Enter another key",
-      "portal": "Find my key",
-      "meta": "{{plan}} · this browser",
-      "planLifetime": "No end date",
+      "title": "Pro’n",
+      "body": "Tam dışa aktarma açık, reklam betikleri bu tarayıcıda kapalı.",
+      "otherKey": "Başka bir anahtar gir",
+      "portal": "Anahtarımı bul",
+      "meta": "{{plan}} · bu tarayıcı",
+      "planLifetime": "Bitiş tarihi yok",
       "state": {
-        "export": "any time",
-        "adFree": "not loaded"
+        "export": "istediğin zaman",
+        "adFree": "yüklenmiyor"
       },
-      "keyLabel": "Your key"
+      "keyLabel": "Anahtarın"
     },
     "lapsed": {
-      "text": "Pro is no longer active",
-      "renew": "Renew",
-      "dismiss": "Dismiss"
+      "text": "Pro artık etkin değil",
+      "renew": "Yenile",
+      "dismiss": "Gizle"
     },
-    "removeAds": "Remove ads"
+    "removeAds": "Reklamları kaldır"
   }
 }

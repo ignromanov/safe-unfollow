@@ -79,93 +79,94 @@
     "sheet": {
       "title": {
         "header": "Pro",
-        "export": "Full export",
-        "ads": "Ad-free"
+        "export": "التصدير الكامل",
+        "ads": "بلا إعلانات"
       },
       "included": {
-        "export": "Full export",
-        "adFree": "Ad scripts and Google Analytics"
+        "export": "التصدير الكامل",
+        "adFree": "سكربتات الإعلانات وGoogle Analytics"
       },
-      "soonHeading": "Soon",
-      "soonTag": "soon",
+      "soonHeading": "قريبًا",
+      "soonTag": "قريبًا",
       "soon": {
         "queue": {
-          "title": "Cleanup queue, one by one",
-          "hint": "Go through the accounts to unfollow one at a time, at a safe pace."
+          "title": "قائمة التنظيف، حسابًا تلو الآخر",
+          "hint": "مرّ على الحسابات التي تريد إلغاء متابعتها واحدًا تلو الآخر، دون أن تفقد موضعك."
         },
         "no_daily_limit": {
-          "title": "No daily limit on the queue",
-          "hint": "Free readers will get a few accounts a day; with Pro you set the pace."
+          "title": "بلا حد يومي للقائمة",
+          "hint": "سيكون للقائمة المجانية حد يومي، ولا حد في Pro."
         },
         "suggestions": {
-          "title": "“Who to unfollow first”",
-          "hint": "A short list ranked from your own export, worked out in this browser."
+          "title": "«بمن تبدأ إلغاء المتابعة»",
+          "hint": "قائمة قصيرة مرتّبة من ملف التصدير الخاص بك، تُحسب في هذا المتصفّح."
         },
         "smart_lists": {
-          "title": "Ready-made lists",
-          "hint": "Inactive accounts, brands and other groups, one tap each."
+          "title": "قوائم جاهزة",
+          "hint": "مجموعات تُبنى من ملف التصدير الخاص بك، مثل حسابات تتابعها منذ سنوات دون أن تتابعك، أو طلبات معلّقة منذ أكثر من عام."
         },
         "date_sort": {
-          "title": "Sort by follow date",
-          "hint": "See who you followed first and who most recently."
+          "title": "الترتيب حسب تاريخ المتابعة",
+          "hint": "اعرف من تابعته أولًا ومن تابعته مؤخرًا."
         }
       },
-      "planLegend": "Choose a pass",
+      "planLegend": "اختر باقة",
       "plan": {
-        "month": "30 days",
-        "year": "1 year",
-        "yearNote": "Future features are included as they ship",
-        "monthNote": "Enough for this export"
+        "month": "30 يومًا",
+        "year": "سنة واحدة",
+        "yearNote": "صدّر من جديد متى شئت طوال عام. وتُضاف الميزات الجديدة فور صدورها.",
+        "monthNote": "يكفي لتصدير واحد"
       },
-      "currencyNote": "At checkout the amount is shown in your currency.",
-      "terms": "One-time payment. No auto-renewal. No Instagram login.",
-      "pay": "Get Pro for {{pass}} · {{price}}",
-      "opening": "Opening checkout…",
-      "failed": "Checkout didn't open — try again",
-      "failedCause": "The payment page did not load. Check your connection and try again.",
-      "handoff": "Your Instagram export stays in this browser. The payment page never sees it.",
-      "havePurchase": "Already purchased? Enter your key",
-      "close": "Close",
-      "forApp": "for SafeUnfollow.app",
+      "currencyNote": "عند الدفع، يظهر المبلغ بعملتك.",
+      "terms": "دفعة واحدة. بلا تجديد تلقائي. بلا تسجيل دخول إلى Instagram.",
+      "refund": "غيّرت رأيك؟ راسلنا على {{email}} خلال 14 يومًا وسنعيد لك المبلغ كاملًا.",
+      "pay": "احصل على Pro لمدة {{pass}} · {{price}}",
+      "opening": "جارٍ فتح صفحة الدفع…",
+      "failed": "لم تُفتح صفحة الدفع — حاول مرة أخرى",
+      "failedCause": "لم يتم تحميل صفحة الدفع. تحقق من اتصالك وحاول مرة أخرى.",
+      "handoff": "يبقى ملف تصدير Instagram في هذا المتصفح. صفحة الدفع لا تراه أبدًا.",
+      "havePurchase": "اشتريت بالفعل؟ أدخل مفتاحك",
+      "close": "إغلاق",
+      "forApp": "لـ SafeUnfollow.app",
       "subtitle": {
-        "header": "Pro works on the export you open here, in this browser.",
-        "export": "Your free report has every count but lists only the first 10 accounts.",
-        "ads": "While Pro is on, ad scripts and Google Analytics do not load in this browser."
+        "header": "كل الحسابات في ملف التصدير، وليس أول 10 حسابات فقط. بلا إعلانات في هذا المتصفّح.",
+        "export": "تقريرك المجاني يضم كل الأعداد، لكنه يسرد أول 10 حسابات فقط.",
+        "ads": "ما دام Pro مفعّلًا، لا تُحمَّل سكربتات الإعلانات وGoogle Analytics في هذا المتصفّح."
       },
-      "givesHeading": "What Pro gives you",
-      "nowWithPro": "now · with Pro",
+      "givesHeading": "ما يمنحك Pro",
+      "nowWithPro": "الآن · مع Pro",
       "includedDetail": {
-        "export": "Report, CSV or JSON",
-        "adFree": "Not loaded while Pro is on"
+        "export": "تقرير أو CSV أو JSON",
+        "adFree": "لا تُحمَّل ما دام Pro مفعّلًا"
       },
       "value": {
         "exportNow": "10",
-        "exportPro": "All",
-        "adsNow": "On",
-        "adsPro": "Off"
+        "exportPro": "الكل",
+        "adsNow": "تعمل",
+        "adsPro": "متوقفة"
       },
-      "handoffNote": "It gets your country, language, device and a return address. Cards and local methods are shown on the next page.",
-      "summaryTerms": "One payment, no auto-renewal",
-      "notNow": "Not now"
+      "handoffNote": "تتلقى بلدك ولغتك وجهازك وعنوانًا للعودة. تظهر البطاقات وطرق الدفع المحلية في الصفحة التالية.",
+      "summaryTerms": "دفعة واحدة، بلا تجديد تلقائي",
+      "notNow": "ليس الآن"
     },
     "status": {
-      "title": "Your Pro",
-      "body": "Full export is open and ad scripts are off in this browser.",
-      "otherKey": "Enter another key",
-      "portal": "Find my key",
-      "meta": "{{plan}} · this browser",
-      "planLifetime": "No end date",
+      "title": "Pro الخاص بك",
+      "body": "التصدير الكامل مفتوح وسكربتات الإعلانات متوقفة في هذا المتصفّح.",
+      "otherKey": "أدخل مفتاحًا آخر",
+      "portal": "اعثر على مفتاحي",
+      "meta": "{{plan}} · هذا المتصفّح",
+      "planLifetime": "بلا تاريخ انتهاء",
       "state": {
-        "export": "any time",
-        "adFree": "not loaded"
+        "export": "في أي وقت",
+        "adFree": "لا تُحمَّل"
       },
-      "keyLabel": "Your key"
+      "keyLabel": "مفتاحك"
     },
     "lapsed": {
-      "text": "Pro is no longer active",
-      "renew": "Renew",
-      "dismiss": "Dismiss"
+      "text": "لم يعد Pro مفعّلًا",
+      "renew": "تجديد",
+      "dismiss": "إخفاء"
     },
-    "removeAds": "Remove ads"
+    "removeAds": "إزالة الإعلانات"
   }
 }

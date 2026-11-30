@@ -79,93 +79,94 @@
     "sheet": {
       "title": {
         "header": "Pro",
-        "export": "Full export",
-        "ads": "Ad-free"
+        "export": "Vollständiger Export",
+        "ads": "Werbefrei"
       },
       "included": {
-        "export": "Full export",
-        "adFree": "Ad scripts and Google Analytics"
+        "export": "Vollständiger Export",
+        "adFree": "Werbeskripte und Google Analytics"
       },
-      "soonHeading": "Soon",
-      "soonTag": "soon",
+      "soonHeading": "Demnächst",
+      "soonTag": "bald",
       "soon": {
         "queue": {
-          "title": "Cleanup queue, one by one",
-          "hint": "Go through the accounts to unfollow one at a time, at a safe pace."
+          "title": "Aufräumliste, Konto für Konto",
+          "hint": "Geh die Konten, denen du nicht mehr folgen willst, einzeln durch, ohne die Stelle zu verlieren."
         },
         "no_daily_limit": {
-          "title": "No daily limit on the queue",
-          "hint": "Free readers will get a few accounts a day; with Pro you set the pace."
+          "title": "Kein Tageslimit für die Liste",
+          "hint": "Die kostenlose Liste bekommt ein Tageslimit. Pro hat keins."
         },
         "suggestions": {
-          "title": "“Who to unfollow first”",
-          "hint": "A short list ranked from your own export, worked out in this browser."
+          "title": "„Wem zuerst entfolgen“",
+          "hint": "Eine kurze Liste, sortiert aus deinem eigenen Export, berechnet in diesem Browser."
         },
         "smart_lists": {
-          "title": "Ready-made lists",
-          "hint": "Inactive accounts, brands and other groups, one tap each."
+          "title": "Fertige Listen",
+          "hint": "Gruppen aus deinem eigenen Export, etwa Konten, denen du seit Jahren folgst, ohne dass sie zurückfolgen, oder Anfragen, die seit über einem Jahr offen sind."
         },
         "date_sort": {
-          "title": "Sort by follow date",
-          "hint": "See who you followed first and who most recently."
+          "title": "Nach Folgedatum sortieren",
+          "hint": "Sieh, wem du zuerst gefolgt bist und wem zuletzt."
         }
       },
-      "planLegend": "Choose a pass",
+      "planLegend": "Pass wählen",
       "plan": {
-        "month": "30 days",
-        "year": "1 year",
-        "yearNote": "Future features are included as they ship",
-        "monthNote": "Enough for this export"
+        "month": "30 Tage",
+        "year": "1 Jahr",
+        "yearNote": "Ein Jahr lang jederzeit neu exportieren. Neue Funktionen kommen dazu, sobald sie erscheinen.",
+        "monthNote": "Reicht für einen Export"
       },
-      "currencyNote": "At checkout the amount is shown in your currency.",
-      "terms": "One-time payment. No auto-renewal. No Instagram login.",
-      "pay": "Get Pro for {{pass}} · {{price}}",
-      "opening": "Opening checkout…",
-      "failed": "Checkout didn't open — try again",
-      "failedCause": "The payment page did not load. Check your connection and try again.",
-      "handoff": "Your Instagram export stays in this browser. The payment page never sees it.",
-      "havePurchase": "Already purchased? Enter your key",
-      "close": "Close",
-      "forApp": "for SafeUnfollow.app",
+      "currencyNote": "Beim Bezahlen wird der Betrag in deiner Währung angezeigt.",
+      "terms": "Einmalige Zahlung. Keine automatische Verlängerung. Kein Instagram-Login.",
+      "refund": "Doch nicht das Richtige? Schreib innerhalb von 14 Tagen an {{email}}, und wir erstatten dir den vollen Betrag.",
+      "pay": "Pro für {{pass}} holen · {{price}}",
+      "opening": "Bezahlseite wird geöffnet…",
+      "failed": "Die Bezahlseite hat sich nicht geöffnet — erneut versuchen",
+      "failedCause": "Die Bezahlseite wurde nicht geladen. Prüfe deine Verbindung und versuche es erneut.",
+      "handoff": "Dein Instagram-Export bleibt in diesem Browser. Die Bezahlseite sieht ihn nie.",
+      "havePurchase": "Bereits gekauft? Gib deinen Schlüssel ein",
+      "close": "Schließen",
+      "forApp": "für SafeUnfollow.app",
       "subtitle": {
-        "header": "Pro works on the export you open here, in this browser.",
-        "export": "Your free report has every count but lists only the first 10 accounts.",
-        "ads": "While Pro is on, ad scripts and Google Analytics do not load in this browser."
+        "header": "Alle Konten aus deinem Export, nicht nur die ersten 10. Werbefrei in diesem Browser.",
+        "export": "Dein kostenloser Bericht zeigt alle Zahlen, listet aber nur die ersten 10 Konten.",
+        "ads": "Solange Pro aktiv ist, laden Werbeskripte und Google Analytics in diesem Browser nicht."
       },
-      "givesHeading": "What Pro gives you",
-      "nowWithPro": "now · with Pro",
+      "givesHeading": "Was Pro dir bringt",
+      "nowWithPro": "jetzt · mit Pro",
       "includedDetail": {
-        "export": "Report, CSV or JSON",
-        "adFree": "Not loaded while Pro is on"
+        "export": "Bericht, CSV oder JSON",
+        "adFree": "Nicht geladen, solange Pro aktiv ist"
       },
       "value": {
         "exportNow": "10",
-        "exportPro": "All",
-        "adsNow": "On",
-        "adsPro": "Off"
+        "exportPro": "Alle",
+        "adsNow": "An",
+        "adsPro": "Aus"
       },
-      "handoffNote": "It gets your country, language, device and a return address. Cards and local methods are shown on the next page.",
-      "summaryTerms": "One payment, no auto-renewal",
-      "notNow": "Not now"
+      "handoffNote": "Die Bezahlseite erhält dein Land, deine Sprache, dein Gerät und eine Rücksprungadresse. Karten und lokale Zahlungsmethoden erscheinen auf der nächsten Seite.",
+      "summaryTerms": "Eine Zahlung, keine automatische Verlängerung",
+      "notNow": "Jetzt nicht"
     },
     "status": {
-      "title": "Your Pro",
-      "body": "Full export is open and ad scripts are off in this browser.",
-      "otherKey": "Enter another key",
-      "portal": "Find my key",
-      "meta": "{{plan}} · this browser",
-      "planLifetime": "No end date",
+      "title": "Dein Pro",
+      "body": "Der vollständige Export ist freigeschaltet und Werbeskripte sind in diesem Browser aus.",
+      "otherKey": "Anderen Schlüssel eingeben",
+      "portal": "Meinen Schlüssel finden",
+      "meta": "{{plan}} · dieser Browser",
+      "planLifetime": "Ohne Enddatum",
       "state": {
-        "export": "any time",
-        "adFree": "not loaded"
+        "export": "jederzeit",
+        "adFree": "nicht geladen"
       },
-      "keyLabel": "Your key"
+      "keyLabel": "Dein Schlüssel"
     },
     "lapsed": {
-      "text": "Pro is no longer active",
-      "renew": "Renew",
-      "dismiss": "Dismiss"
+      "text": "Pro ist nicht mehr aktiv",
+      "renew": "Verlängern",
+      "dismiss": "Ausblenden"
     },
-    "removeAds": "Remove ads"
+    "removeAds": "Werbung entfernen"
   }
 }
