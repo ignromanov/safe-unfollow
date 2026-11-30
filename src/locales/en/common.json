@@ -128,7 +128,7 @@
       "close": "Close",
       "forApp": "for SafeUnfollow.app",
       "subtitle": {
-        "header": "Every account in your export, not just the first 10, and no ads in this browser.",
+        "header": "Every account in your export, not just the first 10. Ad-free in this browser.",
         "export": "Your free report has every count but lists only the first 10 accounts.",
         "ads": "While Pro is on, ad scripts and Google Analytics do not load in this browser."
       },
