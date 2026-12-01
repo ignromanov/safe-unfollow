@@ -12,7 +12,7 @@ import { OrganizationSchema } from '@/components/OrganizationSchema';
 import { ThemeProvider } from '@/components/theme-provider';
 import { useEventQueueFlush } from '@/hooks/useEventQueueFlush';
 import { useHasResults } from '@/hooks/useHasResults';
-import { useInstagramData } from '@/hooks/useInstagramData';
+import { useDataManagement } from '@/hooks/useDataManagement';
 import { useLanguageFromPath } from '@/hooks/useLanguageFromPath';
 import { useLanguageRedirect } from '@/hooks/useLanguageRedirect';
 import { useLayoutAnalytics } from '@/hooks/useLayoutAnalytics';
@@ -40,7 +40,7 @@ interface LayoutProps {
  * - Structured data (SEO)
  */
 export function Layout({ lang }: LayoutProps) {
-  const { handleClearData } = useInstagramData();
+  const { handleClearData } = useDataManagement();
 
   // Extracted hooks
   const { pathname, activeScreen, handleClear } = useLayoutNavigation();

@@ -4,8 +4,16 @@
    /assets/app-*.css and resolved against /assets/ — a 404 for every subset. Imported
    from JS, the same CSS goes through Vite's asset pipeline and the urls are hashed.
    src/__tests__/build/font-loading.test.ts fails if they move back. */
-@import 'tailwindcss';
+@import 'tailwindcss' source('./');
 @import 'tw-animate-css';
+@source '../index.html';
+@source not './__tests__';
+@source not './components/ui/accordion.tsx';
+@source not './components/ui/alert-dialog.tsx';
+@source not './components/ui/badge.tsx';
+@source not './components/ui/dropdown-menu.tsx';
+@source not './components/ui/separator.tsx';
+@source not './components/ui/tabs.tsx';
 
 @custom-variant dark (&:is(.dark *));
 

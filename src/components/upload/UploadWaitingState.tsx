@@ -1,5 +1,6 @@
 import { Calendar } from 'lucide-react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
+import { renderInlineTag } from '@/lib/i18n-tag';
 
 import { openCalendarReminder } from '@/lib/calendar-reminder';
 
@@ -58,7 +59,9 @@ export function UploadWaitingState({ onUploadNow, onDismiss }: UploadWaitingStat
           {t('waiting.proTip')}
         </p>
         <p className="mt-1 text-xs leading-relaxed text-amber-900/80 dark:text-amber-200/70">
-          <Trans i18nKey="waiting.proTipHint" ns="upload" components={{ b: <b /> }} />
+          {renderInlineTag(t('waiting.proTipHint'), 'b', text => (
+            <b>{text}</b>
+          ))}
         </p>
       </div>
 

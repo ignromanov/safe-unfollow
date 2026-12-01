@@ -92,16 +92,11 @@ vi.mock('@/lib/export/unlock', async importOriginal => {
 
 // Mock hooks
 const mockHandleClearData = vi.fn();
-const mockUseInstagramData = {
-  handleClearData: mockHandleClearData,
-  handleZipUpload: vi.fn(),
-  uploadProgress: 0,
-  processedCount: 0,
-  totalCount: 0,
-};
 
-vi.mock('@/hooks/useInstagramData', () => ({
-  useInstagramData: () => mockUseInstagramData,
+vi.mock('@/hooks/useDataManagement', () => ({
+  useDataManagement: () => ({
+    handleClearData: mockHandleClearData,
+  }),
 }));
 
 vi.mock('@/hooks/useLanguageFromPath', () => ({
