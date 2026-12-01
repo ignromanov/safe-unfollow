@@ -171,6 +171,7 @@
       "renew": "Perpanjang",
       "dismiss": "Sembunyikan"
     },
-    "removeAds": "Hapus iklan"
+    "removeAds": "Hapus iklan",
+    "loadFailed": "Gagal memuat. Periksa koneksi Anda dan coba lagi."
   }
 }

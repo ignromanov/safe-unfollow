@@ -11,6 +11,7 @@
 import { resolveCheckoutCountry } from './country-price';
 import { getApiBase } from './license';
 import { isProPlan, passProductId, type PassPlan, type ProPlan } from './pro-plans';
+import { setProChecking } from '@/lib/pro/pro-motion';
 
 const UNLOCK_STORAGE_KEY = 'su-pro-export';
 /** Set when `validate` ended a license, so the UI can say Pro is no longer active (task 06). */
@@ -400,6 +401,11 @@ export function stripCheckoutReturnParams(): void {
   }
 
   if (rawKey !== null) heldLicenseKey = rawKey;
+  // The header chip loops from first paint while a returning buyer's key is
+  // confirmed (v1.8 · 06): hydration and the key dialog's chunk come first, and
+  // nothing else on screen says the payment is being taken in. Layout clears it
+  // when it opens no dialog; LicenseDialog clears it when activation settles.
+  if (rawKey?.trim() && isExportFeatureEnabled()) setProChecking(true);
 }
 
 /**

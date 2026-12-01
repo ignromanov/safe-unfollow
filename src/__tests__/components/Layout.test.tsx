@@ -706,6 +706,8 @@ describe('Layout', () => {
       // never opens — leaving it would keep the key in the address bar.
       expect(window.location.search).toBe('');
       expect(screen.queryByTestId('license-dialog')).not.toBeInTheDocument();
+      // No dialog will end the chip loop the held key started, so Layout does.
+      expect(document.documentElement.classList.contains('su-pro-checking')).toBe(false);
     });
 
     it('should open the dialog when the captured key differs from the stored license', async () => {

@@ -171,6 +171,7 @@
       "renew": "Renouveler",
       "dismiss": "Masquer"
     },
-    "removeAds": "Supprimer la publicité"
+    "removeAds": "Supprimer la publicité",
+    "loadFailed": "Échec du chargement. Vérifiez votre connexion et réessayez."
   }
 }

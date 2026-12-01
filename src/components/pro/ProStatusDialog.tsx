@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { ExportSheet } from '@/components/export/ExportSheet';
 import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import type { ManualEntryState } from '@/components/pro/ProSheet';
 import type { ProPlan } from '@/lib/export/pro-plans';
 import { revalidateNow } from '@/lib/export/pro-validation';
 import { getCustomerPortalUrl, getProPlan, getStoredLicense } from '@/lib/export/unlock';
@@ -16,6 +18,8 @@ export interface ProStatusDialogProps {
   onOpenChange: (open: boolean) => void;
   /** Swap this browser to another key: manual entry. */
   onEnterKey: () => void;
+  /** Key entry's chunk: `loading` keeps this dialog up with the action busy. */
+  manualEntry?: ManualEntryState;
 }
 
 const PLAN_KEY = {
@@ -35,7 +39,12 @@ const WORKS = ['export', 'adFree'] as const;
  * Opening it checks the key with Dodo; while that runs the sheet says so and the
  * header chip loops, and a key the check ends closes it for the lapsed banner.
  */
-export function ProStatusDialog({ open, onOpenChange, onEnterKey }: ProStatusDialogProps) {
+export function ProStatusDialog({
+  open,
+  onOpenChange,
+  onEnterKey,
+  manualEntry = 'idle',
+}: ProStatusDialogProps) {
   const { t } = useTranslation('common');
   const portal = getCustomerPortalUrl();
   const plan = getProPlan();
@@ -129,10 +138,21 @@ export function ProStatusDialog({ open, onOpenChange, onEnterKey }: ProStatusDia
           variant="ghost"
           size="lg"
           onClick={onEnterKey}
-          className="min-h-11 rounded-2xl text-[15px] font-semibold text-muted-foreground"
+          aria-busy={manualEntry === 'loading'}
+          className="min-h-11 gap-1.5 rounded-2xl text-[15px] font-semibold text-muted-foreground"
         >
+          {manualEntry === 'loading' ? (
+            <span className="animate-spin motion-reduce:animate-none">
+              <Loader2 className="size-4" aria-hidden="true" />
+            </span>
+          ) : null}
           {t('pro.status.otherKey')}
         </Button>
+        {manualEntry === 'failed' ? (
+          <p role="alert" className="text-center text-sm leading-5 text-destructive-text">
+            {t('pro.loadFailed')}
+          </p>
+        ) : null}
       </div>
     </ExportSheet>
   );

@@ -23,7 +23,10 @@ vi.mock('@/lib/export/download', () => ({ downloadBlob: vi.fn() }));
 const buildExport = vi.fn();
 vi.mock('@/hooks/useExportWorker', () => ({ useExportWorker: () => ({ buildExport }) }));
 vi.mock('@/lib/analytics', () => ({ analytics: { errorBoundary: vi.fn() } }));
-vi.mock('@/lib/pro/pro-sheet-opener', () => ({ openProSheet: vi.fn() }));
+vi.mock('@/lib/pro/pro-sheet-opener', () => ({
+  openProSheet: vi.fn(),
+  onProSheetFailed: vi.fn(() => () => {}),
+}));
 
 let reloadPending = false;
 vi.mock('@/lib/stale-chunk-recovery', () => ({

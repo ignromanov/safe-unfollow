@@ -228,6 +228,25 @@ describe('export/pro-validation', () => {
       expect(getStoredLicense()?.key).toBe(KEY);
     });
 
+    // "Your Pro" can open while Layout's daily check is still out: one request serves both.
+    it('shares one request with a check already in flight', async () => {
+      storeDue();
+      let answer: (result: { ok: true }) => void = () => {};
+      vi.mocked(validateLicense).mockReturnValue(
+        new Promise(resolve => {
+          answer = resolve;
+        })
+      );
+
+      const daily = revalidateIfDue();
+      const opened = revalidateNow();
+      answer({ ok: true });
+
+      await expect(opened).resolves.toBe('valid');
+      await daily;
+      expect(validateLicense).toHaveBeenCalledTimes(1);
+    });
+
     it('asks nothing without a stored license', async () => {
       await expect(revalidateNow()).resolves.toBe('unchecked');
       expect(validateLicense).not.toHaveBeenCalled();

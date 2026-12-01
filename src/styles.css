@@ -495,6 +495,7 @@
      "Your Pro" set the class for exactly that long), and while the chip is busy
      because the browser has not read the status yet (prerender, hydration). */
   html.su-pro-checking [data-pro-header] .pro-chip,
+  html.su-pro-loading [data-pro-header] .pro-chip,
   html [data-pro-header][aria-busy='true'] .pro-chip {
     animation: su-runc 1.4s linear infinite;
   }
@@ -571,9 +572,30 @@
 
 /* A busy header chip under reduced motion: no loop, so it dims instead. */
 @media (prefers-reduced-motion: reduce) {
-  [data-pro-header][aria-busy='true'] .pro-chip {
+  [data-pro-header][aria-busy='true'] .pro-chip,
+  html.su-pro-loading [data-pro-header] .pro-chip {
     opacity: 0.6;
   }
+}
+
+/* While the Pro chunk loads after a tap (ProSheetMount's Suspense fallback). */
+html.su-pro-loading {
+  cursor: progress;
+}
+
+/* ProSheetMount's "could not load" notice: shown, then gone by itself. */
+@keyframes su-toast {
+  0%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.pro-toast {
+  animation: su-toast 7s ease-in forwards;
 }
 
 /* Pro (v1.8 task 08): set by the #su-pro-flag script in index.html and by applyProNow().

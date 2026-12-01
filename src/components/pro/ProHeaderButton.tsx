@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { isExportFeatureEnabled, isProActive, subscribeUnlock } from '@/lib/export/unlock';
+import { warmProFlows } from '@/lib/pro/pro-flows-loader';
 import { openProSheet, openProStatus } from '@/lib/pro/pro-sheet-opener';
 
 // Unknown until the browser reads the stored license: prerendered and on the
@@ -35,6 +36,9 @@ export function ProHeaderButton() {
       type="button"
       data-pro-header=""
       onClick={() => (isProActive() ? openProStatus() : openProSheet('header'))}
+      onPointerEnter={warmProFlows}
+      onPointerDown={warmProFlows}
+      onFocus={warmProFlows}
       className="grid min-h-11 shrink-0 place-items-center rounded-full"
       aria-label={isPro ? t('pro.header.activeAria') : undefined}
       aria-busy={isPro === null || undefined}

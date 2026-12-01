@@ -43,8 +43,27 @@ export function openProStatus(): void {
   request({ kind: 'status' });
 }
 
-/** Test seam: forgets the opener and any waiting request. */
+const failureListeners = new Set<(request: ProSheetRequest) => void>();
+
+/**
+ * Hears that a request's chunk did not load, so the caller that asked can say so in
+ * its own place (the export control's error line). Returns the unsubscribe.
+ */
+export function onProSheetFailed(listener: (request: ProSheetRequest) => void): () => void {
+  failureListeners.add(listener);
+  return () => {
+    failureListeners.delete(listener);
+  };
+}
+
+/** Called by `ProSheetMount` when the Pro chunk failed and no reload is coming. */
+export function reportProSheetFailed(request: ProSheetRequest): void {
+  failureListeners.forEach(listener => listener(request));
+}
+
+/** Test seam: forgets the opener, any waiting request and every failure listener. */
 export function resetProSheetOpener(): void {
   opener = null;
   pending = null;
+  failureListeners.clear();
 }

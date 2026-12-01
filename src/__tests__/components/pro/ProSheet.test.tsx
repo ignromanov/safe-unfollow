@@ -283,4 +283,16 @@ describe('ProSheet', () => {
     expect(screen.getByText(S.handoff)).toBeVisible();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
+
+  // v1.8 · 06: the sheet stays up while key entry's chunk loads, so the link says so.
+  it('keeps "Already purchased?" busy while key entry loads, and says when it failed', () => {
+    const { rerender, props } = renderSheet({ manualEntry: 'loading' });
+    expect(screen.getByRole('button', { name: S.havePurchase })).toHaveAttribute(
+      'aria-busy',
+      'true'
+    );
+
+    rerender(<ProSheet {...props} manualEntry="failed" />);
+    expect(screen.getByRole('alert')).toHaveTextContent(commonEN.pro.loadFailed);
+  });
 });

@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState, useSyncExternalStore } from 'react';
 
-import { ProSheet } from '@/components/pro/ProSheet';
+import { ProSheet, type ManualEntryState } from '@/components/pro/ProSheet';
 import { ProStatusDialog } from '@/components/pro/ProStatusDialog';
 import {
   getServerExportOpenerSnapshot,
@@ -15,8 +15,9 @@ import type { ProSheetRequest } from '@/lib/pro/pro-sheet-opener';
 import { analytics } from '@/lib/stats';
 
 // Heavier than the sheet and needed only by readers who already bought.
+const loadLicenseDialog = () => import('@/components/export/LicenseDialog');
 const LicenseDialog = lazy(() =>
-  import('@/components/export/LicenseDialog').then(module => ({ default: module.LicenseDialog }))
+  loadLicenseDialog().then(module => ({ default: module.LicenseDialog }))
 );
 
 export interface ProFlowsProps {
@@ -32,6 +33,7 @@ export interface ProFlowsProps {
  */
 export function ProFlows({ request, onDone }: ProFlowsProps) {
   const [view, setView] = useState<'request' | 'license'>('request');
+  const [manualEntry, setManualEntry] = useState<ManualEntryState>('idle');
   const canContinue = useSyncExternalStore(
     subscribeExportOpener,
     hasExportOpener,
@@ -39,6 +41,8 @@ export function ProFlows({ request, onDone }: ProFlowsProps) {
   );
 
   useEffect(() => {
+    // "Enter another key" is one of the status dialog's two actions: warm its chunk.
+    if (request.kind === 'status') loadLicenseDialog().catch(() => {});
     if (request.kind !== 'sheet') return;
     // The sheet drew, so the note a chunk-failure reload would resume from is spent.
     if (request.source === 'export') forgetExportModal();
@@ -50,7 +54,16 @@ export function ProFlows({ request, onDone }: ProFlowsProps) {
     if (!open) onDone();
   };
   // A purchase path, not a refusal: leaves the sheet without its dismiss handler.
-  const enterKey = (): void => setView('license');
+  // The sheet stays, its link busy, until the key dialog's chunk is here: switching
+  // first left a blank screen for as long as the chunk took.
+  const enterKey = (): void => {
+    if (manualEntry === 'loading') return;
+    setManualEntry('loading');
+    loadLicenseDialog().then(
+      () => setView('license'),
+      () => setManualEntry('failed')
+    );
+  };
 
   if (view === 'license') {
     return (
@@ -76,7 +89,9 @@ export function ProFlows({ request, onDone }: ProFlowsProps) {
   // A Pro owner is never sold Pro: a purchase in another tab makes this tab Pro
   // without html.su-pro, so a stray "Remove ads" or an export resume lands here.
   if (request.kind === 'status' || isProActive()) {
-    return <ProStatusDialog open onOpenChange={close} onEnterKey={enterKey} />;
+    return (
+      <ProStatusDialog open onOpenChange={close} onEnterKey={enterKey} manualEntry={manualEntry} />
+    );
   }
 
   return (
@@ -86,6 +101,7 @@ export function ProFlows({ request, onDone }: ProFlowsProps) {
       source={request.source}
       rowCount={request.rowCount}
       onManualEntry={enterKey}
+      manualEntry={manualEntry}
     />
   );
 }

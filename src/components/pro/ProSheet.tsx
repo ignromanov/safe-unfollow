@@ -58,6 +58,8 @@ export interface ProSheetProps {
   rowCount?: number;
   /** "Already purchased?" — a purchase path, so it never counts as a dismissal. */
   onManualEntry: () => void;
+  /** Key entry's chunk: `loading` keeps this sheet up with the link busy. */
+  manualEntry?: ManualEntryState;
 }
 
 /**
@@ -67,7 +69,17 @@ export interface ProSheetProps {
  * preselected. No dates, timers, struck-through prices or rival comparison (the
  * card's rival line waits for lumen-cro). Only `openProSheet` mounts it.
  */
-export function ProSheet({ open, onOpenChange, source, rowCount, onManualEntry }: ProSheetProps) {
+/** Where "Already purchased?" / "Enter another key" stands while its dialog loads. */
+export type ManualEntryState = 'idle' | 'loading' | 'failed';
+
+export function ProSheet({
+  open,
+  onOpenChange,
+  source,
+  rowCount,
+  onManualEntry,
+  manualEntry = 'idle',
+}: ProSheetProps) {
   const { t, i18n } = useTranslation('common');
   const { checkoutState, startCheckout, resetCheckout } = useProExport();
   const [plan, setPlan] = useState<PassPlan>(DEFAULT_PASS);
@@ -201,10 +213,21 @@ export function ProSheet({ open, onOpenChange, source, rowCount, onManualEntry }
               <button
                 type="button"
                 onClick={onManualEntry}
-                className="min-h-11 cursor-pointer self-center rounded-sm px-1 text-[13px] font-medium text-primary-strong hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                aria-busy={manualEntry === 'loading'}
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 self-center rounded-sm px-1 text-[13px] font-medium text-primary-strong hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
+                {manualEntry === 'loading' ? (
+                  <span className="animate-spin motion-reduce:animate-none">
+                    <Loader2 className="size-3.5" aria-hidden="true" />
+                  </span>
+                ) : null}
                 {t('pro.sheet.havePurchase')}
               </button>
+              {manualEntry === 'failed' ? (
+                <p role="alert" className="text-center text-sm leading-5 text-destructive-text">
+                  {t('pro.loadFailed')}
+                </p>
+              ) : null}
             </>
           )}
         </div>

@@ -171,6 +171,7 @@
       "renew": "Renovar",
       "dismiss": "Ocultar"
     },
-    "removeAds": "Quitar anuncios"
+    "removeAds": "Quitar anuncios",
+    "loadFailed": "No se pudo cargar. Revisa tu conexión e inténtalo de nuevo."
   }
 }

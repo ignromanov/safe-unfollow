@@ -171,6 +171,7 @@
       "renew": "Renew",
       "dismiss": "Dismiss"
     },
-    "removeAds": "Remove ads"
+    "removeAds": "Remove ads",
+    "loadFailed": "Couldn't load. Check your connection and try again."
   }
 }

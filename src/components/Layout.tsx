@@ -21,6 +21,7 @@ import { useLayoutAnalytics } from '@/hooks/useLayoutAnalytics';
 import { useLayoutNavigation } from '@/hooks/useLayoutNavigation';
 import { useLayoutState } from '@/hooks/useLayoutState';
 import { scheduleProRevalidation } from '@/lib/export/schedule-pro-validation';
+import { setProChecking } from '@/lib/pro/pro-motion';
 import { consumeLicenseParam, getStoredLicense, isExportFeatureEnabled } from '@/lib/export/unlock';
 import { RTL_LANGUAGES, type SupportedLanguage } from '@/locales';
 
@@ -100,7 +101,7 @@ export function Layout({ lang }: LayoutProps) {
     // a key at all — opening the manual-entry form for it would show a
     // license prompt to someone who never bought anything.
     const trimmed = key.trim();
-    if (trimmed.length === 0) return;
+    if (trimmed.length === 0) return setProChecking(false);
 
     // If this device already holds this exact key, opening the dialog only
     // for LicenseDialog's own guard to close it immediately flashes a modal
@@ -108,7 +109,8 @@ export function Layout({ lang }: LayoutProps) {
     // lazy chunk for nothing. Decide not to open at all instead — the guard
     // inside LicenseDialog stays as the correct last line of defence for
     // every other caller.
-    if (getStoredLicense()?.key === trimmed) return;
+    // The chip loop main.tsx started for a held key ends here, since no dialog will.
+    if (getStoredLicense()?.key === trimmed) return setProChecking(false);
 
     setIsLicenseDialogOpen(true);
   }, []);

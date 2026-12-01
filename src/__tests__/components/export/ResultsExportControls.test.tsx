@@ -6,7 +6,10 @@ import resultsEN from '@/locales/en/results.json';
 import { createI18nMock } from '@/__tests__/utils/mockI18n';
 
 vi.mock('react-i18next', () => createI18nMock(resultsEN));
-vi.mock('@/lib/pro/pro-sheet-opener', () => ({ openProSheet: vi.fn() }));
+vi.mock('@/lib/pro/pro-sheet-opener', () => ({
+  openProSheet: vi.fn(),
+  onProSheetFailed: vi.fn(() => () => {}),
+}));
 
 vi.mock('@/hooks/useProExport');
 
@@ -36,7 +39,7 @@ vi.mock('@/hooks/useExportWorker', () => ({
 }));
 
 import { ResultsExportControls } from '@/components/export/ResultsExportControls';
-import { openProSheet } from '@/lib/pro/pro-sheet-opener';
+import { onProSheetFailed, openProSheet } from '@/lib/pro/pro-sheet-opener';
 import { useProExport } from '@/hooks/useProExport';
 import { buildExportCsv } from '@/lib/export/csv';
 import { downloadBlob } from '@/lib/export/download';
@@ -291,6 +294,20 @@ describe('ResultsExportControls', () => {
       // The sheet came back both times; the file was written once.
       expect(vi.mocked(downloadBlob)).toHaveBeenCalledOnce();
       expect(vi.mocked(analytics.freeExportDownload)).toHaveBeenCalledOnce();
+    });
+
+    // v1.8 · 06: the sheet lives in Layout's mount, outside this control's boundary.
+    // A sheet whose chunk failed reports back and lands on the same error line.
+    it('should show its error line when the Pro sheet for this export did not load', () => {
+      unlocked(false);
+      render(<ResultsExportControls {...defaultProps} />);
+      const listener = vi.mocked(onProSheetFailed).mock.calls.at(-1)?.[0];
+
+      act(() => listener?.({ kind: 'sheet', source: 'header' }));
+      expect(screen.queryByRole('alert')).toBeNull();
+
+      act(() => listener?.({ kind: 'sheet', source: 'export', rowCount: 42 }));
+      expect(screen.getByRole('alert')).toHaveTextContent(resultsEN.export.dialog.error);
     });
 
     // A file that stops short must say so somewhere durable. The modal is gone

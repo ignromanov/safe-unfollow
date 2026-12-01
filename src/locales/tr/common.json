@@ -171,6 +171,7 @@
       "renew": "Yenile",
       "dismiss": "Gizle"
     },
-    "removeAds": "Reklamları kaldır"
+    "removeAds": "Reklamları kaldır",
+    "loadFailed": "Yüklenemedi. Bağlantını kontrol edip tekrar dene."
   }
 }

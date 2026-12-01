@@ -511,6 +511,35 @@ describe('export/unlock', () => {
       expect(consumeLicenseParam()).toBe('');
     });
 
+    // v1.8 · 06: the header chip loops from first paint while a returning buyer's
+    // key is confirmed; Layout or LicenseDialog clears it.
+    it('should start the header chip checking when it holds a key', () => {
+      vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_x');
+      document.documentElement.classList.remove('su-pro-checking');
+      window.history.replaceState({}, '', `/results?license_key=${KEY}`);
+
+      stripCheckoutReturnParams();
+
+      expect(document.documentElement.classList.contains('su-pro-checking')).toBe(true);
+      document.documentElement.classList.remove('su-pro-checking');
+      vi.unstubAllEnvs();
+    });
+
+    it('should not start it for an empty key or with no checkout configured', () => {
+      document.documentElement.classList.remove('su-pro-checking');
+      vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_x');
+      window.history.replaceState({}, '', '/results?license_key=%20');
+      stripCheckoutReturnParams();
+      consumeLicenseParam();
+
+      vi.stubEnv('VITE_DODO_CHECKOUT_URL', '');
+      window.history.replaceState({}, '', `/results?license_key=${KEY}`);
+      stripCheckoutReturnParams();
+
+      expect(document.documentElement.classList.contains('su-pro-checking')).toBe(false);
+      vi.unstubAllEnvs();
+    });
+
     it('should hold nothing when the return carried no key', () => {
       window.history.replaceState({}, '', '/results?payment_id=pay_FAKE&status=failed');
 

@@ -129,4 +129,16 @@ describe('ProStatusDialog', () => {
 
     expect(screen.queryByRole('link', { name: S.portal })).toBeNull();
   });
+
+  it('keeps "Enter another key" busy while key entry loads, and says when it failed', () => {
+    const { rerender } = render(
+      <ProStatusDialog open onOpenChange={vi.fn()} onEnterKey={vi.fn()} manualEntry="loading" />
+    );
+    expect(screen.getByRole('button', { name: S.otherKey })).toHaveAttribute('aria-busy', 'true');
+
+    rerender(
+      <ProStatusDialog open onOpenChange={vi.fn()} onEnterKey={vi.fn()} manualEntry="failed" />
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent(commonEN.pro.loadFailed);
+  });
 });

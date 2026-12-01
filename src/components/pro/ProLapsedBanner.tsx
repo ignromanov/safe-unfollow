@@ -2,6 +2,7 @@ import { Sparkles, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { dismissProLapsed } from '@/lib/export/unlock';
+import { warmProFlows } from '@/lib/pro/pro-flows-loader';
 import { openProSheet } from '@/lib/pro/pro-sheet-opener';
 
 /**
@@ -22,6 +23,8 @@ export function ProLapsedBanner() {
         <button
           type="button"
           onClick={() => openProSheet('expired')}
+          onPointerDown={warmProFlows}
+          onFocus={warmProFlows}
           className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-2xl bg-primary px-4 text-sm font-bold text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <Sparkles className="size-4" aria-hidden="true" />

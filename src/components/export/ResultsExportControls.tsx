@@ -24,7 +24,7 @@ import {
 } from '@/lib/export/free-tier';
 import { buildReportContext } from '@/lib/export/report-context';
 import { isStaleChunkReloadPending } from '@/lib/stale-chunk-recovery';
-import { openProSheet } from '@/lib/pro/pro-sheet-opener';
+import { onProSheetFailed, openProSheet } from '@/lib/pro/pro-sheet-opener';
 import { analytics } from '@/lib/stats';
 
 // Lazy: the export dialog and everything it pulls in (export builders, the
@@ -122,6 +122,16 @@ export function ResultsExportControls({
       setIsExportDialogOpen(true);
     }
   }, [isEnabled, fileHash]);
+
+  // The Pro sheet lives in Layout's mount now, outside this file's boundary: a sheet
+  // whose chunk failed reports back, and lands on the same error line under the button.
+  useEffect(
+    () =>
+      onProSheetFailed(request => {
+        if (request.kind === 'sheet' && request.source === 'export') setHasError(true);
+      }),
+    []
+  );
 
   if (!isEnabled) return null;
 

@@ -48,7 +48,17 @@ export async function revalidateNow(): Promise<ValidationOutcome> {
   return validateStored(license);
 }
 
-async function validateStored(license: StoredLicense): Promise<ValidationOutcome> {
+// One request at a time: "Your Pro" can open while Layout's daily check is still out.
+let inFlight: Promise<ValidationOutcome> | null = null;
+
+function validateStored(license: StoredLicense): Promise<ValidationOutcome> {
+  inFlight ??= checkWithDodo(license).finally(() => {
+    inFlight = null;
+  });
+  return inFlight;
+}
+
+async function checkWithDodo(license: StoredLicense): Promise<ValidationOutcome> {
   const result = await validateLicense(license.key, license.instanceId);
   let outcome: ValidationOutcome = 'unchecked';
   if (!isStillStoredLicense(license)) {
