@@ -70,5 +70,109 @@
   },
   "ads": {
     "label": "Advertisement"
+  },
+  "pro": {
+    "header": {
+      "button": "Pro",
+      "activeAria": "Pro is on, open Your Pro"
+    },
+    "sheet": {
+      "title": {
+        "header": "Full export, ad-free",
+        "export": "Full export",
+        "ads": "Ad-free",
+        "expired": "Your Pro pass has ended"
+      },
+      "included": {
+        "export": "Full export",
+        "adFree": "Ad scripts and Google Analytics"
+      },
+      "soonHeading": "Soon",
+      "soonTag": "soon",
+      "soon": {
+        "queue": {
+          "title": "Cleanup queue, one by one",
+          "hint": "Go through the accounts to unfollow one at a time, without losing your place."
+        },
+        "no_daily_limit": {
+          "title": "No daily limit on the queue",
+          "hint": "The free queue will have a daily cap. Pro has none."
+        },
+        "suggestions": {
+          "title": "“Who to unfollow first”",
+          "hint": "A short list ranked from your own export, worked out in this browser."
+        },
+        "smart_lists": {
+          "title": "Ready-made lists",
+          "hint": "Groups built from your own export, such as years of following with no follow-back, or requests pending for over a year."
+        },
+        "date_sort": {
+          "title": "Sort by follow date",
+          "hint": "See who you followed first and who most recently."
+        }
+      },
+      "planLegend": "Choose a pass",
+      "plan": {
+        "month": "30 days",
+        "year": "1 year",
+        "yearNote": "Export again any time for a year. New features join as they ship.",
+        "monthNote": "Good for one export"
+      },
+      "currencyNote": "At checkout the amount is shown in your currency.",
+      "terms": "One-time payment. No auto-renewal. No Instagram login.",
+      "refund": "Changed your mind? Email {{email}} within 14 days for a full refund.",
+      "pay": "Get Pro for {{pass}} · {{price}}",
+      "opening": "Opening checkout…",
+      "failed": "Checkout didn't open — try again",
+      "failedCause": "The payment page did not load. Check your connection and try again.",
+      "handoff": "Your Instagram export stays in this browser. The payment page never sees it.",
+      "havePurchase": "Already purchased? Enter your key",
+      "close": "Close",
+      "forApp": "for SafeUnfollow.app",
+      "subtitle": {
+        "header": "Every account in your export, not just the first 10. Ad-free in this browser.",
+        "export": "Your free report has every count but lists only the first 10 accounts.",
+        "ads": "While Pro is on, ad scripts and Google Analytics do not load in this browser.",
+        "expired": "Pick a pass to open the full export and hide ads in this browser again."
+      },
+      "givesHeading": "What Pro gives you",
+      "nowWithPro": "now · with Pro",
+      "includedDetail": {
+        "export": "Report, CSV or JSON",
+        "adFree": "Not loaded while Pro is on"
+      },
+      "value": {
+        "exportNow": "10",
+        "exportPro": "All",
+        "adsNow": "On",
+        "adsPro": "Off"
+      },
+      "handoffNote": "It gets your country, language, device and a return address. Cards and local methods are shown on the next page.",
+      "summaryTerms": "One payment, no auto-renewal",
+      "notNow": "Not now",
+      "soonSummary": "More features on the way"
+    },
+    "status": {
+      "title": "Your Pro",
+      "body": "Full export is open in this browser, and ads stay hidden while Pro is on.",
+      "otherKey": "Enter another key",
+      "portal": "Find my key",
+      "meta": "{{plan}} · this browser",
+      "planLifetime": "No end date",
+      "state": {
+        "export": "any time",
+        "adFree": "not loaded",
+        "adFreeNextLoad": "after a reload"
+      },
+      "keyLabel": "Your key",
+      "checking": "Checking your key…"
+    },
+    "lapsed": {
+      "text": "Pro is no longer active",
+      "renew": "Renew",
+      "dismiss": "Dismiss"
+    },
+    "removeAds": "Remove ads",
+    "loadFailed": "Couldn't load. Check your connection, then reload the page."
   }
 }

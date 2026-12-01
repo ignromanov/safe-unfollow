@@ -20,6 +20,7 @@ import { StatCard } from './StatCard';
 import { FeedbackPrompt } from './FeedbackPrompt';
 import { PrefixedLink } from './PrefixedLink';
 import { AdSlot } from './ads/AdSlot';
+import { RemoveAdsLink } from '@/components/pro/RemoveAdsLink';
 import { RescuePlanBanner } from './RescuePlanBanner';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { ResultsExportControls } from './export/ResultsExportControls';
@@ -31,6 +32,7 @@ import { useUploadCaveats } from '@/hooks/useUploadCaveats';
 import { useTimeOnResults } from '@/hooks/useTimeOnResults';
 import { useFilterSteps } from '@/hooks/useFilterSteps';
 import { analytics } from '@/lib/analytics';
+import { claimProIntro } from '@/lib/pro/pro-intro';
 import { recordClearAll, recordEmptyResult, recordToggle } from '@/lib/stats/filter-session';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -266,6 +268,13 @@ export function AccountListSection({
     }
   }, [filters.size, hasLoadedData, isFiltering, displayCount, fireFilterSummary]);
 
+  // The header chip's intro plays on the first results view of the tab session
+  // only. Set after mount, so the prerender and the hydrated tree agree.
+  const [proIntro, setProIntro] = useState(false);
+  useEffect(() => {
+    if (claimProIntro()) setProIntro(true);
+  }, []);
+
   const { stateLine, activeFilter } = describeSelection({
     filters,
     displayCount,
@@ -281,7 +290,13 @@ export function AccountListSection({
   const notFollowingBackCount = filterCounts.notFollowingBack || 0;
 
   return (
-    <div className="max-w-7xl mx-auto py-6 md:py-16 space-y-6 md:space-y-12 animate-in fade-in duration-500 mb-12 px-4">
+    // data-results-view: styles.css times the Pro owner's chip sheen from this.
+    // data-pro-intro: the available chip's "twice round", once per tab session.
+    <div
+      data-results-view=""
+      data-pro-intro={proIntro ? '' : undefined}
+      className="max-w-7xl mx-auto py-6 md:py-16 space-y-6 md:space-y-12 animate-in fade-in duration-500 mb-12 px-4"
+    >
       {/* Sample Data Indicator Banner */}
       {isSample && (
         <Alert className="border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950/50">
@@ -469,11 +484,15 @@ export function AccountListSection({
             are tappable on one side and account rows on the other, and an ad
             butted against either invites accidental clicks. */}
         {!isSample && (
-          <AdSlot
-            name="results"
-            slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS}
-            className="my-4 lg:order-first lg:col-span-2 lg:mt-0"
-          />
+          // The wrapper takes the grid placement; data-pro-hide drops the margins
+          // too for a Pro owner. Remove ads sits inside the slot, under the unit.
+          <div data-pro-hide="" className="my-4 lg:order-first lg:col-span-2 lg:mt-0">
+            <AdSlot
+              name="results"
+              slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS}
+              footer={<RemoveAdsLink slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS} />}
+            />
+          </div>
         )}
 
         {/* Account List */}
@@ -534,11 +553,14 @@ export function AccountListSection({
           height preserves the zero-CLS path, and at 26.4% worst-case mobile
           density there is no slack for a unit that sizes itself. */}
       {!isSample && (
-        <AdSlot
-          name="results_end"
-          slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS_END}
-          minHeight={100}
-        />
+        <div data-pro-hide="">
+          <AdSlot
+            name="results_end"
+            slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS_END}
+            minHeight={100}
+            footer={<RemoveAdsLink slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS_END} />}
+          />
+        </div>
       )}
 
       {/* Reciprocity ordering: after the value and behind the paid tail ad,

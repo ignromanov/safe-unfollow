@@ -70,5 +70,109 @@
   },
   "ads": {
     "label": "Reklam"
+  },
+  "pro": {
+    "header": {
+      "button": "Pro",
+      "activeAria": "Pro etkin, Pro’nu aç"
+    },
+    "sheet": {
+      "title": {
+        "header": "Tam dışa aktarma, reklamsız",
+        "export": "Tam dışa aktarma",
+        "ads": "Reklamsız",
+        "expired": "Pro paketin sona erdi"
+      },
+      "included": {
+        "export": "Tam dışa aktarma",
+        "adFree": "Reklam betikleri ve Google Analytics"
+      },
+      "soonHeading": "Yakında",
+      "soonTag": "yakında",
+      "soon": {
+        "queue": {
+          "title": "Temizlik sırası, tek tek",
+          "hint": "Takibi bırakacağın hesapları tek tek geç, kaldığın yeri kaybetmeden."
+        },
+        "no_daily_limit": {
+          "title": "Sırada günlük sınır yok",
+          "hint": "Ücretsiz sırada günlük bir sınır olacak. Pro’da yok."
+        },
+        "suggestions": {
+          "title": "“Önce kimi takipten çıkmalı”",
+          "hint": "Kendi dışa aktarımından sıralanan kısa bir liste, bu tarayıcıda hesaplanır."
+        },
+        "smart_lists": {
+          "title": "Hazır listeler",
+          "hint": "Kendi dışa aktarımından oluşturulan gruplar: örneğin yıllardır takip ettiğin ama seni geri takip etmeyen hesaplar ya da bir yıldan uzun süredir bekleyen istekler."
+        },
+        "date_sort": {
+          "title": "Takip tarihine göre sırala",
+          "hint": "İlk kimi, en son kimi takip ettiğini gör."
+        }
+      },
+      "planLegend": "Bir paket seç",
+      "plan": {
+        "month": "30 gün",
+        "year": "1 yıl",
+        "yearNote": "Bir yıl boyunca istediğin zaman yeniden dışa aktar. Yeni özellikler çıktıkça eklenir.",
+        "monthNote": "Bir dışa aktarma için yeterli"
+      },
+      "currencyNote": "Ödeme sırasında tutar kendi para biriminde gösterilir.",
+      "terms": "Tek seferlik ödeme. Otomatik yenileme yok. Instagram girişi yok.",
+      "refund": "Fikrini mi değiştirdin? 14 gün içinde {{email}} adresine yaz, ödediğin tutarın tamamını iade edelim.",
+      "pay": "Pro’yu al: {{pass}} · {{price}}",
+      "opening": "Ödeme açılıyor…",
+      "failed": "Ödeme açılmadı — tekrar dene",
+      "failedCause": "Ödeme sayfası yüklenmedi. Bağlantını kontrol et ve tekrar dene.",
+      "handoff": "Instagram dışa aktarman bu tarayıcıda kalır. Ödeme sayfası onu asla görmez.",
+      "havePurchase": "Zaten satın aldın mı? Anahtarını gir",
+      "close": "Kapat",
+      "forApp": "SafeUnfollow.app için",
+      "subtitle": {
+        "header": "Dışa aktarımındaki tüm hesaplar, sadece ilk 10 değil. Bu tarayıcıda reklamsız.",
+        "export": "Ücretsiz raporunda tüm sayılar var ama yalnızca ilk 10 hesap listeleniyor.",
+        "ads": "Pro etkinken reklam betikleri ve Google Analytics bu tarayıcıda yüklenmez.",
+        "expired": "Tam dışa aktarmayı yeniden açmak ve bu tarayıcıda reklamları gizlemek için bir paket seç."
+      },
+      "givesHeading": "Pro sana ne verir",
+      "nowWithPro": "şimdi · Pro ile",
+      "includedDetail": {
+        "export": "Rapor, CSV veya JSON",
+        "adFree": "Pro etkinken yüklenmez"
+      },
+      "value": {
+        "exportNow": "10",
+        "exportPro": "Tümü",
+        "adsNow": "Açık",
+        "adsPro": "Kapalı"
+      },
+      "handoffNote": "Ülkeni, dilini, cihazını ve bir dönüş adresini alır. Kartlar ve yerel ödeme yöntemleri sonraki sayfada gösterilir.",
+      "summaryTerms": "Tek ödeme, otomatik yenileme yok",
+      "notNow": "Şimdi değil",
+      "soonSummary": "Daha fazla özellik yolda"
+    },
+    "status": {
+      "title": "Pro’n",
+      "body": "Tam dışa aktarma bu tarayıcıda açık; Pro etkin olduğu sürece reklamlar gizli kalır.",
+      "otherKey": "Başka bir anahtar gir",
+      "portal": "Anahtarımı bul",
+      "meta": "{{plan}} · bu tarayıcı",
+      "planLifetime": "Bitiş tarihi yok",
+      "state": {
+        "export": "istediğin zaman",
+        "adFree": "yüklenmiyor",
+        "adFreeNextLoad": "yeniledikten sonra"
+      },
+      "keyLabel": "Anahtarın",
+      "checking": "Anahtarın kontrol ediliyor…"
+    },
+    "lapsed": {
+      "text": "Pro artık etkin değil",
+      "renew": "Yenile",
+      "dismiss": "Gizle"
+    },
+    "removeAds": "Reklamları kaldır",
+    "loadFailed": "Yüklenemedi. Bağlantını kontrol edip sayfayı yenile."
   }
 }

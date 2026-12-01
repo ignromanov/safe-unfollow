@@ -77,7 +77,7 @@ export const INTENT_PAGES = [
  * `as const satisfies` rather than a `readonly IntentPageConfig[]` annotation: the annotation
  * would widen every `slug` to `string`, and this union is what makes `cta={page.slug}` on
  * PrefixedLink a checked value instead of a hopeful one (task 6). The idiom is already the
- * house one — see instagram-html-dates.ts:157, LicenseDialog.tsx:67, PaywallModal.tsx:27.
+ * house one — see instagram-html-dates.ts:157, LicenseDialog.tsx:67, pro/ProSheet.tsx (TITLE_KEY).
  */
 export type IntentSlug = (typeof INTENT_PAGES)[number]['slug'];
 

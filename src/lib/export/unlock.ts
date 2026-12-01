@@ -11,6 +11,7 @@
 import { resolveCheckoutCountry } from './country-price';
 import { getApiBase } from './license';
 import { isProPlan, passProductId, type PassPlan, type ProPlan } from './pro-plans';
+import { setProChecking } from '@/lib/pro/pro-motion';
 
 const UNLOCK_STORAGE_KEY = 'su-pro-export';
 /** Set when `validate` ended a license, so the UI can say Pro is no longer active (task 06). */
@@ -266,34 +267,6 @@ export function isProActive(now: number = Date.now()): boolean {
 /** The pre-v1.8 name of `isProActive`, kept for its existing callers. */
 export const isExportUnlocked = isProActive;
 
-/**
- * Makes the current page Pro right after an activation, as the `#su-pro-flag` script in
- * `index.html` does on load: `html.su-pro` (CSS hides our ad containers) and
- * `window.__suPro` (no new AdSense or GA4 load). Google's Auto ads are removed outright; the
- * `<ins>` inside our own `[data-ad-name]` slots is left to CSS, because React owns it and
- * would throw on unmount if it were gone. `adsbygoogle.js` itself stays loaded until the next
- * full page load, so Auto ads it places later in this SPA session are removed as they appear.
- */
-export function applyProNow(): void {
-  if (typeof document === 'undefined') return;
-  document.documentElement.classList.add('su-pro');
-  window.__suPro = true;
-  removeAutoAds();
-  if (!autoAdsObserver && typeof MutationObserver !== 'undefined') {
-    autoAdsObserver = new MutationObserver(removeAutoAds);
-    autoAdsObserver.observe(document.body, { childList: true, subtree: true });
-  }
-}
-
-let autoAdsObserver: MutationObserver | null = null;
-
-/** Removes Google's Auto ads: every `ins.adsbygoogle` outside our own `[data-ad-name]` slots. */
-function removeAutoAds(): void {
-  document.querySelectorAll('ins.adsbygoogle').forEach(node => {
-    if (!node.closest('[data-ad-name]')) node.remove();
-  });
-}
-
 /** The active license's plan, or null when Pro is not active. */
 export function getProPlan(): ProPlan | null {
   if (!isProActive()) return null;
@@ -366,10 +339,39 @@ export function clearLicense(): void {
 
 /**
  * The key `stripCheckoutReturnParams` took out of the URL, waiting for
- * `consumeLicenseParam`. In memory only: it dies with the page, like the URL
- * it came from would have.
+ * `consumeLicenseParam`. In memory: it dies with the page, like the URL it
+ * came from would have.
  */
 let heldLicenseKey: string | null = null;
+
+/**
+ * The one copy of that key a reload can see (v1.8 · 06, F4). The URL is clean by
+ * then, so a stale-chunk reload before activation settled used to lose the
+ * purchase until the receipt email. Ruled by velum-cdpo 2026-11-30: one
+ * sessionStorage item holding the key alone, written only by
+ * `stripCheckoutReturnParams`, read only by `consumeLicenseParam`, and removed
+ * by `clearPendingLicenseKey` when activation settles, whatever the outcome.
+ */
+const PENDING_KEY_STORAGE_KEY = 'su-pro-pending-key';
+/** Read once per page, so a remounted Layout cannot start a second activation. */
+let hasReadPendingKey = false;
+
+function readPendingLicenseKey(): string | null {
+  try {
+    return sessionStorage.getItem(PENDING_KEY_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** Ends the reload-surviving copy of a checkout key: activation settled, or none is needed. */
+export function clearPendingLicenseKey(): void {
+  try {
+    sessionStorage.removeItem(PENDING_KEY_STORAGE_KEY);
+  } catch {
+    // Storage refused: nothing was written either.
+  }
+}
 
 /**
  * Strips the whole checkout return payload from the current URL, leaving
@@ -400,11 +402,24 @@ export function stripCheckoutReturnParams(): void {
   }
 
   if (rawKey !== null) heldLicenseKey = rawKey;
+  // The header chip loops from first paint while a returning buyer's key is
+  // confirmed (v1.8 · 06): hydration and the key dialog's chunk come first, and
+  // nothing else on screen says the payment is being taken in. Layout clears it
+  // when it opens no dialog; LicenseDialog clears it when activation settles.
+  if (rawKey?.trim() && isExportFeatureEnabled()) {
+    setProChecking(true);
+    try {
+      sessionStorage.setItem(PENDING_KEY_STORAGE_KEY, rawKey);
+    } catch {
+      // Storage refused: the key still reaches Layout from memory on this page.
+    }
+  }
 }
 
 /**
- * Takes the licence key the checkout return carried, once. The bootstrap has
- * normally stripped the URL already and this reads the held key; it strips
+ * Takes the licence key the checkout return carried, once per page. The
+ * bootstrap has normally stripped the URL already and this reads the held key,
+ * or after a reload the pending copy, which it leaves for the settle; it strips
  * again itself so a caller that runs without the bootstrap still leaves
  * nothing in the address bar.
  *
@@ -413,8 +428,9 @@ export function stripCheckoutReturnParams(): void {
 export function consumeLicenseParam(): string | null {
   stripCheckoutReturnParams();
 
-  const rawKey = heldLicenseKey;
+  const rawKey = heldLicenseKey ?? (hasReadPendingKey ? null : readPendingLicenseKey());
   heldLicenseKey = null;
+  hasReadPendingKey = true;
 
   if (rawKey === null) return null;
 

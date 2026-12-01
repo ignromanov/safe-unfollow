@@ -37,6 +37,15 @@ export function bucketDaysSince(prevMs: number | null, nowMs: number): DaysBucke
   return '30+';
 }
 
+/** Drops the visit clock once Pro ends here (velum-cdpo В2 §2): it describes a Pro browser only. */
+export function forgetProVisit(): void {
+  try {
+    localStorage.removeItem(PRO_LAST_VISIT_KEY);
+  } catch {
+    // Storage refused: nothing was readable to send either.
+  }
+}
+
 function readLastVisit(): number | null {
   const raw = localStorage.getItem(PRO_LAST_VISIT_KEY);
   if (raw === null || raw.trim() === '') return null;

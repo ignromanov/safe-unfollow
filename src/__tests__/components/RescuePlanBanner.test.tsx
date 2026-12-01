@@ -27,7 +27,13 @@ vi.mock('@/lib/analytics', () => ({
   },
 }));
 
+vi.mock('@/lib/export/unlock', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/lib/export/unlock')>();
+  return { ...actual, isProActive: vi.fn(() => false) };
+});
+
 import { RescuePlanBanner } from '@/components/RescuePlanBanner';
+import { isProActive } from '@/lib/export/unlock';
 import * as dismissHook from '@/hooks/useRescuePlanDismiss';
 import { analytics } from '@/lib/analytics';
 
@@ -66,6 +72,19 @@ describe('RescuePlanBanner', () => {
     });
 
     expect(screen.getByRole('complementary')).toBeInTheDocument();
+  });
+
+  // velum-cdpo В5 §3: Pro is ad-free, and our own affiliate block counts as promotion.
+  it('renders nothing and reports no impression for a Pro reader', () => {
+    vi.mocked(isProActive).mockReturnValue(true);
+
+    const { container } = render(<RescuePlanBanner {...defaultProps} />);
+    act(() => {
+      vi.advanceTimersByTime(30_000);
+    });
+
+    expect(container).toBeEmptyDOMElement();
+    expect(analytics.rescuePlanImpression).not.toHaveBeenCalled();
   });
 
   it('should not render when dismissed', () => {

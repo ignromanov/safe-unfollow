@@ -47,6 +47,7 @@ import {
   resetValidationFlag,
   storeLicense,
 } from '@/lib/export/unlock';
+import { PRO_LAST_VISIT_KEY } from '@/lib/stats/pro-visit';
 import { analytics } from '@/lib/stats';
 
 const blob = new Blob(['csv'], { type: 'text/csv;charset=utf-8' });
@@ -468,6 +469,7 @@ describe('ExportDialog', () => {
           })
       );
 
+      localStorage.setItem(PRO_LAST_VISIT_KEY, String(Date.now()));
       const { unmount } = render(<ExportDialog {...defaultProps} />);
       unmount();
 
@@ -477,6 +479,8 @@ describe('ExportDialog', () => {
         expect(getStoredLicense()).toBeNull();
       });
       expect(analytics.licenseRevoked).toHaveBeenCalled();
+      // velum-cdpo В2 §2: the visit clock goes with the license.
+      expect(localStorage.getItem(PRO_LAST_VISIT_KEY)).toBeNull();
     });
 
     // Final review I1: a key activated while this check was in flight is not the one

@@ -202,8 +202,12 @@ describe('paywall contrast anchor (retired)', () => {
 // TermsOfService.test), and the two must say the same window. PaywallModal
 // splits this string on the address to make it a mailto link, so a locale that
 // drops the placeholder loses the link and leaves the buyer no way to ask.
+//
+// 30 → 14 on 2026-11-30 (velum-cdpo, v1.8 В5): the purchase UI moves first and
+// the Terms of Service §2.1 follow in v1.8 task 07b, so until 07b lands the two
+// windows disagree and TermsOfService.test still pins the old one.
 describe('paywall refund copy', () => {
-  const WINDOW_DAYS = '30';
+  const WINDOW_DAYS = '14';
 
   it('gives every language the refund address and the same window', () => {
     for (const language of SUPPORTED_LANGUAGES) {
@@ -244,15 +248,15 @@ describe('paywall activation-limit copy', () => {
   // `ar` and `id` spell it as a word there, so a digit sweep would either fail
   // them or need a per-language list of spelled numerals — a gate that has to
   // read the language, which is the shape ruled against in
-  // claim-key-source-freshness.test.ts. Two surfaces are covered in all ten
-  // languages; the third is covered in none, which is the honest split.
+  // claim-key-source-freshness.test.ts. One surface is covered in all ten
+  // languages; `blockedTitle` is covered in none, which is the honest split.
+  // `license.keyNote` left this list on 2026-11-30 — see the test below.
   it('states the same activation limit in every supported language', () => {
     for (const language of SUPPORTED_LANGUAGES) {
       const exportCopy = bundleFor(language).export;
 
       const surfaces: readonly (readonly [string, string])[] = [
         ['paywall.terms', String(exportCopy.paywall.terms)],
-        ['license.keyNote', String(exportCopy.license.keyNote)],
       ];
 
       for (const [name, text] of surfaces) {
@@ -265,6 +269,23 @@ describe('paywall activation-limit copy', () => {
           `${language} ${name} no longer states the activation limit. If the Dodo product changed, move ACTIVATIONS_LIMIT and all ten locales in the same commit; if the sentence was reworded, put the number back. Current text: "${text}"`
         ).toContain(ACTIVATIONS_LIMIT);
       }
+    }
+  });
+
+  // v1.8 sells passes, and the limit is no longer one number: 3 on the 30-day
+  // pass, 30 on the year pass and on the legacy keys (raised by the operator).
+  // `keyNote` sits on the screen every pass shares, so any digit in it is wrong
+  // for somebody — "up to 3 browsers" told a year-pass buyer a third of the truth.
+  // The gate that used to demand the 3 here now forbids any digit; the old
+  // sentence fails it, which is what proves it can still go red.
+  it('keeps the activation limit out of the key note shared by every pass', () => {
+    for (const language of SUPPORTED_LANGUAGES) {
+      const keyNote = String(bundleFor(language).export.license.keyNote);
+
+      expect(
+        keyNote.match(/\d+/g) ?? [],
+        `${language} license.keyNote states a number, and no single activation limit is true for every pass. Current text: "${keyNote}"`
+      ).toEqual([]);
     }
   });
 });
