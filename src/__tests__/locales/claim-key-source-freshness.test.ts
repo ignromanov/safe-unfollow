@@ -183,8 +183,50 @@ const CLAIM_KEYS: readonly ClaimKey[] = [
   // `results.export.paywall.terms` (reviewed 2026-09-15) left this list with the key:
   // v1.8 · 06 replaced the paywall with the Pro sheet and nothing rendered it after
   // 11 · выбор формата. The pre-purchase promise it carried now lives in the sheet's
-  // `pro.*` copy (common.json), which has no entry here yet — adding one asserts that
-  // nine translations were read against its English, so it is lumen-cro's to add.
+  // `pro.*` copy (common.json): the six entries below, read in all ten locales by
+  // lumen-cro on 2026-12-01.
+  {
+    ns: 'common',
+    path: ['pro', 'sheet', 'terms'],
+    why: 'the commercial terms under the pay button: one-time, no auto-renewal, no Instagram login',
+    reviewed: '2026-12-01',
+    en: 'One-time payment. No auto-renewal. No Instagram login.',
+  },
+  {
+    ns: 'common',
+    path: ['pro', 'sheet', 'summaryTerms'],
+    why: 'the same terms in short, also quoted in the free HTML sample (`report.sample.ctaSub`)',
+    reviewed: '2026-12-01',
+    en: 'One payment, no auto-renewal',
+  },
+  {
+    ns: 'common',
+    path: ['pro', 'sheet', 'subtitle', 'header'],
+    why: 'what the money buys, stated first: every account instead of the first ten, and no ads',
+    reviewed: '2026-12-01',
+    en: 'Every account in your export, not just the first 10. Ad-free in this browser.',
+  },
+  {
+    ns: 'common',
+    path: ['pro', 'sheet', 'subtitle', 'ads'],
+    why: 'the ad-free promise as a privacy property: ad scripts and Google Analytics do not load while Pro is on',
+    reviewed: '2026-12-01',
+    en: 'While Pro is on, ad scripts and Google Analytics do not load in this browser.',
+  },
+  {
+    ns: 'common',
+    path: ['pro', 'sheet', 'includedDetail', 'adFree'],
+    why: 'the same promise on the row the reader compares before paying',
+    reviewed: '2026-12-01',
+    en: 'Not loaded while Pro is on',
+  },
+  {
+    ns: 'common',
+    path: ['pro', 'sheet', 'plan', 'yearNote'],
+    why: 'what the year pass buys: re-export for a year, and features that have not shipped yet',
+    reviewed: '2026-12-01',
+    en: 'Export again any time for a year. New features join as they ship.',
+  },
   {
     ns: 'results',
     path: ['export', 'license', 'keyNote'],
