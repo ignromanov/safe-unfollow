@@ -26,6 +26,17 @@ vi.mock('@/hooks/useExportWorker', () => ({
   useExportWorker: () => ({ buildExport: buildExportSpy }),
 }));
 vi.mock('@/hooks/useLanguagePrefix', () => ({ useLanguagePrefix: () => '' }));
+// The caveat read is not this file's subject; a settled, quiet record lets the page render
+// its count line, which waits for that read.
+vi.mock('@/hooks/useUploadCaveats', () => ({
+  useUploadCaveats: () => ({
+    followRequestsUnreadable: false,
+    truncatedRelationshipFile: 'not-applicable',
+    dateZones: null,
+    datesStale: false,
+    isRead: true,
+  }),
+}));
 
 vi.mock('@/components/FilterChips', () => ({
   FilterChips: () => <div data-testid="filter-chips" />,
@@ -82,6 +93,10 @@ const createFilteringMock = () => ({
   totalCount: 21,
   hasLoadedData: true,
   processingTime: 0,
+  countsStatus: 'ready',
+  retryCounts: vi.fn(),
+  listStatus: 'ready',
+  retryEngines: vi.fn(),
 });
 
 const triggerLabel = resultsEN.export.trigger;

@@ -7,6 +7,9 @@
     "showingMany": "Menampilkan {{filtered}} dari {{total}} — {{count}} filter",
     "showingAll": "Menampilkan {{total}} akun"
   },
+  "loading": {
+    "status": "Memuat hasil kamu"
+  },
   "sample": {
     "banner": "Melihat Data Sampel",
     "hint": "Ini adalah data demo untuk membantu Anda menjelajahi aplikasi.",
