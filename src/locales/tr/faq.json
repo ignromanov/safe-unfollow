@@ -107,7 +107,7 @@
     },
     "free": {
       "question": "Ücretsiz Instagram takipten çıkan izleyicileri var mı?",
-      "answer": "Evet. SafeUnfollow'un analizi ücretsizdir: tüm rozetler, filtreler ve hesaplar, kayıt ve sınır olmadan. Ücretli olan tek şey filtrelenmiş listeni dosya olarak dışa aktarmaktır; bu, fiyatı düğmede yazan tek seferlik bir ödemeyle açılır. Listeyi görüntülemek her zaman ücretsizdir. Kod açık kaynaktır (AGPL-3.0)."
+      "answer": "Evet. SafeUnfollow'un analizi ücretsizdir: tüm rozetler, filtreler ve hesaplar, kayıt ve sınır olmadan. Ücretli olan tek şey Pro'dur: 30 gün ya da bir yıl için tek seferlik bir ödeme, otomatik yenileme yok; filtrelenmiş listeni dosya olarak dışa aktarmanı sağlar. Listeyi görüntülemek her zaman ücretsizdir. Kod açık kaynaktır (AGPL-3.0)."
     },
     "analyzeData": {
       "question": "Takipten çıkanları bulmak için Instagram veri indirmemi nasıl analiz ederim?",
@@ -135,7 +135,7 @@
     },
     "betterThanPaid": {
       "question": "SafeUnfollow ücretli uygulamalardan daha mı iyi?",
-      "answer": "Seni geri takip etmeyenleri görmek için evet. SafeUnfollow'un analizi ücretsizdir ve Instagram girişi gerektirmez. Seni gerçek zamanlı olarak uyaramaz. Gerçek zamanlı çalışan ücretli uygulamalar hesabına erişim ister, bu da Instagram'ın Hizmet Koşullarını ihlal eder. Filtrelenmiş listeni dosya olarak dışa aktarmak tek seferlik bir ödemeyle açılır."
+      "answer": "Seni geri takip etmeyenleri görmek için evet. SafeUnfollow'un analizi ücretsizdir ve Instagram girişi gerektirmez. Seni gerçek zamanlı olarak uyaramaz. Gerçek zamanlı çalışan ücretli uygulamalar hesabına erişim ister, bu da Instagram'ın Hizmet Koşullarını ihlal eder. Filtrelenmiş listeni dosya olarak dışa aktarmak için Pro gerekir: 30 gün ya da bir yıl için tek seferlik ödeme, otomatik yenileme yok."
     },
     "mobileUse": {
       "question": "SafeUnfollow'u iPhone veya Android'da kullanabilir miyim?",
