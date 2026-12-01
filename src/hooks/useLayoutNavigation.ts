@@ -19,7 +19,7 @@ function getActiveScreen(pathname: string): AppState {
 interface LayoutNavigationResult {
   pathname: string;
   activeScreen: AppState;
-  handleClear: (clearData: () => void) => void;
+  handleClear: (clearData: () => Promise<boolean>) => Promise<boolean>;
 }
 
 /**
@@ -40,11 +40,13 @@ export function useLayoutNavigation(): LayoutNavigationResult {
   const activeScreen = getActiveScreen(pathname);
 
   const handleClear = useCallback(
-    (clearData: () => void) => {
-      clearData();
+    async (clearData: () => Promise<boolean>) => {
+      const deleted = await clearData();
       // The reader who just deleted their export is about to load another one,
       // so send them straight to /upload instead of making them navigate again.
-      navigate(`${prefix}/upload`);
+      // Not when the delete failed: the dialog says so, and the data is still here.
+      if (deleted) navigate(`${prefix}/upload`);
+      return deleted;
     },
     [navigate, prefix]
   );

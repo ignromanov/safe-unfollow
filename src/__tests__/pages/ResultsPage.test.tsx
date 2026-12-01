@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
@@ -82,6 +82,15 @@ vi.mock('@/hooks/useLanguagePrefix', () => ({
   useLanguagePrefix: () => mockUseLanguagePrefix(),
 }));
 
+// The page checks that the persisted file still exists before trusting it. Every test that
+// is not about that check gets a record back, so the store it set up is left alone.
+const mockGetFileMetadata = vi.fn();
+vi.mock('@/lib/indexeddb/indexeddb-service', () => ({
+  indexedDBService: {
+    getFileMetadata: (fileHash: string) => mockGetFileMetadata(fileHash),
+  },
+}));
+
 const FILE: FileMetadata = {
   name: 'instagram_export.zip',
   size: 1,
@@ -95,6 +104,7 @@ describe('ResultsPage', () => {
     vi.clearAllMocks();
     mockUseLanguagePrefix.mockReturnValue('');
     mockSearch.value = '';
+    mockGetFileMetadata.mockResolvedValue({ fileHash: 'abc123', accountCount: 1500 });
     useAppStore.setState({
       uploadStatus: 'idle',
       uploadError: null,
@@ -362,6 +372,54 @@ describe('ResultsPage', () => {
 
       expect(html).toContain('results-skeleton');
       expect(html).not.toContain('hero-fallback');
+    });
+  });
+  // The store persists which file was analysed; the accounts live in IndexedDB. They can
+  // part: a Clear Data delete that was blocked stays queued and completes once the
+  // blocking connection closes — on the reload its error message asks for — and the
+  // browser can evict the database on its own. A list drawn from the persisted claim then
+  // reads a deleted database as "nobody unfollowed you".
+  describe('when the persisted file is gone from IndexedDB', () => {
+    it('forgets the file and shows the empty state instead of a list', async () => {
+      mockGetFileMetadata.mockResolvedValue(null);
+      useAppStore.setState({ uploadStatus: 'success', fileMetadata: FILE });
+
+      render(<ResultsPage />);
+
+      await waitFor(() => expect(screen.getByTestId('hero-fallback')).toBeInTheDocument());
+      expect(screen.queryByTestId('account-list-section')).not.toBeInTheDocument();
+      expect(mockGetFileMetadata).toHaveBeenCalledWith('abc123');
+      expect(useAppStore.getState().fileMetadata).toBeNull();
+      expect(useAppStore.getState().uploadStatus).toBe('idle');
+    });
+
+    it('keeps the list when the record is there', async () => {
+      useAppStore.setState({ uploadStatus: 'success', fileMetadata: FILE });
+
+      render(<ResultsPage />);
+
+      await waitFor(() => expect(mockGetFileMetadata).toHaveBeenCalledWith('abc123'));
+      await Promise.resolve();
+      expect(screen.getByTestId('account-list-section')).toBeInTheDocument();
+      expect(useAppStore.getState().fileMetadata).toEqual(FILE);
+    });
+
+    it('keeps the list when the check itself fails, because a failed read proves nothing', async () => {
+      mockGetFileMetadata.mockRejectedValue(new Error('Database upgrade blocked'));
+      useAppStore.setState({ uploadStatus: 'success', fileMetadata: FILE });
+
+      render(<ResultsPage />);
+
+      await waitFor(() => expect(mockGetFileMetadata).toHaveBeenCalled());
+      await Promise.resolve();
+      expect(screen.getByTestId('account-list-section')).toBeInTheDocument();
+      expect(useAppStore.getState().fileMetadata).toEqual(FILE);
+    });
+
+    it('does not check when no file is loaded', () => {
+      render(<ResultsPage />);
+
+      expect(mockGetFileMetadata).not.toHaveBeenCalled();
     });
   });
 });

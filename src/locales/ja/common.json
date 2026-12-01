@@ -34,6 +34,7 @@
     "logoAria": "SafeUnfollow.app — ホームへ移動",
     "clearDataTitle": "すべてのデータを削除しますか？",
     "clearDataDescription": "読み込んだInstagramデータがすべて削除され、ホーム画面に戻ります。この操作は取り消せません。",
+    "clearDataFailed": "データは削除されていません。まだこのブラウザに残っています。ページを再読み込みして、もう一度お試しください。それでも解決しない場合は、ブラウザの設定からこのサイトのデータを削除してください。",
     "deleteData": "データを削除"
   },
   "footer": {

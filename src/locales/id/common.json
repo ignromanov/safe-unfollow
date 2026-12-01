@@ -34,6 +34,7 @@
     "logoAria": "SafeUnfollow.app — Ke halaman utama",
     "clearDataTitle": "Hapus semua data?",
     "clearDataDescription": "Ini akan menghapus semua data Instagram yang dimuat dan mengembalikan Anda ke halaman utama. Tindakan ini tidak dapat dibatalkan.",
+    "clearDataFailed": "Data Anda tidak terhapus. Data masih ada di browser ini. Muat ulang halaman dan coba lagi. Jika tidak berhasil, hapus data situs ini di pengaturan browser.",
     "deleteData": "Hapus Data"
   },
   "footer": {

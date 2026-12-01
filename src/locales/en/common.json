@@ -34,6 +34,7 @@
     "logoAria": "SafeUnfollow.app - Go to home page",
     "clearDataTitle": "Clear all data?",
     "clearDataDescription": "This will remove all loaded Instagram data and return you to the home screen. This action cannot be undone.",
+    "clearDataFailed": "Your data was not deleted. It is still in this browser. Reload the page and try again. If that does not help, clear this site’s data in your browser settings.",
     "deleteData": "Delete Data"
   },
   "footer": {

@@ -34,6 +34,7 @@
     "logoAria": "SafeUnfollow.app — Aller à la page d'accueil",
     "clearDataTitle": "Effacer toutes les données ?",
     "clearDataDescription": "Cela supprimera toutes les données Instagram téléversées et vous ramènera à l'écran d'accueil. Cette action est irréversible.",
+    "clearDataFailed": "Vos données n’ont pas été supprimées. Elles sont toujours dans ce navigateur. Rechargez la page et réessayez. Si cela ne suffit pas, effacez les données de ce site dans les paramètres du navigateur.",
     "deleteData": "Supprimer les données"
   },
   "footer": {

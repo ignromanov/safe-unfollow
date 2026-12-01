@@ -29,7 +29,7 @@ export function useInstagramData() {
     if (uploadStatus === 'loading') {
       abortUpload();
     }
-    handleClearData();
+    void handleClearData();
   };
 
   return {
