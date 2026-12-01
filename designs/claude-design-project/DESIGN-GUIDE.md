@@ -241,6 +241,9 @@ Transitions are `transition-all` at the default duration; the accordion runs 0.2
   wizard, `slide-in-from-top-2 duration-300` on disclosure.
 - **Ambient**: exactly two loops — the `animate-ping` dot in the version pill and the pulsing
   heart in the footer.
+- **Loading**: one motion, the skeleton wave (`Skeleton`, `skeleton` utility) — a ~100° highlight
+  sweeping all placeholder blocks as one gesture, 1.6 s linear. It is not ambient: it runs only while
+  data is pending and stops when the answer renders. Static blocks under `prefers-reduced-motion`.
 - Everything above is disabled under `prefers-reduced-motion`, and all hover transforms and
   shadows are reset under `@media (hover: none)` so they do not stick on touch.
 
