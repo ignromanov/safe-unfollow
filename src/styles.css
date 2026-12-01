@@ -4,8 +4,16 @@
    /assets/app-*.css and resolved against /assets/ — a 404 for every subset. Imported
    from JS, the same CSS goes through Vite's asset pipeline and the urls are hashed.
    src/__tests__/build/font-loading.test.ts fails if they move back. */
-@import 'tailwindcss';
+@import 'tailwindcss' source('./');
 @import 'tw-animate-css';
+@source '../index.html';
+@source not './__tests__';
+@source not './components/ui/accordion.tsx';
+@source not './components/ui/alert-dialog.tsx';
+@source not './components/ui/badge.tsx';
+@source not './components/ui/dropdown-menu.tsx';
+@source not './components/ui/separator.tsx';
+@source not './components/ui/tabs.tsx';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -31,6 +39,9 @@
   --secondary-foreground: oklch(0.15 0.01 264);
   --muted: oklch(0.96 0.005 264);
   --muted-foreground: oklch(0.55 0.02 264);
+  /* Loading placeholders (Skeleton): the block and the wave highlight that crosses it. */
+  --skeleton: oklch(0.93 0.008 264);
+  --skeleton-highlight: oklch(0.975 0.004 264);
   --accent: oklch(0.96 0.005 264);
   --accent-foreground: oklch(0.15 0.01 264);
   --destructive: oklch(0.55 0.22 25);
@@ -52,6 +63,18 @@
   --sidebar-accent-foreground: oklch(0.15 0.01 264);
   --sidebar-border: oklch(0.92 0.01 264);
   --sidebar-ring: oklch(0.7 0.02 264);
+  /* Design system tokens (SafeUnfollow.app design system, Pro v1.8). The three
+     brand stops are the ones .text-gradient and .bg-gradient-brand already draw. */
+  --brand-start: oklch(0.6 0.18 264);
+  --brand-mid: oklch(0.65 0.22 285);
+  --brand-end: oklch(0.65 0.2 340);
+  /* Tint behind what a Pro owner already has; pro-fg on it is 6.7:1. */
+  --pro-bg: #8771ff17;
+  --pro-fg: oklch(0.48 0.2 285);
+  /* Confirmations and the privacy shield: 5.4:1 on background (emerald-500 was 2.5:1). */
+  --success: oklch(0.5 0.13 160);
+  /* Error TEXT on background or card; --destructive stays for fills. */
+  --destructive-text: oklch(0.52 0.21 25);
 }
 
 .dark {
@@ -74,6 +97,8 @@
   --secondary-foreground: oklch(0.98 0.005 264);
   --muted: oklch(0.25 0.02 264);
   --muted-foreground: oklch(0.75 0.02 264);
+  --skeleton: oklch(0.25 0.02 264);
+  --skeleton-highlight: oklch(0.32 0.02 264);
   /* 0.25 matched --input/--border, but a flat state surface at that lightness
      falls under the MD 8% hover-overlay floor against --card (1.175 vs the
      1.2185 required) — see accent-contrast.test.ts. 0.28 clears both
@@ -98,6 +123,11 @@
   --sidebar-accent-foreground: oklch(0.98 0.005 264);
   --sidebar-border: oklch(0.25 0.02 264);
   --sidebar-ring: oklch(0.45 0.02 264);
+  --pro-bg: #8771ff29;
+  --pro-fg: oklch(0.8 0.13 285);
+  --success: oklch(0.75 0.15 160);
+  /* --destructive as text is 3.7:1 on this background; this is 7.0:1. */
+  --destructive-text: oklch(0.7 0.19 25);
 }
 
 @theme inline {
@@ -124,10 +154,17 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-skeleton: var(--skeleton);
+  --color-skeleton-highlight: var(--skeleton-highlight);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-text: var(--destructive-text);
+  --color-success: var(--success);
+  --color-pro-bg: var(--pro-bg);
+  --color-pro-fg: var(--pro-fg);
+  --color-brand-mid: var(--brand-mid);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -325,4 +362,346 @@
   .group:hover .group-hover\:shadow-2xl {
     box-shadow: none !important;
   }
+}
+
+/* Pro v1.8 · 06: the gradient outline of an Available ProChip and of the selected
+   pass (design system: ProChip, PassPicker). Transparent border, the ground painted
+   on the padding box, the brand gradient on the border box; --pro-ground is the
+   surface the element sits on, so the inside matches it. */
+/* The one loading motion (DESIGN-GUIDE.md → Motion). The gradient is 300vw wide with the
+   highlight at its middle; positioning it at minus the block's own x offset (--sk-x, set by
+   Skeleton on mount) lays every block's gradient on one viewport-wide band, and the shared
+   phase (a negative animation-delay, also from Skeleton) moves that band in step. The highlight
+   crosses the screen in a third of the period; the rest is the pause between sweeps. */
+@keyframes skeleton-wave {
+  from {
+    background-position-x: calc(-200vw - var(--sk-x, 0px));
+  }
+  to {
+    background-position-x: calc(100vw - var(--sk-x, 0px));
+  }
+}
+
+@utility skeleton {
+  background-color: var(--skeleton);
+  background-image: linear-gradient(
+    100deg,
+    var(--skeleton) 42%,
+    var(--skeleton-highlight) 50%,
+    var(--skeleton) 58%
+  );
+  background-repeat: no-repeat;
+  background-size: 300vw 100%;
+  animation: skeleton-wave 1.6s linear infinite;
+  /* Still, not one fast flash: the global reset would only shorten the animation. */
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background-image: none;
+  }
+}
+
+/* The veil variant: no block colour, only the highlight, over rows that stay visible. Unlayered
+   on purpose — it must beat the `skeleton` utility's background, which lives in a layer. */
+[data-skeleton][data-veil] {
+  background-color: transparent;
+  background-image: linear-gradient(
+    100deg,
+    transparent 42%,
+    color-mix(in oklch, var(--skeleton-highlight) 55%, transparent) 50%,
+    transparent 58%
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-skeleton][data-veil] {
+    background-image: none;
+  }
+}
+
+@utility pro-outline {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--pro-ground, var(--card)), var(--pro-ground, var(--card))) padding-box,
+    conic-gradient(from var(--su-a), transparent 0 70%, var(--su-g) 80%, transparent 90%) border-box,
+    linear-gradient(135deg, var(--brand-start), var(--brand-mid), var(--brand-end)) border-box;
+}
+
+/* ProChip (design system): a 36px pill, display face 800 14px. Available adds
+   `pro-outline` and an outline mark; Yours is the pro-bg tint with a filled mark.
+   Kept in CSS because the header chip ships in the entry chunk on every page. */
+@utility pro-chip {
+  display: inline-flex;
+  height: 2.25rem;
+  align-items: center;
+  gap: 5px;
+  border: 1.5px solid transparent;
+  border-radius: 9999px;
+  padding-inline: 9px 12px;
+  font-family: 'Plus Jakarta Sans Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+@utility pro-chip-yours {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--pro-bg);
+  color: var(--pro-fg);
+}
+
+/* ProMark (design system: ProChip): Lucide `sparkles` drawn as a CSS mask, so the
+   brand gradient fills the stroke and the glyph costs the entry chunk no JS. Outline
+   = Pro you can get (gradient stroke); filled = Pro that is yours (gradient fill). */
+@utility pro-mark {
+  display: inline-block;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--brand-start), var(--brand-mid), var(--brand-end));
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z'/%3E%3Cpath d='M20 3v4M22 5h-4'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+@utility pro-mark-filled {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z'/%3E%3Cpath d='M20 3v4M22 5h-4'/%3E%3C/svg%3E");
+}
+
+/* A Yours chip shows the filled mark: decided here from the chip's state, so the
+   header passes no variant through the entry chunk. Unlayered, so it wins over
+   the pro-mark utility. */
+.pro-chip-yours .pro-mark {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z'/%3E%3Cpath d='M20 3v4M22 5h-4'/%3E%3C/svg%3E");
+}
+
+/* ProChip motion (design system: ProChip → Motion). CSS only, so the header chip
+   adds no JS to the entry chunk; the moments that start it are classes and :has().
+   --su-a turns a conic highlight round the gradient outline; --su-g is its colour,
+   transparent at rest, so an outline that is not animating shows no light. */
+@property --su-a {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@property --su-g {
+  syntax: '<color>';
+  initial-value: transparent;
+  inherits: false;
+}
+@keyframes su-run {
+  0% {
+    --su-a: 0deg;
+    --su-g: transparent;
+  }
+  8%,
+  92% {
+    --su-g: rgb(255 255 255 / 0.95);
+  }
+  100% {
+    --su-a: 360deg;
+    --su-g: transparent;
+  }
+}
+@keyframes su-runc {
+  from {
+    --su-a: 0deg;
+    --su-g: rgb(255 255 255 / 0.95);
+  }
+  to {
+    --su-a: 360deg;
+    --su-g: rgb(255 255 255 / 0.95);
+  }
+}
+@keyframes su-pop {
+  0% {
+    transform: scale(0.5) rotate(-30deg);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.18) rotate(6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes su-glow {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--brand-mid) 50%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
+/* Available at rest: one su-run pass (2.6s) at the start of a 30s cycle, so the
+   chip catches the eye now and then without a tap (operator, 2026-11-30). The
+   angle turns over the pass and then holds; the light is off for the rest. */
+@keyframes su-run-idle {
+  0% {
+    --su-a: 0deg;
+    --su-g: transparent;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  }
+  0.7%,
+  8% {
+    --su-g: rgb(255 255 255 / 0.95);
+  }
+  8.7%,
+  100% {
+    --su-a: 360deg;
+    --su-g: transparent;
+  }
+}
+/* One 1.2s sweep in a 30s cycle: 4% of the timeline. */
+@keyframes su-sheen {
+  0% {
+    background-position: 150% 0;
+  }
+  4%,
+  100% {
+    background-position: -50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Available at rest: one pass every 30s, the first 15s after the page opens. */
+  [data-pro-header] .pro-outline {
+    animation: su-run-idle 30s linear 15s infinite;
+  }
+  /* Available: twice round on the first results view of the tab session
+     (AccountListSection sets data-pro-intro once), then back to the 30s pass; on
+     loop while hovered or focused. The idle pass is listed with the same timing,
+     so the running one carries on rather than restarting. */
+  html:has([data-pro-intro]) [data-pro-header] .pro-outline {
+    animation:
+      su-run 2.6s cubic-bezier(0.45, 0, 0.25, 1) 0.5s 2,
+      su-run-idle 30s linear 15s infinite;
+  }
+  /* `html` keeps this above the rule before it, so hover still loops on /results. */
+  html [data-pro-header]:is(:hover, :focus-visible) .pro-outline {
+    animation: su-run 2.6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  }
+  /* Activating: the light loops while a key is being checked (LicenseDialog and
+     "Your Pro" set the class for exactly that long), and while the chip is busy
+     because the browser has not read the status yet (prerender, hydration). */
+  html.su-pro-checking [data-pro-header] .pro-chip,
+  html.su-pro-loading [data-pro-header] .pro-chip,
+  html [data-pro-header][aria-busy='true'] .pro-chip {
+    animation: su-runc 1.4s linear infinite;
+  }
+  html.su-pro-checking [data-pro-header] .pro-chip:not(.pro-outline) {
+    border-color: transparent;
+    background:
+      linear-gradient(var(--card), var(--card)) padding-box,
+      conic-gradient(from var(--su-a), transparent 0 70%, var(--su-g) 80%, transparent 90%)
+        border-box,
+      linear-gradient(135deg, var(--brand-start), var(--brand-mid), var(--brand-end)) border-box;
+  }
+  /* Activation: once, the spark pops in and a soft ring fades; then still. */
+  html.su-pro-pop [data-pro-header] .pro-chip-yours {
+    animation: su-glow 1.6s ease-out;
+  }
+  html.su-pro-pop [data-pro-header] .pro-chip-yours .pro-mark {
+    animation: su-pop 0.9s ease-out both;
+  }
+  /* Yours at rest: a sheen 2s after results open, then every 30s. Hidden tabs do
+     not paint, so nothing runs where nobody sees it. */
+  html:has([data-results-view]) [data-pro-header] .pro-chip-yours::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    pointer-events: none;
+    background: linear-gradient(
+        105deg,
+        transparent 35%,
+        rgb(255 255 255 / 0.75) 50%,
+        transparent 65%
+      )
+      no-repeat;
+    background-size: 300% 100%;
+    background-position: 150% 0;
+    animation: su-sheen 30s ease-in-out 2s infinite;
+  }
+  .dark [data-pro-header] .pro-chip-yours::after {
+    background-image: linear-gradient(
+      105deg,
+      transparent 35%,
+      rgb(255 255 255 / 0.22) 50%,
+      transparent 65%
+    );
+  }
+}
+
+/* The same moments as utilities, for Pro chips and tiles inside the sheets (a
+   Tailwind variant can carry them, e.g. has-[:checked]:pro-run-once on a pass). */
+@utility pro-run-twice {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: su-run 2.6s cubic-bezier(0.45, 0, 0.25, 1) 0.5s 2;
+  }
+}
+@utility pro-run-once {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: su-run 2.6s cubic-bezier(0.45, 0, 0.25, 1);
+  }
+}
+@utility pro-run-loop {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: su-runc 1.4s linear infinite;
+  }
+}
+@utility pro-pop {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: su-pop 0.9s ease-out both;
+  }
+}
+@utility pro-pop-ring {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: su-glow 1.6s ease-out;
+  }
+}
+
+/* A busy header chip under reduced motion: no loop, so it dims instead. */
+@media (prefers-reduced-motion: reduce) {
+  [data-pro-header][aria-busy='true'] .pro-chip,
+  html.su-pro-loading [data-pro-header] .pro-chip {
+    opacity: 0.6;
+  }
+}
+
+/* While the Pro chunk loads after a tap (ProSheetMount's Suspense fallback). */
+html.su-pro-loading {
+  cursor: progress;
+}
+
+/* ProSheetMount's "could not load" notice: shown, then gone by itself. */
+@keyframes su-toast {
+  0%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.pro-toast {
+  animation: su-toast 7s ease-in forwards;
+}
+
+/* Pro (v1.8 task 08): set by the #su-pro-flag script in index.html and by applyProNow().
+   Hides the ad containers that were already on the page when an activation landed. */
+html.su-pro [data-ad-name] {
+  display: none !important;
+}
+
+/* UploadAdSlot prerenders its 312px reserve outside [data-ad-name]; collapse it before first paint. */
+html.su-pro [data-upload-ad-reserve] {
+  display: none !important;
+}
+
+/* v1.8 · 06: UI that only a reader without Pro should see ("Remove ads"),
+   hidden before hydration so a prerendered page does not flash it to a Pro owner. */
+html.su-pro [data-pro-hide] {
+  display: none !important;
 }

@@ -1,10 +1,11 @@
-import { useTranslation, Trans } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { ExternalLink, Play, Upload } from 'lucide-react';
 import { PrefixedLink } from '@/components/PrefixedLink';
 import { ResponsiveGif } from '@/components/ResponsiveGif';
 import { GUIDE_STEPS } from '@/config/wizard-steps';
 import { analytics } from '@/lib/analytics';
 import { SOFTWARE_ID, WEBSITE_ID } from '@/config/entity';
+import { renderInlineTag } from '@/lib/i18n-tag';
 
 interface HowToStep {
   id: number;
@@ -95,13 +96,9 @@ export function HowToSection() {
       <section id="how-it-works" className="py-24 md:py-40 border-t border-border">
         <div className="max-w-4xl mx-auto px-4">
           <h2 className="text-3xl md:text-6xl font-display font-extrabold mb-8 text-center tracking-tight leading-[1.1]">
-            <Trans
-              i18nKey="title"
-              ns="howto"
-              components={{ gradient: <span className="text-gradient" /> }}
-            >
-              How to Check Your <span className="text-gradient">Instagram Unfollowers</span>
-            </Trans>
+            {renderInlineTag(t('title'), 'gradient', text => (
+              <span className="text-gradient">{text}</span>
+            ))}
           </h2>
           <p className="text-zinc-500 dark:text-zinc-400 text-center mb-20 md:mb-32 max-w-2xl mx-auto text-base md:text-xl font-medium leading-relaxed">
             {t('subtitle')}

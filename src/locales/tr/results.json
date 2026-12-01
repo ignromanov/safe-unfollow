@@ -7,6 +7,9 @@
     "showingMany": "{{filtered}} / {{total}} hesap gösteriliyor — {{count}} filtre",
     "showingAll": "{{total}} hesap gösteriliyor"
   },
+  "loading": {
+    "status": "Sonuçların yükleniyor"
+  },
   "sample": {
     "banner": "Örnek Veri Görüntüleniyor",
     "hint": "Bu, uygulamayı keşfetmene yardımcı olan demo verisidir.",
@@ -171,47 +174,23 @@
   },
   "export": {
     "trigger": "Dışa aktar",
-    "freeHint": "Ücretsiz — ilk {{rows}} hesabı içeren rapor",
-    "saved": {
-      "capped": "{{filename}} kaydedildi — {{total}} hesabın ilk {{rows}} hesabı",
-      "full": "{{filename}} kaydedildi — {{total}} hesabın tamamı"
-    },
-    "paywall": {
-      "listLabel": "hesap bu filtreye uyuyor",
-      "legendSample": "Sende — ilk {{rows}}",
-      "legendRest": "Listenin geri kalanı",
-      "gap": "Ücretsiz raporunda tüm sayılar var ama yalnızca ilk {{rows}} hesap listeleniyor. Dışa aktarma {{total}} hesabın tamamını listeler; rapor, CSV veya JSON olarak — tek ödeme, abonelik değil.",
-      "cta": "Dışa aktarmayı aç — {{price}}",
-      "opening": "Ödeme açılıyor…",
-      "failed": "Ödeme açılmadı — tekrar dene",
-      "failedCause": "Ödeme sayfası yüklenmedi. Bağlantını kontrol et ve tekrar dene.",
-      "dismiss": "Şimdi değil",
-      "subtitle": "Benzer takip araçları, takipçilerini izlemeye devam etmen için ayda {{rivals}} alır. Buradaysa dosyanın kendisi için tek seferlik {{price}}.",
-      "terms": "Tek seferlik {{price}}. En fazla 3 tarayıcıda açılır.",
-      "refund": "Beklediğin gibi değil mi? 30 gün içinde {{email}} adresine yaz, paranı iade edelim.",
-      "instantNote": "Ödemeden hemen sonra anında açılır"
-    },
-    "checkout": {
-      "privacy": "Instagram dışa aktarman bu tarayıcıda kalır. Ödeme sayfası onu asla görmez.",
-      "summary": "{{rows}} hesap · rapor + CSV + JSON · tek seferlik {{price}}.",
-      "methods": "Kartlar ve yerel ödeme yöntemleri sonraki sayfada gösterilir."
-    },
+    "freeHint": "Ücretsiz: ilk {{rows}} hesap, istediğin biçimde",
     "license": {
-      "title": "Dışa aktarımını aç",
-      "activating": "Açılıyor…",
-      "manualDescription": "Bu tarayıcıda dışa aktarımın kilidini açmak için satın alma e-postandaki lisans anahtarını gir.",
-      "placeholder": "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX",
-      "submit": "Bu tarayıcıyı aç",
+      "title": "Pro’yu bu tarayıcıda etkinleştir",
+      "activating": "Etkinleştiriliyor…",
+      "manualDescription": "Satın alma e-postandaki anahtarı yapıştır.",
+      "placeholder": "Anahtarını yapıştır…",
+      "submit": "Pro’yu etkinleştir",
       "retry": "Tekrar dene",
       "havePurchase": "Zaten satın aldın mı? Anahtarını gir",
       "errorFormat": "Bu bir lisans anahtarına benzemiyor. Satın alma e-postandaki anahtarı kontrol et.",
       "errorNotFound": "Bu lisans anahtarını bulamadık. Satın alma e-postandaki anahtarı kontrol et.",
-      "errorGeneric": "Etkinleştirme başarısız oldu. Bağlantını kontrol et ve tekrar dene.",
-      "successTitle": "Dışa aktarım açıldı",
-      "successBody": "Bu tarayıcı artık listeni istediğin kadar dışa aktarabilir: rapor, CSV veya JSON olarak.",
+      "errorGeneric": "Anahtar kontrolüne ulaşılamadı. Bağlantını kontrol et ve tekrar dene.",
+      "successTitle": "Pro etkin",
+      "successBody": "Tam dışa aktarma bu tarayıcıda açık; Pro etkin olduğu sürece reklamlar gizli kalır.",
       "successMeta": "Tek seferlik ödeme · abonelik yok",
       "keyLabel": "Anahtarın",
-      "keyNote": "Bu tarayıcıya kaydedildi. Anahtarın en fazla 3 tarayıcıda çalışır — satın alma e-postandaki bağlantı bir sonrakini açar.",
+      "keyNote": "Bu tarayıcıya kaydedildi. Satın alma e-postandaki bağlantı Pro’yu başka bir tarayıcıda etkinleştirir. Anahtarını kimseyle paylaşma — şifre gibi çalışır.",
       "continue": "Bir biçim seç",
       "done": "Tamam",
       "enterManually": "Anahtarı elle gir",
@@ -220,16 +199,35 @@
       "blockedAction": "Anahtarınla birlikte {{email}} adresine yaz. Bir tarayıcıyı boşaltamazsak ödediğin tutarın tamamını iade ederiz.",
       "revokedTitle": "Bu anahtar artık etkin değil",
       "revokedBody": "Devre dışı bırakıldı ya da iade edildi. Beklemiyorsan anahtarla birlikte {{email}} adresine yaz — bize bu yeterli.",
-      "emailSupport": "Desteğe yaz"
+      "emailSupport": "Desteğe yaz",
+      "paste": "Yapıştır",
+      "cantFindKey": "Anahtarını bulamıyor musun? Satın alma sayfanı aç",
+      "saveKey": "Anahtarı kopyala",
+      "keyCopied": "Kopyalandı",
+      "keyInputLabel": "Anahtar",
+      "earlierNote": "Daha önceki bir Dışa aktarma satın alımından kalan anahtar da çalışır. Pro’yu bitiş tarihi olmadan etkinleştirir.",
+      "checkingTitle": "Pro etkinleştiriliyor",
+      "checkingBodyRedirect": "Ödeme alındı. Anahtarını kontrol ediyoruz; yalnızca anahtar gönderilir.",
+      "checkingBodyManual": "Anahtarını kontrol ediyoruz; yalnızca anahtar gönderilir.",
+      "stepKey": "Anahtar kontrol ediliyor",
+      "stepAds": "Reklam betikleri kapatılıyor",
+      "successTitleWord": "etkin",
+      "planMonth": "30 gün",
+      "planYear": "1 yıl",
+      "planLifetime": "Bitiş tarihi yok",
+      "itemExport": "Tam dışa aktarma: rapor, CSV veya JSON, istediğin kadar",
+      "itemAds": "Bu sayfadaki reklamlar şimdi gizlendi. Sayfayı yeniledikten sonra reklam betikleri ve Google Analytics hiç yüklenmez.",
+      "openPortal": "Satın alma sayfasını aç",
+      "planMeta": "{{plan}} · bu tarayıcıda"
     },
     "dialog": {
-      "title": "Hesapları dışa aktar",
+      "title": "Bir biçim seç",
       "rowCount": "{{count}} hesap dışa aktarılacak",
-      "csv": "CSV indir",
-      "json": "JSON indir",
+      "csv": "Tablo (CSV)",
+      "json": "JSON",
       "csvHint": "Excel, Google E-Tablolar ve Numbers ile açılır",
       "jsonHint": "Betikler ve kendi araçların için",
-      "html": "Raporu indir",
+      "html": "Rapor (HTML)",
       "htmlHint": "Telefonda ya da bilgisayarda tarayıcıda açılır. PDF olarak kaydetmek için yazdır.",
       "htmlCeiling": "Rapor en fazla {{max}} hesap listeler. CSV'de {{count}} hesabın tamamı var.",
       "datesNote": "Boş bir tarih, dosyanda o hesap için tarih bulamadığımız anlamına gelir.",
@@ -242,7 +240,13 @@
       "savedWhere": "İndirilenler klasörüne bak. iPhone’da Dosyalar › İndirilenler içinde.",
       "done": "Tamam",
       "again": "Yeniden dışa aktar",
-      "error": "Dışa aktarma başarısız oldu. Lütfen tekrar deneyin."
+      "error": "Dışa aktarma başarısız oldu. Lütfen tekrar deneyin.",
+      "recommended": "Önerilen",
+      "download": "İndir",
+      "downloadSample": "İlk {{rows}} hesabı ücretsiz indir",
+      "upgrade": "Pro ile tam dışa aktarmayı al",
+      "sampleNote": "Ücretsiz: {{count}} hesabın ilk {{rows}} hesabı. Pro ile: {{count}} hesabın tamamı.",
+      "savedSampleBody": "{{filename}} — {{total}} hesabın ilk {{rows}} hesabı."
     },
     "report": {
       "title": "SafeUnfollow raporu",
@@ -273,7 +277,7 @@
         "body": "Bu dosyada {{total}} hesaptan {{shown}} hesap var. Tam dışa aktarmada hepsi var.",
         "more": "Tam dışa aktarmada +{{count}} hesap daha",
         "cta": "Tam dışa aktarmayı al",
-        "ctaSub": "SafeUnfollow'da: Dışa aktar › Dışa aktarmayı aç. Tek ödeme, abonelik yok."
+        "ctaSub": "SafeUnfollow'da: Dışa aktar › Pro ile tam dışa aktarmayı al. Tek ödeme, otomatik yenileme yok."
       },
       "privacyLine": "SafeUnfollow bu raporu bir tarayıcıda oluşturdu ve dayandığı Instagram dışa aktarımını hiçbir yere göndermedi."
     }

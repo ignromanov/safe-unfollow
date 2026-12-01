@@ -1572,4 +1572,179 @@ describe('useAccountFiltering', () => {
       unmount();
     });
   });
+
+  describe('statuses (loading states)', () => {
+    const opts = { fileHash: 'test-hash-123', accountCount: 10 };
+    const worker = (overrides: Record<string, unknown> = {}) =>
+      vi.mocked(useFilterWorker).mockReturnValue({
+        filterToIndices: mockWorkerFilterToIndices,
+        isReady: false,
+        hasError: false,
+        getStats: vi.fn().mockResolvedValue(mockFilterCounts),
+        candidateCounts: vi.fn().mockResolvedValue(mockFilterCounts),
+        error: null,
+        retry: vi.fn(),
+        ...overrides,
+      } as any);
+
+    it('should report counts loading until getBadgeStats resolves', async () => {
+      let resolveStats!: (v: Record<BadgeKey, number>) => void;
+      vi.mocked(indexedDBService.getBadgeStats).mockReturnValue(
+        new Promise(r => (resolveStats = r))
+      );
+
+      const { result } = renderHook(() => useAccountFiltering(opts));
+      expect(result.current.countsStatus).toBe('loading');
+
+      await act(async () => resolveStats(mockFilterCounts));
+      expect(result.current.countsStatus).toBe('ready');
+    });
+
+    it('should retry the counts read once before reporting error', async () => {
+      vi.mocked(indexedDBService.getBadgeStats)
+        .mockRejectedValueOnce(new Error('idb'))
+        .mockRejectedValueOnce(new Error('idb'));
+
+      const { result } = renderHook(() => useAccountFiltering(opts));
+
+      await waitFor(() => expect(result.current.countsStatus).toBe('error'));
+      expect(indexedDBService.getBadgeStats).toHaveBeenCalledTimes(2);
+    });
+
+    it('should recover on the silent retry when the second read succeeds', async () => {
+      vi.mocked(indexedDBService.getBadgeStats).mockRejectedValueOnce(new Error('idb'));
+
+      const { result } = renderHook(() => useAccountFiltering(opts));
+
+      await waitFor(() => expect(result.current.countsStatus).toBe('ready'));
+      expect(indexedDBService.getBadgeStats).toHaveBeenCalledTimes(2);
+      expect(result.current.filterCounts).toEqual(mockFilterCounts);
+    });
+
+    it('should read again on retryCounts', async () => {
+      vi.mocked(indexedDBService.getBadgeStats)
+        .mockRejectedValueOnce(new Error('idb'))
+        .mockRejectedValueOnce(new Error('idb'));
+      const { result } = renderHook(() => useAccountFiltering(opts));
+      await waitFor(() => expect(result.current.countsStatus).toBe('error'));
+
+      act(() => result.current.retryCounts());
+      expect(result.current.countsStatus).toBe('loading');
+
+      await waitFor(() => expect(result.current.countsStatus).toBe('ready'));
+    });
+
+    it('should not start a second read while a retry is in flight', async () => {
+      vi.mocked(indexedDBService.getBadgeStats)
+        .mockRejectedValueOnce(new Error('idb'))
+        .mockRejectedValueOnce(new Error('idb'));
+      const { result } = renderHook(() => useAccountFiltering(opts));
+      await waitFor(() => expect(result.current.countsStatus).toBe('error'));
+
+      act(() => {
+        result.current.retryCounts();
+        result.current.retryCounts();
+      });
+
+      await waitFor(() => expect(result.current.countsStatus).toBe('ready'));
+      expect(indexedDBService.getBadgeStats).toHaveBeenCalledTimes(3);
+    });
+
+    it('should reset countsStatus to loading when fileHash changes', async () => {
+      const { result, rerender } = renderHook(props => useAccountFiltering(props), {
+        initialProps: opts,
+      });
+      await waitFor(() => expect(result.current.countsStatus).toBe('ready'));
+
+      vi.mocked(indexedDBService.getBadgeStats).mockReturnValue(new Promise(() => {}));
+      rerender({ fileHash: 'other-hash', accountCount: 10 });
+
+      expect(result.current.countsStatus).toBe('loading');
+    });
+
+    it('should keep filterCounts at its initial empty map while loading', () => {
+      vi.mocked(indexedDBService.getBadgeStats).mockReturnValue(new Promise(() => {}));
+
+      const { result } = renderHook(() => useAccountFiltering(opts));
+
+      expect(result.current.filterCounts).toEqual({});
+    });
+
+    it('should report list loading, not show-all, when a persisted filter waits for the engine', async () => {
+      mockFilters = new Set<BadgeKey>(['notFollowingBack']);
+      worker({ isReady: false, hasError: false });
+
+      const { result } = renderHook(() => useAccountFiltering(opts));
+      await act(async () => {});
+
+      expect(result.current.listStatus).toBe('loading');
+      expect(result.current.filteredIndices).toBeNull();
+    });
+
+    it('should report refreshing between a selection change and its result', async () => {
+      mockFilters = new Set<BadgeKey>(['notFollowingBack']);
+      worker({ isReady: true });
+      mockWorkerFilterToIndices.mockResolvedValueOnce([1, 2]);
+
+      const { result, rerender } = renderHook(() => useAccountFiltering(opts));
+      await waitFor(() => expect(result.current.listStatus).toBe('ready'));
+
+      mockWorkerFilterToIndices.mockReturnValueOnce(new Promise(() => {}));
+      mockFilters = new Set<BadgeKey>(['notFollowingBack', 'mutuals']);
+      rerender();
+
+      expect(result.current.listStatus).toBe('refreshing');
+    });
+
+    it('should report error when no engine is ready by the deadline', async () => {
+      vi.useFakeTimers();
+      try {
+        mockFilters = new Set<BadgeKey>(['notFollowingBack']);
+        const retry = vi.fn();
+        worker({ isReady: false, hasError: false, retry });
+
+        const { result } = renderHook(() => useAccountFiltering(opts));
+        expect(result.current.listStatus).toBe('loading');
+
+        act(() => vi.advanceTimersByTime(19_999));
+        expect(result.current.listStatus).toBe('loading');
+        act(() => vi.advanceTimersByTime(1));
+        expect(result.current.listStatus).toBe('error');
+
+        act(() => result.current.retryEngines());
+        expect(result.current.listStatus).toBe('loading');
+        expect(retry).toHaveBeenCalledTimes(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('should report ready with no filter and no query even if no engine is ready', async () => {
+      worker({ isReady: false, hasError: false });
+
+      const { result } = renderHook(() => useAccountFiltering(opts));
+      await act(async () => {});
+
+      expect(result.current.listStatus).toBe('ready');
+    });
+
+    it('should leave error and retry the engines once when the list retry is tapped twice', async () => {
+      mockFilters = new Set<BadgeKey>(['notFollowingBack']);
+      const retry = vi.fn();
+      worker({ isReady: true, retry });
+      mockWorkerFilterToIndices.mockRejectedValueOnce(new Error('worker'));
+
+      const { result } = renderHook(() => useAccountFiltering(opts));
+      await waitFor(() => expect(result.current.listStatus).toBe('error'));
+
+      mockWorkerFilterToIndices.mockReturnValue(new Promise(() => {}));
+      act(() => {
+        result.current.retryEngines();
+        result.current.retryEngines();
+      });
+
+      expect(result.current.listStatus).not.toBe('error');
+      expect(retry).toHaveBeenCalledTimes(1);
+    });
+  });
 });

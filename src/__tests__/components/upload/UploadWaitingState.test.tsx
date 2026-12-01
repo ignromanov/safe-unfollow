@@ -23,12 +23,9 @@ describe('UploadWaitingState', () => {
 
     expect(container.textContent).toMatch(/spam/i);
 
-    // The expiry sentence is inside a <Trans> (it bolds "Meta" and
-    // "Instagram"), and createI18nMock's Trans renders the key rather than
-    // resolving it — so the DOM can only show that the component asked for
-    // this key, and the bundle has to show what the key says. Asserting one
-    // without the other would pass on a component that rendered nothing.
-    expect(container.textContent).toContain('waiting.proTipHint');
+    // The expiry sentence uses renderInlineTag (bolding "Meta" and "Instagram")
+    // rather than <Trans>, so createI18nMock resolves the real English copy into the DOM.
+    expect(container.textContent).toMatch(/4 days/i);
     expect(uploadEN.waiting.proTipHint).toMatch(/4 days/i);
   });
 

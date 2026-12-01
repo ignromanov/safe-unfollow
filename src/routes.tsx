@@ -3,43 +3,34 @@ import { Layout } from '@/components/Layout';
 import { RouteErrorPage } from '@/components/RouteErrorPage';
 import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '@/locales';
 import { INTENT_PAGES } from '@/config/intent-pages';
-import IntentPage from './pages/IntentPage';
 
-// Static: these pages are the entry chunk every visitor downloads, so a reader landing on
-// one waits for no second module (8af34d1 made every route static for that reason).
+// Static: the landing page is the primary entry route, so keeping it in the entry chunk avoids
+// splitting its shared icons/Hero into micro-chunks and lets `/` hydrate from just two JS files
+// (`app-*.js` + `locale-<lang>-*.js`).
 import HomePage from './pages/HomePage';
-import UploadPage from './pages/UploadPage';
-import NotFoundPage from './pages/NotFoundPage';
 
 /**
- * `/results` and `/sample` are route chunks (GH#292). Between them they carry the virtualizer,
- * the rows, the follow-date line and the caveats, which no other page runs. Kept in the entry,
- * every visitor paid for them, and most visitors never reach either page.
+ * Route chunks. Every secondary page loads lazily so visitors on `/` never download the upload
+ * pipeline, IndexedDB/FastBitSet, intent prose, legal copy, or results virtualizer.
  *
- * Neither reintroduces the waterfall 8af34d1 removed. A direct load gets a `modulepreload` for
- * the route chunk in its prerendered HTML: vite-react-ssg's `remix` router mode writes one for
- * every module a route rendered. On the client the library also resolves the matched route's
- * `lazy` before it hydrates, so the prerendered markup is never hydrated against a missing
- * component. `src/__tests__/build/results-out-of-entry.test.ts` asserts the preloads, because
- * this behaviour comes from a library and is not visible in our source.
+ * This does NOT reintroduce a module waterfall on direct loads: vite-react-ssg's `remix` router
+ * mode emits a `<link rel="modulepreload">` for every route chunk rendered during prerendering,
+ * so the matched page chunk downloads in parallel with the entry and resolves before hydration.
+ * `src/__tests__/build/results-out-of-entry.test.ts` asserts those preloads on the built dist/.
  *
- * There is deliberately no prefetch from /upload. Starting one when the parse starts would
- * save one chunk fetch after a parse that takes seconds. The cost: a chunk that 404s after a
- * deploy fires `vite:preloadError`, and `installStaleChunkRecovery` answers that with a reload.
- * The reload would land mid-parse and throw away the reader's file. Fetched on navigation
- * instead, the same 404 arrives after the accounts are already in IndexedDB.
+ * There is deliberately no prefetch of `/results` from `/upload`. Starting one when the parse
+ * starts would save one chunk fetch after a parse that takes seconds. The cost: a chunk that
+ * 404s after a deploy fires `vite:preloadError`, and `installStaleChunkRecovery` answers that
+ * with a reload. The reload would land mid-parse and throw away the reader's file. Fetched on
+ * navigation instead, the same 404 arrives after the accounts are already in IndexedDB.
  */
+const loadUploadPage = () => import('./pages/UploadPage');
 const loadResultsPage = () => import('./pages/ResultsPage');
 const loadSamplePage = () => import('./pages/SamplePage');
-
-/**
- * The legal pages are route chunks too (2026-11-14). Their text is several KB of English prose
- * that only these two pages render, and every byte of it sat in the entry: the AGPL-3.0 licence
- * section alone overran `perf:budget`. The same `modulepreload` keeps a direct load free of a
- * waterfall; `results-out-of-entry.test.ts` asserts it for both pages.
- */
+const loadNotFoundPage = () => import('./pages/NotFoundPage');
 const loadPrivacyPage = () => import('./pages/PrivacyPage');
 const loadTermsPage = () => import('./pages/TermsPage');
+const loadIntentPageModule = () => import('./pages/IntentPage');
 
 /**
  * Factory for page children — each parent route needs its own object references
@@ -48,11 +39,11 @@ const loadTermsPage = () => import('./pages/TermsPage');
 function createPageChildren(): RouteRecord[] {
   return [
     { index: true, element: <HomePage /> },
-    { path: 'upload', element: <UploadPage /> },
+    { path: 'upload', lazy: loadUploadPage },
     { path: 'results', lazy: loadResultsPage },
     { path: 'sample', lazy: loadSamplePage },
-    { path: '404', element: <NotFoundPage /> },
-    { path: '*', element: <NotFoundPage /> },
+    { path: '404', lazy: loadNotFoundPage },
+    { path: '*', lazy: loadNotFoundPage },
   ];
 }
 
@@ -86,7 +77,10 @@ function createLegalPageChildren(): RouteRecord[] {
 function createIntentPageChildren(): RouteRecord[] {
   return INTENT_PAGES.map(page => ({
     path: page.slug,
-    element: <IntentPage page={page} />,
+    lazy: async () => {
+      const { Component: IntentPage } = await loadIntentPageModule();
+      return { Component: () => <IntentPage page={page} /> };
+    },
   }));
 }
 

@@ -1,6 +1,6 @@
 import { Header } from '@/components/Header';
 import { AppState } from '@/core/types';
-import { fireEvent, renderWithRouter, screen } from '@/__tests__/test-utils';
+import { fireEvent, renderWithRouter, screen, waitFor } from '@/__tests__/test-utils';
 import { beforeEach, vi } from 'vitest';
 import commonEN from '@/locales/en/common.json';
 
@@ -44,6 +44,15 @@ describe('HeaderV2', () => {
     expect(header).toBeInTheDocument();
   });
 
+  // v1.8 · 06: the Pro button sits in the header on every page.
+  it('should render the Pro button', () => {
+    vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_x');
+    renderWithRouter(<Header />);
+
+    expect(screen.getByRole('button', { name: commonEN.pro.header.button })).toBeInTheDocument();
+    vi.unstubAllEnvs();
+  });
+
   it('should render brand logo and wordmark', () => {
     renderWithRouter(<Header />);
 
@@ -66,11 +75,22 @@ describe('HeaderV2', () => {
   // is no component-level behavior left to assert here beyond the href check above, so
   // the old "Enter key" test is deleted rather than retargeted.
 
+  // The toggle names the theme in force (here light), not the one a press leads to:
+  // it said "Dark Mode" in light and "Light Mode" in dark, while a press from dark
+  // goes to system.
   it('should render theme toggle button', () => {
     renderWithRouter(<Header />);
 
-    const themeButton = screen.getByTitle('Dark Mode');
+    const themeButton = screen.getByTitle(commonEN.theme.light);
     expect(themeButton).toBeInTheDocument();
+  });
+
+  it('should move from the theme in force to the next one in the cycle', () => {
+    renderWithRouter(<Header />);
+
+    fireEvent.click(screen.getByTitle(commonEN.theme.light));
+
+    expect(mockSetTheme).toHaveBeenCalledWith('dark');
   });
 
   it('should render language switcher', () => {
@@ -151,6 +171,46 @@ describe('HeaderV2', () => {
       // Dialog should have action buttons (cancel and delete data)
       const buttons = screen.getAllByRole('button');
       expect(buttons.length).toBeGreaterThan(0);
+    });
+
+    it('should keep Tab focus inside the delete dialog', () => {
+      renderWithRouter(<Header hasData={true} />);
+      fireEvent.click(screen.getByText(commonEN.buttons.delete).closest('button')!);
+
+      const dialog = screen.getByRole('alertdialog');
+      const cancel = screen.getByText(commonEN.buttons.cancel).closest('button')!;
+      const confirm = screen.getByText(commonEN.buttons.clearData).closest('button')!;
+      expect(document.activeElement).toBe(cancel);
+
+      fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+      expect(document.activeElement).toBe(confirm);
+
+      fireEvent.keyDown(document, { key: 'Tab' });
+      expect(document.activeElement).toBe(cancel);
+      expect(dialog.contains(document.activeElement)).toBe(true);
+    });
+
+    // velum-cdpo 2026-12-01: a delete that can fail must say so, and say it where the
+    // reader asked for it — the dialog stays, and the page does not move on.
+    it('should keep the dialog open and say the data was not deleted when clearing fails', async () => {
+      const onClear = vi.fn().mockResolvedValue(false);
+      renderWithRouter(<Header hasData={true} onClear={onClear} />);
+      fireEvent.click(screen.getByText(commonEN.buttons.delete).closest('button')!);
+      fireEvent.click(screen.getByText(commonEN.buttons.clearData).closest('button')!);
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(commonEN.header.clearDataFailed);
+      expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+      expect(onClear).toHaveBeenCalledTimes(1);
+    });
+
+    it('should close the dialog once clearing succeeded', async () => {
+      const onClear = vi.fn().mockResolvedValue(true);
+      renderWithRouter(<Header hasData={true} onClear={onClear} />);
+      fireEvent.click(screen.getByText(commonEN.buttons.delete).closest('button')!);
+      fireEvent.click(screen.getByText(commonEN.buttons.clearData).closest('button')!);
+
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
   });
 

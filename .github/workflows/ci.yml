@@ -4,7 +4,9 @@ on:
   push:
     branches: [main, develop]
   pull_request:
-    branches: [main, develop]
+    # feat/v18 is the v1.8 integration branch: the filter matches a PR's BASE,
+    # so without it no PR into that branch would run this gate at all.
+    branches: [main, develop, feat/v18]
 
 concurrency:
   # A superseded run proves nothing. Cancel only PR runs: a cancelled push to
@@ -35,6 +37,10 @@ jobs:
       # be the safe state, because a preview that inherits it writes into the dataset the
       # live numbers are read from. A byte budget is not worth that risk.
       BUDGET_CHECKOUT_URL: https://test.checkout.dodopayments.com/buy/pdt_ci_budget_probe
+      # The two pass products (v1.8 · 07 · цены (код)). Unset, the per-pass checkout link
+      # folds to null and its body leaves the entry chunk — 935 bytes measured on ab07d66.
+      BUDGET_PRODUCT_MONTH: pdt_ci_budget_month
+      BUDGET_PRODUCT_YEAR: pdt_ci_budget_year
       BUDGET_ADSENSE_CLIENT: ca-pub-0000000000000000
       BUDGET_ADSENSE_SLOT: '0000000000'
     steps:
@@ -47,6 +53,8 @@ jobs:
       - run: npm run build --if-present
         env:
           VITE_DODO_CHECKOUT_URL: ${{ env.BUDGET_CHECKOUT_URL }}
+          VITE_DODO_PRODUCT_MONTH: ${{ env.BUDGET_PRODUCT_MONTH }}
+          VITE_DODO_PRODUCT_YEAR: ${{ env.BUDGET_PRODUCT_YEAR }}
           VITE_ADSENSE_CLIENT: ${{ env.BUDGET_ADSENSE_CLIENT }}
           VITE_ADSENSE_SLOT_RESULTS: ${{ env.BUDGET_ADSENSE_SLOT }}
           VITE_ADSENSE_SLOT_RESULTS_END: ${{ env.BUDGET_ADSENSE_SLOT }}
@@ -63,6 +71,8 @@ jobs:
       - run: npm run perf:budget
         env:
           VITE_DODO_CHECKOUT_URL: ${{ env.BUDGET_CHECKOUT_URL }}
+          VITE_DODO_PRODUCT_MONTH: ${{ env.BUDGET_PRODUCT_MONTH }}
+          VITE_DODO_PRODUCT_YEAR: ${{ env.BUDGET_PRODUCT_YEAR }}
           VITE_ADSENSE_CLIENT: ${{ env.BUDGET_ADSENSE_CLIENT }}
       # EXPECT_DIST arms the loud path in src/__tests__/utils/dist-gate.ts: this is the one
       # job that builds, so a build suite finding no dist/ here means the build step broke,

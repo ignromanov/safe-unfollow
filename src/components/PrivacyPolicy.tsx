@@ -24,7 +24,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
           </div>
           <h1 className="text-4xl md:text-5xl font-display font-bold">Privacy Policy</h1>
         </div>
-        <p className="text-muted-foreground text-lg">Last updated: November 14, 2026</p>
+        <p className="text-muted-foreground text-lg">Last updated: December 1, 2026</p>
       </header>
 
       {/* Content */}
@@ -101,21 +101,51 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
           </p>
 
           <h3 className="text-lg font-semibold mt-6 mb-3">2.1 Analytics (Optional)</h3>
+          {/* Text: velum-cdpo, v1.8 В2/В5 (plans/…/impl/07d-b5-texts-velum.md). Listed by
+              class, not by event name: the allowlist test is what holds the list closed. */}
           <p className="text-muted-foreground mb-4">
-            We use self-hosted Umami and pageview-only Google Analytics 4 (section 5.7), collecting:
+            We use self-hosted Umami and pageview-only Google Analytics 4 (section 5.7). Our code
+            can only send Umami the event names and properties on a fixed list, and a test fails if
+            anything else is added.
           </p>
           <ul className="list-disc list-inside space-y-2 text-muted-foreground ms-4">
-            <li>Page views and navigation patterns</li>
-            <li>Device type and browser</li>
             <li>
-              Your country, estimated from your IP address. The IP address itself is not stored
+              <strong className="text-foreground">On every visit:</strong> the pages you view and in
+              what order, your device type, browser and operating system, screen size and language,
+              your country (estimated from your IP address, which is not stored), and the site or
+              campaign that referred you.
             </li>
-            <li>Referral sources</li>
             <li>
-              In Umami only: your export's account count and file size — never a username, never its
-              contents
+              <strong className="text-foreground">How you use the app:</strong> which screens,
+              buttons, filters and badges you use, and how long you stay on the results. For a
+              search, how many characters it has and how many accounts it found — never the text you
+              type.
+            </li>
+            <li>
+              <strong className="text-foreground">Your export, as numbers only:</strong> its account
+              count, file size and format, how many accounts each badge holds, and how many a filter
+              shows. Never a username, never a profile link, never the file's contents.
+            </li>
+            <li>
+              <strong className="text-foreground">Pro and purchases:</strong> when the Pro screen is
+              opened and from where, which pass and which export format you choose, when you start a
+              payment, and whether this browser has Pro. While Pro is active, one event per visit
+              says which pass you hold and roughly how long it has been since your last visit (a
+              range such as "2–3 days"). Your browser works this out from a date it keeps only on
+              your device (section 2.2). Your license key, activation id, purchase date and email
+              address are never sent to analytics.
+            </li>
+            <li>
+              <strong className="text-foreground">Errors and speed:</strong> the type of an error if
+              one happens, and how fast pages load.
             </li>
           </ul>
+          <p className="text-muted-foreground mt-4">
+            Umami groups the events from one browser into sessions using a code derived from your IP
+            address and browser. That code changes every month, and the IP address is not stored. So
+            visits within a month can be linked to each other, but no identifier follows you from
+            one month to the next.
+          </p>
           <p className="text-muted-foreground mt-4">
             <strong className="text-foreground">You can disable analytics</strong> via "Don't Track
             Me" in the footer.
@@ -129,16 +159,31 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
 
           <h3 className="text-lg font-semibold mt-6 mb-3">2.2 Local Storage and Cookies</h3>
           <p className="text-muted-foreground">
-            We store the following in your browser's local storage:
+            We store the following in your browser's local and session storage:
           </p>
           <ul className="list-disc list-inside space-y-2 text-muted-foreground ms-4 mt-2">
             <li>Theme preference (dark/light mode)</li>
             <li>Analytics opt-out preference</li>
             <li>UI state (filter selections)</li>
             <li>
-              Pro Export license (<code>su-pro-export</code>) — the license key from your purchase
-              and the activation id returned by Dodo Payments, stored so the export stays available
-              on this device
+              Pro license (<code>su-pro-export</code>) — the license key from your purchase, the
+              activation id Dodo Payments issued for this browser, your pass type and when it was
+              last checked, stored so Pro stays active here. Treat it like a password.
+            </li>
+            <li>
+              Last Pro visit (<code>su-pro-last-visit</code>) — the time this browser last opened a
+              page with Pro active. It is used only to work out the range in section 2.1 and is
+              never sent anywhere. It is deleted when Pro ends.
+            </li>
+            <li>
+              A note that Pro is no longer active (<code>su-pro-lapsed</code>), so the site can tell
+              you once.
+            </li>
+            <li>
+              A license key on its way to activation (<code>su-pro-pending-key</code>, session
+              storage) — kept only between your return from checkout and the end of activation, so a
+              page reload does not lose it, and deleted as soon as activation finishes, whether or
+              not it succeeded.
             </li>
           </ul>
           <p className="text-muted-foreground mt-4">
@@ -296,12 +341,14 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             read those logs to identify buyers, and we store your email address nowhere else.
           </p>
           <p className="text-muted-foreground mt-4">
-            Unlocking the export sends your license key to Dodo Payments' license service (
-            <code>live.dodopayments.com</code>) to activate it on this device. We check it again at
-            most once per browser session, when you open the export dialog; that check also sends
-            the activation id Dodo Payments issued for this device. Nothing else is sent — the
-            response is neither logged nor passed to analytics, and no part of your Instagram data
-            is included in either request.
+            Activating Pro sends your license key to Dodo Payments' license service (
+            <code>live.dodopayments.com</code>) to register this browser. Dodo Payments' reply
+            includes the name, email address and phone number on your purchase. Our code reads only
+            the activation id and the product from it and keeps nothing else, and the reply is
+            neither logged nor passed to analytics. We check the key again from time to time — in
+            the background at most once a day, and when you open the export or "Your Pro" — and each
+            check also sends the activation id. No part of your Instagram data is included in any of
+            these requests.
           </p>
 
           <h3 className="text-lg font-semibold mt-6 mb-3">5.3 External Links</h3>
@@ -312,8 +359,8 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
 
           <h3 className="text-lg font-semibold mt-6 mb-3">5.4 Advertising (Google AdSense)</h3>
           <p className="text-muted-foreground">
-            The analysis is free at any export size. Ads from Google AdSense, and an optional paid
-            export, cover its running costs. Google, as a third-party vendor, uses cookies and
+            The analysis is free at any export size. Ads from Google AdSense, and optional Pro
+            passes, cover its running costs. Google, as a third-party vendor, uses cookies and
             similar technologies to serve and measure those ads, and receives the data any web
             request carries — your IP address, browser and the page URL the ad appears on.
           </p>
@@ -368,6 +415,16 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             .
           </p>
 
+          {/* Holds only while RescuePlanBanner is hidden for Pro (velum-cdpo В5 §3). */}
+          <p className="text-muted-foreground mt-4">
+            <strong className="text-foreground">With Pro active</strong>, Google's ad script, its
+            consent tool and Google Analytics are not loaded on any page of this site in that
+            browser, including the documentation pages, and we do not show our own affiliate
+            recommendations. If you activate Pro during a visit, ads already on the page are hidden
+            at once, but a script that has already started keeps running until you reload the page
+            or open the site again.
+          </p>
+
           <h3 className="text-lg font-semibold mt-6 mb-3">5.5 Affiliate Links</h3>
           <p className="text-muted-foreground">
             This site currently shows no affiliate links. The partner link that used to sit on the
@@ -402,7 +459,8 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             <code>G-JQFNBYQQXZ</code>) with Google Signals and ad personalization off. It logs page
             views and traffic sources, and never receives any custom events or measurements from
             your Instagram export. Consent Mode v2 denies <code>_ga</code> cookies in the EEA, UK
-            and Switzerland until granted; "Don't Track Me" disables it and clears them.
+            and Switzerland until granted; "Don't Track Me" disables it and clears them. Google
+            Analytics is not loaded in a browser where Pro is active (section 5.4).
           </p>
         </section>
 

@@ -10,8 +10,12 @@
 
 import { resolveCheckoutCountry } from './country-price';
 import { getApiBase } from './license';
+import { isProPlan, passProductId, type PassPlan, type ProPlan } from './pro-plans';
+import { setProChecking } from '@/lib/pro/pro-motion';
 
 const UNLOCK_STORAGE_KEY = 'su-pro-export';
+/** Set when `validate` ended a license, so the UI can say Pro is no longer active (task 06). */
+const LAPSED_STORAGE_KEY = 'su-pro-lapsed';
 const LICENSE_QUERY_PARAM = 'license_key';
 
 /**
@@ -26,7 +30,17 @@ export interface StoredLicense {
   v: 1;
   key: string;
   instanceId: string;
+  /** Epoch ms of the last successful activate or validate call (v1.8 task 03). */
+  validatedAt?: number;
+  /** Which product the key was bought as. Absent = `lifetime`. A label only: `validate` grants Pro. */
+  plan?: ProPlan;
 }
+
+/** Re-validate a stored license at most once every 24 hours. */
+export const VALIDATION_INTERVAL_MS = 24 * 60 * 60 * 1000;
+
+/** Offline grace window before an unvalidated stored license pauses Pro access. */
+export const OFFLINE_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
 
 const listeners = new Set<() => void>();
 let licenseCache: StoredLicense | null | undefined;
@@ -93,8 +107,9 @@ export function isExportFeatureEnabled(): boolean {
 const DESKTOP_MIN_WIDTH_PX = 768;
 
 /**
- * The checkout URL with the return address and the buyer's context attached,
- * or null if not configured.
+ * The checkout URL for one pass, with the return address and the buyer's
+ * context attached, or null if checkout or that pass's product is not
+ * configured.
  *
  * `redirect_url` is built from the live location rather than baked into the
  * configured value, for two reasons found the hard way. Without the parameter,
@@ -104,14 +119,15 @@ const DESKTOP_MIN_WIDTH_PX = 768;
  * ever complete a purchase loop; testing the paid path would require shipping
  * it first.
  *
- * The current pathname is the results route in the buyer's own language, so
- * this also returns them to /ru/results rather than bouncing them through the
- * language redirect with their key in tow.
+ * The current pathname is the page the buyer is on, in their own language, so
+ * this returns them to /ru/results (or /ru/ from the header) rather than
+ * bouncing them through the language redirect with their key in tow.
  *
  * `country` is a prefill and never `disableCountry`: an Indonesian speaker in
- * the Netherlands has to be able to correct it, and the processor recomputes
- * the price when they do. It is omitted rather than sent empty when the
- * timezone resolves to no priced market, because an absent parameter is what
+ * the Netherlands has to be able to correct it. There is no local price any
+ * more; the prefill is what Dodo's Adaptive Currency reads to pick the
+ * buyer's currency. It is omitted rather than sent empty when the
+ * timezone resolves to none of the prefilled markets, because an absent parameter is what
  * lets the processor fall back to its own detection.
  *
  * The two `metadata_*` values are the join our own funnel has never had.
@@ -130,13 +146,16 @@ const DESKTOP_MIN_WIDTH_PX = 768;
  * via `row_count` on `paywall_view` plus device, locale, country and time.
  * Ruled 2026-09-03 (velum-cdpo), GH#176.
  */
-export function buildCheckoutUrl(locale: string): string | null {
+export function buildCheckoutUrl(locale: string, plan: PassPlan): string | null {
   const configured = getCheckoutUrl();
-  if (configured === null || typeof window === 'undefined') return configured;
+  const productId = passProductId(plan);
+  if (configured === null || productId === null || typeof window === 'undefined') return null;
 
   try {
-    const url = new URL(configured);
-    // set(), not append(): a dashboard-issued link already carries one.
+    // Only the host survives from the configured link: it decides test or live
+    // mode. Its path is the pre-v1.8 product and its query a dashboard default,
+    // so neither may ride along on a pass checkout.
+    const url = new URL(`/buy/${encodeURIComponent(productId)}`, new URL(configured).origin);
     url.searchParams.set('redirect_url', window.location.origin + window.location.pathname);
 
     const country = resolveCheckoutCountry();
@@ -154,10 +173,11 @@ export function buildCheckoutUrl(locale: string): string | null {
       window.innerWidth >= DESKTOP_MIN_WIDTH_PX ? 'desktop' : 'mobile'
     );
     url.searchParams.set('metadata_locale', locale);
+    url.searchParams.set('metadata_plan', plan);
 
     return url.toString();
   } catch {
-    return configured;
+    return null;
   }
 }
 
@@ -165,6 +185,21 @@ export function buildCheckoutUrl(locale: string): string | null {
 export function getCheckoutUrl(): string | null {
   const url = import.meta.env.VITE_DODO_CHECKOUT_URL;
   return url ? url : null;
+}
+
+/**
+ * Dodo Customer Portal login URL for self-service key recovery, or null when
+ * `VITE_DODO_BUSINESS_ID` is not configured. Host matches the active checkout mode.
+ */
+export function getCustomerPortalUrl(): string | null {
+  const businessId = import.meta.env.VITE_DODO_BUSINESS_ID?.trim();
+  if (!businessId) return null;
+  const apiBase = getApiBase();
+  const host =
+    apiBase === 'https://test.dodopayments.com'
+      ? 'https://test.customer.dodopayments.com'
+      : 'https://customer.dodopayments.com';
+  return `${host}/login/${encodeURIComponent(businessId)}`;
 }
 
 function readStoredLicense(): StoredLicense | null {
@@ -186,8 +221,13 @@ function readStoredLicense(): StoredLicense | null {
       typeof (parsed as StoredLicense).key === 'string' &&
       typeof (parsed as StoredLicense).instanceId === 'string'
     ) {
-      const { key, instanceId } = parsed as StoredLicense;
-      return { v: 1, key, instanceId };
+      const { key, instanceId, validatedAt, plan } = parsed as StoredLicense;
+      const license: StoredLicense = { v: 1, key, instanceId };
+      if (typeof validatedAt === 'number' && Number.isFinite(validatedAt)) {
+        license.validatedAt = validatedAt;
+      }
+      if (isProPlan(plan)) license.plan = plan;
+      return license;
     }
   } catch {
     // Anything that isn't even valid JSON is not a license.
@@ -204,35 +244,134 @@ export function getStoredLicense(): StoredLicense | null {
   return licenseCache;
 }
 
-export function isExportUnlocked(): boolean {
-  return getStoredLicense() !== null;
+/**
+ * True when a stored license has gone past the 7-day offline grace window
+ * without a successful validation. Legacy records without `validatedAt` are
+ * not treated as expired until their first validation attempt.
+ */
+export function isOfflineGraceExpired(now: number = Date.now()): boolean {
+  const license = getStoredLicense();
+  if (!license || license.validatedAt === undefined) return false;
+  return now - license.validatedAt > OFFLINE_GRACE_MS;
 }
 
-/** Persists an activated license and notifies subscribers. */
-export function storeLicense(key: string, instanceId: string): void {
+/**
+ * The one entitlement rule: a stored license, and either no `validatedAt` (a
+ * pre-v1.8 record, Pro until its first check) or one within the offline grace.
+ * Task 08's `<head>` check repeats it, inclusive boundary included.
+ */
+export function isProActive(now: number = Date.now()): boolean {
+  return getStoredLicense() !== null && !isOfflineGraceExpired(now);
+}
+
+/** The pre-v1.8 name of `isProActive`, kept for its existing callers. */
+export const isExportUnlocked = isProActive;
+
+/** The active license's plan, or null when Pro is not active. */
+export function getProPlan(): ProPlan | null {
+  if (!isProActive()) return null;
+  return getStoredLicense()?.plan ?? 'lifetime';
+}
+
+/** True after `validate` ended a license on this browser, until dismissed or a new one is stored. */
+export function isProLapsed(): boolean {
+  if (typeof window === 'undefined') return false;
+  return localStorage.getItem(LAPSED_STORAGE_KEY) !== null;
+}
+
+export function dismissProLapsed(): void {
+  if (typeof window === 'undefined') return;
+  localStorage.removeItem(LAPSED_STORAGE_KEY);
+  notifyUnlockChanged();
+}
+
+/**
+ * Persists an activated license (key, instanceId, validatedAt and plan — never PII) and notifies
+ * subscribers. An undefined plan writes no `plan` key, so a pre-v1.8 record keeps its shape.
+ */
+export function storeLicense(
+  key: string,
+  instanceId: string,
+  plan: ProPlan | undefined,
+  now: number = Date.now()
+): void {
   if (typeof window === 'undefined') return;
 
-  const license: StoredLicense = { v: 1, key, instanceId };
+  const license: StoredLicense = { v: 1, key, instanceId, validatedAt: now };
+  if (plan !== undefined) license.plan = plan;
   localStorage.setItem(UNLOCK_STORAGE_KEY, JSON.stringify(license));
+  // A new purchase after a pass ended must not keep showing the end of the old one.
+  localStorage.removeItem(LAPSED_STORAGE_KEY);
   licenseCache = license;
   notifyUnlockChanged();
 }
 
-/** Removes the license — used when validation returns an explicit negative. */
+/**
+ * Whether `checked` is still the stored license. A validate verdict arrives up to
+ * 4s after it was asked for, and a checkout return can store a new key meanwhile
+ * (Layout runs both on the same page load): a late `valid:false` for the old key
+ * must not delete the one just bought.
+ */
+export function isStillStoredLicense(checked: StoredLicense): boolean {
+  const current = getStoredLicense();
+  return current?.key === checked.key && current.instanceId === checked.instanceId;
+}
+
+/** Refreshes `validatedAt` after a successful `POST /licenses/validate` check. */
+export function recordValidationSuccess(now: number = Date.now()): void {
+  const existing = getStoredLicense();
+  if (!existing) return;
+  storeLicense(existing.key, existing.instanceId, existing.plan, now);
+}
+
+/**
+ * Removes the license — used only when validation returns an explicit negative,
+ * which is why it also records the lapse.
+ */
 export function clearLicense(): void {
   if (typeof window === 'undefined') return;
 
   localStorage.removeItem(UNLOCK_STORAGE_KEY);
+  localStorage.setItem(LAPSED_STORAGE_KEY, '1');
   licenseCache = null;
   notifyUnlockChanged();
 }
 
 /**
  * The key `stripCheckoutReturnParams` took out of the URL, waiting for
- * `consumeLicenseParam`. In memory only: it dies with the page, like the URL
- * it came from would have.
+ * `consumeLicenseParam`. In memory: it dies with the page, like the URL it
+ * came from would have.
  */
 let heldLicenseKey: string | null = null;
+
+/**
+ * The one copy of that key a reload can see (v1.8 · 06, F4). The URL is clean by
+ * then, so a stale-chunk reload before activation settled used to lose the
+ * purchase until the receipt email. Ruled by velum-cdpo 2026-11-30: one
+ * sessionStorage item holding the key alone, written only by
+ * `stripCheckoutReturnParams`, read only by `consumeLicenseParam`, and removed
+ * by `clearPendingLicenseKey` when activation settles, whatever the outcome.
+ */
+const PENDING_KEY_STORAGE_KEY = 'su-pro-pending-key';
+/** Read once per page, so a remounted Layout cannot start a second activation. */
+let hasReadPendingKey = false;
+
+function readPendingLicenseKey(): string | null {
+  try {
+    return sessionStorage.getItem(PENDING_KEY_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** Ends the reload-surviving copy of a checkout key: activation settled, or none is needed. */
+export function clearPendingLicenseKey(): void {
+  try {
+    sessionStorage.removeItem(PENDING_KEY_STORAGE_KEY);
+  } catch {
+    // Storage refused: nothing was written either.
+  }
+}
 
 /**
  * Strips the whole checkout return payload from the current URL, leaving
@@ -263,11 +402,24 @@ export function stripCheckoutReturnParams(): void {
   }
 
   if (rawKey !== null) heldLicenseKey = rawKey;
+  // The header chip loops from first paint while a returning buyer's key is
+  // confirmed (v1.8 · 06): hydration and the key dialog's chunk come first, and
+  // nothing else on screen says the payment is being taken in. Layout clears it
+  // when it opens no dialog; LicenseDialog clears it when activation settles.
+  if (rawKey?.trim() && isExportFeatureEnabled()) {
+    setProChecking(true);
+    try {
+      sessionStorage.setItem(PENDING_KEY_STORAGE_KEY, rawKey);
+    } catch {
+      // Storage refused: the key still reaches Layout from memory on this page.
+    }
+  }
 }
 
 /**
- * Takes the licence key the checkout return carried, once. The bootstrap has
- * normally stripped the URL already and this reads the held key; it strips
+ * Takes the licence key the checkout return carried, once per page. The
+ * bootstrap has normally stripped the URL already and this reads the held key,
+ * or after a reload the pending copy, which it leaves for the settle; it strips
  * again itself so a caller that runs without the bootstrap still leaves
  * nothing in the address bar.
  *
@@ -276,8 +428,9 @@ export function stripCheckoutReturnParams(): void {
 export function consumeLicenseParam(): string | null {
   stripCheckoutReturnParams();
 
-  const rawKey = heldLicenseKey;
+  const rawKey = heldLicenseKey ?? (hasReadPendingKey ? null : readPendingLicenseKey());
   heldLicenseKey = null;
+  hasReadPendingKey = true;
 
   if (rawKey === null) return null;
 
@@ -290,6 +443,18 @@ export function consumeLicenseParam(): string | null {
 /** True until the first validation of this browser session. */
 export function shouldValidateThisSession(): boolean {
   return !hasValidatedThisSession;
+}
+
+/**
+ * True when a stored license should be re-validated now: once per 24h (or
+ * immediately for a legacy record lacking `validatedAt`), at most once per session.
+ */
+export function needsDailyValidation(now: number = Date.now()): boolean {
+  if (hasValidatedThisSession) return false;
+  const license = getStoredLicense();
+  if (!license) return false;
+  if (license.validatedAt === undefined) return true;
+  return now - license.validatedAt >= VALIDATION_INTERVAL_MS;
 }
 
 export function markValidatedThisSession(): void {

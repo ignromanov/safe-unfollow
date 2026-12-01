@@ -26,6 +26,17 @@ vi.mock('@/hooks/useExportWorker', () => ({
   useExportWorker: () => ({ buildExport: buildExportSpy }),
 }));
 vi.mock('@/hooks/useLanguagePrefix', () => ({ useLanguagePrefix: () => '' }));
+// The caveat read is not this file's subject; a settled, quiet record lets the page render
+// its count line, which waits for that read.
+vi.mock('@/hooks/useUploadCaveats', () => ({
+  useUploadCaveats: () => ({
+    followRequestsUnreadable: false,
+    truncatedRelationshipFile: 'not-applicable',
+    dateZones: null,
+    datesStale: false,
+    isRead: true,
+  }),
+}));
 
 vi.mock('@/components/FilterChips', () => ({
   FilterChips: () => <div data-testid="filter-chips" />,
@@ -82,6 +93,10 @@ const createFilteringMock = () => ({
   totalCount: 21,
   hasLoadedData: true,
   processingTime: 0,
+  countsStatus: 'ready',
+  retryCounts: vi.fn(),
+  listStatus: 'ready',
+  retryEngines: vi.fn(),
 });
 
 const triggerLabel = resultsEN.export.trigger;
@@ -142,6 +157,8 @@ describe('AccountListSection — export trigger placement', () => {
     );
 
     await user.click(screen.getByRole('button', { name: triggerLabel }));
+    // v1.8 · 11: the format dialog first; its first button downloads, free or paid.
+    await user.click(await screen.findByRole('button', { name: /^Download/ }));
 
     await waitFor(() => expect(vi.mocked(downloadBlob)).toHaveBeenCalled());
     const [, name] = vi.mocked(downloadBlob).mock.calls[0];
@@ -211,9 +228,8 @@ describe('AccountListSection — the search query stays on the screen', () => {
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
     await user.click(screen.getByRole('button', { name: triggerLabel }));
-    await user.click(
-      await screen.findByRole('button', { name: new RegExp(resultsEN.export.dialog.html, 'i') })
-    );
+    // The report is preselected in the format dialog (v1.8 · 11).
+    await user.click(await screen.findByRole('button', { name: resultsEN.export.dialog.download }));
 
     await waitFor(() => expect(vi.mocked(downloadBlob)).toHaveBeenCalled());
     const args = vi.mocked(buildReportContext).mock.calls[0];
@@ -221,5 +237,29 @@ describe('AccountListSection — the search query stays on the screen', () => {
     expect(args[1].searchApplied).toBe(true);
     const [blob] = vi.mocked(downloadBlob).mock.calls[0];
     expect(await (blob as Blob).text()).not.toContain('zzqueryzz');
+  });
+});
+
+describe('AccountListSection — export waits for the list it would export', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    enableExport();
+  });
+
+  it('should not export the unfiltered list while the filtered list is pending', async () => {
+    const user = userEvent.setup();
+    mockUseAccountFiltering.mockReturnValue({
+      ...createFilteringMock(),
+      filters: new Set(['notFollowingBack']),
+      listStatus: 'loading',
+    } as never);
+    renderWithRouter(<AccountListSection {...defaultProps} />);
+
+    const trigger = screen.getByRole('button', { name: triggerLabel });
+    expect(trigger).toHaveAttribute('aria-disabled', 'true');
+    await user.click(trigger);
+
+    expect(buildExportSpy).not.toHaveBeenCalled();
+    expect(vi.mocked(downloadBlob)).not.toHaveBeenCalled();
   });
 });

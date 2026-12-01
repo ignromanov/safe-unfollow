@@ -34,6 +34,7 @@
     "logoAria": "SafeUnfollow.app — Ir a la página principal",
     "clearDataTitle": "¿Borrar todos los datos?",
     "clearDataDescription": "Esto eliminará todos los datos de Instagram cargados y te llevará a la pantalla de inicio. Esta acción no se puede deshacer.",
+    "clearDataFailed": "Tus datos no se borraron. Siguen en este navegador. Recarga la página e inténtalo de nuevo. Si no funciona, borra los datos de este sitio en los ajustes del navegador.",
     "deleteData": "Eliminar datos"
   },
   "footer": {
@@ -70,5 +71,109 @@
   },
   "ads": {
     "label": "Publicidad"
+  },
+  "pro": {
+    "header": {
+      "button": "Pro",
+      "activeAria": "Pro está activo, abrir Tu Pro"
+    },
+    "sheet": {
+      "title": {
+        "header": "Exportación completa, sin anuncios",
+        "export": "Exportación completa",
+        "ads": "Sin anuncios",
+        "expired": "Tu pase Pro ha terminado"
+      },
+      "included": {
+        "export": "Exportación completa",
+        "adFree": "Scripts de anuncios y Google Analytics"
+      },
+      "soonHeading": "Próximamente",
+      "soonTag": "pronto",
+      "soon": {
+        "queue": {
+          "title": "Cola de limpieza, una a una",
+          "hint": "Recorre una a una las cuentas que quieres dejar de seguir, sin perder el punto donde ibas."
+        },
+        "no_daily_limit": {
+          "title": "Sin límite diario en la cola",
+          "hint": "La cola gratuita tendrá un tope diario. Pro no lo tiene."
+        },
+        "suggestions": {
+          "title": "«A quién dejar de seguir primero»",
+          "hint": "Una lista corta ordenada a partir de tu propia exportación, calculada en este navegador."
+        },
+        "smart_lists": {
+          "title": "Listas ya hechas",
+          "hint": "Grupos creados a partir de tu propia exportación, como años siguiendo a alguien que no te sigue de vuelta o solicitudes pendientes desde hace más de un año."
+        },
+        "date_sort": {
+          "title": "Ordenar por fecha de seguimiento",
+          "hint": "Mira a quién seguiste primero y a quién más recientemente."
+        }
+      },
+      "planLegend": "Elige un pase",
+      "plan": {
+        "month": "30 días",
+        "year": "1 año",
+        "yearNote": "Exporta de nuevo cuando quieras durante un año. Las funciones nuevas se suman a medida que salen.",
+        "monthNote": "Suficiente para una exportación"
+      },
+      "currencyNote": "Al pagar, el importe se muestra en tu moneda.",
+      "terms": "Pago único. Sin renovación automática. Sin iniciar sesión en Instagram.",
+      "refund": "¿Cambiaste de opinión? Escríbenos a {{email}} en un plazo de 14 días y te devolvemos el importe completo.",
+      "pay": "Obtener Pro por {{pass}} · {{price}}",
+      "opening": "Abriendo el pago…",
+      "failed": "El pago no se abrió: inténtalo de nuevo",
+      "failedCause": "La página de pago no se cargó. Revisa tu conexión e inténtalo de nuevo.",
+      "handoff": "Tu exportación de Instagram se queda en este navegador. La página de pago nunca la ve.",
+      "havePurchase": "¿Ya compraste? Introduce tu clave",
+      "close": "Cerrar",
+      "forApp": "para SafeUnfollow.app",
+      "subtitle": {
+        "header": "Todas las cuentas de tu exportación, no solo las primeras 10. Sin anuncios en este navegador.",
+        "export": "Tu informe gratuito tiene todos los totales, pero solo lista las primeras 10 cuentas.",
+        "ads": "Mientras Pro está activo, los scripts de anuncios y Google Analytics no se cargan en este navegador.",
+        "expired": "Elige un pase para volver a abrir la exportación completa y ocultar los anuncios en este navegador."
+      },
+      "givesHeading": "Lo que te da Pro",
+      "nowWithPro": "ahora · con Pro",
+      "includedDetail": {
+        "export": "Informe, CSV o JSON",
+        "adFree": "No se cargan mientras Pro está activo"
+      },
+      "value": {
+        "exportNow": "10",
+        "exportPro": "Todas",
+        "adsNow": "Sí",
+        "adsPro": "No"
+      },
+      "handoffNote": "Recibe tu país, idioma, dispositivo y una dirección de regreso. Las tarjetas y los métodos locales aparecen en la página siguiente.",
+      "summaryTerms": "Un pago, sin renovación automática",
+      "notNow": "Ahora no",
+      "soonSummary": "Más funciones en camino"
+    },
+    "status": {
+      "title": "Tu Pro",
+      "body": "La exportación completa está abierta en este navegador, y los anuncios siguen ocultos mientras Pro esté activo.",
+      "otherKey": "Introducir otra clave",
+      "portal": "Buscar mi clave",
+      "meta": "{{plan}} · este navegador",
+      "planLifetime": "Sin fecha de fin",
+      "state": {
+        "export": "cuando quieras",
+        "adFree": "no se cargan",
+        "adFreeNextLoad": "tras recargar"
+      },
+      "keyLabel": "Tu clave",
+      "checking": "Comprobando tu clave…"
+    },
+    "lapsed": {
+      "text": "Pro ya no está activo",
+      "renew": "Renovar",
+      "dismiss": "Ocultar"
+    },
+    "removeAds": "Quitar anuncios",
+    "loadFailed": "No se pudo cargar. Revisa tu conexión y recarga la página."
   }
 }

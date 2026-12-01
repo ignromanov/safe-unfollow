@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAdViewability } from '@/hooks/useAdViewability';
@@ -6,6 +6,7 @@ import { useIsClient } from '@/hooks/useIsClient';
 import { isSampleRoute } from '@/lib/ads/eligibility';
 import { pushAdSlot } from '@/lib/ads/loader';
 import { analytics } from '@/lib/analytics';
+import { hasProFlag } from '@/lib/pro/pro-flag';
 import { cn } from '@/lib/utils';
 
 /**
@@ -37,6 +38,12 @@ export interface AdSlotProps {
   /** Reserved height in px for the ad container. */
   minHeight?: number;
   className?: string;
+  /**
+   * Drawn inside the slot's box, under the unit: the "Remove ads" link. Inside, so
+   * it appears only where an ad does (never on /sample, never for a Pro owner, never
+   * with the unit unconfigured) and leaves with it.
+   */
+  footer?: ReactNode;
 }
 
 /**
@@ -66,6 +73,7 @@ const MAX_AD_WIDTH = 1200;
  * Renders nothing (null, no reserved space) unless ALL conditions hold:
  * - `VITE_ADSENSE_CLIENT` and the placement `slot` are configured
  * - the current route is not `/sample`
+ * - the page is not Pro (`hasProFlag()`, set in `<head>` or by `applyProNow()`)
  *
  * Consent for EEA/UK/CH visitors is handled by Google's certified CMP on top
  * of the ad script — there is no client-side geo-gate.
@@ -82,6 +90,7 @@ export function AdSlot({
   format = 'display',
   minHeight = 280,
   className,
+  footer,
 }: AdSlotProps): ReactElement | null {
   const { t } = useTranslation('common');
   const client = import.meta.env.VITE_ADSENSE_CLIENT;
@@ -92,7 +101,7 @@ export function AdSlot({
   const containerRef = useRef<HTMLDivElement>(null);
   const pushedRef = useRef(false);
 
-  const eligible = Boolean(client) && Boolean(slot) && !isSampleRoute();
+  const eligible = Boolean(client) && Boolean(slot) && !isSampleRoute() && !hasProFlag();
 
   useEffect(() => {
     if (!mounted || !eligible || approaching) return;
@@ -216,6 +225,7 @@ export function AdSlot({
           />
         )}
       </div>
+      {footer}
     </div>
   );
 }

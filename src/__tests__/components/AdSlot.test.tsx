@@ -98,6 +98,7 @@ describe('AdSlot', () => {
   });
 
   afterEach(() => {
+    delete window.__suPro;
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     vi.useRealTimers();
@@ -134,6 +135,16 @@ describe('AdSlot', () => {
     expect(ins).not.toBeNull();
     expect(ins.getAttribute('data-ad-client')).toBe(CLIENT);
     expect(ins.getAttribute('data-ad-slot')).toBe(SLOT);
+  });
+
+  it('renders nothing for a Pro owner, so no fill is ever requested', () => {
+    window.__suPro = true;
+
+    const { container } = render(<AdSlot name="home" slot={SLOT} minHeight={250} />);
+    scrollIntoView();
+
+    expect(container.firstChild).toBeNull();
+    expect(pushAdSlot).not.toHaveBeenCalled();
   });
 
   // Fluid width, pinned height — AdSense's documented recipe for a responsive

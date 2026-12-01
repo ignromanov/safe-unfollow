@@ -114,8 +114,8 @@ const CLAIM_KEYS: readonly ClaimKey[] = [
     ns: 'faq',
     path: ['items', 'free', 'answer'],
     why: 'states what is free and what is paid — the claim that went false on 2026-07-27',
-    reviewed: '2026-11-14',
-    en: "Yes. SafeUnfollow's analysis is free: every badge, filter and account, with no signup and no limit. The only paid item is exporting your filtered list as a file, a one-time unlock with the price shown on the button. Viewing the list is always free. The code is open source (AGPL-3.0).",
+    reviewed: '2026-12-01',
+    en: "Yes. SafeUnfollow's analysis is free: every badge, filter and account, with no signup and no limit. The only paid item is Pro, a one-time payment for 30 days or a year that unlocks exporting your filtered list as a file and never renews. Viewing the list is always free. The code is open source (AGPL-3.0).",
   },
   {
     ns: 'faq',
@@ -135,8 +135,8 @@ const CLAIM_KEYS: readonly ClaimKey[] = [
     ns: 'faq',
     path: ['items', 'betterThanPaid', 'answer'],
     why: 'carries the account limit, the one-time unlock and a real-time claim about rivals',
-    reviewed: '2026-11-09',
-    en: "For checking who doesn't follow you back, yes. SafeUnfollow's analysis is free and needs no Instagram login. It cannot alert you in real time. Real-time paid apps need access to your account, which breaks Instagram's Terms of Service. Exporting your filtered list as a file is a one-time unlock.",
+    reviewed: '2026-12-01',
+    en: "For checking who doesn't follow you back, yes. SafeUnfollow's analysis is free and needs no Instagram login. It cannot alert you in real time. Real-time paid apps need access to your account, which breaks Instagram's Terms of Service. Saving your filtered list as a file takes Pro, a one-time payment for 30 days or a year that never renews.",
   },
   {
     ns: 'faq',
@@ -180,19 +180,59 @@ const CLAIM_KEYS: readonly ClaimKey[] = [
     reviewed: '2026-11-09',
     en: 'SafeUnfollow reads your export in this browser and never sends the file to a server.',
   },
+  // `results.export.paywall.terms` (reviewed 2026-09-15) left this list with the key:
+  // v1.8 · 06 replaced the paywall with the Pro sheet and nothing rendered it after
+  // 11 · выбор формата. The pre-purchase promise it carried now lives in the sheet's
+  // `pro.*` copy (common.json): the six entries below, read in all ten locales by
+  // lumen-cro on 2026-12-01.
   {
-    ns: 'results',
-    path: ['export', 'paywall', 'terms'],
-    why: 'the pre-purchase promise: what the money buys, and the only surface that can set the expectation before we take money',
-    reviewed: '2026-09-15',
-    en: 'One-time {{price}}. Unlocks on up to 3 browsers.',
+    ns: 'common',
+    path: ['pro', 'sheet', 'terms'],
+    why: 'the commercial terms under the pay button: one-time, no auto-renewal, no Instagram login',
+    reviewed: '2026-12-01',
+    en: 'One-time payment. No auto-renewal. No Instagram login.',
+  },
+  {
+    ns: 'common',
+    path: ['pro', 'sheet', 'summaryTerms'],
+    why: 'the same terms in short, also quoted in the free HTML sample (`report.sample.ctaSub`)',
+    reviewed: '2026-12-01',
+    en: 'One payment, no auto-renewal',
+  },
+  {
+    ns: 'common',
+    path: ['pro', 'sheet', 'subtitle', 'header'],
+    why: 'what the money buys, stated first: every account instead of the first ten, and no ads',
+    reviewed: '2026-12-01',
+    en: 'Every account in your export, not just the first 10. Ad-free in this browser.',
+  },
+  {
+    ns: 'common',
+    path: ['pro', 'sheet', 'subtitle', 'ads'],
+    why: 'the ad-free promise as a privacy property: ad scripts and Google Analytics do not load while Pro is on',
+    reviewed: '2026-12-01',
+    en: 'While Pro is on, ad scripts and Google Analytics do not load in this browser.',
+  },
+  {
+    ns: 'common',
+    path: ['pro', 'sheet', 'includedDetail', 'adFree'],
+    why: 'the same promise on the row the reader compares before paying',
+    reviewed: '2026-12-01',
+    en: 'Not loaded while Pro is on',
+  },
+  {
+    ns: 'common',
+    path: ['pro', 'sheet', 'plan', 'yearNote'],
+    why: 'what the year pass buys: re-export for a year, and features that have not shipped yet',
+    reviewed: '2026-12-01',
+    en: 'Export again any time for a year. New features join as they ship.',
   },
   {
     ns: 'results',
     path: ['export', 'license', 'keyNote'],
     why: 'restates the entitlement scope beside the key the buyer has just been given',
-    reviewed: '2026-09-15',
-    en: 'Saved in this browser. Your key works on up to 3 browsers — the link in your purchase email unlocks the next one.',
+    reviewed: '2026-11-30',
+    en: 'Saved in this browser. The link in your purchase email turns Pro on in another browser. Keep your key private — it works like a password.',
   },
   {
     ns: 'results',

@@ -3,6 +3,7 @@ import { DiagnosticErrorScreen } from '@/components/DiagnosticErrorScreen';
 import { Hero } from '@/components/Hero';
 import { ResultsSkeleton } from '@/components/ResultsSkeleton';
 import { useFilterFromUrl } from '@/hooks/useFilterFromUrl';
+import { useForgetDeletedFile } from '@/hooks/useForgetDeletedFile';
 import { useIsClient } from '@/hooks/useIsClient';
 import { useLanguagePrefix } from '@/hooks/useLanguagePrefix';
 import { useResultsFile } from '@/hooks/useResultsFile';
@@ -42,6 +43,7 @@ export function Component() {
   // `?filter=`, so it is the only one that may report an arrival as filtered.
   // `AccountListSection` is shared with `/sample`, which passes nothing.
   const appliedUrlFilter = useFilterFromUrl();
+  useForgetDeletedFile(resultsFile?.fileHash ?? null);
 
   const handleTryAgain = () => {
     navigate(`${prefix}/upload`);

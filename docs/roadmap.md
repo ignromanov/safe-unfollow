@@ -3,7 +3,7 @@ layout: default
 title: "Instagram Unfollow Tracker Roadmap: Planned Features"
 description: 'What SafeUnfollow does today and what is planned next: comparing two exports over time, more parsed lists, and export options.'
 permalink: /roadmap/
-last_updated: 2026-11-19
+last_updated: 2026-12-01
 ---
 
 # Roadmap
@@ -58,7 +58,7 @@ Release notes for each version are in the [CHANGELOG](https://github.com/ignroma
 - ✅ **Umami Analytics** — Anonymous usage statistics (no personal data, GDPR-compliant)
 
 ### Data Export
-- ✅ **CSV, JSON and HTML report export** — free sample report (every count, the first 10 accounts), then a one-time unlock ($7 or less — the button shows your price) for the full list
+- ✅ **CSV, JSON and HTML report export** — a free sample of the first 10 accounts in any format, then Pro for the full list (a one-time payment for 30 days or a year)
 
 ---
 
@@ -118,7 +118,7 @@ Release notes for each version are in the [CHANGELOG](https://github.com/ignroma
   third parties do receive is spelled out below and in the Privacy Policy
 
 ### Commercial Features
-- ❌ **Subscriptions** — Finding your unfollowers is free in full, forever. The only paid item is a one-time unlock ($7 or less — the button shows your price) for downloading the list as a file, and the download gives you a free sample first
+- ❌ **Subscriptions** — Finding your unfollowers is free in full, forever. The only paid item is Pro, a one-time payment for 30 days or a year that never renews, for downloading the list as a file, and the download gives you a free sample first
 - ❌ **Paywalling the analysis** — Every badge, filter and account stays free however large your export is
 - ❌ **Data monetization** — No selling or monetizing user data, and no advertiser ever receives it
 
@@ -133,6 +133,12 @@ each third party does and does not receive.
 
 Every version since v1.6.0 is also archived on Zenodo, under the concept DOI
 [10.5281/zenodo.22663615](https://doi.org/10.5281/zenodo.22663615).
+
+### v1.8.0 (December 1, 2026)
+- **Pro passes** — The one-time export is replaced by Pro, paid once for 30 days or a year and never renewed. It unlocks the complete export file, and while it is active, ad scripts and Google Analytics don't load in that browser, in the app or in the docs. The analysis stays free in full
+- **Choose a format first** — Every Download asks for CSV, JSON or an HTML report; the free sample is the first 10 accounts in any of them
+- **Earlier buyers** — A one-time export key keeps its terms, never expires, now includes every Pro feature and works in up to 30 browsers
+- **Faster first load** — Less JavaScript on the homepage, and results show a loading state instead of zeros while they are read
 
 ### v1.7.1 (November 19, 2026)
 - **Licence** — SafeUnfollow is now AGPL-3.0-only; versions up to v1.7.0 remain MIT

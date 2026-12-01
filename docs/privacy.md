@@ -3,7 +3,7 @@ layout: default
 title: "Privacy Policy — Your Data Never Leaves Your Device"
 description: 'Where to read the Instagram Unfollow Tracker privacy policy, and the short version — your Instagram export is processed in your browser and never uploaded.'
 permalink: /privacy/
-last_updated: 2026-11-07
+last_updated: 2026-12-01
 ---
 
 # Privacy Policy
@@ -25,17 +25,17 @@ handful of third parties, and the canonical policy names what each one receives:
 
 | Who | What they get | Where |
 |-----|---------------|-------|
-| Cloudflare | standard web server logs (IP, timestamp, requested URL) for the site and for our analytics server, which it sits in front of; nightly backups of the analytics database, deleted after 30 days | every page |
+| Cloudflare | standard web server logs (IP, timestamp, requested URL) for the site and for our analytics server; nightly backups of the analytics database, deleted after 30 days | every page |
 | Umami | page views, product events, and measurements of the export you load — how many accounts it holds and how large the file is. No personal identifiers, no usernames, nothing read from inside the archive. Runs on our own server at OVHcloud in Canada; location is stored as country only, and records are kept 25 months | every page |
 | OVHcloud (Canada) | the disk our analytics server runs on — the Umami database lives there | every page |
-| Google Analytics 4 | page views, referral source, coarse location and `_ga` cookies (consent-gated in EEA/UK/CH; Google Signals off; cleared by "Don't Track Me"). Never receives anything from your export | every page |
-| Google AdSense | ad requests and advertising cookies, subject to your consent choice | the units we place are on `/upload` and `/results`; Google's own automatic placements can appear on any screen once its script has started |
+| Google Analytics 4 | page views, referral source, coarse location and `_ga` cookies (consent-gated in EEA/UK/CH; Google Signals off; cleared by "Don't Track Me"). Never receives anything from your export | every page; none with Pro |
+| Google AdSense | ad requests and advertising cookies, subject to your consent choice | the units we place are on `/upload` and `/results`; Google's own automatic placements can appear on any screen once its script has started; none with Pro |
 | Google (Funding Choices) | your consent choice, stored so the banner stops asking | consent regions |
-| Dodo Payments | your licence key, your email if you buy the export, and — attached to the checkout link — whether you are on a phone or a big screen, the language you are reading in, and your country | export only |
+| Dodo Payments | your email if you buy Pro; your licence key and activation id on activation and checks; on the checkout link, your device class, language and country. Its reply names the buyer; we keep none | Pro only |
 | Tally | the feedback you type, plus your language, the page you sent it from and the site version — and only if you open the form | `/results`, on click |
 
-Ads run on this site, including on `/upload`, the screen where your export is read. That is
-how the free analysis is paid for. None of them receives the export itself — it is never uploaded anywhere. Our own analytics do record measurements of it, and the canonical policy names them.
+Ads run on this site (none with Pro), including `/upload`, where your export is read. Ads and
+Pro pay for the free analysis. None of them receives the export itself — it is never uploaded anywhere. Our own analytics do record measurements of it, and the canonical policy names them.
 
 ## Verify rather than believe
 

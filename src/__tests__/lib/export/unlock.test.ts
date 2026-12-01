@@ -4,16 +4,26 @@ import {
   clearLicense,
   consumeLicenseParam,
   getCheckoutUrl,
+  getCustomerPortalUrl,
+  dismissProLapsed,
+  getProPlan,
   getStoredLicense,
   isExportFeatureEnabled,
   isExportUnlocked,
+  isOfflineGraceExpired,
+  isProActive,
+  isProLapsed,
   markValidatedThisSession,
+  needsDailyValidation,
+  OFFLINE_GRACE_MS,
+  recordValidationSuccess,
   resetUnlockCache,
   resetValidationFlag,
   shouldValidateThisSession,
   storeLicense,
   stripCheckoutReturnParams,
   subscribeUnlock,
+  VALIDATION_INTERVAL_MS,
 } from '@/lib/export/unlock';
 
 describe('export/unlock', () => {
@@ -83,13 +93,65 @@ describe('export/unlock', () => {
   describe('buildCheckoutUrl', () => {
     const CHECKOUT = 'https://test.checkout.dodopayments.com/buy/pdt_x';
 
+    beforeEach(() => {
+      vi.stubEnv('VITE_DODO_PRODUCT_MONTH', 'pdt_month');
+      vi.stubEnv('VITE_DODO_PRODUCT_YEAR', 'pdt_year');
+    });
+
+    // The link is the pass's own product. The configured URL names the host,
+    // and so test or live mode; the product comes from the same variable
+    // resolvePlan reads, so the link and the plan label cannot disagree.
+    it('should open the product of the pass the reader chose', () => {
+      vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
+
+      const month = new URL(buildCheckoutUrl('en', 'month') ?? '');
+      const year = new URL(buildCheckoutUrl('en', 'year') ?? '');
+
+      expect(month.origin).toBe('https://test.checkout.dodopayments.com');
+      expect(month.pathname).toBe('/buy/pdt_month');
+      expect(year.pathname).toBe('/buy/pdt_year');
+    });
+
+    it('should name the pass in the metadata', () => {
+      vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
+
+      expect(new URL(buildCheckoutUrl('en', 'month') ?? '').searchParams.get('metadata_plan')).toBe(
+        'month'
+      );
+      expect(new URL(buildCheckoutUrl('en', 'year') ?? '').searchParams.get('metadata_plan')).toBe(
+        'year'
+      );
+    });
+
+    // One price everywhere: the language changes the metadata, never the product.
+    it('should open the same product in every language', () => {
+      vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
+
+      const ru = new URL(buildCheckoutUrl('ru', 'year') ?? '');
+      const id = new URL(buildCheckoutUrl('id', 'year') ?? '');
+
+      expect(ru.pathname).toBe(id.pathname);
+    });
+
+    // Never the configured link as a fallback: that link is the pre-v1.8 $7
+    // product, and opening it under a "$7.99 for 30 days" label sells the
+    // wrong thing. CI builds with only VITE_DODO_CHECKOUT_URL set, which is
+    // exactly this case.
+    it('should return null when the pass has no product configured', () => {
+      vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
+      vi.stubEnv('VITE_DODO_PRODUCT_YEAR', '');
+
+      expect(buildCheckoutUrl('en', 'year')).toBeNull();
+      expect(buildCheckoutUrl('en', 'month')).not.toBeNull();
+    });
+
     it('should attach the current page as the return address', () => {
       // Without redirect_url Dodo keeps the buyer on its own status page and
       // the key never reaches us — observed on a real test purchase.
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
       window.history.replaceState({}, '', '/results');
 
-      const built = new URL(buildCheckoutUrl('en') ?? '');
+      const built = new URL(buildCheckoutUrl('en', 'month') ?? '');
 
       expect(built.searchParams.get('redirect_url')).toBe(`${window.location.origin}/results`);
     });
@@ -101,12 +163,12 @@ describe('export/unlock', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
       window.history.replaceState({}, '', '/ru/results');
 
-      const built = new URL(buildCheckoutUrl('en') ?? '');
+      const built = new URL(buildCheckoutUrl('en', 'month') ?? '');
 
       expect(built.searchParams.get('redirect_url')).toBe(`${window.location.origin}/ru/results`);
     });
 
-    it('should replace a redirect_url already baked into the configured URL', () => {
+    it('should carry nothing from the configured URL but its host', () => {
       // The dashboard hands out links with redirect_url pre-filled to the
       // production host. Kept as-is, no preview deploy or localhost could ever
       // complete a purchase loop.
@@ -116,18 +178,18 @@ describe('export/unlock', () => {
       );
       window.history.replaceState({}, '', '/results');
 
-      const built = new URL(buildCheckoutUrl('en') ?? '');
+      const built = new URL(buildCheckoutUrl('en', 'month') ?? '');
 
       expect(built.searchParams.getAll('redirect_url')).toEqual([
         `${window.location.origin}/results`,
       ]);
-      expect(built.searchParams.get('quantity')).toBe('1');
+      expect(built.searchParams.has('quantity')).toBe(false);
     });
 
     it('should return null when checkout is not configured', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', '');
 
-      expect(buildCheckoutUrl('en')).toBeNull();
+      expect(buildCheckoutUrl('en', 'month')).toBeNull();
     });
 
     /** What the browser reports as its timezone — the only country signal we take. */
@@ -141,14 +203,12 @@ describe('export/unlock', () => {
       vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(width);
     }
 
-    // The whole point of resolving a country in this module rather than reading
-    // one off the checkout page: the amount on our button and the amount the
-    // processor charges come from the same value, so they cannot disagree.
+    // The prefill Adaptive Currency reads to show the buyer their own currency.
     it('should prefill the country the timezone resolves to', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
       stubTimeZone('Asia/Jakarta');
 
-      const built = new URL(buildCheckoutUrl('id') ?? '');
+      const built = new URL(buildCheckoutUrl('id', 'month') ?? '');
 
       expect(built.searchParams.get('country')).toBe('ID');
     });
@@ -156,23 +216,23 @@ describe('export/unlock', () => {
     // Omitted, not sent empty. An absent parameter is what lets the processor
     // fall back to its own detection; `country=` would override it with
     // nothing, which is worse than never having asked.
-    it('should omit the country outside the priced markets', () => {
+    it('should omit the country outside the prefilled markets', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
       stubTimeZone('Europe/Berlin');
 
-      const built = new URL(buildCheckoutUrl('de') ?? '');
+      const built = new URL(buildCheckoutUrl('de', 'month') ?? '');
 
       expect(built.searchParams.has('country')).toBe(false);
     });
 
     // A prefill, never `disableCountry`. An Indonesian speaker in the
-    // Netherlands has to be able to correct it, and the price recomputes when
-    // they do — a locked field would charge the wrong price with no way out.
+    // Netherlands has to be able to correct it — a locked field would bill
+    // them in a currency they cannot change.
     it('should leave the country field correctable', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
       stubTimeZone('Asia/Manila');
 
-      const built = new URL(buildCheckoutUrl('en') ?? '');
+      const built = new URL(buildCheckoutUrl('en', 'month') ?? '');
 
       expect(built.searchParams.has('disableCountry')).toBe(false);
     });
@@ -182,7 +242,7 @@ describe('export/unlock', () => {
     it('should hide the discount field and enable single page checkout', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
 
-      const built = new URL(buildCheckoutUrl('en') ?? '');
+      const built = new URL(buildCheckoutUrl('en', 'month') ?? '');
 
       expect(built.searchParams.get('showDiscounts')).toBe('false');
       expect(built.searchParams.get('singlePage')).toBe('true');
@@ -197,7 +257,7 @@ describe('export/unlock', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
       stubViewportWidth(390);
 
-      const built = new URL(buildCheckoutUrl('id') ?? '');
+      const built = new URL(buildCheckoutUrl('id', 'month') ?? '');
 
       expect(built.searchParams.get('metadata_device')).toBe('mobile');
       expect(built.searchParams.get('metadata_locale')).toBe('id');
@@ -213,15 +273,16 @@ describe('export/unlock', () => {
     it('should send no row count, and nothing else derived from the export', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
 
-      const built = new URL(buildCheckoutUrl('id') ?? '');
+      const built = new URL(buildCheckoutUrl('id', 'year') ?? '');
 
       // An allow-list rather than an exact set: `country` is omitted when the
-      // time zone resolves to no priced market, so an equality assertion would
+      // time zone resolves to no prefilled market, so an equality assertion would
       // pin the test to the runner's zone instead of to the rule.
       const allowed = [
         'country',
         'metadata_device',
         'metadata_locale',
+        'metadata_plan',
         'redirect_url',
         'showDiscounts',
         'singlePage',
@@ -236,21 +297,21 @@ describe('export/unlock', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
       stubViewportWidth(1280);
 
-      const built = new URL(buildCheckoutUrl('en') ?? '');
+      const built = new URL(buildCheckoutUrl('en', 'month') ?? '');
 
       expect(built.searchParams.get('metadata_device')).toBe('desktop');
     });
 
     // None of the above may cost us the return address. A malformed configured
-    // value already falls back to the raw string (the catch below the try), and
-    // the parameter that carries the licence key home is the one thing whose
-    // loss is unrecoverable — the buyer pays and never gets the file.
+    // value returns null (no checkout beats the wrong product), and the
+    // parameter that carries the licence key home is the one thing whose loss
+    // is unrecoverable — the buyer pays and never gets the file.
     it('should keep the return address alongside the new parameters', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', CHECKOUT);
       stubTimeZone('Asia/Kolkata');
       window.history.replaceState({}, '', '/ru/results');
 
-      const built = new URL(buildCheckoutUrl('ru') ?? '');
+      const built = new URL(buildCheckoutUrl('ru', 'month') ?? '');
 
       expect(built.searchParams.get('redirect_url')).toBe(`${window.location.origin}/ru/results`);
       expect(built.searchParams.get('country')).toBe('IN');
@@ -267,7 +328,12 @@ describe('export/unlock', () => {
       storeLicense(KEY, INSTANCE);
 
       expect(isExportUnlocked()).toBe(true);
-      expect(getStoredLicense()).toEqual({ v: 1, key: KEY, instanceId: INSTANCE });
+      expect(getStoredLicense()).toEqual({
+        v: 1,
+        key: KEY,
+        instanceId: INSTANCE,
+        validatedAt: expect.any(Number),
+      });
     });
 
     it('should lock again after clearLicense', () => {
@@ -444,6 +510,35 @@ describe('export/unlock', () => {
       expect(consumeLicenseParam()).toBe('');
     });
 
+    // v1.8 · 06: the header chip loops from first paint while a returning buyer's
+    // key is confirmed; Layout or LicenseDialog clears it.
+    it('should start the header chip checking when it holds a key', () => {
+      vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_x');
+      document.documentElement.classList.remove('su-pro-checking');
+      window.history.replaceState({}, '', `/results?license_key=${KEY}`);
+
+      stripCheckoutReturnParams();
+
+      expect(document.documentElement.classList.contains('su-pro-checking')).toBe(true);
+      document.documentElement.classList.remove('su-pro-checking');
+      vi.unstubAllEnvs();
+    });
+
+    it('should not start it for an empty key or with no checkout configured', () => {
+      document.documentElement.classList.remove('su-pro-checking');
+      vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_x');
+      window.history.replaceState({}, '', '/results?license_key=%20');
+      stripCheckoutReturnParams();
+      consumeLicenseParam();
+
+      vi.stubEnv('VITE_DODO_CHECKOUT_URL', '');
+      window.history.replaceState({}, '', `/results?license_key=${KEY}`);
+      stripCheckoutReturnParams();
+
+      expect(document.documentElement.classList.contains('su-pro-checking')).toBe(false);
+      vi.unstubAllEnvs();
+    });
+
     it('should hold nothing when the return carried no key', () => {
       window.history.replaceState({}, '', '/results?payment_id=pay_FAKE&status=failed');
 
@@ -459,6 +554,76 @@ describe('export/unlock', () => {
       stripCheckoutReturnParams();
 
       expect(isExportUnlocked()).toBe(false);
+    });
+
+    // F4 (velum-cdpo, 2026-11-30): the held key lived in memory only, and the URL was already
+    // clean, so a stale-chunk reload before activation lost it and only the receipt email could
+    // recover the purchase. One sessionStorage item, the key alone, until activation settles.
+    describe('the pending key a reload must not lose', () => {
+      const PENDING = 'su-pro-pending-key';
+
+      beforeEach(() => {
+        sessionStorage.clear();
+        vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_x');
+      });
+
+      afterEach(() => {
+        sessionStorage.clear();
+        document.documentElement.classList.remove('su-pro-checking');
+      });
+
+      it('should keep the key alone in this tab, with nothing left in the URL or localStorage', () => {
+        window.history.replaceState(
+          {},
+          '',
+          `/results?license_key=${KEY}&payment_id=pay_FAKE&email=buyer%40example.invalid`
+        );
+
+        stripCheckoutReturnParams();
+
+        expect(window.location.search).toBe('');
+        expect(sessionStorage.length).toBe(1);
+        expect(sessionStorage.getItem(PENDING)).toBe(KEY);
+        for (let i = 0; i < localStorage.length; i++) {
+          expect(localStorage.getItem(localStorage.key(i) ?? '')).not.toContain(KEY);
+        }
+      });
+
+      it('should hand the key to the page a reload produces', async () => {
+        window.history.replaceState({}, '', `/results?license_key=${KEY}`);
+        stripCheckoutReturnParams();
+
+        vi.resetModules();
+        const reloaded = await import('@/lib/export/unlock');
+        reloaded.stripCheckoutReturnParams();
+
+        expect(reloaded.consumeLicenseParam()).toBe(KEY);
+      });
+
+      it('should read it once per page, so a remounted Layout cannot activate twice', async () => {
+        window.history.replaceState({}, '', `/results?license_key=${KEY}`);
+        stripCheckoutReturnParams();
+
+        vi.resetModules();
+        const reloaded = await import('@/lib/export/unlock');
+
+        expect(reloaded.consumeLicenseParam()).toBe(KEY);
+        expect(reloaded.consumeLicenseParam()).toBeNull();
+        // Reading is not settling: only the activation's outcome removes it.
+        expect(sessionStorage.getItem(PENDING)).toBe(KEY);
+      });
+
+      it('should write nothing for an empty key or with no checkout configured', () => {
+        window.history.replaceState({}, '', '/results?license_key=%20');
+        stripCheckoutReturnParams();
+        consumeLicenseParam();
+
+        vi.stubEnv('VITE_DODO_CHECKOUT_URL', '');
+        window.history.replaceState({}, '', `/results?license_key=${KEY}`);
+        stripCheckoutReturnParams();
+
+        expect(sessionStorage.getItem(PENDING)).toBeNull();
+      });
     });
   });
 
@@ -503,6 +668,189 @@ describe('export/unlock', () => {
       storeLicense(KEY, INSTANCE);
 
       expect(seen).toBe(true);
+    });
+  });
+
+  describe('daily validation & 7-day offline grace (v1.8 task 03)', () => {
+    const T0 = 1_700_000_000_000;
+
+    it('persists validatedAt on storeLicense and stays unlocked within 7 days', () => {
+      storeLicense(KEY, INSTANCE, undefined, T0);
+
+      expect(getStoredLicense()).toEqual({
+        v: 1,
+        key: KEY,
+        instanceId: INSTANCE,
+        validatedAt: T0,
+      });
+      expect(isOfflineGraceExpired(T0 + OFFLINE_GRACE_MS)).toBe(false);
+      expect(isExportUnlocked(T0 + OFFLINE_GRACE_MS)).toBe(true);
+    });
+
+    it('locks Pro after the 7-day offline grace expires without clearing the stored key', () => {
+      storeLicense(KEY, INSTANCE, undefined, T0);
+
+      const pastGrace = T0 + OFFLINE_GRACE_MS + 1;
+      expect(isOfflineGraceExpired(pastGrace)).toBe(true);
+      expect(isExportUnlocked(pastGrace)).toBe(false);
+      // Key remains stored so a later validate refreshes it without spending a new activation.
+      expect(getStoredLicense()?.key).toBe(KEY);
+    });
+
+    it('requires daily re-validation once 24h have elapsed, and refreshes on success', () => {
+      storeLicense(KEY, INSTANCE, undefined, T0);
+
+      expect(needsDailyValidation(T0 + VALIDATION_INTERVAL_MS - 1)).toBe(false);
+      expect(needsDailyValidation(T0 + VALIDATION_INTERVAL_MS)).toBe(true);
+
+      recordValidationSuccess(T0 + VALIDATION_INTERVAL_MS);
+      expect(needsDailyValidation(T0 + VALIDATION_INTERVAL_MS + 1000)).toBe(false);
+    });
+
+    it('treats legacy records without validatedAt as needing validation, not expired', () => {
+      localStorage.setItem(
+        'su-pro-export',
+        JSON.stringify({ v: 1, key: KEY, instanceId: INSTANCE })
+      );
+      resetUnlockCache();
+
+      expect(isOfflineGraceExpired(T0)).toBe(false);
+      expect(isExportUnlocked(T0)).toBe(true);
+      expect(needsDailyValidation(T0)).toBe(true);
+    });
+  });
+
+  describe('pro plan and lapse (v1.8 · 03 ключ Pro)', () => {
+    const T0 = 1_700_000_000_000;
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('stores the plan and reports it while Pro is active', () => {
+      storeLicense(KEY, INSTANCE, 'month', T0);
+
+      expect(getStoredLicense()).toMatchObject({ plan: 'month', validatedAt: T0 });
+      expect(isProActive(T0 + 1)).toBe(true);
+      vi.useFakeTimers({ now: T0 + 1 });
+      expect(getProPlan()).toBe('month');
+    });
+
+    // Every buyer before v1.8 holds exactly this record.
+    it('treats a pre-v1.8 record as active lifetime Pro', () => {
+      localStorage.setItem(
+        'su-pro-export',
+        JSON.stringify({ v: 1, key: KEY, instanceId: INSTANCE })
+      );
+      resetUnlockCache();
+
+      expect(isProActive()).toBe(true);
+      expect(getProPlan()).toBe('lifetime');
+    });
+
+    it('reads an unknown stored plan as absent', () => {
+      localStorage.setItem(
+        'su-pro-export',
+        JSON.stringify({ v: 1, key: KEY, instanceId: INSTANCE, validatedAt: T0, plan: T0 })
+      );
+      resetUnlockCache();
+
+      expect(getStoredLicense()).not.toHaveProperty('plan');
+      vi.useFakeTimers({ now: T0 });
+      expect(getProPlan()).toBe('lifetime');
+    });
+
+    it('ends Pro, and the plan with it, once the offline grace has run out', () => {
+      storeLicense(KEY, INSTANCE, 'year', T0);
+
+      // The boundary is inclusive, as isOfflineGraceExpired has it; task 08's
+      // <head> check must match this exactly.
+      expect(isProActive(T0 + OFFLINE_GRACE_MS)).toBe(true);
+      expect(isProActive(T0 + OFFLINE_GRACE_MS + 1)).toBe(false);
+      vi.useFakeTimers({ now: T0 + OFFLINE_GRACE_MS + 1 });
+      expect(getProPlan()).toBeNull();
+    });
+
+    it('keeps isExportUnlocked as the same rule', () => {
+      storeLicense(KEY, INSTANCE, 'month', T0);
+
+      expect(isExportUnlocked(T0 + OFFLINE_GRACE_MS + 1)).toBe(
+        isProActive(T0 + OFFLINE_GRACE_MS + 1)
+      );
+    });
+
+    it('keeps the plan through a daily validation refresh', () => {
+      storeLicense(KEY, INSTANCE, 'month', T0);
+
+      recordValidationSuccess(T0 + VALIDATION_INTERVAL_MS);
+
+      expect(getStoredLicense()).toMatchObject({
+        plan: 'month',
+        validatedAt: T0 + VALIDATION_INTERVAL_MS,
+      });
+    });
+
+    it('does not write a plan key for a legacy record it refreshes', () => {
+      localStorage.setItem(
+        'su-pro-export',
+        JSON.stringify({ v: 1, key: KEY, instanceId: INSTANCE })
+      );
+      resetUnlockCache();
+
+      recordValidationSuccess(T0);
+
+      expect(JSON.parse(localStorage.getItem('su-pro-export') ?? '{}')).not.toHaveProperty('plan');
+    });
+
+    it('marks Pro as lapsed when the license is cleared', () => {
+      storeLicense(KEY, INSTANCE, 'month', T0);
+
+      clearLicense();
+
+      expect(isProLapsed()).toBe(true);
+    });
+
+    it('is not lapsed for someone who never held a license', () => {
+      expect(isProLapsed()).toBe(false);
+    });
+
+    it('forgets the lapse once dismissed, and notifies', () => {
+      clearLicense();
+      const listener = vi.fn();
+      const unsubscribe = subscribeUnlock(listener);
+
+      dismissProLapsed();
+      unsubscribe();
+
+      expect(isProLapsed()).toBe(false);
+      expect(listener).toHaveBeenCalledTimes(1);
+    });
+
+    it('clears the lapse when a new license is stored', () => {
+      clearLicense();
+
+      storeLicense(KEY, INSTANCE, 'year', T0);
+
+      expect(isProLapsed()).toBe(false);
+    });
+  });
+
+  describe('getCustomerPortalUrl (v1.8 task 03)', () => {
+    it('returns null when VITE_DODO_BUSINESS_ID is unset', () => {
+      vi.stubEnv('VITE_DODO_BUSINESS_ID', '');
+      expect(getCustomerPortalUrl()).toBeNull();
+    });
+
+    it('returns live portal URL for live checkout mode', () => {
+      vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_123');
+      vi.stubEnv('VITE_DODO_BUSINESS_ID', 'bus_abc');
+      expect(getCustomerPortalUrl()).toBe('https://customer.dodopayments.com/login/bus_abc');
+    });
+
+    it('returns test portal URL for test checkout mode', () => {
+      vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://test.checkout.dodopayments.com/buy/pdt_123');
+      vi.stubEnv('VITE_DODO_BUSINESS_ID', 'bus_abc');
+      expect(getCustomerPortalUrl()).toBe('https://test.customer.dodopayments.com/login/bus_abc');
     });
   });
 });

@@ -91,12 +91,14 @@ vi.mock('@/components/AccountList', () => ({
     activeFilter,
     searchActive,
     dateZones,
+    initialReady,
   }: {
     accountIndices: number[] | null;
     accountCount: number;
     activeFilter?: { label: string };
     searchActive?: boolean;
     dateZones?: Record<string, string> | null;
+    initialReady?: boolean;
   }) => {
     const count = accountIndices === null ? accountCount : accountIndices.length;
     return (
@@ -105,6 +107,7 @@ vi.mock('@/components/AccountList', () => ({
         <p data-testid="active-filter-label">{activeFilter ? activeFilter.label : 'undefined'}</p>
         <p data-testid="search-active">{String(searchActive)}</p>
         <p data-testid="date-zones">{JSON.stringify(dateZones)}</p>
+        <p data-testid="initial-ready">{String(initialReady)}</p>
         {accountIndices !== null && accountIndices.length === 0 && (
           <p>No accounts match your filters</p>
         )}
@@ -121,15 +124,17 @@ vi.mock('@/components/StatCard', () => ({
   StatCard: ({
     label,
     value,
+    status,
     badgeType,
     onClick,
   }: {
     label: string;
-    value: number;
+    value: number | null;
+    status?: string;
     badgeType?: BadgeKey;
     onClick: (type: BadgeKey) => void;
   }) => (
-    <div data-testid={`stat-card-${label.toLowerCase()}`}>
+    <div data-testid={`stat-card-${label.toLowerCase()}`} data-status={status}>
       <button onClick={() => badgeType && onClick(badgeType)} disabled={!badgeType}>
         {label}: {value}
       </button>
@@ -153,6 +158,8 @@ const caveats = (overrides: Partial<ReturnType<typeof useUploadCaveats>> = {}) =
   truncatedRelationshipFile: 'not-applicable' as const,
   dateZones: null,
   datesStale: false,
+  // The read has settled: every older test renders a page whose caveats are known.
+  isRead: true,
   ...overrides,
 });
 
@@ -219,6 +226,11 @@ describe('AccountListSection', () => {
       totalCount: 21,
       hasLoadedData: true,
       processingTime: 0,
+      // A settled page unless a test says otherwise (loading-state tests below).
+      countsStatus: 'ready',
+      retryCounts: vi.fn(),
+      listStatus: 'ready',
+      retryEngines: vi.fn(),
       ...(overrides as object),
     }) as ReturnType<typeof createBaseShape> & Record<string, unknown>;
 
@@ -428,6 +440,21 @@ describe('AccountListSection', () => {
   // The options moved into a sheet, so what this page renders is the trigger,
   // not the chips. Asserting the stub here would only prove a closed dialog
   // still mounts its children, which it does not.
+  // The header chip's "twice round" (operator, 2026-11-30): once per tab session,
+  // not on every Back, language switch or return to results.
+  it('marks the first results view of the tab session for the Pro chip intro, and only that one', async () => {
+    sessionStorage.clear();
+    const first = renderWithRouter(<AccountListSection {...defaultProps} />);
+    await vi.waitFor(() =>
+      expect(first.container.querySelector('[data-pro-intro]')).not.toBeNull()
+    );
+    first.unmount();
+
+    const again = renderWithRouter(<AccountListSection {...defaultProps} />);
+    expect(again.container.querySelector('[data-results-view]')).not.toBeNull();
+    expect(again.container.querySelector('[data-pro-intro]')).toBeNull();
+  });
+
   it('should render all main components', () => {
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
@@ -845,10 +872,14 @@ describe('AccountListSection', () => {
         expect(filters.compareDocumentPosition(ad) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         expect(ad.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
-        expect(ad.className).toContain('lg:order-first');
+        // The grid item is the unit's wrapper since v1.8 · 06, which carries
+        // the Remove ads link under it; the placement classes moved with it.
+        const item = ad.closest('[data-pro-hide]') as HTMLElement;
+        expect(item.className).toContain('lg:order-first');
         // No mobile-order override may survive, or it would silently reinstate
         // the old position while the DOM assertions above stayed green.
-        expect(ad.className).not.toMatch(/(^|\s)order-\d/);
+        expect(item.className).not.toMatch(/(^|\s)order-\d/);
+        expect(ad.className).not.toMatch(/(^|\s)(lg:)?order-/);
       });
     });
 
@@ -1536,6 +1567,89 @@ describe('AccountListSection', () => {
         expect(anomalyKinds(anomalySpy)).toEqual(['filter_failed']);
         expect(anomalySpy.mock.calls[0]?.[0]).toMatchObject({ actual: 21 });
       });
+    });
+  });
+
+  describe('loading states', () => {
+    it('should show four value skeletons and no zeros before counts are read', () => {
+      mockUseAccountFiltering.mockReturnValue(
+        createMockReturnValue({ countsStatus: 'loading', filterCounts: {} })
+      );
+      renderThemedRouted(<AccountListSection {...defaultProps} />);
+
+      const cards = screen.getAllByTestId(/^stat-card-/);
+      expect(cards).toHaveLength(4);
+      for (const card of cards) {
+        expect(card).toHaveAttribute('data-status', 'loading');
+        expect(card.textContent).not.toMatch(/\d/);
+      }
+    });
+
+    it('should not render caveats before the caveat read completes', () => {
+      mockUseUploadCaveats.mockReturnValue(
+        caveats({ truncatedRelationshipFile: 'followers', isRead: false })
+      );
+      const { unmount } = renderThemedRouted(<AccountListSection {...defaultProps} />);
+      expect(screen.queryByText(resultsEN.caveat.truncated.followers.title)).toBeNull();
+      unmount();
+
+      mockUseUploadCaveats.mockReturnValue(
+        caveats({ truncatedRelationshipFile: 'followers', isRead: true })
+      );
+      renderThemedRouted(<AccountListSection {...defaultProps} />);
+      expect(screen.getByText(resultsEN.caveat.truncated.followers.title)).toBeInTheDocument();
+    });
+
+    it('should show a count-line skeleton while the list is loading', () => {
+      mockUseAccountFiltering.mockReturnValue(createMockReturnValue({ listStatus: 'loading' }));
+      const { container } = renderThemedRouted(<AccountListSection {...defaultProps} />);
+
+      expect(screen.getByTestId('count-line-skeleton')).toBeInTheDocument();
+      expect(container.querySelector('[aria-live="polite"]')?.textContent ?? '').toBe('');
+    });
+
+    it('should keep the previous count line while refreshing', () => {
+      const filters = new Set<BadgeKey>(['following']);
+      mockUseAccountFiltering.mockReturnValue(
+        createMockReturnValue({ filters, filteredIndices: [1, 2, 3] })
+      );
+      const { rerender } = renderThemedRouted(<AccountListSection {...defaultProps} />);
+      const live = () => document.querySelector('[aria-live="polite"]')?.textContent;
+      const before = live();
+      expect(before).toMatch(/3/);
+
+      mockUseAccountFiltering.mockReturnValue(
+        createMockReturnValue({
+          filters: new Set<BadgeKey>(['following', 'mutuals']),
+          filteredIndices: [1, 2, 3],
+          listStatus: 'refreshing',
+        })
+      );
+      rerender(
+        <MemoryRouter>
+          <AccountListSection {...defaultProps} />
+        </MemoryRouter>
+      );
+
+      expect(screen.queryByTestId('count-line-skeleton')).toBeNull();
+      expect(live()).toBe(before);
+    });
+
+    it('should show a dash, not a running skeleton, when the list is in error', () => {
+      mockUseAccountFiltering.mockReturnValue(
+        createMockReturnValue({ filters: new Set<BadgeKey>(['following']), listStatus: 'error' })
+      );
+      const { container } = renderThemedRouted(<AccountListSection {...defaultProps} />);
+
+      expect(screen.queryByTestId('count-line-skeleton')).toBeNull();
+      expect(container.querySelector('[aria-live="polite"]')?.textContent).toBe('—');
+    });
+
+    it('should tell the list when counts and caveats are not read yet', () => {
+      mockUseUploadCaveats.mockReturnValue(caveats({ isRead: false }));
+      renderThemedRouted(<AccountListSection {...defaultProps} />);
+
+      expect(screen.getByTestId('initial-ready')).toHaveTextContent('false');
     });
   });
 });

@@ -2,7 +2,14 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useProExport } from '@/hooks/useProExport';
-import { resetUnlockCache, storeLicense } from '@/lib/export/unlock';
+import { validateLicense } from '@/lib/export/license';
+import {
+  buildCheckoutUrl,
+  resetUnlockCache,
+  resetValidationFlag,
+  storeLicense,
+  VALIDATION_INTERVAL_MS,
+} from '@/lib/export/unlock';
 import { analytics } from '@/lib/stats';
 
 vi.mock('@/lib/stats', async importOriginal => {
@@ -13,12 +20,30 @@ vi.mock('@/lib/stats', async importOriginal => {
   };
 });
 
+// Pass-through spy: the real link is still built, so every other case here
+// exercises the actual checkout path; only the arguments are observed.
+vi.mock('@/lib/export/unlock', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/lib/export/unlock')>();
+  return { ...actual, buildCheckoutUrl: vi.fn(actual.buildCheckoutUrl) };
+});
+
+vi.mock('@/lib/export/license', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/lib/export/license')>();
+  return {
+    ...actual,
+    validateLicense: vi.fn().mockResolvedValue({ ok: false, reason: 'network' }),
+  };
+});
+
 describe('useProExport', () => {
   beforeEach(() => {
     localStorage.clear();
     resetUnlockCache();
+    resetValidationFlag();
     vi.clearAllMocks();
     vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_x');
+    vi.stubEnv('VITE_DODO_PRODUCT_MONTH', 'pdt_month');
+    vi.stubEnv('VITE_DODO_PRODUCT_YEAR', 'pdt_year');
     window.history.replaceState({}, '', '/results');
   });
 
@@ -63,6 +88,25 @@ describe('useProExport', () => {
     expect(result.current.isUnlocked).toBe(true);
   });
 
+  // Daily validation moved to lib/export/pro-validation, loaded by Layout on every
+  // page. A copy left here would run first on /results (a child's effect precedes
+  // its parent's) and hide a broken Layout path.
+  it('should no longer validate the license itself — Layout does', async () => {
+    storeLicense(
+      '38b1460a-5104-4067-a91d-77b872934d51',
+      'f90ec370-fd83-46a5-8bbd-44a241e78665',
+      'month',
+      Date.now() - VALIDATION_INTERVAL_MS
+    );
+
+    renderHook(() => useProExport());
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(validateLicense).not.toHaveBeenCalled();
+  });
+
   it('should leave the `license` param in the URL for the Layout-level capture', () => {
     window.history.replaceState(
       {},
@@ -79,10 +123,28 @@ describe('useProExport', () => {
     const { result } = renderHook(() => useProExport());
 
     act(() => {
-      result.current.startCheckout('id', 8930);
+      result.current.startCheckout('id', 'month', 'export', 8930);
     });
 
-    expect(vi.mocked(analytics.checkoutStart)).toHaveBeenCalledWith('id', 8930);
+    expect(vi.mocked(analytics.checkoutStart)).toHaveBeenCalledWith('id', 'export', 'month', 8930);
+  });
+
+  // The pass the reader picked is the product they are sent to buy.
+  it('should build the checkout link for the chosen pass', () => {
+    const { result } = renderHook(() => useProExport());
+
+    act(() => {
+      result.current.startCheckout('en', 'year', 'header');
+    });
+
+    expect(vi.mocked(buildCheckoutUrl)).toHaveBeenCalledWith('en', 'year');
+    // From the header there is no list, so no row count reaches the event.
+    expect(vi.mocked(analytics.checkoutStart)).toHaveBeenCalledWith(
+      'en',
+      'header',
+      'year',
+      undefined
+    );
   });
 
   describe('checkout state', () => {
@@ -96,7 +158,7 @@ describe('useProExport', () => {
       const { result } = renderHook(() => useProExport());
 
       act(() => {
-        result.current.startCheckout('id', 8930);
+        result.current.startCheckout('id', 'month', 'export', 8930);
       });
 
       expect(result.current.checkoutState).toBe('opening');
@@ -111,8 +173,8 @@ describe('useProExport', () => {
       const { result } = renderHook(() => useProExport());
 
       act(() => {
-        result.current.startCheckout('id', 8930);
-        result.current.startCheckout('id', 8930);
+        result.current.startCheckout('id', 'month', 'export', 8930);
+        result.current.startCheckout('id', 'month', 'export', 8930);
       });
 
       expect(vi.mocked(analytics.checkoutStart)).toHaveBeenCalledTimes(1);
@@ -124,7 +186,7 @@ describe('useProExport', () => {
         const { result } = renderHook(() => useProExport());
 
         act(() => {
-          result.current.startCheckout('id', 8930);
+          result.current.startCheckout('id', 'month', 'export', 8930);
         });
         act(() => {
           vi.advanceTimersByTime(8_000);
@@ -142,13 +204,13 @@ describe('useProExport', () => {
         const { result } = renderHook(() => useProExport());
 
         act(() => {
-          result.current.startCheckout('id', 8930);
+          result.current.startCheckout('id', 'month', 'export', 8930);
         });
         act(() => {
           vi.advanceTimersByTime(8_000);
         });
         act(() => {
-          result.current.startCheckout('id', 8930);
+          result.current.startCheckout('id', 'month', 'export', 8930);
         });
 
         expect(result.current.checkoutState).toBe('opening');
@@ -162,7 +224,7 @@ describe('useProExport', () => {
       const { result } = renderHook(() => useProExport());
 
       act(() => {
-        result.current.startCheckout('id', 8930);
+        result.current.startCheckout('id', 'month', 'export', 8930);
       });
       act(() => {
         result.current.resetCheckout();
@@ -192,7 +254,7 @@ describe('useProExport', () => {
         const { result } = renderHook(() => useProExport());
 
         act(() => {
-          result.current.startCheckout('id', 8930);
+          result.current.startCheckout('id', 'month', 'export', 8930);
         });
         act(() => {
           restoreFromBfcache(true);
@@ -212,7 +274,7 @@ describe('useProExport', () => {
           const { result } = renderHook(() => useProExport());
 
           act(() => {
-            result.current.startCheckout('id', 8930);
+            result.current.startCheckout('id', 'month', 'export', 8930);
           });
           act(() => {
             restoreFromBfcache(true);
@@ -233,13 +295,13 @@ describe('useProExport', () => {
         const { result } = renderHook(() => useProExport());
 
         act(() => {
-          result.current.startCheckout('id', 8930);
+          result.current.startCheckout('id', 'month', 'export', 8930);
         });
         act(() => {
           restoreFromBfcache(true);
         });
         act(() => {
-          result.current.startCheckout('id', 8930);
+          result.current.startCheckout('id', 'month', 'export', 8930);
         });
 
         expect(result.current.checkoutState).toBe('opening');
@@ -254,7 +316,7 @@ describe('useProExport', () => {
         const { result } = renderHook(() => useProExport());
 
         act(() => {
-          result.current.startCheckout('id', 8930);
+          result.current.startCheckout('id', 'month', 'export', 8930);
         });
         act(() => {
           restoreFromBfcache(false);
@@ -264,18 +326,30 @@ describe('useProExport', () => {
       });
     });
 
-    // Unreachable through the UI, and deliberately still covered. `getApiBase`
-    // and `getCheckoutUrl` read the same VITE_DODO_CHECKOUT_URL
-    // (license.ts:101, unlock.ts:118), so an unset value disables the feature
-    // and ResultsExportControls.tsx:81 never mounts the paywall. A bare
-    // `return` inside a state machine is still a hole: it would leave the
+    // An unset VITE_DODO_CHECKOUT_URL is unreachable through the UI (it
+    // disables the feature before the paywall mounts) and deliberately still
+    // covered: a bare `return` inside a state machine is a hole that leaves the
     // control looking pressable with nothing pending.
+    // Reachable through the UI: the checkout URL is set, so the paywall mounts,
+    // but this pass has no product. Named failure, no checkout_start.
+    it('should report failure when the chosen pass has no product configured', () => {
+      vi.stubEnv('VITE_DODO_PRODUCT_YEAR', '');
+      const { result } = renderHook(() => useProExport());
+
+      act(() => {
+        result.current.startCheckout('en', 'year', 500);
+      });
+
+      expect(result.current.checkoutState).toBe('failed');
+      expect(vi.mocked(analytics.checkoutStart)).not.toHaveBeenCalled();
+    });
+
     it('should report failure instead of doing nothing when no checkout URL is configured', () => {
       vi.stubEnv('VITE_DODO_CHECKOUT_URL', '');
       const { result } = renderHook(() => useProExport());
 
       act(() => {
-        result.current.startCheckout('id', 8930);
+        result.current.startCheckout('id', 'month', 'export', 8930);
       });
 
       expect(result.current.checkoutState).toBe('failed');

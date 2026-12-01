@@ -118,7 +118,7 @@
     {%- endfor -%}
     {%- unless page.no_structured_data -%}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":{{ page_canonical_url | jsonify }},"url":{{ page_canonical_url | jsonify }},"name":{{ head_title | jsonify }},"description":{{ head_description | jsonify }},"dateModified":{{ page.last_updated | date: '%Y-%m-%d' | jsonify }},"isPartOf":{"@id":{{ site.entity.website_id | jsonify }}}},{"@type":"WebSite","@id":{{ site.entity.website_id | jsonify }},"url":{{ site.entity.url | append: "/" | jsonify }},"name":{{ site.entity.name | jsonify }},"alternateName":{{ site.entity.website_alternate_name | jsonify }},"publisher":{"@id":{{ site.entity.id | jsonify }}}},{"@type":"Organization","@id":{{ site.entity.id | jsonify }},"name":{{ site.entity.name | jsonify }},"alternateName":{{ site.entity.alternate_name | jsonify }},"url":{{ site.entity.url | jsonify }},"logo":{{ site.entity.logo | jsonify }},"sameAs":{{ site.entity.same_as | jsonify }},"description":{{ site.entity.description | jsonify }},"disambiguatingDescription":{{ site.entity.disambiguating_description | jsonify }},"founder":{"@id":{{ site.entity.founder_id | jsonify }}}},{"@type":"Person","@id":{{ site.entity.founder_id | jsonify }},"name":{{ site.entity.founder.name | jsonify }},"url":{{ site.entity.founder.url | jsonify }},"jobTitle":{{ site.entity.founder.job_title | jsonify }},"description":{{ site.entity.founder.description | jsonify }},"sameAs":{{ site.entity.founder.same_as | jsonify }}}{%- if crumb_count >= 2 -%},{"@type":"BreadcrumbList","itemListElement":[{{ crumb_items }}]}{%- endif -%}]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":{{ page_canonical_url | jsonify }},"url":{{ page_canonical_url | jsonify }},"name":{{ head_title | jsonify }},"description":{{ head_description | jsonify }},"dateModified":{{ page.last_updated | date: '%Y-%m-%d' | jsonify }},"isPartOf":{"@id":{{ site.entity.website_id | jsonify }}}},{"@type":"WebSite","@id":{{ site.entity.website_id | jsonify }},"url":{{ site.entity.url | append: "/" | jsonify }},"name":{{ site.entity.name | jsonify }},"alternateName":{{ site.entity.website_alternate_name | jsonify }},"publisher":{"@id":{{ site.entity.id | jsonify }}}},{"@type":"Organization","@id":{{ site.entity.id | jsonify }},"name":{{ site.entity.name | jsonify }},"alternateName":{{ site.entity.alternate_name | jsonify }},"url":{{ site.entity.url | jsonify }},"logo":{{ site.entity.logo | jsonify }},"sameAs":{{ site.entity.same_as | jsonify }},"description":{{ site.entity.description | jsonify }},"disambiguatingDescription":{{ site.entity.disambiguating_description | jsonify }},"founder":{"@id":{{ site.entity.founder_id | jsonify }}}},{"@type":"Person","@id":{{ site.entity.founder_id | jsonify }},"name":{{ site.entity.founder.name | jsonify }},"url":{{ site.entity.founder.url | jsonify }}}{%- if crumb_count >= 2 -%},{"@type":"BreadcrumbList","itemListElement":[{{ crumb_items }}]}{%- endif -%}]}
 </script>
     {%- endunless -%}
     {%- comment -%} structured-data:end {%- endcomment -%}
@@ -283,9 +283,23 @@
             font-size: 14px;
         }
     </style>
+    <script id="su-pro-flag">
+      (function () {
+        try {
+          var r = JSON.parse(localStorage.getItem('su-pro-export') || 'null');
+          if (!r || typeof r !== 'object') return;
+          if (typeof r.key !== 'string' || typeof r.instanceId !== 'string') return;
+          var t = r.validatedAt;
+          if (typeof t === 'number' && isFinite(t) && Date.now() - t > 604800000) return;
+          document.documentElement.classList.add('su-pro');
+          window.__suPro = true;
+        } catch (e) {}
+      })();
+    </script>
     <script>
       (function () {
         if (location.hostname !== 'safeunfollow.app' || window.top !== window.self) return;
+        if (window.__suPro) return;
         try {
           if (localStorage.getItem('umami-opt-out') === 'true') {
             window['ga-disable-G-JQFNBYQQXZ'] = true;

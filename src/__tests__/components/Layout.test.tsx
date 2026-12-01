@@ -82,6 +82,10 @@ vi.mock('@/components/export/LicenseDialogMount', () => ({
 
 // Wraps (not replaces) the real consumeLicenseParam so the URL-stripping
 // behavior stays real while call count stays observable.
+vi.mock('@/lib/export/schedule-pro-validation', () => ({
+  scheduleProRevalidation: vi.fn(),
+}));
+
 vi.mock('@/lib/export/unlock', async importOriginal => {
   const actual = await importOriginal<typeof import('@/lib/export/unlock')>();
   return {
@@ -92,16 +96,11 @@ vi.mock('@/lib/export/unlock', async importOriginal => {
 
 // Mock hooks
 const mockHandleClearData = vi.fn();
-const mockUseInstagramData = {
-  handleClearData: mockHandleClearData,
-  handleZipUpload: vi.fn(),
-  uploadProgress: 0,
-  processedCount: 0,
-  totalCount: 0,
-};
 
-vi.mock('@/hooks/useInstagramData', () => ({
-  useInstagramData: () => mockUseInstagramData,
+vi.mock('@/hooks/useDataManagement', () => ({
+  useDataManagement: () => ({
+    handleClearData: mockHandleClearData,
+  }),
 }));
 
 vi.mock('@/hooks/useLanguageFromPath', () => ({
@@ -192,6 +191,12 @@ describe('Layout', () => {
     it('should render without crashing', () => {
       renderLayout();
       expect(screen.getByTestId('header')).toBeInTheDocument();
+    });
+
+    // v1.8 · 06: the Pro sheet is mounted here and never opens itself.
+    it('should open no dialog without a press', () => {
+      renderLayout();
+      expect(screen.queryByRole('dialog')).toBeNull();
     });
 
     it('should render all main sections', () => {
@@ -466,7 +471,20 @@ describe('Layout', () => {
   });
 
   describe('navigation handlers', () => {
+    it('should stay put when the data could not be deleted', async () => {
+      mockHandleClearData.mockResolvedValueOnce(false);
+      const { userEvent } = await import('@testing-library/user-event');
+      const user = userEvent.setup();
+      renderLayout('/results');
+
+      await user.click(screen.getByRole('button', { name: 'Clear' }));
+
+      expect(mockHandleClearData).toHaveBeenCalledTimes(1);
+      expect(screen.getByText(`activeScreen: ${AppState.RESULTS}`)).toBeInTheDocument();
+    });
+
     it('should call handleClearData and navigate to /upload when Clear is clicked', async () => {
+      mockHandleClearData.mockResolvedValueOnce(true);
       const { userEvent } = await import('@testing-library/user-event');
       const user = userEvent.setup();
 
@@ -696,6 +714,10 @@ describe('Layout', () => {
       // never opens — leaving it would keep the key in the address bar.
       expect(window.location.search).toBe('');
       expect(screen.queryByTestId('license-dialog')).not.toBeInTheDocument();
+      // No dialog will end the chip loop the held key started, so Layout does.
+      expect(document.documentElement.classList.contains('su-pro-checking')).toBe(false);
+      // Nor the copy that survives a reload (F4): already stored is a settle.
+      expect(sessionStorage.getItem('su-pro-pending-key')).toBeNull();
     });
 
     it('should open the dialog when the captured key differs from the stored license', async () => {
@@ -716,6 +738,18 @@ describe('Layout', () => {
       renderLayout();
 
       expect(screen.queryByTestId('license-dialog')).not.toBeInTheDocument();
+    });
+  });
+
+  // Daily licence validation runs on every page, not only /results (v1.8 · 03 ключ Pro).
+  describe('license revalidation', () => {
+    it('should schedule it once on mount, with the default lazy loader', async () => {
+      const { scheduleProRevalidation } = await import('@/lib/export/schedule-pro-validation');
+
+      renderLayout('/');
+
+      expect(vi.mocked(scheduleProRevalidation)).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(scheduleProRevalidation)).toHaveBeenCalledWith();
     });
   });
 });

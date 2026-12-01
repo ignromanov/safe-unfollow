@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -60,5 +60,26 @@ describe('UploadAdSlot', () => {
     expect(html).toMatch(/min-height:\s*312px/);
     expect(html).not.toContain('adsbygoogle');
     expect(html).not.toContain('data-ad-name');
+  });
+
+  // Inside the slot, so it shows only where an ad does; the reserve holds its
+  // height as well, so its arrival after hydration cannot move the page.
+  it('puts the Remove ads link inside the slot and reserves room for it', async () => {
+    vi.stubEnv('VITE_ADSENSE_CLIENT', 'ca-pub-test');
+    vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_x');
+    vi.stubEnv('VITE_ADSENSE_SLOT_UPLOAD', '444');
+
+    expect(renderToString(<UploadAdSlot />)).toMatch(/min-height:\s*360px/);
+
+    const { container } = render(<UploadAdSlot />);
+
+    const slot = await waitFor(() => {
+      const node = container.querySelector('[data-ad-name="upload"]');
+      expect(node).not.toBeNull();
+      return node as HTMLElement;
+    });
+    const link = container.querySelector('[data-pro-hide]') as HTMLElement;
+    expect(link).not.toBeNull();
+    expect(slot.contains(link)).toBe(true);
   });
 });

@@ -350,15 +350,19 @@ describe('.zenodo.json agrees with CITATION.cff', () => {
     );
   });
 
-  it('carries the same ORCID, and the site names it on the founder', async () => {
+  it('carries the same ORCID, and leaves the founder node to lasipan.cc', async () => {
     const authors = (await loadCitation()).authors as Array<Record<string, string>>;
     // CFF wants the full URL, Zenodo the bare iD.
     expect(ZENODO.creators.map(c => c.orcid)).toEqual(
       authors.map(a => a.orcid?.replace('https://orcid.org/', '')),
     );
+    // Control: there is an ORCID to look for, so the absence below is not vacuous.
+    expect(authors.filter(a => a.orcid).length).toBeGreaterThan(0);
+    // The site references the Person by @id and lasipan.cc owns its sameAs. A second copy
+    // here would drift from the canonical node, so the site must not restate the iD.
     for (const a of authors) {
-      expect(read('src/components/OrganizationSchema.tsx')).toContain(`'${a.orcid}'`);
-      expect(read('docs/_config.yml')).toContain(`"${a.orcid}"`);
+      expect(read('src/components/OrganizationSchema.tsx')).not.toContain(a.orcid);
+      expect(read('docs/_config.yml')).not.toContain(a.orcid);
     }
   });
 

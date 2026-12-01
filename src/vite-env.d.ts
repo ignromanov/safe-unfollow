@@ -17,6 +17,16 @@ interface ImportMetaEnv {
    */
   readonly VITE_DODO_CHECKOUT_URL?: string;
   /**
+   * Dodo Payments business ID for the self-service Customer Portal login link
+   * (`https://customer.dodopayments.com/login/{business_id}`). Optional: when
+   * unset, the "Can't find your key?" link is omitted rather than broken.
+   */
+  readonly VITE_DODO_BUSINESS_ID?: string;
+  /** Dodo `product_id` of the 30-day pass. Labels the plan only; `validate` grants Pro. */
+  readonly VITE_DODO_PRODUCT_MONTH?: string;
+  /** Dodo `product_id` of the 365-day pass. Labels the plan only; `validate` grants Pro. */
+  readonly VITE_DODO_PRODUCT_YEAR?: string;
+  /**
    * Where the Umami tracker is loaded from. Defaults to the analytics instance
    * directly; the same-origin proxy `/v/script.js` was removed 2026-09-14 because each
    * hop through a (then Vercel) external rewrite billed its own Edge Request. Set this
@@ -48,6 +58,11 @@ interface ImportMeta {
  * form's `version` hidden field (src/lib/feedback/tally.ts) — never per-user.
  */
 declare const __APP_VERSION__: string;
+
+interface Window {
+  /** Set by the `#su-pro-flag` script in `<head>` and by `applyProNow()`: this page is Pro, so no ads or GA4 load. */
+  __suPro?: boolean;
+}
 
 /**
  * `package.json`'s semver, inlined by `define` in vite.config.ts and vitest.config.ts.

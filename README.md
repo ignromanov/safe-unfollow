@@ -118,7 +118,7 @@ Available in **10 languages** with full RTL support:
 
 | Feature             | Instagram Unfollow Tracker                               | Paid Apps (Unfollowgram, etc.) |
 | ------------------- | -------------------------------------------------------- | ------------------------------ |
-| **Price**           | 💰 Free analysis · export paid once                      | 💸 $5-10/month                 |
+| **Price**           | 💰 Free analysis · optional one-time Pro pass            | 💸 $5-10/month                 |
 | **Privacy**         | 🔒 Parsed in your browser                                | ⚠️ Sent to cloud servers       |
 | **Instagram Login** | ✅ Not required                                          | ❌ Required (risky!)           |
 | **Account Limit**   | ✅ 1M+ by design                                         | ⚠️ 10k-100k max                |
@@ -130,7 +130,7 @@ Available in **10 languages** with full RTL support:
 ### Why This Matters
 
 - **🔒 100% Private** — all processing happens locally in your browser (IndexedDB)
-- **💰 Free analysis** — no subscription, no account; the file export is a one-time purchase
+- **💰 Free analysis** — no subscription, no account; the full export file comes with Pro, a one-time pass for 30 days or a year
 - **🔓 Open Source** — transparent code you can audit and customize
 - **⚡ Fast** — no network round-trip; filtering is local
 - **🛡️ No Account Risk** — no Instagram login required, respects platform rules

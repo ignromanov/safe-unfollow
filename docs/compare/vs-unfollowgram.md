@@ -3,7 +3,7 @@ layout: default
 title: 'SafeUnfollow vs Unfollowgram: Unfollow Tracker Compared'
 description: 'Unfollowgram''s site was serving a maintenance page on 2026-09-03. Here is a tracker that needs no Instagram login and reads the official export instead.'
 permalink: /compare/vs-unfollowgram/
-last_updated: 2026-09-03
+last_updated: 2026-12-01
 ---
 
 # SafeUnfollow vs Unfollowgram
@@ -23,7 +23,7 @@ There is no login step, so there is nothing to give away and nothing to revoke a
 | **How it gets your data** | You upload Instagram's official export file |
 | **Instagram login** | Not required |
 | **Free** | The whole analysis — every badge, every filter, the complete list, at any account size |
-| **Paid** | A one-time unlock for downloading your list as a file; price shown on the button in your currency, with a free sample of the first rows before you pay |
+| **Paid** | Pro, a one-time pass for 30 days or a year that unlocks downloading your list as a file and never renews; price shown in your currency, with a free sample of the first rows before you pay |
 | **Account size limit** | 1M+ by design — unit-tested at 1,000,000 accounts |
 | **Source code** | Published under the AGPL-3.0 license |
 
@@ -36,7 +36,7 @@ Any claim we made about a competitor's price, limits or data handling would be a
 ## Common Questions
 
 **Is there a free alternative to Unfollowgram that does not need my password?**
-Yes. SafeUnfollow reads Instagram's official data export, so there is no login. The analysis is free at any account size; only the file download is a paid one-time unlock.
+Yes. SafeUnfollow reads Instagram's official data export, so there is no login. The analysis is free at any account size; only the file download takes Pro, a paid one-time pass.
 
 **Do I need to install anything?**
 No. It runs in your browser. There is no browser extension, and nothing runs inside your Instagram session.

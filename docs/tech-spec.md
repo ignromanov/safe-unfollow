@@ -3,12 +3,12 @@ layout: default
 title: "How the Instagram Unfollow Tracker Works: Architecture"
 description: 'How the tracker works: 100% local processing, IndexedDB columnar storage, BitSet filtering, and how it is built to hold 1M+ accounts.'
 permalink: /tech-spec/
-last_updated: 2026-11-09
+last_updated: 2026-12-01
 ---
 
 # Technical Specification
 
-**Version:** 1.7.1
+**Version:** 1.8.0
 
 ## 1. Project Overview
 
@@ -204,7 +204,7 @@ Each row is a claim we make elsewhere, with how it was established and what it d
 | Shows the follow date the export recorded | Dates are read from the export's own `timestamp` fields | [PR #288](https://github.com/ignromanov/safe-unfollow/pull/288) | 2026-10-25 | Only what the file recorded; no date is inferred |
 | Open source (AGPL-3.0), archived with a DOI | Each release is deposited on Zenodo | [doi.org/10.5281/zenodo.22663615](https://doi.org/10.5281/zenodo.22663615) | since 2026-09-08 | The DOI always resolves to the newest version |
 | Available in 10 languages | The locale list the build prerenders | `src/config/languages.ts` | current | Legal pages are in English only |
-| Every badge and filter is free at any export size | Only saving the full list as a file is paid | `src/lib/export/` | current | Exporting the full list is a one-time purchase, priced by country |
+| Every badge and filter is free at any export size | Only saving the full list as a file is paid | `src/lib/export/` | current | Exporting the full list takes Pro, a one-time payment for 30 days or a year at one price worldwide, shown in the buyer's currency |
 
 ### Optimization Strategies
 - **Columnar storage**: 40x space reduction vs row-based
@@ -380,4 +380,4 @@ npm run code:check   # lint:strict + type-check
 
 ---
 
-*This specification reflects v1.7.1 architecture. See CHANGELOG.md for version history.*
+*This specification reflects v1.8.0 architecture. See CHANGELOG.md for version history.*

@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import resultsEN from '@/locales/en/results.json';
 import { createI18nMock } from '@/__tests__/utils/mockI18n';
@@ -28,7 +28,7 @@ vi.mock('@/lib/stats', async importOriginal => {
 
 import { LicenseDialog } from '@/components/export/LicenseDialog';
 import { activateLicense } from '@/lib/export/license';
-import { getStoredLicense, resetUnlockCache, storeLicense } from '@/lib/export/unlock';
+import { getProPlan, getStoredLicense, resetUnlockCache, storeLicense } from '@/lib/export/unlock';
 import { analytics } from '@/lib/stats';
 
 const KEY = '38b1460a-5104-4067-a91d-77b872934d51';
@@ -43,6 +43,11 @@ describe('LicenseDialog', () => {
     vi.clearAllMocks();
   });
 
+  afterEach(() => {
+    document.documentElement.classList.remove('su-pro', 'su-pro-checking', 'su-pro-pop');
+    delete window.__suPro;
+  });
+
   it('should activate immediately when opened with a key from the redirect', async () => {
     vi.mocked(activateLicense).mockResolvedValue({ ok: true, instanceId: INSTANCE });
 
@@ -52,9 +57,52 @@ describe('LicenseDialog', () => {
       expect(activateLicense).toHaveBeenCalledWith(KEY);
     });
     await waitFor(() => {
-      expect(getStoredLicense()).toEqual({ v: 1, key: KEY, instanceId: INSTANCE });
+      expect(getStoredLicense()).toEqual({
+        v: 1,
+        key: KEY,
+        instanceId: INSTANCE,
+        validatedAt: expect.any(Number),
+        plan: 'lifetime',
+      });
     });
     expect(analytics.purchaseSuccess).toHaveBeenCalled();
+    // Our ad slots hide, Auto ads go and GA4 stops on this page now (v1.8 · 08). The ad
+    // scripts already loaded here stay until a reload: applyProNow cannot unload them.
+    expect(document.documentElement.classList.contains('su-pro')).toBe(true);
+  });
+
+  describe('the plan the key was bought as (v1.8 · 03 ключ Pro)', () => {
+    beforeEach(() => {
+      vi.stubEnv('VITE_DODO_PRODUCT_MONTH', 'pdt_month');
+      vi.stubEnv('VITE_DODO_PRODUCT_YEAR', 'pdt_year');
+    });
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it('should store the pass plan the activation named', async () => {
+      vi.mocked(activateLicense).mockResolvedValue({
+        ok: true,
+        instanceId: INSTANCE,
+        productId: 'pdt_year',
+      });
+
+      render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={vi.fn()} />);
+
+      await screen.findByRole('heading', { name: resultsEN.export.license.successTitle });
+      expect(getStoredLicense()).toMatchObject({ plan: 'year' });
+      expect(getProPlan()).toBe('year');
+    });
+
+    it('should store lifetime when the activation named no product', async () => {
+      vi.mocked(activateLicense).mockResolvedValue({ ok: true, instanceId: INSTANCE });
+
+      render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={vi.fn()} />);
+
+      await screen.findByRole('heading', { name: resultsEN.export.license.successTitle });
+      expect(getStoredLicense()).toMatchObject({ plan: 'lifetime' });
+    });
   });
 
   it('should confirm the unlock instead of closing itself', async () => {
@@ -63,7 +111,9 @@ describe('LicenseDialog', () => {
 
     render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={onOpenChange} />);
 
-    expect(await screen.findByText(resultsEN.export.license.successTitle)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: resultsEN.export.license.successTitle })
+    ).toBeInTheDocument();
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
   });
 
@@ -77,7 +127,9 @@ describe('LicenseDialog', () => {
 
       render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={vi.fn()} />);
 
-      expect(await screen.findByText(resultsEN.export.license.successTitle)).toBeInTheDocument();
+      expect(
+        await screen.findByRole('heading', { name: resultsEN.export.license.successTitle })
+      ).toBeInTheDocument();
       expect(screen.getAllByRole('heading')).toHaveLength(1);
       expect(screen.queryByText(resultsEN.export.license.title)).not.toBeInTheDocument();
     });
@@ -115,6 +167,7 @@ describe('LicenseDialog', () => {
     );
     expect(analytics.licenseError).toHaveBeenCalledWith('limit_reached');
     expect(getStoredLicense()).toBeNull();
+    expect(document.documentElement.classList.contains('su-pro')).toBe(false);
   });
 
   it('should show the not-found message for an unknown key', async () => {
@@ -175,6 +228,112 @@ describe('LicenseDialog', () => {
       resultsEN.export.license.errorFormat
     );
     expect(activateLicense).not.toHaveBeenCalled();
+  });
+
+  // ProKeyDialog: the field is labelled, and a rejected key marks it invalid.
+  it('should label the key field and mark it invalid when the key is rejected', async () => {
+    const user = userEvent.setup();
+    render(<LicenseDialog open initialKey={null} source="manual" onOpenChange={vi.fn()} />);
+
+    const field = screen.getByRole('textbox', { name: resultsEN.export.license.keyInputLabel });
+    expect(field).not.toHaveAttribute('aria-invalid');
+
+    await user.type(field, 'nope');
+    await user.click(screen.getByRole('button', { name: resultsEN.export.license.submit }));
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  // The form's Submit belongs to the form: once Pro is on, only Done/Continue remain.
+  it('should not offer Submit again once a typed key turned Pro on', async () => {
+    const user = userEvent.setup();
+    vi.mocked(activateLicense).mockResolvedValue({ ok: true, instanceId: INSTANCE });
+    render(<LicenseDialog open initialKey={null} source="manual" onOpenChange={vi.fn()} />);
+
+    await user.type(screen.getByRole('textbox'), KEY);
+    await user.click(screen.getByRole('button', { name: resultsEN.export.license.submit }));
+
+    await screen.findByRole('heading', { name: resultsEN.export.license.successTitle });
+    expect(
+      screen.queryByRole('button', { name: resultsEN.export.license.submit })
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(resultsEN.export.license.earlierNote)).not.toBeInTheDocument();
+  });
+
+  // ProChip motion: the header chip loops while a key is checked, pops once after.
+  it('should mark the page while a key is checked and once it turned Pro on', async () => {
+    let finish: (value: { ok: true; instanceId: string }) => void = () => {};
+    vi.mocked(activateLicense).mockReturnValue(
+      new Promise(resolve => {
+        finish = resolve;
+      })
+    );
+    render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(document.documentElement.classList.contains('su-pro-checking')).toBe(true);
+    });
+    finish({ ok: true, instanceId: INSTANCE });
+
+    await waitFor(() => {
+      expect(document.documentElement.classList.contains('su-pro-checking')).toBe(false);
+    });
+    expect(document.documentElement.classList.contains('su-pro-pop')).toBe(true);
+  });
+
+  // F4: the copy of a redirect key that survives a reload ends with the activation,
+  // whatever its outcome — never kept for a retry (velum-cdpo, 2026-11-30).
+  describe('the pending checkout key', () => {
+    const PENDING = 'su-pro-pending-key';
+
+    beforeEach(() => {
+      sessionStorage.setItem(PENDING, KEY);
+    });
+
+    afterEach(() => {
+      sessionStorage.clear();
+    });
+
+    it.each([
+      ['a success', { ok: true, instanceId: INSTANCE }],
+      ['a negative', { ok: false, reason: 'not_found' }],
+      ['a timeout', { ok: false, reason: 'network' }],
+    ] as const)('should be gone after %s', async (_, result) => {
+      vi.mocked(activateLicense).mockResolvedValue(result);
+
+      render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={vi.fn()} />);
+
+      await waitFor(() => {
+        expect(activateLicense).toHaveBeenCalledTimes(1);
+      });
+      await waitFor(() => {
+        expect(sessionStorage.getItem(PENDING)).toBeNull();
+      });
+    });
+
+    it('should stay while the activation is in flight', async () => {
+      vi.mocked(activateLicense).mockReturnValue(new Promise(() => {}));
+
+      render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={vi.fn()} />);
+
+      await waitFor(() => {
+        expect(activateLicense).toHaveBeenCalledTimes(1);
+      });
+      expect(sessionStorage.getItem(PENDING)).toBe(KEY);
+    });
+
+    it('should be gone when this device already holds the key', async () => {
+      storeLicense(KEY, INSTANCE);
+      const onOpenChange = vi.fn();
+
+      render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={onOpenChange} />);
+
+      await waitFor(() => {
+        expect(onOpenChange).toHaveBeenCalledWith(false);
+      });
+      expect(sessionStorage.getItem(PENDING)).toBeNull();
+    });
   });
 
   it('should report a manual activation as restored, not as a purchase', async () => {
@@ -240,7 +399,13 @@ describe('LicenseDialog', () => {
       expect(activateLicense).toHaveBeenCalledWith(OTHER_KEY);
     });
     await waitFor(() => {
-      expect(getStoredLicense()).toEqual({ v: 1, key: OTHER_KEY, instanceId: OTHER_INSTANCE });
+      expect(getStoredLicense()).toEqual({
+        v: 1,
+        key: OTHER_KEY,
+        instanceId: OTHER_INSTANCE,
+        validatedAt: expect.any(Number),
+        plan: 'lifetime',
+      });
     });
   });
 
@@ -271,11 +436,10 @@ describe('LicenseDialog', () => {
     render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={vi.fn()} />);
 
     // Radix portals DialogContent into document.body, not the RTL container.
-    // The description stays fixed (not "Activating…") so the role="status"
-    // region is the only element announcing that state change — otherwise a
-    // screen reader would hear "Activating…" twice.
+    // ProCheckout step 3: the description says what is happening, not the button's
+    // "Turning on…", so the role="status" region is the only one announcing it.
     expect(document.body.querySelector('[data-slot="dialog-description"]')).toHaveTextContent(
-      resultsEN.export.paywall.instantNote
+      resultsEN.export.license.checkingBodyRedirect
     );
 
     await waitFor(() => {
@@ -295,7 +459,7 @@ describe('LicenseDialog', () => {
 
     render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={vi.fn()} />);
 
-    await screen.findByText(resultsEN.export.license.successTitle);
+    await screen.findByRole('heading', { name: resultsEN.export.license.successTitle });
     expect(screen.queryByText(KEY)).not.toBeInTheDocument();
     expect(screen.getByText(new RegExp(KEY.slice(-4)))).toBeInTheDocument();
   });

@@ -1,15 +1,9 @@
+import { useEffect, useId, useRef, useState } from 'react';
 import { Globe, ChevronDown } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
-import { useIsClient } from '@/hooks/useIsClient';
 import { persistLanguageSync } from '@/lib/store';
 import { SUPPORTED_LANGUAGES, LANGUAGE_NAMES, type SupportedLanguage } from '@/locales';
 import { detectLanguageFromPathname } from '@/config/languages';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { analytics } from '@/lib/analytics';
 import { useTranslation } from 'react-i18next';
 
@@ -34,14 +28,43 @@ function getPathWithoutLang(pathname: string): string {
 export function LanguageSwitcher() {
   const { t } = useTranslation('common');
   const location = useLocation();
-
-  // Prevent hydration mismatch - Radix generates different IDs on server vs client
-  const mounted = useIsClient();
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const menuId = useId();
 
   // Get currentLanguage from URL synchronously (source of truth)
   const currentLanguage = detectLanguageFromPathname(location.pathname);
 
+  useEffect(() => {
+    if (!open) return;
+
+    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open]);
+
   const handleLanguageChange = (lang: SupportedLanguage) => {
+    setOpen(false);
     analytics.languageChange(lang);
 
     // Persist language SYNCHRONOUSLY before navigation.
@@ -57,39 +80,85 @@ export function LanguageSwitcher() {
     window.location.href = newPath || '/';
   };
 
-  // HYDRATION FIX: Use suppressHydrationWarning on the trigger button
-  // Radix adds attributes (id, aria-haspopup, data-state) on client that don't exist in SSG HTML
-  // We can't avoid this mismatch, but we can suppress the warning since it's benign
+  const focusItem = (index: number) => {
+    const count = SUPPORTED_LANGUAGES.length;
+    const normalized = ((index % count) + count) % count;
+    itemRefs.current[normalized]?.focus();
+  };
+
+  const handleTriggerKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      setOpen(true);
+      const targetIndex = event.key === 'ArrowDown' ? 0 : SUPPORTED_LANGUAGES.length - 1;
+      requestAnimationFrame(() => focusItem(targetIndex));
+    }
+  };
+
+  const handleMenuKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const currentIndex = itemRefs.current.findIndex(el => el === document.activeElement);
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      focusItem(currentIndex + 1);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      focusItem(currentIndex <= 0 ? SUPPORTED_LANGUAGES.length - 1 : currentIndex - 1);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      focusItem(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      focusItem(SUPPORTED_LANGUAGES.length - 1);
+    } else if (event.key === 'Tab') {
+      setOpen(false);
+    }
+  };
+
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          className="cursor-pointer flex items-center gap-1.5 p-3 md:px-3 md:py-2 rounded-2xl hover:bg-[oklch(0.5_0_0_/_0.05)] transition-colors text-zinc-500"
+    <div ref={containerRef} className="relative">
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={() => setOpen(prev => !prev)}
+        onKeyDown={handleTriggerKeyDown}
+        // The header's control recipe (Header.tsx CONTROL + QUIET), kept in step by hand.
+        className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:min-h-9"
+        aria-label={t('language.changeLanguage')}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+      >
+        <Globe size={20} />
+        <span className="hidden md:inline text-xs font-bold uppercase">{currentLanguage}</span>
+        <ChevronDown size={14} className="hidden md:block" />
+      </button>
+      {open && (
+        <div
+          id={menuId}
+          role="menu"
           aria-label={t('language.changeLanguage')}
-          suppressHydrationWarning
+          onKeyDown={handleMenuKeyDown}
+          className="absolute end-0 top-full mt-1 z-50 min-w-[140px] overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md"
         >
-          <Globe size={20} />
-          <span className="hidden md:inline text-xs font-bold uppercase">{currentLanguage}</span>
-          <ChevronDown size={14} className="hidden md:block" />
-        </button>
-      </DropdownMenuTrigger>
-      {/* Only render dropdown content after mount to avoid Radix ID issues */}
-      {mounted && (
-        <DropdownMenuContent align="end" className="min-w-[140px]">
-          {SUPPORTED_LANGUAGES.map(lang => (
-            <DropdownMenuItem
+          {SUPPORTED_LANGUAGES.map((lang, index) => (
+            <button
               key={lang}
+              ref={el => {
+                itemRefs.current[index] = el;
+              }}
+              type="button"
+              role="menuitem"
               onClick={() => handleLanguageChange(lang)}
-              className={`cursor-pointer ${
+              className={`relative flex w-full cursor-pointer items-center rounded-sm px-2 py-1.5 text-sm outline-none select-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground ${
                 currentLanguage === lang ? 'bg-primary/10 text-primary-strong font-bold' : ''
               }`}
             >
-              <span className="uppercase text-xs font-bold w-6">{lang}</span>
+              <span className="uppercase text-xs font-bold w-6 text-start">{lang}</span>
               <span className="ms-2">{LANGUAGE_NAMES[lang]}</span>
-            </DropdownMenuItem>
+            </button>
           ))}
-        </DropdownMenuContent>
+        </div>
       )}
-    </DropdownMenu>
+    </div>
   );
 }

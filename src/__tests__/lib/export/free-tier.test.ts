@@ -4,7 +4,7 @@ import {
   FREE_EXPORT_ROWS,
   PAYWALL_MIN_RATIO,
   PAYWALL_MIN_ROWS,
-  freeReportSampleLimit,
+  freeSampleLimit,
   isFreeExportCapped,
 } from '@/lib/export/free-tier';
 
@@ -64,31 +64,29 @@ describe('free export cap', () => {
       for (const size of [0, 1, 9, 10, 11, 25, 29, 30, 31, 100, 1_000_000]) {
         const capped = isFreeExportCapped(null, size);
 
-        expect(freeReportSampleLimit(null, size), `all ${size}`).toBe(
-          capped ? FREE_EXPORT_ROWS : null
-        );
+        expect(freeSampleLimit(null, size), `all ${size}`).toBe(capped ? FREE_EXPORT_ROWS : null);
       }
       for (const size of [0, 10, 30, 31]) {
         const view = range(size);
         const capped = isFreeExportCapped(view, 5000);
 
-        expect(freeReportSampleLimit(view, 5000), `filtered ${size}`).toBe(
+        expect(freeSampleLimit(view, 5000), `filtered ${size}`).toBe(
           capped ? FREE_EXPORT_ROWS : null
         );
       }
     });
 
     it('hands over the whole view at exactly the threshold', () => {
-      expect(freeReportSampleLimit(null, PAYWALL_MIN_ROWS)).toBeNull();
+      expect(freeSampleLimit(null, PAYWALL_MIN_ROWS)).toBeNull();
     });
 
     it('limits to the free slice as soon as it does sell', () => {
-      expect(freeReportSampleLimit(null, PAYWALL_MIN_ROWS + 1)).toBe(FREE_EXPORT_ROWS);
+      expect(freeSampleLimit(null, PAYWALL_MIN_ROWS + 1)).toBe(FREE_EXPORT_ROWS);
     });
 
     it('reads the filtered view, not the dataset, when a filter is active', () => {
       // A dataset of thousands seen through a three-row filter is a complete file.
-      expect(freeReportSampleLimit([4, 8, 15], 5000)).toBeNull();
+      expect(freeSampleLimit([4, 8, 15], 5000)).toBeNull();
     });
   });
 });

@@ -34,6 +34,7 @@
     "logoAria": "SafeUnfollow.app — Ke halaman utama",
     "clearDataTitle": "Hapus semua data?",
     "clearDataDescription": "Ini akan menghapus semua data Instagram yang dimuat dan mengembalikan Anda ke halaman utama. Tindakan ini tidak dapat dibatalkan.",
+    "clearDataFailed": "Data Anda tidak terhapus. Data masih ada di browser ini. Muat ulang halaman dan coba lagi. Jika tidak berhasil, hapus data situs ini di pengaturan browser.",
     "deleteData": "Hapus Data"
   },
   "footer": {
@@ -70,5 +71,109 @@
   },
   "ads": {
     "label": "Iklan"
+  },
+  "pro": {
+    "header": {
+      "button": "Pro",
+      "activeAria": "Pro aktif, buka Pro Anda"
+    },
+    "sheet": {
+      "title": {
+        "header": "Ekspor lengkap, bebas iklan",
+        "export": "Ekspor lengkap",
+        "ads": "Bebas iklan",
+        "expired": "Paket Pro Anda sudah berakhir"
+      },
+      "included": {
+        "export": "Ekspor lengkap",
+        "adFree": "Skrip iklan dan Google Analytics"
+      },
+      "soonHeading": "Segera hadir",
+      "soonTag": "segera",
+      "soon": {
+        "queue": {
+          "title": "Antrean pembersihan, satu per satu",
+          "hint": "Telusuri akun yang ingin Anda berhenti ikuti satu per satu, tanpa kehilangan posisi terakhir."
+        },
+        "no_daily_limit": {
+          "title": "Tanpa batas harian untuk antrean",
+          "hint": "Antrean gratis akan memiliki batas harian. Pro tidak."
+        },
+        "suggestions": {
+          "title": "“Siapa yang lebih dulu berhenti Anda ikuti”",
+          "hint": "Daftar singkat yang diurutkan dari ekspor Anda sendiri, dihitung di browser ini."
+        },
+        "smart_lists": {
+          "title": "Daftar siap pakai",
+          "hint": "Kelompok yang dibuat dari ekspor Anda sendiri, misalnya bertahun-tahun mengikuti tanpa diikuti balik, atau permintaan yang tertunda lebih dari setahun."
+        },
+        "date_sort": {
+          "title": "Urutkan menurut tanggal mengikuti",
+          "hint": "Lihat siapa yang Anda ikuti paling awal dan paling baru."
+        }
+      },
+      "planLegend": "Pilih paket",
+      "plan": {
+        "month": "30 hari",
+        "year": "1 tahun",
+        "yearNote": "Ekspor lagi kapan saja selama setahun. Fitur baru ikut masuk begitu dirilis.",
+        "monthNote": "Cukup untuk satu ekspor"
+      },
+      "currencyNote": "Saat pembayaran, jumlahnya ditampilkan dalam mata uang Anda.",
+      "terms": "Sekali bayar. Tanpa perpanjangan otomatis. Tanpa login Instagram.",
+      "refund": "Berubah pikiran? Kirim email ke {{email}} dalam 14 hari dan kami kembalikan uang Anda sepenuhnya.",
+      "pay": "Dapatkan Pro {{pass}} · {{price}}",
+      "opening": "Membuka pembayaran…",
+      "failed": "Pembayaran tidak terbuka — coba lagi",
+      "failedCause": "Halaman pembayaran tidak termuat. Periksa koneksi Anda dan coba lagi.",
+      "handoff": "Ekspor Instagram Anda tetap di browser ini. Halaman pembayaran tidak pernah melihatnya.",
+      "havePurchase": "Sudah membeli? Masukkan kunci Anda",
+      "close": "Tutup",
+      "forApp": "untuk SafeUnfollow.app",
+      "subtitle": {
+        "header": "Semua akun dalam ekspor Anda, bukan hanya 10 pertama. Bebas iklan di browser ini.",
+        "export": "Laporan gratis Anda memuat semua jumlah, tetapi hanya mencantumkan 10 akun pertama.",
+        "ads": "Selama Pro aktif, skrip iklan dan Google Analytics tidak dimuat di browser ini.",
+        "expired": "Pilih paket untuk membuka ekspor lengkap dan menyembunyikan iklan di browser ini lagi."
+      },
+      "givesHeading": "Yang Anda dapat dari Pro",
+      "nowWithPro": "sekarang · dengan Pro",
+      "includedDetail": {
+        "export": "Laporan, CSV, atau JSON",
+        "adFree": "Tidak dimuat selama Pro aktif"
+      },
+      "value": {
+        "exportNow": "10",
+        "exportPro": "Semua",
+        "adsNow": "Aktif",
+        "adsPro": "Nonaktif"
+      },
+      "handoffNote": "Halaman itu menerima negara, bahasa, perangkat, dan alamat untuk kembali ke sini. Kartu dan metode pembayaran lokal ditampilkan di halaman berikutnya.",
+      "summaryTerms": "Sekali bayar, tanpa perpanjangan otomatis",
+      "notNow": "Nanti saja",
+      "soonSummary": "Fitur lain segera hadir"
+    },
+    "status": {
+      "title": "Pro Anda",
+      "body": "Ekspor lengkap terbuka di browser ini, dan iklan tetap tersembunyi selama Pro aktif.",
+      "otherKey": "Masukkan kunci lain",
+      "portal": "Temukan kunci saya",
+      "meta": "{{plan}} · browser ini",
+      "planLifetime": "Tanpa batas waktu",
+      "state": {
+        "export": "kapan saja",
+        "adFree": "tidak dimuat",
+        "adFreeNextLoad": "setelah dimuat ulang"
+      },
+      "keyLabel": "Kunci Anda",
+      "checking": "Memeriksa kunci Anda…"
+    },
+    "lapsed": {
+      "text": "Pro sudah tidak aktif",
+      "renew": "Perpanjang",
+      "dismiss": "Sembunyikan"
+    },
+    "removeAds": "Hapus iklan",
+    "loadFailed": "Gagal memuat. Periksa koneksi Anda, lalu muat ulang halaman."
   }
 }

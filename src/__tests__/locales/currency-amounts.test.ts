@@ -30,12 +30,12 @@ function* strings(value: unknown, path = ''): Generator<[string, string]> {
   }
 }
 
-// The price is per country and resolved in the browser: Rp50.000 in Jakarta,
-// ₹200 in Delhi, ₱150 in Manila, $7 everywhere else (`country-price.ts`). A
-// bundle cannot hold any of those, because a bundle is chosen by *language*
-// and the price is chosen by *country* — and the two do not line up. Indian
-// and Philippine readers are served the English bundle; an Indonesian-speaking
-// reader in the Netherlands is served `id` and charged $7.
+// The price used to be per country (Rp50.000 in Jakarta, ₹200 in Delhi, ₱150
+// in Manila, $7 elsewhere), and a bundle could hold none of those, because a
+// bundle is chosen by *language* and the price was chosen by *country*. Since
+// v1.8 · 07 · цены (код) there is one dollar price per pass, but it is still
+// formatted per locale (`formatPassPrice`: `$7.99`, `7,99 $`) and still set in
+// Dodo's dashboard, so a bundle that spells it out drifts the day either moves.
 //
 // So the rule is not "the bundles agree on one number", which is what this
 // repo used to enforce. It is that a bundle names no amount at all: the copy

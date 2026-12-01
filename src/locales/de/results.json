@@ -7,6 +7,9 @@
     "showingMany": "Zeige {{filtered}} von {{total}} — {{count}} Filter",
     "showingAll": "Zeige {{total}} Accounts"
   },
+  "loading": {
+    "status": "Deine Ergebnisse werden geladen"
+  },
   "sample": {
     "banner": "Demo-Daten anzeigen",
     "hint": "Dies sind Beispieldaten, um die App zu erkunden.",
@@ -171,47 +174,23 @@
   },
   "export": {
     "trigger": "Exportieren",
-    "freeHint": "Kostenlos — ein Bericht mit den ersten {{rows}} Konten",
-    "saved": {
-      "capped": "{{filename}} gespeichert — die ersten {{rows}} von {{total}} Konten",
-      "full": "{{filename}} gespeichert — alle {{total}} Konten"
-    },
-    "paywall": {
-      "listLabel": "Konten in dieser Auswahl",
-      "legendSample": "Schon deins — die ersten {{rows}}",
-      "legendRest": "Der Rest deiner Liste",
-      "gap": "Dein kostenloser Bericht zeigt alle Zahlen, listet aber nur die ersten {{rows}} Konten. Der Export listet alle {{total}} — als Bericht, CSV oder JSON, eine Zahlung, kein Abo.",
-      "cta": "Export freischalten — {{price}}",
-      "opening": "Bezahlseite wird geöffnet…",
-      "failed": "Die Bezahlseite hat sich nicht geöffnet — erneut versuchen",
-      "failedCause": "Die Bezahlseite wurde nicht geladen. Prüfe deine Verbindung und versuche es erneut.",
-      "dismiss": "Jetzt nicht",
-      "subtitle": "Vergleichbare Tracker kosten {{rivals}} im Monat, solange du deine Follower im Blick behalten willst. Hier sind es {{price}}, einmalig, für die Datei selbst.",
-      "terms": "Einmalig {{price}}. Für bis zu 3 Browser.",
-      "refund": "Nicht das, was du erwartet hast? Schreib innerhalb von 30 Tagen an {{email}}, und wir erstatten dir den Betrag.",
-      "instantNote": "Sofortige Freischaltung nach dem Kauf"
-    },
-    "checkout": {
-      "privacy": "Dein Instagram-Export bleibt in diesem Browser. Die Bezahlseite sieht ihn nie.",
-      "summary": "{{rows}} Konten · Bericht + CSV + JSON · {{price}}, einmalig.",
-      "methods": "Karten und lokale Zahlungsmethoden erscheinen auf der nächsten Seite."
-    },
+    "freeHint": "Kostenlos: die ersten {{rows}} Konten, in jedem Format",
     "license": {
-      "title": "Export freischalten",
-      "activating": "Wird freigeschaltet…",
-      "manualDescription": "Gib den Lizenzschlüssel aus deiner Kauf-E-Mail ein, um den Export in diesem Browser freizuschalten.",
-      "placeholder": "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX",
-      "submit": "Diesen Browser freischalten",
+      "title": "Pro in diesem Browser aktivieren",
+      "activating": "Wird aktiviert…",
+      "manualDescription": "Füge den Schlüssel aus deiner Kauf-E-Mail ein.",
+      "placeholder": "Schlüssel einfügen…",
+      "submit": "Pro aktivieren",
       "retry": "Erneut versuchen",
       "havePurchase": "Bereits gekauft? Gib deinen Schlüssel ein",
       "errorFormat": "Das sieht nicht wie ein Lizenzschlüssel aus. Überprüfe den Schlüssel in deiner Kauf-E-Mail.",
       "errorNotFound": "Wir konnten diesen Lizenzschlüssel nicht finden. Überprüfe den Schlüssel in deiner Kauf-E-Mail.",
-      "errorGeneric": "Aktivierung fehlgeschlagen. Überprüfe deine Verbindung und versuche es erneut.",
-      "successTitle": "Export freigeschaltet",
-      "successBody": "Dieser Browser kann deine Liste jetzt so oft exportieren, wie du willst: als Bericht, CSV oder JSON.",
+      "errorGeneric": "Die Schlüsselprüfung war nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+      "successTitle": "Pro ist aktiv",
+      "successBody": "Der vollständige Export ist in diesem Browser freigeschaltet, und Werbung bleibt ausgeblendet, solange Pro aktiv ist.",
       "successMeta": "Einmaliger Kauf · kein Abo",
       "keyLabel": "Dein Schlüssel",
-      "keyNote": "In diesem Browser gespeichert. Dein Schlüssel funktioniert in bis zu 3 Browsern — der Link in deiner Kauf-E-Mail schaltet den nächsten frei.",
+      "keyNote": "In diesem Browser gespeichert. Der Link in deiner Kauf-E-Mail aktiviert Pro in einem anderen Browser. Gib deinen Schlüssel nicht weiter — er funktioniert wie ein Passwort.",
       "continue": "Format wählen",
       "done": "Fertig",
       "enterManually": "Schlüssel manuell eingeben",
@@ -220,16 +199,35 @@
       "blockedAction": "Schreib uns an {{email}} und nenne deinen Schlüssel. Wenn wir keinen Browser freigeben können, erstatten wir dir den Kaufpreis vollständig.",
       "revokedTitle": "Dieser Schlüssel ist nicht mehr aktiv",
       "revokedBody": "Er wurde deaktiviert oder erstattet. Falls das unerwartet ist, schreib an {{email}} und nenne den Schlüssel — mehr brauchen wir nicht.",
-      "emailSupport": "Support anschreiben"
+      "emailSupport": "Support anschreiben",
+      "paste": "Einfügen",
+      "cantFindKey": "Schlüssel nicht gefunden? Öffne deine Kaufseite",
+      "saveKey": "Schlüssel kopieren",
+      "keyCopied": "Kopiert",
+      "keyInputLabel": "Schlüssel",
+      "earlierNote": "Ein Schlüssel aus einem früheren Export-Kauf funktioniert auch. Er aktiviert Pro ohne Enddatum.",
+      "checkingTitle": "Pro wird aktiviert",
+      "checkingBodyRedirect": "Zahlung erhalten. Wir prüfen deinen Schlüssel; gesendet wird nur der Schlüssel.",
+      "checkingBodyManual": "Wir prüfen deinen Schlüssel; gesendet wird nur der Schlüssel.",
+      "stepKey": "Schlüssel wird geprüft",
+      "stepAds": "Werbeskripte werden ausgeschaltet",
+      "successTitleWord": "aktiv",
+      "planMonth": "30 Tage",
+      "planYear": "1 Jahr",
+      "planLifetime": "Ohne Enddatum",
+      "itemExport": "Vollständiger Export: Bericht, CSV oder JSON, so oft du willst",
+      "itemAds": "Werbung auf dieser Seite ist jetzt ausgeblendet. Nach dem Neuladen der Seite laden Werbeskripte und Google Analytics gar nicht mehr.",
+      "openPortal": "Kaufseite öffnen",
+      "planMeta": "{{plan}} · in diesem Browser"
     },
     "dialog": {
-      "title": "Konten exportieren",
+      "title": "Format wählen",
       "rowCount": "{{count}} Konten werden exportiert",
-      "csv": "CSV herunterladen",
-      "json": "JSON herunterladen",
+      "csv": "Tabelle (CSV)",
+      "json": "JSON",
       "csvHint": "Öffnet sich in Excel, Google Sheets und Numbers",
       "jsonHint": "Für Skripte und eigene Tools",
-      "html": "Bericht herunterladen",
+      "html": "Bericht (HTML)",
       "htmlHint": "Öffnet sich im Browser auf Handy oder Computer. Drucke ihn, um ein PDF zu speichern.",
       "htmlCeiling": "Der Bericht listet bis zu {{max}} Konten. Die CSV enthält alle {{count}}.",
       "datesNote": "Ein leeres Datum heißt, dass wir in deiner Datei für dieses Konto kein Datum gefunden haben.",
@@ -242,7 +240,13 @@
       "savedWhere": "Schau in deinem Downloads-Ordner nach. Auf dem iPhone findest du sie unter „Dateien › Downloads“.",
       "done": "Fertig",
       "again": "Erneut exportieren",
-      "error": "Export fehlgeschlagen. Bitte versuche es erneut."
+      "error": "Export fehlgeschlagen. Bitte versuche es erneut.",
+      "recommended": "Empfohlen",
+      "download": "Herunterladen",
+      "downloadSample": "Die ersten {{rows}} kostenlos herunterladen",
+      "upgrade": "Vollständigen Export mit Pro holen",
+      "sampleNote": "Kostenlos: die ersten {{rows}} von {{count}} Konten. Mit Pro: alle {{count}}.",
+      "savedSampleBody": "{{filename}} — die ersten {{rows}} von {{total}} Konten."
     },
     "report": {
       "title": "SafeUnfollow-Bericht",
@@ -273,7 +277,7 @@
         "body": "Diese Datei listet {{shown}} von {{total}} Konten. Der vollständige Export enthält alle.",
         "more": "+{{count}} weitere im vollständigen Export",
         "cta": "Vollständigen Export holen",
-        "ctaSub": "In SafeUnfollow: Exportieren › Export freischalten. Einmal zahlen, kein Abo."
+        "ctaSub": "In SafeUnfollow: Exportieren › Vollständigen Export mit Pro holen. Eine Zahlung, keine automatische Verlängerung."
       },
       "privacyLine": "SafeUnfollow hat diesen Bericht in einem Browser erstellt und den zugrunde liegenden Instagram-Export nirgendwohin gesendet."
     }

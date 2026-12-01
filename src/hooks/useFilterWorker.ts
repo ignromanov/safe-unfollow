@@ -48,6 +48,8 @@ interface UseFilterWorkerResult {
   hasError: boolean;
   /** Error message if initialization failed */
   error: string | null;
+  /** Run initialization again (the reader's retry after a failed or stalled init). */
+  retry: () => void;
 }
 
 /**
@@ -63,6 +65,7 @@ export function useFilterWorker(options: UseFilterWorkerOptions): UseFilterWorke
   const apiRef = useRef<Comlink.Remote<FilterWorkerApi> | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   // Initialize worker when fileHash changes
   useEffect(() => {
@@ -81,6 +84,8 @@ export function useFilterWorker(options: UseFilterWorkerOptions): UseFilterWorke
     }
 
     let isActive = true;
+    // A retry starts clean: a stale error would keep the fallback engine in charge.
+    setError(null);
 
     const initWorker = async () => {
       let timeoutId: ReturnType<typeof setTimeout> | undefined;
@@ -149,7 +154,9 @@ export function useFilterWorker(options: UseFilterWorkerOptions): UseFilterWorke
       }
       setIsReady(false);
     };
-  }, [fileHash]);
+  }, [fileHash, attempt]);
+
+  const retry = useCallback(() => setAttempt(n => n + 1), []);
 
   // Filter method that delegates to worker
   const filterToIndices = useCallback(
@@ -210,5 +217,6 @@ export function useFilterWorker(options: UseFilterWorkerOptions): UseFilterWorke
     isReady,
     hasError: error !== null,
     error,
+    retry,
   };
 }

@@ -30,18 +30,29 @@ describe('export-worker', () => {
   });
 
   it('should build a CSV blob for the csv format', async () => {
-    const result = await exportWorkerApi.buildExport({ format: 'csv' }, 'hash1', null, 100);
+    const result = await exportWorkerApi.buildExport(
+      { format: 'csv', sampleLimit: null },
+      'hash1',
+      null,
+      100
+    );
 
     expect(result).toBe(csvBlob);
-    expect(buildExportCsv).toHaveBeenCalledWith('hash1', null, 100, undefined);
+    expect(buildExportCsv).toHaveBeenCalledWith('hash1', null, 100, undefined, null);
     expect(buildExportJson).not.toHaveBeenCalled();
   });
 
   it('should build a JSON blob for the json format', async () => {
-    const result = await exportWorkerApi.buildExport({ format: 'json' }, 'hash1', [1, 2], 100);
+    const result = await exportWorkerApi.buildExport(
+      { format: 'json', sampleLimit: 10 },
+      'hash1',
+      [1, 2],
+      100
+    );
 
     expect(result).toBe(jsonBlob);
-    expect(buildExportJson).toHaveBeenCalledWith('hash1', [1, 2], 100, undefined);
+    // The free sample's limit reaches the builder (v1.8 · 11).
+    expect(buildExportJson).toHaveBeenCalledWith('hash1', [1, 2], 100, undefined, 10);
     expect(buildExportCsv).not.toHaveBeenCalled();
   });
 
@@ -65,7 +76,13 @@ describe('export-worker', () => {
       return csvBlob;
     });
 
-    await exportWorkerApi.buildExport({ format: 'csv' }, 'hash1', null, 1000, onProgress);
+    await exportWorkerApi.buildExport(
+      { format: 'csv', sampleLimit: null },
+      'hash1',
+      null,
+      1000,
+      onProgress
+    );
 
     expect(onProgress).toHaveBeenCalledWith({ processed: 500, total: 1000 });
   });

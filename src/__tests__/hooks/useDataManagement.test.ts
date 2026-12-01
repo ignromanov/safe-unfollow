@@ -1,51 +1,90 @@
 import 'fake-indexeddb/auto';
 import { renderHook, act } from '@testing-library/react';
-import { useDataManagement } from '@/hooks/useDataManagement';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Mock the store
+import { DB_CONFIG } from '@/lib/indexeddb/indexeddb-schema';
+
+/**
+ * velum-cdpo, 2026-12-01 (decision …-a-delete-that-can-fail-must-say-so-…): the dialog
+ * promises a deletion that "cannot be undone", and a shared-device reader relies on it. Since
+ * #364 the IndexedDB clear lives in a lazy chunk; when that chunk failed (offline, a rotated
+ * hash) the store was cleared, the export stayed in IndexedDB, and nothing said so.
+ */
+
 const mockClearData = vi.fn();
 const mockSetUploadInfo = vi.fn();
 
 vi.mock('@/lib/store', () => ({
-  useAppStore: vi.fn(selector => {
-    const state = {
-      clearData: mockClearData,
-      setUploadInfo: mockSetUploadInfo,
-    };
-    return selector(state);
-  }),
+  useAppStore: vi.fn(selector =>
+    selector({ clearData: mockClearData, setUploadInfo: mockSetUploadInfo })
+  ),
 }));
 
+const DB = DB_CONFIG.name;
+
+/** A database holding one record, as an uploaded export leaves it. */
+function seed(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('files');
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction('files', 'readwrite');
+      tx.objectStore('files').put({ name: 'export' }, 'hash1');
+      tx.oncomplete = () => resolve(db);
+      tx.onerror = () => reject(tx.error);
+    };
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function databaseExists(): Promise<boolean> {
+  return (await indexedDB.databases()).some(d => d.name === DB);
+}
+
+async function loadHook(clearCache: 'resolves' | 'chunk-fails') {
+  vi.resetModules();
+  vi.doMock('@/lib/indexeddb/clear-cache', () => {
+    if (clearCache === 'chunk-fails') throw new TypeError('Importing a module script failed.');
+    return { clearIndexedDBCache: vi.fn(async () => {}) };
+  });
+  const mod = await import('@/hooks/useDataManagement');
+  return renderHook(() => mod.useDataManagement()).result;
+}
+
 describe('useDataManagement', () => {
-  beforeEach(() => {
+  let held: IDBDatabase | null = null;
+
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await new Promise<void>(resolve => {
+      const r = indexedDB.deleteDatabase(DB);
+      r.onsuccess = r.onerror = () => resolve();
+    });
   });
 
-  it('should return handleClearData function', () => {
-    const { result } = renderHook(() => useDataManagement());
-
-    expect(result.current.handleClearData).toBeDefined();
-    expect(typeof result.current.handleClearData).toBe('function');
+  afterEach(() => {
+    held?.close();
+    held = null;
+    vi.doUnmock('@/lib/indexeddb/clear-cache');
   });
 
-  it('should call clearData when handleClearData is called', () => {
-    const { result } = renderHook(() => useDataManagement());
+  it('names the database the schema opens', async () => {
+    const { USER_DATABASE } = await import('@/hooks/useDataManagement');
+    expect(USER_DATABASE).toBe(DB_CONFIG.name);
+  });
 
-    act(() => {
-      result.current.handleClearData();
+  it('clears IndexedDB first, then the store, and reports success', async () => {
+    const result = await loadHook('resolves');
+    const { clearIndexedDBCache } = await import('@/lib/indexeddb/clear-cache');
+
+    let ok: boolean | undefined;
+    await act(async () => {
+      ok = await result.current.handleClearData();
     });
 
+    expect(ok).toBe(true);
     expect(mockClearData).toHaveBeenCalledTimes(1);
-  });
-
-  it('should call setUploadInfo with reset values when handleClearData is called', () => {
-    const { result } = renderHook(() => useDataManagement());
-
-    act(() => {
-      result.current.handleClearData();
-    });
-
-    expect(mockSetUploadInfo).toHaveBeenCalledTimes(1);
     expect(mockSetUploadInfo).toHaveBeenCalledWith({
       currentFileName: null,
       uploadStatus: 'idle',
@@ -53,58 +92,49 @@ describe('useDataManagement', () => {
       fileSize: undefined,
       uploadDate: undefined,
     });
+    expect(vi.mocked(clearIndexedDBCache).mock.invocationCallOrder[0]).toBeLessThan(
+      mockClearData.mock.invocationCallOrder[0]!
+    );
   });
 
-  it('should call both clearData and setUploadInfo in sequence', () => {
-    const { result } = renderHook(() => useDataManagement());
+  it('deletes the database itself when the clear chunk does not load', async () => {
+    (await seed()).close();
+    const result = await loadHook('chunk-fails');
 
-    act(() => {
-      result.current.handleClearData();
+    let ok: boolean | undefined;
+    await act(async () => {
+      ok = await result.current.handleClearData();
     });
 
+    expect(ok).toBe(true);
+    expect(await databaseExists()).toBe(false);
     expect(mockClearData).toHaveBeenCalledTimes(1);
-    expect(mockSetUploadInfo).toHaveBeenCalledTimes(1);
   });
 
-  it('should maintain stable reference to handleClearData', () => {
-    const { result, rerender } = renderHook(() => useDataManagement());
+  // The failure Velum names: nothing may look cleared while IndexedDB still holds the export.
+  it('reports failure and clears nothing when the database cannot be deleted either', async () => {
+    held = await seed(); // an open connection that never yields blocks deleteDatabase
+    const result = await loadHook('chunk-fails');
 
-    const firstReference = result.current.handleClearData;
-
-    rerender();
-
-    const secondReference = result.current.handleClearData;
-
-    expect(firstReference).toBe(secondReference);
-  });
-
-  it('should handle multiple calls to handleClearData', () => {
-    const { result } = renderHook(() => useDataManagement());
-
-    act(() => {
-      result.current.handleClearData();
-      result.current.handleClearData();
-      result.current.handleClearData();
+    let ok: boolean | undefined;
+    await act(async () => {
+      ok = await result.current.handleClearData();
     });
 
-    expect(mockClearData).toHaveBeenCalledTimes(3);
-    expect(mockSetUploadInfo).toHaveBeenCalledTimes(3);
-  });
-
-  it('should work with different store implementations', () => {
-    // Test that the hook works regardless of store implementation
-    const { result } = renderHook(() => useDataManagement());
-
-    expect(result.current).toEqual({
-      handleClearData: expect.any(Function),
+    expect(ok).toBe(false);
+    expect(mockClearData).not.toHaveBeenCalled();
+    expect(mockSetUploadInfo).not.toHaveBeenCalled();
+    const still = await new Promise(resolve => {
+      const get = held!.transaction('files').objectStore('files').get('hash1');
+      get.onsuccess = () => resolve(get.result);
     });
+    expect(still).toEqual({ name: 'export' });
   });
 
-  it('removes legacy analytics_last_upload key while preserving umami-opt-out', async () => {
+  it('removes the legacy analytics_last_upload key while preserving umami-opt-out', async () => {
     localStorage.setItem('analytics_last_upload', JSON.stringify({ hash: 'old', timestamp: 1 }));
     localStorage.setItem('umami-opt-out', 'true');
-
-    const { result } = renderHook(() => useDataManagement());
+    const result = await loadHook('resolves');
 
     await act(async () => {
       await result.current.handleClearData();
@@ -112,7 +142,15 @@ describe('useDataManagement', () => {
 
     expect(localStorage.getItem('analytics_last_upload')).toBeNull();
     expect(localStorage.getItem('umami-opt-out')).toBe('true');
-
     localStorage.removeItem('umami-opt-out');
+  });
+
+  it('keeps a stable handleClearData reference', async () => {
+    vi.resetModules();
+    const mod = await import('@/hooks/useDataManagement');
+    const { result, rerender } = renderHook(() => mod.useDataManagement());
+    const first = result.current.handleClearData;
+    rerender();
+    expect(result.current.handleClearData).toBe(first);
   });
 });

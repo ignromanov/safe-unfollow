@@ -1,6 +1,5 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import LanguageDetector from 'i18next-browser-languagedetector';
 
 // Re-export from shared config (single source of truth)
 export {
@@ -120,24 +119,16 @@ export async function initI18n(options?: InitI18nOptions): Promise<void> {
       const resources: Record<string, typeof enResources> = { en: enResources };
       if (urlResources !== null) resources[urlLang] = urlResources;
 
-      await i18n
-        .use(LanguageDetector)
-        .use(initReactI18next)
-        .init({
-          resources,
-          lng: urlLang, // Set language immediately from URL
-          fallbackLng: 'en',
-          defaultNS: 'common',
-          ns: I18N_NAMESPACES,
-          interpolation: {
-            escapeValue: false,
-          },
-          detection: {
-            // Disable detection - URL is source of truth
-            order: [],
-            caches: [],
-          },
-        });
+      await i18n.use(initReactI18next).init({
+        resources,
+        lng: urlLang, // Set language immediately from URL
+        fallbackLng: 'en',
+        defaultNS: 'common',
+        ns: I18N_NAMESPACES,
+        interpolation: {
+          escapeValue: false,
+        },
+      });
     }
 
     isInitialized = true;

@@ -149,7 +149,10 @@ describe('HomePage', () => {
       };
 
       const home = specifiers('src/pages/HomePage.tsx');
-      const upload = specifiers('src/pages/UploadPage.tsx');
+      // UploadPage's second dynamic import is the results skeleton it warms for the upload
+      // hand-off — not the guide, and not something the home page should prefetch.
+      const NOT_THE_GUIDE = ['@/components/ResultsSkeleton'];
+      const upload = specifiers('src/pages/UploadPage.tsx').filter(s => !NOT_THE_GUIDE.includes(s));
 
       // Exactly one each, so "equal" cannot be satisfied by two lists that
       // happen to share a member. A second dynamic import in either file is a
