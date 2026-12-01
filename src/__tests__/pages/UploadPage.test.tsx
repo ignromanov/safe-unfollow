@@ -405,7 +405,7 @@ describe('UploadPage', () => {
   });
 
   describe('hand-off to results', () => {
-    it('should hand off to the results skeleton on success', () => {
+    it('should hand off to the results skeleton on success', async () => {
       mockUseInstagramData.mockReturnValue({
         uploadState: { status: 'success', error: null, fileName: 'test.zip' },
         handleZipUpload: mockHandleZipUpload,
@@ -414,7 +414,7 @@ describe('UploadPage', () => {
 
       render(<UploadPage />);
 
-      expect(screen.getByTestId('results-skeleton')).toBeInTheDocument();
+      expect(await screen.findByTestId('results-skeleton')).toBeInTheDocument();
       expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
     });
   });
