@@ -469,6 +469,7 @@ export function AccountListSection({
                   candidateCounts={candidateCounts}
                   candidateCountsPending={chipsPending(candidateCountsFor, filters, listStatus)}
                   countsLoading={countsStatus === 'loading'}
+                  countsUnavailable={countsStatus === 'error'}
                   followRequestsUnreadable={followRequestsUnreadable}
                   truncatedRelationshipFile={truncatedRelationshipFile}
                 />
@@ -539,6 +540,7 @@ export function AccountListSection({
             hasLoadedData={hasLoadedData}
             listStatus={listStatus}
             onRetry={retryEngines}
+            initialReady={initialReady}
             activeFilter={activeFilter}
             searchActive={query.length > 0}
             onClearFilters={handleClearFilters}

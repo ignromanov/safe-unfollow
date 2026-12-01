@@ -716,5 +716,19 @@ describe('FilterChips Component', () => {
       expect(container.textContent).not.toMatch(/\d/);
       expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
+
+    it('should not call every option empty when the all-time counts failed to load', () => {
+      render(
+        <FilterChips
+          {...defaultProps}
+          filterCounts={{} as Record<BadgeKey, number>}
+          candidateCounts={null}
+          countsUnavailable
+        />
+      );
+
+      expect(screen.queryByText(/empty categor/i)).not.toBeInTheDocument();
+      expect(screen.getByText(resultsEN.badges.notFollowingBack)).toBeInTheDocument();
+    });
   });
 });

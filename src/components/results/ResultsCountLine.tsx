@@ -12,6 +12,20 @@ interface ResultsCountLineProps {
   initialReady: boolean;
 }
 
+/** null draws the skeleton. In error the line says "—": nothing is loading, so nothing moves. */
+function countLineText(
+  ready: boolean,
+  stateLine: string,
+  listStatus: ListStatus,
+  initialReady: boolean,
+  held: string | null
+): string | null {
+  if (ready) return stateLine;
+  if (listStatus === 'error') return '—';
+  if (listStatus === 'refreshing' && initialReady) return held;
+  return null;
+}
+
 /**
  * "Showing N of M": the visible count and the page's one live region.
  *
@@ -25,7 +39,7 @@ export function ResultsCountLine({ stateLine, listStatus, initialReady }: Result
   const [held, setHeld] = useState<string | null>(ready ? stateLine : null);
   if (ready && held !== stateLine) setHeld(stateLine);
 
-  const text = ready ? stateLine : listStatus === 'refreshing' && initialReady ? held : null;
+  const text = countLineText(ready, stateLine, listStatus, initialReady, held);
 
   return (
     <div className="min-w-0">

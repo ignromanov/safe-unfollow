@@ -169,7 +169,16 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
   const engineFailed =
     !engineReady && ((workerHasError && isFallbackFailed) || expiredAttempt === attemptKey);
 
+  // One retry per error: a second tap in the same tick would restart a worker the first tap
+  // just started. Released whenever the list status moves (see the effect below).
+  const engineRetryLockRef = useRef(false);
   const retryEngines = useCallback(() => {
+    if (engineRetryLockRef.current) return;
+    engineRetryLockRef.current = true;
+    // A failed result for this very selection would hold the status at `error` through the
+    // whole re-init, so the tap would change nothing on screen. Drop it; an older good result
+    // stays, so the list shows `refreshing` over it.
+    setResult(r => (r?.failed ? null : r));
     setEngineAttempt(n => n + 1);
     retryWorker();
   }, [retryWorker]);
@@ -466,6 +475,10 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
   else if (engineFailed) listStatus = 'error';
   else if (result !== null) listStatus = 'refreshing';
   else listStatus = 'loading';
+
+  useEffect(() => {
+    engineRetryLockRef.current = false;
+  }, [listStatus]);
 
   return {
     query,

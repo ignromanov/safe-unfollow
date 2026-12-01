@@ -267,4 +267,13 @@ describe('list states', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try Again' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
+
+  it('should hold skeleton rows until counts and caveats are read, even with no filter', () => {
+    // The rows' date line depends on the caveat read; rows drawn before it would grow by 20px
+    // under the reader when it lands.
+    render(<AccountList {...base} accountIndices={null} listStatus="ready" initialReady={false} />);
+
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    expect(screen.getAllByTestId('account-row-skeleton').length).toBeGreaterThan(0);
+  });
 });

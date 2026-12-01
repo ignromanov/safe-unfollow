@@ -1727,5 +1727,24 @@ describe('useAccountFiltering', () => {
 
       expect(result.current.listStatus).toBe('ready');
     });
+
+    it('should leave error and retry the engines once when the list retry is tapped twice', async () => {
+      mockFilters = new Set<BadgeKey>(['notFollowingBack']);
+      const retry = vi.fn();
+      worker({ isReady: true, retry });
+      mockWorkerFilterToIndices.mockRejectedValueOnce(new Error('worker'));
+
+      const { result } = renderHook(() => useAccountFiltering(opts));
+      await waitFor(() => expect(result.current.listStatus).toBe('error'));
+
+      mockWorkerFilterToIndices.mockReturnValue(new Promise(() => {}));
+      act(() => {
+        result.current.retryEngines();
+        result.current.retryEngines();
+      });
+
+      expect(result.current.listStatus).not.toBe('error');
+      expect(retry).toHaveBeenCalledTimes(1);
+    });
   });
 });

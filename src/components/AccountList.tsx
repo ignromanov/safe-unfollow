@@ -41,6 +41,12 @@ export interface AccountListProps {
   listStatus: ListStatus;
   /** Re-runs the filter engines; the error panel's one control. */
   onRetry?: () => void;
+  /**
+   * Counts and caveats have been read. Until then the rows stay skeleton whatever the list
+   * status: their date line depends on the caveat read, and rows drawn before it would grow
+   * under the reader when it lands.
+   */
+  initialReady?: boolean;
   /** The single applied filter, or undefined when zero or several are applied. */
   activeFilter?: { label: string };
   /** Whether a search query is also narrowing the list. */
@@ -58,8 +64,9 @@ export const AccountList = memo(function AccountList({
   accountCount,
   accountIndices,
   hasLoadedData,
-  listStatus,
+  listStatus: rawListStatus,
   onRetry,
+  initialReady = true,
   activeFilter,
   searchActive,
   onClearFilters,
@@ -68,6 +75,7 @@ export const AccountList = memo(function AccountList({
 }: AccountListProps) {
   const { t, i18n } = useTranslation('results');
   const { t: tCommon } = useTranslation('common');
+  const listStatus: ListStatus = initialReady ? rawListStatus : 'loading';
   // R1: a refilter that answers within 200 ms changes nothing on screen.
   const veil = useDelayedFlag(listStatus === 'refreshing');
   const parentRef = useRef<HTMLDivElement>(null);

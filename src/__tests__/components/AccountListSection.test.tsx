@@ -91,12 +91,14 @@ vi.mock('@/components/AccountList', () => ({
     activeFilter,
     searchActive,
     dateZones,
+    initialReady,
   }: {
     accountIndices: number[] | null;
     accountCount: number;
     activeFilter?: { label: string };
     searchActive?: boolean;
     dateZones?: Record<string, string> | null;
+    initialReady?: boolean;
   }) => {
     const count = accountIndices === null ? accountCount : accountIndices.length;
     return (
@@ -105,6 +107,7 @@ vi.mock('@/components/AccountList', () => ({
         <p data-testid="active-filter-label">{activeFilter ? activeFilter.label : 'undefined'}</p>
         <p data-testid="search-active">{String(searchActive)}</p>
         <p data-testid="date-zones">{JSON.stringify(dateZones)}</p>
+        <p data-testid="initial-ready">{String(initialReady)}</p>
         {accountIndices !== null && accountIndices.length === 0 && (
           <p>No accounts match your filters</p>
         )}
@@ -1630,6 +1633,23 @@ describe('AccountListSection', () => {
 
       expect(screen.queryByTestId('count-line-skeleton')).toBeNull();
       expect(live()).toBe(before);
+    });
+
+    it('should show a dash, not a running skeleton, when the list is in error', () => {
+      mockUseAccountFiltering.mockReturnValue(
+        createMockReturnValue({ filters: new Set<BadgeKey>(['following']), listStatus: 'error' })
+      );
+      const { container } = renderThemedRouted(<AccountListSection {...defaultProps} />);
+
+      expect(screen.queryByTestId('count-line-skeleton')).toBeNull();
+      expect(container.querySelector('[aria-live="polite"]')?.textContent).toBe('—');
+    });
+
+    it('should tell the list when counts and caveats are not read yet', () => {
+      mockUseUploadCaveats.mockReturnValue(caveats({ isRead: false }));
+      renderThemedRouted(<AccountListSection {...defaultProps} />);
+
+      expect(screen.getByTestId('initial-ready')).toHaveTextContent('false');
     });
   });
 });

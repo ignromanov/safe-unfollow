@@ -42,6 +42,11 @@ interface FilterChipsProps {
   /** The all-time counts are not read yet: the grid is a skeleton, not eleven "empty" options. */
   countsLoading?: boolean;
   /**
+   * The all-time counts failed to load: every option is shown and none is called empty —
+   * `{}` would otherwise read as "this export has none of anything".
+   */
+  countsUnavailable?: boolean;
+  /**
    * Marks the notFollowingBack chip as overstated (GH#41). The page-level
    * notice explains why; this is what connects the explanation to the number,
    * since the two are far apart on a phone.
@@ -111,6 +116,7 @@ export const FilterChips = memo(function FilterChips({
   candidateCounts,
   candidateCountsPending = false,
   countsLoading = false,
+  countsUnavailable = false,
   followRequestsUnreadable = false,
   truncatedRelationshipFile = 'not-applicable',
 }: FilterChipsProps) {
@@ -156,7 +162,9 @@ export const FilterChips = memo(function FilterChips({
     onFiltersChange(newFilters);
   };
 
-  const getBadgeCount = (type: BadgeKey) => filterCounts[type] || 0;
+  // Unknown counts are not zero counts: with none read, nothing is hidden as empty.
+  const getBadgeCount = (type: BadgeKey) =>
+    countsUnavailable ? Number.POSITIVE_INFINITY : filterCounts[type] || 0;
 
   const emptyFilters = GROUP_CONFIGS.flatMap(group => group.configs).filter(
     cfg => getBadgeCount(cfg.type) === 0
