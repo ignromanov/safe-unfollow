@@ -172,6 +172,6 @@
       "dismiss": "Ocultar"
     },
     "removeAds": "Quitar anuncios",
-    "loadFailed": "No se pudo cargar. Revisa tu conexión e inténtalo de nuevo."
+    "loadFailed": "No se pudo cargar. Revisa tu conexión y recarga la página."
   }
 }

@@ -172,6 +172,6 @@
       "dismiss": "Masquer"
     },
     "removeAds": "Supprimer la publicité",
-    "loadFailed": "Échec du chargement. Vérifiez votre connexion et réessayez."
+    "loadFailed": "Échec du chargement. Vérifiez votre connexion, puis rechargez la page."
   }
 }

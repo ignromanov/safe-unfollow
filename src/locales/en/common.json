@@ -172,6 +172,6 @@
       "dismiss": "Dismiss"
     },
     "removeAds": "Remove ads",
-    "loadFailed": "Couldn't load. Check your connection and try again."
+    "loadFailed": "Couldn't load. Check your connection, then reload the page."
   }
 }
