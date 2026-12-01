@@ -135,7 +135,7 @@ Every version since v1.6.0 is also archived on Zenodo, under the concept DOI
 [10.5281/zenodo.22663615](https://doi.org/10.5281/zenodo.22663615).
 
 ### v1.8.0 (December 1, 2026)
-- **Pro passes** — The one-time export is replaced by Pro, paid once for 30 days or a year and never renewed. It unlocks the complete export file and, while it is active, turns off ads and Google Analytics on every page. The analysis stays free in full
+- **Pro passes** — The one-time export is replaced by Pro, paid once for 30 days or a year and never renewed. It unlocks the complete export file, and while it is active, ad scripts and Google Analytics don't load in that browser, in the app or in the docs. The analysis stays free in full
 - **Choose a format first** — Every Download asks for CSV, JSON or an HTML report; the free sample is the first 10 accounts in any of them
 - **Earlier buyers** — A one-time export key keeps its terms, never expires, now includes every Pro feature and works in up to 30 browsers
 - **Faster first load** — Less JavaScript on the homepage, and results show a loading state instead of zeros while they are read
