@@ -236,7 +236,7 @@
       "planYear": "1年間",
       "planLifetime": "期限なし",
       "itemExport": "完全版エクスポート：レポート、CSV、JSON を何度でも",
-      "itemAds": "このページの広告はすでに非表示です。次にページを読み込んだときから、広告スクリプトと Google Analytics は一切読み込まれません。",
+      "itemAds": "このページの広告はすでに非表示です。ページを再読み込みした後は、広告スクリプトと Google Analytics は一切読み込まれません。",
       "openPortal": "購入ページを開く",
       "planMeta": "{{plan}} · このブラウザ"
     },

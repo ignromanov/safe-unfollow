@@ -161,7 +161,8 @@
       "planLifetime": "Sin fecha de fin",
       "state": {
         "export": "cuando quieras",
-        "adFree": "no se cargan"
+        "adFree": "no se cargan",
+        "adFreeNextLoad": "tras recargar"
       },
       "keyLabel": "Tu clave",
       "checking": "Comprobando tu clave…"

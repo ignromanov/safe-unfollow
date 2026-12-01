@@ -161,7 +161,8 @@
       "planLifetime": "期限なし",
       "state": {
         "export": "いつでも",
-        "adFree": "読み込まない"
+        "adFree": "読み込まない",
+        "adFreeNextLoad": "再読み込み後"
       },
       "keyLabel": "あなたのキー",
       "checking": "キーを確認しています…"

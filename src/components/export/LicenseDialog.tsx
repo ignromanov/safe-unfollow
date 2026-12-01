@@ -17,12 +17,12 @@ import type { LicenseFailureReason } from '@/lib/export/license';
 import { activateLicense, isLicenseKeyFormat } from '@/lib/export/license';
 import { resolvePlan } from '@/lib/export/pro-plans';
 import {
-  applyProNow,
   clearPendingLicenseKey,
   getProPlan,
   getStoredLicense,
   storeLicense,
 } from '@/lib/export/unlock';
+import { applyProNow } from '@/lib/pro/apply-pro-now';
 import { playProActivation, setProChecking } from '@/lib/pro/pro-motion';
 import { analytics } from '@/lib/stats';
 

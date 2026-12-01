@@ -236,7 +236,7 @@
       "planYear": "1 Jahr",
       "planLifetime": "Ohne Enddatum",
       "itemExport": "Vollständiger Export: Bericht, CSV oder JSON, so oft du willst",
-      "itemAds": "Werbung auf dieser Seite ist jetzt ausgeblendet. Ab dem nächsten Seitenaufruf laden Werbeskripte und Google Analytics gar nicht mehr.",
+      "itemAds": "Werbung auf dieser Seite ist jetzt ausgeblendet. Nach dem Neuladen der Seite laden Werbeskripte und Google Analytics gar nicht mehr.",
       "openPortal": "Kaufseite öffnen",
       "planMeta": "{{plan}} · in diesem Browser"
     },

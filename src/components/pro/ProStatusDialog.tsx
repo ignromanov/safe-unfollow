@@ -9,6 +9,7 @@ import type { ManualEntryState } from '@/components/pro/ProSheet';
 import type { ProPlan } from '@/lib/export/pro-plans';
 import { revalidateNow } from '@/lib/export/pro-validation';
 import { getCustomerPortalUrl, getProPlan, getStoredLicense } from '@/lib/export/unlock';
+import { wasProTurnedOnThisPage } from '@/lib/pro/apply-pro-now';
 import { setProChecking } from '@/lib/pro/pro-motion';
 
 import { ProMark } from './ProMark';
@@ -105,7 +106,11 @@ export function ProStatusDialog({
             <ProMark variant="filled" className="size-4" />
             <span className="grow font-medium">{t(`pro.sheet.included.${item}`)}</span>
             <span className="shrink-0 text-xs font-bold text-pro-fg">
-              {t(`pro.status.state.${item}`)}
+              {t(
+                item === 'adFree' && wasProTurnedOnThisPage()
+                  ? 'pro.status.state.adFreeNextLoad'
+                  : `pro.status.state.${item}`
+              )}
             </span>
           </li>
         ))}

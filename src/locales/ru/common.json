@@ -161,7 +161,8 @@
       "planLifetime": "Без срока",
       "state": {
         "export": "в любое время",
-        "adFree": "не загружаются"
+        "adFree": "не загружаются",
+        "adFreeNextLoad": "после перезагрузки"
       },
       "keyLabel": "Твой ключ",
       "checking": "Проверяем ключ…"

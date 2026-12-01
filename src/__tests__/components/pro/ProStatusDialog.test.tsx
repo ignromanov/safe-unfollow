@@ -11,6 +11,7 @@ vi.mock('@/lib/export/pro-validation', () => ({ revalidateNow: vi.fn() }));
 import { ProStatusDialog } from '@/components/pro/ProStatusDialog';
 import { revalidateNow, type ValidationOutcome } from '@/lib/export/pro-validation';
 import { resetUnlockCache, storeLicense } from '@/lib/export/unlock';
+import { applyProNow } from '@/lib/pro/apply-pro-now';
 
 const S = commonEN.pro.status;
 
@@ -140,5 +141,35 @@ describe('ProStatusDialog', () => {
       <ProStatusDialog open onOpenChange={vi.fn()} onEnterKey={vi.fn()} manualEntry="failed" />
     );
     expect(screen.getByRole('alert')).toHaveTextContent(commonEN.pro.loadFailed);
+  });
+  // velum-cdpo В5 §2: where Pro was just activated, the ad scripts had already loaded and are
+  // only hidden, so "not loaded" is not true yet. The flag is applyProNow's own, never
+  // window.__suPro, which the <head> script sets on every Pro load. Order matters: the
+  // flag is page state, and nothing earlier in this file calls applyProNow.
+  describe('the ad-free value', () => {
+    const adFreeValue = () =>
+      screen.getByText(commonEN.pro.sheet.included.adFree).nextElementSibling;
+
+    afterEach(() => {
+      document.documentElement.classList.remove('su-pro');
+      delete window.__suPro;
+    });
+
+    it('reads "not loaded" when Pro came from the <head> script', () => {
+      window.__suPro = true;
+
+      render(<ProStatusDialog open onOpenChange={vi.fn()} onEnterKey={vi.fn()} />);
+
+      expect(adFreeValue()).toHaveTextContent(S.state.adFree);
+    });
+
+    it('reads "after a reload" once Pro was turned on in this page', () => {
+      applyProNow();
+
+      render(<ProStatusDialog open onOpenChange={vi.fn()} onEnterKey={vi.fn()} />);
+
+      expect(adFreeValue()).toHaveTextContent(S.state.adFreeNextLoad);
+      expect(adFreeValue()).not.toHaveTextContent(S.state.adFree);
+    });
   });
 });

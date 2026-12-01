@@ -161,7 +161,8 @@
       "planLifetime": "Tanpa batas waktu",
       "state": {
         "export": "kapan saja",
-        "adFree": "tidak dimuat"
+        "adFree": "tidak dimuat",
+        "adFreeNextLoad": "setelah dimuat ulang"
       },
       "keyLabel": "Kunci Anda",
       "checking": "Memeriksa kunci Anda…"

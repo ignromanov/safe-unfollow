@@ -161,7 +161,8 @@
       "planLifetime": "بلا تاريخ انتهاء",
       "state": {
         "export": "في أي وقت",
-        "adFree": "لا تُحمَّل"
+        "adFree": "لا تُحمَّل",
+        "adFreeNextLoad": "بعد إعادة التحميل"
       },
       "keyLabel": "مفتاحك",
       "checking": "جارٍ التحقق من مفتاحك…"

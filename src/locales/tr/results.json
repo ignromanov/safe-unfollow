@@ -236,7 +236,7 @@
       "planYear": "1 yıl",
       "planLifetime": "Bitiş tarihi yok",
       "itemExport": "Tam dışa aktarma: rapor, CSV veya JSON, istediğin kadar",
-      "itemAds": "Bu sayfadaki reklamlar şimdi gizlendi. Bir sonraki sayfa yüklemesinden itibaren reklam betikleri ve Google Analytics hiç yüklenmez.",
+      "itemAds": "Bu sayfadaki reklamlar şimdi gizlendi. Sayfayı yeniledikten sonra reklam betikleri ve Google Analytics hiç yüklenmez.",
       "openPortal": "Satın alma sayfasını aç",
       "planMeta": "{{plan}} · bu tarayıcıda"
     },

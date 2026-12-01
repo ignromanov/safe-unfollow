@@ -161,7 +161,8 @@
       "planLifetime": "Bitiş tarihi yok",
       "state": {
         "export": "istediğin zaman",
-        "adFree": "yüklenmiyor"
+        "adFree": "yüklenmiyor",
+        "adFreeNextLoad": "yeniledikten sonra"
       },
       "keyLabel": "Anahtarın",
       "checking": "Anahtarın kontrol ediliyor…"

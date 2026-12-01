@@ -236,7 +236,7 @@
       "planYear": "1 an",
       "planLifetime": "Sans date de fin",
       "itemExport": "Export complet : rapport, CSV ou JSON, autant de fois que vous voulez",
-      "itemAds": "Les publicités de cette page sont déjà masquées. Dès le prochain chargement de page, les scripts publicitaires et Google Analytics ne se chargent plus du tout.",
+      "itemAds": "Les publicités de cette page sont déjà masquées. Après le rechargement de la page, les scripts publicitaires et Google Analytics ne se chargent plus du tout.",
       "openPortal": "Ouvrir la page d’achat",
       "planMeta": "{{plan}} · dans ce navigateur"
     },

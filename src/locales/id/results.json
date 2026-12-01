@@ -236,7 +236,7 @@
       "planYear": "1 tahun",
       "planLifetime": "Tanpa batas waktu",
       "itemExport": "Ekspor lengkap: laporan, CSV, atau JSON, sesering yang Anda mau",
-      "itemAds": "Iklan di halaman ini sudah disembunyikan. Mulai pemuatan halaman berikutnya, skrip iklan dan Google Analytics tidak dimuat sama sekali.",
+      "itemAds": "Iklan di halaman ini sudah disembunyikan. Setelah halaman dimuat ulang, skrip iklan dan Google Analytics tidak dimuat sama sekali.",
       "openPortal": "Buka halaman pembelian",
       "planMeta": "{{plan}} · di browser ini"
     },

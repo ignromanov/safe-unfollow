@@ -236,7 +236,7 @@
       "planYear": "1 year",
       "planLifetime": "No end date",
       "itemExport": "Full export: report, CSV or JSON, as often as you like",
-      "itemAds": "Ads on this page are hidden now. From your next page load, ad scripts and Google Analytics don't load at all.",
+      "itemAds": "Ads on this page are hidden now. After you reload the page, ad scripts and Google Analytics don't load at all.",
       "openPortal": "Open purchase page",
       "planMeta": "{{plan}} · in this browser"
     },
