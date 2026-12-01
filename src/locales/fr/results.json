@@ -175,25 +175,6 @@
   "export": {
     "trigger": "Exporter",
     "freeHint": "Gratuit : les {{rows}} premiers comptes, dans n’importe quel format",
-    "paywall": {
-      "listLabel": "comptes dans ce filtre",
-      "legendSample": "Déjà à vous — les {{rows}} premières",
-      "legendRest": "Le reste de votre liste",
-      "gap": "Votre rapport gratuit donne tous les totaux, mais ne liste que les {{rows}} premiers comptes. L’export liste les {{total}}, en rapport, en CSV ou en JSON — un paiement, pas d’abonnement.",
-      "cta": "Débloquer l’export — {{price}}",
-      "opening": "Ouverture du paiement…",
-      "failed": "Le paiement ne s’est pas ouvert — réessayez",
-      "failedCause": "La page de paiement ne s’est pas chargée. Vérifiez votre connexion et réessayez.",
-      "dismiss": "Pas maintenant",
-      "terms": "Paiement unique de {{price}}. Valable sur 3 navigateurs maximum.",
-      "refund": "Ce n’est pas ce que vous attendiez ? Écrivez à {{email}} sous 14 jours et nous vous remboursons.",
-      "instantNote": "Déblocage instantané après paiement"
-    },
-    "checkout": {
-      "privacy": "Votre export Instagram reste dans ce navigateur. La page de paiement ne le voit jamais.",
-      "summary": "{{rows}} comptes · rapport + CSV + JSON · {{price}}, une seule fois.",
-      "methods": "Les cartes et les moyens de paiement locaux s’affichent sur la page suivante."
-    },
     "license": {
       "title": "Activer Pro dans ce navigateur",
       "activating": "Activation…",

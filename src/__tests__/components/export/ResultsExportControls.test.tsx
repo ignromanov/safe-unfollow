@@ -426,7 +426,6 @@ describe('ResultsExportControls', () => {
     render(<ResultsExportControls {...defaultProps} />);
 
     expect(screen.queryByText(resultsEN.export.dialog.title)).not.toBeInTheDocument();
-    expect(screen.queryByText(resultsEN.export.paywall.listLabel)).not.toBeInTheDocument();
   });
 
   // Once the trigger leaves the sticky bar it is rendered on every load but seen

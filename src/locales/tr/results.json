@@ -175,25 +175,6 @@
   "export": {
     "trigger": "Dışa aktar",
     "freeHint": "Ücretsiz: ilk {{rows}} hesap, istediğin biçimde",
-    "paywall": {
-      "listLabel": "hesap bu filtreye uyuyor",
-      "legendSample": "Sende — ilk {{rows}}",
-      "legendRest": "Listenin geri kalanı",
-      "gap": "Ücretsiz raporunda tüm sayılar var ama yalnızca ilk {{rows}} hesap listeleniyor. Dışa aktarma {{total}} hesabın tamamını listeler; rapor, CSV veya JSON olarak — tek ödeme, abonelik değil.",
-      "cta": "Dışa aktarmayı aç — {{price}}",
-      "opening": "Ödeme açılıyor…",
-      "failed": "Ödeme açılmadı — tekrar dene",
-      "failedCause": "Ödeme sayfası yüklenmedi. Bağlantını kontrol et ve tekrar dene.",
-      "dismiss": "Şimdi değil",
-      "terms": "Tek seferlik {{price}}. En fazla 3 tarayıcıda açılır.",
-      "refund": "Beklediğin gibi değil mi? 14 gün içinde {{email}} adresine yaz, paranı iade edelim.",
-      "instantNote": "Ödemeden hemen sonra anında açılır"
-    },
-    "checkout": {
-      "privacy": "Instagram dışa aktarman bu tarayıcıda kalır. Ödeme sayfası onu asla görmez.",
-      "summary": "{{rows}} hesap · rapor + CSV + JSON · tek seferlik {{price}}.",
-      "methods": "Kartlar ve yerel ödeme yöntemleri sonraki sayfada gösterilir."
-    },
     "license": {
       "title": "Pro’yu bu tarayıcıda etkinleştir",
       "activating": "Etkinleştiriliyor…",

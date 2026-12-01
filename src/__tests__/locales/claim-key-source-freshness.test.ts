@@ -180,13 +180,11 @@ const CLAIM_KEYS: readonly ClaimKey[] = [
     reviewed: '2026-11-09',
     en: 'SafeUnfollow reads your export in this browser and never sends the file to a server.',
   },
-  {
-    ns: 'results',
-    path: ['export', 'paywall', 'terms'],
-    why: 'the pre-purchase promise: what the money buys, and the only surface that can set the expectation before we take money',
-    reviewed: '2026-09-15',
-    en: 'One-time {{price}}. Unlocks on up to 3 browsers.',
-  },
+  // `results.export.paywall.terms` (reviewed 2026-09-15) left this list with the key:
+  // v1.8 · 06 replaced the paywall with the Pro sheet and nothing rendered it after
+  // 11 · выбор формата. The pre-purchase promise it carried now lives in the sheet's
+  // `pro.*` copy (common.json), which has no entry here yet — adding one asserts that
+  // nine translations were read against its English, so it is lumen-cro's to add.
   {
     ns: 'results',
     path: ['export', 'license', 'keyNote'],

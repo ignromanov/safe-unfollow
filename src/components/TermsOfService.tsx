@@ -99,7 +99,7 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
           {/* The purchase UI promises a refund. A promise made at checkout and
               nowhere in the Terms is one a buyer can hold against us, so the
               binding version lives here and is pinned by a test. Keep the
-              address and the window in step with export.paywall.refund. */}
+              address and the window in step with pro.sheet.refund (common.json). */}
           <h3 className="text-lg font-semibold mt-6 mb-3">2.1 Paid Export and Refunds</h3>
           <p className="text-muted-foreground">
             The analysis is free. Downloading your results as a complete export file is an optional
