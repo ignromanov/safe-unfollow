@@ -47,6 +47,23 @@ describe('Pro copy keys', () => {
     }
   });
 
+  // Key parity cannot see a value left in English: the key exists. A screen-reader
+  // user heard "Pro is on, open Your Pro" on the header chip in eight languages
+  // (lumen-cro, 2026-11-30). "Pro" alone and {{placeholders}} may match English.
+  it('leaves no whole English sentence in another language', () => {
+    const english = new Map(en);
+    for (const language of SUPPORTED_LANGUAGES.filter(l => l !== 'en')) {
+      for (const [key, text] of leaves(proOf(language))) {
+        const words = text
+          .replace(/\{\{[^}]+\}\}/g, '')
+          .replace(/\bPro\b/g, '')
+          .trim();
+        const isSentence = /[a-z]{2,}\s+[a-z]/i.test(words);
+        expect(isSentence && text === english.get(key), `${language} pro.${key}`).toBe(false);
+      }
+    }
+  });
+
   // The design rules out dates, timers and countdowns on every Pro surface, and
   // the price is a value the sheet formats, never copy.
   it('states no date, countdown or amount', () => {
