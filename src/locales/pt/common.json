@@ -34,7 +34,7 @@
     "logoAria": "SafeUnfollow.app — Ir para a página inicial",
     "clearDataTitle": "Limpar todos os dados?",
     "clearDataDescription": "Isso removerá todos os dados do Instagram carregados e retornará à tela inicial. Esta ação não pode ser desfeita.",
-    "clearDataFailed": "Seus dados não foram apagados. Eles ainda estão neste navegador. Recarregue a página e tente de novo. Se não resolver, apague os dados deste site nas configurações do navegador.",
+    "clearDataFailed": "Seus dados não foram excluídos. Eles ainda estão neste navegador. Recarregue a página e tente de novo. Se não resolver, limpe os dados deste site nas configurações do navegador.",
     "deleteData": "Excluir Dados"
   },
   "footer": {
