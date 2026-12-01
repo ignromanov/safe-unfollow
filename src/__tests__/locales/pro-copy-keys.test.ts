@@ -29,7 +29,7 @@ function leaves(value: unknown, path = ''): [string, string][] {
 /**
  * v1.8 · 06: the Pro header, sheet, status dialog, lapsed banner and "Remove ads"
  * link read `common.pro.*`, which loads on every page. Copy is lumen-cro's (gate
- * В4); until it lands, en and ru are drafts and the other eight carry English.
+ * В4); no language may carry an English sentence (see below).
  */
 describe('Pro copy keys', () => {
   const en = leaves(proOf('en'));
