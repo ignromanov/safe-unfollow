@@ -3,7 +3,7 @@ layout: default
 title: "How to Use Instagram Unfollow Tracker — Complete Guide"
 description: 'Complete guide to using Instagram Unfollow Tracker. Upload your ZIP file, filter unfollowers, search accounts, and understand badges. Free and private.'
 permalink: /user-guide/
-last_updated: 2026-11-07
+last_updated: 2026-12-01
 ---
 
 # User Guide
@@ -16,7 +16,7 @@ Instagram Unfollow Tracker is a privacy-focused tool that analyzes your Instagra
 ### Key Benefits
 - **100% Private**: All processing happens in your browser
 - **No Login Required**: Uses official Instagram data export
-- **Free to analyze**: Every badge, filter and account, at any export size — the one paid item is a one-time export unlock, $7 or less
+- **Free to analyze**: Every badge, filter and account, at any export size — the one paid item is Pro, a one-time payment for 30 days or a year that unlocks the full export file and stops ad scripts from loading
 - **Open Source**: Transparent and auditable code
 - **10 Languages**: Including Arabic with RTL support
 - **PWA Ready**: Install as an app from the browser menu
@@ -139,7 +139,7 @@ Instagram Unfollow Tracker is a privacy-focused tool that analyzes your Instagra
 - ✅ **10 Languages**: EN, ES, RU, DE, PT, TR, ID, JA, AR (RTL), FR
 - ✅ **3-way Theme**: Light / Dark / System
 - ✅ **1M+ Accounts**: Filtering stays interactive as the list grows — built and unit-tested at 1M accounts
-- ✅ **File Export**: Free sample report (every count, the first 10 accounts), then a one-time unlock ($7 or less — the button shows your price) for the full list as a readable report, CSV or JSON
+- ✅ **File Export**: A free sample of the first 10 accounts in any format, then Pro (a one-time payment for 30 days or a year) for the full list as a readable report, CSV or JSON
 
 ### Upcoming Features
 - 🔄 **Historical Tracking**: Compare multiple exports (v1.7)

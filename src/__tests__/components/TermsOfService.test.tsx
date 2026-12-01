@@ -7,6 +7,7 @@ import { createI18nMock } from '@/__tests__/utils/mockI18n';
 vi.mock('react-i18next', () => createI18nMock(commonEN));
 
 import { TermsOfService } from '@/components/TermsOfService';
+import exportTypesSource from '@/lib/export/types.ts?raw';
 
 describe('TermsOfService', () => {
   const defaultProps = {
@@ -35,7 +36,7 @@ describe('TermsOfService', () => {
     it('should render last updated date', () => {
       render(<TermsOfService {...defaultProps} />);
 
-      expect(screen.getByText('Last updated: November 14, 2026')).toBeInTheDocument();
+      expect(screen.getByText('Last updated: December 1, 2026')).toBeInTheDocument();
     });
   });
 
@@ -118,18 +119,29 @@ describe('TermsOfService', () => {
   // binding version belongs. Same reasoning as the AdSense (§5.3) and affiliate
   // (§5.4) disclosures pinned in PrivacyPolicy.test: a promise that can be
   // silently deleted is not a promise. The window and the address are pinned
-  // separately because either can drift out of step with the paywall copy on
-  // its own.
+  // separately because either can drift out of step with the sheet on its own.
+  //
+  // v1.8 (velum-cdpo, В5, 07d): the window is 14 days for passes, and a purchase
+  // of the one-time export made before the release keeps the 30 days it was sold
+  // with — both windows are stated, and each is pinned.
   describe('refund promise', () => {
-    it('should state the refund window in the Terms, not only in the paywall', () => {
+    it('should state the refund window in the Terms, not only on the Pro sheet', () => {
       render(<TermsOfService {...defaultProps} />);
 
-      expect(screen.getByText(/2\.1 Paid Export and Refunds/i)).toBeInTheDocument();
-      expect(screen.getByText(/within 30 days of your purchase/i)).toBeInTheDocument();
+      expect(screen.getByText(/2\.1 Pro Passes and Refunds/i)).toBeInTheDocument();
+      expect(screen.getByText(/within 14 days of your purchase/i)).toBeInTheDocument();
       expect(screen.getByText(/refund it in full/i)).toBeInTheDocument();
     });
 
-    it('should route refunds to the address the paywall gives the buyer', () => {
+    it('should keep the 30-day window for the one-time export sold before passes', () => {
+      render(<TermsOfService {...defaultProps} />);
+
+      expect(
+        screen.getByText(/bought the one-time export before December 1, 2026/i)
+      ).toHaveTextContent(/keeps the terms it was sold under, including its 30-day refund window/i);
+    });
+
+    it('should route refunds to the address the Pro sheet gives the buyer', () => {
       render(<TermsOfService {...defaultProps} />);
 
       const refundLink = screen.getByRole('link', { name: 'refunds@safeunfollow.app' });
@@ -137,27 +149,100 @@ describe('TermsOfService', () => {
     });
   });
 
-  // The licence covers every export format, and earlier buyers keep access to
-  // the HTML report. A clause that names formats sells the licence as narrower
-  // than it is, so the gate bans the class (any format name), not the one list
-  // it replaced. The clause is found by its heading, not by its wording, so a
-  // rewrite that drops the scope sentence goes red instead of passing vacuously.
-  describe('paid export clause', () => {
-    function paidExportClause(): HTMLElement {
-      const heading = screen.getByRole('heading', { name: /2\.1 Paid Export and Refunds/ });
-      const clause = heading.nextElementSibling;
-      if (!(clause instanceof HTMLElement)) throw new Error('§2.1 has no clause after its heading');
-      return clause;
+  // §2.1 is the contract for what a pass buys. Every clause is read from under its
+  // heading rather than found by its wording, so a rewrite that drops a term goes
+  // red instead of passing vacuously.
+  describe('Pro pass clause', () => {
+    function passClause(): string {
+      const heading = screen.getByRole('heading', { name: /2\.1 Pro Passes and Refunds/ });
+      const parts: string[] = [];
+      for (
+        let node = heading.nextElementSibling;
+        node && node.tagName === 'P';
+        node = node.nextElementSibling
+      ) {
+        parts.push(node.textContent ?? '');
+      }
+      if (parts.length === 0) throw new Error('§2.1 has no clause after its heading');
+      return parts.join(' ').replace(/\s+/g, ' ');
     }
 
-    it('should sell a complete export file without naming any format', () => {
+    it('should sell a fixed term that never renews', () => {
       render(<TermsOfService {...defaultProps} />);
 
-      const clause = paidExportClause();
-      expect(clause).toHaveTextContent(
-        /Downloading your results as a complete export file is an optional one-time purchase/
+      const clause = passClause();
+      expect(clause).toMatch(/30 days or one year from the date of purchase/);
+      expect(clause).toMatch(/does not renew and you are never charged again/);
+    });
+
+    it('should state the activation limit per pass, in browsers rather than devices', () => {
+      render(<TermsOfService {...defaultProps} />);
+
+      const clause = passClause();
+      expect(clause).toMatch(
+        /up to 3 browsers on a 30-day pass and up to 30 browsers on a one-year pass/
       );
-      expect(clause).not.toHaveTextContent(/\b(CSV|JSON|HTML|PDF|spreadsheet|report)\b/i);
+      // The entitlement is one activation per browser profile (velum-cdpo В5 §7).
+      expect(clause).not.toMatch(/\bdevices?\b/i);
+    });
+
+    it('should quote no amount, because the price is shown before paying', () => {
+      render(<TermsOfService {...defaultProps} />);
+
+      expect(passClause()).not.toMatch(/\$\s?\d/);
+      expect(passClause()).toMatch(/The price is shown before you pay/);
+    });
+
+    // The licence covers every export format, and earlier buyers keep access to
+    // the HTML report. A clause that names only some formats sells the licence as
+    // narrower than it is. Until v1.8 this gate banned format names outright;
+    // velum-cdpo's §2.1 lists them, so the gate now asks for the whole set, read
+    // from the closed ExportFormat union — a format added there and not here
+    // turns this red.
+    it('should name every export format the product sells, or none', () => {
+      render(<TermsOfService {...defaultProps} />);
+
+      const union = /export type ExportFormat = ([^;]+);/.exec(exportTypesSource)?.[1] ?? '';
+      const formats = [...union.matchAll(/'([a-z]+)'/g)].map(match => match[1]!.toUpperCase());
+      expect(formats.length, 'read the ExportFormat union').toBeGreaterThan(1);
+
+      const clause = passClause();
+      const named = formats.filter(format => new RegExp('\\b' + format + '\\b').test(clause));
+      expect(
+        [0, formats.length],
+        '§2.1 names ' + named.join(', ') + ' of ' + formats.join(', ')
+      ).toContain(named.length);
+      expect(clause).not.toMatch(/\b(PDF|spreadsheet)\b/i);
+    });
+  });
+
+  describe('summary and liability', () => {
+    it('should describe Pro in the TL;DR without a price', () => {
+      render(<TermsOfService {...defaultProps} />);
+
+      expect(
+        screen.getByText(/is an optional pass you pay for once, for a fixed term/)
+      ).toBeInTheDocument();
+    });
+
+    it('should name no $7 price anywhere in the Terms', () => {
+      const { container } = render(<TermsOfService {...defaultProps} />);
+
+      expect(container.textContent).not.toMatch(/\$\s?7\b/);
+    });
+
+    it('should cap liability at what the buyer paid, not at zero for a free service', () => {
+      const { container } = render(<TermsOfService {...defaultProps} />);
+
+      expect(container.textContent).not.toMatch(/provided free of charge/);
+      expect(
+        screen.getByText(/limited to the amount you paid us for Pro in the 12 months/)
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          /Nothing in these Terms limits any right you have under consumer protection law/
+        )
+      ).toBeInTheDocument();
     });
   });
 

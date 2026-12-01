@@ -3,12 +3,12 @@ layout: default
 title: 'Instagram Unfollow Tracker Alternatives — Free Comparison'
 description: 'How SafeUnfollow compares with the trackers you meet in search: followsback, FollowMeter, unfollowchecker, UnfollowersTracker. Prices from their own pages.'
 permalink: /compare/
-last_updated: 2026-09-03
+last_updated: 2026-12-01
 ---
 
 # Instagram Unfollow Tracker — Alternatives Compared
 
-**Short version:** every unfollower tracker in this comparison prices by account size, by time, or asks for your Instagram login. SafeUnfollow does none of the three: the analysis is free at any account size, there is no login, and the only paid extra is a one-time unlock for downloading your list as a file.
+**Short version:** every unfollower tracker in this comparison charges for the answer itself — by account size, by the week or month — or asks for your Instagram login. SafeUnfollow gives the answer free at any account size, with no login. The only paid extra is Pro, a one-time pass for 30 days or a year that unlocks downloading your list as a file and never renews.
 
 Below is how SafeUnfollow compares with the four trackers you are most likely to meet in the same search results.
 
@@ -20,14 +20,14 @@ Every figure in the rival columns is taken from that product's own homepage or p
 
 | | **SafeUnfollow** | followsback.com | FollowMeter | unfollowchecker.com | UnfollowersTracker |
 |---|---|---|---|---|---|
-| **Price** | Free — optional one-time unlock, price shown on the button in your currency | Free tier; "Essential" $2.29/week | Free tier; PRO $4.99/mo, $17.99/6 mo, $24.99/yr | Free | Free |
-| **Priced by** | Neither size nor time | Time (weekly), and size | Time (monthly) | — | — |
+| **Price** | Free — optional Pro pass: a one-time payment for 30 days or a year, price shown in your currency before you pay | Free tier; "Essential" $2.29/week | Free tier; PRO $4.99/mo, $17.99/6 mo, $24.99/yr | Free | Free |
+| **Priced by** | The analysis: neither size nor time. Pro: a fixed term that never renews | Time (weekly), and size | Time (monthly) | — | — |
 | **Account limit** | 1M+ by design — unit-tested at 1,000,000 accounts | 2,500 followers on Essential | Not stated | Not stated | Not stated |
 | **Login required** | No | No | Yes | No | No |
 | **How it gets your data** | You upload Instagram's official export | You upload the official export | Connect your Instagram account | You upload the official export (JSON or HTML) | You upload the official export |
 | **Source code published** | Yes (AGPL-3.0) | No | No | No | No |
 
-The row that matters most is **Priced by**. Three of the four price by account size, by time, or by both; SafeUnfollow prices by neither, and the analysis itself is free at any size — every badge, every filter, the complete list. The one paid extra is a one-time unlock for downloading that list as a file, and the download hands you a free sample first.
+The row that matters most is **Priced by**. Three of the four charge for the analysis by account size, by time, or by both. SafeUnfollow charges for neither: the analysis is free at any size — every badge, every filter, the complete list. The one paid extra is Pro, a one-time pass for downloading that list as a file, and the download hands you a free sample first.
 
 ## Why SafeUnfollow Is Different
 

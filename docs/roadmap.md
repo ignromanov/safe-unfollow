@@ -3,7 +3,7 @@ layout: default
 title: "Instagram Unfollow Tracker Roadmap: Planned Features"
 description: 'What SafeUnfollow does today and what is planned next: comparing two exports over time, more parsed lists, and export options.'
 permalink: /roadmap/
-last_updated: 2026-11-19
+last_updated: 2026-12-01
 ---
 
 # Roadmap
@@ -58,7 +58,7 @@ Release notes for each version are in the [CHANGELOG](https://github.com/ignroma
 - ✅ **Umami Analytics** — Anonymous usage statistics (no personal data, GDPR-compliant)
 
 ### Data Export
-- ✅ **CSV, JSON and HTML report export** — free sample report (every count, the first 10 accounts), then a one-time unlock ($7 or less — the button shows your price) for the full list
+- ✅ **CSV, JSON and HTML report export** — a free sample of the first 10 accounts in any format, then Pro for the full list (a one-time payment for 30 days or a year)
 
 ---
 
@@ -118,7 +118,7 @@ Release notes for each version are in the [CHANGELOG](https://github.com/ignroma
   third parties do receive is spelled out below and in the Privacy Policy
 
 ### Commercial Features
-- ❌ **Subscriptions** — Finding your unfollowers is free in full, forever. The only paid item is a one-time unlock ($7 or less — the button shows your price) for downloading the list as a file, and the download gives you a free sample first
+- ❌ **Subscriptions** — Finding your unfollowers is free in full, forever. The only paid item is Pro, a one-time payment for 30 days or a year that never renews, for downloading the list as a file, and the download gives you a free sample first
 - ❌ **Paywalling the analysis** — Every badge, filter and account stays free however large your export is
 - ❌ **Data monetization** — No selling or monetizing user data, and no advertiser ever receives it
 

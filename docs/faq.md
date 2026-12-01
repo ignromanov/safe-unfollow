@@ -3,7 +3,7 @@ layout: default
 title: "Instagram Unfollow Tracker FAQ: No Login, Free, Private"
 description: 'Answers to common questions about Instagram Unfollow Tracker. Learn how it works without login, why it''s free, and how your data stays private.'
 permalink: /faq/
-last_updated: 2026-11-09
+last_updated: 2026-12-01
 ---
 
 {% include faq-page-schema.html %}
@@ -40,7 +40,7 @@ Instagram may split followers into multiple files (`followers_1.json`, `follower
 
 ### What file formats are supported?
 - **Input**: Instagram Data Download ZIP files (JSON or HTML; JSON is what the guide recommends)
-- **Output**: Free sample report (every count, the first 10 accounts), then a one-time unlock ($7 or less — the button shows your price) for the full list as a readable report, CSV or JSON
+- **Output**: A free sample of the first 10 accounts in the format you choose, then Pro for the full list as a readable report, CSV or JSON. Pro is a one-time payment for 30 days or a year, with the price shown in your currency before you pay
 
 ## Technical
 
@@ -72,7 +72,7 @@ SafeUnfollow is built for very large exports:
 - **Privacy**: 100% local processing, and the analytics we run never receive usernames or your export file
 - **Transparency**: Open source, you can see exactly what it does
 - **No login required**: Uses official Instagram data export
-- **Free to analyze**: Every badge, filter and account — the one paid item is a one-time export unlock, $7 or less
+- **Free to analyze**: Every badge, filter and account — the one paid item is Pro, a one-time payment for 30 days or a year that unlocks the full export file and stops ad scripts from loading
 - **Customizable**: Modify the code for your needs
 
 ### How does it compare to Instagram's built-in features?
@@ -130,7 +130,7 @@ Currently, the app analyzes one export at a time. Historical tracking with multi
 SafeUnfollow's results match your Instagram data export exactly. The app shows the exact state of your followers/following at the time you downloaded the data.
 
 ### Can I export my results?
-Yes. Export ships today: download a free sample report (every count, the first 10 accounts), then unlock the full list with a one-time payment ($7 or less — the button shows your price). The paid export comes as CSV, JSON, or an HTML report you can open in a browser and print to PDF.
+Yes. Export ships today: choose a format and download the first 10 accounts free, or get the full list with Pro, a one-time payment for 30 days or a year that never renews. The paid export comes as CSV, JSON, or an HTML report you can open in a browser and print to PDF.
 
 ### Does the app work with private accounts?
 Yes, the app works with any Instagram account type (public, private, business). It only processes the follower/following data from your export.

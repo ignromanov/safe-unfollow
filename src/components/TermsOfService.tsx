@@ -24,7 +24,7 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
           </div>
           <h1 className="text-4xl md:text-5xl font-display font-bold">Terms of Service</h1>
         </div>
-        <p className="text-muted-foreground text-lg">Last updated: November 14, 2026</p>
+        <p className="text-muted-foreground text-lg">Last updated: December 1, 2026</p>
       </header>
 
       {/* Content */}
@@ -39,11 +39,11 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
             <li className="flex items-start gap-3">
               <span className="text-amber-600 dark:text-amber-400 font-bold">1.</span>
               <span>
-                {/* Naming the paid export here is what keeps the summary from
-                    contradicting §2.1 one screen below it. */}
+                {/* Naming Pro here is what keeps the summary from contradicting §2.1 one
+                    screen below it. */}
                 <strong className="text-foreground">Free to Use</strong> — SafeUnfollow is free and
-                open-source under the AGPL-3.0 license. Exporting your results as a file is an
-                optional $7 one-time purchase.
+                open-source under the AGPL-3.0 license. Pro — the complete export file and no ads —
+                is an optional pass you pay for once, for a fixed term.
               </span>
             </li>
             <li className="flex items-start gap-3">
@@ -96,22 +96,42 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
             <li>Never transmits your Instagram data to any server</li>
           </ul>
 
-          {/* The purchase UI promises a refund. A promise made at checkout and
+          {/* The Pro sheet promises a refund. A promise made at checkout and
               nowhere in the Terms is one a buyer can hold against us, so the
               binding version lives here and is pinned by a test. Keep the
-              address and the window in step with pro.sheet.refund (common.json). */}
-          <h3 className="text-lg font-semibold mt-6 mb-3">2.1 Paid Export and Refunds</h3>
+              address and the window in step with pro.sheet.refund (common.json).
+              Text: velum-cdpo, v1.8 В5 (plans/…/impl/07d-b5-texts-velum.md). */}
+          <h3 className="text-lg font-semibold mt-6 mb-3">2.1 Pro Passes and Refunds</h3>
           <p className="text-muted-foreground">
-            The analysis is free. Downloading your results as a complete export file is an optional
-            one-time purchase of $7 — not a subscription — which unlocks the export on up to 3
-            devices. If it is not what you expected, email{' '}
+            The analysis is free: every badge, filter and account, at any export size. Pro is
+            optional. It unlocks the complete export file (CSV, JSON or HTML report), and in the
+            browsers where it is active it stops ad scripts and Google Analytics from loading. Pro
+            features released while your pass is active are included for the rest of its term.
+          </p>
+          <p className="text-muted-foreground mt-4">
+            A pass is a single payment for a fixed term — 30 days or one year from the date of
+            purchase. It does not renew and you are never charged again. The price is shown before
+            you pay, in your currency, on the checkout page of Dodo Payments, our payment provider.
+          </p>
+          <p className="text-muted-foreground mt-4">
+            Your license key is for your personal use. It activates Pro in up to 3 browsers on a
+            30-day pass and up to 30 browsers on a one-year pass; each browser you activate uses
+            one. Keep it private: anyone who has it can use your activations.
+          </p>
+          <p className="text-muted-foreground mt-4">
+            If Pro is not what you expected, email{' '}
             <a
               href="mailto:refunds@safeunfollow.app"
               className="text-primary-strong hover:underline"
             >
               refunds@safeunfollow.app
             </a>{' '}
-            within 30 days of your purchase and we will refund it in full.
+            within 14 days of your purchase and we will refund it in full.
+          </p>
+          <p className="text-muted-foreground mt-4">
+            If you bought the one-time export before December 1, 2026, your purchase keeps the terms
+            it was sold under, including its 30-day refund window. It does not expire, and it now
+            includes every Pro feature.
           </p>
         </section>
 
@@ -226,8 +246,13 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
             <li>Any actions taken based on the analysis provided by the Service</li>
           </ul>
           <p className="text-muted-foreground mt-4">
-            Since the Service is provided free of charge, our total liability is limited to zero
-            dollars ($0).
+            Our total liability to you for any claim relating to the Service is limited to the
+            amount you paid us for Pro in the 12 months before the claim arose, or zero if you paid
+            nothing.
+          </p>
+          <p className="text-muted-foreground mt-4">
+            Nothing in these Terms limits any right you have under consumer protection law that
+            cannot be waived or limited by contract.
           </p>
         </section>
 

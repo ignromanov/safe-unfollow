@@ -107,7 +107,7 @@
     },
     "free": {
       "question": "Apakah ada pelacak unfollower Instagram gratis?",
-      "answer": "Ya. Analisis SafeUnfollow gratis: semua lencana, filter, dan akun, tanpa pendaftaran dan tanpa batas. Satu-satunya yang berbayar adalah mengekspor daftar terfilter sebagai file, sekali bayar untuk membukanya, dengan harga tertera di tombolnya. Melihat daftarnya selalu gratis. Kodenya open source (AGPL-3.0)."
+      "answer": "Ya. Analisis SafeUnfollow gratis: semua lencana, filter, dan akun, tanpa pendaftaran dan tanpa batas. Satu-satunya yang berbayar adalah Pro: sekali bayar untuk 30 hari atau setahun, tanpa perpanjangan otomatis, untuk mengekspor daftar terfilter sebagai file. Melihat daftarnya selalu gratis. Kodenya open source (AGPL-3.0)."
     },
     "analyzeData": {
       "question": "Bagaimana cara menganalisis unduhan data Instagram saya untuk menemukan unfollower?",
@@ -135,7 +135,7 @@
     },
     "betterThanPaid": {
       "question": "Apakah SafeUnfollow lebih baik dari aplikasi berbayar?",
-      "answer": "Untuk mengecek siapa yang tidak follow back, ya. Analisis SafeUnfollow gratis dan tidak memerlukan login Instagram. Hanya saja, tidak ada pemberitahuan real-time. Aplikasi berbayar yang memantau secara real-time memerlukan akses ke akun Anda, dan itu melanggar Ketentuan Layanan Instagram. Mengekspor daftar terfilter sebagai file dibuka dengan sekali bayar."
+      "answer": "Untuk mengecek siapa yang tidak follow back, ya. Analisis SafeUnfollow gratis dan tidak memerlukan login Instagram. Hanya saja, tidak ada pemberitahuan real-time. Aplikasi berbayar yang memantau secara real-time memerlukan akses ke akun Anda, dan itu melanggar Ketentuan Layanan Instagram. Mengekspor daftar terfilter sebagai file memerlukan Pro, sekali bayar untuk 30 hari atau setahun tanpa perpanjangan otomatis."
     },
     "mobileUse": {
       "question": "Bisakah saya menggunakan SafeUnfollow di iPhone atau Android?",

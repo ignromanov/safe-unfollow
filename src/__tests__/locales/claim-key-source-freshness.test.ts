@@ -114,8 +114,8 @@ const CLAIM_KEYS: readonly ClaimKey[] = [
     ns: 'faq',
     path: ['items', 'free', 'answer'],
     why: 'states what is free and what is paid — the claim that went false on 2026-07-27',
-    reviewed: '2026-11-14',
-    en: "Yes. SafeUnfollow's analysis is free: every badge, filter and account, with no signup and no limit. The only paid item is exporting your filtered list as a file, a one-time unlock with the price shown on the button. Viewing the list is always free. The code is open source (AGPL-3.0).",
+    reviewed: '2026-12-01',
+    en: "Yes. SafeUnfollow's analysis is free: every badge, filter and account, with no signup and no limit. The only paid item is Pro, a one-time payment for 30 days or a year that unlocks exporting your filtered list as a file and never renews. Viewing the list is always free. The code is open source (AGPL-3.0).",
   },
   {
     ns: 'faq',
@@ -135,8 +135,8 @@ const CLAIM_KEYS: readonly ClaimKey[] = [
     ns: 'faq',
     path: ['items', 'betterThanPaid', 'answer'],
     why: 'carries the account limit, the one-time unlock and a real-time claim about rivals',
-    reviewed: '2026-11-09',
-    en: "For checking who doesn't follow you back, yes. SafeUnfollow's analysis is free and needs no Instagram login. It cannot alert you in real time. Real-time paid apps need access to your account, which breaks Instagram's Terms of Service. Exporting your filtered list as a file is a one-time unlock.",
+    reviewed: '2026-12-01',
+    en: "For checking who doesn't follow you back, yes. SafeUnfollow's analysis is free and needs no Instagram login. It cannot alert you in real time. Real-time paid apps need access to your account, which breaks Instagram's Terms of Service. Saving your filtered list as a file takes Pro, a one-time payment for 30 days or a year that never renews.",
   },
   {
     ns: 'faq',

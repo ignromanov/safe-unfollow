@@ -107,7 +107,7 @@
     },
     "free": {
       "question": "Existe-t-il des suivis de désabonnements Instagram gratuits ?",
-      "answer": "Oui. L'analyse de SafeUnfollow est gratuite : tous les badges, filtres et comptes, sans inscription ni limite. Seul l'export de votre liste filtrée sous forme de fichier est payant, un paiement unique dont le prix est affiché sur le bouton. Consulter la liste reste toujours gratuit. Le code est open source (licence AGPL-3.0)."
+      "answer": "Oui. L'analyse de SafeUnfollow est gratuite : tous les badges, filtres et comptes, sans inscription ni limite. Seul Pro est payant : un paiement unique pour 30 jours ou un an, sans renouvellement automatique, qui débloque l'export de votre liste filtrée sous forme de fichier. Consulter la liste reste toujours gratuit. Le code est open source (licence AGPL-3.0)."
     },
     "analyzeData": {
       "question": "Comment analyser mon téléchargement de données Instagram pour trouver les désabonnements ?",
@@ -135,7 +135,7 @@
     },
     "betterThanPaid": {
       "question": "SafeUnfollow est-il meilleur que les apps payantes ?",
-      "answer": "Pour savoir qui ne vous suit pas en retour, oui. L'analyse de SafeUnfollow est gratuite et ne demande aucun identifiant Instagram. Elle ne peut pas vous alerter en temps réel. Les apps payantes en temps réel exigent l'accès à votre compte, ce qui enfreint les Conditions d'utilisation d'Instagram. L'export de votre liste filtrée sous forme de fichier se débloque par un paiement unique."
+      "answer": "Pour savoir qui ne vous suit pas en retour, oui. L'analyse de SafeUnfollow est gratuite et ne demande aucun identifiant Instagram. Elle ne peut pas vous alerter en temps réel. Les apps payantes en temps réel exigent l'accès à votre compte, ce qui enfreint les Conditions d'utilisation d'Instagram. L'export de votre liste filtrée sous forme de fichier demande Pro, un paiement unique pour 30 jours ou un an, sans renouvellement automatique."
     },
     "mobileUse": {
       "question": "Puis-je utiliser SafeUnfollow sur iPhone ou Android ?",
