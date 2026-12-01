@@ -175,10 +175,6 @@
   "export": {
     "trigger": "Ekspor",
     "freeHint": "Gratis — laporan dengan {{rows}} akun pertama",
-    "saved": {
-      "capped": "{{filename}} tersimpan — {{rows}} akun pertama dari {{total}}",
-      "full": "{{filename}} tersimpan — semua {{total}} akun"
-    },
     "paywall": {
       "listLabel": "akun sesuai filter ini",
       "legendSample": "Sudah milik Anda — {{rows}} pertama",
@@ -244,13 +240,13 @@
       "planMeta": "{{plan}} · di browser ini"
     },
     "dialog": {
-      "title": "Ekspor akun",
+      "title": "Pilih format",
       "rowCount": "{{count}} akun akan diekspor",
-      "csv": "Unduh CSV",
-      "json": "Unduh JSON",
+      "csv": "Spreadsheet (CSV)",
+      "json": "JSON",
       "csvHint": "Bisa dibuka di Excel, Google Sheets, dan Numbers",
       "jsonHint": "Untuk skrip dan alat Anda sendiri",
-      "html": "Unduh laporan",
+      "html": "Laporan (HTML)",
       "htmlHint": "Bisa dibuka di browser ponsel atau komputer. Cetak untuk menyimpannya sebagai PDF.",
       "htmlCeiling": "Laporan memuat hingga {{max}} akun. CSV memuat seluruh {{count}} akun.",
       "datesNote": "Tanggal kosong berarti kami tidak menemukan tanggal untuk akun itu di file Anda.",
@@ -263,7 +259,13 @@
       "savedWhere": "Cek folder Unduhan Anda. Di iPhone, lihat di File › Unduhan.",
       "done": "Selesai",
       "again": "Ekspor lagi",
-      "error": "Ekspor gagal. Silakan coba lagi."
+      "error": "Ekspor gagal. Silakan coba lagi.",
+      "recommended": "Disarankan",
+      "download": "Unduh",
+      "downloadSample": "Unduh {{rows}} baris gratis",
+      "upgrade": "File lengkap — dengan Pro",
+      "sampleNote": "Gratis: {{rows}} akun pertama dari {{count}}. Dengan Pro: semuanya.",
+      "savedSampleBody": "{{filename}} — {{rows}} akun pertama dari {{total}}."
     },
     "report": {
       "title": "Laporan SafeUnfollow",

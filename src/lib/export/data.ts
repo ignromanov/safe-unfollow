@@ -89,6 +89,23 @@ export async function* iterateAccountsForExport(
   }
 }
 
+/**
+ * The view cut to its first `limit` rows, or left whole for `limit === null`.
+ *
+ * "First" in file order: the builders write ascending indices (see the sort above), so the
+ * smallest `limit` indices are the head of the full file, whatever order the caller holds
+ * them in. A free CSV is therefore the paid CSV's first ten lines, not ten others.
+ */
+export function limitExportView(
+  indices: number[] | null,
+  totalCount: number,
+  limit: number | null
+): { indices: number[] | null; totalCount: number } {
+  if (limit === null) return { indices, totalCount };
+  if (indices === null) return { indices: null, totalCount: Math.min(totalCount, limit) };
+  return { indices: [...indices].sort((a, b) => a - b).slice(0, limit), totalCount };
+}
+
 export function getExportRowCount(indices: number[] | null, totalCount: number): number {
   return indices === null ? totalCount : indices.length;
 }

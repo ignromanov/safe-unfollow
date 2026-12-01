@@ -175,10 +175,6 @@
   "export": {
     "trigger": "Exportar",
     "freeHint": "Gratis — un informe con las primeras {{rows}} cuentas",
-    "saved": {
-      "capped": "Guardado {{filename}} — las primeras {{rows}} de {{total}} cuentas",
-      "full": "Guardado {{filename}} — todas las {{total}} cuentas"
-    },
     "paywall": {
       "listLabel": "cuentas en este filtro",
       "legendSample": "Ya tuyo — las primeras {{rows}}",
@@ -244,13 +240,13 @@
       "planMeta": "{{plan}} · en este navegador"
     },
     "dialog": {
-      "title": "Exportar cuentas",
+      "title": "Elige un formato",
       "rowCount": "Se exportarán {{count}} cuentas",
-      "csv": "Descargar CSV",
-      "json": "Descargar JSON",
+      "csv": "Hoja de cálculo (CSV)",
+      "json": "JSON",
       "csvHint": "Se abre en Excel, Google Sheets y Numbers",
       "jsonHint": "Para scripts y tus propias herramientas",
-      "html": "Descargar informe",
+      "html": "Informe (HTML)",
       "htmlHint": "Se abre en el navegador, también en el teléfono. Imprímelo para guardarlo en PDF.",
       "htmlCeiling": "El informe muestra hasta {{max}} cuentas. El CSV las tiene todas ({{count}}).",
       "datesNote": "Una fecha vacía significa que no encontramos fecha para esa cuenta en tu archivo.",
@@ -263,7 +259,13 @@
       "savedWhere": "Búscalo en tu carpeta de Descargas. En el iPhone, mira en Archivos › Descargas.",
       "done": "Listo",
       "again": "Exportar de nuevo",
-      "error": "La exportación falló. Inténtalo de nuevo."
+      "error": "La exportación falló. Inténtalo de nuevo.",
+      "recommended": "Recomendado",
+      "download": "Descargar",
+      "downloadSample": "Descargar {{rows}} filas gratis",
+      "upgrade": "Archivo completo — con Pro",
+      "sampleNote": "Gratis: las primeras {{rows}} de {{count}} cuentas. Con Pro: todas.",
+      "savedSampleBody": "{{filename}}: las primeras {{rows}} de {{total}} cuentas."
     },
     "report": {
       "title": "Informe de SafeUnfollow",

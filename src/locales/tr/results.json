@@ -175,10 +175,6 @@
   "export": {
     "trigger": "Dışa aktar",
     "freeHint": "Ücretsiz — ilk {{rows}} hesabı içeren rapor",
-    "saved": {
-      "capped": "{{filename}} kaydedildi — {{total}} hesabın ilk {{rows}} hesabı",
-      "full": "{{filename}} kaydedildi — {{total}} hesabın tamamı"
-    },
     "paywall": {
       "listLabel": "hesap bu filtreye uyuyor",
       "legendSample": "Sende — ilk {{rows}}",
@@ -244,13 +240,13 @@
       "planMeta": "{{plan}} · bu tarayıcıda"
     },
     "dialog": {
-      "title": "Hesapları dışa aktar",
+      "title": "Bir biçim seçin",
       "rowCount": "{{count}} hesap dışa aktarılacak",
-      "csv": "CSV indir",
-      "json": "JSON indir",
+      "csv": "Tablo (CSV)",
+      "json": "JSON",
       "csvHint": "Excel, Google E-Tablolar ve Numbers ile açılır",
       "jsonHint": "Betikler ve kendi araçların için",
-      "html": "Raporu indir",
+      "html": "Rapor (HTML)",
       "htmlHint": "Telefonda ya da bilgisayarda tarayıcıda açılır. PDF olarak kaydetmek için yazdır.",
       "htmlCeiling": "Rapor en fazla {{max}} hesap listeler. CSV'de {{count}} hesabın tamamı var.",
       "datesNote": "Boş bir tarih, dosyanda o hesap için tarih bulamadığımız anlamına gelir.",
@@ -263,7 +259,13 @@
       "savedWhere": "İndirilenler klasörüne bak. iPhone’da Dosyalar › İndirilenler içinde.",
       "done": "Tamam",
       "again": "Yeniden dışa aktar",
-      "error": "Dışa aktarma başarısız oldu. Lütfen tekrar deneyin."
+      "error": "Dışa aktarma başarısız oldu. Lütfen tekrar deneyin.",
+      "recommended": "Önerilen",
+      "download": "İndir",
+      "downloadSample": "{{rows}} satırı ücretsiz indir",
+      "upgrade": "Tam dosya — Pro ile",
+      "sampleNote": "Ücretsiz: {{count}} hesabın ilk {{rows}} hesabı. Pro ile: tamamı.",
+      "savedSampleBody": "{{filename}} — {{total}} hesabın ilk {{rows}} hesabı."
     },
     "report": {
       "title": "SafeUnfollow raporu",

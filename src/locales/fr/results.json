@@ -175,10 +175,6 @@
   "export": {
     "trigger": "Exporter",
     "freeHint": "Gratuit — un rapport avec les {{rows}} premiers comptes",
-    "saved": {
-      "capped": "{{filename}} enregistré — les {{rows}} premiers comptes sur {{total}}",
-      "full": "{{filename}} enregistré — les {{total}} comptes"
-    },
     "paywall": {
       "listLabel": "comptes dans ce filtre",
       "legendSample": "Déjà à vous — les {{rows}} premières",
@@ -244,13 +240,13 @@
       "planMeta": "{{plan}} · dans ce navigateur"
     },
     "dialog": {
-      "title": "Exporter les comptes",
+      "title": "Choisissez un format",
       "rowCount": "{{count}} comptes seront exportés",
-      "csv": "Télécharger le CSV",
-      "json": "Télécharger le JSON",
+      "csv": "Tableur (CSV)",
+      "json": "JSON",
       "csvHint": "S’ouvre dans Excel, Google Sheets et Numbers",
       "jsonHint": "Pour vos scripts et vos propres outils",
-      "html": "Télécharger le rapport",
+      "html": "Rapport (HTML)",
       "htmlHint": "S’ouvre dans le navigateur de votre téléphone ou de votre ordinateur. Imprimez-le pour l’enregistrer en PDF.",
       "htmlCeiling": "Le rapport liste jusqu’à {{max}} comptes. Le CSV les contient tous ({{count}}).",
       "datesNote": "Une date vide signifie que nous n’avons trouvé aucune date pour ce compte dans votre fichier.",
@@ -263,7 +259,13 @@
       "savedWhere": "Regardez dans votre dossier Téléchargements. Sur iPhone, allez dans Fichiers › Téléchargements.",
       "done": "Terminé",
       "again": "Exporter à nouveau",
-      "error": "L’export a échoué. Veuillez réessayer."
+      "error": "L’export a échoué. Veuillez réessayer.",
+      "recommended": "Recommandé",
+      "download": "Télécharger",
+      "downloadSample": "Télécharger {{rows}} lignes gratuitement",
+      "upgrade": "Fichier complet — avec Pro",
+      "sampleNote": "Gratuit : les {{rows}} premiers comptes sur {{count}}. Avec Pro : tous.",
+      "savedSampleBody": "{{filename}} — les {{rows}} premiers comptes sur {{total}}."
     },
     "report": {
       "title": "Rapport SafeUnfollow",

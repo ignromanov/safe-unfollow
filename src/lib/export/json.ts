@@ -6,7 +6,7 @@
 
 import type { BadgeKey, BadgeMap } from '@/core/types';
 import { indexedDBService } from '@/lib/indexeddb/indexeddb-service';
-import { getExportRowCount, iterateAccountsForExport } from './data';
+import { getExportRowCount, iterateAccountsForExport, limitExportView } from './data';
 import { exportDates } from './dates';
 import type { ExportProgressCallback } from './types';
 
@@ -21,14 +21,17 @@ function toPresenceFlags(badges: BadgeMap): Partial<Record<BadgeKey, true>> {
 
 /**
  * Builds a JSON Blob for the given (already filtered) account indices.
- * `indices === null` means "export all accounts".
+ * `indices === null` means "export all accounts". `sampleLimit` keeps only the head of
+ * the file — the free sample (v1.8 · 11 · выбор формата).
  */
 export async function buildExportJson(
   fileHash: string,
-  indices: number[] | null,
-  totalCount: number,
-  onProgress?: ExportProgressCallback
+  allIndices: number[] | null,
+  allCount: number,
+  onProgress?: ExportProgressCallback,
+  sampleLimit: number | null = null
 ): Promise<Blob> {
+  const { indices, totalCount } = limitExportView(allIndices, allCount, sampleLimit);
   // One Blob part per chunk. Blob accepts the parts array directly, so the
   // output is never materialized as a single joined string.
   const parts: string[] = ['['];

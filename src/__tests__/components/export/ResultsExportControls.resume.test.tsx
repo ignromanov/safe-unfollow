@@ -5,8 +5,9 @@ import resultsEN from '@/locales/en/results.json';
 import { createI18nMock } from '@/__tests__/utils/mockI18n';
 
 /**
- * The page that a chunk-failure reload produced. The reader had clicked export, the sample
- * was saved, and the paywall never drew. This page reopens what they had asked for.
+ * The page that a chunk-failure reload produced. The reader had clicked Export or "Full file",
+ * and the modal never drew. This page reopens what they had asked for. Since v1.8 · 11 nothing
+ * is built before a format is chosen, so there is no saved sample to carry across.
  */
 
 vi.mock('react-i18next', () => createI18nMock(resultsEN));
@@ -52,7 +53,6 @@ const props = {
   filters: [],
   searchApplied: false,
 };
-const saved = { filename: 'safeunfollow-sample.html', total: 42, capped: true };
 
 function asReader(isUnlocked: boolean): void {
   vi.mocked(useProExport).mockReturnValue({
@@ -79,9 +79,9 @@ describe('ResultsExportControls after a chunk-failure reload', () => {
       </>
     );
 
-  it('reopens the Pro sheet against the sample already saved, without a second download', async () => {
+  it('reopens the Pro sheet for the list it was asked for, building nothing', async () => {
     asReader(false);
-    rememberExportModal({ modal: 'paywall', fileHash: 'hash1', saved });
+    rememberExportModal({ modal: 'pro', fileHash: 'hash1', rowCount: 42 });
 
     renderPage();
 
@@ -96,18 +96,19 @@ describe('ResultsExportControls after a chunk-failure reload', () => {
     expect(takeExportResume('hash1')).toBeNull();
   });
 
-  it('reopens the format dialog for an unlocked reader', async () => {
-    asReader(true);
-    rememberExportModal({ modal: 'export', fileHash: 'hash1' });
+  it.each([true, false])('reopens the format dialog (unlocked: %s)', async isUnlocked => {
+    asReader(isUnlocked);
+    rememberExportModal({ modal: 'format', fileHash: 'hash1' });
 
     renderPage();
 
     expect(await screen.findByRole('dialog')).toHaveTextContent('format dialog');
+    expect(buildExport).not.toHaveBeenCalled();
   });
 
   it('opens nothing for another file', () => {
     asReader(false);
-    rememberExportModal({ modal: 'paywall', fileHash: 'other', saved });
+    rememberExportModal({ modal: 'pro', fileHash: 'other', rowCount: 42 });
 
     renderPage();
 
@@ -115,8 +116,8 @@ describe('ResultsExportControls after a chunk-failure reload', () => {
   });
 
   // Written at the click, erased once the modal is up: a normal open must leave nothing
-  // behind, or an ordinary reload of /results would pop the paywall at the reader.
-  it('leaves nothing behind after a paywall that loaded', async () => {
+  // behind, or an ordinary reload of /results would pop the dialog at the reader.
+  it('leaves nothing behind after a dialog that loaded', async () => {
     asReader(false);
     buildExport.mockResolvedValue(new Blob(['<!doctype html>']));
     const { default: userEvent } = await import('@testing-library/user-event');

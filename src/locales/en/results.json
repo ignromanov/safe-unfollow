@@ -175,10 +175,6 @@
   "export": {
     "trigger": "Export",
     "freeHint": "Free — a report with the first {{rows}} accounts",
-    "saved": {
-      "capped": "Saved {{filename}} — the first {{rows}} of {{total}} accounts",
-      "full": "Saved {{filename}} — all {{total}} accounts"
-    },
     "paywall": {
       "listLabel": "accounts matched by this filter",
       "legendSample": "Yours — first {{rows}}",
@@ -244,13 +240,13 @@
       "planMeta": "{{plan}} · in this browser"
     },
     "dialog": {
-      "title": "Export accounts",
+      "title": "Choose a format",
       "rowCount": "{{count}} accounts will be exported",
-      "csv": "Download CSV",
-      "json": "Download JSON",
+      "csv": "Spreadsheet (CSV)",
+      "json": "JSON",
       "csvHint": "Opens in Excel, Google Sheets and Numbers",
       "jsonHint": "For scripts and your own tools",
-      "html": "Download report",
+      "html": "Report (HTML)",
       "htmlHint": "Opens in a browser on your phone or computer. Print it to save a PDF.",
       "htmlCeiling": "The report lists up to {{max}} accounts. The CSV has all {{count}}.",
       "datesNote": "A blank date means we found no date for that account in your file.",
@@ -263,7 +259,13 @@
       "savedWhere": "Check your Downloads folder. On iPhone, look in Files › Downloads.",
       "done": "Done",
       "again": "Export again",
-      "error": "Export failed. Please try again."
+      "error": "Export failed. Please try again.",
+      "recommended": "Recommended",
+      "download": "Download",
+      "downloadSample": "Download {{rows}} rows free",
+      "upgrade": "Full file — with Pro",
+      "sampleNote": "Free: the first {{rows}} of {{count}} accounts. Pro: all of them.",
+      "savedSampleBody": "{{filename}} — the first {{rows}} of {{total}} accounts."
     },
     "report": {
       "title": "SafeUnfollow report",

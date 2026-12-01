@@ -175,10 +175,6 @@
   "export": {
     "trigger": "エクスポート",
     "freeHint": "無料 — 最初の{{rows}}件を載せたレポート",
-    "saved": {
-      "capped": "{{filename}} を保存しました — {{total}}件のうち最初の{{rows}}件",
-      "full": "{{filename}} を保存しました — 全{{total}}件"
-    },
     "paywall": {
       "listLabel": "件がこのフィルターに一致",
       "legendSample": "取得済み — 最初の{{rows}}件",
@@ -244,13 +240,13 @@
       "planMeta": "{{plan}} · このブラウザ"
     },
     "dialog": {
-      "title": "アカウントをエクスポート",
+      "title": "形式を選択",
       "rowCount": "{{count}}件のアカウントをエクスポートします",
-      "csv": "CSVをダウンロード",
-      "json": "JSONをダウンロード",
+      "csv": "表計算（CSV）",
+      "json": "JSON",
       "csvHint": "Excel・Google スプレッドシート・Numbers で開けます",
       "jsonHint": "スクリプトや自作ツール用",
-      "html": "レポートをダウンロード",
+      "html": "レポート（HTML）",
       "htmlHint": "スマートフォンやパソコンのブラウザで開けます。印刷すると PDF として保存できます。",
       "htmlCeiling": "レポートに載るのは最大{{max}}件です。CSVには{{count}}件すべてが含まれます。",
       "datesNote": "日付が空欄の場合は、ファイル内にそのアカウントの日付が見つからなかったことを意味します。",
@@ -263,7 +259,13 @@
       "savedWhere": "「ダウンロード」フォルダをご確認ください。iPhone では「ファイル」›「ダウンロード」にあります。",
       "done": "完了",
       "again": "もう一度エクスポート",
-      "error": "エクスポートに失敗しました。もう一度お試しください。"
+      "error": "エクスポートに失敗しました。もう一度お試しください。",
+      "recommended": "おすすめ",
+      "download": "ダウンロード",
+      "downloadSample": "{{rows}}行を無料でダウンロード",
+      "upgrade": "全件ファイル — Proで",
+      "sampleNote": "無料：{{count}}件のうち最初の{{rows}}件。Proなら全件。",
+      "savedSampleBody": "{{filename}} — {{total}}件のうち最初の{{rows}}件。"
     },
     "report": {
       "title": "SafeUnfollow レポート",

@@ -175,10 +175,6 @@
   "export": {
     "trigger": "تصدير",
     "freeHint": "مجانًا — تقرير بأول {{rows}} حسابات",
-    "saved": {
-      "capped": "تم حفظ {{filename}} — أول {{rows}} حسابات من أصل {{total}}",
-      "full": "تم حفظ {{filename}} — جميع الحسابات ({{total}})"
-    },
     "paywall": {
       "listLabel": "حسابًا يطابق هذا الفلتر",
       "legendSample": "لديك بالفعل — أول {{rows}}",
@@ -244,13 +240,13 @@
       "planMeta": "{{plan}} · في هذا المتصفّح"
     },
     "dialog": {
-      "title": "تصدير الحسابات",
+      "title": "اختر صيغة",
       "rowCount": "سيتم تصدير {{count}} حسابًا",
-      "csv": "تنزيل CSV",
-      "json": "تنزيل JSON",
+      "csv": "جدول بيانات (CSV)",
+      "json": "JSON",
       "csvHint": "يُفتح في Excel و Google Sheets و Numbers",
       "jsonHint": "للسكربتات وأدواتك الخاصة",
-      "html": "تنزيل التقرير",
+      "html": "تقرير (HTML)",
       "htmlHint": "يُفتح في متصفح هاتفك أو حاسوبك. اطبعه لحفظه بصيغة PDF.",
       "htmlCeiling": "يعرض التقرير حتى {{max}} حساب. ملف CSV يضم كل الحسابات ({{count}}).",
       "datesNote": "التاريخ الفارغ يعني أننا لم نجد تاريخاً لهذا الحساب في ملفك.",
@@ -263,7 +259,13 @@
       "savedWhere": "ابحث عنه في مجلد التنزيلات. وعلى iPhone، ستجده في «الملفات › التنزيلات».",
       "done": "تم",
       "again": "تصدير مرة أخرى",
-      "error": "فشل التصدير. يرجى المحاولة مرة أخرى."
+      "error": "فشل التصدير. يرجى المحاولة مرة أخرى.",
+      "recommended": "موصى به",
+      "download": "تنزيل",
+      "downloadSample": "تنزيل {{rows}} صفوف مجانًا",
+      "upgrade": "الملف الكامل — مع Pro",
+      "sampleNote": "مجانًا: أول {{rows}} حسابات من أصل {{count}}. مع Pro: جميعها.",
+      "savedSampleBody": "{{filename}} — أول {{rows}} حسابات من أصل {{total}}."
     },
     "report": {
       "title": "تقرير SafeUnfollow",

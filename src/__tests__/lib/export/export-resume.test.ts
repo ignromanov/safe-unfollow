@@ -6,8 +6,6 @@ import {
   takeExportResume,
 } from '@/lib/export/export-resume';
 
-const saved = { filename: 'safeunfollow-sample.html', total: 1234, capped: true };
-
 describe('export resume', () => {
   beforeEach(() => {
     sessionStorage.clear();
@@ -17,22 +15,23 @@ describe('export resume', () => {
     vi.restoreAllMocks();
   });
 
-  it('hands back the paywall a reload interrupted, once', () => {
-    rememberExportModal({ modal: 'paywall', fileHash: 'h1', saved });
+  it('hands back the Pro sheet a reload interrupted, once', () => {
+    rememberExportModal({ modal: 'pro', fileHash: 'h1', rowCount: 1234 });
 
-    expect(takeExportResume('h1')).toEqual({ modal: 'paywall', fileHash: 'h1', saved });
+    expect(takeExportResume('h1')).toEqual({ modal: 'pro', fileHash: 'h1', rowCount: 1234 });
     // Once: a second mount in the same tab must not reopen a modal the reader closed.
     expect(takeExportResume('h1')).toBeNull();
   });
 
-  it('hands back the format dialog of an unlocked reader', () => {
-    rememberExportModal({ modal: 'export', fileHash: 'h1' });
+  // Every reader meets the format dialog first since v1.8 · 11, Pro or not.
+  it('hands back the format dialog', () => {
+    rememberExportModal({ modal: 'format', fileHash: 'h1' });
 
-    expect(takeExportResume('h1')).toEqual({ modal: 'export', fileHash: 'h1' });
+    expect(takeExportResume('h1')).toEqual({ modal: 'format', fileHash: 'h1' });
   });
 
   it('leaves nothing to resume once the modal has mounted', () => {
-    rememberExportModal({ modal: 'export', fileHash: 'h1' });
+    rememberExportModal({ modal: 'format', fileHash: 'h1' });
     forgetExportModal();
 
     expect(takeExportResume('h1')).toBeNull();
@@ -42,7 +41,7 @@ describe('export resume', () => {
   // different export in the same tab. Neither may consume, or be offered, another
   // file's receipt.
   it('does not hand one file’s intent to another, and keeps it for the right one', () => {
-    rememberExportModal({ modal: 'paywall', fileHash: 'h1', saved });
+    rememberExportModal({ modal: 'pro', fileHash: 'h1', rowCount: 1234 });
 
     expect(takeExportResume('h2')).toBeNull();
     expect(takeExportResume('h1')).not.toBeNull();
@@ -51,10 +50,18 @@ describe('export resume', () => {
   it.each([
     ['not JSON', '{'],
     ['an unknown modal', JSON.stringify({ modal: 'license', fileHash: 'h1' })],
-    ['a paywall without its receipt', JSON.stringify({ modal: 'paywall', fileHash: 'h1' })],
+    ['a Pro sheet without its row count', JSON.stringify({ modal: 'pro', fileHash: 'h1' })],
+    ['a non-numeric row count', JSON.stringify({ modal: 'pro', fileHash: 'h1', rowCount: '1234' })],
+    // Written by the build before v1.8 · 11 and read after a deploy-time reload: reopening
+    // nothing costs one click, guessing a modal from an old shape could open the wrong one.
+    ['the old format-dialog value', JSON.stringify({ modal: 'export', fileHash: 'h1' })],
     [
-      'a receipt with a non-numeric total',
-      JSON.stringify({ modal: 'paywall', fileHash: 'h1', saved: { ...saved, total: '1234' } }),
+      'the old paywall value',
+      JSON.stringify({
+        modal: 'paywall',
+        fileHash: 'h1',
+        saved: { filename: 'safeunfollow-sample.html', total: 1234, capped: true },
+      }),
     ],
   ])('ignores %s', (_label, raw) => {
     sessionStorage.setItem('export-resume', raw);
@@ -74,7 +81,7 @@ describe('export resume', () => {
       value: { getItem: refuse, setItem: refuse, removeItem: refuse },
     });
     try {
-      expect(() => rememberExportModal({ modal: 'export', fileHash: 'h1' })).not.toThrow();
+      expect(() => rememberExportModal({ modal: 'format', fileHash: 'h1' })).not.toThrow();
       expect(() => forgetExportModal()).not.toThrow();
       expect(takeExportResume('h1')).toBeNull();
     } finally {

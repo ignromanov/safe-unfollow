@@ -33,9 +33,9 @@ export const exportWorkerApi = {
   ): Promise<Blob> {
     switch (request.format) {
       case 'csv':
-        return buildExportCsv(fileHash, indices, totalCount, onProgress);
+        return buildExportCsv(fileHash, indices, totalCount, onProgress, request.sampleLimit);
       case 'json':
-        return buildExportJson(fileHash, indices, totalCount, onProgress);
+        return buildExportJson(fileHash, indices, totalCount, onProgress, request.sampleLimit);
       case 'html':
         return buildExportHtml(fileHash, indices, totalCount, request.report, onProgress);
       default:

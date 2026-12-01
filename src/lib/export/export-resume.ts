@@ -13,16 +13,14 @@
  */
 const STORE_KEY = 'export-resume';
 
-/** What the paywall says about the sample on disk — the same shape the controls hold. */
-export interface SavedSample {
-  filename: string;
-  total: number;
-  capped: boolean;
-}
-
+/**
+ * `format`: the format dialog every reader meets first (v1.8 · 11). `pro`: the Pro sheet
+ * asked for from it. Nothing is built before a format is chosen, so neither carries a file:
+ * `rowCount` is there because the reloaded page's filter may not have answered yet, and
+ * `paywall_view` must still count the list the reader was looking at.
+ */
 export type ExportResume =
-  | { modal: 'paywall'; fileHash: string; saved: SavedSample }
-  | { modal: 'export'; fileHash: string };
+  { modal: 'format'; fileHash: string } | { modal: 'pro'; fileHash: string; rowCount: number };
 
 export function rememberExportModal(resume: ExportResume): void {
   try {
@@ -40,16 +38,6 @@ export function forgetExportModal(): void {
   }
 }
 
-function isSavedSample(value: unknown): value is SavedSample {
-  if (typeof value !== 'object' || value === null) return false;
-  const sample = value as Record<string, unknown>;
-  return (
-    typeof sample.filename === 'string' &&
-    typeof sample.total === 'number' &&
-    typeof sample.capped === 'boolean'
-  );
-}
-
 function parse(raw: string): ExportResume | null {
   let value: unknown;
   try {
@@ -58,10 +46,12 @@ function parse(raw: string): ExportResume | null {
     return null;
   }
   if (typeof value !== 'object' || value === null) return null;
-  const { modal, fileHash, saved } = value as Record<string, unknown>;
+  const { modal, fileHash, rowCount } = value as Record<string, unknown>;
   if (typeof fileHash !== 'string') return null;
-  if (modal === 'export') return { modal, fileHash };
-  if (modal === 'paywall' && isSavedSample(saved)) return { modal, fileHash, saved };
+  if (modal === 'format') return { modal, fileHash };
+  if (modal === 'pro' && typeof rowCount === 'number') return { modal, fileHash, rowCount };
+  // Includes the shapes written before v1.8 · 11 ('export', 'paywall'), read once after a
+  // deploy-time reload: reopening nothing costs one click; guessing could open the wrong modal.
   return null;
 }
 

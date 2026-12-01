@@ -29,9 +29,6 @@ vi.mock('@/lib/stats', async importOriginal => {
   };
 });
 
-// Mocked only so a test can prove nothing reaches it: the free path builds the
-// report through the worker and has no CSV fallback (GH#286 design §7.5).
-vi.mock('@/lib/export/csv', () => ({ buildExportCsv: vi.fn() }));
 vi.mock('@/lib/export/download', () => ({ downloadBlob: vi.fn() }));
 const buildExport = vi.fn();
 vi.mock('@/hooks/useExportWorker', () => ({
@@ -41,9 +38,7 @@ vi.mock('@/hooks/useExportWorker', () => ({
 import { ResultsExportControls } from '@/components/export/ResultsExportControls';
 import { onProSheetFailed, openProSheet } from '@/lib/pro/pro-sheet-opener';
 import { useProExport } from '@/hooks/useProExport';
-import { buildExportCsv } from '@/lib/export/csv';
 import { downloadBlob } from '@/lib/export/download';
-import { exportFilename } from '@/lib/export/filename';
 import { FREE_EXPORT_ROWS } from '@/lib/export/free-tier';
 import { analytics } from '@/lib/stats';
 
@@ -239,61 +234,125 @@ describe('ResultsExportControls', () => {
   // is the only paywall copy that is a plain string with nothing interpolated
   // into it, so a match here cannot pass for the wrong reason.
 
-  describe('the free sample', () => {
-    it('should download a capped file and only then ask for money', async () => {
+  // v1.8 · 11 · выбор формата: every click asks for a format first, Pro or not, and
+  // nothing is written until the reader picks one.
+  describe('the format dialog', () => {
+    const d = resultsEN.export.dialog;
+    const sampleLabel = d.downloadSample.replace('{{rows}}', String(FREE_EXPORT_ROWS));
+    const open = async (user: ReturnType<typeof userEvent.setup>) => {
+      await user.click(screen.getByRole('button', { name: triggerLabel }));
+      await screen.findByRole('heading', { name: d.title });
+    };
+
+    it('should open on the click and write nothing yet', async () => {
       unlocked(false);
       const user = userEvent.setup();
 
       render(<ResultsExportControls {...defaultProps} />);
-      await user.click(screen.getByRole('button', { name: triggerLabel }));
+      await open(user);
 
-      await waitFor(() => expect(vi.mocked(downloadBlob)).toHaveBeenCalled());
-
-      // The paid report over the reader's whole view, told to stop at ten. The
-      // builder picks the ten in report order and keeps every section's full
-      // count — which it can only do if it is handed the whole view, not a
-      // pre-cut slice of storage indices (GH#286 design §3.5).
-      expect(buildExport).toHaveBeenCalledWith(
-        expect.objectContaining({
-          format: 'html',
-          report: expect.objectContaining({ sampleLimit: FREE_EXPORT_ROWS }),
-        }),
-        defaultProps.fileHash,
-        null,
-        defaultProps.totalCount
-      );
-      expect(vi.mocked(analytics.freeExportDownload)).toHaveBeenCalledWith(true, 'html');
-      // v1.8 · 06: the Pro sheet, opened with the view's total; it counts its
-      // own view when it draws, so this control no longer does.
-      await waitFor(() =>
-        expect(vi.mocked(openProSheet)).toHaveBeenCalledWith('export', defaultProps.totalCount)
-      );
-      expect(vi.mocked(analytics.paywallView)).not.toHaveBeenCalled();
-      // The receipt that used to sit in the paywall: the file is named here,
-      // because an iOS download can be silent.
-      expect(screen.getByRole('status')).toBeInTheDocument();
+      expect(buildExport).not.toHaveBeenCalled();
+      expect(vi.mocked(downloadBlob)).not.toHaveBeenCalled();
+      expect(vi.mocked(openProSheet)).not.toHaveBeenCalled();
       expect(vi.mocked(analytics.exportClick)).toHaveBeenCalledWith(false);
     });
 
-    // 59 sessions collected two or more unrequested sample CSVs, and one
-    // collected nine, because nothing remembered that the ten rows had
-    // already been written for this view. The cap is on the file, not on the
-    // offer: the paywall still opens on every press, against the receipt that
-    // already exists, and only the second write is suppressed.
-    it('should write the sample once per view, however often Export is pressed', async () => {
+    it('should offer the free rows and the full file when the list is long', async () => {
       unlocked(false);
       const user = userEvent.setup();
 
       render(<ResultsExportControls {...defaultProps} />);
-      await user.click(screen.getByRole('button', { name: triggerLabel }));
-      await waitFor(() => expect(vi.mocked(openProSheet)).toHaveBeenCalledTimes(1));
+      await open(user);
 
-      await user.click(screen.getByRole('button', { name: triggerLabel }));
-      await waitFor(() => expect(vi.mocked(openProSheet)).toHaveBeenCalledTimes(2));
+      expect(screen.getByRole('button', { name: sampleLabel })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: d.upgrade })).toBeInTheDocument();
+    });
 
-      // The sheet came back both times; the file was written once.
-      expect(vi.mocked(downloadBlob)).toHaveBeenCalledOnce();
-      expect(vi.mocked(analytics.freeExportDownload)).toHaveBeenCalledOnce();
+    // PAYWALL_MIN_ROWS: nothing is withheld from a view that fits, so nothing is pitched.
+    it('should offer one free Download for a short list', async () => {
+      unlocked(false);
+      const user = userEvent.setup();
+
+      render(<ResultsExportControls {...defaultProps} indices={[4, 8, 15]} />);
+      await open(user);
+
+      expect(screen.getByRole('button', { name: d.download })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: d.upgrade })).not.toBeInTheDocument();
+    });
+
+    it('should offer one Download to Pro', async () => {
+      unlocked(true);
+      const user = userEvent.setup();
+
+      render(<ResultsExportControls {...defaultProps} />);
+      await open(user);
+
+      expect(screen.getByRole('button', { name: d.download })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: sampleLabel })).not.toBeInTheDocument();
+      expect(vi.mocked(analytics.exportClick)).toHaveBeenCalledWith(true);
+    });
+
+    it('should not open the Pro sheet after a free download', async () => {
+      unlocked(false);
+      const user = userEvent.setup();
+
+      render(<ResultsExportControls {...defaultProps} />);
+      await open(user);
+      await user.click(screen.getByRole('button', { name: sampleLabel }));
+
+      await waitFor(() =>
+        expect(vi.mocked(downloadBlob)).toHaveBeenCalledWith(
+          expect.any(Blob),
+          expect.stringMatching(/^safeunfollow-\d{4}-\d{2}-\d{2}-sample\.html$/)
+        )
+      );
+      expect(vi.mocked(openProSheet)).not.toHaveBeenCalled();
+    });
+
+    // The paid report over the reader's whole view, told to stop at ten: the builder
+    // keeps every section's full count only if it is handed the whole view (GH#286 §3.5).
+    // The search text never travels — only that one narrowed it.
+    it('should describe the reader own filters and search in the sample report', async () => {
+      unlocked(false);
+      const user = userEvent.setup();
+
+      render(
+        <ResultsExportControls {...defaultProps} filters={['notFollowingBack']} searchApplied />
+      );
+      await open(user);
+      await user.click(screen.getByRole('button', { name: sampleLabel }));
+
+      await waitFor(() => expect(buildExport).toHaveBeenCalled());
+      const [request, hash, indices, total] = buildExport.mock.calls[0];
+      expect([hash, indices, total]).toEqual([
+        defaultProps.fileHash,
+        null,
+        defaultProps.totalCount,
+      ]);
+      expect(request.report.sampleLimit).toBe(FREE_EXPORT_ROWS);
+      expect(request.report.strings.scope).toContain(resultsEN.badges.notFollowingBack);
+      expect(request.report.strings.searchNarrowed).toBe(resultsEN.export.report.searchNarrowed);
+    });
+
+    it('should hand "Full file" to the Pro sheet with the list size, and close itself', async () => {
+      unlocked(false);
+      const user = userEvent.setup();
+
+      render(<ResultsExportControls {...defaultProps} />);
+      await open(user);
+      await user.click(screen.getByRole('button', { name: d.upgrade }));
+
+      expect(vi.mocked(openProSheet)).toHaveBeenCalledWith('export', defaultProps.totalCount);
+      await waitFor(() =>
+        expect(screen.queryByRole('heading', { name: d.title })).not.toBeInTheDocument()
+      );
+      expect(buildExport).not.toHaveBeenCalled();
+      // Written before asking: if the sheet's chunk fails, the reload reopens it.
+      expect(JSON.parse(sessionStorage.getItem('export-resume') ?? 'null')).toEqual({
+        modal: 'pro',
+        fileHash: defaultProps.fileHash,
+        rowCount: defaultProps.totalCount,
+      });
     });
 
     // v1.8 · 06: the sheet lives in Layout's mount, outside this control's boundary.
@@ -307,199 +366,16 @@ describe('ResultsExportControls', () => {
       expect(screen.queryByRole('alert')).toBeNull();
 
       act(() => listener?.({ kind: 'sheet', source: 'export', rowCount: 42 }));
-      expect(screen.getByRole('alert')).toHaveTextContent(resultsEN.export.dialog.error);
-    });
-
-    // A file that stops short must say so somewhere durable. The modal is gone
-    // the moment it is dismissed; the filename is still there next week.
-    it('should mark the capped file in its name', async () => {
-      unlocked(false);
-      const user = userEvent.setup();
-
-      render(<ResultsExportControls {...defaultProps} />);
-      await user.click(screen.getByRole('button', { name: triggerLabel }));
-
-      await waitFor(() =>
-        expect(vi.mocked(downloadBlob)).toHaveBeenCalledWith(
-          expect.any(Blob),
-          expect.stringMatching(/^safeunfollow-\d{4}-\d{2}-\d{2}-sample\.html$/)
-        )
-      );
-    });
-
-    // Nothing is being withheld from a view that already fits, so there is
-    // nothing to sell and the file is not a sample. Pitching one anyway would
-    // claim there is more, about a file the reader can open and count.
-    it('should hand over the whole view untouched when it fits, and skip the pitch', async () => {
-      unlocked(false);
-      const user = userEvent.setup();
-
-      render(<ResultsExportControls {...defaultProps} indices={[4, 8, 15]} />);
-      await user.click(screen.getByRole('button', { name: triggerLabel }));
-
-      await waitFor(() =>
-        expect(vi.mocked(downloadBlob)).toHaveBeenCalledWith(
-          expect.any(Blob),
-          expect.stringMatching(/^safeunfollow-\d{4}-\d{2}-\d{2}\.html$/)
-        )
-      );
-      expect(buildExport).toHaveBeenCalledWith(
-        expect.objectContaining({
-          format: 'html',
-          report: expect.objectContaining({ sampleLimit: null }),
-        }),
-        defaultProps.fileHash,
-        [4, 8, 15],
-        defaultProps.totalCount
-      );
-      expect(vi.mocked(analytics.freeExportDownload)).toHaveBeenCalledWith(false, 'html');
-      expect(vi.mocked(openProSheet)).not.toHaveBeenCalled();
-      expect(vi.mocked(analytics.paywallView)).not.toHaveBeenCalled();
-    });
-
-    // Without this the uncapped path gives no feedback whatsoever: no paywall
-    // opens, and the only evidence of the click is a file the browser may have
-    // saved without saying so.
-    it('should announce the saved file when the whole view fits', async () => {
-      unlocked(false);
-      const user = userEvent.setup();
-
-      render(<ResultsExportControls {...defaultProps} indices={[4, 8, 15]} />);
-      await user.click(screen.getByRole('button', { name: triggerLabel }));
-
-      const status = await screen.findByRole('status');
-
-      expect(status).toHaveTextContent(
-        resultsEN.export.saved.full
-          .replace('{{filename}}', exportFilename('html', { sample: false }))
-          .replace('{{total}}', '3')
-      );
-    });
-
-    // A receipt left over from the previous run describes a file that is no
-    // longer the newest one in the Downloads folder — the reader reconciles it
-    // against the wrong file, which is exactly the confusion it exists to end.
-    it('should drop the previous receipt when another export starts', async () => {
-      unlocked(false);
-      const user = userEvent.setup();
-
-      render(<ResultsExportControls {...defaultProps} indices={[4, 8, 15]} />);
-      const trigger = screen.getByRole('button', { name: triggerLabel });
-
-      await user.click(trigger);
-      await screen.findByRole('status');
-
-      let release: (blob: Blob) => void = () => {};
-      buildExport.mockReturnValueOnce(
-        new Promise<Blob>(resolve => {
-          release = resolve;
-        })
-      );
-
-      await user.click(trigger);
-
-      expect(screen.queryByRole('status')).not.toBeInTheDocument();
-
-      release(new Blob(['<!doctype html>']));
-      await waitFor(() => expect(screen.getByRole('status')).toBeInTheDocument());
-    });
-
-    // The sample is the paid report's first page, so it has to say what view it
-    // is a page of. The search text never travels — only that one narrowed it.
-    it('should describe the reader own filters and search in the report', async () => {
-      unlocked(false);
-      const user = userEvent.setup();
-
-      render(
-        <ResultsExportControls
-          {...defaultProps}
-          indices={[4, 8, 15]}
-          filters={['notFollowingBack']}
-          searchApplied
-        />
-      );
-      await user.click(screen.getByRole('button', { name: triggerLabel }));
-
-      await waitFor(() => expect(buildExport).toHaveBeenCalled());
-      const [request] = buildExport.mock.calls[0];
-      expect(request.report.strings.scope).toContain(resultsEN.badges.notFollowingBack);
-      expect(request.report.strings.searchNarrowed).toBe(resultsEN.export.report.searchNarrowed);
-      expect(request.report.lang).toBe('en');
-    });
-
-    // A dead click is the worst outcome here: it is the step the whole funnel
-    // narrows to, and IndexedDB on this codebase has a known no-timeout hang.
-    it('should surface a failure instead of silently doing nothing', async () => {
-      unlocked(false);
-      buildExport.mockRejectedValueOnce(new Error('idb gone'));
-      const user = userEvent.setup();
-
-      render(<ResultsExportControls {...defaultProps} />);
-      await user.click(screen.getByRole('button', { name: triggerLabel }));
-
-      expect(await screen.findByRole('alert')).toHaveTextContent(resultsEN.export.dialog.error);
-      expect(vi.mocked(analytics.exportError)).toHaveBeenCalledWith('html');
-      // No fallback to a CSV sample: a reader handed a different file than the
-      // one the paywall describes is a silently wrong file, and a fallback
-      // would also hide a failing device from the click → download guard.
-      expect(vi.mocked(downloadBlob)).not.toHaveBeenCalled();
-      expect(vi.mocked(buildExportCsv)).not.toHaveBeenCalled();
-      expect(vi.mocked(analytics.freeExportDownload)).not.toHaveBeenCalled();
-      expect(vi.mocked(openProSheet)).not.toHaveBeenCalled();
-    });
-
-    // Clicking again *after* a finished export is legitimate and must keep
-    // working; what must not happen is a second build starting while the first
-    // is still in flight, which on a slow IndexedDB read is a wide window.
-    it('should not start a second build while one is in flight', async () => {
-      unlocked(false);
-      let release: (blob: Blob) => void = () => {};
-      buildExport.mockReturnValueOnce(
-        new Promise<Blob>(resolve => {
-          release = resolve;
-        })
-      );
-      const user = userEvent.setup();
-
-      // A view that fits under the cap, so no paywall opens: Radix marks the
-      // page `pointer-events: none` behind an open dialog, which would mask
-      // whether the control itself had been released.
-      render(<ResultsExportControls {...defaultProps} indices={[4, 8, 15]} />);
-      const trigger = screen.getByRole('button', { name: triggerLabel });
-
-      await user.click(trigger);
-
-      // First layer: the button is out of reach while the build runs.
-      expect(trigger).toBeDisabled();
-      expect(trigger).toHaveAttribute('aria-busy', 'true');
-
-      // Second layer: even reaching past that — a keyboard or a programmatic
-      // dispatch, neither of which respects `pointer-events: none` — starts
-      // nothing, because the guard is a ref rather than the render state.
-      await userEvent.setup({ pointerEventsCheck: 0 }).click(trigger);
-
-      expect(buildExport).toHaveBeenCalledTimes(1);
-      expect(vi.mocked(analytics.exportClick)).toHaveBeenCalledTimes(1);
-
-      release(new Blob(['<!doctype html>']));
-
-      // Waiting on the button rather than on the download: the file lands one
-      // render before the control releases, and a second export is legitimate
-      // only once it has.
-      await waitFor(() => expect(trigger).toBeEnabled());
-      expect(vi.mocked(downloadBlob)).toHaveBeenCalledTimes(1);
-
-      await user.click(trigger);
-      await waitFor(() => expect(buildExport).toHaveBeenCalledTimes(2));
+      expect(screen.getByRole('alert')).toHaveTextContent(d.error);
     });
   });
 
   // Answers the one uncertainty a reader has before the first click — what it
-  // costs — and only there: gone once the reader has evidence either way.
+  // costs — and only to a reader for whom the answer is news.
   describe('the free hint', () => {
     const freeHint = resultsEN.export.freeHint.replace('{{rows}}', String(FREE_EXPORT_ROWS));
 
-    it('should show before the first click, to a reader who has not paid', () => {
+    it('should show to a reader who has not paid', () => {
       unlocked(false);
 
       render(<ResultsExportControls {...defaultProps} />);
@@ -516,32 +392,6 @@ describe('ResultsExportControls', () => {
 
       expect(screen.queryByText(freeHint)).not.toBeInTheDocument();
     });
-
-    // Added by this seat, not the operator: an uncapped receipt says "all
-    // {{total}} rows" right below this line, and "the first {{rows}}" above it
-    // would then be false.
-    it('should not show once a receipt is on screen', async () => {
-      unlocked(false);
-      const user = userEvent.setup();
-
-      render(<ResultsExportControls {...defaultProps} indices={[4, 8, 15]} />);
-      await user.click(screen.getByRole('button', { name: triggerLabel }));
-      await screen.findByRole('status');
-
-      expect(screen.queryByText(freeHint)).not.toBeInTheDocument();
-    });
-  });
-
-  it('should open the export dialog when unlocked', async () => {
-    unlocked(true);
-    const user = userEvent.setup();
-
-    render(<ResultsExportControls {...defaultProps} />);
-    await user.click(screen.getByRole('button', { name: triggerLabel }));
-
-    expect(await screen.findByText(resultsEN.export.dialog.title)).toBeInTheDocument();
-    expect(vi.mocked(analytics.paywallView)).not.toHaveBeenCalled();
-    expect(vi.mocked(analytics.exportClick)).toHaveBeenCalledWith(true);
   });
 
   // Key entry belongs to the paywall and nowhere else. Beside the trigger it
