@@ -62,8 +62,22 @@ export class IndexedDBService {
         reject(request.error);
       };
       request.onsuccess = () => {
-        this.db = request.result;
-        resolve(request.result);
+        const db = request.result;
+        // A delete or a newer-version open elsewhere asks every connection to close. One
+        // that stays open blocks it — including Clear Data's own deleteDatabase fallback
+        // from this very tab, which then reports a failure the reader cannot fix and stays
+        // queued until the page unloads. Yield, forget the connection and its caches, and
+        // let the next call open afresh.
+        db.onversionchange = () => {
+          db.close();
+          if (this.db === db) {
+            this.db = null;
+            this.initPromise = null;
+          }
+          this.cache.clearCaches();
+        };
+        this.db = db;
+        resolve(db);
       };
 
       // GH#24: without this handler, a version-change request blocked by another tab's
