@@ -461,7 +461,20 @@ describe('Layout', () => {
   });
 
   describe('navigation handlers', () => {
+    it('should stay put when the data could not be deleted', async () => {
+      mockHandleClearData.mockResolvedValueOnce(false);
+      const { userEvent } = await import('@testing-library/user-event');
+      const user = userEvent.setup();
+      renderLayout('/results');
+
+      await user.click(screen.getByRole('button', { name: 'Clear' }));
+
+      expect(mockHandleClearData).toHaveBeenCalledTimes(1);
+      expect(screen.getByText(`activeScreen: ${AppState.RESULTS}`)).toBeInTheDocument();
+    });
+
     it('should call handleClearData and navigate to /upload when Clear is clicked', async () => {
+      mockHandleClearData.mockResolvedValueOnce(true);
       const { userEvent } = await import('@testing-library/user-event');
       const user = userEvent.setup();
 

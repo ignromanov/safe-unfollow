@@ -12,7 +12,8 @@ import { PrefixedLink } from './PrefixedLink';
 
 interface HeaderProps {
   hasData?: boolean;
-  onClear?: () => void;
+  /** Resolves whether the data was deleted; false keeps the dialog open with an error. */
+  onClear?: () => Promise<boolean>;
   activeScreen?: AppState;
 }
 
@@ -20,6 +21,8 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
   const { t } = useTranslation('common');
   const { theme, setTheme } = useTheme();
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
+  const [clearPending, setClearPending] = useState(false);
+  const [clearFailed, setClearFailed] = useState(false);
   const deleteTriggerRef = useRef<HTMLButtonElement>(null);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -64,10 +67,19 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
     analytics.themeToggle(nextTheme);
   };
 
-  const handleClear = () => {
-    setClearDialogOpen(false);
+  // The dialog closes only once the data is gone. A delete that failed says so here,
+  // where the reader asked for it, and promises no automatic retry: offline it would fail
+  // the same way (velum-cdpo, decision 2026-12-01).
+  const handleClear = async () => {
     analytics.clearData();
-    onClear?.();
+    setClearPending(true);
+    const deleted = (await onClear?.()) ?? true;
+    setClearPending(false);
+    if (!deleted) {
+      setClearFailed(true);
+      return;
+    }
+    setClearDialogOpen(false);
   };
 
   return (
@@ -107,7 +119,10 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
               <button
                 ref={deleteTriggerRef}
                 type="button"
-                onClick={() => setClearDialogOpen(true)}
+                onClick={() => {
+                  setClearFailed(false);
+                  setClearDialogOpen(true);
+                }}
                 className="cursor-pointer flex items-center gap-2 px-3 py-3 md:px-4 md:py-2 rounded-xl text-xs md:text-sm font-bold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-all"
                 title={t('header.deleteData')}
                 aria-label={t('header.deleteData')}
@@ -144,6 +159,11 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
                         {t('header.clearDataDescription')}
                       </p>
                     </div>
+                    {clearFailed && (
+                      <p role="alert" className="text-sm font-medium text-destructive">
+                        {t('header.clearDataFailed')}
+                      </p>
+                    )}
                     <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                       <button
                         ref={cancelButtonRef}
@@ -158,7 +178,9 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
                       </button>
                       <button
                         type="button"
-                        onClick={handleClear}
+                        onClick={() => void handleClear()}
+                        disabled={clearPending}
+                        aria-busy={clearPending}
                         className="inline-flex h-9 items-center justify-center rounded-md bg-rose-500 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-rose-600 transition-colors"
                       >
                         {t('buttons.clearData')}

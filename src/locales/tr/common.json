@@ -34,6 +34,7 @@
     "logoAria": "SafeUnfollow.app — Ana sayfaya git",
     "clearDataTitle": "Tüm veriler silinsin mi?",
     "clearDataDescription": "Bu işlem yüklenen tüm Instagram verilerini silecek ve seni ana sayfaya geri götürecek. Bu işlem geri alınamaz.",
+    "clearDataFailed": "Verilerin silinmedi. Hâlâ bu tarayıcıda duruyor. Sayfayı yenileyip tekrar dene. İşe yaramazsa bu sitenin verilerini tarayıcı ayarlarından sil.",
     "deleteData": "Verileri Sil"
   },
   "footer": {

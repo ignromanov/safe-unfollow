@@ -1,6 +1,6 @@
 import { Header } from '@/components/Header';
 import { AppState } from '@/core/types';
-import { fireEvent, renderWithRouter, screen } from '@/__tests__/test-utils';
+import { fireEvent, renderWithRouter, screen, waitFor } from '@/__tests__/test-utils';
 import { beforeEach, vi } from 'vitest';
 import commonEN from '@/locales/en/common.json';
 
@@ -168,6 +168,29 @@ describe('HeaderV2', () => {
       fireEvent.keyDown(document, { key: 'Tab' });
       expect(document.activeElement).toBe(cancel);
       expect(dialog.contains(document.activeElement)).toBe(true);
+    });
+
+    // velum-cdpo 2026-12-01: a delete that can fail must say so, and say it where the
+    // reader asked for it — the dialog stays, and the page does not move on.
+    it('should keep the dialog open and say the data was not deleted when clearing fails', async () => {
+      const onClear = vi.fn().mockResolvedValue(false);
+      renderWithRouter(<Header hasData={true} onClear={onClear} />);
+      fireEvent.click(screen.getByText(commonEN.buttons.delete).closest('button')!);
+      fireEvent.click(screen.getByText(commonEN.buttons.clearData).closest('button')!);
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(commonEN.header.clearDataFailed);
+      expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+      expect(onClear).toHaveBeenCalledTimes(1);
+    });
+
+    it('should close the dialog once clearing succeeded', async () => {
+      const onClear = vi.fn().mockResolvedValue(true);
+      renderWithRouter(<Header hasData={true} onClear={onClear} />);
+      fireEvent.click(screen.getByText(commonEN.buttons.delete).closest('button')!);
+      fireEvent.click(screen.getByText(commonEN.buttons.clearData).closest('button')!);
+
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
   });
 
