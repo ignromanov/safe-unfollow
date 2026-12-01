@@ -1,7 +1,7 @@
 import { AccountList } from '@/components/AccountList';
 import resultsEN from '@/locales/en/results.json';
 import userEvent from '@testing-library/user-event';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 
 // The data-source mock below is the one the empty branch needs: the hook reads
 // IndexedDB, which jsdom does not provide. The icons and the copy run real,
@@ -189,5 +189,91 @@ describe('follow-date line', () => {
     const { container } = render(<AccountList {...props} dateZones={null} />);
     expect(container.querySelector('p')).toBeNull();
     expect(container.textContent).not.toMatch(/since/);
+  });
+});
+
+/**
+ * Loading states. A list that is not the answer for the current selection must never
+ * render as one: `accountIndices: null` still means "show all", so the status decides.
+ */
+describe('list states', () => {
+  const base = {
+    fileHash: 'h',
+    accountCount: 100,
+    hasLoadedData: true,
+    dateZones: null,
+  };
+
+  it('should render skeleton rows, not accounts, while loading', () => {
+    render(<AccountList {...base} accountIndices={null} listStatus="loading" />);
+
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    expect(screen.getAllByTestId('account-row-skeleton').length).toBeGreaterThan(0);
+    expect(screen.getByRole('feed')).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('should keep skeleton rows when a query is typed before the first result', () => {
+    // A query typed while the first answer is pending changes the key, not the status:
+    // the hook still reports loading (useAccountFiltering.test), and the list holds.
+    render(<AccountList {...base} accountIndices={null} listStatus="loading" searchActive />);
+
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    expect(screen.getAllByTestId('account-row-skeleton').length).toBeGreaterThan(0);
+  });
+
+  describe('refilter (R1)', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const rows = () => screen.getByRole('feed').firstElementChild as HTMLElement;
+
+    it('should not dim the list when a refilter resolves within 200 ms', () => {
+      const { rerender } = render(
+        <AccountList {...base} accountIndices={[1, 2]} listStatus="refreshing" />
+      );
+      expect(rows()).not.toHaveClass('opacity-45');
+
+      act(() => vi.advanceTimersByTime(150));
+      expect(rows()).not.toHaveClass('opacity-45');
+
+      rerender(<AccountList {...base} accountIndices={[1]} listStatus="ready" />);
+      act(() => vi.advanceTimersByTime(500));
+      expect(rows()).not.toHaveClass('opacity-45');
+      expect(screen.getByRole('feed')).toHaveAttribute('aria-busy', 'false');
+    });
+
+    it('should dim old rows and mark the feed busy on a slow refilter', () => {
+      render(<AccountList {...base} accountIndices={[1, 2]} listStatus="refreshing" />);
+
+      act(() => vi.advanceTimersByTime(200));
+
+      expect(rows()).toHaveClass('opacity-45');
+      expect(screen.getByRole('feed')).toHaveAttribute('aria-busy', 'true');
+      // old rows stay on screen (the virtualizer stub renders one)
+      expect(rows().children.length).toBeGreaterThan(0);
+    });
+  });
+
+  it('should show only a retry panel on error', async () => {
+    const onRetry = vi.fn();
+    render(<AccountList {...base} accountIndices={null} listStatus="error" onRetry={onRetry} />);
+
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('account-row-skeleton')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Try Again' }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('should hold skeleton rows until counts and caveats are read, even with no filter', () => {
+    // The rows' date line depends on the caveat read; rows drawn before it would grow by 20px
+    // under the reader when it lands.
+    render(<AccountList {...base} accountIndices={null} listStatus="ready" initialReady={false} />);
+
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    expect(screen.getAllByTestId('account-row-skeleton').length).toBeGreaterThan(0);
   });
 });

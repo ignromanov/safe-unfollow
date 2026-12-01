@@ -1,6 +1,14 @@
 import { vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { AccountListSkeleton, FilterChipsSkeleton } from '@/components/SkeletonLoader';
+import {
+  AccountListSkeleton,
+  AccountRowSkeleton,
+  CountLineSkeleton,
+  CountPillSkeleton,
+  FilterChipsSkeleton,
+  StatValueSkeleton,
+} from '@/components/SkeletonLoader';
+import { SkeletonItem } from '@/components/SkeletonItem';
 
 describe('SkeletonLoader', () => {
   beforeEach(() => {
@@ -11,23 +19,14 @@ describe('SkeletonLoader', () => {
     it('should render with default count of 5', () => {
       render(<AccountListSkeleton />);
 
-      // Check for header skeleton
       expect(screen.getByTestId('account-list-skeleton')).toBeInTheDocument();
-
-      // Check for 5 skeleton items (default count)
-      const skeletonItems = document.querySelectorAll('.animate-pulse');
-      expect(skeletonItems.length).toBeGreaterThan(0);
+      expect(screen.getAllByTestId('account-row-skeleton')).toHaveLength(5);
     });
 
     it('should render with custom count', () => {
       render(<AccountListSkeleton count={3} />);
 
-      // Check for header skeleton
-      expect(screen.getByTestId('account-list-skeleton')).toBeInTheDocument();
-
-      // Should have skeleton elements for 3 items
-      const skeletonItems = document.querySelectorAll('.animate-pulse');
-      expect(skeletonItems.length).toBeGreaterThan(0);
+      expect(screen.getAllByTestId('account-row-skeleton')).toHaveLength(3);
     });
 
     it('should render with count of 0', () => {
@@ -35,131 +34,54 @@ describe('SkeletonLoader', () => {
 
       // Should still render the container and header
       expect(screen.getByTestId('account-list-skeleton')).toBeInTheDocument();
+      expect(screen.queryByTestId('account-row-skeleton')).not.toBeInTheDocument();
     });
 
     it('should render with count of 1', () => {
       render(<AccountListSkeleton count={1} />);
 
-      expect(screen.getByTestId('account-list-skeleton')).toBeInTheDocument();
+      expect(screen.getAllByTestId('account-row-skeleton')).toHaveLength(1);
     });
 
-    it('should have correct CSS classes for styling', () => {
+    it('should draw a header block above the rows', () => {
       render(<AccountListSkeleton count={2} />);
 
-      // Check for main container classes
-      const container = document.querySelector('.space-y-3');
-      expect(container).toBeInTheDocument();
-
-      // Check for header skeleton classes
-      const headerSkeleton = document.querySelector('.h-5.w-32.animate-pulse.rounded');
-      expect(headerSkeleton).toBeInTheDocument();
-
-      // Check for items container classes
-      const itemsContainer = document.querySelector('.space-y-2');
-      expect(itemsContainer).toBeInTheDocument();
+      const root = screen.getByTestId('account-list-skeleton');
+      expect(root.firstElementChild).toHaveAttribute('data-skeleton');
     });
 
-    it('should render skeleton items with correct structure', () => {
+    it('should hold each row at the AccountItem box', () => {
       render(<AccountListSkeleton count={1} />);
 
-      // Check for item container
-      const itemContainer = document.querySelector('.flex.items-center.gap-3.rounded-lg.border');
-      expect(itemContainer).toBeInTheDocument();
-
-      // Check for avatar skeleton
-      const avatarSkeleton = document.querySelector(
-        '.h-12.w-12.flex-shrink-0.animate-pulse.rounded-full'
-      );
-      expect(avatarSkeleton).toBeInTheDocument();
-
-      // Check for content area
-      const contentArea = document.querySelector('.min-w-0.flex-1.space-y-2');
-      expect(contentArea).toBeInTheDocument();
-
-      // Check for username skeleton
-      const usernameSkeleton = document.querySelector('.h-4.w-32.animate-pulse.rounded');
-      expect(usernameSkeleton).toBeInTheDocument();
-
-      // Check for badges container
-      const badgesContainer = document.querySelector('.flex.gap-1\\.5');
-      expect(badgesContainer).toBeInTheDocument();
+      const row = screen.getByTestId('account-row-skeleton');
+      expect(row).toHaveClass('px-5', 'md:px-8', 'py-4', 'md:py-6');
+      // avatar at AccountItem's size
+      expect(row.querySelector('.w-11.h-11.rounded-2xl[data-skeleton]')).toBeInTheDocument();
     });
 
-    it('should render multiple badge skeletons per item', () => {
+    it('should render two badge pills per row', () => {
       render(<AccountListSkeleton count={1} />);
 
-      // Should have 3 badge skeletons per item
-      const badgeSkeletons = document.querySelectorAll('.h-5.animate-pulse.rounded-full');
-      expect(badgeSkeletons.length).toBe(3);
-    });
-
-    it('should have different widths for badge skeletons', () => {
-      render(<AccountListSkeleton count={1} />);
-
-      // Check for different width classes
-      const w16Skeleton = document.querySelector('.w-16');
-      const w20Skeleton = document.querySelector('.w-20');
-      const w14Skeleton = document.querySelector('.w-14');
-
-      expect(w16Skeleton).toBeInTheDocument();
-      expect(w20Skeleton).toBeInTheDocument();
-      expect(w14Skeleton).toBeInTheDocument();
+      const pills = screen
+        .getByTestId('account-row-skeleton')
+        .querySelectorAll('.rounded-lg[data-skeleton]');
+      expect(pills.length).toBe(2);
     });
   });
 
   describe('FilterChipsSkeleton', () => {
-    it('should render with default count of 10', () => {
+    it('should render the container and header', () => {
       render(<FilterChipsSkeleton />);
 
-      expect(screen.getByTestId('filter-chips-skeleton')).toBeInTheDocument();
-
-      // Should have skeleton elements
-      const skeletonItems = document.querySelectorAll('.animate-pulse');
-      expect(skeletonItems.length).toBeGreaterThan(0);
+      const root = screen.getByTestId('filter-chips-skeleton');
+      expect(root.firstElementChild).toHaveAttribute('data-skeleton');
     });
 
-    it('should have correct CSS classes for styling', () => {
+    it('should render 10 chip skeletons of the same size', () => {
       render(<FilterChipsSkeleton />);
 
-      // Check for main container classes
-      const container = document.querySelector('.space-y-3');
-      expect(container).toBeInTheDocument();
-
-      // Check for header skeleton classes
-      const headerSkeleton = document.querySelector('.h-5.w-32.animate-pulse.rounded');
-      expect(headerSkeleton).toBeInTheDocument();
-
-      // Check for chips container classes
-      const chipsContainer = document.querySelector('.flex.flex-wrap.gap-2');
-      expect(chipsContainer).toBeInTheDocument();
-    });
-
-    it('should render 10 chip skeletons', () => {
-      render(<FilterChipsSkeleton />);
-
-      // Should have 10 chip skeletons
-      const chipSkeletons = document.querySelectorAll('.h-8.w-24.animate-pulse.rounded-full');
-      expect(chipSkeletons.length).toBe(10);
-    });
-
-    it('should have correct chip skeleton structure', () => {
-      render(<FilterChipsSkeleton />);
-
-      // Check for chip skeleton classes
-      const chipSkeleton = document.querySelector('.h-8.w-24.animate-pulse.rounded-full');
-      expect(chipSkeleton).toBeInTheDocument();
-    });
-
-    it('should render all chip skeletons with same dimensions', () => {
-      render(<FilterChipsSkeleton />);
-
-      const chipSkeletons = document.querySelectorAll(
-        '.h-8.w-24.animate-pulse.rounded-full.bg-muted'
-      );
-
-      chipSkeletons.forEach(skeleton => {
-        expect(skeleton).toHaveClass('h-8', 'w-24', 'animate-pulse', 'rounded-full', 'bg-muted');
-      });
+      const chips = document.querySelectorAll('.h-8.w-24.rounded-full[data-skeleton]');
+      expect(chips.length).toBe(10);
     });
   });
 
@@ -206,6 +128,51 @@ describe('SkeletonLoader', () => {
       // Should still render correctly - check that we have multiple generic elements
       const genericElements = screen.getAllByRole('generic');
       expect(genericElements.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('composites on the shared primitive', () => {
+    it('should draw every composite from the shared primitive', () => {
+      const composites = [
+        { el: <StatValueSkeleton />, id: 'stat-value-skeleton' },
+        { el: <AccountRowSkeleton />, id: 'account-row-skeleton' },
+        { el: <CountPillSkeleton />, id: 'count-pill-skeleton' },
+        { el: <CountLineSkeleton />, id: 'count-line-skeleton' },
+        { el: <AccountListSkeleton count={2} />, id: 'account-list-skeleton' },
+        { el: <FilterChipsSkeleton />, id: 'filter-chips-skeleton' },
+      ];
+
+      for (const { el, id } of composites) {
+        const { unmount } = render(el);
+        const root = screen.getByTestId(id);
+        const marked = root.hasAttribute('data-skeleton') ? 1 : 0;
+
+        expect(root.querySelectorAll('[data-skeleton]').length + marked).toBeGreaterThan(0);
+        expect(root.querySelector('.animate-pulse')).toBeNull();
+        expect(root.classList.contains('animate-pulse')).toBe(false);
+        unmount();
+      }
+    });
+
+    it('should reserve the date line only when asked', () => {
+      const { unmount } = render(<AccountRowSkeleton />);
+      const without = screen
+        .getByTestId('account-row-skeleton')
+        .querySelectorAll('[data-skeleton]').length;
+      unmount();
+
+      render(<AccountRowSkeleton reserveDateLine />);
+      const withLine = screen
+        .getByTestId('account-row-skeleton')
+        .querySelectorAll('[data-skeleton]').length;
+
+      expect(withLine).toBe(without + 1);
+    });
+
+    it('should keep SkeletonItem rendering the row skeleton', () => {
+      render(<SkeletonItem />);
+
+      expect(screen.getByTestId('account-row-skeleton')).toBeInTheDocument();
     });
   });
 });

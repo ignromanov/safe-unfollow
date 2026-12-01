@@ -1,14 +1,4 @@
-import {
-  Search,
-  Users,
-  UserPlus,
-  XCircle,
-  TrendingDown,
-  ArrowUpDown,
-  Database,
-  Upload,
-  Filter,
-} from 'lucide-react';
+import { Search, ArrowUpDown, Database, Upload, Filter } from 'lucide-react';
 import { FilterChips } from './FilterChips';
 import { AppliedFilters } from './AppliedFilters';
 import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
@@ -16,12 +6,14 @@ import { FollowRequestsCaveat } from './FollowRequestsCaveat';
 import { TruncatedFileCaveat } from './TruncatedFileCaveat';
 import { StaleDatesHint } from './StaleDatesHint';
 import { AccountList } from './AccountList';
-import { StatCard } from './StatCard';
+import { ResultsStatCards } from './results/ResultsStatCards';
+import { ResultsCountLine } from './results/ResultsCountLine';
+import { ResultsLoadingStatus } from './results/ResultsLoadingStatus';
 import { FeedbackPrompt } from './FeedbackPrompt';
 import { PrefixedLink } from './PrefixedLink';
 import { AdSlot } from './ads/AdSlot';
 import { RemoveAdsLink } from '@/components/pro/RemoveAdsLink';
-import { RescuePlanBanner } from './RescuePlanBanner';
+import { ResultsRescueBanner } from './results/ResultsRescueBanner';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { ResultsExportControls } from './export/ResultsExportControls';
 import type { BadgeKey } from '@/core/types';
@@ -29,11 +21,18 @@ import { BADGE_ORDER } from '@/core/badges';
 import { RESCUE_PLAN_BANNER_ENABLED } from '@/config/feature-flags';
 import { useAccountFiltering } from '@/hooks/useAccountFiltering';
 import { useUploadCaveats } from '@/hooks/useUploadCaveats';
+import type { UploadCaveatsState } from '@/hooks/useUploadCaveats';
+import type { CountsStatus, ListStatus } from '@/hooks/useAccountFiltering';
 import { useTimeOnResults } from '@/hooks/useTimeOnResults';
 import { useFilterSteps } from '@/hooks/useFilterSteps';
 import { analytics } from '@/lib/analytics';
 import { claimProIntro } from '@/lib/pro/pro-intro';
-import { recordClearAll, recordEmptyResult, recordToggle } from '@/lib/stats/filter-session';
+import {
+  combinationOf,
+  recordClearAll,
+  recordEmptyResult,
+  recordToggle,
+} from '@/lib/stats/filter-session';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -103,6 +102,38 @@ function describeSelection({
 }
 
 /**
+ * What the page may say about this file yet. Nothing — no caveat, no stale-dates hint, no date
+ * line — until both the counts and the caveat record have been read: a caveat that appears a
+ * second after the numbers it qualifies reads as a change in the data. Outside the component
+ * for the same `complexity` budget as `describeSelection`.
+ */
+function readiness(countsStatus: CountsStatus, caveats: UploadCaveatsState) {
+  const initialReady = countsStatus !== 'loading' && caveats.isRead;
+  return {
+    initialReady,
+    followRequestsUnreadable: initialReady && caveats.followRequestsUnreadable,
+    truncatedRelationshipFile: initialReady
+      ? caveats.truncatedRelationshipFile
+      : ('not-applicable' as const),
+    dateZones: initialReady ? caveats.dateZones : null,
+    datesStale: initialReady && caveats.datesStale,
+  };
+}
+
+/**
+ * Whether the chips' contextual counts belong to an earlier selection (they arrive after the
+ * toggle). Not while the list is in error: an engine that is down will not send them, and a
+ * skeleton that never resolves is a claim of progress nobody is making.
+ */
+function chipsPending(
+  candidateCountsFor: string | null,
+  filters: Set<BadgeKey>,
+  listStatus: ListStatus
+): boolean {
+  return listStatus !== 'error' && candidateCountsFor !== combinationOf(filters);
+}
+
+/**
  * Props for AccountListSection
  * Parameterized to support multiple data sources (user data vs sample data)
  */
@@ -158,14 +189,24 @@ export function AccountListSection({
     isFiltering,
     totalCount,
     hasLoadedData,
+    countsStatus,
+    retryCounts,
+    listStatus,
+    retryEngines,
   } = useAccountFiltering({ fileHash, accountCount });
 
   // Two independent reasons a count on this page can be wrong: a
   // follow-requests file we could not read (GH#41), and a required file that
   // arrived short because a date range was chosen when the export was
   // requested. One read answers both.
-  const { followRequestsUnreadable, truncatedRelationshipFile, dateZones, datesStale } =
-    useUploadCaveats(fileHash);
+  const caveats = useUploadCaveats(fileHash);
+  const {
+    initialReady,
+    followRequestsUnreadable,
+    truncatedRelationshipFile,
+    dateZones,
+    datesStale,
+  } = readiness(countsStatus, caveats);
 
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [isFilterSheetOpen, setFilterSheetOpen] = useState(false);
@@ -283,12 +324,6 @@ export function AccountListSection({
     t,
   });
 
-  // Calculate stat card values
-  const followersCount = filterCounts.followers || 0;
-  const followingCount = filterCounts.following || 0;
-  const unfollowedCount = filterCounts.unfollowed || 0;
-  const notFollowingBackCount = filterCounts.notFollowingBack || 0;
-
   return (
     // data-results-view: styles.css times the Pro owner's chip sheen from this.
     // data-pro-intro: the available chip's "twice round", once per tab session.
@@ -297,6 +332,7 @@ export function AccountListSection({
       data-pro-intro={proIntro ? '' : undefined}
       className="max-w-7xl mx-auto py-6 md:py-16 space-y-6 md:space-y-12 animate-in fade-in duration-500 mb-12 px-4"
     >
+      <ResultsLoadingStatus busy={!initialReady || listStatus === 'loading'} />
       {/* Sample Data Indicator Banner */}
       {isSample && (
         <Alert className="border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950/50">
@@ -365,44 +401,13 @@ export function AccountListSection({
       </div>
 
       {/* Top Cards - Priority View */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
-        <StatCard
-          icon={<UserPlus size={24} />}
-          label={t('stats.followers')}
-          value={followersCount}
-          colorClass="bg-emerald-500/10 text-emerald-500"
-          badgeType="followers"
-          isActive={filters.has('followers')}
-          onClick={handleStatCardClick}
-        />
-        <StatCard
-          icon={<Users size={24} />}
-          label={t('stats.following')}
-          value={followingCount}
-          colorClass="bg-blue-500/10 text-blue-500"
-          badgeType="following"
-          isActive={filters.has('following')}
-          onClick={handleStatCardClick}
-        />
-        <StatCard
-          icon={<XCircle size={24} />}
-          label={t('stats.unfollowed')}
-          value={unfollowedCount}
-          colorClass="bg-rose-500/10 text-rose-500"
-          badgeType="unfollowed"
-          isActive={filters.has('unfollowed')}
-          onClick={handleStatCardClick}
-        />
-        <StatCard
-          icon={<TrendingDown size={24} />}
-          label={t('stats.notFollowing')}
-          value={notFollowingBackCount}
-          colorClass="bg-amber-500/10 text-amber-500"
-          badgeType="notFollowingBack"
-          isActive={filters.has('notFollowingBack')}
-          onClick={handleStatCardClick}
-        />
-      </div>
+      <ResultsStatCards
+        filterCounts={filterCounts}
+        countsStatus={countsStatus}
+        filters={filters}
+        onToggle={handleStatCardClick}
+        onRetry={retryCounts}
+      />
 
       {/* Between the "Not Following" stat card and the filter chips — the two
           places the overstated number is read — and full width in both layouts,
@@ -412,13 +417,13 @@ export function AccountListSection({
 
       {/* Main Content Layout - grid for flexible banner positioning */}
       <div className="grid grid-cols-1 lg:grid-cols-[20rem_1fr] gap-6 md:gap-12">
-        {RESCUE_PLAN_BANNER_ENABLED && !isSample && (
-          <RescuePlanBanner
-            filterCounts={filterCounts}
-            totalCount={totalCount}
-            className="lg:order-first lg:col-span-2"
-          />
-        )}
+        <ResultsRescueBanner
+          enabled={RESCUE_PLAN_BANNER_ENABLED}
+          isSample={isSample}
+          countsStatus={countsStatus}
+          filterCounts={filterCounts}
+          totalCount={totalCount}
+        />
 
         {/* Filters Sidebar: what is applied stays on the page; choosing is a
             sheet on every viewport. A lit control in the option space cannot
@@ -462,7 +467,9 @@ export function AccountListSection({
                   onFiltersChange={setFilters}
                   filterCounts={filterCounts}
                   candidateCounts={candidateCounts}
-                  isFiltering={isFiltering}
+                  candidateCountsPending={chipsPending(candidateCountsFor, filters, listStatus)}
+                  countsLoading={countsStatus === 'loading'}
+                  countsUnavailable={countsStatus === 'error'}
                   followRequestsUnreadable={followRequestsUnreadable}
                   truncatedRelationshipFile={truncatedRelationshipFile}
                 />
@@ -508,18 +515,11 @@ export function AccountListSection({
               a screen reader; one visible element that also announces is both
               cheaper and honest about what sighted users can see. */}
           <div className="flex items-center justify-between gap-3 mb-3 md:mb-4">
-            <p
-              aria-live="polite"
-              aria-atomic="true"
-              // `text-zinc-500` had no dark variant and measured 4.20:1 on the
-              // dark background — under the 4.5:1 floor. The semantic token is
-              // 4.72:1 light / 9.12:1 dark, and it is what the export caption
-              // opposite it in this row uses, so the two sides of the row stop
-              // reading from different grey systems.
-              className="text-sm font-semibold text-muted-foreground min-w-0"
-            >
-              {stateLine}
-            </p>
+            <ResultsCountLine
+              stateLine={stateLine}
+              listStatus={listStatus}
+              initialReady={initialReady}
+            />
             {/* Sample data is demo content — never worth paying to export */}
             {!isSample && (
               <ResultsExportControls
@@ -528,6 +528,7 @@ export function AccountListSection({
                 totalCount={totalCount}
                 filters={BADGE_ORDER.filter(badge => filters.has(badge))}
                 searchApplied={query.trim() !== ''}
+                blocked={listStatus !== 'ready'}
               />
             )}
           </div>
@@ -537,7 +538,9 @@ export function AccountListSection({
             accountCount={accountCount}
             accountIndices={sortedIndices}
             hasLoadedData={hasLoadedData}
-            isLoading={isFiltering}
+            listStatus={listStatus}
+            onRetry={retryEngines}
+            initialReady={initialReady}
             activeFilter={activeFilter}
             searchActive={query.length > 0}
             onClearFilters={handleClearFilters}

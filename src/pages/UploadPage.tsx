@@ -1,5 +1,4 @@
 import { ErrorBoundary } from '@/components/ErrorBoundary';
-import { PageLoader } from '@/components/PageLoader';
 import { UploadZone } from '@/components/UploadZone';
 import { FILTER_PARAM, SOURCE_PARAM } from '@/hooks/useFilterFromUrl';
 import { useInstagramData } from '@/hooks/useInstagramData';
@@ -7,6 +6,16 @@ import { useGuideDialog } from '@/hooks/useGuideDialog';
 import { useLanguagePrefix } from '@/hooks/useLanguagePrefix';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+
+/**
+ * The hand-off frame, drawn as the skeleton /results starts with. Lazy because this page is in
+ * the entry chunk and the skeleton family is not: imported statically it put ~2.8 KB of
+ * results-only markup into every visitor's first download. Warmed while the ZIP parses, so it
+ * is in memory by the time the parse succeeds.
+ */
+const loadResultsSkeleton = () =>
+  import('@/components/ResultsSkeleton').then(module => ({ default: module.ResultsSkeleton }));
+const ResultsSkeleton = lazy(loadResultsSkeleton);
 
 /**
  * The guide is a modal, and it was in the entry chunk for every visitor of
@@ -89,8 +98,19 @@ export function Component() {
   }, [uploadState.status, navigate, prefix, location.search]);
 
   // Show loader during redirect to prevent flash of upload page
+  // Hooks above the early returns.
+  useEffect(() => {
+    if (uploadState.status === 'loading') void loadResultsSkeleton().catch(() => {});
+  }, [uploadState.status]);
+
+  // The hand-off to /results draws the skeleton /results itself starts with, so the two
+  // screens read as one continuous load rather than a spinner and then a different layout.
   if (uploadState.status === 'success') {
-    return <PageLoader />;
+    return (
+      <Suspense fallback={null}>
+        <ResultsSkeleton />
+      </Suspense>
+    );
   }
 
   const handleUploadStart = (file: File) => {

@@ -52,16 +52,10 @@ describe('SamplePage', () => {
   });
 
   describe('rendering - idle state', () => {
-    it('should show loading spinner in idle state', () => {
+    it('should show the results skeleton in idle state', () => {
       render(<SamplePage />);
 
-      expect(screen.getByText('Loading sample data...')).toBeInTheDocument();
-    });
-
-    it('should show demo account count message', () => {
-      render(<SamplePage />);
-
-      expect(screen.getByText('Preparing 1,180 demo accounts')).toBeInTheDocument();
+      expect(screen.getByTestId('results-skeleton')).toBeInTheDocument();
     });
 
     it('should auto-trigger sample data load on mount', async () => {
@@ -80,19 +74,7 @@ describe('SamplePage', () => {
   });
 
   describe('rendering - loading state', () => {
-    it('should show loading spinner', () => {
-      vi.mocked(useSampleData).mockReturnValue({
-        load: mockLoadSampleData,
-        state: 'loading',
-        data: null,
-      });
-
-      render(<SamplePage />);
-
-      expect(screen.getByText('Loading sample data...')).toBeInTheDocument();
-    });
-
-    it('should show spinner animation', () => {
+    it('should draw no spinner, only the skeleton', () => {
       vi.mocked(useSampleData).mockReturnValue({
         load: mockLoadSampleData,
         state: 'loading',
@@ -101,8 +83,8 @@ describe('SamplePage', () => {
 
       const { container } = render(<SamplePage />);
 
-      const spinner = container.querySelector('.animate-spin');
-      expect(spinner).toBeInTheDocument();
+      expect(container.querySelector('.animate-spin')).toBeNull();
+      expect(screen.getByTestId('results-skeleton')).toBeInTheDocument();
     });
 
     it('should not render AccountListSection when loading', () => {
@@ -381,16 +363,15 @@ describe('SamplePage', () => {
   });
 
   describe('styling and layout', () => {
-    it('should center loading state', () => {
+    it('should lay the loading state out as the results page', () => {
       vi.mocked(useSampleData).mockReturnValue({
         load: mockLoadSampleData,
         state: 'loading',
         data: null,
       });
-      const { container } = render(<SamplePage />);
+      render(<SamplePage />);
 
-      const wrapper = container.querySelector('.flex-1.flex.items-center.justify-center');
-      expect(wrapper).toBeInTheDocument();
+      expect(screen.getByTestId('results-skeleton')).toHaveClass('max-w-7xl');
     });
 
     it('should center error state', () => {
@@ -404,6 +385,21 @@ describe('SamplePage', () => {
 
       const wrapper = container.querySelector('.flex-1.flex.items-center.justify-center');
       expect(wrapper).toBeInTheDocument();
+    });
+  });
+
+  describe('loading states', () => {
+    it('should show the results skeleton while the sample loads', () => {
+      vi.mocked(useSampleData).mockReturnValue({
+        load: mockLoadSampleData,
+        state: 'loading',
+        data: null,
+      });
+
+      render(<SamplePage />);
+
+      expect(screen.getByTestId('results-skeleton')).toBeInTheDocument();
+      expect(screen.queryByText(/Loading sample data/)).not.toBeInTheDocument();
     });
   });
 });

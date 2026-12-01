@@ -7,6 +7,9 @@
     "showingMany": "{{total}}件中{{filtered}}件を表示：フィルタ{{count}}件",
     "showingAll": "{{total}}件を表示"
   },
+  "loading": {
+    "status": "結果を読み込んでいます"
+  },
   "sample": {
     "banner": "サンプルデータを表示中",
     "hint": "アプリを体験するためのデモデータです。",

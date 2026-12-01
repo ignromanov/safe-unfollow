@@ -7,6 +7,9 @@
     "showingMany": "Mostrando {{filtered}} de {{total}} — {{count}} filtros",
     "showingAll": "Mostrando {{total}} cuentas"
   },
+  "loading": {
+    "status": "Cargando tus resultados"
+  },
   "sample": {
     "banner": "Viendo datos de ejemplo",
     "hint": "Estos son datos de demostración para que explores la app.",

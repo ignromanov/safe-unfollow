@@ -26,6 +26,17 @@ vi.mock('@/hooks/useExportWorker', () => ({
   useExportWorker: () => ({ buildExport: buildExportSpy }),
 }));
 vi.mock('@/hooks/useLanguagePrefix', () => ({ useLanguagePrefix: () => '' }));
+// The caveat read is not this file's subject; a settled, quiet record lets the page render
+// its count line, which waits for that read.
+vi.mock('@/hooks/useUploadCaveats', () => ({
+  useUploadCaveats: () => ({
+    followRequestsUnreadable: false,
+    truncatedRelationshipFile: 'not-applicable',
+    dateZones: null,
+    datesStale: false,
+    isRead: true,
+  }),
+}));
 
 vi.mock('@/components/FilterChips', () => ({
   FilterChips: () => <div data-testid="filter-chips" />,
@@ -82,6 +93,10 @@ const createFilteringMock = () => ({
   totalCount: 21,
   hasLoadedData: true,
   processingTime: 0,
+  countsStatus: 'ready',
+  retryCounts: vi.fn(),
+  listStatus: 'ready',
+  retryEngines: vi.fn(),
 });
 
 const triggerLabel = resultsEN.export.trigger;
@@ -221,5 +236,29 @@ describe('AccountListSection — the search query stays on the screen', () => {
     expect(args[1].searchApplied).toBe(true);
     const [blob] = vi.mocked(downloadBlob).mock.calls[0];
     expect(await (blob as Blob).text()).not.toContain('zzqueryzz');
+  });
+});
+
+describe('AccountListSection — export waits for the list it would export', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    enableExport();
+  });
+
+  it('should not export the unfiltered list while the filtered list is pending', async () => {
+    const user = userEvent.setup();
+    mockUseAccountFiltering.mockReturnValue({
+      ...createFilteringMock(),
+      filters: new Set(['notFollowingBack']),
+      listStatus: 'loading',
+    } as never);
+    renderWithRouter(<AccountListSection {...defaultProps} />);
+
+    const trigger = screen.getByRole('button', { name: triggerLabel });
+    expect(trigger).toHaveAttribute('aria-disabled', 'true');
+    await user.click(trigger);
+
+    expect(buildExportSpy).not.toHaveBeenCalled();
+    expect(vi.mocked(downloadBlob)).not.toHaveBeenCalled();
   });
 });

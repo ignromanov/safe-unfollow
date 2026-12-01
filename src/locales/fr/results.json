@@ -7,6 +7,9 @@
     "showingMany": "Affichage de {{filtered}} sur {{total}} — {{count}} filtres",
     "showingAll": "Affichage de {{total}} comptes"
   },
+  "loading": {
+    "status": "Chargement de vos résultats"
+  },
   "sample": {
     "banner": "Affichage des données exemple",
     "hint": "Ce sont des données de démonstration pour explorer l'application.",
