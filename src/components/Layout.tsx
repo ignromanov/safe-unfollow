@@ -22,7 +22,12 @@ import { useLayoutNavigation } from '@/hooks/useLayoutNavigation';
 import { useLayoutState } from '@/hooks/useLayoutState';
 import { scheduleProRevalidation } from '@/lib/export/schedule-pro-validation';
 import { setProChecking } from '@/lib/pro/pro-motion';
-import { consumeLicenseParam, getStoredLicense, isExportFeatureEnabled } from '@/lib/export/unlock';
+import {
+  clearPendingLicenseKey,
+  consumeLicenseParam,
+  getStoredLicense,
+  isExportFeatureEnabled,
+} from '@/lib/export/unlock';
 import { RTL_LANGUAGES, type SupportedLanguage } from '@/locales';
 
 // Use useLayoutEffect on client to sync language BEFORE paint,
@@ -109,8 +114,12 @@ export function Layout({ lang }: LayoutProps) {
     // lazy chunk for nothing. Decide not to open at all instead — the guard
     // inside LicenseDialog stays as the correct last line of defence for
     // every other caller.
-    // The chip loop main.tsx started for a held key ends here, since no dialog will.
-    if (getStoredLicense()?.key === trimmed) return setProChecking(false);
+    // The chip loop main.tsx started for a held key ends here, since no dialog
+    // will, and so does the copy a reload would read (F4).
+    if (getStoredLicense()?.key === trimmed) {
+      clearPendingLicenseKey();
+      return setProChecking(false);
+    }
 
     setIsLicenseDialogOpen(true);
   }, []);

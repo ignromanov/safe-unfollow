@@ -556,6 +556,76 @@ describe('export/unlock', () => {
 
       expect(isExportUnlocked()).toBe(false);
     });
+
+    // F4 (velum-cdpo, 2026-11-30): the held key lived in memory only, and the URL was already
+    // clean, so a stale-chunk reload before activation lost it and only the receipt email could
+    // recover the purchase. One sessionStorage item, the key alone, until activation settles.
+    describe('the pending key a reload must not lose', () => {
+      const PENDING = 'su-pro-pending-key';
+
+      beforeEach(() => {
+        sessionStorage.clear();
+        vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_x');
+      });
+
+      afterEach(() => {
+        sessionStorage.clear();
+        document.documentElement.classList.remove('su-pro-checking');
+      });
+
+      it('should keep the key alone in this tab, with nothing left in the URL or localStorage', () => {
+        window.history.replaceState(
+          {},
+          '',
+          `/results?license_key=${KEY}&payment_id=pay_FAKE&email=buyer%40example.invalid`
+        );
+
+        stripCheckoutReturnParams();
+
+        expect(window.location.search).toBe('');
+        expect(sessionStorage.length).toBe(1);
+        expect(sessionStorage.getItem(PENDING)).toBe(KEY);
+        for (let i = 0; i < localStorage.length; i++) {
+          expect(localStorage.getItem(localStorage.key(i) ?? '')).not.toContain(KEY);
+        }
+      });
+
+      it('should hand the key to the page a reload produces', async () => {
+        window.history.replaceState({}, '', `/results?license_key=${KEY}`);
+        stripCheckoutReturnParams();
+
+        vi.resetModules();
+        const reloaded = await import('@/lib/export/unlock');
+        reloaded.stripCheckoutReturnParams();
+
+        expect(reloaded.consumeLicenseParam()).toBe(KEY);
+      });
+
+      it('should read it once per page, so a remounted Layout cannot activate twice', async () => {
+        window.history.replaceState({}, '', `/results?license_key=${KEY}`);
+        stripCheckoutReturnParams();
+
+        vi.resetModules();
+        const reloaded = await import('@/lib/export/unlock');
+
+        expect(reloaded.consumeLicenseParam()).toBe(KEY);
+        expect(reloaded.consumeLicenseParam()).toBeNull();
+        // Reading is not settling: only the activation's outcome removes it.
+        expect(sessionStorage.getItem(PENDING)).toBe(KEY);
+      });
+
+      it('should write nothing for an empty key or with no checkout configured', () => {
+        window.history.replaceState({}, '', '/results?license_key=%20');
+        stripCheckoutReturnParams();
+        consumeLicenseParam();
+
+        vi.stubEnv('VITE_DODO_CHECKOUT_URL', '');
+        window.history.replaceState({}, '', `/results?license_key=${KEY}`);
+        stripCheckoutReturnParams();
+
+        expect(sessionStorage.getItem(PENDING)).toBeNull();
+      });
+    });
   });
 
   describe('shouldValidateThisSession', () => {

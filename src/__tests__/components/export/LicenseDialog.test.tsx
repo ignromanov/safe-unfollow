@@ -281,6 +281,60 @@ describe('LicenseDialog', () => {
     expect(document.documentElement.classList.contains('su-pro-pop')).toBe(true);
   });
 
+  // F4: the copy of a redirect key that survives a reload ends with the activation,
+  // whatever its outcome — never kept for a retry (velum-cdpo, 2026-11-30).
+  describe('the pending checkout key', () => {
+    const PENDING = 'su-pro-pending-key';
+
+    beforeEach(() => {
+      sessionStorage.setItem(PENDING, KEY);
+    });
+
+    afterEach(() => {
+      sessionStorage.clear();
+    });
+
+    it.each([
+      ['a success', { ok: true, instanceId: INSTANCE }],
+      ['a negative', { ok: false, reason: 'not_found' }],
+      ['a timeout', { ok: false, reason: 'network' }],
+    ] as const)('should be gone after %s', async (_, result) => {
+      vi.mocked(activateLicense).mockResolvedValue(result);
+
+      render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={vi.fn()} />);
+
+      await waitFor(() => {
+        expect(activateLicense).toHaveBeenCalledTimes(1);
+      });
+      await waitFor(() => {
+        expect(sessionStorage.getItem(PENDING)).toBeNull();
+      });
+    });
+
+    it('should stay while the activation is in flight', async () => {
+      vi.mocked(activateLicense).mockReturnValue(new Promise(() => {}));
+
+      render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={vi.fn()} />);
+
+      await waitFor(() => {
+        expect(activateLicense).toHaveBeenCalledTimes(1);
+      });
+      expect(sessionStorage.getItem(PENDING)).toBe(KEY);
+    });
+
+    it('should be gone when this device already holds the key', async () => {
+      storeLicense(KEY, INSTANCE);
+      const onOpenChange = vi.fn();
+
+      render(<LicenseDialog open initialKey={KEY} source="redirect" onOpenChange={onOpenChange} />);
+
+      await waitFor(() => {
+        expect(onOpenChange).toHaveBeenCalledWith(false);
+      });
+      expect(sessionStorage.getItem(PENDING)).toBeNull();
+    });
+  });
+
   it('should report a manual activation as restored, not as a purchase', async () => {
     const user = userEvent.setup();
     vi.mocked(activateLicense).mockResolvedValue({ ok: true, instanceId: INSTANCE });

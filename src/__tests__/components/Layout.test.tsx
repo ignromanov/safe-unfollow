@@ -708,6 +708,8 @@ describe('Layout', () => {
       expect(screen.queryByTestId('license-dialog')).not.toBeInTheDocument();
       // No dialog will end the chip loop the held key started, so Layout does.
       expect(document.documentElement.classList.contains('su-pro-checking')).toBe(false);
+      // Nor the copy that survives a reload (F4): already stored is a settle.
+      expect(sessionStorage.getItem('su-pro-pending-key')).toBeNull();
     });
 
     it('should open the dialog when the captured key differs from the stored license', async () => {

@@ -16,7 +16,13 @@ import {
 import type { LicenseFailureReason } from '@/lib/export/license';
 import { activateLicense, isLicenseKeyFormat } from '@/lib/export/license';
 import { resolvePlan } from '@/lib/export/pro-plans';
-import { applyProNow, getProPlan, getStoredLicense, storeLicense } from '@/lib/export/unlock';
+import {
+  applyProNow,
+  clearPendingLicenseKey,
+  getProPlan,
+  getStoredLicense,
+  storeLicense,
+} from '@/lib/export/unlock';
 import { playProActivation, setProChecking } from '@/lib/pro/pro-motion';
 import { analytics } from '@/lib/stats';
 
@@ -312,6 +318,8 @@ export function LicenseDialog({
       } finally {
         isActivatingRef.current = false;
         setProChecking(false);
+        // Settled either way: a reload from here must not activate the key again (F4).
+        clearPendingLicenseKey();
       }
     },
     [onOpenChange, source]
@@ -328,6 +336,7 @@ export function LicenseDialog({
     // activation: it would eventually lock the buyer out of their own phone.
     const stored = getStoredLicense();
     if (stored?.key === activationKey) {
+      clearPendingLicenseKey();
       onOpenChange(false);
       return;
     }

@@ -367,10 +367,39 @@ export function clearLicense(): void {
 
 /**
  * The key `stripCheckoutReturnParams` took out of the URL, waiting for
- * `consumeLicenseParam`. In memory only: it dies with the page, like the URL
- * it came from would have.
+ * `consumeLicenseParam`. In memory: it dies with the page, like the URL it
+ * came from would have.
  */
 let heldLicenseKey: string | null = null;
+
+/**
+ * The one copy of that key a reload can see (v1.8 · 06, F4). The URL is clean by
+ * then, so a stale-chunk reload before activation settled used to lose the
+ * purchase until the receipt email. Ruled by velum-cdpo 2026-11-30: one
+ * sessionStorage item holding the key alone, written only by
+ * `stripCheckoutReturnParams`, read only by `consumeLicenseParam`, and removed
+ * by `clearPendingLicenseKey` when activation settles, whatever the outcome.
+ */
+const PENDING_KEY_STORAGE_KEY = 'su-pro-pending-key';
+/** Read once per page, so a remounted Layout cannot start a second activation. */
+let hasReadPendingKey = false;
+
+function readPendingLicenseKey(): string | null {
+  try {
+    return sessionStorage.getItem(PENDING_KEY_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** Ends the reload-surviving copy of a checkout key: activation settled, or none is needed. */
+export function clearPendingLicenseKey(): void {
+  try {
+    sessionStorage.removeItem(PENDING_KEY_STORAGE_KEY);
+  } catch {
+    // Storage refused: nothing was written either.
+  }
+}
 
 /**
  * Strips the whole checkout return payload from the current URL, leaving
@@ -405,12 +434,20 @@ export function stripCheckoutReturnParams(): void {
   // confirmed (v1.8 · 06): hydration and the key dialog's chunk come first, and
   // nothing else on screen says the payment is being taken in. Layout clears it
   // when it opens no dialog; LicenseDialog clears it when activation settles.
-  if (rawKey?.trim() && isExportFeatureEnabled()) setProChecking(true);
+  if (rawKey?.trim() && isExportFeatureEnabled()) {
+    setProChecking(true);
+    try {
+      sessionStorage.setItem(PENDING_KEY_STORAGE_KEY, rawKey);
+    } catch {
+      // Storage refused: the key still reaches Layout from memory on this page.
+    }
+  }
 }
 
 /**
- * Takes the licence key the checkout return carried, once. The bootstrap has
- * normally stripped the URL already and this reads the held key; it strips
+ * Takes the licence key the checkout return carried, once per page. The
+ * bootstrap has normally stripped the URL already and this reads the held key,
+ * or after a reload the pending copy, which it leaves for the settle; it strips
  * again itself so a caller that runs without the bootstrap still leaves
  * nothing in the address bar.
  *
@@ -419,8 +456,9 @@ export function stripCheckoutReturnParams(): void {
 export function consumeLicenseParam(): string | null {
   stripCheckoutReturnParams();
 
-  const rawKey = heldLicenseKey;
+  const rawKey = heldLicenseKey ?? (hasReadPendingKey ? null : readPendingLicenseKey());
   heldLicenseKey = null;
+  hasReadPendingKey = true;
 
   if (rawKey === null) return null;
 
