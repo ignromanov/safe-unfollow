@@ -470,6 +470,25 @@
     box-shadow: 0 0 0 12px transparent;
   }
 }
+/* Available at rest: one su-run pass (2.6s) at the start of a 30s cycle, so the
+   chip catches the eye now and then without a tap (operator, 2026-11-30). The
+   angle turns over the pass and then holds; the light is off for the rest. */
+@keyframes su-run-idle {
+  0% {
+    --su-a: 0deg;
+    --su-g: transparent;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  }
+  0.7%,
+  8% {
+    --su-g: rgb(255 255 255 / 0.95);
+  }
+  8.7%,
+  100% {
+    --su-a: 360deg;
+    --su-g: transparent;
+  }
+}
 /* One 1.2s sweep in a 30s cycle: 4% of the timeline. */
 @keyframes su-sheen {
   0% {
@@ -482,10 +501,18 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Available: twice round when results first open (the results view mounts),
-     once when an in-place lock is tapped, and on loop only while hovered or focused. */
-  html:has([data-results-view]) [data-pro-header] .pro-outline {
-    animation: su-run 2.6s cubic-bezier(0.45, 0, 0.25, 1) 0.5s 2;
+  /* Available at rest: one pass every 30s, the first 15s after the page opens. */
+  [data-pro-header] .pro-outline {
+    animation: su-run-idle 30s linear 15s infinite;
+  }
+  /* Available: twice round on the first results view of the tab session
+     (AccountListSection sets data-pro-intro once), then back to the 30s pass; on
+     loop while hovered or focused. The idle pass is listed with the same timing,
+     so the running one carries on rather than restarting. */
+  html:has([data-pro-intro]) [data-pro-header] .pro-outline {
+    animation:
+      su-run 2.6s cubic-bezier(0.45, 0, 0.25, 1) 0.5s 2,
+      su-run-idle 30s linear 15s infinite;
   }
   /* `html` keeps this above the rule before it, so hover still loops on /results. */
   html [data-pro-header]:is(:hover, :focus-visible) .pro-outline {

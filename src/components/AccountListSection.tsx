@@ -32,6 +32,7 @@ import { useUploadCaveats } from '@/hooks/useUploadCaveats';
 import { useTimeOnResults } from '@/hooks/useTimeOnResults';
 import { useFilterSteps } from '@/hooks/useFilterSteps';
 import { analytics } from '@/lib/analytics';
+import { claimProIntro } from '@/lib/pro/pro-intro';
 import { recordClearAll, recordEmptyResult, recordToggle } from '@/lib/stats/filter-session';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -267,6 +268,13 @@ export function AccountListSection({
     }
   }, [filters.size, hasLoadedData, isFiltering, displayCount, fireFilterSummary]);
 
+  // The header chip's intro plays on the first results view of the tab session
+  // only. Set after mount, so the prerender and the hydrated tree agree.
+  const [proIntro, setProIntro] = useState(false);
+  useEffect(() => {
+    if (claimProIntro()) setProIntro(true);
+  }, []);
+
   const { stateLine, activeFilter } = describeSelection({
     filters,
     displayCount,
@@ -282,9 +290,11 @@ export function AccountListSection({
   const notFollowingBackCount = filterCounts.notFollowingBack || 0;
 
   return (
-    // data-results-view: styles.css starts the header ProChip's light when this mounts.
+    // data-results-view: styles.css times the Pro owner's chip sheen from this.
+    // data-pro-intro: the available chip's "twice round", once per tab session.
     <div
       data-results-view=""
+      data-pro-intro={proIntro ? '' : undefined}
       className="max-w-7xl mx-auto py-6 md:py-16 space-y-6 md:space-y-12 animate-in fade-in duration-500 mb-12 px-4"
     >
       {/* Sample Data Indicator Banner */}

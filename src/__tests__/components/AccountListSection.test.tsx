@@ -428,6 +428,21 @@ describe('AccountListSection', () => {
   // The options moved into a sheet, so what this page renders is the trigger,
   // not the chips. Asserting the stub here would only prove a closed dialog
   // still mounts its children, which it does not.
+  // The header chip's "twice round" (operator, 2026-11-30): once per tab session,
+  // not on every Back, language switch or return to results.
+  it('marks the first results view of the tab session for the Pro chip intro, and only that one', async () => {
+    sessionStorage.clear();
+    const first = renderWithRouter(<AccountListSection {...defaultProps} />);
+    await vi.waitFor(() =>
+      expect(first.container.querySelector('[data-pro-intro]')).not.toBeNull()
+    );
+    first.unmount();
+
+    const again = renderWithRouter(<AccountListSection {...defaultProps} />);
+    expect(again.container.querySelector('[data-results-view]')).not.toBeNull();
+    expect(again.container.querySelector('[data-pro-intro]')).toBeNull();
+  });
+
   it('should render all main components', () => {
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
