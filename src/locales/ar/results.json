@@ -7,6 +7,9 @@
     "showingMany": "عرض {{filtered}} من {{total}}، {{count}} فلاتر",
     "showingAll": "عرض {{total}} حساب"
   },
+  "loading": {
+    "status": "جارٍ تحميل نتائجك"
+  },
   "sample": {
     "banner": "عرض بيانات العينة",
     "hint": "هذه بيانات تجريبية لمساعدتك في استكشاف التطبيق.",

@@ -3,10 +3,14 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { StatCard } from '@/components/StatCard';
 import { Users } from 'lucide-react';
 import type { BadgeKey } from '@/core/types';
-import commonEN from '@/locales/en/common.json';
-import { createI18nMockSingle } from '@/__tests__/utils/mockI18n';
-
-vi.mock('react-i18next', () => createI18nMockSingle(commonEN));
+// Async factory: StatCard now imports react-i18next at module load, so the factory runs
+// during hoisting and may not read a top-level import. (It named createI18nMockSingle,
+// which mockI18n.ts does not export — harmless only while nothing triggered the mock.)
+vi.mock('react-i18next', async () => {
+  const commonEN = (await import('@/locales/en/common.json')).default;
+  const { createI18nMock } = await import('@/__tests__/utils/mockI18n');
+  return createI18nMock(commonEN);
+});
 
 describe('StatCard', () => {
   const mockOnClick = vi.fn();
@@ -331,6 +335,54 @@ describe('StatCard', () => {
 
       const pill = screen.getByTestId('users-icon').parentElement;
       expect(pill).toHaveClass('text-primary-foreground');
+    });
+  });
+
+  describe('loading states', () => {
+    const card = (props: Record<string, unknown>) =>
+      render(
+        <StatCard
+          icon={<Users />}
+          label="Unfollowed"
+          value={null}
+          colorClass="bg-rose-500/10 text-rose-500"
+          badgeType="unfollowed"
+          isActive={false}
+          onClick={mockOnClick}
+          status="loading"
+          {...props}
+        />
+      );
+
+    it('should never render a digit while loading', () => {
+      const { container } = card({ status: 'loading', value: null });
+
+      expect(screen.getByTestId('stat-value-skeleton')).toBeInTheDocument();
+      expect(container.textContent).not.toMatch(/\d/);
+    });
+
+    it('should show a dash and a retry control on error', () => {
+      const onRetry = vi.fn();
+      card({ status: 'error', value: null, onRetry });
+
+      expect(screen.getByText('—')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
+      expect(onRetry).toHaveBeenCalledTimes(1);
+      expect(mockOnClick).not.toHaveBeenCalled();
+    });
+
+    it('should toggle the filter while the count is in error', () => {
+      card({ status: 'error', value: null, onRetry: vi.fn() });
+
+      fireEvent.click(screen.getByRole('button', { name: /Unfollowed filter/ }));
+
+      expect(mockOnClick).toHaveBeenCalledWith('unfollowed');
+    });
+
+    it('should not nest buttons', () => {
+      const { container } = card({ status: 'error', value: null, onRetry: vi.fn() });
+
+      expect(container.querySelectorAll('button button')).toHaveLength(0);
     });
   });
 });

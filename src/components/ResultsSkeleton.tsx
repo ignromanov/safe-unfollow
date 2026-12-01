@@ -1,4 +1,5 @@
-import { AccountListSkeleton, FilterChipsSkeleton } from './SkeletonLoader';
+import { AccountListSkeleton, FilterChipsSkeleton, StatValueSkeleton } from './SkeletonLoader';
+import { Skeleton } from './ui/skeleton';
 
 /** One stat card's box, held at the size the loaded card occupies. */
 function StatCardSkeleton() {
@@ -8,10 +9,10 @@ function StatCardSkeleton() {
       className="p-5 md:p-6 rounded-3xl border border-border bg-card shadow-sm flex flex-col items-start gap-3 md:gap-4"
     >
       {/* p-2.5 around a 24px icon in the loaded card */}
-      <div className="h-11 w-11 animate-pulse rounded-xl bg-muted/60" />
-      <div className="space-y-1.5">
-        <div className="h-5 md:h-7 w-20 animate-pulse rounded bg-muted/60" />
-        <div className="h-3 w-24 animate-pulse rounded bg-muted/60" />
+      <Skeleton className="h-11 w-11 rounded-xl" />
+      <div className="space-y-0.5 md:space-y-1">
+        <StatValueSkeleton />
+        <Skeleton className="h-3 w-24" />
       </div>
     </div>
   );
@@ -46,14 +47,14 @@ export function ResultsSkeleton() {
     >
       {/* Heading: title, then the file-info line under it */}
       <div className="space-y-2">
-        <div className="h-9 md:h-12 w-64 md:w-96 animate-pulse rounded bg-muted/60" />
-        <div className="h-4 w-48 animate-pulse rounded bg-muted/60" />
+        <Skeleton className="h-9 md:h-12 w-64 md:w-96" />
+        <Skeleton className="h-4 w-48" />
       </div>
 
       {/* Sticky row: search field and the sort toggle beside it */}
       <div className="flex items-center gap-2">
-        <div className="h-[54px] flex-grow md:w-80 animate-pulse rounded-2xl border border-border bg-muted/60" />
-        <div className="h-[50px] w-[50px] shrink-0 animate-pulse rounded-2xl border border-border bg-muted/60" />
+        <Skeleton className="h-[54px] flex-grow md:w-80 rounded-2xl" />
+        <Skeleton className="h-[50px] w-[50px] shrink-0 rounded-2xl" />
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">

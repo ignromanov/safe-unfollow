@@ -576,9 +576,28 @@ describe('useFilterWorker', () => {
       // vacuously true, which is how this class of gate goes green on nothing.
       expect(exposed.length).toBeGreaterThan(0);
 
-      for (const method of exposed) {
+      // `retry` restarts the worker; it asks the worker nothing, so it is the one
+      // function here with no counterpart on the other side of the boundary.
+      const LIFECYCLE = new Set(['retry']);
+      for (const method of exposed.filter(name => !LIFECYCLE.has(name))) {
         expect(Object.keys(filterWorkerApi)).toContain(method);
       }
+    });
+  });
+
+  describe('retry', () => {
+    it('should run initialization again after a failure', async () => {
+      mockApi.initialize.mockRejectedValueOnce(new Error('boom'));
+      const { result } = renderHook(() =>
+        useFilterWorker({ fileHash: mockFileHash, totalAccounts })
+      );
+      await waitFor(() => expect(result.current.hasError).toBe(true));
+
+      act(() => result.current.retry());
+
+      await waitFor(() => expect(result.current.isReady).toBe(true));
+      expect(result.current.hasError).toBe(false);
+      expect(mockApi.initialize).toHaveBeenCalledTimes(2);
     });
   });
 });

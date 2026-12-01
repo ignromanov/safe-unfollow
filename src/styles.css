@@ -39,6 +39,9 @@
   --secondary-foreground: oklch(0.15 0.01 264);
   --muted: oklch(0.96 0.005 264);
   --muted-foreground: oklch(0.55 0.02 264);
+  /* Loading placeholders (Skeleton): the block and the wave highlight that crosses it. */
+  --skeleton: oklch(0.93 0.008 264);
+  --skeleton-highlight: oklch(0.975 0.004 264);
   --accent: oklch(0.96 0.005 264);
   --accent-foreground: oklch(0.15 0.01 264);
   --destructive: oklch(0.55 0.22 25);
@@ -94,6 +97,8 @@
   --secondary-foreground: oklch(0.98 0.005 264);
   --muted: oklch(0.25 0.02 264);
   --muted-foreground: oklch(0.75 0.02 264);
+  --skeleton: oklch(0.25 0.02 264);
+  --skeleton-highlight: oklch(0.32 0.02 264);
   /* 0.25 matched --input/--border, but a flat state surface at that lightness
      falls under the MD 8% hover-overlay floor against --card (1.175 vs the
      1.2185 required) — see accent-contrast.test.ts. 0.28 clears both
@@ -149,6 +154,8 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-skeleton: var(--skeleton);
+  --color-skeleton-highlight: var(--skeleton-highlight);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -361,6 +368,55 @@
    pass (design system: ProChip, PassPicker). Transparent border, the ground painted
    on the padding box, the brand gradient on the border box; --pro-ground is the
    surface the element sits on, so the inside matches it. */
+/* The one loading motion (DESIGN-GUIDE.md → Motion). The gradient is 300vw wide with the
+   highlight at its middle; positioning it at minus the block's own x offset (--sk-x, set by
+   Skeleton on mount) lays every block's gradient on one viewport-wide band, and the shared
+   phase (a negative animation-delay, also from Skeleton) moves that band in step. The highlight
+   crosses the screen in a third of the period; the rest is the pause between sweeps. */
+@keyframes skeleton-wave {
+  from {
+    background-position-x: calc(-200vw - var(--sk-x, 0px));
+  }
+  to {
+    background-position-x: calc(100vw - var(--sk-x, 0px));
+  }
+}
+
+@utility skeleton {
+  background-color: var(--skeleton);
+  background-image: linear-gradient(
+    100deg,
+    var(--skeleton) 42%,
+    var(--skeleton-highlight) 50%,
+    var(--skeleton) 58%
+  );
+  background-repeat: no-repeat;
+  background-size: 300vw 100%;
+  animation: skeleton-wave 1.6s linear infinite;
+  /* Still, not one fast flash: the global reset would only shorten the animation. */
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background-image: none;
+  }
+}
+
+/* The veil variant: no block colour, only the highlight, over rows that stay visible. Unlayered
+   on purpose — it must beat the `skeleton` utility's background, which lives in a layer. */
+[data-skeleton][data-veil] {
+  background-color: transparent;
+  background-image: linear-gradient(
+    100deg,
+    transparent 42%,
+    color-mix(in oklch, var(--skeleton-highlight) 55%, transparent) 50%,
+    transparent 58%
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-skeleton][data-veil] {
+    background-image: none;
+  }
+}
+
 @utility pro-outline {
   border-color: transparent;
   background:

@@ -7,6 +7,9 @@
     "showingMany": "{{filtered}} / {{total}} hesap gösteriliyor — {{count}} filtre",
     "showingAll": "{{total}} hesap gösteriliyor"
   },
+  "loading": {
+    "status": "Sonuçların yükleniyor"
+  },
   "sample": {
     "banner": "Örnek Veri Görüntüleniyor",
     "hint": "Bu, uygulamayı keşfetmene yardımcı olan demo verisidir.",

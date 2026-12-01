@@ -1,61 +1,100 @@
 import type { BadgeKey } from '@/core/types';
+import type { CountsStatus } from '@/hooks/useAccountFiltering';
+import { RotateCw } from 'lucide-react';
 import { memo } from 'react';
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { StatValueSkeleton } from './SkeletonLoader';
 
 export interface StatCardProps {
   icon: ReactNode;
   label: string;
-  value: number;
+  /** null until the count is the answer: a zero here would be read as a real zero. */
+  value: number | null;
+  /** Whether `value` is the answer yet; drawn as a skeleton, a number, or "—" with a retry. */
+  status: CountsStatus;
+  /** Reads the counts again; shown only in `error`. */
+  onRetry?: () => void;
   colorClass: string;
   badgeType?: BadgeKey;
   isActive: boolean;
   onClick: (type: BadgeKey) => void;
 }
 
+function StatValue({ value, status }: { value: number | null; status: CountsStatus }) {
+  if (status === 'loading') return <StatValueSkeleton />;
+  if (status === 'error' || value === null) return <>—</>;
+  return <>{value.toLocaleString()}</>;
+}
+
 export const StatCard = memo(function StatCard({
   icon,
   label,
   value,
+  status,
+  onRetry,
   colorClass,
   badgeType,
   isActive,
   onClick,
 }: StatCardProps) {
+  const { t } = useTranslation('common');
+
   return (
-    <button
-      onClick={() => badgeType && onClick(badgeType)}
-      className={`p-5 md:p-6 rounded-3xl border transition-all flex flex-col items-start gap-3 md:gap-4 text-start group w-full ${
-        isActive
-          ? 'bg-primary border-primary shadow-lg scale-[1.02]'
-          : 'bg-card border-border hover:border-primary/50 shadow-sm'
-      }`}
-      aria-label={`${isActive ? 'Remove' : 'Add'} ${label} filter`}
-      aria-pressed={isActive}
-      disabled={!badgeType}
-    >
-      <div
-        className={`p-2.5 rounded-xl transition-transform ${
-          isActive ? 'bg-white/20 text-primary-foreground' : `${colorClass} group-hover:scale-110`
+    // The retry control is a sibling of the toggle, never inside it: a button in a button is
+    // invalid HTML and breaks both keyboard and screen-reader semantics. Filtering does not
+    // depend on the counts, so the toggle keeps working while they are in error.
+    <div className="relative">
+      <button
+        onClick={() => badgeType && onClick(badgeType)}
+        className={`p-5 md:p-6 rounded-3xl border transition-all flex flex-col items-start gap-3 md:gap-4 text-start group w-full ${
+          isActive
+            ? 'bg-primary border-primary shadow-lg scale-[1.02]'
+            : 'bg-card border-border hover:border-primary/50 shadow-sm'
         }`}
+        aria-label={`${isActive ? 'Remove' : 'Add'} ${label} filter`}
+        aria-pressed={isActive}
+        disabled={!badgeType}
       >
-        {icon}
-      </div>
-      <div className="space-y-0.5 md:space-y-1">
         <div
-          className={`text-xl md:text-3xl font-display font-extrabold tracking-tight leading-none ${
-            isActive ? 'text-primary-foreground' : 'text-zinc-900 dark:text-zinc-100'
+          className={`p-2.5 rounded-xl transition-transform ${
+            isActive ? 'bg-white/20 text-primary-foreground' : `${colorClass} group-hover:scale-110`
           }`}
         >
-          {value.toLocaleString()}
+          {icon}
         </div>
-        <div
-          className={`text-xs font-black uppercase tracking-widest leading-none ${
-            isActive ? 'text-primary-foreground/90' : 'text-zinc-400'
+        <div className="space-y-0.5 md:space-y-1">
+          <div
+            className={`text-xl md:text-3xl font-display font-extrabold tracking-tight leading-none ${
+              isActive ? 'text-primary-foreground' : 'text-zinc-900 dark:text-zinc-100'
+            }`}
+          >
+            <StatValue value={value} status={status} />
+          </div>
+          <div
+            className={`text-xs font-black uppercase tracking-widest leading-none ${
+              isActive ? 'text-primary-foreground/90' : 'text-zinc-400'
+            }`}
+          >
+            {label}
+          </div>
+        </div>
+      </button>
+      {status === 'error' && onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          aria-label={t('buttons.tryAgain')}
+          className={`absolute top-2 end-2 inline-flex h-11 w-11 items-center justify-center rounded-xl transition-colors ${
+            isActive
+              ? 'text-primary-foreground hover:bg-white/20'
+              : 'text-muted-foreground hover:bg-muted hover:text-foreground'
           }`}
         >
-          {label}
-        </div>
-      </div>
-    </button>
+          <RotateCw size={18} aria-hidden="true" />
+        </button>
+      )}
+    </div>
   );
 });
