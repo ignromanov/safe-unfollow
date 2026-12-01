@@ -37,9 +37,12 @@ const MARKERS: Record<string, string> = {
   // only /privacy and /terms render, and the AGPL-3.0 licence section alone overran the budget.
   'PrivacyPolicy.tsx': 'You can audit exactly what the',
   'TermsOfService.tsx': '5.2 Trademarks',
+  // Upload, intent, and 404 pages moved out of the entry chunk too: `/` pays for none of them.
+  'UploadZone.tsx': 'errors.commonHint',
+  'IntentPage.tsx': 'Other questions your export answers',
 };
 
-type ManifestChunk = { file: string; isEntry?: boolean; isDynamicEntry?: boolean };
+type ManifestChunk = { file: string; name?: string; isEntry?: boolean; isDynamicEntry?: boolean };
 
 describeDist(
   'results and sample are route chunks, preloaded only where they render (GH#292)',
@@ -56,19 +59,27 @@ describeDist(
     };
     const read = (file: string) => readFileSync(join(assets, file), 'utf8');
     const pageChunk = (page: string) => {
-      const record = manifest()[`src/pages/${page}.tsx`];
+      const entries = manifest();
+      const record =
+        entries[`src/pages/${page}.tsx`] ??
+        Object.values(entries).find(c => c.isDynamicEntry && c.name === page);
       expect(record, `${page} has no manifest record of its own, so it was inlined`).toBeDefined();
-      return record;
+      return record!;
     };
 
-    it.each(['ResultsPage', 'SamplePage', 'PrivacyPage', 'TermsPage'])(
-      '%s is a dynamic entry of its own',
-      page => {
-        const record = pageChunk(page);
-        expect(record.isDynamicEntry).toBe(true);
-        expect(record.file).not.toBe(`assets/${entryFile()}`);
-      }
-    );
+    it.each([
+      'ResultsPage',
+      'SamplePage',
+      'PrivacyPage',
+      'TermsPage',
+      'UploadPage',
+      'IntentPage',
+      'NotFoundPage',
+    ])('%s is a dynamic entry of its own', page => {
+      const record = pageChunk(page);
+      expect(record.isDynamicEntry).toBe(true);
+      expect(record.file).not.toBe(`assets/${entryFile()}`);
+    });
 
     it.each(Object.entries(MARKERS))('%s left the entry chunk', (_module, marker) => {
       const holders = jsFiles().filter(f => read(f).includes(marker));
@@ -86,6 +97,9 @@ describeDist(
       ['sample.html', 'SamplePage'],
       ['privacy.html', 'PrivacyPage'],
       ['terms.html', 'TermsPage'],
+      ['upload.html', 'UploadPage'],
+      ['id/upload.html', 'UploadPage'],
+      ['who-doesnt-follow-me-back.html', 'IntentPage'],
     ])('%s preloads its route chunk, so a direct load pays no waterfall', (html, page) => {
       const href = `/${pageChunk(page).file}`;
       const doc = readFileSync(join(dist, html), 'utf8');
@@ -101,7 +115,11 @@ describeDist(
         // `localeChunkHrefs` (locale-preload.test.ts), so they are not on demand here.
         const onDemand = Object.entries(manifest()).filter(
           ([key, chunk]) =>
-            chunk.isDynamicEntry && !key.startsWith('src/pages/') && !key.startsWith('_locale-')
+            chunk.isDynamicEntry &&
+            !key.startsWith('src/pages/') &&
+            !key.startsWith('_locale-') &&
+            !key.startsWith('src/locales/bundle-') &&
+            !chunk.file.startsWith('assets/UploadPage-')
         );
         // Control: such chunks exist, so "none is preloaded" is not vacuous. Matched by file, not by
         // key: once the report builder imports modules the dialog also imports, the dialog's chunk is

@@ -108,7 +108,9 @@ if (!Number.isFinite(max)) throw new Error('usage: assert-entry-budget.mjs <maxB
  * they are not listed: nothing measured says their values reach `app-*.js` rather than a route
  * chunk, and a control that can red on a correct build is worse than one gap fewer.
  */
-const SHAPING_VARS = ['VITE_DODO_CHECKOUT_URL', 'VITE_ADSENSE_CLIENT'];
+const ENTRY_SHAPING_VARS = ['VITE_DODO_CHECKOUT_URL'];
+const BUILD_SHAPING_VARS = ['VITE_ADSENSE_CLIENT'];
+const SHAPING_VARS = [...ENTRY_SHAPING_VARS, ...BUILD_SHAPING_VARS];
 
 const missing = SHAPING_VARS.filter(name => !process.env[name]);
 if (missing.length > 0) {
@@ -123,27 +125,48 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
-const assets = path.resolve('dist/assets');
+const dist = path.resolve('dist');
+const assets = path.join(dist, 'assets');
+const manifest = JSON.parse(readFileSync(path.join(dist, '.vite/manifest.json'), 'utf8'));
 const entry = readdirSync(assets).filter(f => /^app-.*\.js$/.test(f));
 if (entry.length !== 1) throw new Error(`expected exactly one app-*.js, found ${entry.length}`);
 
-const entryPath = path.join(assets, entry[0]);
-const size = statSync(entryPath).size;
-const contents = readFileSync(entryPath, 'utf8');
+// Sum the entry chunk AND its static imports closure from the Vite manifest, so splitting code
+// into a statically-imported vendor chunk (like the former radix-core/icons/utils chunks) cannot
+// hide initial-load JS growth from this budget.
+const entryFiles = new Set();
+const walkStatic = key => {
+  const rec = manifest[key];
+  if (!rec || entryFiles.has(rec.file)) return;
+  entryFiles.add(rec.file);
+  rec.imports?.forEach(walkStatic);
+};
+walkStatic('index.html');
+if (entryFiles.size === 0) entryFiles.add(`assets/${entry[0]}`);
 
-const eliminated = SHAPING_VARS.filter(name => !contents.includes(process.env[name]));
+const size = [...entryFiles].reduce((sum, file) => sum + statSync(path.join(dist, file)).size, 0);
+const entryContents = readFileSync(path.join(assets, entry[0]), 'utf8');
+
+const eliminatedFromEntry = ENTRY_SHAPING_VARS.filter(
+  name => !entryContents.includes(process.env[name])
+);
+const allJsFiles = readdirSync(assets).filter(f => f.endsWith('.js'));
+const eliminatedFromBuild = BUILD_SHAPING_VARS.filter(
+  name => !allJsFiles.some(f => readFileSync(path.join(assets, f), 'utf8').includes(process.env[name]))
+);
+const eliminated = [...eliminatedFromEntry, ...eliminatedFromBuild];
 if (eliminated.length > 0) {
   console.error(
-    `${entry[0]} does not contain the configured value of: ${eliminated.join(', ')}\n` +
+    `dist/assets/*.js does not contain the configured value of: ${eliminated.join(', ')}\n` +
       'So this dist/ was not built with the environment that is set right now. Either the\n' +
-      'build predates these variables, or the path each one gates no longer reaches the\n' +
-      'entry chunk. Rebuild first; if that does not fix it, the code this budget was written\n' +
-      'to guard has moved out of app-*.js and the budget no longer measures it.'
+      'build predates these variables, or the path each one gates was eliminated.\n' +
+      'Rebuild first and re-run.'
   );
   process.exit(1);
 }
 
-console.log(`${entry[0]}: ${size} bytes (budget ${max})`);
+const label = entryFiles.size === 1 ? entry[0] : [...entryFiles].join(' + ');
+console.log(`${label}: ${size} bytes (budget ${max})`);
 if (size > max) {
   console.error(`entry bundle exceeds budget by ${size - max} bytes`);
   process.exit(1);

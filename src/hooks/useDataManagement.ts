@@ -1,4 +1,3 @@
-import { dbCache } from '@/lib/indexeddb/indexeddb-cache';
 import { useAppStore } from '@/lib/store';
 import { useCallback } from 'react';
 
@@ -16,9 +15,11 @@ export function useDataManagement() {
       uploadDate: undefined,
     });
 
-    // Clear IndexedDB cache
+    // Clear IndexedDB cache lazily so pages that never touch user data do not
+    // pull indexeddb-service and fastbitset into the initial bundle.
     try {
-      await dbCache.clear();
+      const { clearIndexedDBCache } = await import('@/lib/indexeddb/clear-cache');
+      await clearIndexedDBCache();
     } catch (error) {
       console.error('[IndexedDB] Failed to clear cache:', error);
     }

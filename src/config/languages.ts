@@ -43,20 +43,19 @@ export const RTL_LANGUAGES: SupportedLanguage[] = ['ar'];
 export const DEFAULT_LANGUAGE: SupportedLanguage = 'en';
 
 /**
- * The i18next namespaces every page loads.
+ * The runtime i18next namespaces every page loads.
  *
- * Single source of truth: src/locales/index.ts derives its resource loader and its i18next
- * `ns` list from this, and vite/ssg-meta-injector.ts derives the SSG modulepreload hrefs from
- * it. A namespace added here reaches both without a second edit. Before this constant existed,
- * the same eight-item list was hand-copied in three places with two different orderings —
- * drift there would not throw, it would just under-preload or under-register one namespace.
+ * `meta.json` is intentionally omitted: it is read only at SSG build time by
+ * `vite/ssg-meta-injector.ts` and never queried by any runtime component.
+ *
+ * Single source of truth: src/locales/index.ts and src/locales/loadLanguageResources.ts
+ * derive their runtime namespace list from this.
  */
 export const I18N_NAMESPACES = [
   'common',
   'faq',
   'hero',
   'howto',
-  'meta',
   'results',
   'upload',
   'wizard',

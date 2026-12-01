@@ -1,14 +1,4 @@
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+import { useEffect, useId, useRef, useState } from 'react';
 import { AppState } from '@/core/types';
 import { analytics } from '@/lib/analytics';
 import { useIsClient } from '@/hooks/useIsClient';
@@ -29,9 +19,29 @@ interface HeaderProps {
 export function Header({ hasData = false, onClear, activeScreen = AppState.HERO }: HeaderProps) {
   const { t } = useTranslation('common');
   const { theme, setTheme } = useTheme();
+  const [clearDialogOpen, setClearDialogOpen] = useState(false);
+  const deleteTriggerRef = useRef<HTMLButtonElement>(null);
+  const cancelButtonRef = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
+  const descId = useId();
 
   // Prevent hydration mismatch - theme is unknown on server
   const mounted = useIsClient();
+
+  useEffect(() => {
+    if (!clearDialogOpen) return;
+    cancelButtonRef.current?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setClearDialogOpen(false);
+        deleteTriggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [clearDialogOpen]);
 
   const handleThemeToggle = () => {
     // Cycle: system → light → dark → system
@@ -41,6 +51,7 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
   };
 
   const handleClear = () => {
+    setClearDialogOpen(false);
     analytics.clearData();
     onClear?.();
   };
@@ -79,38 +90,68 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
                 <LayoutDashboard size={18} />
                 <span className="hidden md:inline">{t('buttons.viewResults')}</span>
               </PrefixedLink>
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <button
-                    className="cursor-pointer flex items-center gap-2 px-3 py-3 md:px-4 md:py-2 rounded-xl text-xs md:text-sm font-bold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-all"
-                    title={t('header.deleteData')}
-                    aria-label={t('header.deleteData')}
+              <button
+                ref={deleteTriggerRef}
+                type="button"
+                onClick={() => setClearDialogOpen(true)}
+                className="cursor-pointer flex items-center gap-2 px-3 py-3 md:px-4 md:py-2 rounded-xl text-xs md:text-sm font-bold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-all"
+                title={t('header.deleteData')}
+                aria-label={t('header.deleteData')}
+              >
+                <Trash2 size={18} />
+                <span className="hidden md:inline">{t('buttons.delete')}</span>
+              </button>
+              {clearDialogOpen && (
+                <div
+                  className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
+                  onClick={event => {
+                    if (event.target === event.currentTarget) {
+                      setClearDialogOpen(false);
+                      deleteTriggerRef.current?.focus();
+                    }
+                  }}
+                >
+                  <div
+                    role="alertdialog"
+                    aria-modal="true"
+                    aria-labelledby={titleId}
+                    aria-describedby={descId}
+                    className="grid w-full max-w-lg gap-4 rounded-lg border border-border bg-background p-6 shadow-lg"
                   >
-                    <Trash2 size={18} />
-                    <span className="hidden md:inline">{t('buttons.delete')}</span>
-                  </button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <div className="mx-auto w-16 h-16 rounded-full bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center mb-2">
-                      <Trash2 size={28} className="text-rose-500" />
+                    <div className="flex flex-col gap-2 text-center sm:text-start">
+                      <div className="mx-auto w-16 h-16 rounded-full bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center mb-2">
+                        <Trash2 size={28} className="text-rose-500" />
+                      </div>
+                      <h2 id={titleId} className="text-lg font-semibold">
+                        {t('header.clearDataTitle')}
+                      </h2>
+                      <p id={descId} className="text-sm text-muted-foreground">
+                        {t('header.clearDataDescription')}
+                      </p>
                     </div>
-                    <AlertDialogTitle>{t('header.clearDataTitle')}</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      {t('header.clearDataDescription')}
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>{t('buttons.cancel')}</AlertDialogCancel>
-                    <AlertDialogAction
-                      onClick={handleClear}
-                      className="bg-rose-500 text-white hover:bg-rose-600"
-                    >
-                      {t('buttons.clearData')}
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
+                    <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                      <button
+                        ref={cancelButtonRef}
+                        type="button"
+                        onClick={() => {
+                          setClearDialogOpen(false);
+                          deleteTriggerRef.current?.focus();
+                        }}
+                        className="inline-flex h-9 items-center justify-center rounded-md border border-border bg-background px-4 py-2 text-sm font-medium shadow-xs hover:bg-accent hover:text-accent-foreground transition-colors"
+                      >
+                        {t('buttons.cancel')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleClear}
+                        className="inline-flex h-9 items-center justify-center rounded-md bg-rose-500 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-rose-600 transition-colors"
+                      >
+                        {t('buttons.clearData')}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <PrefixedLink

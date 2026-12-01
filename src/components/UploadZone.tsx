@@ -5,7 +5,8 @@ import { useIsTouchDevice } from '@/hooks/useIsTouchDevice';
 import { ArrowLeft, Info } from 'lucide-react';
 import type React from 'react';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
+import { renderInlineTag } from '@/lib/i18n-tag';
 import { DiagnosticErrorScreen } from './DiagnosticErrorScreen';
 import { TouchUploadZone } from './upload/TouchUploadZone';
 import { DesktopDropZone } from './upload/DesktopDropZone';
@@ -312,7 +313,9 @@ export function UploadZone({
               {t('errors.commonTitle')}
             </h4>
             <p className="text-xs font-medium leading-relaxed text-zinc-500 md:text-sm">
-              <Trans i18nKey="errors.commonHint" ns="upload" components={{ strong: <strong /> }} />
+              {renderInlineTag(t('errors.commonHint'), 'strong', text => (
+                <strong>{text}</strong>
+              ))}
             </p>
             {onOpenWizard && (
               <button
