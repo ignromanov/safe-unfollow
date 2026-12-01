@@ -174,6 +174,7 @@ export function AccountListSection({
     countsStatus,
     retryCounts,
     listStatus,
+    retryEngines,
   } = useAccountFiltering({ fileHash, accountCount });
 
   // Two independent reasons a count on this page can be wrong: a
@@ -516,7 +517,8 @@ export function AccountListSection({
             accountCount={accountCount}
             accountIndices={sortedIndices}
             hasLoadedData={hasLoadedData}
-            isLoading={isFiltering}
+            listStatus={listStatus}
+            onRetry={retryEngines}
             activeFilter={activeFilter}
             searchActive={query.length > 0}
             onClearFilters={handleClearFilters}

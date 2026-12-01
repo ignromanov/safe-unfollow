@@ -7,6 +7,8 @@ export const SKELETON_WAVE_MS = 1600;
 
 interface SkeletonProps {
   className?: string;
+  /** Highlight only, over content that is still on screen (a refilter's old rows). */
+  veil?: boolean;
   'data-testid'?: string;
 }
 
@@ -22,7 +24,7 @@ interface SkeletonProps {
  * Both values are written from the ref on mount, never rendered: the prerendered /results page
  * hydrates this markup, and a clock value computed on the server would mismatch the client.
  */
-export function Skeleton({ className, 'data-testid': testId }: SkeletonProps) {
+export function Skeleton({ className, veil, 'data-testid': testId }: SkeletonProps) {
   const ref = useCallback((node: HTMLDivElement | null) => {
     if (!node) return;
     node.style.animationDelay = `-${Math.round(performance.now() % SKELETON_WAVE_MS)}ms`;
@@ -34,6 +36,7 @@ export function Skeleton({ className, 'data-testid': testId }: SkeletonProps) {
       ref={ref}
       aria-hidden="true"
       data-skeleton=""
+      data-veil={veil ? '' : undefined}
       data-testid={testId}
       className={cn('skeleton rounded-md', className)}
     />
