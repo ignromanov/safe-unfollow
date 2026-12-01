@@ -1,0 +1,98 @@
+import { ArrowRight, Ban, Download, type LucideIcon } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+
+import type { ProSheetSource } from '@/lib/export/pro-plans';
+import { cn } from '@/lib/utils';
+
+type Included = 'export' | 'adFree';
+
+const ICON: Record<Included, LucideIcon> = { export: Download, adFree: Ban };
+
+/** The reason you came goes first (design system: ProPaywallSheet). */
+function orderFor(source: ProSheetSource): readonly Included[] {
+  return source === 'ads' ? ['adFree', 'export'] : ['export', 'adFree'];
+}
+
+export interface ProBenefitRowsProps {
+  source: ProSheetSource;
+  /** Rows in the view the free sample was cut from: the export's "with Pro" value. */
+  rowCount?: number;
+}
+
+/**
+ * "What Pro gives you · now → with Pro" (design system: ProPaywallSheet): 36px icon
+ * tile, title 14px 600, detail 12px, values right-aligned, `muted-foreground` now and
+ * `pro-fg` bold with Pro. The lead row sits on `pro-bg` with a gradient-filled tile;
+ * the others get a `muted` tile with a `pro-fg` icon. Values come from the reader's
+ * own view, in the browser; nothing here reaches checkout or analytics.
+ */
+export function ProBenefitRows({ source, rowCount }: ProBenefitRowsProps) {
+  const { t, i18n } = useTranslation('common');
+  const values: Record<Included, readonly [string, string]> = {
+    export: [
+      t('pro.sheet.value.exportNow'),
+      rowCount
+        ? new Intl.NumberFormat(i18n.language).format(rowCount)
+        : t('pro.sheet.value.exportPro'),
+    ],
+    adFree: [t('pro.sheet.value.adsNow'), t('pro.sheet.value.adsPro')],
+  };
+
+  return (
+    <section aria-labelledby="pro-gives-heading" className="flex flex-col gap-1">
+      <div className="flex items-baseline justify-between gap-2">
+        <h3
+          id="pro-gives-heading"
+          className="font-sans text-xs leading-4 font-bold tracking-[0.06em] text-muted-foreground uppercase"
+        >
+          {t('pro.sheet.givesHeading')}
+        </h3>
+        <span className="text-[11px] leading-4 text-muted-foreground">
+          {t('pro.sheet.nowWithPro')}
+        </span>
+      </div>
+      <ul className="flex flex-col gap-1">
+        {orderFor(source).map((item, index) => {
+          const Icon = ICON[item];
+          const lead = index === 0;
+          const [now, withPro] = values[item];
+          return (
+            <li
+              key={item}
+              className={cn(
+                '-mx-2.5 flex items-center gap-3 rounded-[14px] px-2.5 py-2',
+                lead && 'bg-pro-bg'
+              )}
+            >
+              <span
+                className={cn(
+                  'grid size-9 shrink-0 place-items-center rounded-[10px]',
+                  lead ? 'bg-gradient-brand text-white' : 'bg-muted text-pro-fg'
+                )}
+              >
+                <Icon className="size-[18px]" aria-hidden="true" />
+              </span>
+              <span className="flex min-w-0 grow flex-col">
+                <span className="text-sm leading-5 font-semibold">
+                  {t(`pro.sheet.included.${item}`)}
+                </span>
+                <span className="text-xs leading-[17px] text-muted-foreground">
+                  {t(`pro.sheet.includedDetail.${item}`)}
+                </span>
+              </span>
+              <span className="flex shrink-0 items-baseline gap-[5px] text-xs whitespace-nowrap tabular-nums">
+                <span className="text-muted-foreground">{now}</span>
+                {/* An icon, not U+2192: the shipped Inter subset has no arrow glyph. */}
+                <ArrowRight
+                  className="size-3 self-center text-muted-foreground rtl:-scale-x-100"
+                  aria-hidden="true"
+                />
+                <b className="text-[13px] text-pro-fg">{withPro}</b>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

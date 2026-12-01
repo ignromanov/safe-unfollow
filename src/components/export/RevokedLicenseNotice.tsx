@@ -15,7 +15,8 @@ export function RevokedLicenseNotice() {
   const { t } = useTranslation('results');
 
   return (
-    <div role="alert" className="flex flex-col gap-3">
+    // ProKeyDialog (design system): a `destructive` 10% tile, no "buy again".
+    <div role="alert" className="flex flex-col gap-3 rounded-2xl bg-destructive/10 p-4">
       {/* `pe-8` on every header in this flow that can render under the sheet's own
           close control: the X sits at `end-4` and the header was given the full
           inner width, so a title that reaches the end of its first line runs under
@@ -27,7 +28,7 @@ export function RevokedLicenseNotice() {
           words, which reads as the failure being less certain than it is. */}
       <DialogHeader className="text-start pe-8">
         <DialogTitle className="flex items-center gap-2">
-          <CircleAlert className="h-5 w-5 shrink-0 text-destructive" />
+          <CircleAlert className="h-5 w-5 shrink-0 text-destructive-text" />
           {t('export.license.revokedTitle')}
         </DialogTitle>
         <DialogDescription className="break-words">
@@ -44,13 +45,17 @@ export function RevokedLicenseNotice() {
  * sheet — including the `hover:`/`focus-visible:` states a real `Button`
  * gets for free, which a hand-rolled anchor does not.
  */
-export function SupportMailtoLink() {
+export function SupportMailtoLink({ secondary = false }: { secondary?: boolean }) {
   const { t } = useTranslation('results');
 
   return (
     <a
       href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Pro Export licence')}`}
-      className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-primary px-6 font-bold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:border-ring focus-visible:ring-ring/80 focus-visible:ring-[3px]"
+      className={
+        secondary
+          ? 'inline-flex min-h-12 items-center justify-center rounded-2xl border border-border bg-card px-6 text-[15px] font-semibold text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+          : 'inline-flex min-h-13 items-center justify-center rounded-2xl bg-primary px-6 font-bold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:border-ring focus-visible:ring-ring/80 focus-visible:ring-[3px]'
+      }
     >
       {t('export.license.emailSupport')}
     </a>

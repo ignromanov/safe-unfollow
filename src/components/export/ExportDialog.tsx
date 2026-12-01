@@ -27,7 +27,6 @@ import {
   shouldValidateThisSession,
 } from '@/lib/export/unlock';
 import { analytics } from '@/lib/stats';
-
 export interface ExportDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -141,6 +140,10 @@ export function ExportDialog({
           result.reason === 'not_found');
       if (revoked) {
         clearLicense();
+        // PRO_LAST_VISIT_KEY (stats/pro-visit), written out: importing that module
+        // here makes it a chunk of its own, and its name lands in the entry's
+        // preload map (+34 B the entry does not have). The test binds the two.
+        localStorage.removeItem('su-pro-last-visit');
         analytics.licenseRevoked();
       }
       // Act on the verdict even if the dialog was closed before this resolved —

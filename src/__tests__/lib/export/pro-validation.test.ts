@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { validateLicense } from '@/lib/export/license';
-import { revalidateIfDue, trackProVisitIfActive } from '@/lib/export/pro-validation';
+import { revalidateIfDue, revalidateNow, trackProVisitIfActive } from '@/lib/export/pro-validation';
 import { recordProVisit } from '@/lib/stats/pro-visit';
 import {
   getProPlan,
@@ -21,7 +21,10 @@ vi.mock('@/lib/export/license', async importOriginal => {
 
 vi.mock('@/lib/stats', () => ({ analytics: { licenseRevoked: vi.fn() } }));
 
-vi.mock('@/lib/stats/pro-visit', () => ({ recordProVisit: vi.fn() }));
+vi.mock('@/lib/stats/pro-visit', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/lib/stats/pro-visit')>();
+  return { ...actual, recordProVisit: vi.fn() };
+});
 
 describe('export/pro-validation', () => {
   const KEY = '38b1460a-5104-4067-a91d-77b872934d51';
@@ -173,6 +176,80 @@ describe('export/pro-validation', () => {
       trackProVisitIfActive();
 
       expect(vi.mocked(recordProVisit)).not.toHaveBeenCalled();
+    });
+
+    // velum-cdpo В2 §2: the visit clock is about a Pro browser; once Pro ends it goes too.
+    it('forgets the last Pro visit when the daily check ends the license', async () => {
+      storeDue('month');
+      localStorage.setItem('su-pro-last-visit', String(Date.now()));
+      vi.mocked(validateLicense).mockResolvedValue({ ok: false, reason: 'invalid' });
+
+      await revalidateIfDue();
+
+      expect(localStorage.getItem('su-pro-last-visit')).toBeNull();
+    });
+
+    it('keeps the last Pro visit when the check only failed to reach Dodo', async () => {
+      storeDue('month');
+      localStorage.setItem('su-pro-last-visit', '123');
+      vi.mocked(validateLicense).mockResolvedValue({ ok: false, reason: 'network' });
+
+      await revalidateIfDue();
+
+      expect(localStorage.getItem('su-pro-last-visit')).toBe('123');
+    });
+  });
+
+  // v1.8 · 06: opening "Your Pro" checks the key there and then, whatever the
+  // daily schedule says, and tells the dialog what it found.
+  describe('revalidateNow', () => {
+    it('checks a key validated a moment ago, and reports it valid', async () => {
+      storeLicense(KEY, INSTANCE, 'month', Date.now());
+      vi.mocked(validateLicense).mockResolvedValue({ ok: true });
+
+      await expect(revalidateNow()).resolves.toBe('valid');
+      expect(validateLicense).toHaveBeenCalledWith(KEY, INSTANCE);
+    });
+
+    it('ends the license on an explicit negative, and reports it revoked', async () => {
+      storeLicense(KEY, INSTANCE, 'month', Date.now());
+      vi.mocked(validateLicense).mockResolvedValue({ ok: false, reason: 'invalid' });
+
+      await expect(revalidateNow()).resolves.toBe('revoked');
+      expect(getStoredLicense()).toBeNull();
+      expect(isProLapsed()).toBe(true);
+    });
+
+    it('keeps the license when Dodo cannot be reached', async () => {
+      storeLicense(KEY, INSTANCE, 'month', Date.now());
+      vi.mocked(validateLicense).mockResolvedValue({ ok: false, reason: 'network' });
+
+      await expect(revalidateNow()).resolves.toBe('unchecked');
+      expect(getStoredLicense()?.key).toBe(KEY);
+    });
+
+    // "Your Pro" can open while Layout's daily check is still out: one request serves both.
+    it('shares one request with a check already in flight', async () => {
+      storeDue();
+      let answer: (result: { ok: true }) => void = () => {};
+      vi.mocked(validateLicense).mockReturnValue(
+        new Promise(resolve => {
+          answer = resolve;
+        })
+      );
+
+      const daily = revalidateIfDue();
+      const opened = revalidateNow();
+      answer({ ok: true });
+
+      await expect(opened).resolves.toBe('valid');
+      await daily;
+      expect(validateLicense).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks nothing without a stored license', async () => {
+      await expect(revalidateNow()).resolves.toBe('unchecked');
+      expect(validateLicense).not.toHaveBeenCalled();
     });
   });
 });

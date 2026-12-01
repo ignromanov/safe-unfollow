@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAdViewability } from '@/hooks/useAdViewability';
@@ -38,6 +38,12 @@ export interface AdSlotProps {
   /** Reserved height in px for the ad container. */
   minHeight?: number;
   className?: string;
+  /**
+   * Drawn inside the slot's box, under the unit: the "Remove ads" link. Inside, so
+   * it appears only where an ad does (never on /sample, never for a Pro owner, never
+   * with the unit unconfigured) and leaves with it.
+   */
+  footer?: ReactNode;
 }
 
 /**
@@ -84,6 +90,7 @@ export function AdSlot({
   format = 'display',
   minHeight = 280,
   className,
+  footer,
 }: AdSlotProps): ReactElement | null {
   const { t } = useTranslation('common');
   const client = import.meta.env.VITE_ADSENSE_CLIENT;
@@ -218,6 +225,7 @@ export function AdSlot({
           />
         )}
       </div>
+      {footer}
     </div>
   );
 }

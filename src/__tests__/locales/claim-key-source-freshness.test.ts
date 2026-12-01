@@ -191,8 +191,8 @@ const CLAIM_KEYS: readonly ClaimKey[] = [
     ns: 'results',
     path: ['export', 'license', 'keyNote'],
     why: 'restates the entitlement scope beside the key the buyer has just been given',
-    reviewed: '2026-09-15',
-    en: 'Saved in this browser. Your key works on up to 3 browsers — the link in your purchase email unlocks the next one.',
+    reviewed: '2026-11-30',
+    en: 'Saved in this browser. The link in your purchase email turns Pro on in another browser. Keep your key private — it works like a password.',
   },
   {
     ns: 'results',

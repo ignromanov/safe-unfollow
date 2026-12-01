@@ -1,22 +1,29 @@
-import { Check, CircleAlert, ClipboardPaste, ExternalLink, Loader2, Share2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ExportSheet } from '@/components/export/ExportSheet';
-import { RevokedLicenseNotice, SupportMailtoLink } from '@/components/export/RevokedLicenseNotice';
-import { Input } from '@/components/ui/input';
+import {
+  ActivatedBody,
+  ActivatingBody,
+  KeyFormFooterNotes,
+  ManualKeyInput,
+  TerminalActions,
+  TerminalErrorBody,
+} from '@/components/export/LicenseDialogBodies';
 import type { LicenseFailureReason } from '@/lib/export/license';
 import { activateLicense, isLicenseKeyFormat } from '@/lib/export/license';
 import { resolvePlan } from '@/lib/export/pro-plans';
-import { SUPPORT_EMAIL } from '@/lib/export/support-email';
 import {
-  applyProNow,
-  getCustomerPortalUrl,
+  clearPendingLicenseKey,
+  getProPlan,
   getStoredLicense,
   storeLicense,
 } from '@/lib/export/unlock';
+import { applyProNow } from '@/lib/pro/apply-pro-now';
+import { playProActivation, setProChecking } from '@/lib/pro/pro-motion';
 import { analytics } from '@/lib/stats';
 
 export interface LicenseDialogProps {
@@ -77,180 +84,35 @@ const ERROR_KEYS = {
 // reasons would just invite a click that cannot help.
 const RETRYABLE_REASONS = new Set<AllReasons>(['invalid_input', 'network', 'unknown']);
 
-/**
- * Shows enough of the key to recognise it, and no more.
- *
- * The reader does not need to retype it on the device that just activated — it is
- * already in localStorage. What they need is to tell this key apart from another one in
- * their inbox, which the last four characters do.
- */
-function maskKey(key: string): string {
-  const tail = key.slice(-4);
-  return `${'•'.repeat(8)}${tail}`;
+// ProPaywallSheet / ProKeyDialog primary: 52px, radius 16, primary fill.
+const PRIMARY = 'min-h-13 gap-2 rounded-2xl text-base font-bold';
+
+interface RedirectErrorActionProps {
+  retryable: boolean;
+  onRetry: () => void;
+  onEnterManually: () => void;
 }
 
-// Split out of LicenseDialog itself: the component's own render carries seven
-// state-gated blocks already, and folding this one in pushed its cyclomatic
-// complexity over the lint ceiling. The markup and classes are unchanged from
-// what used to sit inline.
-function ActivatedBody({ activatedKey }: { activatedKey: string }) {
+/** A redirect key that failed but not for good: retry it, or type it by hand. */
+function RedirectErrorAction({ retryable, onRetry, onEnterManually }: RedirectErrorActionProps) {
   const { t } = useTranslation('results');
-  const [copied, setCopied] = useState(false);
 
-  const handleSaveKey = async (): Promise<void> => {
-    try {
-      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-        await navigator.share({ text: activatedKey });
-        return;
-      }
-      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(activatedKey);
-        setCopied(true);
-      }
-    } catch {
-      // User dismissed share sheet or clipboard permission denied
-    }
-  };
-
+  if (retryable) {
+    return (
+      <Button size="lg" className={PRIMARY} onClick={onRetry}>
+        {t('export.license.retry')}
+      </Button>
+    );
+  }
   return (
-    <div role="status" className="flex flex-col gap-3">
-      <DialogHeader className="text-start pe-8">
-        {/* The same emerald check ExportDialog's saved screen and the paywall's
-            receipt wear, so success looks like success at all three points of this
-            one flow. The icon carries no text, so the accessible name Radix builds
-            from this title is unchanged. */}
-        <DialogTitle className="flex items-center gap-2">
-          <Check className="h-5 w-5 shrink-0 text-emerald-500" />
-          {t('export.license.successTitle')}
-        </DialogTitle>
-        <DialogDescription>{t('export.license.successBody')}</DialogDescription>
-      </DialogHeader>
-      <p className="text-xs text-muted-foreground">{t('export.license.successMeta')}</p>
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-muted-foreground">
-            {t('export.license.keyLabel')}
-          </span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="h-7 gap-1.5 px-2 text-xs"
-            onClick={() => void handleSaveKey()}
-          >
-            {copied ? (
-              <Check className="h-3.5 w-3.5 text-emerald-500" />
-            ) : (
-              <Share2 className="h-3.5 w-3.5" />
-            )}
-            {copied ? t('export.license.keyCopied') : t('export.license.saveKey')}
-          </Button>
-        </div>
-        <span className="rounded-2xl border bg-muted px-3 py-2 font-mono text-sm break-all">
-          {maskKey(activatedKey)}
-        </span>
-        <span className="text-xs leading-normal text-muted-foreground">
-          {t('export.license.keyNote')}
-        </span>
-      </div>
-    </div>
-  );
-}
-
-// Same reason as ActivatedBody: pulled out to keep LicenseDialog's own
-// complexity under the lint ceiling, not for reuse — `reason` is always one
-// of TERMINAL_REASONS by the time this renders. The `disabled`/`invalid`
-// branch is RevokedLicenseNotice, shared with ExportDialog's own revocation
-// screen — both describe the identical situation.
-function TerminalErrorBody({ reason }: { reason: LicenseFailureReason | 'format' }) {
-  const { t } = useTranslation('results');
-  const portalUrl = getCustomerPortalUrl();
-
-  if (reason !== 'limit_reached') return <RevokedLicenseNotice />;
-
-  return (
-    <div role="alert" className="flex flex-col gap-3">
-      {/* Muted, not destructive, and the difference is the copy's: "Your purchase is
-          fine — this one cannot be the fourth." A red icon over that sentence would
-          contradict it. The shape matches RevokedLicenseNotice so both read as the
-          same kind of screen; the colour is what separates a dead end from a limit. */}
-      <DialogHeader className="text-start pe-8">
-        <DialogTitle className="flex items-center gap-2">
-          <CircleAlert className="h-5 w-5 shrink-0 text-muted-foreground" />
-          {t('export.license.blockedTitle')}
-        </DialogTitle>
-        <DialogDescription>{t('export.license.blockedBody')}</DialogDescription>
-      </DialogHeader>
-      <p className="text-sm leading-normal text-muted-foreground">
-        {t('export.license.blockedAction', { email: SUPPORT_EMAIL })}
-      </p>
-      {portalUrl ? (
-        <a
-          href={portalUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-strong underline underline-offset-4"
-        >
-          {t('export.license.cantFindKey')}
-          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-        </a>
-      ) : null}
-    </div>
-  );
-}
-
-function ManualKeyInput({ value, onChange }: { value: string; onChange: (value: string) => void }) {
-  const { t } = useTranslation('results');
-  const portalUrl = getCustomerPortalUrl();
-  const canPaste =
-    typeof navigator !== 'undefined' && typeof navigator.clipboard?.readText === 'function';
-
-  const handlePaste = async (): Promise<void> => {
-    try {
-      const text = await navigator.clipboard.readText();
-      if (text) onChange(text.trim());
-    } catch {
-      // Clipboard read permission denied — user can paste into the input directly
-    }
-  };
-
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-2">
-        <Input
-          value={value}
-          onChange={event => onChange(event.target.value)}
-          placeholder={t('export.license.placeholder')}
-          aria-label={t('export.license.title')}
-          autoComplete="off"
-          spellCheck={false}
-          className="font-mono"
-        />
-        {canPaste ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="h-10 shrink-0 gap-1.5"
-            onClick={() => void handlePaste()}
-          >
-            <ClipboardPaste className="h-4 w-4" aria-hidden="true" />
-            {t('export.license.paste')}
-          </Button>
-        ) : null}
-      </div>
-      {portalUrl ? (
-        <a
-          href={portalUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex w-fit items-center gap-1 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
-        >
-          {t('export.license.cantFindKey')}
-          <ExternalLink className="h-3 w-3" aria-hidden="true" />
-        </a>
-      ) : null}
-    </div>
+    <Button
+      size="lg"
+      variant="outline"
+      className="min-h-12 rounded-2xl border-border bg-card text-[15px] font-semibold"
+      onClick={onEnterManually}
+    >
+      {t('export.license.enterManually')}
+    </Button>
   );
 }
 
@@ -286,46 +148,92 @@ function LicenseFooterActions({
   const isRetryable = isError && RETRYABLE_REASONS.has(state.reason);
   const isTerminal = isError && isTerminalReason(state.reason);
 
+  // ProKeyDialog: a retryable failure turns the primary into "Try again".
+  const submitKey =
+    isRetryable && !hasActivationKey ? 'export.license.retry' : 'export.license.submit';
+
   return (
     <>
       {isActivating ? (
-        <Button size="lg" className="min-h-12 rounded-2xl font-bold" disabled aria-busy>
-          <div className="animate-spin">
+        <Button size="lg" className={PRIMARY} disabled aria-busy>
+          <div className="animate-spin motion-reduce:animate-none">
             <Loader2 className="h-4 w-4" />
           </div>
           {t('export.license.activating')}
         </Button>
       ) : null}
 
-      {!isActivating && showManualForm && !isTerminal ? (
-        <Button size="lg" className="min-h-12 rounded-2xl font-bold" onClick={onSubmit}>
-          {t('export.license.submit')}
-        </Button>
+      {!isActivating && showManualForm && !isTerminal && state.kind !== 'activated' ? (
+        <>
+          <Button size="lg" className={PRIMARY} onClick={onSubmit}>
+            {t(submitKey)}
+          </Button>
+          <KeyFormFooterNotes />
+        </>
       ) : null}
 
-      {!isActivating && hasActivationKey && isRetryable ? (
-        <Button size="lg" className="min-h-12 rounded-2xl font-bold" onClick={onRetry}>
-          {t('export.license.retry')}
-        </Button>
+      {!isActivating && hasActivationKey && isError && !isTerminal ? (
+        <RedirectErrorAction
+          retryable={isRetryable}
+          onRetry={onRetry}
+          onEnterManually={onEnterManually}
+        />
       ) : null}
 
       {state.kind === 'activated' ? (
-        <Button size="lg" className="min-h-12 rounded-2xl font-bold" onClick={onContinue ?? onDone}>
+        <Button size="lg" className={PRIMARY} onClick={onContinue ?? onDone}>
           {onContinue ? t('export.license.continue') : t('export.license.done')}
         </Button>
       ) : null}
 
-      {isTerminal ? <SupportMailtoLink /> : null}
+      {isTerminal ? <TerminalActions limit={state.reason === 'limit_reached'} /> : null}
+    </>
+  );
+}
 
-      {isError && hasActivationKey && !isRetryable && !isTerminal ? (
-        <Button
-          size="lg"
-          variant="outline"
-          className="min-h-12 rounded-2xl font-bold"
-          onClick={onEnterManually}
-        >
-          {t('export.license.enterManually')}
-        </Button>
+interface LicenseBodyProps {
+  state: DialogState;
+  source: 'redirect' | 'manual';
+  activatedKey: string;
+  showManualForm: boolean;
+  inputValue: string;
+  onInputChange: (value: string) => void;
+}
+
+/** Everything between the header and the footer, by state (ProKeyDialog, ProCheckout 3–4). */
+function LicenseBody({
+  state,
+  source,
+  activatedKey,
+  showManualForm,
+  inputValue,
+  onInputChange,
+}: LicenseBodyProps) {
+  const { t } = useTranslation('results');
+  const isActivating = state.kind === 'activating';
+  const terminal = state.kind === 'error' && isTerminalReason(state.reason);
+  const keyRejected =
+    state.kind === 'error' && (state.reason === 'format' || state.reason === 'not_found');
+  const setInputValue = onInputChange;
+
+  return (
+    <>
+      {isActivating ? <ActivatingBody source={source} /> : null}
+
+      {state.kind === 'activated' ? (
+        <ActivatedBody activatedKey={activatedKey} plan={getProPlan() ?? 'lifetime'} />
+      ) : null}
+
+      {terminal && state.kind === 'error' ? <TerminalErrorBody reason={state.reason} /> : null}
+
+      {showManualForm && state.kind !== 'activating' && state.kind !== 'activated' && !terminal ? (
+        <ManualKeyInput value={inputValue} onChange={setInputValue} invalid={keyRejected} />
+      ) : null}
+
+      {state.kind === 'error' && !isTerminalReason(state.reason) ? (
+        <p role="alert" className="text-sm leading-5 text-destructive-text">
+          {t(ERROR_KEYS[state.reason])}
+        </p>
       ) : null}
     </>
   );
@@ -381,6 +289,7 @@ export function LicenseDialog({
       if (isActivatingRef.current) return;
       isActivatingRef.current = true;
       setState({ kind: 'activating' });
+      setProChecking(true);
 
       try {
         const result = await activateLicense(key);
@@ -388,6 +297,7 @@ export function LicenseDialog({
         if (result.ok) {
           storeLicense(key.trim(), result.instanceId, resolvePlan(result.productId));
           applyProNow();
+          playProActivation();
           if (source === 'redirect') {
             analytics.purchaseSuccess();
           } else {
@@ -407,6 +317,9 @@ export function LicenseDialog({
         setState({ kind: 'error', reason: result.reason });
       } finally {
         isActivatingRef.current = false;
+        setProChecking(false);
+        // Settled either way: a reload from here must not activate the key again (F4).
+        clearPendingLicenseKey();
       }
     },
     [onOpenChange, source]
@@ -423,6 +336,7 @@ export function LicenseDialog({
     // activation: it would eventually lock the buyer out of their own phone.
     const stored = getStoredLicense();
     if (stored?.key === activationKey) {
+      clearPendingLicenseKey();
       onOpenChange(false);
       return;
     }
@@ -457,7 +371,9 @@ export function LicenseDialog({
   // The states that draw their own DialogTitle: activation success, and the two
   // terminal verdicts routed through TerminalErrorBody / RevokedLicenseNotice.
   const hasOwnHeader =
-    state.kind === 'activated' || (state.kind === 'error' && isTerminalReason(state.reason));
+    isActivating ||
+    state.kind === 'activated' ||
+    (state.kind === 'error' && isTerminalReason(state.reason));
 
   return (
     <ExportSheet open={open} onOpenChange={onOpenChange}>
@@ -469,21 +385,16 @@ export function LicenseDialog({
           sm:text-start`: below 640px this title was centred over a left-aligned
           body, on the viewport 85% of sessions use. */}
       {hasOwnHeader ? null : (
-        <DialogHeader className="text-start pe-8">
-          <DialogTitle>{t('export.license.title')}</DialogTitle>
+        <DialogHeader className="gap-1.5 text-start pe-8">
+          <DialogTitle className="font-display text-[22px] leading-7 font-extrabold tracking-[-0.04em]">
+            {t('export.license.title')}
+          </DialogTitle>
           <DialogDescription>
+            {/* Stable purpose text, not state text: the role="status" region below
+                announces "Turning on…" on state change. A redirect key that failed
+                to check was still paid for, so it keeps the redirect wording. */}
             {hasActivationKey
-              ? // Stable purpose text, not state text: the role="status" region
-                // below already announces "Activating…" on state change, so
-                // repeating it here would have a screen reader read it twice.
-                //
-                // Borrowed from the paywall's namespace, and this dialog is now
-                // its only reader — the paywall dropped its own feature line
-                // when the proportion became the argument. Left where it is
-                // rather than moved, because relocating a string on the
-                // activation path buys nothing but risk; delete it there and
-                // ten locales lose a description.
-                t('export.paywall.instantNote')
+              ? t('export.license.checkingBodyRedirect')
               : t('export.license.manualDescription')}
           </DialogDescription>
         </DialogHeader>
@@ -498,24 +409,14 @@ export function LicenseDialog({
         {isActivating ? t('export.license.activating') : ''}
       </div>
 
-      {state.kind === 'activated' ? <ActivatedBody activatedKey={activatedKey} /> : null}
-
-      {state.kind === 'error' && isTerminalReason(state.reason) ? (
-        <TerminalErrorBody reason={state.reason} />
-      ) : null}
-
-      {state.kind === 'error' && !isTerminalReason(state.reason) ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t(ERROR_KEYS[state.reason])}
-        </p>
-      ) : null}
-
-      {showManualForm &&
-      state.kind !== 'activating' &&
-      state.kind !== 'activated' &&
-      !(state.kind === 'error' && isTerminalReason(state.reason)) ? (
-        <ManualKeyInput value={inputValue} onChange={setInputValue} />
-      ) : null}
+      <LicenseBody
+        state={state}
+        source={source}
+        activatedKey={activatedKey}
+        showManualForm={showManualForm}
+        inputValue={inputValue}
+        onInputChange={setInputValue}
+      />
 
       <DialogFooter className="flex-col gap-2 sm:flex-col sm:items-stretch">
         <LicenseFooterActions
