@@ -175,25 +175,6 @@
   "export": {
     "trigger": "Exportieren",
     "freeHint": "Kostenlos: die ersten {{rows}} Konten, in jedem Format",
-    "paywall": {
-      "listLabel": "Konten in dieser Auswahl",
-      "legendSample": "Schon deins — die ersten {{rows}}",
-      "legendRest": "Der Rest deiner Liste",
-      "gap": "Dein kostenloser Bericht zeigt alle Zahlen, listet aber nur die ersten {{rows}} Konten. Der Export listet alle {{total}} — als Bericht, CSV oder JSON, eine Zahlung, kein Abo.",
-      "cta": "Export freischalten — {{price}}",
-      "opening": "Bezahlseite wird geöffnet…",
-      "failed": "Die Bezahlseite hat sich nicht geöffnet — erneut versuchen",
-      "failedCause": "Die Bezahlseite wurde nicht geladen. Prüfe deine Verbindung und versuche es erneut.",
-      "dismiss": "Jetzt nicht",
-      "terms": "Einmalig {{price}}. Für bis zu 3 Browser.",
-      "refund": "Nicht das, was du erwartet hast? Schreib innerhalb von 14 Tagen an {{email}}, und wir erstatten dir den Betrag.",
-      "instantNote": "Sofortige Freischaltung nach dem Kauf"
-    },
-    "checkout": {
-      "privacy": "Dein Instagram-Export bleibt in diesem Browser. Die Bezahlseite sieht ihn nie.",
-      "summary": "{{rows}} Konten · Bericht + CSV + JSON · {{price}}, einmalig.",
-      "methods": "Karten und lokale Zahlungsmethoden erscheinen auf der nächsten Seite."
-    },
     "license": {
       "title": "Pro in diesem Browser aktivieren",
       "activating": "Wird aktiviert…",

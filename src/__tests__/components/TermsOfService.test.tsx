@@ -112,8 +112,8 @@ describe('TermsOfService', () => {
     });
   });
 
-  // The paywall promises a refund at the moment of purchase (see
-  // export.paywall.refund). A promise made in the checkout UI and absent from
+  // The Pro sheet promises a refund at the moment of purchase (see
+  // pro.sheet.refund in common.json). A promise made in the checkout UI and absent from
   // the Terms is one a buyer can hold against us, and the Terms are where the
   // binding version belongs. Same reasoning as the AdSense (§5.3) and affiliate
   // (§5.4) disclosures pinned in PrivacyPolicy.test: a promise that can be

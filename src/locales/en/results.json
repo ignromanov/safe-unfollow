@@ -175,25 +175,6 @@
   "export": {
     "trigger": "Export",
     "freeHint": "Free: the first {{rows}} accounts, in any format",
-    "paywall": {
-      "listLabel": "accounts matched by this filter",
-      "legendSample": "Yours — first {{rows}}",
-      "legendRest": "The rest of your list",
-      "gap": "Your free report has all the counts but lists only the first {{rows}} accounts. The export lists all {{total}}, as a report, CSV or JSON — one payment, not a subscription.",
-      "cta": "Unlock export — {{price}}",
-      "opening": "Opening checkout…",
-      "failed": "Checkout didn't open — try again",
-      "failedCause": "The payment page did not load. Check your connection and try again.",
-      "dismiss": "Not now",
-      "terms": "One-time {{price}}. Unlocks on up to 3 browsers.",
-      "refund": "Not what you expected? Email {{email}} within 14 days and we'll refund it.",
-      "instantNote": "Instant unlock after checkout"
-    },
-    "checkout": {
-      "privacy": "Your Instagram export stays in this browser. The payment page never sees it.",
-      "summary": "{{rows}} accounts · report + CSV + JSON · {{price}}, once.",
-      "methods": "Cards and local methods are shown on the next page."
-    },
     "license": {
       "title": "Turn on Pro in this browser",
       "activating": "Turning on…",

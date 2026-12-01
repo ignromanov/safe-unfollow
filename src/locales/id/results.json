@@ -175,25 +175,6 @@
   "export": {
     "trigger": "Ekspor",
     "freeHint": "Gratis: {{rows}} akun pertama, dalam format apa pun",
-    "paywall": {
-      "listLabel": "akun sesuai filter ini",
-      "legendSample": "Sudah milik Anda — {{rows}} pertama",
-      "legendRest": "Sisa daftar Anda",
-      "gap": "Laporan gratis Anda memuat semua jumlah, tetapi hanya mencantumkan {{rows}} akun pertama. Ekspor mencantumkan seluruh {{total}}, sebagai laporan, CSV, atau JSON — satu pembayaran, bukan langganan.",
-      "cta": "Buka ekspor — {{price}}",
-      "opening": "Membuka pembayaran…",
-      "failed": "Pembayaran tidak terbuka — coba lagi",
-      "failedCause": "Halaman pembayaran tidak termuat. Periksa koneksi Anda dan coba lagi.",
-      "dismiss": "Nanti saja",
-      "terms": "Sekali bayar {{price}}. Berlaku di maksimal 3 browser.",
-      "refund": "Tidak sesuai harapan? Kirim email ke {{email}} dalam 14 hari dan kami kembalikan uang Anda.",
-      "instantNote": "Langsung terbuka setelah pembayaran"
-    },
-    "checkout": {
-      "privacy": "Ekspor Instagram Anda tetap di browser ini. Halaman pembayaran tidak pernah melihatnya.",
-      "summary": "{{rows}} akun · laporan + CSV + JSON · {{price}}, sekali bayar.",
-      "methods": "Kartu dan metode pembayaran lokal ditampilkan di halaman berikutnya."
-    },
     "license": {
       "title": "Aktifkan Pro di browser ini",
       "activating": "Mengaktifkan…",
