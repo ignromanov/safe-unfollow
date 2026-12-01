@@ -66,8 +66,8 @@ describe('LicenseDialog', () => {
       });
     });
     expect(analytics.purchaseSuccess).toHaveBeenCalled();
-    // Our ad slots hide and Auto ads go on this page now (v1.8 · 08). Ad scripts and GA4
-    // already loaded here keep running until a reload: applyProNow stops neither.
+    // Our ad slots hide, Auto ads go and GA4 stops on this page now (v1.8 · 08). The ad
+    // scripts already loaded here stay until a reload: applyProNow cannot unload them.
     expect(document.documentElement.classList.contains('su-pro')).toBe(true);
   });
 

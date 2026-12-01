@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { GA4_MEASUREMENT_ID } from '@/lib/ga4-loader';
 import { applyProNow } from '@/lib/pro/apply-pro-now';
 
 describe('applyProNow (v1.8 · 08 Pro без рекламы)', () => {
@@ -14,6 +15,19 @@ describe('applyProNow (v1.8 · 08 Pro без рекламы)', () => {
 
     expect(document.documentElement.classList.contains('su-pro')).toBe(true);
     expect(window.__suPro).toBe(true);
+  });
+
+  // A GA4 that loaded before the activation would keep sending page_view on every SPA
+  // navigation until a reload. Google's own kill switch stops it now, as the tracking
+  // opt-out already does (velum-cdpo, recommended; operator, 2026-11-30).
+  it('stops a GA4 that already loaded in this page', () => {
+    const flag = `ga-disable-${GA4_MEASUREMENT_ID}`;
+    delete (window as unknown as Record<string, unknown>)[flag];
+
+    applyProNow();
+
+    expect((window as unknown as Record<string, unknown>)[flag]).toBe(true);
+    delete (window as unknown as Record<string, unknown>)[flag];
   });
 
   // Our slots' <ins> belongs to React: removing it by hand makes the slot's unmount throw.
