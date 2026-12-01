@@ -220,7 +220,7 @@ export function DiagnosticErrorScreen({
               {t('diagnostic.errorCode')}:
             </span>
             {/* dir="ltr" keeps the underscore-separated code intact next to an RTL
-                label — same reasoning as the precedent at PaywallModal.tsx:129-131. */}
+                label — same reasoning as the precedent the paywall set (PaywallModal, retired in v1.8 · 06). */}
             <code
               dir="ltr"
               className="rounded bg-zinc-100 px-2 py-1 font-mono text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"

@@ -107,7 +107,7 @@
     },
     "free": {
       "question": "¿Existen rastreadores de unfollowers de Instagram gratis?",
-      "answer": "Sí. El análisis de SafeUnfollow es gratis: todas las insignias, filtros y cuentas, sin registro ni límite. Lo único de pago es exportar tu lista filtrada como archivo, un desbloqueo de pago único con el precio en el propio botón. Ver la lista siempre es gratis. El código es abierto (licencia AGPL-3.0)."
+      "answer": "Sí. El análisis de SafeUnfollow es gratis: todas las insignias, filtros y cuentas, sin registro ni límite. Lo único de pago es Pro: un pago único por 30 días o un año, sin renovación automática, que desbloquea exportar tu lista filtrada como archivo. Ver la lista siempre es gratis. El código es abierto (licencia AGPL-3.0)."
     },
     "analyzeData": {
       "question": "¿Cómo analizo mi descarga de datos de Instagram para encontrar unfollowers?",
@@ -135,7 +135,7 @@
     },
     "betterThanPaid": {
       "question": "¿SafeUnfollow es mejor que las apps de pago?",
-      "answer": "Para saber quién no te sigue de vuelta, sí. El análisis de SafeUnfollow es gratis y no requiere iniciar sesión en Instagram. La app no puede avisarte en tiempo real. Las apps de pago que avisan en tiempo real necesitan acceso a tu cuenta, lo que viola los Términos de Servicio de Instagram. Exportar tu lista filtrada como archivo es un desbloqueo de pago único."
+      "answer": "Para saber quién no te sigue de vuelta, sí. El análisis de SafeUnfollow es gratis y no requiere iniciar sesión en Instagram. La app no puede avisarte en tiempo real. Las apps de pago que avisan en tiempo real necesitan acceso a tu cuenta, lo que viola los Términos de Servicio de Instagram. Para exportar tu lista filtrada como archivo necesitas Pro, un pago único por 30 días o un año sin renovación automática."
     },
     "mobileUse": {
       "question": "¿Puedo usar SafeUnfollow en iPhone o Android?",

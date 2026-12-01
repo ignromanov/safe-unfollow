@@ -1,7 +1,7 @@
 # SafeUnfollow (safeunfollow.app)
 
 > SafeUnfollow is a web app at safeunfollow.app that reads the official Instagram data export in your browser and shows who unfollowed you, who does not follow back, and who is mutual.
-> The analysis is free at any export size, and the full export file is an optional purchase.
+> The analysis is free at any export size, and the full export file needs Pro, an optional one-time pass.
 > You pick the export from your own device, and it is never sent to a server.
 > SafeUnfollow never asks for your Instagram login.
 > Nothing SafeUnfollow publishes acts inside your Instagram account. SafeUnfollow does not publish a browser extension.
@@ -18,7 +18,7 @@
 ## What it costs
 
 - The analysis is free in full: every badge, every filter, every account, at any export size.
-- Exporting the result as a readable report, CSV or JSON is a one-time licence key, priced by country. A free sample report (every count, the first 10 accounts) downloads before anything is asked for.
+- The full export (report, CSV or JSON) takes Pro: a one-time payment for 30 days or a year that never renews. A free sample of the first 10 accounts comes first.
 - Some pages on safeunfollow.app show Google ads, and the site runs analytics (a self-hosted Umami and Google Analytics). The privacy policy names each one. Our code never passes your export to any of them.
 
 ## Documentation

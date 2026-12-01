@@ -14,6 +14,26 @@ import { useFilterWorker } from './useFilterWorker';
  * fileHash and accountCount are now passed as parameters
  * to support multiple data sources (user data vs sample data)
  */
+/** Whether the four all-time badge counts (`filterCounts`) are the answer yet. */
+export type CountsStatus = 'loading' | 'ready' | 'error';
+
+/**
+ * Whether `filteredIndices` is the list for what is selected now.
+ *
+ * - `loading`: no answer has rendered for any selection yet (`null` still means "show all",
+ *   so a surface must read this, not the indices);
+ * - `refreshing`: an older answer is on screen while the current one computes;
+ * - `error`: the current selection failed, or no engine came up — never "show everything".
+ */
+export type ListStatus = 'loading' | 'refreshing' | 'ready' | 'error';
+
+/**
+ * How long after mount (or the last `retryEngines`) the list may wait for an engine before it
+ * says so. Past the worker's own 15 s init timeout, so a worker that fails slowly still gets its
+ * fallback engine tried first.
+ */
+export const ENGINE_READY_DEADLINE_MS = 20_000;
+
 export interface UseAccountFilteringOptions {
   fileHash: string | null;
   accountCount: number;
@@ -50,6 +70,7 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
     candidateCounts: workerCandidateCounts,
     isReady: isWorkerReady,
     hasError: workerHasError,
+    retry: retryWorker,
   } = useFilterWorker({ fileHash, totalAccounts: totalCount });
 
   // Fallback filter engine for SSR/testing or when worker fails
@@ -95,6 +116,10 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
   // and sets filteredIndices to null — the sentinel this hook reads as "show
   // all". Readiness is therefore state, not the presence of the ref.
   const [isFallbackReady, setIsFallbackReady] = useState(false);
+  // Both engines are out only when the worker failed AND the fallback's init rejected.
+  const [isFallbackFailed, setIsFallbackFailed] = useState(false);
+  // Bumped by retryEngines(): re-runs the fallback init and restarts the deadline below.
+  const [engineAttempt, setEngineAttempt] = useState(0);
 
   useEffect(() => {
     // Only initialize fallback engine if worker has error or not supported
@@ -115,15 +140,48 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
       })
       .catch(error => {
         console.error('[useAccountFiltering] Failed to initialize fallback engine:', error);
+        if (isActive) {
+          setIsFallbackFailed(true);
+        }
       });
 
     return () => {
       isActive = false;
       setIsFallbackReady(false);
+      setIsFallbackFailed(false);
       engine.clear();
       filterEngineRef.current = null;
     };
-  }, [fileHash, totalCount, workerHasError]);
+  }, [fileHash, totalCount, workerHasError, engineAttempt]);
+
+  // The deadline for any engine to come up. Recorded as the attempt it expired for, so a new
+  // file or a retry is a fresh wait without a reset effect of its own.
+  const attemptKey = `${fileHash}#${engineAttempt}`;
+  const [expiredAttempt, setExpiredAttempt] = useState<string | null>(null);
+  const engineReady = isWorkerReady || isFallbackReady;
+
+  useEffect(() => {
+    if (!fileHash || totalCount === 0 || engineReady) return;
+    const id = setTimeout(() => setExpiredAttempt(attemptKey), ENGINE_READY_DEADLINE_MS);
+    return () => clearTimeout(id);
+  }, [fileHash, totalCount, engineReady, attemptKey]);
+
+  const engineFailed =
+    !engineReady && ((workerHasError && isFallbackFailed) || expiredAttempt === attemptKey);
+
+  // One retry per error: a second tap in the same tick would restart a worker the first tap
+  // just started. Released whenever the list status moves (see the effect below).
+  const engineRetryLockRef = useRef(false);
+  const retryEngines = useCallback(() => {
+    if (engineRetryLockRef.current) return;
+    engineRetryLockRef.current = true;
+    // A failed result for this very selection would hold the status at `error` through the
+    // whole re-init, so the tap would change nothing on screen. Drop it; an older good result
+    // stays, so the list shows `refreshing` over it.
+    setResult(r => (r?.failed ? null : r));
+    setEngineAttempt(n => n + 1);
+    retryWorker();
+  }, [retryWorker]);
 
   // Stable reference to filters string for dependency tracking
   const filtersKey = filtersArray.join(',');
@@ -273,11 +331,56 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
     {} as Record<BadgeKey, number>
   );
 
+  // Which file the status belongs to: a status read for the previous file is `loading` for
+  // this one, in the very render the hash changes — no effect has to run first.
+  const [counts, setCounts] = useState<{ hash: string | null; status: CountsStatus }>({
+    hash: null,
+    status: 'loading',
+  });
+  const [countsAttempt, setCountsAttempt] = useState(0);
+  const countsInFlightRef = useRef(false);
+
   useEffect(() => {
-    if (fileHash) {
-      indexedDBService.getBadgeStats(fileHash).then(setFilterCounts).catch(console.error);
-    }
-  }, [fileHash]);
+    if (!fileHash) return;
+    let cancelled = false;
+    countsInFlightRef.current = true;
+    setCounts({ hash: fileHash, status: 'loading' });
+
+    // One silent retry: a single failed IndexedDB read is common enough on a cold open
+    // that it should not reach the reader as an error.
+    const read = () => indexedDBService.getBadgeStats(fileHash);
+    read()
+      .catch(() => read())
+      .then(
+        stats => {
+          if (cancelled) return;
+          setFilterCounts(stats);
+          setCounts({ hash: fileHash, status: 'ready' });
+        },
+        error => {
+          console.error(error);
+          // filterCounts keeps whatever it held: useFilterSteps reads it.
+          if (!cancelled) setCounts({ hash: fileHash, status: 'error' });
+        }
+      )
+      .finally(() => {
+        if (!cancelled) countsInFlightRef.current = false;
+      });
+
+    return () => {
+      cancelled = true;
+      countsInFlightRef.current = false;
+    };
+  }, [fileHash, countsAttempt]);
+
+  const countsStatus: CountsStatus = counts.hash === fileHash ? counts.status : 'loading';
+
+  const retryCounts = useCallback(() => {
+    // A double tap on the retry control must not start a second read.
+    if (countsInFlightRef.current) return;
+    countsInFlightRef.current = true;
+    setCountsAttempt(n => n + 1);
+  }, []);
 
   // Per-option counts against the live selection, alongside the all-time counts
   // above. Both are returned: filterCounts still feeds the stat cards, which are
@@ -363,6 +466,20 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
     };
   }, []);
 
+  // Derived from the result key the filter effect already keeps; no second source of "current".
+  const currentKey = resultKeyOf(filtersArray as BadgeKey[], debouncedQuery);
+  const applied = filtersArray.length > 0 || debouncedQuery.trim() !== '';
+  let listStatus: ListStatus;
+  if (!applied) listStatus = 'ready';
+  else if (result?.key === currentKey) listStatus = result.failed ? 'error' : 'ready';
+  else if (engineFailed) listStatus = 'error';
+  else if (result !== null) listStatus = 'refreshing';
+  else listStatus = 'loading';
+
+  useEffect(() => {
+    engineRetryLockRef.current = false;
+  }, [listStatus]);
+
   return {
     query,
     setQuery,
@@ -379,5 +496,9 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
     clearFilters,
     totalCount,
     hasLoadedData: totalCount > 0,
+    countsStatus,
+    retryCounts,
+    listStatus,
+    retryEngines,
   };
 }

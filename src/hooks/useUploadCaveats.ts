@@ -2,7 +2,7 @@ import { namesTruncatedFile } from '@/core/types';
 import type { DateZones, RelationshipSkew } from '@/core/types';
 import { datesStale as isDatesStale } from '@/lib/follow-dates';
 import { indexedDBService } from '@/lib/indexeddb/indexeddb-service';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 /**
  * Everything `/results` must warn the reader about for this dataset.
@@ -26,6 +26,12 @@ export interface UploadCaveats {
   dateZones: DateZones | null;
   /** True only when a record WAS read and has no dateZones. Never true on failure or while loading. */
   datesStale: boolean;
+}
+
+/** The caveats plus whether they are the answer yet: the page holds every caveat back until then. */
+export interface UploadCaveatsState extends UploadCaveats {
+  /** True once this file's read settled, success or failure; false while pending and after a hash change. */
+  isRead: boolean;
 }
 
 /**
@@ -60,12 +66,16 @@ const NO_CAVEATS: UploadCaveats = {
  * `getFileMetadata` call against the same record on every visit to the page,
  * to answer a question the first call already returned.
  */
-export function useUploadCaveats(fileHash: string | null): UploadCaveats {
+export function useUploadCaveats(fileHash: string | null): UploadCaveatsState {
   const [caveats, setCaveats] = useState<UploadCaveats>(NO_CAVEATS);
+  // The hash whose read has settled. `undefined` until the first one does, so even a null hash
+  // starts unread; compared in render, so a new hash is unread in the render it arrives.
+  const [readFor, setReadFor] = useState<string | null | undefined>(undefined);
 
   useEffect(() => {
     if (!fileHash) {
       setCaveats(NO_CAVEATS);
+      setReadFor(null);
       return;
     }
 
@@ -105,9 +115,12 @@ export function useUploadCaveats(fileHash: string | null): UploadCaveats {
             ? NO_CAVEATS
             : { followRequestsUnreadable, truncatedRelationshipFile, dateZones, datesStale }
         );
+        setReadFor(fileHash);
       })
       .catch(() => {
-        if (!cancelled) setCaveats(NO_CAVEATS);
+        if (cancelled) return;
+        setCaveats(NO_CAVEATS);
+        setReadFor(fileHash);
       });
 
     return () => {
@@ -115,5 +128,7 @@ export function useUploadCaveats(fileHash: string | null): UploadCaveats {
     };
   }, [fileHash]);
 
-  return caveats;
+  const isRead = readFor === fileHash;
+  // Memoized so the quiet case keeps one identity across renders (the NO_CAVEATS rationale).
+  return useMemo(() => ({ ...caveats, isRead }), [caveats, isRead]);
 }

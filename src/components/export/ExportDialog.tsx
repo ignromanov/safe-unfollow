@@ -1,5 +1,13 @@
-import { Check, CircleAlert, FileJson, FileSpreadsheet, FileText, Loader2 } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import {
+  Check,
+  CircleAlert,
+  Download,
+  FileJson,
+  FileSpreadsheet,
+  FileText,
+  Loader2,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BadgeKey } from '@/core/types';
 import { Button } from '@/components/ui/button';
@@ -9,6 +17,7 @@ import { RevokedLicenseNotice, SupportMailtoLink } from '@/components/export/Rev
 import { useExportWorker } from '@/hooks/useExportWorker';
 import { downloadBlob } from '@/lib/export/download';
 import { exportFilename } from '@/lib/export/filename';
+import { FREE_EXPORT_ROWS } from '@/lib/export/free-tier';
 import { validateLicense } from '@/lib/export/license';
 import { buildReportContext } from '@/lib/export/report-context';
 import { HTML_REPORT_MAX_ROWS } from '@/lib/export/report-sections';
@@ -21,10 +30,20 @@ import {
 import {
   clearLicense,
   getStoredLicense,
+  isStillStoredLicense,
   markValidatedThisSession,
+  recordValidationSuccess,
   shouldValidateThisSession,
 } from '@/lib/export/unlock';
 import { analytics } from '@/lib/stats';
+import { proTelemetry } from '@/lib/stats/pro-events';
+/**
+ * What the dialog may hand over (v1.8 · 11 · выбор формата):
+ * - `pro`: the whole file;
+ * - `small`: the whole view, free — it is at most PAYWALL_MIN_ROWS, nothing to sell;
+ * - `free`: FREE_EXPORT_ROWS rows free, or the Pro sheet for the whole file.
+ */
+export type ExportDialogMode = 'pro' | 'free' | 'small';
 
 export interface ExportDialogProps {
   open: boolean;
@@ -37,44 +56,19 @@ export interface ExportDialogProps {
   filters: BadgeKey[];
   /** Whether a search narrowed the list. The query text itself never crosses. */
   searchApplied: boolean;
+  mode: ExportDialogMode;
+  /** "Full file — with Pro", carrying the format the reader had chosen. `free` only. */
+  onUpgrade: (format: ExportFormat) => void;
 }
 
-interface FormatButtonProps {
-  primary?: boolean;
-  disabled: boolean;
-  busy: boolean;
-  icon: ReactNode;
-  label: string;
-  hint: string;
-  onClick: () => void;
-}
+/** Listed in this order, report first: only it carries the way back (`?from=report`). */
+const FORMATS: readonly ExportFormat[] = ['html', 'csv', 'json'];
 
-function FormatButton({ primary, disabled, busy, icon, label, hint, onClick }: FormatButtonProps) {
-  return (
-    <Button
-      variant={primary ? 'default' : 'outline'}
-      size="lg"
-      // `h-auto whitespace-normal` undo two Button base rules that suit one-line
-      // labels and break a two-line one: nowrap made the hint set the sheet's
-      // width (483px of content at 390px in en, 587px in de), and the fixed
-      // `size="lg"` height would clip the wrapped line.
-      className="h-auto min-h-12 flex-col items-start gap-0.5 rounded-2xl py-2 text-start whitespace-normal"
-      disabled={disabled}
-      aria-busy={busy}
-      onClick={onClick}
-    >
-      <span className="flex items-center gap-2 font-bold">
-        {icon}
-        {label}
-      </span>
-      <span
-        className={`text-xs font-normal ${primary ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}
-      >
-        {hint}
-      </span>
-    </Button>
-  );
-}
+const FORMAT_ICON: Record<ExportFormat, typeof FileText> = {
+  html: FileText,
+  csv: FileSpreadsheet,
+  json: FileJson,
+};
 
 function toPercent(progress: ExportProgress | null): number {
   if (!progress || progress.total === 0) return 0;
@@ -91,6 +85,189 @@ function toMilestonePercent(progress: ExportProgress | null): number {
   return Math.floor(toPercent(progress) / 10) * 10;
 }
 
+function BuildingScreen({ progress, total }: { progress: ExportProgress | null; total: number }) {
+  const { t, i18n } = useTranslation('results');
+  return (
+    <div className="flex flex-col gap-3">
+      <DialogHeader className="text-start pe-8">
+        <DialogTitle>{t('export.dialog.buildingTitle')}</DialogTitle>
+        <DialogDescription>{t('export.dialog.buildingNote')}</DialogDescription>
+      </DialogHeader>
+
+      {/* aria-hidden, and the sr-only status below carries the same fact in words. */}
+      <div aria-hidden="true" className="flex h-2 overflow-hidden rounded-full bg-muted">
+        <div
+          className="shrink-0 bg-primary transition-[width] duration-200"
+          style={{ width: `${toPercent(progress)}%` }}
+        />
+      </div>
+
+      {/* `tabular-nums`: this figure changes about once per 1000 rows, and
+            proportional digits make the whole line shift on every tick. */}
+      <p className="text-xs tabular-nums text-muted-foreground">
+        {t('export.dialog.progress', {
+          done: (progress?.processed ?? 0).toLocaleString(i18n.language),
+          total: total.toLocaleString(i18n.language),
+        })}
+      </p>
+
+      <p role="status" aria-live="polite" className="sr-only">
+        {t('export.dialog.generating', { percent: toMilestonePercent(progress) })}
+      </p>
+    </div>
+  );
+}
+
+function SavedScreen({
+  filename,
+  sample,
+  total,
+}: {
+  filename: string;
+  sample: boolean;
+  total: number;
+}) {
+  const { t, i18n } = useTranslation('results');
+  return (
+    <div role="status" aria-live="polite" className="flex flex-col gap-3">
+      <DialogHeader className="text-start pe-8">
+        <DialogTitle className="flex items-center gap-2">
+          <Check className="h-5 w-5 shrink-0 text-emerald-500" />
+          {t('export.dialog.savedTitle')}
+        </DialogTitle>
+        <DialogDescription className="break-words">
+          {sample
+            ? t('export.dialog.savedSampleBody', {
+                filename,
+                rows: FREE_EXPORT_ROWS,
+                total: total.toLocaleString(i18n.language),
+              })
+            : t('export.dialog.savedBody', {
+                filename,
+                total: total.toLocaleString(i18n.language),
+              })}
+        </DialogDescription>
+      </DialogHeader>
+      <p className="text-xs leading-normal text-muted-foreground">
+        {t('export.dialog.savedWhere')}
+      </p>
+    </div>
+  );
+}
+
+interface FormatChoiceProps {
+  format: ExportFormat;
+  onChange: (format: ExportFormat) => void;
+  disabled: boolean;
+  /** The report stops at HTML_REPORT_MAX_ROWS: say so only for a whole file past it. */
+  showCeiling: boolean;
+  rowCount: number;
+}
+
+function FormatChoice({ format, onChange, disabled, showCeiling, rowCount }: FormatChoiceProps) {
+  const { t, i18n } = useTranslation('results');
+  return (
+    <div className="flex flex-col gap-2">
+      {/* Native radios: arrow keys, one tab stop and the checked state come from the
+            browser, and the label wraps — the hint sets no width. */}
+      <div role="radiogroup" aria-label={t('export.dialog.title')} className="flex flex-col gap-2">
+        {FORMATS.map(option => {
+          const Icon = FORMAT_ICON[option];
+          return (
+            <label
+              key={option}
+              className="flex cursor-pointer items-start gap-3 rounded-2xl border p-3 has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:disabled]:cursor-default has-[:disabled]:opacity-60"
+            >
+              <input
+                type="radio"
+                name="export-format"
+                value={option}
+                checked={format === option}
+                disabled={disabled}
+                onChange={() => onChange(option)}
+                className="mt-1 h-4 w-4 shrink-0 accent-primary"
+              />
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="flex flex-wrap items-center gap-2 text-sm font-bold">
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {t(`export.dialog.${option}`)}
+                  {option === 'html' ? (
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary-strong">
+                      {t('export.dialog.recommended')}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {t(`export.dialog.${option}Hint`)}
+                </span>
+              </span>
+            </label>
+          );
+        })}
+      </div>
+      {showCeiling && format === 'html' ? (
+        <p className="text-xs text-muted-foreground">
+          {t('export.dialog.htmlCeiling', {
+            max: HTML_REPORT_MAX_ROWS.toLocaleString(i18n.language),
+            count: rowCount.toLocaleString(i18n.language),
+          })}
+        </p>
+      ) : null}
+      {/* GH#285: a blank date cell is "not found in the file", not "never". */}
+      <p className="text-xs text-muted-foreground">{t('export.dialog.datesNote')}</p>
+    </div>
+  );
+}
+
+function ChoiceHeader({ mode, rowCount }: { mode: ExportDialogMode; rowCount: number }) {
+  const { t, i18n } = useTranslation('results');
+  const count = rowCount.toLocaleString(i18n.language);
+  return (
+    <DialogHeader className="text-start pe-8">
+      <DialogTitle>{t('export.dialog.title')}</DialogTitle>
+      <DialogDescription>
+        {mode === 'free'
+          ? t('export.dialog.sampleNote', { rows: FREE_EXPORT_ROWS, count })
+          : t('export.dialog.rowCount', { count })}
+      </DialogDescription>
+    </DialogHeader>
+  );
+}
+
+function DownloadButton({
+  pending,
+  sample,
+  onClick,
+}: {
+  pending: boolean;
+  sample: boolean;
+  onClick: () => void;
+}) {
+  const { t } = useTranslation('results');
+  return (
+    <Button
+      size="lg"
+      className="min-h-12 gap-2 rounded-2xl font-bold"
+      disabled={pending}
+      aria-busy={pending}
+      onClick={onClick}
+    >
+      {pending ? (
+        // Wrapper div, not the svg: transforms on SVG nodes are not reliably
+        // hardware-accelerated.
+        <div className="animate-spin">
+          <Loader2 className="h-4 w-4" />
+        </div>
+      ) : (
+        <Download className="h-4 w-4" />
+      )}
+      {sample
+        ? t('export.dialog.downloadSample', { rows: FREE_EXPORT_ROWS })
+        : t('export.dialog.download')}
+    </Button>
+  );
+}
+
 export function ExportDialog({
   open,
   onOpenChange,
@@ -100,14 +277,20 @@ export function ExportDialog({
   totalCount,
   filters,
   searchApplied,
+  mode,
+  onUpgrade,
 }: ExportDialogProps) {
   const { t, i18n } = useTranslation('results');
   const { buildExport } = useExportWorker();
-  const [pendingFormat, setPendingFormat] = useState<ExportFormat | null>(null);
+  // Not remembered between opens (operator, 2026-11-29): the dialog unmounts on close,
+  // so every open starts on the report.
+  const [format, setFormat] = useState<ExportFormat>('html');
+  const [isPending, setIsPending] = useState(false);
   const [progress, setProgress] = useState<ExportProgress | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
   const [isRevoked, setIsRevoked] = useState(false);
-  const [savedFilename, setSavedFilename] = useState<string | null>(null);
+  const [saved, setSaved] = useState<{ filename: string; sample: boolean } | null>(null);
+  const sampleLimit = mode === 'free' ? FREE_EXPORT_ROWS : null;
 
   // The export stays usable while this runs: validate is bounded at 4s, and
   // blocking both buttons on it would leave a paying user staring at two
@@ -116,7 +299,9 @@ export function ExportDialog({
   // open on every ambiguous answer, so nothing here can hand out the file to
   // someone who did not pay — it can only ever revoke.
   useEffect(() => {
-    if (!shouldValidateThisSession()) return;
+    // Pro only: a free reader is not using a key here, so there is nothing to revoke —
+    // and a lapsed pass's leftover record is `isProActive`'s business, not this dialog's.
+    if (mode !== 'pro' || !shouldValidateThisSession()) return;
 
     const license = getStoredLicense();
     if (license === null) return;
@@ -125,10 +310,24 @@ export function ExportDialog({
 
     void validateLicense(license.key, license.instanceId).then(result => {
       // Fail open: only an explicit negative revokes. A network problem must not
-      // take the export away from someone who paid for it.
-      const revoked = !result.ok && (result.reason === 'disabled' || result.reason === 'not_found');
+      // take the export away from someone who paid for it. A verdict about a key
+      // replaced meanwhile (a checkout return) is about nothing this browser holds.
+      const isSameLicense = isStillStoredLicense(license);
+      if (isSameLicense && result.ok) {
+        recordValidationSuccess();
+      }
+      const revoked =
+        isSameLicense &&
+        !result.ok &&
+        (result.reason === 'invalid' ||
+          result.reason === 'disabled' ||
+          result.reason === 'not_found');
       if (revoked) {
         clearLicense();
+        // PRO_LAST_VISIT_KEY (stats/pro-visit), written out: importing that module
+        // here makes it a chunk of its own, and its name lands in the entry's
+        // preload map (+34 B the entry does not have). The test binds the two.
+        localStorage.removeItem('su-pro-last-visit');
         analytics.licenseRevoked();
       }
       // Act on the verdict even if the dialog was closed before this resolved —
@@ -143,85 +342,69 @@ export function ExportDialog({
     return () => {
       isCurrent = false;
     };
-  }, []);
+  }, [mode]);
 
-  const buildRequest = (format: ExportFormat): ExportRequest => {
-    switch (format) {
+  const buildRequest = (chosen: ExportFormat): ExportRequest => {
+    switch (chosen) {
       case 'csv':
-        return { format };
       case 'json':
-        return { format };
+        return { format: chosen, sampleLimit };
       case 'html':
         return {
-          format,
+          format: chosen,
           report: buildReportContext(t, {
             lang: i18n.language,
             filters,
             searchApplied,
             rowCount,
             totalCount,
-            sampleLimit: null,
+            sampleLimit,
           }),
         };
       default:
-        return assertNever(format);
+        return assertNever(chosen);
     }
   };
 
-  const handleExport = async (format: ExportFormat): Promise<void> => {
-    setPendingFormat(format);
+  const handleExport = async (): Promise<void> => {
+    const chosen = format;
+    proTelemetry.exportFormatSelect(chosen, mode === 'pro');
+    setIsPending(true);
     setHasFailed(false);
     setProgress(null);
 
     try {
       const blob = await buildExport(
-        buildRequest(format),
+        buildRequest(chosen),
         fileHash,
         indices,
         rowCount,
         setProgress
       );
 
-      const outputName = exportFilename(format, { sample: false });
+      const isSample = sampleLimit !== null;
+      const outputName = exportFilename(chosen, { sample: isSample });
       downloadBlob(blob, outputName);
-      analytics.download(format, rowCount);
+      if (mode === 'pro') analytics.download(chosen, rowCount);
+      else analytics.freeExportDownload(isSample, chosen);
       // Not onOpenChange(false). A blob download on iOS Safari can be silent, and 85%
-      // of sessions are mobile — closing the dialog leaves a reader who has paid with
-      // no statement that a file exists at all.
-      setSavedFilename(outputName);
+      // of sessions are mobile — closing the dialog leaves the reader with no statement
+      // that a file exists at all. The Pro sheet does not follow a free file either
+      // (design §5.2): the offer stays one button away on the receipt.
+      setSaved({ filename: outputName, sample: isSample });
     } catch {
-      // A paid export failing silently is the worst outcome — surface it and
-      // leave the dialog open so the user can retry.
+      // A failing export must not be silent — surface it and keep the dialog for a retry.
       setHasFailed(true);
-      analytics.exportError(format);
+      analytics.exportError(chosen);
     } finally {
-      setPendingFormat(null);
+      setIsPending(false);
       setProgress(null);
     }
   };
 
-  const isPending = pendingFormat !== null;
-
-  const renderIcon = (format: ExportFormat) => {
-    if (pendingFormat === format) {
-      // Wrapper div, not the svg: browsers hardware-accelerate transforms on
-      // regular elements but not reliably on SVG nodes.
-      return (
-        <div className="animate-spin">
-          <Loader2 className="h-4 w-4" />
-        </div>
-      );
-    }
-    switch (format) {
-      case 'csv':
-        return <FileSpreadsheet className="h-4 w-4" />;
-      case 'json':
-        return <FileJson className="h-4 w-4" />;
-      case 'html':
-        return <FileText className="h-4 w-4" />;
-      default:
-        return assertNever(format);
-    }
+  const handleUpgrade = (): void => {
+    proTelemetry.exportFormatSelect(format, false);
+    onUpgrade(format);
   };
 
   // One screen at a time, and the header is the screen. Before this the sheet drew a
@@ -231,138 +414,67 @@ export function ExportDialog({
   // reader travels: a file already written outranks everything, a build in flight
   // outranks a revocation that arrived while it ran (the file is not taken back
   // mid-write), and revocation outranks the offer.
-  const view =
-    savedFilename !== null ? 'saved' : isPending ? 'building' : isRevoked ? 'revoked' : 'idle';
+  const view = saved !== null ? 'saved' : isPending ? 'building' : isRevoked ? 'revoked' : 'idle';
+  const fileRows = sampleLimit ?? rowCount;
+
+  const choosing = view === 'idle' || view === 'building';
+  const upgradeButton =
+    mode !== 'free' ? null : (
+      <Button
+        size="lg"
+        variant="outline"
+        className="min-h-12 rounded-2xl font-bold"
+        disabled={isPending}
+        onClick={handleUpgrade}
+      >
+        {t('export.dialog.upgrade')}
+      </Button>
+    );
 
   return (
     <ExportSheet open={open} onOpenChange={onOpenChange}>
       {/* `text-start` everywhere in this flow, overriding DialogHeader's
           `text-center sm:text-start`. Below 640px — 85% of sessions — the base rule
-          centred this title while every body under it was left-aligned, and on a
-          full-width bottom sheet that misalignment is the first thing visible. */}
-      {view === 'idle' ? (
-        <DialogHeader className="text-start pe-8">
-          <DialogTitle>{t('export.dialog.title')}</DialogTitle>
-          <DialogDescription>
-            {t('export.dialog.rowCount', { count: rowCount.toLocaleString(i18n.language) })}
-          </DialogDescription>
-        </DialogHeader>
+          centred this title while every body under it was left-aligned. */}
+      {view === 'idle' ? <ChoiceHeader mode={mode} rowCount={rowCount} /> : null}
+
+      {view === 'building' ? <BuildingScreen progress={progress} total={fileRows} /> : null}
+
+      {saved !== null ? (
+        <SavedScreen filename={saved.filename} sample={saved.sample} total={rowCount} />
       ) : null}
 
-      {view === 'building' ? (
-        <div className="flex flex-col gap-3">
-          <DialogHeader className="text-start pe-8">
-            <DialogTitle>{t('export.dialog.buildingTitle')}</DialogTitle>
-            <DialogDescription>{t('export.dialog.buildingNote')}</DialogDescription>
-          </DialogHeader>
-
-          {/* aria-hidden, and the sr-only status below carries the same fact in
-              words: a bar read aloud is a shape nobody can see. Same split the
-              paywall's proportion bar uses. */}
-          <div aria-hidden="true" className="flex h-2 overflow-hidden rounded-full bg-muted">
-            <div
-              className="shrink-0 bg-primary transition-[width] duration-200"
-              style={{ width: `${toPercent(progress)}%` }}
-            />
-          </div>
-
-          {/* The one visible statement of progress. The bar shows the proportion and
-              this shows the count, which is the part the bar cannot say; the percentage
-              was a third rendering of the same fact and is now announced only.
-              `tabular-nums` because this figure changes about once per 1000 rows and
-              proportional digits make the whole line shift on every tick. */}
-          <p className="text-xs tabular-nums text-muted-foreground">
-            {t('export.dialog.progress', {
-              done: (progress?.processed ?? 0).toLocaleString(i18n.language),
-              total: rowCount.toLocaleString(i18n.language),
-            })}
-          </p>
-
-          <p role="status" aria-live="polite" className="sr-only">
-            {t('export.dialog.generating', { percent: toMilestonePercent(progress) })}
-          </p>
-        </div>
-      ) : null}
-
-      {view === 'saved' && savedFilename !== null ? (
-        <div role="status" aria-live="polite" className="flex flex-col gap-3">
-          <DialogHeader className="text-start pe-8">
-            {/* The same emerald check the paywall's receipt uses, so "a file exists"
-                looks identical wherever the reader meets it. The icon adds no text, so
-                the accessible name Radix builds from this title is unchanged. */}
-            <DialogTitle className="flex items-center gap-2">
-              <Check className="h-5 w-5 shrink-0 text-emerald-500" />
-              {t('export.dialog.savedTitle')}
-            </DialogTitle>
-            <DialogDescription className="break-words">
-              {t('export.dialog.savedBody', {
-                filename: savedFilename,
-                total: rowCount.toLocaleString(i18n.language),
-              })}
-            </DialogDescription>
-          </DialogHeader>
-          <p className="text-xs leading-normal text-muted-foreground">
-            {t('export.dialog.savedWhere')}
-          </p>
-        </div>
-      ) : null}
-
-      {/* Reuses LicenseDialog's revoked screen rather than a bare red sentence: a
-          licence disabled mid-session is the same dead end as one that never
-          activated, and the mailto-support footer below is the only action that
-          resolves either. It brings its own header, which is now the sheet's only
-          title in this state. Shown only ahead of a first save — a file already
-          delivered this session is not retroactively taken away. */}
+      {/* Reuses LicenseDialog's revoked screen: a licence disabled mid-session is the same
+          dead end as one that never activated, and the mailto footer below resolves either.
+          Shown only ahead of a first save — a delivered file is not taken back. */}
       {view === 'revoked' ? <RevokedLicenseNotice /> : null}
+
+      {choosing ? (
+        <FormatChoice
+          format={format}
+          onChange={setFormat}
+          disabled={isPending}
+          showCeiling={mode === 'pro' && rowCount > HTML_REPORT_MAX_ROWS}
+          rowCount={rowCount}
+        />
+      ) : null}
 
       {hasFailed && view === 'idle' ? (
         <p role="alert" className="flex items-start gap-2 text-sm leading-normal text-destructive">
-          {/* Same icon the two terminal licence screens wear, so a failure is
-              recognisable as one before the sentence is read — the counterpart to
-              the emerald check on the receipt. */}
           <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
           <span className="min-w-0">{t('export.dialog.error')}</span>
         </p>
       ) : null}
 
       <DialogFooter className="flex-col gap-2 sm:flex-col sm:items-stretch">
-        {view === 'idle' || view === 'building' ? (
+        {choosing ? (
           <>
-            <FormatButton
-              primary
-              disabled={isPending}
-              busy={pendingFormat === 'html'}
-              icon={renderIcon('html')}
-              label={t('export.dialog.html')}
-              hint={t('export.dialog.htmlHint')}
-              onClick={() => void handleExport('html')}
+            <DownloadButton
+              pending={isPending}
+              sample={mode === 'free'}
+              onClick={() => void handleExport()}
             />
-            {rowCount > HTML_REPORT_MAX_ROWS ? (
-              <p className="text-xs text-muted-foreground">
-                {t('export.dialog.htmlCeiling', {
-                  max: HTML_REPORT_MAX_ROWS.toLocaleString(i18n.language),
-                  count: rowCount.toLocaleString(i18n.language),
-                })}
-              </p>
-            ) : null}
-            <FormatButton
-              disabled={isPending}
-              busy={pendingFormat === 'csv'}
-              icon={renderIcon('csv')}
-              label={t('export.dialog.csv')}
-              hint={t('export.dialog.csvHint')}
-              onClick={() => void handleExport('csv')}
-            />
-            <FormatButton
-              disabled={isPending}
-              busy={pendingFormat === 'json'}
-              icon={renderIcon('json')}
-              label={t('export.dialog.json')}
-              hint={t('export.dialog.jsonHint')}
-              onClick={() => void handleExport('json')}
-            />
-            {/* GH#285: a blank date cell is "not found in the file", not "never". */}
-            <p className="text-xs text-muted-foreground">{t('export.dialog.datesNote')}</p>
+            {upgradeButton}
           </>
         ) : null}
 
@@ -370,16 +482,16 @@ export function ExportDialog({
 
         {view === 'saved' ? (
           <>
-            {/* "Export again" is the whole point of having paid (design.md §4.4), so
-                it is the primary action and comes first — matching both the paywall's
-                CTA-then-dismiss order and LicenseDialog's own primary-first footer. */}
+            {/* "Export again" is the whole point of having paid (design.md §4.4), so it is
+                the primary action and comes first. */}
             <Button
               size="lg"
               className="min-h-12 rounded-2xl font-bold"
-              onClick={() => setSavedFilename(null)}
+              onClick={() => setSaved(null)}
             >
               {t('export.dialog.again')}
             </Button>
+            {upgradeButton}
             <Button
               size="lg"
               variant="outline"

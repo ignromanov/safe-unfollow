@@ -27,6 +27,7 @@ describe('ga4-loader', () => {
     delete window.gtag;
     delete (window as unknown as Record<string, unknown>)[`ga-disable-${GA4_MEASUREMENT_ID}`];
     localStorage.clear();
+    delete window.__suPro;
     setLocation('safeunfollow.app');
     Object.defineProperty(window, 'top', { configurable: true, value: window.self });
   });
@@ -102,6 +103,15 @@ describe('ga4-loader', () => {
     setLocation('branch-safe-unfollow.account.workers.dev');
     loadGa4();
     expect(document.getElementById(GA4_SCRIPT_ID)).toBeNull();
+  });
+
+  it('does nothing for a Pro owner', () => {
+    window.__suPro = true;
+
+    loadGa4();
+
+    expect(document.getElementById(GA4_SCRIPT_ID)).toBeNull();
+    expect(window.dataLayer).toBeUndefined();
   });
 
   it('does not load when framed inside another window', () => {

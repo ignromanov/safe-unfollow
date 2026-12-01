@@ -41,6 +41,8 @@ describe('useUploadCaveats', () => {
     truncatedRelationshipFile: 'not-applicable',
     dateZones: null,
     datesStale: false,
+    // Every assertion against QUIET is taken after the read settled.
+    isRead: true,
   };
 
   beforeEach(() => {
@@ -164,5 +166,33 @@ describe('useUploadCaveats', () => {
 
     expect(getFileMetadata).not.toHaveBeenCalled();
     expect(result.current).toEqual(QUIET);
+  });
+
+  it('should report isRead false while pending and true after success or failure', async () => {
+    let resolve!: (v: never) => void;
+    getFileMetadata.mockReturnValueOnce(new Promise(r => (resolve = r)));
+    const { result, rerender } = renderHook(hash => useUploadCaveats(hash), {
+      initialProps: 'hash',
+    });
+    expect(result.current.isRead).toBe(false);
+
+    await act(async () => resolve(record()));
+    expect(result.current.isRead).toBe(true);
+
+    getFileMetadata.mockRejectedValueOnce(new Error('idb'));
+    rerender('other');
+    expect(result.current.isRead).toBe(false);
+    await waitFor(() => expect(result.current.isRead).toBe(true));
+  });
+
+  it('should keep a stable identity across renders in the quiet case', async () => {
+    getFileMetadata.mockResolvedValue(null);
+    const { result, rerender } = renderHook(() => useUploadCaveats('hash'));
+    await waitFor(() => expect(result.current.isRead).toBe(true));
+
+    const first = result.current;
+    rerender();
+
+    expect(result.current).toBe(first);
   });
 });

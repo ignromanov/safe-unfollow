@@ -54,11 +54,16 @@ describe('useExportWorker', () => {
   it('should build the export through the worker', async () => {
     const { result } = renderHook(() => useExportWorker());
 
-    const blob = await result.current.buildExport({ format: 'csv' }, 'hash1', null, 100);
+    const blob = await result.current.buildExport(
+      { format: 'csv', sampleLimit: null },
+      'hash1',
+      null,
+      100
+    );
 
     expect(blob).toBe(workerBlob);
     expect(mockApi.buildExport).toHaveBeenCalledWith(
-      { format: 'csv' },
+      { format: 'csv', sampleLimit: null },
       'hash1',
       null,
       100,
@@ -71,7 +76,13 @@ describe('useExportWorker', () => {
     const onProgress = vi.fn();
     const { result } = renderHook(() => useExportWorker());
 
-    await result.current.buildExport({ format: 'csv' }, 'hash1', null, 100, onProgress);
+    await result.current.buildExport(
+      { format: 'csv', sampleLimit: null },
+      'hash1',
+      null,
+      100,
+      onProgress
+    );
 
     expect(vi.mocked(Comlink.proxy)).toHaveBeenCalledWith(onProgress);
   });
@@ -82,20 +93,31 @@ describe('useExportWorker', () => {
     mockApi.buildExport.mockRejectedValueOnce(new Error('worker exploded'));
     const { result } = renderHook(() => useExportWorker());
 
-    const blob = await result.current.buildExport({ format: 'csv' }, 'hash1', null, 100);
+    const blob = await result.current.buildExport(
+      { format: 'csv', sampleLimit: null },
+      'hash1',
+      null,
+      100
+    );
 
     expect(blob).toBe(fallbackBlob);
-    expect(buildExportCsv).toHaveBeenCalledWith('hash1', null, 100, undefined);
+    expect(buildExportCsv).toHaveBeenCalledWith('hash1', null, 100, undefined, null);
   });
 
   it('should fall back to the json builder for a json request', async () => {
     mockApi.buildExport.mockRejectedValueOnce(new Error('worker exploded'));
     const { result } = renderHook(() => useExportWorker());
 
-    const blob = await result.current.buildExport({ format: 'json' }, 'hash1', null, 100);
+    const blob = await result.current.buildExport(
+      { format: 'json', sampleLimit: 10 },
+      'hash1',
+      null,
+      100
+    );
 
     expect(blob).toBe(fallbackBlob);
-    expect(buildExportJson).toHaveBeenCalledWith('hash1', null, 100, undefined);
+    // The free sample's limit survives the fallback too (v1.8 · 11).
+    expect(buildExportJson).toHaveBeenCalledWith('hash1', null, 100, undefined, 10);
     expect(buildExportCsv).not.toHaveBeenCalled();
   });
 
@@ -126,7 +148,12 @@ describe('useExportWorker', () => {
     });
     const { result } = renderHook(() => useExportWorker());
 
-    const blob = await result.current.buildExport({ format: 'csv' }, 'hash1', null, 100);
+    const blob = await result.current.buildExport(
+      { format: 'csv', sampleLimit: null },
+      'hash1',
+      null,
+      100
+    );
 
     expect(blob).toBe(fallbackBlob);
   });
@@ -134,15 +161,15 @@ describe('useExportWorker', () => {
   it('should reuse a single worker across calls', async () => {
     const { result } = renderHook(() => useExportWorker());
 
-    await result.current.buildExport({ format: 'csv' }, 'hash1', null, 100);
-    await result.current.buildExport({ format: 'json' }, 'hash1', null, 100);
+    await result.current.buildExport({ format: 'csv', sampleLimit: null }, 'hash1', null, 100);
+    await result.current.buildExport({ format: 'json', sampleLimit: null }, 'hash1', null, 100);
 
     expect(vi.mocked(Comlink.wrap)).toHaveBeenCalledTimes(1);
   });
 
   it('should terminate the worker on unmount', async () => {
     const { result, unmount } = renderHook(() => useExportWorker());
-    await result.current.buildExport({ format: 'csv' }, 'hash1', null, 100);
+    await result.current.buildExport({ format: 'csv', sampleLimit: null }, 'hash1', null, 100);
 
     expect(() => unmount()).not.toThrow();
   });
@@ -154,7 +181,12 @@ describe('useExportWorker', () => {
     mockApi.buildExport.mockReturnValue(new Promise(() => {}));
 
     const { result } = renderHook(() => useExportWorker());
-    const pending = result.current.buildExport({ format: 'csv' }, 'hash1', null, 100);
+    const pending = result.current.buildExport(
+      { format: 'csv', sampleLimit: null },
+      'hash1',
+      null,
+      100
+    );
 
     const worker = vi.mocked(Comlink.wrap).mock.calls[0][0] as Worker;
     worker.dispatchEvent(new ErrorEvent('error', { message: 'Failed to fetch chunk' }));
@@ -164,7 +196,7 @@ describe('useExportWorker', () => {
 
     // The dead worker must not be reused, or the next export hangs on it again
     mockApi.buildExport.mockResolvedValue(workerBlob);
-    await result.current.buildExport({ format: 'csv' }, 'hash1', null, 100);
+    await result.current.buildExport({ format: 'csv', sampleLimit: null }, 'hash1', null, 100);
 
     expect(vi.mocked(Comlink.wrap)).toHaveBeenCalledTimes(2);
   });

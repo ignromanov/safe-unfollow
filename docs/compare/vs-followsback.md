@@ -3,12 +3,12 @@ layout: default
 title: 'SafeUnfollow vs followsback.com: Price and Limits'
 description: 'Both read your official Instagram export, neither asks for a password. What differs: a 2,500-follower cap, a weekly price, open code. Checked 2026-09-02.'
 permalink: /compare/vs-followsback/
-last_updated: 2026-09-03
+last_updated: 2026-12-01
 ---
 
 # SafeUnfollow vs followsback.com
 
-**Short version:** these two tools work the same way — you download Instagram's official export and upload the file, with no password and no account connection. Three things differ: followsback's paid tier stops at 2,500 followers and renews weekly, SafeUnfollow's analysis is free at any size with a one-time unlock only for the download, and SafeUnfollow's client is open source, so its processing claim is one you can check rather than accept.
+**Short version:** these two tools work the same way — you download Instagram's official export and upload the file, with no password and no account connection. Three things differ: followsback's paid tier stops at 2,500 followers and renews weekly, SafeUnfollow's analysis is free at any size with a one-time Pro pass only for the download, and SafeUnfollow's client is open source, so its processing claim is one you can check rather than accept.
 
 **Prices, plan names and limits below were checked on followsback.com's own pages on 2026-09-02.** Prices change without notice — open their plan page before you decide.
 
@@ -19,7 +19,7 @@ last_updated: 2026-09-03
 | **How it gets your data** | You upload Instagram's official export | You upload Instagram's official export |
 | **Instagram login** | Not required | Not required |
 | **Free tier** | The whole analysis — every badge, every filter, the complete list | The core non-follow-back comparison |
-| **Paid tier** | One-time unlock for downloading your list as a file; price shown on the button in your currency | "Essential" — $2.29/week |
+| **Paid tier** | Pro: a one-time pass for 30 days or a year that unlocks downloading your list as a file and never renews; price shown in your currency before you pay | "Essential" — $2.29/week |
 | **What the paid tier buys** | The file | The ongoing analysis: daily history and email alerts |
 | **Account size limit** | 1M+ by design — unit-tested at 1,000,000 accounts | 2,500 followers on Essential |
 | **Networks** | Instagram | Instagram, Threads, TikTok, Twitter/X |
@@ -30,9 +30,9 @@ last_updated: 2026-09-03
 
 ### Price shape, not price level
 
-followsback's Essential plan is **$2.29 a week**, which is **$119.08 a year**. SafeUnfollow charges once, for the download only, at a price set for your country and shown on the button before you pay. In most countries the weekly plan passes the one-time unlock **within about three weeks**, and every week after that widens the gap — while the unlock is already paid for.
+followsback's Essential plan is **$2.29 a week**, which is **$119.08 a year**, and it renews until you cancel. SafeUnfollow's Pro is a one-time payment for 30 days or a year, shown in your currency before you pay, and it never renews. You need it only to download the list as a file: the analysis is free either way.
 
-That arithmetic matters less than the shape behind it. Their price is charged by time and capped by account size. Ours is charged by neither: a 400-account export and a 400,000-account export cost the same, and the analysis itself costs nothing at either size.
+That arithmetic matters less than the shape behind it. Their price is charged for the answer, by time, and capped by account size. Ours never charges for the answer: a 400-account export and a 400,000-account export get the same free analysis, and Pro costs the same at either size.
 
 ### The 2,500-follower cap
 
@@ -58,7 +58,7 @@ Honest answer: in three situations.
 
 - **Your account is bigger than their cap.** Above 2,500 followers, Essential cannot serve you.
 - **You want the answer, not a subscription.** One export, one complete list, nothing renewing.
-- **You want to keep the list.** The one-time unlock downloads it as a file, and it hands you a free sample of the first rows before you pay, so you see the exact format first.
+- **You want to keep the list.** Pro downloads it as a file, and the download hands you a free sample of the first rows before you pay, so you see the exact format first.
 - **You want to read the code.** [The client is on GitHub](https://github.com/ignromanov/safe-unfollow) under the AGPL-3.0 license.
 
 ## Switching Takes No Migration
@@ -73,7 +73,7 @@ If you already downloaded that export for followsback, it works here as-is. If y
 No. It reads the export file Instagram gives you. There is no login step, no account connection, and nothing to revoke afterwards.
 
 **Is the analysis really free at any account size?**
-Yes. Every badge, every filter and the complete list are free whatever the export contains. The one paid extra is a one-time unlock for downloading that list as a file, and the download shows you a free sample first.
+Yes. Every badge, every filter and the complete list are free whatever the export contains. The one paid extra is Pro, a one-time pass for downloading that list as a file, and the download shows you a free sample first.
 
 **Can I use the same export file with both?**
 Yes. Both accept Instagram's official JSON export, so one download serves both.

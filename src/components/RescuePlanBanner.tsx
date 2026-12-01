@@ -1,8 +1,9 @@
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useRescuePlanDismiss } from '@/hooks/useRescuePlanDismiss';
 import { useRescuePlanAnalytics } from '@/hooks/useRescuePlanAnalytics';
+import { isProActive, subscribeUnlock } from '@/lib/export/unlock';
 import {
   computeSegment,
   getToolsForSegment,
@@ -39,8 +40,13 @@ interface RescuePlanBannerProps {
 const ALL_SEVERITIES: LossSeverity[] = ['critical', 'warning', 'growth'];
 const ALL_SIZES: AccountSize[] = ['influencer', 'power', 'regular', 'casual'];
 
+const isNotPro = (): boolean => false;
+
 export function RescuePlanBanner({ filterCounts, totalCount, className }: RescuePlanBannerProps) {
   const { t } = useTranslation('results');
+  // Pro is ad-free, and our own affiliate block is promotion (velum-cdpo В5 §3):
+  // a Pro reader neither sees it nor counts as an impression.
+  const isPro = useSyncExternalStore(subscribeUnlock, isProActive, isNotPro);
 
   // DEV: Override segment for testing
   const [devOverride, setDevOverride] = useState<UserSegment | null>(null);
@@ -84,7 +90,7 @@ export function RescuePlanBanner({ filterCounts, totalCount, className }: Rescue
   // Analytics tracking
   const { handleToolClick, trackDismiss } = useRescuePlanAnalytics({
     segment,
-    isVisible: isDelayComplete && (!isDismissed || isDevMode),
+    isVisible: !isPro && isDelayComplete && (!isDismissed || isDevMode),
     isDevMode,
   });
 
@@ -124,7 +130,8 @@ export function RescuePlanBanner({ filterCounts, totalCount, className }: Rescue
     dismiss();
   }, [dismiss, devOverride, trackDismiss]);
 
-  // Don't render if no data, dismissed, or delay not complete
+  // Don't render for Pro, if no data, dismissed, or delay not complete
+  if (isPro) return null;
   if (hasNoData) return null;
   if (isDismissed && !devOverride) return null;
   if (!isDelayComplete) return null;

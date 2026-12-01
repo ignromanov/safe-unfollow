@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AccountListSection } from '@/components/AccountListSection';
+import { ResultsSkeleton } from '@/components/ResultsSkeleton';
 import { useSampleData } from '@/hooks/useSampleData';
 
 /**
@@ -7,6 +9,7 @@ import { useSampleData } from '@/hooks/useSampleData';
  * NOT prerendered - loads demo data dynamically
  */
 export function Component() {
+  const { t } = useTranslation('common');
   const { load: loadSampleData, state: sampleState, data: sampleData } = useSampleData();
   const sampleLoadTriggeredRef = useRef(false);
 
@@ -20,17 +23,10 @@ export function Component() {
     }
   }, [sampleState, loadSampleData]);
 
-  // Loading state
+  // Loading state: the same picture /results draws before its data, so the page does not
+  // change shape when the sample arrives.
   if (sampleState === 'loading' || sampleState === 'idle') {
-    return (
-      <div className="flex-1 flex items-center justify-center py-24">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary/20 border-t-primary mx-auto mb-4" />
-          <p className="text-lg font-medium text-foreground mb-1">Loading sample data...</p>
-          <p className="text-sm text-muted-foreground">Preparing 1,180 demo accounts</p>
-        </div>
-      </div>
-    );
+    return <ResultsSkeleton />;
   }
 
   // Error state
@@ -46,7 +42,7 @@ export function Component() {
             }}
             className="text-primary-strong hover:underline"
           >
-            Try again
+            {t('buttons.tryAgain')}
           </button>
         </div>
       </div>

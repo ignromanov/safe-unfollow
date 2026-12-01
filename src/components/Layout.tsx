@@ -8,6 +8,8 @@ import { LicenseDialogMount } from '@/components/export/LicenseDialogMount';
 import { LocaleHint } from '@/components/LocaleHint';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
+import { ProLapsedBannerMount } from '@/components/pro/ProLapsedBannerMount';
+import { ProSheetMount } from '@/components/pro/ProSheetMount';
 import { OrganizationSchema } from '@/components/OrganizationSchema';
 import { ThemeProvider } from '@/components/theme-provider';
 import { useEventQueueFlush } from '@/hooks/useEventQueueFlush';
@@ -18,7 +20,14 @@ import { useLanguageRedirect } from '@/hooks/useLanguageRedirect';
 import { useLayoutAnalytics } from '@/hooks/useLayoutAnalytics';
 import { useLayoutNavigation } from '@/hooks/useLayoutNavigation';
 import { useLayoutState } from '@/hooks/useLayoutState';
-import { consumeLicenseParam, getStoredLicense, isExportFeatureEnabled } from '@/lib/export/unlock';
+import { scheduleProRevalidation } from '@/lib/export/schedule-pro-validation';
+import { setProChecking } from '@/lib/pro/pro-motion';
+import {
+  clearPendingLicenseKey,
+  consumeLicenseParam,
+  getStoredLicense,
+  isExportFeatureEnabled,
+} from '@/lib/export/unlock';
 import { RTL_LANGUAGES, type SupportedLanguage } from '@/locales';
 
 // Use useLayoutEffect on client to sync language BEFORE paint,
@@ -97,7 +106,7 @@ export function Layout({ lang }: LayoutProps) {
     // a key at all — opening the manual-entry form for it would show a
     // license prompt to someone who never bought anything.
     const trimmed = key.trim();
-    if (trimmed.length === 0) return;
+    if (trimmed.length === 0) return setProChecking(false);
 
     // If this device already holds this exact key, opening the dialog only
     // for LicenseDialog's own guard to close it immediately flashes a modal
@@ -105,9 +114,21 @@ export function Layout({ lang }: LayoutProps) {
     // lazy chunk for nothing. Decide not to open at all instead — the guard
     // inside LicenseDialog stays as the correct last line of defence for
     // every other caller.
-    if (getStoredLicense()?.key === trimmed) return;
+    // The chip loop main.tsx started for a held key ends here, since no dialog
+    // will, and so does the copy a reload would read (F4).
+    if (getStoredLicense()?.key === trimmed) {
+      clearPendingLicenseKey();
+      return setProChecking(false);
+    }
 
     setIsLicenseDialogOpen(true);
+  }, []);
+
+  // Daily license validation on every page (v1.8 · 03 ключ Pro): an expired pass
+  // must stop being Pro on / and /upload too, not only where the export mounts.
+  // Passive: nothing here needs to happen before paint.
+  useEffect(() => {
+    scheduleProRevalidation();
   }, []);
 
   // SSG: Switch language synchronously BEFORE rendering
@@ -157,6 +178,8 @@ export function Layout({ lang }: LayoutProps) {
             onClear={() => handleClear(handleClearData)}
           />
 
+          <ProLapsedBannerMount />
+
           <main id="main-content" className="flex-1 container mx-auto px-4">
             <Outlet />
           </main>
@@ -168,6 +191,8 @@ export function Layout({ lang }: LayoutProps) {
           {/* Structured data for SEO */}
           <BreadcrumbSchema />
           <OrganizationSchema />
+
+          <ProSheetMount />
 
           {capturedLicenseKey !== null && isLicenseDialogOpen ? (
             <LicenseDialogMount

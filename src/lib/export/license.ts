@@ -59,13 +59,19 @@ export type LicenseFailureReason =
   'not_found' | 'limit_reached' | 'disabled' | 'invalid' | 'invalid_input' | 'network' | 'unknown';
 
 export type ActivateResult =
-  { ok: true; instanceId: string } | { ok: false; reason: LicenseFailureReason };
+  | { ok: true; instanceId: string; productId?: string }
+  | { ok: false; reason: LicenseFailureReason };
 
 export type ValidateResult = { ok: true } | { ok: false; reason: LicenseFailureReason };
 
 interface LicenseApiBody {
   /** License key instance id, returned by activate (e.g. `lki_123`). */
   id?: string;
+  /**
+   * The product the key was bought as, returned by activate. Nested, not top-level:
+   * observed on gate В1 (2026-11-29). Tells a pass from the pre-v1.8 lifetime product.
+   */
+  product?: { product_id?: string };
   /** Validation verdict — a bare boolean, with no reason attached. */
   valid?: boolean;
   /** Machine-readable error identifier, e.g. `NOT_FOUND`, `INVALID_REQUEST_BODY`. */
@@ -176,7 +182,8 @@ export async function activateLicense(licenseKey: string): Promise<ActivateResul
 
   const instanceId = response.body.id;
   if (instanceId !== undefined && instanceId !== '') {
-    return { ok: true, instanceId };
+    const productId = response.body.product?.product_id;
+    return productId ? { ok: true, instanceId, productId } : { ok: true, instanceId };
   }
 
   return { ok: false, reason: classifyFailure(response.status, response.body.code) };

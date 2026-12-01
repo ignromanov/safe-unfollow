@@ -18,6 +18,8 @@ import type {
 import type { LicenseFailureReason } from '@/lib/export/license';
 import type { ExportFormat as ExportFileFormat } from '@/lib/export/types';
 import type { FilterSessionSummary } from './filter-session';
+import type { ProPage } from './pro-events';
+import type { PassPlan, ProSheetSource } from '@/lib/export/pro-plans';
 
 /**
  * Round a file size to two decimal places for the `file_size_mb` analytics
@@ -584,8 +586,9 @@ export const analytics = {
   // and no paywall was shown, because there was nothing left to sell.
   // `export_format`, not `format`: upload events use `format` for the archive's
   // shape, where 'html' means an HTML Instagram export. 'csv' stays in the type
-  // for the event's history — the free sample has been HTML since GH#286 PR-3.
-  freeExportDownload: (capped: boolean, exportFormat: 'html' | 'csv') => {
+  // The free sample was HTML-only from GH#286 PR-3 until v1.8 · 11 let the reader
+  // choose. Typed by the closed union, never a free string (velum-cdpo, 2026-12-01).
+  freeExportDownload: (capped: boolean, exportFormat: ExportFileFormat) => {
     trackEvent(AnalyticsEvents.FREE_EXPORT_DOWNLOAD, { capped, export_format: exportFormat });
   },
 
@@ -594,8 +597,19 @@ export const analytics = {
   // Indonesian share of the audience. Batched, so this divides the same
   // population as checkout_start — both gate on the analytics tag being in the
   // DOM, where trackEvent gates on the script having executed.
-  paywallView: (locale: string, rowCount: number) => {
-    enqueueEvent(AnalyticsEvents.PAYWALL_VIEW, { locale, row_count: rowCount });
+  //
+  // v1.8 · 09: `source` says where the Pro sheet was opened from. One series
+  // across all of them (lumen-cro: no separate pro_sheet_view), comparable
+  // across the release boundary by `source = export`.
+  paywallView: (locale: string, source: ProSheetSource, rowCount?: number) => {
+    enqueueEvent(AnalyticsEvents.PAYWALL_VIEW, {
+      locale,
+      source,
+      // Export path only: the header, the ads link and the lapsed banner open
+      // the sheet with no list in hand. Absent, never zero. Inline, because
+      // the allowlist gate reads each payload where it is built.
+      ...(source === 'export' && rowCount !== undefined && { row_count: rowCount }),
+    });
   },
 
   // Fires only for the three Radix-driven closes (X, Escape, overlay click) —
@@ -604,14 +618,36 @@ export const analytics = {
   // directly, bypassing this handler). Both of those already have their own
   // event, and double-counting them here would corrupt the one ratio this
   // event exists to produce.
-  paywallDismiss: (locale: string, rowCount: number) => {
-    enqueueEvent(AnalyticsEvents.PAYWALL_DISMISS, { locale, row_count: rowCount });
+  // Carries `source` too, or dismissals could not be divided by views per source.
+  paywallDismiss: (locale: string, source: ProSheetSource, rowCount?: number) => {
+    enqueueEvent(AnalyticsEvents.PAYWALL_DISMISS, {
+      locale,
+      source,
+      // Export path only: the header, the ads link and the lapsed banner open
+      // the sheet with no list in hand. Absent, never zero. Inline, because
+      // the allowlist gate reads each payload where it is built.
+      ...(source === 'export' && rowCount !== undefined && { row_count: rowCount }),
+    });
   },
 
   // Same-tab navigation: useProExport sets location.href in the next statement,
   // and window.umami.track() has no keepalive. See queue.ts.
-  checkoutStart: (locale: string, rowCount: number) => {
-    trackNavigating(AnalyticsEvents.CHECKOUT_START, { locale, row_count: rowCount });
+  checkoutStart: (locale: string, source: ProSheetSource, plan: PassPlan, rowCount?: number) => {
+    trackNavigating(AnalyticsEvents.CHECKOUT_START, {
+      locale,
+      source,
+      plan,
+      // Export path only: the header, the ads link and the lapsed banner open
+      // the sheet with no list in hand. Absent, never zero. Inline, because
+      // the allowlist gate reads each payload where it is built.
+      ...(source === 'export' && rowCount !== undefined && { row_count: rowCount }),
+    });
+  },
+
+  // The one v1.8 Pro emitter on this entry-chunk object, because the header
+  // that calls it is on every page. The rest live in `pro-events.ts`.
+  proHeaderClick: (page: ProPage) => {
+    enqueueEvent(AnalyticsEvents.PRO_HEADER_CLICK, { page });
   },
 
   purchaseSuccess: () => {

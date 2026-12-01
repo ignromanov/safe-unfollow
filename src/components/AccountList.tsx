@@ -8,6 +8,17 @@ import { createFollowDateFormatter, reservesDateLine } from '@/lib/follow-dates'
 import { AccountItem } from './AccountItem';
 import { estimateRowHeight } from './account-row-geometry';
 import { SkeletonItem } from './SkeletonItem';
+import { AccountRowSkeleton } from './SkeletonLoader';
+import { Skeleton } from './ui/skeleton';
+import type { ListStatus } from '@/hooks/useAccountFiltering';
+import { useDelayedFlag } from '@/hooks/useDelayedFlag';
+
+/** The list card. One class list for every state, so a state change never moves the box. */
+const LIST_CARD =
+  'relative flex-grow bg-card rounded-4xl border border-border shadow-sm overflow-hidden flex flex-col max-h-[65dvh] md:max-h-[90vh]';
+
+/** Rows drawn while the first answer is pending — about one phone screen of the real list. */
+const LOADING_ROWS = 6;
 
 /**
  * Props for AccountList component
@@ -22,8 +33,20 @@ export interface AccountListProps {
   accountIndices: number[] | null;
   /** Whether data has been loaded */
   hasLoadedData: boolean;
-  /** Whether filtering is in progress */
-  isLoading?: boolean;
+  /**
+   * Whether `accountIndices` is the answer for the current selection. `loading` draws skeleton
+   * rows (`null` indices would otherwise render every account), `refreshing` dims the old rows
+   * after 200 ms, `error` shows only a retry panel.
+   */
+  listStatus: ListStatus;
+  /** Re-runs the filter engines; the error panel's one control. */
+  onRetry?: () => void;
+  /**
+   * Counts and caveats have been read. Until then the rows stay skeleton whatever the list
+   * status: their date line depends on the caveat read, and rows drawn before it would grow
+   * under the reader when it lands.
+   */
+  initialReady?: boolean;
   /** The single applied filter, or undefined when zero or several are applied. */
   activeFilter?: { label: string };
   /** Whether a search query is also narrowing the list. */
@@ -41,6 +64,9 @@ export const AccountList = memo(function AccountList({
   accountCount,
   accountIndices,
   hasLoadedData,
+  listStatus: rawListStatus,
+  onRetry,
+  initialReady = true,
   activeFilter,
   searchActive,
   onClearFilters,
@@ -48,6 +74,10 @@ export const AccountList = memo(function AccountList({
   dateZones,
 }: AccountListProps) {
   const { t, i18n } = useTranslation('results');
+  const { t: tCommon } = useTranslation('common');
+  const listStatus: ListStatus = initialReady ? rawListStatus : 'loading';
+  // R1: a refilter that answers within 200 ms changes nothing on screen.
+  const veil = useDelayedFlag(listStatus === 'refreshing');
   const parentRef = useRef<HTMLDivElement>(null);
 
   // Built once per language and once per render, so the memoised rows see stable props on scroll.
@@ -102,9 +132,39 @@ export const AccountList = memo(function AccountList({
     return null;
   }
 
+  if (listStatus === 'loading') {
+    return (
+      <div className={LIST_CARD}>
+        <div role="feed" aria-busy="true" className="flex-grow overflow-hidden">
+          {Array.from({ length: LOADING_ROWS }, (_, i) => (
+            <AccountRowSkeleton key={i} reserveDateLine={reserveDateLine} />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (listStatus === 'error') {
+    // Reached only with a filter or a query applied: the full list would be a wrong answer.
+    return (
+      <div className={LIST_CARD}>
+        <div className="flex flex-col items-center justify-center py-24 text-center px-12">
+          <Ghost size={64} className="mb-8 opacity-10" aria-hidden="true" />
+          <button
+            type="button"
+            onClick={onRetry}
+            className="min-h-11 px-6 rounded-2xl border border-border bg-card text-primary-strong font-black uppercase text-xs tracking-widest hover:border-primary/40"
+          >
+            {tCommon('buttons.tryAgain')}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (displayCount === 0) {
     return (
-      <div className="flex-grow bg-card rounded-4xl border border-border shadow-sm overflow-hidden flex flex-col max-h-[65dvh] md:max-h-[90vh]">
+      <div className={LIST_CARD}>
         {/* No h-full here: the card above is capped, not sized, so its height is
             auto and a percentage height has nothing to resolve against. It used
             to resolve against h-[85dvh] and stretch this box to centre the
@@ -147,7 +207,7 @@ export const AccountList = memo(function AccountList({
   }
 
   return (
-    <div className="flex-grow bg-card rounded-4xl border border-border shadow-sm overflow-hidden flex flex-col max-h-[65dvh] md:max-h-[90vh]">
+    <div className={LIST_CARD}>
       {/* List Header */}
       <div className="px-5 md:px-8 py-4 md:py-5 border-b border-border bg-zinc-50/50 dark:bg-zinc-900/30">
         <h3 className="text-xs font-black text-zinc-500 uppercase tracking-widest">
@@ -159,9 +219,10 @@ export const AccountList = memo(function AccountList({
         ref={parentRef}
         className="flex-grow overflow-auto custom-scrollbar overscroll-contain"
         role="feed"
-        aria-busy={false}
+        aria-busy={veil}
       >
         <div
+          className={`transition-opacity duration-200 ${veil ? 'opacity-45' : ''}`}
           style={{
             height: `${virtualizer.getTotalSize()}px`,
             width: '100%',
@@ -208,6 +269,8 @@ export const AccountList = memo(function AccountList({
           })}
         </div>
       </div>
+      {/* The wave over the old rows while a slow refilter computes; rows stay clickable. */}
+      {veil && <Skeleton veil className="absolute inset-0 rounded-none pointer-events-none" />}
     </div>
   );
 });

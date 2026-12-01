@@ -6,37 +6,24 @@ import type { BadgeKey } from '@/core/types';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { Button } from '@/components/ui/button';
 import { useAdViewability } from '@/hooks/useAdViewability';
-import { useExportWorker } from '@/hooks/useExportWorker';
 import { useProExport } from '@/hooks/useProExport';
-import { downloadBlob } from '@/lib/export/download';
-import { exportFilename } from '@/lib/export/filename';
 import { registerExportOpener } from '@/lib/export/export-opener';
 import {
   forgetExportModal,
   rememberExportModal,
   takeExportResume,
-  type SavedSample,
 } from '@/lib/export/export-resume';
-import {
-  FREE_EXPORT_ROWS,
-  freeReportSampleLimit,
-  isFreeExportCapped,
-} from '@/lib/export/free-tier';
-import { buildReportContext } from '@/lib/export/report-context';
+import { FREE_EXPORT_ROWS, freeSampleLimit } from '@/lib/export/free-tier';
 import { isStaleChunkReloadPending } from '@/lib/stale-chunk-recovery';
+import { onProSheetFailed, openProSheet } from '@/lib/pro/pro-sheet-opener';
 import { analytics } from '@/lib/stats';
 
-// Lazy: the paywall, the export dialog and everything they pull in (export
-// builders, the worker) are needed only after a click. Keeping them out of the
-// main bundle spares the ~99% of visitors who never open them.
+// Lazy: the export dialog and everything it pulls in (export builders, the
+// worker) are needed only after a click. Keeping it out of the main bundle
+// spares the ~99% of visitors who never open it. The Pro sheet is drawn by
+// ProSheetMount in Layout (v1.8 · 06); the dialog's "Full file" button asks for it.
 const ExportDialog = lazy(() =>
   import('./ExportDialog').then(module => ({ default: module.ExportDialog }))
-);
-const PaywallModal = lazy(() =>
-  import('./PaywallModal').then(module => ({ default: module.PaywallModal }))
-);
-const LicenseDialog = lazy(() =>
-  import('./LicenseDialog').then(module => ({ default: module.LicenseDialog }))
 );
 
 export interface ResultsExportControlsProps {
@@ -50,6 +37,11 @@ export interface ResultsExportControlsProps {
   filters: BadgeKey[];
   /** Whether a search narrowed the list; the query text never travels */
   searchApplied: boolean;
+  /**
+   * `indices` is not the answer for the current selection yet (`null` would export every
+   * account). The trigger stays focusable but does nothing: no build, no paywall, no event.
+   */
+  blocked?: boolean;
 }
 
 /**
@@ -59,12 +51,12 @@ export interface ResultsExportControlsProps {
  * paywall re-renders this control instead of the whole results view (and its
  * virtualized account list).
  *
- * The trigger does not state a price, because its click delivers a file. The
- * rule is "either the click gives you something, or the button says what it
- * costs": a bare download glyph that bills you is the kind of trick this
- * product sells the absence of. Phase 1 satisfied that rule with a price on the
- * button; this satisfies it with a real ten-row sample, which also puts the
- * filter after the value instead of before it.
+ * The trigger does not state a price, because its click never bills: the rule is
+ * "either the click gives you something, or the button says what it costs". Since
+ * v1.8 · 11 · выбор формата the click opens the format dialog for every reader, and
+ * its first button is a free file — ten rows of a long list, all of a short one — so
+ * the value still comes before the offer, which is one more press away and never
+ * opens by itself.
  */
 export function ResultsExportControls({
   fileHash,
@@ -72,25 +64,13 @@ export function ResultsExportControls({
   totalCount,
   filters,
   searchApplied,
+  blocked = false,
 }: ResultsExportControlsProps) {
-  const { t, i18n } = useTranslation('results');
-  const { isEnabled, isUnlocked, checkoutState, startCheckout, resetCheckout } = useProExport();
-  const { buildExport } = useExportWorker();
-  const [isPaywallOpen, setIsPaywallOpen] = useState(false);
+  const { t } = useTranslation('results');
+  const { isEnabled, isUnlocked } = useProExport();
   const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
-  const [isLicenseDialogOpen, setIsLicenseDialogOpen] = useState(false);
-  const [isBusy, setIsBusy] = useState(false);
   const [hasError, setHasError] = useState(false);
-  // What the last free export actually put on disk. Snapshotted rather than
-  // recomputed at render: the reader can change the filters right after the
-  // download, and a receipt is only worth anything if it describes the file.
-  const [saved, setSaved] = useState<SavedSample | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  // A ref, not `isBusy`: two clicks in the same tick both read the state from
-  // before the re-render and both start a build. Same reason LicenseDialog
-  // guards `activate` with a ref — state says what to draw, a ref says what is
-  // already running.
-  const isRunningRef = useRef(false);
 
   // Above the early return by necessity: hooks placed after it would change in
   // count the moment `isEnabled` flips, which React rejects. Harmless when
@@ -112,171 +92,68 @@ export function ResultsExportControls({
   }, [isEnabled]);
 
   // The page a chunk-failure reload produced: put back the modal the reader asked for and
-  // never saw (lib/export/export-resume.ts). The paywall comes back against the sample
-  // already saved — no second build, no second file, and no second `paywall_view`, which
-  // was counted on the click that failed to draw it.
+  // never saw (lib/export/export-resume.ts). Nothing is built before a format is chosen, so
+  // nothing is rebuilt here either. The sheet's `paywall_view` is counted when it draws
+  // (ProSheet), so the click whose chunk failed counted none and this one counts once.
   useEffect(() => {
     if (!isEnabled) return;
     const resume = takeExportResume(fileHash);
-    if (resume?.modal === 'paywall') {
-      setSaved(resume.saved);
-      setIsPaywallOpen(true);
-    } else if (resume?.modal === 'export') {
+    if (resume?.modal === 'pro') {
+      // Written again, because take consumed it: if the sheet's own chunk fails
+      // on this page too, the next reload still knows what was asked for.
+      rememberExportModal(resume);
+      openProSheet('export', resume.rowCount);
+    } else if (resume?.modal === 'format') {
       setIsExportDialogOpen(true);
     }
   }, [isEnabled, fileHash]);
+
+  // The Pro sheet lives in Layout's mount now, outside this file's boundary: a sheet
+  // whose chunk failed reports back, and lands on the same error line under the button.
+  useEffect(
+    () =>
+      onProSheetFailed(request => {
+        if (request.kind === 'sheet' && request.source === 'export') setHasError(true);
+      }),
+    []
+  );
 
   if (!isEnabled) return null;
 
   const rowCount = indices === null ? totalCount : indices.length;
 
-  // Warm the chunks on intent. The report builder is not warmed here: it runs
-  // in the export worker, which `useExportWorker` creates on the first build.
+  // Warm the chunk on intent. The builders are not warmed here: they run in the
+  // export worker, which `useExportWorker` creates on the first build.
   // A failed warm-up is swallowed: Vite has already dispatched `vite:preloadError`
   // for it, and the lazy render's own import reports the failure through the
   // boundary below. Left uncaught it was a second, unhandled rejection.
   const preloadModal = (): void => {
-    if (isUnlocked) {
-      import('./ExportDialog').catch(() => {});
-      return;
-    }
-    import('./PaywallModal').catch(() => {});
+    import('./ExportDialog').catch(() => {});
   };
 
-  /**
-   * The locked path: hand over a real file, then ask.
-   *
-   * Deliberately not a paywall-first flow. A trigger whose click produces
-   * nothing has to be labelled with its price to stay honest, and a price on a
-   * button is a filter applied before the reader has seen the goods. Giving the
-   * sample first moves the filter after the value and lets the button go back
-   * to saying what it does.
-   */
-  const runFreeExport = async (): Promise<void> => {
-    // The reader already has this file. 59 sessions collected two or more
-    // unrequested sample CSVs and one collected nine, because nothing
-    // remembered that the ten rows had already been written. The paywall
-    // still opens — the offer is not what is being capped — but it opens
-    // against the receipt that exists rather than making another.
-    //
-    // `saved.total === rowCount` is the test for "same view". It is a proxy:
-    // two different filters can select the same number of rows, in which
-    // case the reader gets the earlier file's receipt. The cost of that
-    // collision is one stale filename in a modal; the cost of getting it
-    // wrong the other way is another unwanted file.
-    //
-    // Two more limits on this guard, both deliberate:
-    // - `saved` is component state (`useState`), so the cap only holds within
-    //   one mount. Navigating off `/results` and back resets it, and a repeat
-    //   press there writes a second file.
-    // - The guard also requires `saved.capped`, so it covers capped views
-    //   only. An uncapped view — a small list where the free file is the
-    //   whole export and no paywall ever appears — is not covered at all;
-    //   repeat presses there still rebuild and re-download. That is outside
-    //   the measured harm (the repeat downloads seen were all capped sample
-    //   CSVs), so the narrower scope is intentional, just unwritten until now.
-    if (saved !== null && saved.capped && saved.total === rowCount) {
-      analytics.paywallView(i18n.language, rowCount);
-      rememberExportModal({ modal: 'paywall', fileHash, saved });
-      setIsPaywallOpen(true);
-      return;
-    }
-
-    isRunningRef.current = true;
-    setIsBusy(true);
-    setHasError(false);
-    setSaved(null);
-    try {
-      const capped = isFreeExportCapped(indices, totalCount);
-      // The paid report, told where to stop. The whole view goes in, not a
-      // slice of it: the builder picks the sample in report order and keeps
-      // every section's full count, which a pre-cut slice would falsify.
-      //
-      // No fallback to a CSV sample when this throws. The reader would get a
-      // different file than the one the paywall describes, and the
-      // click → download guard would stop showing a failing device.
-      const blob = await buildExport(
-        {
-          format: 'html',
-          report: buildReportContext(t, {
-            lang: i18n.language,
-            filters,
-            searchApplied,
-            rowCount,
-            totalCount,
-            sampleLimit: freeReportSampleLimit(indices, totalCount),
-          }),
-        },
-        fileHash,
-        indices,
-        totalCount
-      );
-
-      // The modal is gone once dismissed; the filename is still in the
-      // Downloads folder next week saying the file stops short.
-      const savedFilename = exportFilename('html', { sample: capped });
-      downloadBlob(blob, savedFilename);
-      // One name, used for the file and for whatever names it back. A receipt
-      // pointing at a different file than the one on disk is worse than none.
-      const receipt = { filename: savedFilename, total: rowCount, capped };
-      setSaved(receipt);
-      analytics.freeExportDownload(capped, 'html');
-
-      if (capped) {
-        analytics.paywallView(i18n.language, rowCount);
-        rememberExportModal({ modal: 'paywall', fileHash, saved: receipt });
-        setIsPaywallOpen(true);
-      }
-    } catch {
-      setHasError(true);
-      analytics.exportError('html');
-    } finally {
-      isRunningRef.current = false;
-      setIsBusy(false);
-    }
-  };
-
-  // Reached from the paywall only. A standing "Already purchased?" link beside
-  // the trigger was shown to every reader, of whom none had purchased, and it
-  // disclosed that the product is paid from under a button that says "Export".
-  // The cost of moving it: a buyer setting up a second device now takes one
-  // unwanted ten-row sample on the way here. Acceptable, because the purchase
-  // email's ?license_key= link activates on its own — manual entry only serves
-  // the device that does not have that email open.
-  const openLicenseDialog = (): void => {
-    setIsPaywallOpen(false);
-    setIsLicenseDialogOpen(true);
-  };
-
-  // Passed to the dialog's onOpenChange, which Radix calls only for the X
-  // button, Escape, and an overlay click — the three ways a reader leaves
-  // without choosing anything. `onCheckout` navigates away without touching
-  // this prop, and `onManualEntry` above closes the paywall by calling
-  // `setIsPaywallOpen` directly rather than through this handler, so neither
-  // purchase path is at risk of also counting as a dismiss.
-  const handlePaywallOpenChange = (open: boolean): void => {
-    // `saved` is what the modal's headline counts, so it is what the dismiss
-    // reports; no `saved` means no modal, and therefore nothing to dismiss.
-    if (!open && saved) {
-      analytics.paywallDismiss(i18n.language, saved.total);
-      // The modal is what draws the checkout state, so a dismissal has to clear
-      // it. Without this a reader who leaves during a slow redirect and reopens
-      // the paywall meets a disabled button explaining a checkout they already
-      // walked away from.
-      resetCheckout();
-    }
-    setIsPaywallOpen(open);
-  };
+  // `pro` hands over the whole file; otherwise the free tier decides whether the view
+  // is short enough to hand over whole (`small`) or is cut to the free rows (`free`).
+  const mode = isUnlocked
+    ? 'pro'
+    : freeSampleLimit(indices, totalCount) === null
+      ? 'small'
+      : 'free';
 
   const handleDownloadClick = (): void => {
-    if (isRunningRef.current) return;
+    if (blocked) return;
     analytics.exportClick(isUnlocked);
-    if (isUnlocked) {
-      rememberExportModal({ modal: 'export', fileHash });
-      setIsExportDialogOpen(true);
-      return;
-    }
-    void runFreeExport();
+    rememberExportModal({ modal: 'format', fileHash });
+    setIsExportDialogOpen(true);
+  };
+
+  // "Full file — with Pro". The format the reader chose is counted by the dialog
+  // (`export_format_select`) and goes no further: the sheet sells every format.
+  const handleUpgrade = (): void => {
+    setIsExportDialogOpen(false);
+    // The sheet counts its own view when it draws (ProSheet), so a chunk that fails
+    // to load counts none and the resumed one counts once.
+    rememberExportModal({ modal: 'pro', fileHash, rowCount });
+    openProSheet('export', rowCount);
   };
 
   return (
@@ -287,14 +164,12 @@ export function ResultsExportControls({
           `min-h-11` keeps the 44px touch target the icon button got from its
           padding. */}
       <div className="flex flex-col items-end gap-1 shrink-0">
-        {/* Filled primary, and it is only honest because of Phase 2. While the
-            click opened an invoice, the loudest button on the page would have
-            been a lure: maximum pull toward a paywall the reader had been given
-            no reason to trust. Since the click builds and hands over a real
-            ten-row report first — and the paywall appears afterwards, only when
-            the file was actually capped — the loudest action here is a free one
-            that delivers. Revert Phase 2 and this treatment has to go back to
-            `outline` in the same commit.
+        {/* Filled primary, and it is only honest because the click never bills.
+            While it opened an invoice, the loudest button on the page would have
+            been a lure. It opens the format dialog, whose first button is a free
+            file, and the Pro sheet only opens from an explicit second press
+            (v1.8 · 11). Make the click lead to payment and this treatment has to
+            go back to `outline` in the same commit.
 
             The text colour used to be overridden here, because
             `--primary-foreground` on `--primary` measured 3.95:1 in light mode
@@ -309,8 +184,7 @@ export function ResultsExportControls({
           onClick={handleDownloadClick}
           onMouseEnter={preloadModal}
           onFocus={preloadModal}
-          disabled={isBusy}
-          aria-busy={isBusy}
+          aria-disabled={blocked || undefined}
           variant="default"
           className="h-auto min-h-11 gap-2 rounded-2xl px-4 py-2.5 font-bold"
         >
@@ -318,13 +192,10 @@ export function ResultsExportControls({
           {t('export.trigger')}
         </Button>
         {/* Answers the one uncertainty a reader has before the first click:
-            what it costs. Gone the moment there is evidence either way — once
-            unlocked (the operator's rule: a buyer told their click is free is
-            being told something irrelevant), and once a receipt is on screen
-            (this seat's addition: an uncapped receipt says "all {{total}}
-            rows" right below, and "the first {{rows}}" above it would then be
-            false). $7 stays out of this line on purpose — see
-            `runFreeExport`'s docstring above.
+            what it costs. Not shown once unlocked (the operator's rule: a buyer
+            told their click is free is being told something irrelevant). The
+            receipt that used to hide it lives in the format dialog now. No price
+            in this line on purpose — see the component's docstring.
 
             `max-w-44`, because this column is `shrink-0` and whatever is widest
             in it sets its width. Once the hint names the report (GH#286 PR-4)
@@ -333,7 +204,7 @@ export function ResultsExportControls({
             the button instead, and the state line keeps >=108px.
             `text-balance` stops a one-glyph tail: ja wrapped レポート as
             レポ|ート. */}
-        {!isUnlocked && !saved && (
+        {!isUnlocked && (
           <p className="max-w-44 text-end text-xs text-balance text-muted-foreground">
             {t('export.freeHint', { rows: FREE_EXPORT_ROWS })}
           </p>
@@ -347,22 +218,6 @@ export function ResultsExportControls({
             {t('export.dialog.error')}
           </p>
         )}
-
-        {/* The uncapped path opens no paywall, so without this a click produces
-            a file and nothing else — and on iOS Safari, where the download can
-            be silent, possibly nothing at all as far as the reader can tell.
-            The capped path says the same thing inside the paywall instead. */}
-        {saved && !saved.capped && (
-          <p
-            role="status"
-            className="max-w-[16rem] text-end text-xs break-words text-muted-foreground"
-          >
-            {t('export.saved.full', {
-              filename: saved.filename,
-              total: saved.total.toLocaleString(i18n.language),
-            })}
-          </p>
-        )}
       </div>
 
       {/* A failed modal chunk stays here instead of reaching the app-wide boundary, whose
@@ -370,20 +225,6 @@ export function ResultsExportControls({
           event is still reported — ErrorBoundary reports before it renders a fallback. */}
       <ErrorBoundary fallback={<ModalChunkFailed onShown={() => setHasError(true)} />}>
         <Suspense fallback={null}>
-          {isPaywallOpen && saved ? (
-            <>
-              <PaywallModal
-                open={isPaywallOpen}
-                onOpenChange={handlePaywallOpenChange}
-                onCheckout={() => startCheckout(i18n.language, saved.total)}
-                onManualEntry={openLicenseDialog}
-                savedFilename={saved.filename}
-                totalRows={saved.total}
-                checkoutState={checkoutState}
-              />
-              <ForgetExportResume />
-            </>
-          ) : null}
           {isExportDialogOpen ? (
             <>
               <ExportDialog
@@ -395,21 +236,11 @@ export function ResultsExportControls({
                 totalCount={totalCount}
                 filters={filters}
                 searchApplied={searchApplied}
+                mode={mode}
+                onUpgrade={handleUpgrade}
               />
               <ForgetExportResume />
             </>
-          ) : null}
-          {isLicenseDialogOpen ? (
-            <LicenseDialog
-              open={isLicenseDialogOpen}
-              onOpenChange={setIsLicenseDialogOpen}
-              initialKey={null}
-              source="manual"
-              onContinue={() => {
-                setIsLicenseDialogOpen(false);
-                setIsExportDialogOpen(true);
-              }}
-            />
           ) : null}
         </Suspense>
       </ErrorBoundary>

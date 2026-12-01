@@ -3,7 +3,7 @@ layout: default
 title: 'How to Find Instagram Unfollowers - Complete Guide'
 description: 'Step-by-step guide to find who unfollowed you on Instagram using the free data export. No login, and your export never leaves the browser.'
 permalink: /
-last_updated: 2026-09-08
+last_updated: 2026-12-01
 ---
 
 # Documentation
@@ -51,7 +51,7 @@ Instagram Unfollow Tracker is a **100% private** tool that analyzes your Instagr
 
 - **Privacy First**: Your Instagram export is read in the browser and never uploaded
 - **No Login Required**: Uses official Instagram data export
-- **Free to analyze**: Every badge, filter and account, at any export size — the one paid item is a one-time export unlock, $7 or less
+- **Free to analyze**: Every badge, filter and account, at any export size — the one paid item is Pro, a one-time payment for 30 days or a year that unlocks the full export file and stops ad scripts from loading
 - **Open Source**: Transparent and auditable code
 
 ### What It Shows

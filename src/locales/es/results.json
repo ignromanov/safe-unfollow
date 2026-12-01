@@ -7,6 +7,9 @@
     "showingMany": "Mostrando {{filtered}} de {{total}} — {{count}} filtros",
     "showingAll": "Mostrando {{total}} cuentas"
   },
+  "loading": {
+    "status": "Cargando tus resultados"
+  },
   "sample": {
     "banner": "Viendo datos de ejemplo",
     "hint": "Estos son datos de demostración para que explores la app.",
@@ -171,47 +174,23 @@
   },
   "export": {
     "trigger": "Exportar",
-    "freeHint": "Gratis — un informe con las primeras {{rows}} cuentas",
-    "saved": {
-      "capped": "Guardado {{filename}} — las primeras {{rows}} de {{total}} cuentas",
-      "full": "Guardado {{filename}} — todas las {{total}} cuentas"
-    },
-    "paywall": {
-      "listLabel": "cuentas en este filtro",
-      "legendSample": "Ya tuyo — las primeras {{rows}}",
-      "legendRest": "El resto de tu lista",
-      "gap": "Tu informe gratuito tiene todos los totales, pero solo lista las primeras {{rows}} cuentas. La exportación lista las {{total}}, como informe, CSV o JSON — un pago, no es una suscripción.",
-      "cta": "Desbloquear exportación — {{price}}",
-      "opening": "Abriendo el pago…",
-      "failed": "El pago no se abrió: inténtalo de nuevo",
-      "failedCause": "La página de pago no se cargó. Revisa tu conexión e inténtalo de nuevo.",
-      "dismiss": "Ahora no",
-      "subtitle": "Rastreadores similares cobran {{rivals}} al mes mientras quieras seguir vigilando a tus seguidores. Esto son {{price}} una sola vez, por el archivo.",
-      "terms": "Pago único de {{price}}. Se activa en hasta 3 navegadores.",
-      "refund": "¿No es lo que esperabas? Escríbenos a {{email}} en un plazo de 30 días y te devolvemos el dinero.",
-      "instantNote": "Desbloqueo instantáneo tras el pago"
-    },
-    "checkout": {
-      "privacy": "Tu exportación de Instagram se queda en este navegador. La página de pago nunca la ve.",
-      "summary": "{{rows}} cuentas · informe + CSV + JSON · {{price}}, una sola vez.",
-      "methods": "Las tarjetas y los métodos locales aparecen en la página siguiente."
-    },
+    "freeHint": "Gratis: las primeras {{rows}} cuentas, en cualquier formato",
     "license": {
-      "title": "Desbloquea tu exportación",
-      "activating": "Desbloqueando…",
-      "manualDescription": "Introduce la clave de licencia de tu correo de compra para desbloquear la exportación en este navegador.",
-      "placeholder": "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX",
-      "submit": "Desbloquear este navegador",
+      "title": "Activar Pro en este navegador",
+      "activating": "Activando…",
+      "manualDescription": "Pega la clave de tu correo de compra.",
+      "placeholder": "Pega tu clave…",
+      "submit": "Activar Pro",
       "retry": "Inténtalo de nuevo",
       "havePurchase": "¿Ya compraste? Introduce tu clave",
       "errorFormat": "Eso no parece una clave de licencia. Revisa la clave en tu correo de compra.",
       "errorNotFound": "No pudimos encontrar esta clave de licencia. Revisa la clave en tu correo de compra.",
-      "errorGeneric": "No se pudo activar. Revisa tu conexión e inténtalo de nuevo.",
-      "successTitle": "Exportación desbloqueada",
-      "successBody": "Este navegador ya puede exportar tu lista todas las veces que quieras: como informe, CSV o JSON.",
+      "errorGeneric": "No se pudo contactar con la verificación de la clave. Revisa tu conexión e inténtalo de nuevo.",
+      "successTitle": "Pro está activo",
+      "successBody": "La exportación completa está abierta en este navegador, y los anuncios siguen ocultos mientras Pro esté activo.",
       "successMeta": "Pago único · sin suscripción",
       "keyLabel": "Tu clave",
-      "keyNote": "Guardada en este navegador. Tu clave funciona hasta en 3 navegadores: el enlace de tu correo de compra desbloquea el siguiente.",
+      "keyNote": "Guardada en este navegador. El enlace de tu correo de compra activa Pro en otro navegador. No compartas tu clave: funciona como una contraseña.",
       "continue": "Elige un formato",
       "done": "Listo",
       "enterManually": "Introducir la clave a mano",
@@ -220,16 +199,35 @@
       "blockedAction": "Escríbenos a {{email}} con tu clave. Si no podemos liberar un navegador, te devolvemos el importe íntegro de tu compra.",
       "revokedTitle": "Esta clave ya no está activa",
       "revokedBody": "Se desactivó o se reembolsó. Si no lo esperabas, escríbenos a {{email}} con la clave: es todo lo que necesitamos.",
-      "emailSupport": "Escribir a soporte"
+      "emailSupport": "Escribir a soporte",
+      "paste": "Pegar",
+      "cantFindKey": "¿No encuentras tu clave? Abre tu página de compra",
+      "saveKey": "Copiar clave",
+      "keyCopied": "Copiada",
+      "keyInputLabel": "Clave",
+      "earlierNote": "Una clave de una compra anterior de la exportación también sirve. Activa Pro sin fecha de fin.",
+      "checkingTitle": "Activando Pro",
+      "checkingBodyRedirect": "Pago recibido. Estamos verificando tu clave; solo se envía la clave.",
+      "checkingBodyManual": "Estamos verificando tu clave; solo se envía la clave.",
+      "stepKey": "Verificando la clave",
+      "stepAds": "Desactivando los scripts de anuncios",
+      "successTitleWord": "activo",
+      "planMonth": "30 días",
+      "planYear": "1 año",
+      "planLifetime": "Sin fecha de fin",
+      "itemExport": "Exportación completa: informe, CSV o JSON, tantas veces como quieras",
+      "itemAds": "Los anuncios de esta página ya están ocultos. Tras recargar la página, los scripts de anuncios y Google Analytics no se cargan en absoluto.",
+      "openPortal": "Abrir la página de compra",
+      "planMeta": "{{plan}} · en este navegador"
     },
     "dialog": {
-      "title": "Exportar cuentas",
+      "title": "Elige un formato",
       "rowCount": "Se exportarán {{count}} cuentas",
-      "csv": "Descargar CSV",
-      "json": "Descargar JSON",
+      "csv": "Hoja de cálculo (CSV)",
+      "json": "JSON",
       "csvHint": "Se abre en Excel, Google Sheets y Numbers",
       "jsonHint": "Para scripts y tus propias herramientas",
-      "html": "Descargar informe",
+      "html": "Informe (HTML)",
       "htmlHint": "Se abre en el navegador, también en el teléfono. Imprímelo para guardarlo en PDF.",
       "htmlCeiling": "El informe muestra hasta {{max}} cuentas. El CSV las tiene todas ({{count}}).",
       "datesNote": "Una fecha vacía significa que no encontramos fecha para esa cuenta en tu archivo.",
@@ -242,7 +240,13 @@
       "savedWhere": "Búscalo en tu carpeta de Descargas. En el iPhone, mira en Archivos › Descargas.",
       "done": "Listo",
       "again": "Exportar de nuevo",
-      "error": "La exportación falló. Inténtalo de nuevo."
+      "error": "La exportación falló. Inténtalo de nuevo.",
+      "recommended": "Recomendado",
+      "download": "Descargar",
+      "downloadSample": "Descargar las primeras {{rows}} gratis",
+      "upgrade": "Obtener la exportación completa con Pro",
+      "sampleNote": "Gratis: las primeras {{rows}} de {{count}} cuentas. Con Pro: las {{count}} cuentas.",
+      "savedSampleBody": "{{filename}}: las primeras {{rows}} de {{total}} cuentas."
     },
     "report": {
       "title": "Informe de SafeUnfollow",
@@ -273,7 +277,7 @@
         "body": "Este archivo incluye {{shown}} de {{total}} cuentas. La exportación completa las incluye todas.",
         "more": "+{{count}} más en la exportación completa",
         "cta": "Obtener la exportación completa",
-        "ctaSub": "En SafeUnfollow: Exportar › Desbloquear exportación. Un solo pago, sin suscripción."
+        "ctaSub": "En SafeUnfollow: Exportar › Obtener la exportación completa con Pro. Un pago, sin renovación automática."
       },
       "privacyLine": "SafeUnfollow creó este informe en un navegador y nunca envió a ninguna parte la exportación de Instagram de la que procede."
     }

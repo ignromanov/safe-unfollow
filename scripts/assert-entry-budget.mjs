@@ -13,6 +13,10 @@
  * revenue surfaces leave the bundle that way, and both were measured absent, not assumed:
  *
  *   VITE_DODO_CHECKOUT_URL  gates the paid export path (`src/lib/export/unlock.ts`)
+ *   VITE_DODO_PRODUCT_MONTH gate the per-pass checkout link (`passProductId` in
+ *   VITE_DODO_PRODUCT_YEAR  `src/lib/export/pro-plans.ts`): unset, `buildCheckoutUrl` folds to
+ *                           `null` and its whole body leaves the chunk -- measured 2026-11-29 on
+ *                           ab07d66 at 935 bytes (v1.8 · 07 · цены (код))
  *   VITE_ADSENSE_CLIENT     gates every ad, because `eligible` in `AdSlot.tsx` starts with
  *                           `Boolean(client)` and `AdSlot` is the sole injector of
  *                           adsbygoogle.js -- with the client unset the whole branch folds
@@ -108,7 +112,11 @@ if (!Number.isFinite(max)) throw new Error('usage: assert-entry-budget.mjs <maxB
  * they are not listed: nothing measured says their values reach `app-*.js` rather than a route
  * chunk, and a control that can red on a correct build is worse than one gap fewer.
  */
-const ENTRY_SHAPING_VARS = ['VITE_DODO_CHECKOUT_URL'];
+const ENTRY_SHAPING_VARS = [
+  'VITE_DODO_CHECKOUT_URL',
+  'VITE_DODO_PRODUCT_MONTH',
+  'VITE_DODO_PRODUCT_YEAR',
+];
 const BUILD_SHAPING_VARS = ['VITE_ADSENSE_CLIENT'];
 const SHAPING_VARS = [...ENTRY_SHAPING_VARS, ...BUILD_SHAPING_VARS];
 

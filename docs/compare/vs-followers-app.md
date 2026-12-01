@@ -3,7 +3,7 @@ layout: default
 title: 'SafeUnfollow vs Followers App: Login vs the Export File'
 description: '"Followers App" names several products, so this page states no prices. It compares the data paths: an app that watches your account, or a file you download.'
 permalink: /compare/vs-followers-app/
-last_updated: 2026-09-03
+last_updated: 2026-12-01
 ---
 
 # SafeUnfollow vs Followers App
@@ -28,7 +28,7 @@ SafeUnfollow is the second kind. If real-time alerts are what you actually want,
 | **Instagram login** | Not required |
 | **Where the analysis runs** | In your browser — the export is parsed, stored and filtered on your device |
 | **Free** | The whole analysis — every badge, every filter, the complete list, at any account size |
-| **Paid** | A one-time unlock for downloading your list as a file; price shown on the button in your currency, with a free sample of the first rows before you pay |
+| **Paid** | Pro, a one-time pass for 30 days or a year that unlocks downloading your list as a file and never renews; price shown in your currency, with a free sample of the first rows before you pay |
 | **Account size limit** | 1M+ by design — unit-tested at 1,000,000 accounts |
 | **Real-time alerts** | No |
 | **Platform** | Any browser, desktop or mobile; installable as a PWA |
@@ -43,7 +43,7 @@ The site itself is not silent on the network — it loads anonymous page analyti
 | To be notified within hours when someone unfollows | An app that connects to your account |
 | To check without handing over a login | SafeUnfollow |
 | An account larger than a mobile app comfortably handles | SafeUnfollow — built and unit-tested for 1,000,000 accounts |
-| To download the result as a file | SafeUnfollow — one-time unlock, free sample first |
+| To download the result as a file | SafeUnfollow — one-time Pro pass, free sample first |
 | To read the code that touches your data | SafeUnfollow — [AGPL-3.0-licensed on GitHub](https://github.com/ignromanov/safe-unfollow) |
 
 ## Check Any Of Them Yourself

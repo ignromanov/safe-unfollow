@@ -121,7 +121,8 @@ export function LanguageSwitcher() {
         type="button"
         onClick={() => setOpen(prev => !prev)}
         onKeyDown={handleTriggerKeyDown}
-        className="cursor-pointer flex items-center gap-1.5 p-3 md:px-3 md:py-2 rounded-2xl hover:bg-[oklch(0.5_0_0_/_0.05)] transition-colors text-zinc-500"
+        // The header's control recipe (Header.tsx CONTROL + QUIET), kept in step by hand.
+        className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:min-h-9"
         aria-label={t('language.changeLanguage')}
         aria-haspopup="menu"
         aria-expanded={open}

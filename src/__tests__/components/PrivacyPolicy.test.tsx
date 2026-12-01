@@ -39,7 +39,7 @@ describe('PrivacyPolicy Component', () => {
     it('should render the last updated date', () => {
       render(<PrivacyPolicy onBack={mockOnBack} />);
 
-      expect(screen.getByText(/last updated: november 14, 2026/i)).toBeInTheDocument();
+      expect(screen.getByText(/last updated: december 1, 2026/i)).toBeInTheDocument();
     });
   });
 
@@ -377,6 +377,64 @@ describe('PrivacyPolicy Component', () => {
       for (const reference of references) {
         expect(headingNumbers.has(reference)).toBe(true);
       }
+    });
+  });
+
+  // v1.8 · Pro passes (velum-cdpo, В5 + В2, impl/07d-b5-texts-velum.md). Each promise
+  // the policy makes about Pro is pinned here, so a later edit that drops one goes red.
+  describe('Pro disclosures (v1.8)', () => {
+    it('lists analytics by class, and names what Pro sends and never sends', () => {
+      render(<PrivacyPolicy onBack={mockOnBack} />);
+
+      expect(screen.getByText(/a test fails if anything else is added/i)).toBeInTheDocument();
+      expect(screen.getByText(/never\s+the text you type/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          /license key, activation id, purchase date and email address are never sent to\s+analytics/i
+        )
+      ).toBeInTheDocument();
+      expect(screen.getByText(/That code changes every month/i)).toBeInTheDocument();
+    });
+
+    it('names every Pro key the browser stores, and where', () => {
+      const { container } = render(<PrivacyPolicy onBack={mockOnBack} />);
+      const text = (container.textContent ?? '').replace(/\s+/g, ' ');
+
+      expect(text).toMatch(/in your browser's local and session storage/);
+      for (const key of [
+        'su-pro-export',
+        'su-pro-last-visit',
+        'su-pro-lapsed',
+        'su-pro-pending-key',
+      ]) {
+        expect(text, key).toContain(key);
+      }
+      expect(text).toMatch(/It is deleted when Pro ends\./);
+    });
+
+    it('says what the licence reply carries, that we keep none of it, and when we check', () => {
+      const { container } = render(<PrivacyPolicy onBack={mockOnBack} />);
+      const text = (container.textContent ?? '').replace(/\s+/g, ' ');
+
+      expect(text).toMatch(/reply includes the name, email address and phone number/);
+      expect(text).toMatch(/keeps nothing else/);
+      expect(text).toMatch(/at most once a day, and when you open the export or "Your Pro"/);
+      // The v1.7 sentence understated the checks once #362 validated on every open.
+      expect(text).not.toMatch(/at most once per browser session/);
+    });
+
+    it('states that Pro stops ads, the consent tool and Google Analytics, and qualifies it', () => {
+      const { container } = render(<PrivacyPolicy onBack={mockOnBack} />);
+      const text = (container.textContent ?? '').replace(/\s+/g, ' ');
+
+      expect(text).toMatch(/and optional Pro passes, cover its running costs/);
+      expect(text).toMatch(
+        /With Pro active, Google's ad script, its consent tool and Google Analytics are not loaded/
+      );
+      expect(text).toMatch(/including the documentation pages/);
+      expect(text).toMatch(/a script that has already started keeps running until you reload/);
+      expect(text).toMatch(/Google Analytics is not loaded in a browser where Pro is active/);
+      expect(text).not.toMatch(/optional paid export/);
     });
   });
 
