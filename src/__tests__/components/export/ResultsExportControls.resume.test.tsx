@@ -27,10 +27,10 @@ vi.mock('@/lib/stats', async importOriginal => {
   };
 });
 // Stubbed: the real modals pull in checkout and the worker. What is under test is that the
-// controls open them, not what they draw.
-vi.mock('@/components/export/PaywallModal', () => ({
-  PaywallModal: ({ savedFilename, totalRows }: { savedFilename: string; totalRows: number }) => (
-    <div role="dialog">{`paywall ${savedFilename} ${totalRows}`}</div>
+// controls open them, not what they draw. The Pro sheet is drawn by ProSheetMount (v1.8 · 06).
+vi.mock('@/components/pro/ProSheet', () => ({
+  ProSheet: ({ source, rowCount }: { source: string; rowCount?: number }) => (
+    <div role="dialog">{`sheet ${source} ${String(rowCount)}`}</div>
   ),
 }));
 vi.mock('@/components/export/ExportDialog', () => ({
@@ -38,6 +38,8 @@ vi.mock('@/components/export/ExportDialog', () => ({
 }));
 
 import { ResultsExportControls } from '@/components/export/ResultsExportControls';
+import { ProSheetMount } from '@/components/pro/ProSheetMount';
+import { resetProSheetOpener } from '@/lib/pro/pro-sheet-opener';
 import { useProExport } from '@/hooks/useProExport';
 import { downloadBlob } from '@/lib/export/download';
 import { rememberExportModal, takeExportResume } from '@/lib/export/export-resume';
@@ -66,20 +68,29 @@ describe('ResultsExportControls after a chunk-failure reload', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     sessionStorage.clear();
+    resetProSheetOpener();
   });
 
-  it('reopens the paywall against the sample already saved, without a second download', async () => {
+  const renderPage = () =>
+    render(
+      <>
+        <ResultsExportControls {...props} />
+        <ProSheetMount />
+      </>
+    );
+
+  it('reopens the Pro sheet against the sample already saved, without a second download', async () => {
     asReader(false);
     rememberExportModal({ modal: 'paywall', fileHash: 'hash1', saved });
 
-    render(<ResultsExportControls {...props} />);
+    renderPage();
 
-    expect(await screen.findByRole('dialog')).toHaveTextContent(
-      'paywall safeunfollow-sample.html 42'
-    );
+    // The request is made in this control's mount effect, before ProSheetMount's
+    // registers: the opener holds it until then.
+    expect(await screen.findByRole('dialog')).toHaveTextContent('sheet export 42');
     expect(buildExport).not.toHaveBeenCalled();
     expect(downloadBlob).not.toHaveBeenCalled();
-    // The view was counted on the click that failed to draw it; one reader, one view.
+    // The sheet counts its own view when it draws; this control counts none.
     expect(analytics.paywallView).not.toHaveBeenCalled();
     // Mounted, so consumed: a later reload of this tab does not reopen it.
     expect(takeExportResume('hash1')).toBeNull();
@@ -89,7 +100,7 @@ describe('ResultsExportControls after a chunk-failure reload', () => {
     asReader(true);
     rememberExportModal({ modal: 'export', fileHash: 'hash1' });
 
-    render(<ResultsExportControls {...props} />);
+    renderPage();
 
     expect(await screen.findByRole('dialog')).toHaveTextContent('format dialog');
   });
@@ -98,7 +109,7 @@ describe('ResultsExportControls after a chunk-failure reload', () => {
     asReader(false);
     rememberExportModal({ modal: 'paywall', fileHash: 'other', saved });
 
-    render(<ResultsExportControls {...props} />);
+    renderPage();
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
@@ -110,7 +121,7 @@ describe('ResultsExportControls after a chunk-failure reload', () => {
     buildExport.mockResolvedValue(new Blob(['<!doctype html>']));
     const { default: userEvent } = await import('@testing-library/user-event');
     const user = userEvent.setup();
-    render(<ResultsExportControls {...props} />);
+    renderPage();
 
     await user.click(screen.getByRole('button', { name: resultsEN.export.trigger }));
 

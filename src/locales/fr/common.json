@@ -70,5 +70,109 @@
   },
   "ads": {
     "label": "Publicité"
+  },
+  "pro": {
+    "header": {
+      "button": "Pro",
+      "activeAria": "Pro est actif, ouvrir Votre Pro"
+    },
+    "sheet": {
+      "title": {
+        "header": "Export complet, sans publicité",
+        "export": "Export complet",
+        "ads": "Sans publicité",
+        "expired": "Votre pass Pro a pris fin"
+      },
+      "included": {
+        "export": "Export complet",
+        "adFree": "Scripts publicitaires et Google Analytics"
+      },
+      "soonHeading": "Bientôt",
+      "soonTag": "bientôt",
+      "soon": {
+        "queue": {
+          "title": "File de nettoyage, un par un",
+          "hint": "Passez en revue, un par un, les comptes que vous voulez ne plus suivre, sans perdre le fil."
+        },
+        "no_daily_limit": {
+          "title": "Pas de limite quotidienne sur la file",
+          "hint": "La file gratuite aura un plafond quotidien. Pro n’en a pas."
+        },
+        "suggestions": {
+          "title": "« Qui ne plus suivre en premier »",
+          "hint": "Une courte liste classée à partir de votre propre export, calculée dans ce navigateur."
+        },
+        "smart_lists": {
+          "title": "Listes toutes prêtes",
+          "hint": "Des groupes tirés de votre propre export, comme des comptes que vous suivez depuis des années sans retour, ou des demandes en attente depuis plus d’un an."
+        },
+        "date_sort": {
+          "title": "Trier par date d’abonnement",
+          "hint": "Voyez qui vous avez suivi en premier et qui le plus récemment."
+        }
+      },
+      "planLegend": "Choisissez un pass",
+      "plan": {
+        "month": "30 jours",
+        "year": "1 an",
+        "yearNote": "Exportez à nouveau quand vous voulez pendant un an. Les nouvelles fonctions s’ajoutent à leur sortie.",
+        "monthNote": "Suffit pour un export"
+      },
+      "currencyNote": "Au paiement, le montant s’affiche dans votre devise.",
+      "terms": "Paiement unique. Sans renouvellement automatique. Sans connexion à Instagram.",
+      "refund": "Vous avez changé d’avis ? Écrivez à {{email}} sous 14 jours et nous vous remboursons intégralement.",
+      "pay": "Obtenir Pro pour {{pass}} · {{price}}",
+      "opening": "Ouverture du paiement…",
+      "failed": "Le paiement ne s’est pas ouvert — réessayez",
+      "failedCause": "La page de paiement ne s’est pas chargée. Vérifiez votre connexion et réessayez.",
+      "handoff": "Votre export Instagram reste dans ce navigateur. La page de paiement ne le voit jamais.",
+      "havePurchase": "Déjà acheté ? Saisissez votre clé",
+      "close": "Fermer",
+      "forApp": "pour SafeUnfollow.app",
+      "subtitle": {
+        "header": "Tous les comptes de votre export, pas seulement les 10 premiers. Sans publicité dans ce navigateur.",
+        "export": "Votre rapport gratuit donne tous les totaux, mais ne liste que les 10 premiers comptes.",
+        "ads": "Tant que Pro est actif, les scripts publicitaires et Google Analytics ne se chargent pas dans ce navigateur.",
+        "expired": "Choisissez un pass pour débloquer à nouveau l’export complet et masquer la publicité dans ce navigateur."
+      },
+      "givesHeading": "Ce que Pro vous apporte",
+      "nowWithPro": "maintenant · avec Pro",
+      "includedDetail": {
+        "export": "Rapport, CSV ou JSON",
+        "adFree": "Non chargés tant que Pro est actif"
+      },
+      "value": {
+        "exportNow": "10",
+        "exportPro": "Tous",
+        "adsNow": "Oui",
+        "adsPro": "Non"
+      },
+      "handoffNote": "Elle reçoit votre pays, votre langue, votre appareil et une adresse de retour. Les cartes et les moyens de paiement locaux s’affichent sur la page suivante.",
+      "summaryTerms": "Un paiement, sans renouvellement automatique",
+      "notNow": "Pas maintenant",
+      "soonSummary": "D’autres fonctions arrivent"
+    },
+    "status": {
+      "title": "Votre Pro",
+      "body": "L’export complet est débloqué dans ce navigateur, et la publicité reste masquée tant que Pro est actif.",
+      "otherKey": "Saisir une autre clé",
+      "portal": "Retrouver ma clé",
+      "meta": "{{plan}} · ce navigateur",
+      "planLifetime": "Sans date de fin",
+      "state": {
+        "export": "à tout moment",
+        "adFree": "non chargés",
+        "adFreeNextLoad": "après rechargement"
+      },
+      "keyLabel": "Votre clé",
+      "checking": "Vérification de votre clé…"
+    },
+    "lapsed": {
+      "text": "Pro n’est plus actif",
+      "renew": "Renouveler",
+      "dismiss": "Masquer"
+    },
+    "removeAds": "Supprimer la publicité",
+    "loadFailed": "Échec du chargement. Vérifiez votre connexion, puis rechargez la page."
   }
 }

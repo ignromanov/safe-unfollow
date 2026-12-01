@@ -193,6 +193,12 @@ describe('Layout', () => {
       expect(screen.getByTestId('header')).toBeInTheDocument();
     });
 
+    // v1.8 · 06: the Pro sheet is mounted here and never opens itself.
+    it('should open no dialog without a press', () => {
+      renderLayout();
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
     it('should render all main sections', () => {
       renderLayout();
 
@@ -695,6 +701,10 @@ describe('Layout', () => {
       // never opens — leaving it would keep the key in the address bar.
       expect(window.location.search).toBe('');
       expect(screen.queryByTestId('license-dialog')).not.toBeInTheDocument();
+      // No dialog will end the chip loop the held key started, so Layout does.
+      expect(document.documentElement.classList.contains('su-pro-checking')).toBe(false);
+      // Nor the copy that survives a reload (F4): already stored is a settle.
+      expect(sessionStorage.getItem('su-pro-pending-key')).toBeNull();
     });
 
     it('should open the dialog when the captured key differs from the stored license', async () => {

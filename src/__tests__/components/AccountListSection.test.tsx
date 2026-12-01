@@ -428,6 +428,21 @@ describe('AccountListSection', () => {
   // The options moved into a sheet, so what this page renders is the trigger,
   // not the chips. Asserting the stub here would only prove a closed dialog
   // still mounts its children, which it does not.
+  // The header chip's "twice round" (operator, 2026-11-30): once per tab session,
+  // not on every Back, language switch or return to results.
+  it('marks the first results view of the tab session for the Pro chip intro, and only that one', async () => {
+    sessionStorage.clear();
+    const first = renderWithRouter(<AccountListSection {...defaultProps} />);
+    await vi.waitFor(() =>
+      expect(first.container.querySelector('[data-pro-intro]')).not.toBeNull()
+    );
+    first.unmount();
+
+    const again = renderWithRouter(<AccountListSection {...defaultProps} />);
+    expect(again.container.querySelector('[data-results-view]')).not.toBeNull();
+    expect(again.container.querySelector('[data-pro-intro]')).toBeNull();
+  });
+
   it('should render all main components', () => {
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
@@ -845,10 +860,14 @@ describe('AccountListSection', () => {
         expect(filters.compareDocumentPosition(ad) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         expect(ad.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
-        expect(ad.className).toContain('lg:order-first');
+        // The grid item is the unit's wrapper since v1.8 · 06, which carries
+        // the Remove ads link under it; the placement classes moved with it.
+        const item = ad.closest('[data-pro-hide]') as HTMLElement;
+        expect(item.className).toContain('lg:order-first');
         // No mobile-order override may survive, or it would silently reinstate
         // the old position while the DOM assertions above stayed green.
-        expect(ad.className).not.toMatch(/(^|\s)order-\d/);
+        expect(item.className).not.toMatch(/(^|\s)order-\d/);
+        expect(ad.className).not.toMatch(/(^|\s)(lg:)?order-/);
       });
     });
 

@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  applyProNow,
   buildCheckoutUrl,
   clearLicense,
   consumeLicenseParam,
@@ -511,6 +510,35 @@ describe('export/unlock', () => {
       expect(consumeLicenseParam()).toBe('');
     });
 
+    // v1.8 · 06: the header chip loops from first paint while a returning buyer's
+    // key is confirmed; Layout or LicenseDialog clears it.
+    it('should start the header chip checking when it holds a key', () => {
+      vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_x');
+      document.documentElement.classList.remove('su-pro-checking');
+      window.history.replaceState({}, '', `/results?license_key=${KEY}`);
+
+      stripCheckoutReturnParams();
+
+      expect(document.documentElement.classList.contains('su-pro-checking')).toBe(true);
+      document.documentElement.classList.remove('su-pro-checking');
+      vi.unstubAllEnvs();
+    });
+
+    it('should not start it for an empty key or with no checkout configured', () => {
+      document.documentElement.classList.remove('su-pro-checking');
+      vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_x');
+      window.history.replaceState({}, '', '/results?license_key=%20');
+      stripCheckoutReturnParams();
+      consumeLicenseParam();
+
+      vi.stubEnv('VITE_DODO_CHECKOUT_URL', '');
+      window.history.replaceState({}, '', `/results?license_key=${KEY}`);
+      stripCheckoutReturnParams();
+
+      expect(document.documentElement.classList.contains('su-pro-checking')).toBe(false);
+      vi.unstubAllEnvs();
+    });
+
     it('should hold nothing when the return carried no key', () => {
       window.history.replaceState({}, '', '/results?payment_id=pay_FAKE&status=failed');
 
@@ -526,6 +554,76 @@ describe('export/unlock', () => {
       stripCheckoutReturnParams();
 
       expect(isExportUnlocked()).toBe(false);
+    });
+
+    // F4 (velum-cdpo, 2026-11-30): the held key lived in memory only, and the URL was already
+    // clean, so a stale-chunk reload before activation lost it and only the receipt email could
+    // recover the purchase. One sessionStorage item, the key alone, until activation settles.
+    describe('the pending key a reload must not lose', () => {
+      const PENDING = 'su-pro-pending-key';
+
+      beforeEach(() => {
+        sessionStorage.clear();
+        vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_x');
+      });
+
+      afterEach(() => {
+        sessionStorage.clear();
+        document.documentElement.classList.remove('su-pro-checking');
+      });
+
+      it('should keep the key alone in this tab, with nothing left in the URL or localStorage', () => {
+        window.history.replaceState(
+          {},
+          '',
+          `/results?license_key=${KEY}&payment_id=pay_FAKE&email=buyer%40example.invalid`
+        );
+
+        stripCheckoutReturnParams();
+
+        expect(window.location.search).toBe('');
+        expect(sessionStorage.length).toBe(1);
+        expect(sessionStorage.getItem(PENDING)).toBe(KEY);
+        for (let i = 0; i < localStorage.length; i++) {
+          expect(localStorage.getItem(localStorage.key(i) ?? '')).not.toContain(KEY);
+        }
+      });
+
+      it('should hand the key to the page a reload produces', async () => {
+        window.history.replaceState({}, '', `/results?license_key=${KEY}`);
+        stripCheckoutReturnParams();
+
+        vi.resetModules();
+        const reloaded = await import('@/lib/export/unlock');
+        reloaded.stripCheckoutReturnParams();
+
+        expect(reloaded.consumeLicenseParam()).toBe(KEY);
+      });
+
+      it('should read it once per page, so a remounted Layout cannot activate twice', async () => {
+        window.history.replaceState({}, '', `/results?license_key=${KEY}`);
+        stripCheckoutReturnParams();
+
+        vi.resetModules();
+        const reloaded = await import('@/lib/export/unlock');
+
+        expect(reloaded.consumeLicenseParam()).toBe(KEY);
+        expect(reloaded.consumeLicenseParam()).toBeNull();
+        // Reading is not settling: only the activation's outcome removes it.
+        expect(sessionStorage.getItem(PENDING)).toBe(KEY);
+      });
+
+      it('should write nothing for an empty key or with no checkout configured', () => {
+        window.history.replaceState({}, '', '/results?license_key=%20');
+        stripCheckoutReturnParams();
+        consumeLicenseParam();
+
+        vi.stubEnv('VITE_DODO_CHECKOUT_URL', '');
+        window.history.replaceState({}, '', `/results?license_key=${KEY}`);
+        stripCheckoutReturnParams();
+
+        expect(sessionStorage.getItem(PENDING)).toBeNull();
+      });
     });
   });
 
@@ -619,51 +717,6 @@ describe('export/unlock', () => {
       expect(isOfflineGraceExpired(T0)).toBe(false);
       expect(isExportUnlocked(T0)).toBe(true);
       expect(needsDailyValidation(T0)).toBe(true);
-    });
-  });
-
-  describe('applyProNow (v1.8 · 08 Pro без рекламы)', () => {
-    afterEach(() => {
-      document.documentElement.classList.remove('su-pro');
-      delete window.__suPro;
-      document.body.innerHTML = '';
-    });
-
-    it('marks the page Pro the way the <head> flag does', () => {
-      applyProNow();
-
-      expect(document.documentElement.classList.contains('su-pro')).toBe(true);
-      expect(window.__suPro).toBe(true);
-    });
-
-    // Our slots' <ins> belongs to React: removing it by hand makes the slot's unmount throw.
-    // Auto ads (anchor, vignette) are Google's own nodes and nothing else will take them down.
-    it("removes Google's Auto ads but leaves the ins of our own slots to CSS", () => {
-      document.body.innerHTML =
-        '<div data-ad-name="results"><ins class="adsbygoogle" id="ours"></ins></div>' +
-        '<ins class="adsbygoogle" id="auto" data-anchor-status="displayed"></ins>';
-
-      applyProNow();
-
-      expect(document.getElementById('auto')).toBeNull();
-      expect(document.getElementById('ours')).not.toBeNull();
-    });
-
-    // adsbygoogle.js stays loaded for the rest of the SPA session, and Auto ads keep placing
-    // units on later routes: one sweep at activation is not enough for someone who just paid.
-    it('keeps removing Auto ads that Google places after the activation', async () => {
-      document.body.innerHTML =
-        '<div data-ad-name="results"><ins class="adsbygoogle" id="ours"></ins></div>';
-      applyProNow();
-
-      const late = document.createElement('div');
-      late.className = 'google-auto-placed';
-      late.innerHTML = '<ins class="adsbygoogle" id="late"></ins>';
-      document.body.appendChild(late);
-      await new Promise(resolve => setTimeout(resolve, 0));
-
-      expect(document.getElementById('late')).toBeNull();
-      expect(document.getElementById('ours')).not.toBeNull();
     });
   });
 
