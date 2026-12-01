@@ -154,7 +154,7 @@ describe('UploadPage', () => {
   });
 
   describe('rendering - success state with redirect', () => {
-    it('should show PageLoader when upload is successful', () => {
+    it('should not show the old page spinner when upload is successful', () => {
       mockUseInstagramData.mockReturnValue({
         uploadState: { status: 'success', error: null, fileName: 'test.zip' },
         handleZipUpload: mockHandleZipUpload,
@@ -163,7 +163,7 @@ describe('UploadPage', () => {
 
       render(<UploadPage />);
 
-      expect(screen.getByTestId('page-loader')).toBeInTheDocument();
+      expect(screen.queryByTestId('page-loader')).not.toBeInTheDocument();
     });
 
     it('should not render UploadZone when successful', () => {
@@ -401,6 +401,21 @@ describe('UploadPage', () => {
       await waitFor(() => {
         expect(mockNavigate).toHaveBeenCalledWith('/ru/results', { replace: true });
       });
+    });
+  });
+
+  describe('hand-off to results', () => {
+    it('should hand off to the results skeleton on success', () => {
+      mockUseInstagramData.mockReturnValue({
+        uploadState: { status: 'success', error: null, fileName: 'test.zip' },
+        handleZipUpload: mockHandleZipUpload,
+        parseWarnings: [],
+      });
+
+      render(<UploadPage />);
+
+      expect(screen.getByTestId('results-skeleton')).toBeInTheDocument();
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
     });
   });
 });

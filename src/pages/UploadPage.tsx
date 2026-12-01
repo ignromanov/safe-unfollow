@@ -1,5 +1,5 @@
 import { ErrorBoundary } from '@/components/ErrorBoundary';
-import { PageLoader } from '@/components/PageLoader';
+import { ResultsSkeleton } from '@/components/ResultsSkeleton';
 import { UploadZone } from '@/components/UploadZone';
 import { FILTER_PARAM, SOURCE_PARAM } from '@/hooks/useFilterFromUrl';
 import { useInstagramData } from '@/hooks/useInstagramData';
@@ -89,8 +89,10 @@ export function Component() {
   }, [uploadState.status, navigate, prefix, location.search]);
 
   // Show loader during redirect to prevent flash of upload page
+  // The hand-off to /results draws the skeleton /results itself starts with, so the two
+  // screens read as one continuous load rather than a spinner and then a different layout.
   if (uploadState.status === 'success') {
-    return <PageLoader />;
+    return <ResultsSkeleton />;
   }
 
   const handleUploadStart = (file: File) => {
