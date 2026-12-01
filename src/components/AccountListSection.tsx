@@ -13,7 +13,7 @@ import { FeedbackPrompt } from './FeedbackPrompt';
 import { PrefixedLink } from './PrefixedLink';
 import { AdSlot } from './ads/AdSlot';
 import { RemoveAdsLink } from '@/components/pro/RemoveAdsLink';
-import { RescuePlanBanner } from './RescuePlanBanner';
+import { ResultsRescueBanner } from './results/ResultsRescueBanner';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { ResultsExportControls } from './export/ResultsExportControls';
 import type { BadgeKey } from '@/core/types';
@@ -22,12 +22,17 @@ import { RESCUE_PLAN_BANNER_ENABLED } from '@/config/feature-flags';
 import { useAccountFiltering } from '@/hooks/useAccountFiltering';
 import { useUploadCaveats } from '@/hooks/useUploadCaveats';
 import type { UploadCaveatsState } from '@/hooks/useUploadCaveats';
-import type { CountsStatus } from '@/hooks/useAccountFiltering';
+import type { CountsStatus, ListStatus } from '@/hooks/useAccountFiltering';
 import { useTimeOnResults } from '@/hooks/useTimeOnResults';
 import { useFilterSteps } from '@/hooks/useFilterSteps';
 import { analytics } from '@/lib/analytics';
 import { claimProIntro } from '@/lib/pro/pro-intro';
-import { recordClearAll, recordEmptyResult, recordToggle } from '@/lib/stats/filter-session';
+import {
+  combinationOf,
+  recordClearAll,
+  recordEmptyResult,
+  recordToggle,
+} from '@/lib/stats/filter-session';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -113,6 +118,19 @@ function readiness(countsStatus: CountsStatus, caveats: UploadCaveatsState) {
     dateZones: initialReady ? caveats.dateZones : null,
     datesStale: initialReady && caveats.datesStale,
   };
+}
+
+/**
+ * Whether the chips' contextual counts belong to an earlier selection (they arrive after the
+ * toggle). Not while the list is in error: an engine that is down will not send them, and a
+ * skeleton that never resolves is a claim of progress nobody is making.
+ */
+function chipsPending(
+  candidateCountsFor: string | null,
+  filters: Set<BadgeKey>,
+  listStatus: ListStatus
+): boolean {
+  return listStatus !== 'error' && candidateCountsFor !== combinationOf(filters);
 }
 
 /**
@@ -399,13 +417,13 @@ export function AccountListSection({
 
       {/* Main Content Layout - grid for flexible banner positioning */}
       <div className="grid grid-cols-1 lg:grid-cols-[20rem_1fr] gap-6 md:gap-12">
-        {RESCUE_PLAN_BANNER_ENABLED && !isSample && (
-          <RescuePlanBanner
-            filterCounts={filterCounts}
-            totalCount={totalCount}
-            className="lg:order-first lg:col-span-2"
-          />
-        )}
+        <ResultsRescueBanner
+          enabled={RESCUE_PLAN_BANNER_ENABLED}
+          isSample={isSample}
+          countsStatus={countsStatus}
+          filterCounts={filterCounts}
+          totalCount={totalCount}
+        />
 
         {/* Filters Sidebar: what is applied stays on the page; choosing is a
             sheet on every viewport. A lit control in the option space cannot
@@ -449,7 +467,8 @@ export function AccountListSection({
                   onFiltersChange={setFilters}
                   filterCounts={filterCounts}
                   candidateCounts={candidateCounts}
-                  isFiltering={isFiltering}
+                  candidateCountsPending={chipsPending(candidateCountsFor, filters, listStatus)}
+                  countsLoading={countsStatus === 'loading'}
                   followRequestsUnreadable={followRequestsUnreadable}
                   truncatedRelationshipFile={truncatedRelationshipFile}
                 />
@@ -508,6 +527,7 @@ export function AccountListSection({
                 totalCount={totalCount}
                 filters={BADGE_ORDER.filter(badge => filters.has(badge))}
                 searchApplied={query.trim() !== ''}
+                blocked={listStatus !== 'ready'}
               />
             )}
           </div>

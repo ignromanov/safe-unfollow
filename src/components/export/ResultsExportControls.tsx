@@ -46,6 +46,11 @@ export interface ResultsExportControlsProps {
   filters: BadgeKey[];
   /** Whether a search narrowed the list; the query text never travels */
   searchApplied: boolean;
+  /**
+   * `indices` is not the answer for the current selection yet (`null` would export every
+   * account). The trigger stays focusable but does nothing: no build, no paywall, no event.
+   */
+  blocked?: boolean;
 }
 
 /**
@@ -68,6 +73,7 @@ export function ResultsExportControls({
   totalCount,
   filters,
   searchApplied,
+  blocked = false,
 }: ResultsExportControlsProps) {
   const { t, i18n } = useTranslation('results');
   const { isEnabled, isUnlocked } = useProExport();
@@ -244,7 +250,7 @@ export function ResultsExportControls({
   };
 
   const handleDownloadClick = (): void => {
-    if (isRunningRef.current) return;
+    if (blocked || isRunningRef.current) return;
     analytics.exportClick(isUnlocked);
     if (isUnlocked) {
       rememberExportModal({ modal: 'export', fileHash });
@@ -286,6 +292,7 @@ export function ResultsExportControls({
           onFocus={preloadModal}
           disabled={isBusy}
           aria-busy={isBusy}
+          aria-disabled={blocked || undefined}
           variant="default"
           className="h-auto min-h-11 gap-2 rounded-2xl px-4 py-2.5 font-bold"
         >

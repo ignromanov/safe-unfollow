@@ -687,4 +687,34 @@ describe('FilterChips Component', () => {
       expect(summary?.filtersUsed).toEqual({});
     });
   });
+
+  describe('loading states', () => {
+    const zeros = Object.fromEntries(Object.keys(defaultFilterCounts).map(k => [k, 0])) as Record<
+      BadgeKey,
+      number
+    >;
+
+    it('should show pill skeletons and disable nothing while candidate counts are pending', () => {
+      const { container } = render(
+        <FilterChips {...defaultProps} candidateCounts={zeros} candidateCountsPending />
+      );
+
+      expect(container.querySelectorAll('[aria-disabled="true"]')).toHaveLength(0);
+      expect(screen.getAllByTestId('count-pill-skeleton').length).toBeGreaterThan(0);
+    });
+
+    it('should draw option skeletons, not empty categories, while the all-time counts load', () => {
+      const { container } = render(
+        <FilterChips
+          {...defaultProps}
+          filterCounts={{} as Record<BadgeKey, number>}
+          countsLoading
+        />
+      );
+
+      expect(screen.getByTestId('filter-options-skeleton')).toBeInTheDocument();
+      expect(container.textContent).not.toMatch(/\d/);
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    });
+  });
 });

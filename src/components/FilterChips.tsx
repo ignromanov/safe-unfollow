@@ -34,7 +34,13 @@ interface FilterChipsProps {
    * disables an option, absence is no measurement at all and disables nothing.
    */
   candidateCounts: Record<BadgeKey, number> | null;
-  isFiltering?: boolean;
+  /**
+   * `candidateCounts` describes a previous selection (they arrive after the toggle): every pill
+   * is a skeleton and nothing is disabled on a count that is not for this selection.
+   */
+  candidateCountsPending?: boolean;
+  /** The all-time counts are not read yet: the grid is a skeleton, not eleven "empty" options. */
+  countsLoading?: boolean;
   /**
    * Marks the notFollowingBack chip as overstated (GH#41). The page-level
    * notice explains why; this is what connects the explanation to the number,
@@ -50,6 +56,7 @@ interface FilterChipsProps {
   truncatedRelationshipFile?: RelationshipSkew;
 }
 import { recordToggle } from '@/lib/stats/filter-session';
+import { CountPillSkeleton, FilterOptionsSkeleton } from './SkeletonLoader';
 import type { ReactNode } from 'react';
 import { memo, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -102,7 +109,8 @@ export const FilterChips = memo(function FilterChips({
   onFiltersChange,
   filterCounts,
   candidateCounts,
-  isFiltering: _isFiltering = false,
+  candidateCountsPending = false,
+  countsLoading = false,
   followRequestsUnreadable = false,
   truncatedRelationshipFile = 'not-applicable',
 }: FilterChipsProps) {
@@ -213,7 +221,7 @@ export const FilterChips = memo(function FilterChips({
     // to show. `undefined` is the state of every first paint, before the first
     // count resolves: no pill, and nothing disabled. A zero is a real
     // measurement — it renders, and it disables.
-    const contextual = candidateCounts?.[cfg.type];
+    const contextual = candidateCountsPending ? undefined : candidateCounts?.[cfg.type];
     const isUnavailable = !isActive && contextual === 0;
 
     // The count itself is the thing that is wrong, so the mark goes on the chip,
@@ -266,6 +274,7 @@ export const FilterChips = memo(function FilterChips({
       >
         <div className="flex items-center justify-between w-full">
           <span>{getBadgeIcon(cfg.type, isActive)}</span>
+          {candidateCountsPending && <CountPillSkeleton />}
           {contextual !== undefined && (
             <span
               className={`px-2 py-0.5 rounded-lg text-xs font-black ${
@@ -291,6 +300,8 @@ export const FilterChips = memo(function FilterChips({
       </button>
     );
   };
+
+  if (countsLoading) return <FilterOptionsSkeleton />;
 
   return (
     // No card chrome: this is the sheet's content, and the sheet is the card.

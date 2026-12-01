@@ -238,3 +238,27 @@ describe('AccountListSection — the search query stays on the screen', () => {
     expect(await (blob as Blob).text()).not.toContain('zzqueryzz');
   });
 });
+
+describe('AccountListSection — export waits for the list it would export', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    enableExport();
+  });
+
+  it('should not export the unfiltered list while the filtered list is pending', async () => {
+    const user = userEvent.setup();
+    mockUseAccountFiltering.mockReturnValue({
+      ...createFilteringMock(),
+      filters: new Set(['notFollowingBack']),
+      listStatus: 'loading',
+    } as never);
+    renderWithRouter(<AccountListSection {...defaultProps} />);
+
+    const trigger = screen.getByRole('button', { name: triggerLabel });
+    expect(trigger).toHaveAttribute('aria-disabled', 'true');
+    await user.click(trigger);
+
+    expect(buildExportSpy).not.toHaveBeenCalled();
+    expect(vi.mocked(downloadBlob)).not.toHaveBeenCalled();
+  });
+});
