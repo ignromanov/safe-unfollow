@@ -17,5 +17,9 @@
  * stats and the account list they came for, and AdSense is now the primary
  * surface — so it yields its grid slot to the ad. Component, hooks, i18n and its
  * four affiliate links are all retained: flip this back to `true` to restore it.
+ *
+ * ⛔ Flipping it also needs a Pro check in `ResultsRescueBanner`, in the same change:
+ * Privacy §5.4 promises Pro readers no affiliate promotion (velum-cdpo В5 §3), and
+ * today only this `false` keeps that promise.
  */
 export const RESCUE_PLAN_BANNER_ENABLED = false;

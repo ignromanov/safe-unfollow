@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-01
+
+### Changed
+
+- Pro replaces the one-time export (#373). Pro is a pass paid once for 30 days or
+  one year; it never renews. It unlocks the complete export file, and in the
+  browsers where it is active no ad script, consent tool or Google Analytics loads,
+  on the app and on `/docs` alike (#359, #360). The analysis stays free in full.
+- A Pro button in the header opens one Pro screen, which also shows whether Pro is
+  active; when a pass ends, a banner says so until it is dismissed (#362). A key is checked at most
+  once a day and keeps working offline for seven days (#350).
+- Every Download asks for a format first — CSV, JSON or HTML report. The free sample
+  is the first 10 accounts in any format (#367).
+- Anyone who bought the one-time export keeps the terms it was sold under, including
+  its 30-day refund window. Their key does not expire, now includes every Pro
+  feature, and works in up to 30 browsers (#370, #371, #372).
+- The Terms and the Privacy Policy describe Pro passes, the 14-day refund, and what
+  Dodo Payments receives when a key is activated or checked (#370).
+- `/results` and `/sample` show a loading state while counts and the list are read,
+  instead of zeros or the unfiltered list (#365).
+- The homepage loads about 40% less JavaScript up front (#364).
+
+### Analytics
+
+- New events record where the Pro screen was opened from and which pass is
+  checked out. A `pro_visit` event marks each visit by a browser with Pro, with
+  the pass type and roughly how many days passed since the previous one; no key,
+  purchase date or export content is sent (#361).
+
+### Fixed
+
+- Clearing your data now waits for the browser to finish deleting it, and says so
+  if it cannot, instead of showing results for a file that is gone (#368).
+- The app's structured data points its release notes at `/docs/roadmap` and its
+  author at the canonical person record (#355, #357).
+
 ## [1.7.1] - 2026-11-19
 
 ### Changed
