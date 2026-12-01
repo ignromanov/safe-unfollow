@@ -174,7 +174,7 @@
   },
   "export": {
     "trigger": "Ekspor",
-    "freeHint": "Gratis — laporan dengan {{rows}} akun pertama",
+    "freeHint": "Gratis: {{rows}} akun pertama, dalam format apa pun",
     "paywall": {
       "listLabel": "akun sesuai filter ini",
       "legendSample": "Sudah milik Anda — {{rows}} pertama",
@@ -262,9 +262,9 @@
       "error": "Ekspor gagal. Silakan coba lagi.",
       "recommended": "Disarankan",
       "download": "Unduh",
-      "downloadSample": "Unduh {{rows}} baris gratis",
-      "upgrade": "File lengkap — dengan Pro",
-      "sampleNote": "Gratis: {{rows}} akun pertama dari {{count}}. Dengan Pro: semuanya.",
+      "downloadSample": "Unduh {{rows}} pertama gratis",
+      "upgrade": "Dapatkan ekspor lengkap dengan Pro",
+      "sampleNote": "Gratis: {{rows}} akun pertama dari {{count}}. Dengan Pro: semua {{count}}.",
       "savedSampleBody": "{{filename}} — {{rows}} akun pertama dari {{total}}."
     },
     "report": {
@@ -296,7 +296,7 @@
         "body": "File ini memuat {{shown}} dari {{total}} akun. Ekspor lengkap memuat semuanya.",
         "more": "+{{count}} lagi di ekspor lengkap",
         "cta": "Dapatkan ekspor lengkap",
-        "ctaSub": "Di SafeUnfollow: Ekspor › Buka ekspor. Sekali bayar, tanpa langganan."
+        "ctaSub": "Di SafeUnfollow: Ekspor › Dapatkan ekspor lengkap dengan Pro. Sekali bayar, tanpa perpanjangan otomatis."
       },
       "privacyLine": "SafeUnfollow membuat laporan ini di browser dan tidak pernah mengirim ekspor Instagram yang menjadi sumbernya ke mana pun."
     }

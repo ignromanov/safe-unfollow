@@ -174,7 +174,7 @@
   },
   "export": {
     "trigger": "Exportieren",
-    "freeHint": "Kostenlos — ein Bericht mit den ersten {{rows}} Konten",
+    "freeHint": "Kostenlos: die ersten {{rows}} Konten, in jedem Format",
     "paywall": {
       "listLabel": "Konten in dieser Auswahl",
       "legendSample": "Schon deins — die ersten {{rows}}",
@@ -262,9 +262,9 @@
       "error": "Export fehlgeschlagen. Bitte versuche es erneut.",
       "recommended": "Empfohlen",
       "download": "Herunterladen",
-      "downloadSample": "{{rows}} Zeilen kostenlos herunterladen",
-      "upgrade": "Vollständige Datei — mit Pro",
-      "sampleNote": "Kostenlos: die ersten {{rows}} von {{count}} Konten. Mit Pro: alle.",
+      "downloadSample": "Die ersten {{rows}} kostenlos herunterladen",
+      "upgrade": "Vollständigen Export mit Pro holen",
+      "sampleNote": "Kostenlos: die ersten {{rows}} von {{count}} Konten. Mit Pro: alle {{count}}.",
       "savedSampleBody": "{{filename}} — die ersten {{rows}} von {{total}} Konten."
     },
     "report": {
@@ -296,7 +296,7 @@
         "body": "Diese Datei listet {{shown}} von {{total}} Konten. Der vollständige Export enthält alle.",
         "more": "+{{count}} weitere im vollständigen Export",
         "cta": "Vollständigen Export holen",
-        "ctaSub": "In SafeUnfollow: Exportieren › Export freischalten. Einmal zahlen, kein Abo."
+        "ctaSub": "In SafeUnfollow: Exportieren › Vollständigen Export mit Pro holen. Eine Zahlung, keine automatische Verlängerung."
       },
       "privacyLine": "SafeUnfollow hat diesen Bericht in einem Browser erstellt und den zugrunde liegenden Instagram-Export nirgendwohin gesendet."
     }
