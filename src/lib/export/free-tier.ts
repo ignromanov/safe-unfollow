@@ -67,7 +67,7 @@ export function isFreeExportCapped(indices: number[] | null, totalCount: number)
 }
 
 /**
- * How many rows the free report renders, or `null` for all of them.
+ * How many rows the free file holds, in any format, or `null` for all of them.
  *
  * Derived from `isFreeExportCapped` rather than deciding for itself, because
  * the two answers have to agree by construction: a view that gets no paywall
@@ -77,7 +77,9 @@ export function isFreeExportCapped(indices: number[] | null, totalCount: number)
  * A limit rather than a slice of indices: the report builder is handed the whole
  * view and picks the rows itself, in report order, because only it knows which
  * section each account lands in and every section heading keeps its full count.
+ * CSV and JSON have no sections, so their builders keep the head of the file
+ * (`limitExportView` in data.ts).
  */
-export function freeReportSampleLimit(indices: number[] | null, totalCount: number): number | null {
+export function freeSampleLimit(indices: number[] | null, totalCount: number): number | null {
   return isFreeExportCapped(indices, totalCount) ? FREE_EXPORT_ROWS : null;
 }

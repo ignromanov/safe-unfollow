@@ -586,8 +586,9 @@ export const analytics = {
   // and no paywall was shown, because there was nothing left to sell.
   // `export_format`, not `format`: upload events use `format` for the archive's
   // shape, where 'html' means an HTML Instagram export. 'csv' stays in the type
-  // for the event's history — the free sample has been HTML since GH#286 PR-3.
-  freeExportDownload: (capped: boolean, exportFormat: 'html' | 'csv') => {
+  // The free sample was HTML-only from GH#286 PR-3 until v1.8 · 11 let the reader
+  // choose. Typed by the closed union, never a free string (velum-cdpo, 2026-12-01).
+  freeExportDownload: (capped: boolean, exportFormat: ExportFileFormat) => {
     trackEvent(AnalyticsEvents.FREE_EXPORT_DOWNLOAD, { capped, export_format: exportFormat });
   },
 

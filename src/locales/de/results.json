@@ -174,11 +174,7 @@
   },
   "export": {
     "trigger": "Exportieren",
-    "freeHint": "Kostenlos — ein Bericht mit den ersten {{rows}} Konten",
-    "saved": {
-      "capped": "{{filename}} gespeichert — die ersten {{rows}} von {{total}} Konten",
-      "full": "{{filename}} gespeichert — alle {{total}} Konten"
-    },
+    "freeHint": "Kostenlos: die ersten {{rows}} Konten, in jedem Format",
     "paywall": {
       "listLabel": "Konten in dieser Auswahl",
       "legendSample": "Schon deins — die ersten {{rows}}",
@@ -244,13 +240,13 @@
       "planMeta": "{{plan}} · in diesem Browser"
     },
     "dialog": {
-      "title": "Konten exportieren",
+      "title": "Format wählen",
       "rowCount": "{{count}} Konten werden exportiert",
-      "csv": "CSV herunterladen",
-      "json": "JSON herunterladen",
+      "csv": "Tabelle (CSV)",
+      "json": "JSON",
       "csvHint": "Öffnet sich in Excel, Google Sheets und Numbers",
       "jsonHint": "Für Skripte und eigene Tools",
-      "html": "Bericht herunterladen",
+      "html": "Bericht (HTML)",
       "htmlHint": "Öffnet sich im Browser auf Handy oder Computer. Drucke ihn, um ein PDF zu speichern.",
       "htmlCeiling": "Der Bericht listet bis zu {{max}} Konten. Die CSV enthält alle {{count}}.",
       "datesNote": "Ein leeres Datum heißt, dass wir in deiner Datei für dieses Konto kein Datum gefunden haben.",
@@ -263,7 +259,13 @@
       "savedWhere": "Schau in deinem Downloads-Ordner nach. Auf dem iPhone findest du sie unter „Dateien › Downloads“.",
       "done": "Fertig",
       "again": "Erneut exportieren",
-      "error": "Export fehlgeschlagen. Bitte versuche es erneut."
+      "error": "Export fehlgeschlagen. Bitte versuche es erneut.",
+      "recommended": "Empfohlen",
+      "download": "Herunterladen",
+      "downloadSample": "Die ersten {{rows}} kostenlos herunterladen",
+      "upgrade": "Vollständigen Export mit Pro holen",
+      "sampleNote": "Kostenlos: die ersten {{rows}} von {{count}} Konten. Mit Pro: alle {{count}}.",
+      "savedSampleBody": "{{filename}} — die ersten {{rows}} von {{total}} Konten."
     },
     "report": {
       "title": "SafeUnfollow-Bericht",
@@ -294,7 +296,7 @@
         "body": "Diese Datei listet {{shown}} von {{total}} Konten. Der vollständige Export enthält alle.",
         "more": "+{{count}} weitere im vollständigen Export",
         "cta": "Vollständigen Export holen",
-        "ctaSub": "In SafeUnfollow: Exportieren › Export freischalten. Einmal zahlen, kein Abo."
+        "ctaSub": "In SafeUnfollow: Exportieren › Vollständigen Export mit Pro holen. Eine Zahlung, keine automatische Verlängerung."
       },
       "privacyLine": "SafeUnfollow hat diesen Bericht in einem Browser erstellt und den zugrunde liegenden Instagram-Export nirgendwohin gesendet."
     }

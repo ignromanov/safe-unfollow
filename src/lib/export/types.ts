@@ -10,9 +10,14 @@ export type ExportFormat = 'csv' | 'json' | 'html';
  * What the worker is asked to build. A union of per-format shapes, not a bare
  * format, so a later format can carry its own options without every other
  * format growing optional fields.
+ *
+ * `sampleLimit` is required, not optional, for the same reason the report's is: a
+ * caller that forgot it would hand a free reader the whole file. `null` = all rows.
  */
 export type ExportRequest =
-  { format: 'csv' } | { format: 'json' } | { format: 'html'; report: ReportContext };
+  | { format: 'csv'; sampleLimit: number | null }
+  | { format: 'json'; sampleLimit: number | null }
+  | { format: 'html'; report: ReportContext };
 
 /**
  * Closes a switch over a format. The `never` parameter turns a forgotten case

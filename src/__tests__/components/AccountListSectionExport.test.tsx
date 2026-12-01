@@ -157,6 +157,8 @@ describe('AccountListSection — export trigger placement', () => {
     );
 
     await user.click(screen.getByRole('button', { name: triggerLabel }));
+    // v1.8 · 11: the format dialog first; its first button downloads, free or paid.
+    await user.click(await screen.findByRole('button', { name: /^Download/ }));
 
     await waitFor(() => expect(vi.mocked(downloadBlob)).toHaveBeenCalled());
     const [, name] = vi.mocked(downloadBlob).mock.calls[0];
@@ -226,9 +228,8 @@ describe('AccountListSection — the search query stays on the screen', () => {
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
     await user.click(screen.getByRole('button', { name: triggerLabel }));
-    await user.click(
-      await screen.findByRole('button', { name: new RegExp(resultsEN.export.dialog.html, 'i') })
-    );
+    // The report is preselected in the format dialog (v1.8 · 11).
+    await user.click(await screen.findByRole('button', { name: resultsEN.export.dialog.download }));
 
     await waitFor(() => expect(vi.mocked(downloadBlob)).toHaveBeenCalled());
     const args = vi.mocked(buildReportContext).mock.calls[0];

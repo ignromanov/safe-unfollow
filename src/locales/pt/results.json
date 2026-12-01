@@ -174,11 +174,7 @@
   },
   "export": {
     "trigger": "Exportar",
-    "freeHint": "Grátis — um relatório com as primeiras {{rows}} contas",
-    "saved": {
-      "capped": "{{filename}} salvo — as primeiras {{rows}} de {{total}} contas",
-      "full": "{{filename}} salvo — todas as {{total}} contas"
-    },
+    "freeHint": "Grátis: as primeiras {{rows}} contas, em qualquer formato",
     "paywall": {
       "listLabel": "contas neste filtro",
       "legendSample": "Já é seu — as primeiras {{rows}}",
@@ -244,13 +240,13 @@
       "planMeta": "{{plan}} · neste navegador"
     },
     "dialog": {
-      "title": "Exportar contas",
+      "title": "Escolha um formato",
       "rowCount": "{{count}} contas serão exportadas",
-      "csv": "Baixar CSV",
-      "json": "Baixar JSON",
+      "csv": "Planilha (CSV)",
+      "json": "JSON",
       "csvHint": "Abre no Excel, Google Sheets e Numbers",
       "jsonHint": "Para scripts e suas próprias ferramentas",
-      "html": "Baixar relatório",
+      "html": "Relatório (HTML)",
       "htmlHint": "Abre no navegador do celular ou do computador. Imprima para salvar em PDF.",
       "htmlCeiling": "O relatório lista até {{max}} contas. O CSV tem todas as {{count}}.",
       "datesNote": "Uma data em branco significa que não encontramos data para essa conta no seu arquivo.",
@@ -263,7 +259,13 @@
       "savedWhere": "Veja na sua pasta Downloads. No iPhone, procure em Arquivos › Downloads.",
       "done": "Concluído",
       "again": "Exportar de novo",
-      "error": "A exportação falhou. Tente novamente."
+      "error": "A exportação falhou. Tente novamente.",
+      "recommended": "Recomendado",
+      "download": "Baixar",
+      "downloadSample": "Baixar as primeiras {{rows}} grátis",
+      "upgrade": "Obter a exportação completa com Pro",
+      "sampleNote": "Grátis: as primeiras {{rows}} de {{count}} contas. Com Pro: todas as {{count}}.",
+      "savedSampleBody": "{{filename}} — as primeiras {{rows}} de {{total}} contas."
     },
     "report": {
       "title": "Relatório do SafeUnfollow",
@@ -294,7 +296,7 @@
         "body": "Este arquivo lista {{shown}} de {{total}} contas. A exportação completa tem todas.",
         "more": "+{{count}} na exportação completa",
         "cta": "Obter a exportação completa",
-        "ctaSub": "No SafeUnfollow: Exportar › Desbloquear exportação. Pagamento único, sem assinatura."
+        "ctaSub": "No SafeUnfollow: Exportar › Obter a exportação completa com Pro. Um pagamento, sem renovação automática."
       },
       "privacyLine": "O SafeUnfollow criou este relatório em um navegador e nunca enviou para lugar nenhum a exportação do Instagram que deu origem a ele."
     }

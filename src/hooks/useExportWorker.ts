@@ -39,11 +39,11 @@ async function buildOnMainThread(
   switch (request.format) {
     case 'csv': {
       const { buildExportCsv } = await import('@/lib/export/csv');
-      return buildExportCsv(fileHash, indices, totalCount, onProgress);
+      return buildExportCsv(fileHash, indices, totalCount, onProgress, request.sampleLimit);
     }
     case 'json': {
       const { buildExportJson } = await import('@/lib/export/json');
-      return buildExportJson(fileHash, indices, totalCount, onProgress);
+      return buildExportJson(fileHash, indices, totalCount, onProgress, request.sampleLimit);
     }
     case 'html': {
       const { buildExportHtml } = await import('@/lib/export/html');

@@ -174,11 +174,7 @@
   },
   "export": {
     "trigger": "Dışa aktar",
-    "freeHint": "Ücretsiz — ilk {{rows}} hesabı içeren rapor",
-    "saved": {
-      "capped": "{{filename}} kaydedildi — {{total}} hesabın ilk {{rows}} hesabı",
-      "full": "{{filename}} kaydedildi — {{total}} hesabın tamamı"
-    },
+    "freeHint": "Ücretsiz: ilk {{rows}} hesap, istediğin biçimde",
     "paywall": {
       "listLabel": "hesap bu filtreye uyuyor",
       "legendSample": "Sende — ilk {{rows}}",
@@ -244,13 +240,13 @@
       "planMeta": "{{plan}} · bu tarayıcıda"
     },
     "dialog": {
-      "title": "Hesapları dışa aktar",
+      "title": "Bir biçim seç",
       "rowCount": "{{count}} hesap dışa aktarılacak",
-      "csv": "CSV indir",
-      "json": "JSON indir",
+      "csv": "Tablo (CSV)",
+      "json": "JSON",
       "csvHint": "Excel, Google E-Tablolar ve Numbers ile açılır",
       "jsonHint": "Betikler ve kendi araçların için",
-      "html": "Raporu indir",
+      "html": "Rapor (HTML)",
       "htmlHint": "Telefonda ya da bilgisayarda tarayıcıda açılır. PDF olarak kaydetmek için yazdır.",
       "htmlCeiling": "Rapor en fazla {{max}} hesap listeler. CSV'de {{count}} hesabın tamamı var.",
       "datesNote": "Boş bir tarih, dosyanda o hesap için tarih bulamadığımız anlamına gelir.",
@@ -263,7 +259,13 @@
       "savedWhere": "İndirilenler klasörüne bak. iPhone’da Dosyalar › İndirilenler içinde.",
       "done": "Tamam",
       "again": "Yeniden dışa aktar",
-      "error": "Dışa aktarma başarısız oldu. Lütfen tekrar deneyin."
+      "error": "Dışa aktarma başarısız oldu. Lütfen tekrar deneyin.",
+      "recommended": "Önerilen",
+      "download": "İndir",
+      "downloadSample": "İlk {{rows}} hesabı ücretsiz indir",
+      "upgrade": "Pro ile tam dışa aktarmayı al",
+      "sampleNote": "Ücretsiz: {{count}} hesabın ilk {{rows}} hesabı. Pro ile: {{count}} hesabın tamamı.",
+      "savedSampleBody": "{{filename}} — {{total}} hesabın ilk {{rows}} hesabı."
     },
     "report": {
       "title": "SafeUnfollow raporu",
@@ -294,7 +296,7 @@
         "body": "Bu dosyada {{total}} hesaptan {{shown}} hesap var. Tam dışa aktarmada hepsi var.",
         "more": "Tam dışa aktarmada +{{count}} hesap daha",
         "cta": "Tam dışa aktarmayı al",
-        "ctaSub": "SafeUnfollow'da: Dışa aktar › Dışa aktarmayı aç. Tek ödeme, abonelik yok."
+        "ctaSub": "SafeUnfollow'da: Dışa aktar › Pro ile tam dışa aktarmayı al. Tek ödeme, otomatik yenileme yok."
       },
       "privacyLine": "SafeUnfollow bu raporu bir tarayıcıda oluşturdu ve dayandığı Instagram dışa aktarımını hiçbir yere göndermedi."
     }

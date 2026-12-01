@@ -174,11 +174,7 @@
   },
   "export": {
     "trigger": "Ekspor",
-    "freeHint": "Gratis — laporan dengan {{rows}} akun pertama",
-    "saved": {
-      "capped": "{{filename}} tersimpan — {{rows}} akun pertama dari {{total}}",
-      "full": "{{filename}} tersimpan — semua {{total}} akun"
-    },
+    "freeHint": "Gratis: {{rows}} akun pertama, dalam format apa pun",
     "paywall": {
       "listLabel": "akun sesuai filter ini",
       "legendSample": "Sudah milik Anda — {{rows}} pertama",
@@ -244,13 +240,13 @@
       "planMeta": "{{plan}} · di browser ini"
     },
     "dialog": {
-      "title": "Ekspor akun",
+      "title": "Pilih format",
       "rowCount": "{{count}} akun akan diekspor",
-      "csv": "Unduh CSV",
-      "json": "Unduh JSON",
+      "csv": "Spreadsheet (CSV)",
+      "json": "JSON",
       "csvHint": "Bisa dibuka di Excel, Google Sheets, dan Numbers",
       "jsonHint": "Untuk skrip dan alat Anda sendiri",
-      "html": "Unduh laporan",
+      "html": "Laporan (HTML)",
       "htmlHint": "Bisa dibuka di browser ponsel atau komputer. Cetak untuk menyimpannya sebagai PDF.",
       "htmlCeiling": "Laporan memuat hingga {{max}} akun. CSV memuat seluruh {{count}} akun.",
       "datesNote": "Tanggal kosong berarti kami tidak menemukan tanggal untuk akun itu di file Anda.",
@@ -263,7 +259,13 @@
       "savedWhere": "Cek folder Unduhan Anda. Di iPhone, lihat di File › Unduhan.",
       "done": "Selesai",
       "again": "Ekspor lagi",
-      "error": "Ekspor gagal. Silakan coba lagi."
+      "error": "Ekspor gagal. Silakan coba lagi.",
+      "recommended": "Disarankan",
+      "download": "Unduh",
+      "downloadSample": "Unduh {{rows}} pertama gratis",
+      "upgrade": "Dapatkan ekspor lengkap dengan Pro",
+      "sampleNote": "Gratis: {{rows}} akun pertama dari {{count}}. Dengan Pro: semua {{count}}.",
+      "savedSampleBody": "{{filename}} — {{rows}} akun pertama dari {{total}}."
     },
     "report": {
       "title": "Laporan SafeUnfollow",
@@ -294,7 +296,7 @@
         "body": "File ini memuat {{shown}} dari {{total}} akun. Ekspor lengkap memuat semuanya.",
         "more": "+{{count}} lagi di ekspor lengkap",
         "cta": "Dapatkan ekspor lengkap",
-        "ctaSub": "Di SafeUnfollow: Ekspor › Buka ekspor. Sekali bayar, tanpa langganan."
+        "ctaSub": "Di SafeUnfollow: Ekspor › Dapatkan ekspor lengkap dengan Pro. Sekali bayar, tanpa perpanjangan otomatis."
       },
       "privacyLine": "SafeUnfollow membuat laporan ini di browser dan tidak pernah mengirim ekspor Instagram yang menjadi sumbernya ke mana pun."
     }

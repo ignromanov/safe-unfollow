@@ -7,7 +7,7 @@
 import type { BadgeKey, BadgeMap, DateZone, DateZones } from '@/core/types';
 import { datedSeconds } from '@/lib/follow-dates';
 import { indexedDBService } from '@/lib/indexeddb/indexeddb-service';
-import { getExportRowCount, iterateAccountsForExport } from './data';
+import { getExportRowCount, iterateAccountsForExport, limitExportView } from './data';
 import { EXPORT_DATE_BADGES, toIsoDay } from './dates';
 import type { ExportProgressCallback } from './types';
 
@@ -60,14 +60,17 @@ function buildCsvRow(username: string, badges: BadgeMap, zones: DateZones | null
 
 /**
  * Builds a CSV Blob for the given (already filtered) account indices.
- * `indices === null` means "export all accounts".
+ * `indices === null` means "export all accounts". `sampleLimit` keeps only the head of
+ * the file — the free sample (v1.8 · 11 · выбор формата).
  */
 export async function buildExportCsv(
   fileHash: string,
-  indices: number[] | null,
-  totalCount: number,
-  onProgress?: ExportProgressCallback
+  allIndices: number[] | null,
+  allCount: number,
+  onProgress?: ExportProgressCallback,
+  sampleLimit: number | null = null
 ): Promise<Blob> {
+  const { indices, totalCount } = limitExportView(allIndices, allCount, sampleLimit);
   const header = [
     'username',
     'href',

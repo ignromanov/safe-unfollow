@@ -77,7 +77,6 @@ describe('ResultsExportControls when a modal chunk fails', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     sessionStorage.clear();
     reloadPending = false;
-    // 42 rows against a 10-row free tier: capped, so the Pro sheet is what opens.
     buildExport.mockResolvedValue(new Blob(['<!doctype html>']));
   });
 
@@ -102,18 +101,19 @@ describe('ResultsExportControls when a modal chunk fails', () => {
     expect(screen.getByRole('button', { name: resultsEN.export.trigger })).toBeInTheDocument();
   });
 
-  // Written before the sheet is asked for, so a sheet chunk that fails and reloads the page
-  // still comes back against the sample already on disk.
-  it('writes the open sheet down, with its receipt, before asking for it', async () => {
-    asReader(false);
+  // Written before the dialog is asked for, so the reload this failure triggers reopens it
+  // for every reader — a free one too, since v1.8 · 11 — and nothing was built to lose.
+  it.each([true, false])(
+    'writes the format dialog down before asking for it (unlocked: %s)',
+    async isUnlocked => {
+      asReader(isUnlocked);
 
-    await clickExport();
-    await waitFor(() => expect(vi.mocked(openProSheet)).toHaveBeenCalledWith('export', 42));
+      await clickExport();
+      await waitFor(() => expect(analytics.errorBoundary).toHaveBeenCalled());
 
-    expect(takeExportResume('hash1')).toEqual({
-      modal: 'paywall',
-      fileHash: 'hash1',
-      saved: expect.objectContaining({ total: 42, capped: true }),
-    });
-  });
+      expect(takeExportResume('hash1')).toEqual({ modal: 'format', fileHash: 'hash1' });
+      expect(buildExport).not.toHaveBeenCalled();
+      expect(vi.mocked(openProSheet)).not.toHaveBeenCalled();
+    }
+  );
 });

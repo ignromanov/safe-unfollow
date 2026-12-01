@@ -95,14 +95,16 @@ describe('paywall price copy', () => {
 describe('paywall sample-size copy', () => {
   it('interpolates the row cap rather than hardcoding it', () => {
     for (const language of SUPPORTED_LANGUAGES) {
-      // `export.saved.capped` names the file the free-tier click just wrote
-      // and interpolates the same FREE_EXPORT_ROWS constant. It is now the only
-      // place in this flow that states the cap in a sentence, so it carries the
-      // whole guard: the hero pair renders its numerals from the constant and
-      // from props, which no locale can drift.
-      const savedCapped = String(bundleFor(language).export.saved.capped);
-      expect(savedCapped, `${language} export.saved.capped`).toContain('{{rows}}');
-      expect(savedCapped, `${language} export.saved.capped`).toContain('{{total}}');
+      // The format dialog states the cap three times since v1.8 · 11: on the free
+      // button, in the note under the title, and on the receipt naming the file the
+      // free download just wrote. All three interpolate FREE_EXPORT_ROWS.
+      const dialog = bundleFor(language).export.dialog;
+      expect(String(dialog.downloadSample), `${language} downloadSample`).toContain('{{rows}}');
+      expect(String(dialog.sampleNote), `${language} sampleNote`).toContain('{{rows}}');
+      expect(String(dialog.sampleNote), `${language} sampleNote`).toContain('{{count}}');
+      const savedCapped = String(dialog.savedSampleBody);
+      expect(savedCapped, `${language} savedSampleBody`).toContain('{{rows}}');
+      expect(savedCapped, `${language} savedSampleBody`).toContain('{{total}}');
 
       // The third placeholder, guarded for a different reason than the other
       // two. `{{filename}}` is the only value on this screen the *user*
@@ -110,7 +112,7 @@ describe('paywall sample-size copy', () => {
       // over. A locale that drops the placeholder does not merely lose the
       // filename — it loses the isolation with it, and the sentence stops
       // naming the file it exists to name.
-      expect(savedCapped, `${language} export.saved.capped`).toContain('{{filename}}');
+      expect(savedCapped, `${language} savedSampleBody`).toContain('{{filename}}');
 
       // `gap` is the one line that survives the bar being hidden from assistive
       // technology, so it is the only statement of the boundary a screen reader
