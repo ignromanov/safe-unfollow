@@ -21,7 +21,7 @@ We're excited to announce **v1.5.0** — a major internationalization milestone 
 | Deutsch          | de   | —   |
 | Português        | pt   | —   |
 | Türkçe           | tr   | —   |
-| हिन्दी           | hi   | —   |
+| हिन्दी            | hi   | —   |
 | Bahasa Indonesia | id   | —   |
 | 日本語           | ja   | —   |
 | العربية          | ar   | ✅  |
