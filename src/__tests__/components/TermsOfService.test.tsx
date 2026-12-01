@@ -137,7 +137,7 @@ describe('TermsOfService', () => {
       render(<TermsOfService {...defaultProps} />);
 
       expect(
-        screen.getByText(/bought the one-time export before December 1, 2026/i)
+        screen.getByText(/If you bought the one-time export, your purchase keeps/)
       ).toHaveTextContent(/keeps the terms it was sold under, including its 30-day refund window/i);
     });
 
@@ -147,8 +147,19 @@ describe('TermsOfService', () => {
       render(<TermsOfService {...defaultProps} />);
 
       expect(
-        screen.getByText(/bought the one-time export before December 1, 2026/i)
+        screen.getByText(/If you bought the one-time export, your purchase keeps/)
       ).toHaveTextContent(/It works in up to 30 browsers\./);
+    });
+
+    // The clause has no cut-off date. The one-time export stops being sold when the
+    // pass release goes live, so a date can only drift from that moment: a $7 sale
+    // between the date and the retirement would fall under no clause (velum-cdpo).
+    it('should not tie the one-time export clause to a calendar date', () => {
+      render(<TermsOfService {...defaultProps} />);
+
+      expect(
+        screen.getByText(/If you bought the one-time export, your purchase keeps/)
+      ).not.toHaveTextContent(/\bbefore\b/i);
     });
 
     it('should route refunds to the address the Pro sheet gives the buyer', () => {
