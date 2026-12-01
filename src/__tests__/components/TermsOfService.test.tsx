@@ -141,6 +141,16 @@ describe('TermsOfService', () => {
       ).toHaveTextContent(/keeps the terms it was sold under, including its 30-day refund window/i);
     });
 
+    // The keys sold as the one-time export were raised to 30 activations in Dodo
+    // (operator, 2026-12-01). The limit lives in Dodo; this clause is its promise.
+    it('should tell a buyer of the one-time export how many browsers the key covers', () => {
+      render(<TermsOfService {...defaultProps} />);
+
+      expect(
+        screen.getByText(/bought the one-time export before December 1, 2026/i)
+      ).toHaveTextContent(/It works in up to 30 browsers\./);
+    });
+
     it('should route refunds to the address the Pro sheet gives the buyer', () => {
       render(<TermsOfService {...defaultProps} />);
 

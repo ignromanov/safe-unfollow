@@ -131,7 +131,7 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
           <p className="text-muted-foreground mt-4">
             If you bought the one-time export before December 1, 2026, your purchase keeps the terms
             it was sold under, including its 30-day refund window. It does not expire, and it now
-            includes every Pro feature.
+            includes every Pro feature. It works in up to 30 browsers.
           </p>
         </section>
 
