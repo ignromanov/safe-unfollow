@@ -22,6 +22,7 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
   const deleteTriggerRef = useRef<HTMLButtonElement>(null);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const descId = useId();
 
@@ -36,6 +37,19 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
       if (event.key === 'Escape') {
         setClearDialogOpen(false);
         deleteTriggerRef.current?.focus();
+        return;
+      }
+      // aria-modal promises a modal: wrap Tab at the dialog's edges so focus never
+      // reaches the page behind the overlay.
+      if (event.key !== 'Tab') return;
+      const buttons = dialogRef.current?.querySelectorAll<HTMLButtonElement>('button');
+      const first = buttons?.[0];
+      const last = buttons?.[buttons.length - 1];
+      if (!first || !last) return;
+      const edge = event.shiftKey ? first : last;
+      if (document.activeElement === edge || !dialogRef.current?.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
       }
     };
 
@@ -112,6 +126,7 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
                   }}
                 >
                   <div
+                    ref={dialogRef}
                     role="alertdialog"
                     aria-modal="true"
                     aria-labelledby={titleId}

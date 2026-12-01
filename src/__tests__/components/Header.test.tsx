@@ -152,6 +152,23 @@ describe('HeaderV2', () => {
       const buttons = screen.getAllByRole('button');
       expect(buttons.length).toBeGreaterThan(0);
     });
+
+    it('should keep Tab focus inside the delete dialog', () => {
+      renderWithRouter(<Header hasData={true} />);
+      fireEvent.click(screen.getByText(commonEN.buttons.delete).closest('button')!);
+
+      const dialog = screen.getByRole('alertdialog');
+      const cancel = screen.getByText(commonEN.buttons.cancel).closest('button')!;
+      const confirm = screen.getByText(commonEN.buttons.clearData).closest('button')!;
+      expect(document.activeElement).toBe(cancel);
+
+      fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+      expect(document.activeElement).toBe(confirm);
+
+      fireEvent.keyDown(document, { key: 'Tab' });
+      expect(document.activeElement).toBe(cancel);
+      expect(dialog.contains(document.activeElement)).toBe(true);
+    });
   });
 
   describe('when rendered under a language prefix', () => {
