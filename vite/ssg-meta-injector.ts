@@ -297,10 +297,9 @@ function escapeHtml(text: string): string {
  * Special meta tags for 404 page (not in meta.json)
  */
 const NOT_FOUND_META: Record<string, string> = {
-  title: 'Page Not Found | Instagram Unfollow Tracker',
+  title: 'Page Not Found | SafeUnfollow.app',
   description: "The page you're looking for doesn't exist. It might have been moved or deleted.",
   ogTitle: 'Page Not Found',
-  keywords: '404, not found, instagram unfollow tracker',
   twitterDescription: "The page you're looking for doesn't exist.",
 };
 
@@ -374,7 +373,6 @@ export async function injectLocalizedMeta(
   const metaTags = loadMetaJson(currentLang, rootDir, normalizedRoute);
   const escapedTitle = escapeHtml(metaTags.title || 'Instagram Unfollowers');
   const escapedDescription = escapeHtml(metaTags.description || '');
-  const escapedKeywords = escapeHtml(metaTags.keywords || '');
   const escapedOgTitle = escapeHtml(metaTags.ogTitle || metaTags.title || '');
   const escapedTwitterDesc = escapeHtml(metaTags.twitterDescription || metaTags.description || '');
   const localeCode = getLocaleCode(currentLang);
@@ -468,12 +466,6 @@ export async function injectLocalizedMeta(
   // 2a. Make <meta name="robots"> agree with the X-Robots-Tag header for this path (GH#257).
   // Unlike its neighbours this one throws when its anchor is absent — see applyRobotsMeta.
   html = applyRobotsMeta(html, basePath, noindexRoutes);
-
-  // 3. Replace <meta name="keywords">
-  html = html.replace(
-    /<meta\s+name="keywords"\s+content="[^"]*"/,
-    `<meta name="keywords" content="${escapedKeywords}"`
-  );
 
   // 4. Replace <meta property="og:title">
   html = html.replace(

@@ -25,6 +25,10 @@ const FOUNDER_ID = 'https://lasipan.cc/#person';
 const SOFTWARE_ID = `${BASE}/#software`;
 const WEBSITE_ID = `${BASE}/#website`;
 
+/** lumen-cro's names (#380): one name and one alias list on all three nodes. */
+const ENTITY_NAME = 'SafeUnfollow.app';
+const ALIASES = ['SafeUnfollow', 'Safe Unfollow', 'Safe Unfollow app'];
+
 type Node = Record<string, unknown> & { '@type': string; '@id': string };
 
 function scriptsAt(path: string): NodeListOf<HTMLScriptElement> {
@@ -95,12 +99,21 @@ describe('OrganizationSchema', () => {
   describe('Organization', () => {
     const org = () => node(graphAt('/'), 'Organization');
 
-    it('is the one organisation, named SafeUnfollow', () => {
+    it('is the one organisation, named SafeUnfollow.app', () => {
       expect(org()['@id']).toBe(ORGANIZATION_ID);
-      expect(org().name).toBe('SafeUnfollow');
+      expect(org().name).toBe(ENTITY_NAME);
       expect(org().url).toBe(BASE);
       expect(org().logo).toBe(`${BASE}/logo.svg`);
-      expect(org().alternateName).toEqual(['SafeUnfollow.app', 'Instagram Unfollow Tracker']);
+      expect(org().alternateName).toEqual(ALIASES);
+    });
+
+    it('carries no category phrase as a name or alias on any node', () => {
+      // "Instagram Unfollow Tracker" was an alias until #380: as one, it invites engines to merge
+      // this entity with every generic tracker. Checked on every node that has a name.
+      for (const n of graphAt('/')) {
+        const names = [n.name, ...((n.alternateName as string[] | undefined) ?? [])];
+        expect(names.join(' | '), n['@type']).not.toMatch(/tracker/i);
+      }
     });
 
     it('lists the seven sameAs URLs and no zenodo /records/ URL', () => {
@@ -151,12 +164,12 @@ describe('OrganizationSchema', () => {
   });
 
   describe('WebSite', () => {
-    it('names the site SafeUnfollow and carries no SearchAction', () => {
+    it('names the site SafeUnfollow.app and carries no SearchAction', () => {
       expect(node(graphAt('/'), 'WebSite')).toEqual({
         '@type': 'WebSite',
         '@id': WEBSITE_ID,
-        name: 'SafeUnfollow',
-        alternateName: ['SafeUnfollow.app', 'safeunfollow.app'],
+        name: ENTITY_NAME,
+        alternateName: ALIASES,
         url: `${BASE}/`,
         publisher: { '@id': ORGANIZATION_ID },
       });
@@ -166,10 +179,12 @@ describe('OrganizationSchema', () => {
   describe('SoftwareApplication', () => {
     const app = () => node(graphAt('/'), 'SoftwareApplication');
 
-    it('names the application SafeUnfollow and carries the disambiguating description', () => {
+    it('names the application SafeUnfollow.app and carries the disambiguating description', () => {
       expect(app()['@id']).toBe(SOFTWARE_ID);
-      expect(app().name).toBe('SafeUnfollow');
-      expect(app().alternateName).toEqual(['SafeUnfollow.app', 'Instagram Unfollow Tracker']);
+      expect(app().name).toBe(ENTITY_NAME);
+      expect(app().alternateName).toEqual(ALIASES);
+      // No schema.org `keywords` (#380): nothing consumes it, and it carried the retired name.
+      expect(app()).not.toHaveProperty('keywords');
       const disambiguation = app().disambiguatingDescription as string;
       expect(disambiguation.startsWith('SafeUnfollow is the web app at safeunfollow.app.')).toBe(
         true

@@ -33,7 +33,15 @@ const ZENODO_CONCEPT_DOI = '10.5281/zenodo.22663615';
  */
 // The ids themselves live in `src/config/entity.ts`, shared with the other JSON-LD blocks.
 
-const ALTERNATE_NAMES = ['SafeUnfollow.app', 'Instagram Unfollow Tracker'];
+/**
+ * One name and one alias list for all three entity nodes (lumen-cro, #380). The name carries the
+ * domain because `WebSite.name` is the site name Google prints above every result, and the bare
+ * word is shared with an unrelated extension. The spaced spellings are what people type: GSC Nov
+ * 2026 has "safe unfollow" at about 4x "safeunfollow". A category phrase is not an alias: as one,
+ * it invites engines to merge this entity with every generic tracker.
+ */
+const ENTITY_NAME = 'SafeUnfollow.app';
+const ALTERNATE_NAMES = ['SafeUnfollow', 'Safe Unfollow', 'Safe Unfollow app'];
 
 /**
  * Profiles that identify *this* entity, not its maintainer. Order and values fixed by lumen-cro in
@@ -68,9 +76,9 @@ const SAME_AS = [
  * The answer to "what is SafeUnfollow", and until 2026-09-07 it named no product.
  *
  * It read "Privacy-first tools for social media data analysis. All processing happens locally in
- * your browser." — no Instagram, no unfollowers, no web app, no domain. "SafeUnfollow" is this
- * Organization's *primary* name and only the application's `alternateName`, so a name match lands
- * here first, on the vaguest description we publish. Gemini answers the same question with the
+ * your browser." — no Instagram, no unfollowers, no web app, no domain. A name match on
+ * "SafeUnfollow" lands on this Organization first, so this was the vaguest description we
+ * published, in the place read first. Gemini answers the same question with the
  * namesake Chrome extension, whose store description is more specific than this one was.
  */
 const ORGANIZATION_DESCRIPTION =
@@ -123,7 +131,7 @@ export function OrganizationSchema() {
   const organization = {
     '@type': 'Organization',
     '@id': ORGANIZATION_ID,
-    name: 'SafeUnfollow',
+    name: ENTITY_NAME,
     alternateName: ALTERNATE_NAMES,
     url: BASE_URL,
     logo: `${BASE_URL}/logo.svg`,
@@ -148,15 +156,15 @@ export function OrganizationSchema() {
     graph.push({
       '@type': 'WebSite',
       '@id': WEBSITE_ID,
-      name: 'SafeUnfollow',
-      alternateName: ['SafeUnfollow.app', 'safeunfollow.app'],
+      name: ENTITY_NAME,
+      alternateName: ALTERNATE_NAMES,
       url: `${BASE_URL}/`,
       publisher: { '@id': ORGANIZATION_ID },
     });
     graph.push({
       '@type': 'SoftwareApplication',
       '@id': SOFTWARE_ID,
-      name: 'SafeUnfollow',
+      name: ENTITY_NAME,
       alternateName: ALTERNATE_NAMES,
       disambiguatingDescription: DISAMBIGUATING_DESCRIPTION,
       applicationCategory: 'UtilityApplication',
@@ -202,8 +210,6 @@ export function OrganizationSchema() {
         'Uses official Instagram data export (ZIP file)',
         'Free analysis, open source (AGPL-3.0 license)',
       ],
-      keywords:
-        'instagram unfollow tracker, who unfollowed me on instagram, instagram unfollowers, instagram data export analyzer',
     });
   }
 
