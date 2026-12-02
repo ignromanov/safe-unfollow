@@ -101,3 +101,31 @@ export function token(theme: 'light' | 'dark', name: string): Rgb {
 }
 
 export const WCAG_AA_NORMAL = 4.5;
+
+/**
+ * The colour a token utility paints, read off a rendered class list: `text-muted-foreground`,
+ * `bg-muted`, `text-foreground/70`. Classes whose name is not one of our tokens (`text-xs`,
+ * `bg-white/20`) are skipped, so this resolves only what `src/styles.css` defines. Throws when
+ * no class with `prefix` names a token — a gate that silently found nothing would pass.
+ */
+export function tokenPaint(
+  className: string,
+  prefix: 'text-' | 'bg-',
+  theme: 'light' | 'dark'
+): { rgb: Rgb; alpha: number } {
+  const tokens = readThemeTokens(theme);
+  for (const cls of className.split(/\s+/)) {
+    if (!cls.startsWith(prefix)) continue;
+    const [name, opacity] = cls.slice(prefix.length).split('/');
+    if (!tokens[`--${name}`]) continue;
+    return { rgb: parseOklch(tokens[`--${name}`]), alpha: opacity ? Number(opacity) / 100 : 1 };
+  }
+  throw new Error(`no ${prefix}<token> class in "${className}"`);
+}
+
+/** Contrast of a token-painted element's text against its own token background. */
+export function paintedContrast(className: string, theme: 'light' | 'dark'): number {
+  const bg = tokenPaint(className, 'bg-', theme);
+  const fg = tokenPaint(className, 'text-', theme);
+  return contrastRatio(over(fg.rgb, fg.alpha, bg.rgb), bg.rgb);
+}

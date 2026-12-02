@@ -188,5 +188,8 @@
     "howToGet": "Instagramデータの取得方法",
     "uploadData": "データをアップロード",
     "trySample": "サンプルデータで試す"
+  },
+  "a11y": {
+    "opensInNewTab": "新しいタブで開きます"
   }
 }

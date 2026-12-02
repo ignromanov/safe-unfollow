@@ -13,6 +13,7 @@ import { wasProTurnedOnThisPage } from '@/lib/pro/apply-pro-now';
 import { setProChecking } from '@/lib/pro/pro-motion';
 
 import { ProMark } from './ProMark';
+import { NewTabHint } from '@/components/NewTabHint';
 
 export interface ProStatusDialogProps {
   open: boolean;
@@ -137,7 +138,7 @@ export function ProStatusDialog({
             className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-border bg-card px-5 text-sm font-semibold text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {t('pro.status.portal')}
-            <span className="sr-only"> (opens in new tab)</span>
+            <NewTabHint />
           </a>
         ) : null}
         <Button

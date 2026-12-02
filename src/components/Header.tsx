@@ -1,11 +1,13 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { AppState } from '@/core/types';
 import { analytics } from '@/lib/analytics';
 import { useIsClient } from '@/hooks/useIsClient';
+import { isStaleChunkReloadPending } from '@/lib/stale-chunk-recovery';
 import { LayoutDashboard, Moon, Sun, SunMoon, Trash2, Upload } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useTranslation } from 'react-i18next';
 
+import { ErrorBoundary } from './ErrorBoundary';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { ProHeaderButton } from './pro/ProHeaderButton';
 import { Logo } from './Logo';
@@ -47,6 +49,10 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
   const [clearPending, setClearPending] = useState(false);
   const [clearFailed, setClearFailed] = useState(false);
+  // Keys the boundary per press: React keeps a rejected lazy() rejected, so each press
+  // needs a fresh boundary to say so again.
+  const [clearDialogKey, setClearDialogKey] = useState(0);
+  const deleteButtonRef = useRef<HTMLButtonElement>(null);
 
   // Prevent hydration mismatch - theme is unknown on server
   const mounted = useIsClient();
@@ -109,9 +115,11 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
                 <span className={LABEL}>{t('buttons.viewResults')}</span>
               </PrefixedLink>
               <button
+                ref={deleteButtonRef}
                 type="button"
                 onClick={() => {
                   setClearFailed(false);
+                  setClearDialogKey(key => key + 1);
                   setClearDialogOpen(true);
                 }}
                 className={`${CONTROL} text-destructive-text hover:bg-destructive/10`}
@@ -122,15 +130,18 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
                 <span className={LABEL}>{t('buttons.delete')}</span>
               </button>
               {clearDialogOpen && (
-                <Suspense fallback={null}>
-                  <ClearDataDialog
-                    open={clearDialogOpen}
-                    onOpenChange={setClearDialogOpen}
-                    clearPending={clearPending}
-                    clearFailed={clearFailed}
-                    onConfirm={() => void handleClear()}
-                  />
-                </Suspense>
+                <ErrorBoundary key={clearDialogKey} fallback={<ClearDataUnavailable />}>
+                  <Suspense fallback={null}>
+                    <ClearDataDialog
+                      open={clearDialogOpen}
+                      onOpenChange={setClearDialogOpen}
+                      clearPending={clearPending}
+                      clearFailed={clearFailed}
+                      onConfirm={() => void handleClear()}
+                      returnFocusTo={deleteButtonRef}
+                    />
+                  </Suspense>
+                </ErrorBoundary>
               )}
             </>
           ) : (
@@ -164,5 +175,23 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
         </div>
       </div>
     </header>
+  );
+}
+
+/**
+ * The delete dialog's chunk did not load (offline, or a deploy removed it). Nothing was
+ * deleted, and the reader is told so where they asked, instead of the whole page falling
+ * to the route error screen. Silent while the stale-chunk reload is already on its way.
+ */
+function ClearDataUnavailable() {
+  const { t } = useTranslation('common');
+  if (isStaleChunkReloadPending()) return null;
+  return (
+    <p
+      role="alert"
+      className="pro-toast fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-[90] mx-auto max-w-sm rounded-2xl bg-foreground px-4 py-3 text-center text-sm text-background shadow-lg"
+    >
+      {t('header.clearDataFailed')}
+    </p>
   );
 }

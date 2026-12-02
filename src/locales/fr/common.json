@@ -188,5 +188,8 @@
     "howToGet": "Comment obtenir vos données Instagram",
     "uploadData": "Importer vos données",
     "trySample": "Essayer avec des données de démo"
+  },
+  "a11y": {
+    "opensInNewTab": "s'ouvre dans un nouvel onglet"
   }
 }

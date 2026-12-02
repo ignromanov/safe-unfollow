@@ -188,5 +188,8 @@
     "howToGet": "How to get Instagram data",
     "uploadData": "Upload your data",
     "trySample": "Try with sample data"
+  },
+  "a11y": {
+    "opensInNewTab": "opens in a new tab"
   }
 }

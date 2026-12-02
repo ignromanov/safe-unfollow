@@ -4,6 +4,7 @@ import { pickDateLine, type FollowDateFormatter } from '@/lib/follow-dates';
 import { User } from 'lucide-react';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NewTabHint } from '@/components/NewTabHint';
 
 export interface AccountItemProps {
   account: AccountBadges;
@@ -90,7 +91,7 @@ export const AccountItem = memo(function AccountItem({
             )}
           </div>
         </div>
-        <span className="sr-only"> (opens in new tab)</span>
+        <NewTabHint />
       </a>
     </div>
   );

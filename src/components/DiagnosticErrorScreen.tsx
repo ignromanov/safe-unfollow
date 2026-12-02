@@ -15,6 +15,7 @@ import {
   isRecoverable,
 } from '@/lib/errors/diagnostic-utils';
 import { guideHrefForError } from '@/lib/errors/wizard-routing';
+import { NewTabHint } from '@/components/NewTabHint';
 
 /**
  * What the recovery CTA names when it leaves the page it is rendered on. No
@@ -219,7 +220,7 @@ export function DiagnosticErrorScreen({
                 label — same reasoning as the precedent the paywall set (PaywallModal, retired in v1.8 · 06). */}
             <code
               dir="ltr"
-              className="rounded bg-muted px-2 py-1 font-mono text-xs text-muted-foreground"
+              className="rounded bg-muted px-2 py-1 font-mono text-xs text-foreground"
             >
               {diagnosticError.code}
             </code>
@@ -249,7 +250,7 @@ export function DiagnosticErrorScreen({
             >
               <ExternalLink size={14} aria-hidden="true" />
               {t('diagnostic.reportIssue')}
-              <span className="sr-only"> (opens in new tab)</span>
+              <NewTabHint />
             </a>
           )}
         </div>

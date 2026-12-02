@@ -33,7 +33,7 @@ import {
   recordEmptyResult,
   recordToggle,
 } from '@/lib/stats/filter-session';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -150,6 +150,7 @@ function SearchSortBar({
   onToggleSort: () => void;
   t: TFunction<'results'>;
 }) {
+  const inputRef = useRef<HTMLInputElement>(null);
   return (
     <div className="sticky top-16 md:top-20 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 -mx-4 px-4 py-3">
       <div className="flex items-center gap-2">
@@ -163,6 +164,7 @@ function SearchSortBar({
             {t('search.placeholder')}
           </label>
           <input
+            ref={inputRef}
             id="account-search"
             type="text"
             placeholder={t('search.placeholder')}
@@ -176,7 +178,11 @@ function SearchSortBar({
           {query && (
             <button
               type="button"
-              onClick={() => onQueryChange('')}
+              onClick={() => {
+                onQueryChange('');
+                // The button unmounts with the query; keep focus where the reader types.
+                inputRef.current?.focus();
+              }}
               aria-label={t('search.clearAriaLabel')}
               className="absolute end-1 top-1/2 -translate-y-1/2 inline-flex size-11 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground cursor-pointer"
             >

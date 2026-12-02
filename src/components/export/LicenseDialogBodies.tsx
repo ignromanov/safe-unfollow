@@ -11,6 +11,7 @@ import type { ProPlan } from '@/lib/export/pro-plans';
 import { SUPPORT_EMAIL } from '@/lib/export/support-email';
 import { getCustomerPortalUrl } from '@/lib/export/unlock';
 import { cn } from '@/lib/utils';
+import { NewTabHint } from '@/components/NewTabHint';
 
 /*
  * The bodies of the key dialog, drawn from the design system's ProKeyDialog
@@ -268,7 +269,7 @@ export function KeyFormFooterNotes() {
           className="inline-flex min-h-11 items-center self-center px-1 text-sm font-medium text-primary-strong hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           {t('export.license.cantFindKey')}
-          <span className="sr-only"> (opens in new tab)</span>
+          <NewTabHint />
         </a>
       ) : null}
       <p className="text-center text-xs leading-snug text-muted-foreground">
@@ -292,7 +293,7 @@ export function PortalButton() {
       className="inline-flex min-h-13 items-center justify-center rounded-2xl bg-primary px-6 font-bold text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       {t('export.license.openPortal')}
-      <span className="sr-only"> (opens in new tab)</span>
+      <NewTabHint />
     </a>
   );
 }

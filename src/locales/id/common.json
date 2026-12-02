@@ -188,5 +188,8 @@
     "howToGet": "Cara mendapatkan data Instagram",
     "uploadData": "Unggah data kamu",
     "trySample": "Coba dengan data contoh"
+  },
+  "a11y": {
+    "opensInNewTab": "terbuka di tab baru"
   }
 }

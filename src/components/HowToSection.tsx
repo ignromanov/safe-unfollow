@@ -6,6 +6,7 @@ import { GUIDE_STEPS } from '@/config/wizard-steps';
 import { analytics } from '@/lib/analytics';
 import { SOFTWARE_ID, WEBSITE_ID } from '@/config/entity';
 import { renderInlineTag } from '@/lib/i18n-tag';
+import { NewTabHint } from '@/components/NewTabHint';
 
 interface HowToStep {
   id: number;
@@ -148,7 +149,7 @@ export function HowToSection() {
                     >
                       {t('wizard:entry.cta')}
                       <ExternalLink size={20} aria-hidden="true" className="shrink-0" />
-                      <span className="sr-only"> (opens in new tab)</span>
+                      <NewTabHint />
                     </a>
                   )}
                   {step.visual && (

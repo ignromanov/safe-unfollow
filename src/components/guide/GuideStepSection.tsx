@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ResponsiveGif } from '@/components/ResponsiveGif';
 import { guideStepAnchorId, guideStepPosterSize, type GuideStep } from '@/config/wizard-steps';
 import { analytics } from '@/lib/analytics';
+import { NewTabHint } from '@/components/NewTabHint';
 
 interface GuideStepSectionProps {
   step: GuideStep;
@@ -95,7 +96,7 @@ export function GuideStepSection({ step, isInView }: GuideStepSectionProps) {
               className="mt-3 inline-flex min-h-[48px] cursor-pointer touch-manipulation items-center justify-center gap-2 whitespace-normal rounded-2xl bg-primary px-6 py-3 text-center text-sm font-bold text-primary-foreground shadow-lg transition-all hover:bg-primary/90 active:scale-95"
             >
               {t('entry.cta')} <ExternalLink size={18} className="shrink-0" aria-hidden="true" />
-              <span className="sr-only"> (opens in new tab)</span>
+              <NewTabHint />
             </a>
           )}
         </div>

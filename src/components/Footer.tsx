@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { analytics, isTrackingOptedOut, optOutOfTracking, optIntoTracking } from '@/lib/analytics';
 import { Logo } from './Logo';
 import { PrefixedLink } from './PrefixedLink';
+import { NewTabHint } from '@/components/NewTabHint';
 
 /**
  * The GitHub mark, inline rather than from lucide-react.
@@ -101,7 +102,7 @@ export function Footer() {
             >
               <BookOpen size={14} aria-hidden="true" />
               {t('footer.docs')}
-              <span className="sr-only"> (opens in new tab)</span>
+              <NewTabHint />
             </a>
             <a
               href="https://safeunfollow.app/docs/troubleshooting"
@@ -111,7 +112,7 @@ export function Footer() {
               onClick={() => analytics.linkClick('docs-troubleshooting')}
             >
               {t('footer.troubleshooting')}
-              <span className="sr-only"> (opens in new tab)</span>
+              <NewTabHint />
             </a>
             <a
               href="https://safeunfollow.app/docs/accessibility"
@@ -121,7 +122,7 @@ export function Footer() {
               onClick={() => analytics.linkClick('docs-accessibility')}
             >
               {t('footer.accessibility')}
-              <span className="sr-only"> (opens in new tab)</span>
+              <NewTabHint />
             </a>
             <a
               href="mailto:hello@safeunfollow.app"
@@ -160,7 +161,7 @@ export function Footer() {
             >
               <GithubMark size={14} />
               {t('footer.viewSource')}
-              <span className="sr-only"> (opens in new tab)</span>
+              <NewTabHint />
             </a>
           </div>
         </div>

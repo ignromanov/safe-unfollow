@@ -5,6 +5,7 @@ import { analytics } from '@/lib/analytics';
 import { RecipeCard } from '@/components/wizard/RecipeCard';
 import { StepAccordion } from '@/components/wizard/StepAccordion';
 import { ACCOUNTS_CENTER_URL } from '@/config/wizard-steps';
+import { NewTabHint } from '@/components/NewTabHint';
 
 /**
  * The guide, as a section of the upload document rather than a screen of its
@@ -79,7 +80,7 @@ export function UploadGuideBlock({ onOpenGuide, onAskedInstagram }: UploadGuideB
           className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-3 whitespace-normal rounded-2xl bg-primary px-8 py-3 text-center text-sm font-bold text-primary-foreground shadow-xl transition-all hover:scale-105 active:scale-95 sm:w-auto md:text-base"
         >
           {t('entry.cta')} <ExternalLink size={20} className="shrink-0" aria-hidden="true" />
-          <span className="sr-only"> (opens in new tab)</span>
+          <NewTabHint />
         </a>
 
         {/* The two highest-CTR messages in search, kept as the CTA's own

@@ -9,6 +9,7 @@ import { ACCOUNTS_CENTER_URL, GUIDE_STEPS, guideStepAnchorId } from '@/config/wi
 import type { GuideSource } from '@/hooks/useGuideDialog';
 import { analytics } from '@/lib/analytics';
 import { openCalendarReminder } from '@/lib/calendar-reminder';
+import { NewTabHint } from '@/components/NewTabHint';
 
 export interface GuideDialogProps {
   open: boolean;
@@ -321,7 +322,7 @@ export function GuideDialog({ open, step, source, onGoToStep, onClose }: GuideDi
               className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 text-center text-sm font-bold text-primary-foreground shadow-lg active:scale-95 transition-all"
             >
               {t('entry.cta')} <ExternalLink size={18} className="shrink-0" aria-hidden="true" />
-              <span className="sr-only"> (opens in new tab)</span>
+              <NewTabHint />
             </a>
             {/* Secondary weight, still plainly a control: a bordered surface
                 above the card, a brand-tinted hover, no fill. Not

@@ -288,7 +288,7 @@ export const FilterChips = memo(function FilterChips({
           {contextual !== undefined && (
             <span
               className={`px-2 py-0.5 rounded-lg text-xs font-black tabular-nums ${
-                isActive ? 'bg-white/20 text-primary-foreground' : 'bg-muted text-muted-foreground'
+                isActive ? 'bg-white/20 text-primary-foreground' : 'bg-muted text-foreground/70'
               }`}
             >
               {numberFormatter.format(contextual)}

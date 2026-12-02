@@ -31,7 +31,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { contrastRatio, over, token, WCAG_AA_NORMAL } from '@tests/utils/contrast';
+import { contrastRatio, over, paintedContrast, token, WCAG_AA_NORMAL } from '@tests/utils/contrast';
 import { paintedColour, paletteColour, parseOklchTint, THEMES } from '@tests/utils/tailwind-colour';
 import { AppliedFilters } from '@/components/AppliedFilters';
 import { FilterChips } from '@/components/FilterChips';
@@ -262,5 +262,40 @@ describe('AccountList empty-state title clears WCAG AA on --card', () => {
     // made it name the applied filter, so it had to become legible.
     const ratio = contrastRatio(paletteColour('zinc-300'), token('light', '--card'));
     expect(ratio).toBeLessThan(WCAG_AA_NORMAL);
+  });
+});
+
+/**
+ * The count pill on an inactive filter chip is 12px text on `--muted`. `--muted-foreground`
+ * measures 4.32:1 on light `--muted` (it clears AA on `--card` and `--background`, which is
+ * what the gates above check), so the pill needs its own row. Classes are read off the render.
+ */
+describe('FilterChips count pill clears WCAG AA on its own fill', () => {
+  const counts = Object.fromEntries(BADGE_ORDER.map(b => [b, 7])) as Record<BadgeKey, number>;
+  function inactivePill(): HTMLElement {
+    const { container } = render(
+      createElement(FilterChips, {
+        selectedFilters: new Set<BadgeKey>(),
+        onFiltersChange: vi.fn(),
+        filterCounts: counts,
+        candidateCounts: counts,
+        isFiltering: false,
+      })
+    );
+    const pill = container.querySelector<HTMLElement>('span.tabular-nums.rounded-lg');
+    if (!pill) throw new Error('no count pill rendered');
+    return pill;
+  }
+
+  for (const theme of THEMES) {
+    it(`${theme}: inactive pill text on its fill`, () => {
+      expect(paintedContrast(inactivePill().className, theme)).toBeGreaterThanOrEqual(
+        WCAG_AA_NORMAL
+      );
+    });
+  }
+
+  it('control: text-muted-foreground on bg-muted fails light', () => {
+    expect(paintedContrast('bg-muted text-muted-foreground', 'light')).toBeLessThan(WCAG_AA_NORMAL);
   });
 });

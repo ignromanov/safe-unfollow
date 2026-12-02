@@ -2,6 +2,7 @@ import { vi, beforeEach, describe, expect, it } from 'vitest';
 import { fireEvent, renderWithRouter, screen, within } from '@/__tests__/test-utils';
 import uploadEN from '@/locales/en/upload.json';
 import { createI18nMock } from '@/__tests__/utils/mockI18n';
+import { paintedContrast, WCAG_AA_NORMAL } from '@tests/utils/contrast';
 
 vi.mock('react-i18next', () => createI18nMock(uploadEN));
 
@@ -548,4 +549,17 @@ describe('DiagnosticErrorScreen', () => {
       expect(screen.getByText(uploadEN.diagnostic.howToFix)).toBeInTheDocument();
     });
   });
+});
+
+// The error code is what a reader copies into a bug report; it sits on --muted, where
+// --muted-foreground measures 4.32:1 in light. Classes are read off the render.
+describe('DiagnosticErrorScreen error code legibility', () => {
+  for (const theme of ['light', 'dark'] as const) {
+    it(`${theme}: the code clears WCAG AA on its own fill`, () => {
+      const { container } = renderWithRouter(<DiagnosticErrorScreen errorCode="NOT_ZIP" />);
+      const code = container.querySelector('code');
+      expect(code).not.toBeNull();
+      expect(paintedContrast(code!.className, theme)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL);
+    });
+  }
 });

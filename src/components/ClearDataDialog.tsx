@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import { Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -17,6 +18,8 @@ export interface ClearDataDialogProps {
   clearPending: boolean;
   clearFailed: boolean;
   onConfirm: () => void;
+  /** Radix returns focus to a DialogTrigger; this dialog is opened without one. */
+  returnFocusTo?: RefObject<HTMLElement | null>;
 }
 
 /**
@@ -32,6 +35,7 @@ export function ClearDataDialog({
   clearPending,
   clearFailed,
   onConfirm,
+  returnFocusTo,
 }: ClearDataDialogProps) {
   const { t } = useTranslation('common');
 
@@ -43,6 +47,12 @@ export function ClearDataDialog({
         onInteractOutside={e => e.preventDefault()}
         onEscapeKeyDown={e => {
           if (clearPending) e.preventDefault();
+        }}
+        onCloseAutoFocus={e => {
+          const target = returnFocusTo?.current;
+          if (!target) return;
+          e.preventDefault();
+          target.focus();
         }}
         className="rounded-3xl bg-card"
       >
@@ -63,6 +73,7 @@ export function ClearDataDialog({
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
+            disabled={clearPending}
             className="min-h-11 rounded-2xl font-bold"
           >
             {t('buttons.cancel')}
