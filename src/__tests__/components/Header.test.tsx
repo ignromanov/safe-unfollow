@@ -151,33 +151,34 @@ describe('HeaderV2', () => {
       expect(viewResultsLink).not.toHaveClass('text-white');
     });
 
-    it('should open delete confirmation dialog when delete button is clicked', () => {
+    it('should open delete confirmation dialog when delete button is clicked', async () => {
       renderWithRouter(<Header hasData={true} />);
 
       const deleteButton = screen.getByText(commonEN.buttons.delete).closest('button');
       fireEvent.click(deleteButton!);
 
-      // Dialog should appear with title
-      expect(screen.getByText(commonEN.header.clearDataTitle)).toBeInTheDocument();
+      // Dialog should appear with title (lazy-loaded chunk)
+      expect(await screen.findByText(commonEN.header.clearDataTitle)).toBeInTheDocument();
       expect(screen.getByText(commonEN.header.clearDataDescription)).toBeInTheDocument();
     });
 
-    it('should render cancel and confirm buttons in delete dialog', () => {
+    it('should render cancel and confirm buttons in delete dialog', async () => {
       renderWithRouter(<Header hasData={true} />);
 
       const deleteButton = screen.getByText(commonEN.buttons.delete).closest('button');
       fireEvent.click(deleteButton!);
 
+      await screen.findByRole('alertdialog');
       // Dialog should have action buttons (cancel and delete data)
       const buttons = screen.getAllByRole('button');
       expect(buttons.length).toBeGreaterThan(0);
     });
 
-    it('should keep Tab focus inside the delete dialog', () => {
+    it('should keep Tab focus inside the delete dialog', async () => {
       renderWithRouter(<Header hasData={true} />);
       fireEvent.click(screen.getByText(commonEN.buttons.delete).closest('button')!);
 
-      const dialog = screen.getByRole('alertdialog');
+      const dialog = await screen.findByRole('alertdialog');
       const cancel = screen.getByText(commonEN.buttons.cancel).closest('button')!;
       const confirm = screen.getByText(commonEN.buttons.clearData).closest('button')!;
       expect(document.activeElement).toBe(cancel);
@@ -196,7 +197,7 @@ describe('HeaderV2', () => {
       const onClear = vi.fn().mockResolvedValue(false);
       renderWithRouter(<Header hasData={true} onClear={onClear} />);
       fireEvent.click(screen.getByText(commonEN.buttons.delete).closest('button')!);
-      fireEvent.click(screen.getByText(commonEN.buttons.clearData).closest('button')!);
+      fireEvent.click((await screen.findByText(commonEN.buttons.clearData)).closest('button')!);
 
       expect(await screen.findByRole('alert')).toHaveTextContent(commonEN.header.clearDataFailed);
       expect(screen.getByRole('alertdialog')).toBeInTheDocument();
@@ -207,7 +208,7 @@ describe('HeaderV2', () => {
       const onClear = vi.fn().mockResolvedValue(true);
       renderWithRouter(<Header hasData={true} onClear={onClear} />);
       fireEvent.click(screen.getByText(commonEN.buttons.delete).closest('button')!);
-      fireEvent.click(screen.getByText(commonEN.buttons.clearData).closest('button')!);
+      fireEvent.click((await screen.findByText(commonEN.buttons.clearData)).closest('button')!);
 
       await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();

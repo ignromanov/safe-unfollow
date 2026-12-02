@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { AppState } from '@/core/types';
 import { analytics } from '@/lib/analytics';
 import { useIsClient } from '@/hooks/useIsClient';
@@ -6,19 +6,15 @@ import { LayoutDashboard, Moon, Sun, SunMoon, Trash2, Upload } from 'lucide-reac
 import { useTheme } from 'next-themes';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from './ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from './ui/dialog';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { ProHeaderButton } from './pro/ProHeaderButton';
 import { Logo } from './Logo';
 import { PrefixedLink } from './PrefixedLink';
+
+// Lazy-loaded so @radix-ui/react-dialog (~72 KB) stays out of the initial entry bundle.
+const ClearDataDialog = lazy(() =>
+  import('./ClearDataDialog').then(module => ({ default: module.ClearDataDialog }))
+);
 
 interface HeaderProps {
   hasData?: boolean;
@@ -125,46 +121,17 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
                 <Trash2 size={20} aria-hidden="true" />
                 <span className={LABEL}>{t('buttons.delete')}</span>
               </button>
-              <Dialog open={clearDialogOpen} onOpenChange={setClearDialogOpen}>
-                <DialogContent
-                  role="alertdialog"
-                  showCloseButton={false}
-                  className="rounded-3xl bg-card"
-                >
-                  <DialogHeader>
-                    <div className="mx-auto w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mb-2">
-                      <Trash2 size={28} aria-hidden="true" className="text-destructive-text" />
-                    </div>
-                    <DialogTitle>{t('header.clearDataTitle')}</DialogTitle>
-                    <DialogDescription>{t('header.clearDataDescription')}</DialogDescription>
-                  </DialogHeader>
-                  {clearFailed && (
-                    <p role="alert" className="text-sm font-medium text-destructive-text">
-                      {t('header.clearDataFailed')}
-                    </p>
-                  )}
-                  <DialogFooter className="gap-2 sm:space-x-0">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setClearDialogOpen(false)}
-                      className="min-h-11 rounded-2xl font-bold"
-                    >
-                      {t('buttons.cancel')}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      onClick={() => void handleClear()}
-                      disabled={clearPending}
-                      aria-busy={clearPending}
-                      className="min-h-11 rounded-2xl font-bold"
-                    >
-                      {t('buttons.clearData')}
-                    </Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
+              {clearDialogOpen && (
+                <Suspense fallback={null}>
+                  <ClearDataDialog
+                    open={clearDialogOpen}
+                    onOpenChange={setClearDialogOpen}
+                    clearPending={clearPending}
+                    clearFailed={clearFailed}
+                    onConfirm={() => void handleClear()}
+                  />
+                </Suspense>
+              )}
             </>
           ) : (
             <PrefixedLink
