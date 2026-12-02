@@ -15,7 +15,7 @@ import { useDelayedFlag } from '@/hooks/useDelayedFlag';
 
 /** The list card. One class list for every state, so a state change never moves the box. */
 const LIST_CARD =
-  'relative flex-grow bg-card rounded-4xl border border-border shadow-sm overflow-hidden flex flex-col max-h-[65dvh] md:max-h-[90vh]';
+  'relative flex-grow bg-card rounded-4xl border border-border shadow-sm overflow-hidden flex flex-col max-h-[65dvh] md:max-h-[90dvh]';
 
 /** Rows drawn while the first answer is pending — about one phone screen of the real list. */
 const LOADING_ROWS = 6;

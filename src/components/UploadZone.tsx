@@ -312,10 +312,10 @@ export function UploadZone({
 
           {/* Most Common Error */}
           <div className="rounded-4xl border border-zinc-200 bg-zinc-50 p-8 dark:border-zinc-800 dark:bg-zinc-900/40">
-            <h4 className="mb-4 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-zinc-900 dark:text-white">
+            <h2 className="mb-4 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-zinc-900 dark:text-white">
               <Info size={16} className="text-primary-strong" aria-hidden="true" />{' '}
               {t('errors.commonTitle')}
-            </h4>
+            </h2>
             <p className="text-xs font-medium leading-relaxed text-muted-foreground md:text-sm">
               {renderInlineTag(t('errors.commonHint'), 'strong', text => (
                 <strong>{text}</strong>

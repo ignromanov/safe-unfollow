@@ -322,9 +322,9 @@ export const FilterChips = memo(function FilterChips({
       )}
       {visibleGroups.map(group => (
         <section key={group.id} className="mt-6 first:mt-0">
-          <h5 className="mb-3 text-xs font-black text-muted-foreground uppercase tracking-widest">
+          <h3 className="mb-3 text-xs font-black text-muted-foreground uppercase tracking-widest">
             {t(`filters.groups.${group.id}`)}
-          </h5>
+          </h3>
           <div className="grid grid-cols-2 gap-2.5">{group.configs.map(renderOption)}</div>
         </section>
       ))}

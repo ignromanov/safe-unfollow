@@ -1,6 +1,6 @@
 import type { DiagnosticError, DiagnosticErrorCode, ParseWarning } from '@/core/types';
 import { createDiagnosticError, mapWarningToDiagnosticCode } from '@/core/types';
-import { AlertTriangle, Check, Copy, ExternalLink, RefreshCw } from 'lucide-react';
+import { Check, Copy, ExternalLink, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PrefixedLink } from '@/components/PrefixedLink';
@@ -133,14 +133,11 @@ export function DiagnosticErrorScreen({
         <div className={`mb-6 ${colors.icon}`}>{Icon}</div>
 
         {/* Title */}
-        <div className="mb-2 flex items-center gap-3">
-          <AlertTriangle size={20} className={colors.icon} aria-hidden="true" />
-          <h2 className={`text-sm font-black uppercase tracking-widest ${colors.title}`}>
-            {t(`diagnostic.errors.${diagnosticError.code}.title`, {
-              defaultValue: diagnosticError.title,
-            })}
-          </h2>
-        </div>
+        <h2 className={`mb-2 text-sm font-black uppercase tracking-widest ${colors.title}`}>
+          {t(`diagnostic.errors.${diagnosticError.code}.title`, {
+            defaultValue: diagnosticError.title,
+          })}
+        </h2>
 
         {/* Message */}
         <p className={`mb-6 text-base font-medium leading-relaxed md:text-lg ${colors.text}`}>

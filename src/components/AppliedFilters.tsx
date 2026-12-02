@@ -43,9 +43,9 @@ export const AppliedFilters = memo(function AppliedFilters({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h4 className="text-xs font-black text-zinc-900 dark:text-zinc-100 uppercase tracking-widest">
+        <h2 className="text-xs font-black text-zinc-900 dark:text-zinc-100 uppercase tracking-widest">
           {t('filters.applied')}
-        </h4>
+        </h2>
         <button
           onClick={onClearAll}
           className="cursor-pointer inline-flex min-h-11 items-center px-2 -me-2 text-xs font-black text-rose-600 dark:text-rose-400 uppercase tracking-widest hover:underline"
