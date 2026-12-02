@@ -11,8 +11,8 @@
       presentation; see _config.yml defaults for the only page that sets it, and why.
     {%- endcomment -%}
     {%- capture head_title -%}
-      {%- if page.title -%}{{ page.title }}{%- if page.title_suffix -%}{{ " - Instagram Unfollow Tracker" }}{%- endif -%}
-      {%- else -%}Instagram Unfollow Tracker{%- endif -%}
+      {%- if page.title -%}{{ page.title }}{%- if page.title_suffix -%}{{ " | SafeUnfollow.app" }}{%- endif -%}
+      {%- else -%}SafeUnfollow.app{%- endif -%}
     {%- endcapture -%}
     <title>{{ head_title | escape }}</title>
     {%- comment -%}
@@ -43,6 +43,7 @@
     <meta property="og:description" content="{{ head_description | escape }}">
     <meta property="og:url" content="{{ site.url }}{{ canonical_path }}">
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ site.entity.name | escape }}">
     {%- comment -%}
       The card image is the app's, named once in index.html and repeated here because
       Jekyll cannot read it. Without these four tags a scraper falls back to the first
@@ -385,7 +386,7 @@
         <div class="footer">
             <p>
                 <a href="{{ site.baseurl }}">Documentation Home</a> |
-                <a href="/">Instagram Unfollow Tracker</a> |
+                <a href="/">SafeUnfollow.app</a> |
                 <a href="https://github.com/ignromanov/safe-unfollow">GitHub</a> |
                 <a href="{{ site.baseurl }}/privacy">Privacy</a>
             </p>

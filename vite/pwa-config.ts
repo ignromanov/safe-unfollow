@@ -1,7 +1,7 @@
 import type { VitePWAOptions } from 'vite-plugin-pwa';
 
 /**
- * PWA configuration for Safe Unfollow app
+ * PWA configuration for SafeUnfollow.app
  * Includes manifest, service worker, and caching strategies
  */
 export const pwaConfig: Partial<VitePWAOptions> = {
@@ -12,8 +12,9 @@ export const pwaConfig: Partial<VitePWAOptions> = {
   includeManifestIcons: false,
   manifest: {
     id: '/',
-    name: 'Safe Unfollow - Instagram Tracker',
-    short_name: 'Safe Unfollow',
+    name: 'SafeUnfollow.app',
+    // 12 characters: fits under a home-screen icon without truncation.
+    short_name: 'SafeUnfollow',
     description: 'Check who unfollowed you on Instagram - 100% private, no login required',
     theme_color: '#4E7EF5',
     background_color: '#0a0a0a',

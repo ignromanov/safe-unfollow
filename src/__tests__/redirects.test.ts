@@ -135,3 +135,57 @@ describe('_headers wizard asset cache header', () => {
     expect(rule?.source).toBe('/wizard/step-*');
   });
 });
+
+/**
+ * Cloudflare's first-match semantics for the subset of the grammar these rules use: `:name`
+ * matches one path segment, a trailing `*` matches the rest. Enough to answer "which rule does
+ * this request hit" without a deploy; the live check is `curl` against production.
+ */
+function firstMatch(path: string) {
+  for (const rule of redirects) {
+    const names: string[] = [];
+    const pattern = rule.source
+      .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/:(\w+)/g, (_, name: string) => (names.push(name), '([^/]+)'))
+      .replace(/\*$/, () => (names.push('splat'), '(.*)'));
+    const match = new RegExp(`^${pattern}$`).exec(path);
+    if (!match) continue;
+    const destination = names.reduce(
+      (out, name, i) => out.replace(`:${name}`, match[i + 1]),
+      rule.destination
+    );
+    return { status: rule.status, destination };
+  }
+  return null;
+}
+
+describe('_redirects trailing-slash forms (#380)', () => {
+  // html_handling (`drop-trailing-slash`) answers these with a 307, a temporary redirect; a crawler
+  // may keep the slashed address as its own URL. Measured: /id/ sat in Search Console beside /id.
+  it.each([
+    ['/upload/', '/upload'],
+    ['/id/', '/id'],
+    ['/id/upload/', '/id/upload'],
+    ['/who-doesnt-follow-me-back/', '/who-doesnt-follow-me-back'],
+    ['/docs/compare/vs-unfollowgram/', '/docs/compare/vs-unfollowgram'],
+  ])('%s answers 308 to %s', (from, to) => {
+    expect(firstMatch(from)).toEqual({ status: 308, destination: to });
+  });
+
+  it('leaves a specific rule above it answering in one hop', () => {
+    expect(firstMatch('/ar/privacy/')).toEqual({ status: 308, destination: '/privacy' });
+  });
+
+  it('never matches the root, and never matches its own destination', () => {
+    expect(firstMatch('/')).toBeNull();
+    for (const from of ['/upload/', '/id/upload/', '/docs/compare/vs-unfollowgram/']) {
+      expect(firstMatch(firstMatch(from)!.destination)).toBeNull();
+    }
+  });
+
+  it('the gate goes red on a slashed path it does not cover', () => {
+    // Control: four segments is past the deepest rule, so this must find nothing. If it ever
+    // matches, the depth claim in _redirects' comment has changed and so must this file.
+    expect(firstMatch('/a/b/c/d/')).toBeNull();
+  });
+});

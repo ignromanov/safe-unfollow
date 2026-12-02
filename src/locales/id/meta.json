@@ -3,7 +3,6 @@
   "description": "Cek siapa yang unfollow Anda di Instagram tanpa login. Upload ekspor data resmi Instagram: analisisnya berjalan di dalam browser Anda. Gratis, tanpa aplikasi.",
   "ogTitle": "Cek Unfollowers Instagram Gratis: Upload ZIP, Tanpa Login",
   "twitterDescription": "Cek siapa yang unfollow Anda di Instagram tanpa login. Pilih file ZIP Anda dan SafeUnfollow membacanya di browser dan tidak pernah mengirim ekspornya ke server.",
-  "keywords": "instagram unfollow, siapa yang unfollow instagram, unfollow tracker indonesia, instagram zip analyzer, cek unfollow tanpa login",
   "routes": {
     "/upload": {
       "title": "Sudah Punya File ZIP Instagram? Cek Unfollowers Gratis",
@@ -11,9 +10,9 @@
       "ogTitle": "Sudah Punya File ZIP Instagram? Cek Unfollowers Gratis"
     },
     "/sample": {
-      "title": "Coba Instagram Unfollow Tracker: Demo Gratis Tanpa Upload",
-      "description": "Coba Instagram Unfollow Tracker dengan data sampel. Lihat cara kerja lencana, filter, dan pencarian tanpa perlu mengunggah apa pun. Demo gratis, tanpa login.",
-      "ogTitle": "Coba Instagram Unfollow Tracker: Demo Gratis Tanpa Upload"
+      "title": "Coba SafeUnfollow: Demo Gratis Tanpa Upload",
+      "description": "Coba SafeUnfollow dengan data sampel. Lihat cara kerja lencana, filter, dan pencarian tanpa perlu mengunggah apa pun. Demo gratis, tanpa login.",
+      "ogTitle": "Coba SafeUnfollow: Demo Gratis Tanpa Upload"
     },
     "/results": {
       "title": "Hasil Unfollow Instagram Anda",

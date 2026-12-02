@@ -73,3 +73,12 @@
 /pt/wizard/step/:step /pt/upload 308
 /ru/wizard/step/:step /ru/upload 308
 /tr/wizard/step/:step /tr/upload 308
+
+# Trailing-slash forms (#380). `html_handling: drop-trailing-slash` answers /path/ with a 307,
+# which tells a crawler the slashed address may come back; these answer 308. _redirects is applied
+# before html_handling (measured live: the static /ar/privacy/ rule above answers 308, not 307).
+# Last in the file, so every specific rule above still answers in one hop. A destination never
+# ends in a slash, so no rule here can match its own output.
+/:a/ /:a 308
+/:a/:b/ /:a/:b 308
+/:a/:b/:c/ /:a/:b/:c 308

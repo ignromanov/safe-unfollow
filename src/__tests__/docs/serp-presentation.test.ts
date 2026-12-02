@@ -42,7 +42,7 @@ const APP_CARD = /<meta property="og:image" content="https:\/\/safeunfollow\.app
 const TITLE_BUDGET = 60;
 
 /** The suffix the layout appends for a page that opts in via `title_suffix`. */
-const SUFFIX = ' - Instagram Unfollow Tracker';
+const SUFFIX = ' | SafeUnfollow.app';
 
 /** What Google renders of a meta description before it truncates — about 160 characters. */
 const DESCRIPTION_BUDGET = 160;
@@ -263,13 +263,13 @@ describe('every published page fits the search result it appears in', () => {
       // en dash reads as the identical "brand tacked on the end" drift to a reader, and this
       // corpus already uses one (docs/compare/index.md's H1 opens with it, at the front, which
       // is the case this rule must still let through). So the brand name — SUFFIX minus its
-      // leading " - " — is checked on its own, and only a dash-like separator right before it
+      // leading separator — is checked on its own, and only a dash-like or bar separator right before it
       // counts as the drift; the same brand text appearing as the sentence's subject does not.
       const h1 = /^#\s+(.*)$/m.exec(doc.text)?.[1]?.trim() ?? '';
       expect(h1, `${doc.name} has no H1`).not.toBe('');
-      const brand = SUFFIX.trim().replace(/^-\s*/, '');
+      const brand = SUFFIX.trim().replace(/^[-|]\s*/, '');
       const endsWithBrandAfterDash =
-        h1.endsWith(brand) && /[-–—]\s*$/.test(h1.slice(0, h1.length - brand.length));
+        h1.endsWith(brand) && /[-–—|]\s*$/.test(h1.slice(0, h1.length - brand.length));
       expect(
         endsWithBrandAfterDash,
         `${doc.name}'s H1 ends with the brand: "${h1}"`,

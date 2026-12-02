@@ -3,7 +3,6 @@
   "description": "Instagram'da takipten çıkanları şifresiz öğren. Resmi Instagram veri dışa aktarımını yükle: analiz tarayıcının içinde çalışır, dosya cihazdan çıkmaz. Ücretsiz.",
   "ogTitle": "Instagram takipten çıkanlar: ücretsiz, programsız, şifresiz",
   "twitterDescription": "Instagram'da takipten çıkanları programsız ve şifresiz öğren. ZIP'ini seç, SafeUnfollow onu tarayıcında okur ve dışa aktarımı asla bir sunucuya göndermez.",
-  "keywords": "instagram takipten çıkanlar, kim takipten çıktı, takipten çıkanları görme, instagram zip analiz, şifresiz takipçi kontrol, programsız takip analizi",
   "routes": {
     "/upload": {
       "title": "Instagram ZIP yükle: takipten çıkanları gör, ücretsiz",
@@ -11,9 +10,9 @@
       "ogTitle": "Instagram ZIP yükle: takipten çıkanları gör, ücretsiz"
     },
     "/sample": {
-      "title": "Instagram Unfollow Tracker'ı dene: ücretsiz demo",
-      "description": "Örnek verilerle Instagram Unfollow Tracker'ı dene. Rozetlerin, filtrelerin ve aramanın nasıl çalıştığını gör, hiçbir dosya yüklemeden ve hesap açmadan.",
-      "ogTitle": "Instagram Unfollow Tracker'ı dene: ücretsiz demo"
+      "title": "SafeUnfollow demosu: ücretsiz dene",
+      "description": "Örnek verilerle SafeUnfollow demosunu dene. Rozetlerin, filtrelerin ve aramanın nasıl çalıştığını gör, hiçbir dosya yüklemeden ve hesap açmadan.",
+      "ogTitle": "SafeUnfollow demosu: ücretsiz dene"
     },
     "/results": {
       "title": "Instagram'da takipten çıkanlar: sonuçların",
