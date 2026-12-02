@@ -197,7 +197,7 @@ The examples below follow the shape of a real export Meta produced on 2026-08-11
 
 The HTML export carries the same records as text. `followers_1.html` shows the account above as `user002` followed by `Aug 01, 2026 3:06 pm`. The time of day is in a time zone the file does not name, so take dates from the JSON when the hour matters.
 
-Instagram changes these shapes without notice. `following.json` moved the username from `value` to `title` in January 2026, while `followers_1.json` kept it in `value`. In the August 2026 export some other files moved to a third shape, `label_values`, whose labels are written in the language of the export. SafeUnfollow reads all three.
+Instagram changes these shapes without notice. `following.json` moved the username from `value` to `title` in January 2026, while `followers_1.json` kept it in `value`. In the August 2026 export some other files moved to a third shape, `label_values`, whose labels are written in the language of the export. SafeUnfollow reads each of these shapes in the files where the 2026 exports use it.
 
 An HTML export holds the same files with `.html` in place of `.json` (`followers_1.html`, `pending_follow_requests.html`), and SafeUnfollow reads those too.
 
