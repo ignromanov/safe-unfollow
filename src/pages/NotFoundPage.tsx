@@ -1,5 +1,6 @@
 import { Search, Home, ChevronRight } from 'lucide-react';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { analytics } from '@/lib/analytics';
 import { useLanguagePrefix } from '@/hooks/useLanguagePrefix';
@@ -12,6 +13,7 @@ import { useLanguagePrefix } from '@/hooks/useLanguagePrefix';
  * (important for the static 404.html fallback, `not_found_handling` in wrangler.jsonc).
  */
 export function Component() {
+  const { t } = useTranslation('common');
   const prefix = useLanguagePrefix();
 
   // Track 404 page views
@@ -22,7 +24,7 @@ export function Component() {
   return (
     <div className="min-h-[calc(100dvh-200px)] flex items-center justify-center p-4">
       <div className="max-w-2xl w-full">
-        <div className="animate-in slide-in-from-top-4 rounded-4xl border-2 border-border bg-muted/40 p-8 md:p-12 text-center">
+        <div className="rounded-4xl border border-border bg-card p-8 md:p-12 text-center shadow-sm">
           {/* Icon */}
           <div className="mb-6 text-muted-foreground flex justify-center">
             <Search size={64} strokeWidth={1.5} aria-hidden="true" />
@@ -31,13 +33,13 @@ export function Component() {
           {/* Title */}
           <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground mb-4">404</h1>
 
-          <h2 className="text-lg md:text-xl font-semibold text-foreground/80 mb-3">
-            Page Not Found
+          <h2 className="text-lg md:text-xl font-display font-semibold text-foreground/80 mb-3">
+            {t('notFound.title')}
           </h2>
 
           {/* Message */}
           <p className="mb-8 text-base font-medium leading-relaxed text-muted-foreground max-w-md mx-auto">
-            The page you're looking for doesn't exist. It might have been moved or deleted.
+            {t('notFound.message')}
           </p>
 
           {/* Action - using <a> for pre-hydration functionality */}
@@ -46,14 +48,14 @@ export function Component() {
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary px-8 py-4 text-base font-bold text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-lg active:scale-95"
           >
             <Home size={20} aria-hidden="true" />
-            Go to Home
+            {t('notFound.goHome')}
           </a>
         </div>
 
         {/* Helpful links - using <a> for pre-hydration functionality */}
         <div className="mt-8 rounded-3xl border border-border bg-card p-6">
           <h3 className="mb-4 text-xs font-black uppercase tracking-widest text-foreground">
-            Helpful Links
+            {t('notFound.helpfulLinks')}
           </h3>
           <ul className="space-y-1 text-sm font-medium text-muted-foreground">
             <li>
@@ -62,7 +64,7 @@ export function Component() {
                 className="inline-flex min-h-11 items-center gap-1.5 hover:text-primary-strong transition-colors"
               >
                 <ChevronRight size={14} aria-hidden="true" className="rtl:rotate-180" />
-                How to get Instagram data
+                {t('notFound.howToGet')}
               </a>
             </li>
             <li>
@@ -71,7 +73,7 @@ export function Component() {
                 className="inline-flex min-h-11 items-center gap-1.5 hover:text-primary-strong transition-colors"
               >
                 <ChevronRight size={14} aria-hidden="true" className="rtl:rotate-180" />
-                Upload your data
+                {t('notFound.uploadData')}
               </a>
             </li>
             <li>
@@ -80,7 +82,7 @@ export function Component() {
                 className="inline-flex min-h-11 items-center gap-1.5 hover:text-primary-strong transition-colors"
               >
                 <ChevronRight size={14} aria-hidden="true" className="rtl:rotate-180" />
-                Try with sample data
+                {t('notFound.trySample')}
               </a>
             </li>
           </ul>

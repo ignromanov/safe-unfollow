@@ -429,7 +429,7 @@ export function AccountListSection({
         <h1 className="text-3xl md:text-5xl font-display font-extrabold mb-2 tracking-tight">
           {t('header.title')}
         </h1>
-        <p className="text-muted-foreground text-xs md:text-sm font-bold uppercase tracking-widest">
+        <p className="text-muted-foreground text-sm font-medium">
           {t('header.fileInfo', { filename, count: totalCount })}
         </p>
         <StaleDatesHint stale={datesStale} isSample={isSample} />
@@ -500,7 +500,7 @@ export function AccountListSection({
               <SheetTrigger asChild>
                 <button
                   type="button"
-                  className="cursor-pointer w-full min-h-11 flex items-center justify-center gap-2 py-3.5 rounded-2xl border border-border bg-muted/50 hover:bg-accent text-xs font-black uppercase tracking-widest hover:border-primary/40 transition-colors"
+                  className="cursor-pointer w-full min-h-11 flex items-center justify-center gap-2 py-3 rounded-2xl border border-border bg-muted/50 hover:bg-accent text-sm font-semibold hover:border-primary/40 transition-colors"
                 >
                   <Filter size={14} className="text-primary-strong" aria-hidden="true" />
                   {filters.size > 0

@@ -43,13 +43,11 @@ export function ProBenefitRows({ source, rowCount }: ProBenefitRowsProps) {
       <div className="flex items-baseline justify-between gap-2">
         <h3
           id="pro-gives-heading"
-          className="font-sans text-xs leading-4 font-bold tracking-[0.06em] text-muted-foreground uppercase"
+          className="font-sans text-xs leading-4 font-bold tracking-wider text-muted-foreground uppercase"
         >
           {t('pro.sheet.givesHeading')}
         </h3>
-        <span className="text-[11px] leading-4 text-muted-foreground">
-          {t('pro.sheet.nowWithPro')}
-        </span>
+        <span className="text-xs leading-4 text-muted-foreground">{t('pro.sheet.nowWithPro')}</span>
       </div>
       <ul className="flex flex-col gap-1">
         {orderFor(source).map((item, index) => {
@@ -60,34 +58,34 @@ export function ProBenefitRows({ source, rowCount }: ProBenefitRowsProps) {
             <li
               key={item}
               className={cn(
-                '-mx-2.5 flex items-center gap-3 rounded-[14px] px-2.5 py-2',
+                '-mx-2.5 flex items-center gap-3 rounded-2xl px-2.5 py-2',
                 lead && 'bg-pro-bg'
               )}
             >
               <span
                 className={cn(
-                  'grid size-9 shrink-0 place-items-center rounded-[10px]',
+                  'grid size-9 shrink-0 place-items-center rounded-xl',
                   lead ? 'bg-gradient-brand text-white' : 'bg-muted text-pro-fg'
                 )}
               >
-                <Icon className="size-[18px]" aria-hidden="true" />
+                <Icon className="size-4.5" aria-hidden="true" />
               </span>
               <span className="flex min-w-0 grow flex-col">
                 <span className="text-sm leading-5 font-semibold">
                   {t(`pro.sheet.included.${item}`)}
                 </span>
-                <span className="text-xs leading-[17px] text-muted-foreground">
+                <span className="text-xs leading-snug text-muted-foreground">
                   {t(`pro.sheet.includedDetail.${item}`)}
                 </span>
               </span>
-              <span className="flex shrink-0 items-baseline gap-[5px] text-xs whitespace-nowrap tabular-nums">
+              <span className="flex shrink-0 items-baseline gap-1.5 text-xs whitespace-nowrap tabular-nums">
                 <span className="text-muted-foreground">{now}</span>
                 {/* An icon, not U+2192: the shipped Inter subset has no arrow glyph. */}
                 <ArrowRight
                   className="size-3 self-center text-muted-foreground rtl:-scale-x-100"
                   aria-hidden="true"
                 />
-                <b className="text-[13px] text-pro-fg">{withPro}</b>
+                <b className="text-sm text-pro-fg">{withPro}</b>
               </span>
             </li>
           );

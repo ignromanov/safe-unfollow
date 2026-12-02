@@ -99,7 +99,7 @@ export function HowToSection() {
         <div className="max-w-4xl mx-auto">
           <h2 className="text-3xl md:text-6xl font-display font-extrabold mb-8 text-center tracking-tight">
             {renderInlineTag(t('title'), 'gradient', text => (
-              <span className="text-gradient">{text}</span>
+              <span className="text-primary-strong">{text}</span>
             ))}
           </h2>
           <p className="text-muted-foreground text-center mb-20 md:mb-32 max-w-2xl mx-auto text-base md:text-xl font-medium leading-relaxed">

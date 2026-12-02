@@ -94,7 +94,9 @@
   },
   "list": {
     "header": "アカウント ({{count, number}})",
-    "viewProfile": "プロフィールを見る"
+    "viewProfile": "プロフィールを見る",
+    "errorTitle": "絞り込みリストを読み込めませんでした",
+    "errorHint": "もう一度フィルターを実行するか、続く場合はページを再読み込みしてください。"
   },
   "feedback": {
     "headline": "次に何を作るべきだと思いますか？",

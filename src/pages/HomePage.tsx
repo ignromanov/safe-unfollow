@@ -61,11 +61,9 @@ export function Component() {
   return (
     <>
       <Hero hasData={hasResults} />
-      <div className="animate-in fade-in duration-1000">
-        <HowToSection />
-        <FAQSection />
-        <FooterCTA />
-      </div>
+      <HowToSection />
+      <FAQSection />
+      <FooterCTA />
     </>
   );
 }

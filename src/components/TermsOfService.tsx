@@ -6,7 +6,7 @@ interface TermsOfServiceProps {
 
 export function TermsOfService({ onBack }: TermsOfServiceProps) {
   return (
-    <article className="py-12 md:py-20 max-w-4xl mx-auto">
+    <article className="py-12 md:py-20 max-w-2xl mx-auto">
       {/* Back Button */}
       <button
         type="button"
@@ -33,7 +33,7 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
       </header>
 
       {/* Content */}
-      <div className="space-y-10">
+      <div className="space-y-12">
         {/* TL;DR */}
         <section className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-6 md:p-8">
           <h2 className="text-xl font-display font-bold mb-4 flex items-center gap-3">

@@ -131,7 +131,7 @@ export function ProSheet({
               <ProMark />
               {t('pro.header.button')}
             </span>
-            <span className="text-xs leading-[17px] text-muted-foreground">
+            <span className="text-xs leading-snug text-muted-foreground">
               {t('pro.sheet.forApp')}
             </span>
           </span>
@@ -144,10 +144,10 @@ export function ProSheet({
         </div>
 
         <DialogHeader className="gap-1.5 text-start">
-          <DialogTitle className="font-display text-[26px] leading-[1.25] font-extrabold text-balance">
+          <DialogTitle className="font-display text-2xl leading-[1.25] font-extrabold text-balance">
             {t(TITLE_KEY[source])}
           </DialogTitle>
-          <DialogDescription className="text-sm leading-[21px]">
+          <DialogDescription className="text-sm leading-relaxed">
             {t(SUBTITLE_KEY[source])}
           </DialogDescription>
         </DialogHeader>
@@ -160,14 +160,14 @@ export function ProSheet({
             <ProSoonList expanded={expanded} onToggle={toggleSoon} />
             <ProPassPicker plan={plan} onChange={choosePlan} />
             {/* Terms and currency as one caption under the passes they qualify. */}
-            <p className="text-center text-xs leading-[17px] text-muted-foreground">
+            <p className="text-center text-xs leading-snug text-muted-foreground">
               {t('pro.sheet.terms')} {t('pro.sheet.currencyNote')}
             </p>
             <RefundLine />
             {/* Right above the pinned bar, so it is in view whenever pay is reached
                 by scrolling; on a 390x844 phone nothing scrolls at all. */}
-            <p className="flex gap-2 text-xs leading-[17px]">
-              <ShieldCheck className="mt-px size-[18px] shrink-0 text-success" aria-hidden="true" />
+            <p className="flex gap-2 text-xs leading-snug">
+              <ShieldCheck className="mt-px size-4.5 shrink-0 text-success" aria-hidden="true" />
               <span>{t('pro.sheet.handoff')}</span>
             </p>
           </>
@@ -192,10 +192,10 @@ export function ProSheet({
           >
             {isOpening ? (
               <span className="animate-spin motion-reduce:animate-none">
-                <Loader2 className="size-[18px]" aria-hidden="true" />
+                <Loader2 className="size-4.5" aria-hidden="true" />
               </span>
             ) : (
-              <Sparkles className="size-[18px]" aria-hidden="true" />
+              <Sparkles className="size-4.5" aria-hidden="true" />
             )}
             {t(PAY_KEY[checkoutState], { pass: t(`pro.sheet.plan.${plan}`), price })}
           </Button>
@@ -205,7 +205,7 @@ export function ProSheet({
             </p>
           ) : null}
           {isOpening ? (
-            <DialogClose className="min-h-11 cursor-pointer rounded-2xl text-[15px] font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+            <DialogClose className="min-h-11 cursor-pointer rounded-2xl text-sm font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
               {t('pro.sheet.notNow')}
             </DialogClose>
           ) : (
@@ -214,7 +214,7 @@ export function ProSheet({
                 type="button"
                 onClick={onManualEntry}
                 aria-busy={manualEntry === 'loading'}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 self-center rounded-sm px-1 text-[13px] font-medium text-primary-strong hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 self-center rounded-sm px-1 text-sm font-medium text-primary-strong hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {manualEntry === 'loading' ? (
                   <span className="animate-spin motion-reduce:animate-none">
@@ -248,7 +248,7 @@ function RefundLine() {
   const [before, after = ''] = t('pro.sheet.refund', { email: EMAIL_SLOT }).split(EMAIL_SLOT);
 
   return (
-    <p className="text-center text-xs leading-[17px] text-muted-foreground">
+    <p className="text-center text-xs leading-snug text-muted-foreground">
       {before}
       <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary-strong hover:underline">
         {SUPPORT_EMAIL}

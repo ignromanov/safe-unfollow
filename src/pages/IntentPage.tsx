@@ -190,7 +190,7 @@ export function Component({ page }: IntentPageProps) {
             review) and appeared nowhere in the visible copy; "archive" names the subject, which
             monetization-claims.test.ts requires of any "never leaves" sentence. */}
         <span className="text-sm text-muted-foreground">
-          Free · no login · nothing to install. Your archive never leaves your device.
+          Free • no login • nothing to install. Your archive never leaves your device.
         </span>
       </div>
 

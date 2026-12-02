@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
+import { CircleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AccountListSection } from '@/components/AccountListSection';
 import { ResultsSkeleton } from '@/components/ResultsSkeleton';
+import { Button } from '@/components/ui/button';
 import { useSampleData } from '@/hooks/useSampleData';
 
 /**
@@ -33,18 +35,30 @@ export function Component() {
   if (sampleState === 'error') {
     return (
       <div className="flex-1 flex items-center justify-center py-24">
-        <div className="text-center">
-          <p className="text-destructive-text mb-4">Failed to generate sample data</p>
-          <button
+        <div
+          role="alert"
+          className="w-full max-w-md rounded-3xl border border-border bg-card p-8 text-center shadow-sm"
+        >
+          <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive-text">
+            <CircleAlert className="size-6" aria-hidden="true" />
+          </div>
+          <p className="font-display text-lg font-bold text-destructive-text mb-2">
+            {t('sample.error')}
+          </p>
+          <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
+            {t('sample.errorHint')}
+          </p>
+          <Button
             type="button"
+            size="lg"
             onClick={() => {
               sampleLoadTriggeredRef.current = false;
               loadSampleData();
             }}
-            className="inline-flex min-h-11 items-center justify-center px-4 text-primary-strong font-bold hover:underline"
+            className="min-h-11 rounded-2xl px-6 font-bold"
           >
             {t('buttons.tryAgain')}
-          </button>
+          </Button>
         </div>
       </div>
     );

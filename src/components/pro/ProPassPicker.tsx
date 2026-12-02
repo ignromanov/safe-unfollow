@@ -35,12 +35,12 @@ export function ProPassPicker({ plan, onChange }: ProPassPickerProps) {
             className="size-5 shrink-0 cursor-pointer appearance-none rounded-full border-2 border-muted-foreground outline-none checked:border-brand-mid checked:bg-[radial-gradient(circle,var(--brand-mid)_5px,transparent_5.5px)]"
           />
           <span className="flex min-w-0 grow flex-col">
-            <span className="text-[15px] leading-5 font-bold">{t(`pro.sheet.plan.${pass}`)}</span>
-            <span className="text-xs leading-[17px] text-muted-foreground">
+            <span className="text-base leading-5 font-bold">{t(`pro.sheet.plan.${pass}`)}</span>
+            <span className="text-xs leading-snug text-muted-foreground">
               {t(pass === 'year' ? 'pro.sheet.plan.yearNote' : 'pro.sheet.plan.monthNote')}
             </span>
           </span>
-          <span className="font-display shrink-0 text-[17px] font-extrabold tabular-nums">
+          <span className="font-display shrink-0 text-lg font-extrabold tabular-nums">
             {formatPassPrice(pass, i18n.language)}
           </span>
         </label>

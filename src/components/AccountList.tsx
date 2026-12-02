@@ -148,12 +148,21 @@ export const AccountList = memo(function AccountList({
     // Reached only with a filter or a query applied: the full list would be a wrong answer.
     return (
       <div className={LIST_CARD}>
-        <div className="flex flex-col items-center justify-center py-24 text-center px-12">
-          <Ghost size={64} className="mb-8 opacity-10" aria-hidden="true" />
+        <div
+          role="alert"
+          className="flex flex-col items-center justify-center py-20 text-center px-8 md:px-12"
+        >
+          <Ghost size={56} className="mb-6 opacity-15" aria-hidden="true" />
+          <p className="text-lg md:text-xl font-display font-bold text-foreground mb-2">
+            {t('list.errorTitle')}
+          </p>
+          <p className="text-sm text-muted-foreground max-w-sm mb-6 leading-relaxed">
+            {t('list.errorHint')}
+          </p>
           <button
             type="button"
             onClick={onRetry}
-            className="min-h-11 px-6 rounded-2xl border border-border bg-card text-primary-strong font-black uppercase text-xs tracking-widest hover:border-primary/40"
+            className="min-h-11 px-6 rounded-2xl border border-border bg-card text-primary-strong font-semibold text-sm hover:bg-accent hover:border-primary/40 transition-colors cursor-pointer"
           >
             {tCommon('buttons.tryAgain')}
           </button>
@@ -189,7 +198,7 @@ export const AccountList = memo(function AccountList({
             <button
               type="button"
               onClick={onClearFilters}
-              className="mt-4 inline-flex min-h-11 items-center justify-center px-4 text-primary-strong font-black uppercase text-xs tracking-widest hover:underline"
+              className="mt-4 inline-flex min-h-11 items-center justify-center px-4 text-primary-strong font-semibold text-sm hover:underline cursor-pointer"
             >
               {/*
                 The specific label only when it is a true description of the tap.

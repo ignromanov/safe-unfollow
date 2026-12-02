@@ -77,7 +77,7 @@ export function Footer() {
           </div>
 
           {/* Navigation Links */}
-          <div className="flex flex-wrap items-center justify-center lg:justify-end gap-x-10 gap-y-2 md:gap-x-12 md:gap-y-6 text-xs lg:text-sm font-black uppercase tracking-widest text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-center lg:justify-end gap-x-8 gap-y-2 md:gap-x-10 md:gap-y-5 text-xs lg:text-sm font-semibold text-muted-foreground">
             <PrefixedLink
               to="/privacy"
               className="hover:text-primary-strong transition-colors min-h-11 md:min-h-0 inline-flex items-center py-2 px-1 cursor-pointer"
@@ -178,7 +178,7 @@ export function Footer() {
             {/* The visible half of the JSON-LD founder Person (`lasipan.cc/#person`) (OrganizationSchema.tsx): a
                 name marked up but shown nowhere is markup the page does not carry. A proper
                 name, so it is not translated, and no "by" that would need ten translations. */}
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true">•</span>
             <a
               href="https://lasipan.cc/"
               rel="author"

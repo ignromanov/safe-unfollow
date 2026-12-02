@@ -79,10 +79,10 @@ export function ProStatusDialog({
   return (
     <ExportSheet open={open} onOpenChange={onOpenChange}>
       <DialogHeader className="gap-1.5 pe-8 text-start">
-        <span className="mb-1.5 grid size-12 place-items-center rounded-[14px] bg-pro-bg">
-          <ProMark variant="filled" className="size-[26px]" />
+        <span className="mb-1.5 grid size-12 place-items-center rounded-2xl bg-pro-bg">
+          <ProMark variant="filled" className="size-6" />
         </span>
-        <DialogTitle className="font-display text-[22px] leading-7 font-extrabold">
+        <DialogTitle className="font-display text-xl leading-7 font-extrabold">
           {t('pro.status.title')}
         </DialogTitle>
         {plan ? (
@@ -134,7 +134,7 @@ export function ProStatusDialog({
             href={portal}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-border bg-card px-5 text-[15px] font-semibold text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-border bg-card px-5 text-sm font-semibold text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {t('pro.status.portal')}
             <span className="sr-only"> (opens in new tab)</span>
@@ -145,7 +145,7 @@ export function ProStatusDialog({
           size="lg"
           onClick={onEnterKey}
           aria-busy={manualEntry === 'loading'}
-          className="min-h-11 gap-1.5 rounded-2xl text-[15px] font-semibold text-muted-foreground"
+          className="min-h-11 gap-1.5 rounded-2xl text-sm font-semibold text-muted-foreground"
         >
           {manualEntry === 'loading' ? (
             <span className="animate-spin motion-reduce:animate-none">

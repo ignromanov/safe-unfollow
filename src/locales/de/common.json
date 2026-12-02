@@ -175,5 +175,18 @@
     },
     "removeAds": "Werbung entfernen",
     "loadFailed": "Konnte nicht geladen werden. Prüfe deine Verbindung und lade die Seite neu."
+  },
+  "sample": {
+    "error": "Beispieldaten konnten nicht erstellt werden",
+    "errorHint": "Prüfe, ob der Browser-Speicher verfügbar ist, und versuche es erneut."
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "message": "Die gesuchte Seite existiert nicht. Sie wurde möglicherweise verschoben oder gelöscht.",
+    "goHome": "Zur Startseite",
+    "helpfulLinks": "Hilfreiche Links",
+    "howToGet": "So erhältst du deine Instagram-Daten",
+    "uploadData": "Deine Daten hochladen",
+    "trySample": "Mit Beispieldaten testen"
   }
 }

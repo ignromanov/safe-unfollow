@@ -6,7 +6,7 @@ interface PrivacyPolicyProps {
 
 export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
   return (
-    <article className="py-12 md:py-20 max-w-4xl mx-auto">
+    <article className="py-12 md:py-20 max-w-2xl mx-auto">
       {/* Back Button */}
       <button
         type="button"
@@ -33,7 +33,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
       </header>
 
       {/* Content */}
-      <div className="space-y-10">
+      <div className="space-y-12">
         {/* TL;DR */}
         <section className="bg-primary/5 border border-primary/20 rounded-2xl p-6 md:p-8">
           <h2 className="text-xl font-display font-bold mb-4 flex items-center gap-3">
