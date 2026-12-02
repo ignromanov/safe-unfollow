@@ -213,7 +213,7 @@ describe('PrivacyPolicy Component', () => {
 
       expect(screen.getByText(/Privacy by Design/i)).toBeInTheDocument();
       expect(
-        screen.getByText(/We built SafeUnfollow with privacy as the foundation/i)
+        screen.getByText(/We built SafeUnfollow\.app with privacy as the foundation/i)
       ).toBeInTheDocument();
     });
 

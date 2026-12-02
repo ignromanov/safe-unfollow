@@ -42,7 +42,7 @@ export function ActivatingBody({ source }: { source: 'redirect' | 'manual' }) {
         <span className="mb-1.5 grid size-12 place-items-center rounded-[14px] bg-muted">
           <span aria-hidden="true" className="pro-mark size-[26px]" />
         </span>
-        <DialogTitle className="font-display text-[22px] leading-7 font-extrabold tracking-[-0.04em]">
+        <DialogTitle className="font-display text-[22px] leading-7 font-extrabold">
           {t('export.license.checkingTitle')}
         </DialogTitle>
         <DialogDescription>
@@ -113,7 +113,7 @@ export function ActivatedBody({ activatedKey, plan }: { activatedKey: string; pl
         <span className="pro-pop-ring mb-1.5 grid size-12 place-items-center rounded-[14px] bg-pro-bg">
           <span aria-hidden="true" className="pro-mark pro-mark-filled pro-pop size-[26px]" />
         </span>
-        <DialogTitle className="font-display text-[26px] leading-8 font-extrabold tracking-[-0.04em]">
+        <DialogTitle className="font-display text-[26px] leading-[1.25] font-extrabold">
           <OnTitle />
         </DialogTitle>
         <p className="text-sm leading-5 text-muted-foreground">
@@ -145,14 +145,17 @@ export function ActivatedBody({ activatedKey, plan }: { activatedKey: string; pl
             onClick={() => void handleCopyKey()}
           >
             {copied ? (
-              <Check className="h-3.5 w-3.5 text-success" />
+              <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
             ) : (
-              <Copy className="h-3.5 w-3.5" />
+              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
             )}
             {copied ? t('export.license.keyCopied') : t('export.license.saveKey')}
           </Button>
         </div>
-        <span className="rounded-2xl border border-border bg-card px-4 py-3 font-mono text-sm break-all">
+        <span
+          dir="ltr"
+          className="rounded-2xl border border-border bg-card px-4 py-3 font-mono text-sm break-all"
+        >
           {maskKey(activatedKey)}
         </span>
         <span className="text-xs leading-[17px] text-muted-foreground">
@@ -177,7 +180,7 @@ export function TerminalErrorBody({ reason }: { reason: LicenseFailureReason | '
     <div role="alert" className="flex flex-col gap-3 rounded-2xl bg-muted p-4">
       <DialogHeader className="text-start pe-8">
         <DialogTitle className="flex items-center gap-2">
-          <CircleAlert className="h-5 w-5 shrink-0 text-muted-foreground" />
+          <CircleAlert className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
           {t('export.license.blockedTitle')}
         </DialogTitle>
         <DialogDescription>{t('export.license.blockedBody')}</DialogDescription>
@@ -220,11 +223,14 @@ export function ManualKeyInput({ value, onChange, invalid }: ManualKeyInputProps
       <div className="flex items-center gap-2">
         <Input
           id={id}
+          dir="ltr"
           value={value}
           onChange={event => onChange(event.target.value)}
           placeholder={t('export.license.placeholder')}
           aria-invalid={invalid || undefined}
           autoComplete="off"
+          autoCapitalize="off"
+          autoCorrect="off"
           spellCheck={false}
           className={cn(
             'h-12 font-mono',
@@ -262,6 +268,7 @@ export function KeyFormFooterNotes() {
           className="inline-flex min-h-11 items-center self-center px-1 text-[13px] font-medium text-primary-strong hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           {t('export.license.cantFindKey')}
+          <span className="sr-only"> (opens in new tab)</span>
         </a>
       ) : null}
       <p className="text-center text-xs leading-[17px] text-muted-foreground">
@@ -285,6 +292,7 @@ export function PortalButton() {
       className="inline-flex min-h-13 items-center justify-center rounded-2xl bg-primary px-6 font-bold text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       {t('export.license.openPortal')}
+      <span className="sr-only"> (opens in new tab)</span>
     </a>
   );
 }

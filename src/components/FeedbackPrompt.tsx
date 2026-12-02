@@ -62,14 +62,14 @@ export function FeedbackPrompt({ isSample = false }: FeedbackPromptProps) {
         />
 
         <div className="flex-1 min-w-0">
-          <p className="text-base font-semibold text-zinc-900 dark:text-white flex items-start gap-2">
+          <p className="text-base font-semibold text-foreground flex items-start gap-2">
             <MessageSquare
               className="md:hidden w-5 h-5 shrink-0 mt-0.5 text-muted-foreground"
               aria-hidden="true"
             />
             {t('feedback.headline')}
           </p>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">{t('feedback.body')}</p>
+          <p className="text-sm text-muted-foreground mt-1">{t('feedback.body')}</p>
           {/* Velum's condition 3: notice before the act, not consent after it.
               Not optional, not shortenable — see the plan. The rule above it
               separates the disclosure from the pitch: this sentence is the
@@ -87,7 +87,7 @@ export function FeedbackPrompt({ isSample = false }: FeedbackPromptProps) {
           type="button"
           disabled={!isClient}
           onClick={handleClick}
-          className="inline-flex min-h-11 shrink-0 self-start items-center justify-center rounded-2xl border border-border bg-card px-5 py-3 text-sm font-bold text-foreground transition-all outline-none hover:bg-primary/10 focus-visible:ring-[3px] focus-visible:ring-ring/80 active:scale-95"
+          className="inline-flex min-h-11 shrink-0 self-start items-center justify-center rounded-2xl border border-border bg-card px-5 py-3 text-sm font-bold text-foreground transition-all outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/80 active:scale-95"
         >
           {t('feedback.cta')}
         </button>

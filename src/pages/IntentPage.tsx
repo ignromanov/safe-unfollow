@@ -98,9 +98,7 @@ export function Component({ page }: IntentPageProps) {
       {/* The answer, and nothing else — see IntentContent.answer. A div rather than a <p>: it is
           ReactNode, and a block element inside a <p> is invalid markup that ships straight into
           the prerendered HTML a crawler reads. */}
-      <div
-        className={`text-base md:text-lg leading-relaxed text-zinc-600 dark:text-zinc-300 ${PROSE}`}
-      >
+      <div className={`text-base md:text-lg leading-relaxed text-muted-foreground ${PROSE}`}>
         {content.answer}
       </div>
 
@@ -158,11 +156,11 @@ export function Component({ page }: IntentPageProps) {
                 <User size={22} aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <span className="font-display font-bold text-base leading-tight block truncate text-zinc-900 dark:text-white">
+                <span className="font-display font-bold text-base leading-tight block truncate text-foreground">
                   @{username}
                 </span>
                 <span
-                  className={`mt-1.5 inline-flex text-[10px] uppercase tracking-wider font-black px-2 py-0.5 rounded-lg border leading-none ${badgeChip}`}
+                  className={`mt-1.5 inline-flex text-xs uppercase tracking-wider font-black px-2.5 py-1 rounded-lg border leading-none ${badgeChip}`}
                 >
                   {page.badgeLabel}
                 </span>
@@ -197,16 +195,12 @@ export function Component({ page }: IntentPageProps) {
       </div>
 
       <div className="mt-14 space-y-10">
-        <div className={`leading-relaxed text-zinc-600 dark:text-zinc-300 ${PROSE}`}>
-          {content.intro}
-        </div>
+        <div className={`leading-relaxed text-muted-foreground ${PROSE}`}>{content.intro}</div>
 
         {content.sections.map(section => (
           <section key={section.heading} className={PROSE}>
-            <h2 className="text-xl font-bold tracking-tight mb-3">{section.heading}</h2>
-            <div className="space-y-3 leading-relaxed text-zinc-600 dark:text-zinc-300">
-              {section.body}
-            </div>
+            <h2 className="font-display text-xl font-bold mb-3">{section.heading}</h2>
+            <div className="space-y-3 leading-relaxed text-muted-foreground">{section.body}</div>
           </section>
         ))}
       </div>
@@ -233,7 +227,7 @@ export function Component({ page }: IntentPageProps) {
       </div>
 
       <nav aria-labelledby="other-questions-heading" className="mt-16 border-t border-border pt-8">
-        <h2 id="other-questions-heading" className="text-xl font-bold tracking-tight mb-4">
+        <h2 id="other-questions-heading" className="font-display text-xl font-bold mb-4">
           Other questions your export answers
         </h2>
         {/* Underlined foreground text rather than a coloured link. The original

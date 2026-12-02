@@ -55,11 +55,11 @@ export function Component() {
           <h3 className="mb-4 text-xs font-black uppercase tracking-widest text-foreground">
             Helpful Links
           </h3>
-          <ul className="space-y-2 text-sm font-medium text-muted-foreground">
+          <ul className="space-y-1 text-sm font-medium text-muted-foreground">
             <li>
               <a
                 href={`${prefix}/upload?guide=1`}
-                className="inline-flex items-center gap-1.5 hover:text-primary-strong transition-colors"
+                className="inline-flex min-h-11 items-center gap-1.5 hover:text-primary-strong transition-colors"
               >
                 <ChevronRight size={14} aria-hidden="true" className="rtl:rotate-180" />
                 How to get Instagram data
@@ -68,7 +68,7 @@ export function Component() {
             <li>
               <a
                 href={`${prefix}/upload`}
-                className="inline-flex items-center gap-1.5 hover:text-primary-strong transition-colors"
+                className="inline-flex min-h-11 items-center gap-1.5 hover:text-primary-strong transition-colors"
               >
                 <ChevronRight size={14} aria-hidden="true" className="rtl:rotate-180" />
                 Upload your data
@@ -77,7 +77,7 @@ export function Component() {
             <li>
               <a
                 href={`${prefix}/sample`}
-                className="inline-flex items-center gap-1.5 hover:text-primary-strong transition-colors"
+                className="inline-flex min-h-11 items-center gap-1.5 hover:text-primary-strong transition-colors"
               >
                 <ChevronRight size={14} aria-hidden="true" className="rtl:rotate-180" />
                 Try with sample data

@@ -162,7 +162,7 @@ export function UploadZone({
         : 'border-border bg-card shadow-sm hover:border-primary/50 hover:bg-primary/5 hover:shadow-xl';
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 md:py-24">
+    <div className="mx-auto max-w-4xl py-10 md:py-24">
       {/* Screen reader announcement for upload status */}
       <div role="status" aria-live="polite" className="sr-only">
         {isProcessing &&
@@ -174,7 +174,7 @@ export function UploadZone({
         <div className="flex flex-col gap-5 lg:col-span-3 lg:gap-8">
           {/* Title */}
           <div className="text-center md:text-start">
-            <h1 className="mb-4 text-4xl font-extrabold tracking-tight text-zinc-900 dark:text-white md:text-6xl">
+            <h1 className="mb-4 font-display text-4xl font-extrabold tracking-tight text-foreground md:text-6xl">
               {t('zone.title')}
             </h1>
             <p className="text-base font-medium text-muted-foreground md:text-lg">
@@ -203,6 +203,7 @@ export function UploadZone({
               <>
                 {' '}
                 <button
+                  type="button"
                   onClick={() => onOpenWizard?.()}
                   className="inline font-semibold text-primary-strong underline underline-offset-2 hover:text-primary-strong/80"
                 >
@@ -287,6 +288,7 @@ export function UploadZone({
           {onOpenWizard && (
             <div className="text-center lg:hidden">
               <button
+                type="button"
                 onClick={() => onOpenWizard?.()}
                 className="inline-flex min-h-11 items-center px-3 text-xs font-semibold text-primary-strong underline underline-offset-2 hover:text-primary-strong/80"
               >
@@ -312,7 +314,7 @@ export function UploadZone({
 
           {/* Most Common Error */}
           <div className="rounded-4xl border border-border bg-muted/40 p-8">
-            <h2 className="mb-4 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-zinc-900 dark:text-white">
+            <h2 className="mb-4 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-foreground">
               <Info size={16} className="text-primary-strong" aria-hidden="true" />{' '}
               {t('errors.commonTitle')}
             </h2>
@@ -323,8 +325,9 @@ export function UploadZone({
             </p>
             {onOpenWizard && (
               <button
+                type="button"
                 onClick={() => onOpenWizard?.()}
-                className="mt-4 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-primary-strong hover:underline"
+                className="mt-4 flex min-h-11 items-center gap-2 text-xs font-black uppercase tracking-widest text-primary-strong hover:underline"
               >
                 {t('errors.learnFix')}{' '}
                 <ArrowRight className="rtl:rotate-180" size={14} aria-hidden="true" />

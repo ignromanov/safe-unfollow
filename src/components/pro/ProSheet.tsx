@@ -127,9 +127,9 @@ export function ProSheet({
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2">
-            <span className="pro-chip pro-outline pro-run-twice h-8 [--pro-ground:var(--background)]">
+            <span className="pro-chip pro-outline pro-run-twice h-8">
               <ProMark />
-              Pro
+              {t('pro.header.button')}
             </span>
             <span className="text-xs leading-[17px] text-muted-foreground">
               {t('pro.sheet.forApp')}
@@ -144,7 +144,7 @@ export function ProSheet({
         </div>
 
         <DialogHeader className="gap-1.5 text-start">
-          <DialogTitle className="font-display text-[26px] leading-8 font-extrabold tracking-[-0.04em] text-balance">
+          <DialogTitle className="font-display text-[26px] leading-[1.25] font-extrabold text-balance">
             {t(TITLE_KEY[source])}
           </DialogTitle>
           <DialogDescription className="text-sm leading-[21px]">
@@ -182,7 +182,7 @@ export function ProSheet({
             scrollport's padding edge, so the bar's offset and negative margin equal
             the sheet's bottom padding: stuck, it reaches the edge and nothing shows
             under it. Its own padding is smaller: the 44px key link carries the air. */}
-        <div className="sticky -bottom-[calc(1.75rem+env(safe-area-inset-bottom))] -mx-5 -mb-[calc(1.75rem+env(safe-area-inset-bottom))] flex flex-col gap-1 border-t border-border bg-background px-5 pt-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-2">
+        <div className="sticky -bottom-[calc(1.75rem+env(safe-area-inset-bottom))] -mx-5 -mb-[calc(1.75rem+env(safe-area-inset-bottom))] flex flex-col gap-1 border-t border-border bg-card px-5 pt-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-2">
           <Button
             size="lg"
             onClick={() => startCheckout(i18n.language, plan, source, rowCount)}

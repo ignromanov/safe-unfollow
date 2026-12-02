@@ -209,12 +209,9 @@ describe('FilterChips empty-category labels clear WCAG AA on --card', () => {
     // measure — on the class list as it stood before the fix, so this proves
     // the assertions above can go red rather than restating a number.
     const [toggle] = renderEmptyCategoryLabels();
-    // The fix moved the BASE step 400 -> 500; `dark:text-zinc-400` was always
-    // there and was already clearing AA. Deleting the base colour instead of
-    // downgrading it is a state that never shipped, and `paintedColour` refused
-    // to measure it — correctly, and that refusal is why this control is right
-    // now rather than green for the wrong reason.
-    toggle.className = toggle.className.replace('text-zinc-500', 'text-zinc-400');
+    // Replace the semantic token with the pre-fix text-zinc-400 to confirm
+    // the contrast pipeline catches the old 2.63:1 light-mode failure.
+    toggle.className = toggle.className.replace('text-muted-foreground', 'text-zinc-400');
 
     const painted = paintedColour(toggle.className, 'text-', 'light');
     expect(painted.rgb).toEqual(paletteColour('zinc-400'));

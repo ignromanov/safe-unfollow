@@ -44,14 +44,14 @@ export function UploadGuideBlock({ onOpenGuide, onAskedInstagram }: UploadGuideB
     <section className="flex flex-col gap-6 border-t border-border pt-6">
       <div>
         {/* h2, not h1: UploadZone owns the page heading. */}
-        <h2 className="font-display text-2xl font-bold leading-tight tracking-tight text-zinc-900 md:text-3xl dark:text-white">
+        <h2 className="font-display text-2xl font-bold leading-tight tracking-tight text-foreground md:text-3xl">
           {t('entry.title')}
         </h2>
 
         {/* Two keys, never a joined line — they stack on mobile and sit inline
             from `sm:` up, so the layout never has to break a combined sentence
             for languages that run longer. */}
-        <p className="mt-3 flex flex-col gap-1 text-sm text-zinc-600 sm:flex-row sm:flex-wrap sm:gap-x-1.5 dark:text-zinc-400">
+        <p className="mt-3 flex flex-col gap-1 text-sm text-muted-foreground sm:flex-row sm:flex-wrap sm:gap-x-1.5">
           <span>{t('entry.timeCost.ours')}</span>
           <span>{t('entry.timeCost.theirs')}</span>
         </p>
@@ -79,11 +79,12 @@ export function UploadGuideBlock({ onOpenGuide, onAskedInstagram }: UploadGuideB
           className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-3 whitespace-normal rounded-2xl bg-primary px-8 py-3 text-center text-sm font-bold text-primary-foreground shadow-xl transition-all hover:scale-105 active:scale-95 sm:w-auto md:text-base"
         >
           {t('entry.cta')} <ExternalLink size={20} className="shrink-0" aria-hidden="true" />
+          <span className="sr-only"> (opens in new tab)</span>
         </a>
 
         {/* The two highest-CTR messages in search, kept as the CTA's own
             subtext. */}
-        <div className="space-y-1 text-xs text-zinc-500 dark:text-zinc-400">
+        <div className="space-y-1 text-xs text-muted-foreground">
           <p>{t('entry.trust.noLogin')}</p>
           <p>{t('entry.trust.local')}</p>
         </div>

@@ -171,7 +171,7 @@ function SearchSortBar({
             autoCorrect="off"
             autoCapitalize="none"
             inputMode="search"
-            className="w-full ps-11 pe-12 py-3.5 rounded-2xl border border-border bg-card focus:ring-2 focus:ring-primary outline-none transition-all font-semibold text-base shadow-sm"
+            className="w-full h-12 sm:h-10 ps-11 pe-12 rounded-2xl border border-input bg-card focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/80 outline-none transition-all font-semibold text-base sm:text-sm shadow-sm"
           />
           {query && (
             <button
@@ -185,6 +185,7 @@ function SearchSortBar({
           )}
         </div>
         <button
+          type="button"
           onClick={onToggleSort}
           className={`cursor-pointer p-3.5 rounded-2xl border transition-all shadow-sm shrink-0 ${
             sortOrder === 'desc'
@@ -195,7 +196,7 @@ function SearchSortBar({
           aria-label={t('sort.ariaLabel', { defaultValue: 'Sort accounts' })}
           aria-pressed={sortOrder === 'desc'}
         >
-          <ArrowUpDown size={20} />
+          <ArrowUpDown size={20} aria-hidden="true" />
         </button>
       </div>
     </div>
@@ -399,13 +400,13 @@ export function AccountListSection({
     <div
       data-results-view=""
       data-pro-intro={proIntro ? '' : undefined}
-      className="max-w-7xl mx-auto py-6 md:py-16 space-y-6 md:space-y-12 animate-in fade-in duration-500 mb-12 px-4"
+      className="max-w-7xl mx-auto py-6 md:py-16 space-y-6 md:space-y-12 animate-in fade-in duration-500 mb-12"
     >
       <ResultsLoadingStatus busy={!initialReady || listStatus === 'loading'} />
       {/* Sample Data Indicator Banner */}
       {isSample && (
         <Alert className="border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950/50">
-          <Database className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+          <Database className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
           <AlertTitle className="text-blue-800 dark:text-blue-200">{t('sample.banner')}</AlertTitle>
           <AlertDescription className="block text-blue-700 dark:text-blue-300">
             {t('sample.hint')}{' '}
@@ -413,7 +414,8 @@ export function AccountListSection({
               to="/upload"
               className="font-semibold underline underline-offset-2 hover:text-blue-900 dark:hover:text-blue-100"
             >
-              <Upload className="h-3 w-3 inline align-text-bottom" /> {t('sample.uploadPrompt')}
+              <Upload className="h-3 w-3 inline align-text-bottom" aria-hidden="true" />{' '}
+              {t('sample.uploadPrompt')}
             </PrefixedLink>{' '}
             {t('sample.toSeeReal')}
           </AlertDescription>
@@ -496,8 +498,11 @@ export function AccountListSection({
             />
             <Sheet open={isFilterSheetOpen} onOpenChange={setFilterSheetOpen}>
               <SheetTrigger asChild>
-                <button className="cursor-pointer w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border border-border bg-muted/50 hover:bg-accent text-xs font-black uppercase tracking-widest hover:border-primary/40 transition-colors">
-                  <Filter size={14} className="text-primary-strong" />
+                <button
+                  type="button"
+                  className="cursor-pointer w-full min-h-11 flex items-center justify-center gap-2 py-3.5 rounded-2xl border border-border bg-muted/50 hover:bg-accent text-xs font-black uppercase tracking-widest hover:border-primary/40 transition-colors"
+                >
+                  <Filter size={14} className="text-primary-strong" aria-hidden="true" />
                   {filters.size > 0
                     ? t('filters.openSheetWithCount', { count: filters.size })
                     : t('filters.openSheet')}

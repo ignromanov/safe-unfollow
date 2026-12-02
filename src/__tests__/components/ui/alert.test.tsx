@@ -45,10 +45,10 @@ describe('Alert Components', () => {
       const alert = screen.getByText('Destructive Alert');
       expect(alert).toBeInTheDocument();
       expect(alert).toHaveClass(
-        'text-destructive',
+        'text-destructive-text',
         'bg-card',
         '[&>svg]:text-current',
-        '*:data-[slot=alert-description]:text-destructive/90'
+        '*:data-[slot=alert-description]:text-destructive-text/90'
       );
     });
 
@@ -234,7 +234,7 @@ describe('Alert Components', () => {
       );
 
       const alert = container.querySelector('[data-slot="alert"]');
-      expect(alert).toHaveClass('text-destructive', 'bg-card');
+      expect(alert).toHaveClass('text-destructive-text', 'bg-card');
 
       expect(screen.getByText('Error')).toBeInTheDocument();
       expect(screen.getByText('Something went wrong. Please try again.')).toBeInTheDocument();

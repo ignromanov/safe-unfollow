@@ -21,7 +21,7 @@ export function ProCheckoutOpening({ plan }: { plan: PassPlan }) {
         </span>
         <span className="flex min-w-0 grow flex-col">
           <span className="text-sm leading-5 font-semibold">
-            Pro · {t(`pro.sheet.plan.${plan}`)}
+            {t('pro.header.button')} · {t(`pro.sheet.plan.${plan}`)}
           </span>
           <span className="text-xs leading-[17px] text-muted-foreground">
             {t('pro.sheet.summaryTerms')}

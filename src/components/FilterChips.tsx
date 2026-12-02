@@ -75,10 +75,10 @@ const BADGE_ICON_MAP: Record<BadgeKey, { icon: typeof Users; defaultClass: strin
   notFollowedBack: { icon: Ghost, defaultClass: 'text-amber-500' },
   unfollowed: { icon: XCircle, defaultClass: 'text-rose-600' },
   pending: { icon: Clock, defaultClass: 'text-amber-400' },
-  permanent: { icon: Clock, defaultClass: 'text-zinc-500' },
-  restricted: { icon: AlertCircle, defaultClass: 'text-zinc-400' },
+  permanent: { icon: Clock, defaultClass: 'text-muted-foreground' },
+  restricted: { icon: AlertCircle, defaultClass: 'text-muted-foreground' },
   close: { icon: Heart, defaultClass: 'text-pink-500 fill-current' },
-  dismissed: { icon: XCircle, defaultClass: 'text-zinc-400 opacity-50' },
+  dismissed: { icon: XCircle, defaultClass: 'text-muted-foreground opacity-60' },
 };
 
 // Get icon with correct color based on active state
@@ -88,6 +88,7 @@ function getBadgeIcon(type: BadgeKey, isActive: boolean): ReactNode {
   return (
     <IconComponent
       size={18}
+      aria-hidden="true"
       className={isActive ? 'text-primary-foreground' : config.defaultClass}
     />
   );
@@ -258,6 +259,7 @@ export const FilterChips = memo(function FilterChips({
     return (
       <button
         key={cfg.type}
+        type="button"
         onClick={() => {
           // Unavailable stays in the tab order (aria-disabled below, not
           // `disabled`) so `filters.unavailable` reaches a screen-reader user;
@@ -269,7 +271,7 @@ export const FilterChips = memo(function FilterChips({
         className={`cursor-pointer flex flex-col items-start justify-between p-4 rounded-2xl text-xs font-bold transition-all border min-h-[85px] relative ${
           isActive
             ? 'bg-primary text-primary-foreground border-primary shadow-md'
-            : 'text-muted-foreground border-border bg-muted/40 hover:bg-muted/70 hover:border-primary/40'
+            : 'text-muted-foreground border-border bg-muted/40 hover:bg-accent hover:border-primary/40'
         } ${isUnavailable ? 'opacity-50 cursor-not-allowed hover:border-border' : ''}`}
         aria-label={optionAriaLabel({
           label,
@@ -285,7 +287,7 @@ export const FilterChips = memo(function FilterChips({
           {candidateCountsPending && <CountPillSkeleton />}
           {contextual !== undefined && (
             <span
-              className={`px-2 py-0.5 rounded-lg text-xs font-black ${
+              className={`px-2 py-0.5 rounded-lg text-xs font-black tabular-nums ${
                 isActive ? 'bg-white/20 text-primary-foreground' : 'bg-muted text-muted-foreground'
               }`}
             >
@@ -337,12 +339,17 @@ export const FilterChips = memo(function FilterChips({
       {emptyFilters.length > 0 && (
         <div className="mt-6 pt-6 border-t border-border">
           <button
+            type="button"
             onClick={() => setShowEmptyFilters(!showEmptyFilters)}
             aria-expanded={showEmptyFilters}
-            className="cursor-pointer flex min-h-11 items-center justify-between w-full text-xs font-black text-zinc-500 dark:text-zinc-400 uppercase tracking-widest hover:text-primary-strong transition-colors"
+            className="cursor-pointer flex min-h-11 items-center justify-between w-full text-xs font-black text-muted-foreground uppercase tracking-widest hover:text-primary-strong transition-colors"
           >
             <span>{t('filters.emptyCategories', { count: emptyFilters.length })}</span>
-            {showEmptyFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            {showEmptyFilters ? (
+              <ChevronUp size={14} aria-hidden="true" />
+            ) : (
+              <ChevronDown size={14} aria-hidden="true" />
+            )}
           </button>
 
           {showEmptyFilters && (
@@ -358,7 +365,7 @@ export const FilterChips = memo(function FilterChips({
                       0
                     </span>
                   </div>
-                  <span className="mt-3 block leading-snug text-start text-xs text-zinc-500 dark:text-zinc-400">
+                  <span className="mt-3 block leading-snug text-start text-xs text-muted-foreground">
                     {t(`badges.${cfg.type}`)}
                   </span>
                 </div>

@@ -21,10 +21,8 @@ export function TouchUploadZone({ fileInputRef, isProcessing, onFileInput }: Tou
       <label
         htmlFor="upload-file-input"
         aria-busy={isProcessing}
-        className={`relative flex min-h-24 w-full items-center justify-center gap-3 overflow-hidden rounded-2xl bg-primary px-6 py-5 text-lg font-bold text-primary-foreground shadow-lg transition-all ${
-          isProcessing
-            ? 'pointer-events-none'
-            : 'cursor-pointer active:scale-[0.98] active:shadow-md'
+        className={`relative flex min-h-24 w-full touch-manipulation items-center justify-center gap-3 overflow-hidden rounded-2xl bg-primary px-6 py-5 text-lg font-bold text-primary-foreground shadow-lg transition-all ${
+          isProcessing ? 'pointer-events-none' : 'cursor-pointer active:scale-95 active:shadow-md'
         }`}
       >
         {/* Every string sits in its own <span>. A bare text node here is what

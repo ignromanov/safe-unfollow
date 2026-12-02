@@ -69,7 +69,7 @@
   --brand-mid: oklch(0.65 0.22 285);
   --brand-end: oklch(0.65 0.2 340);
   /* Tint behind what a Pro owner already has; pro-fg on it is 6.7:1. */
-  --pro-bg: #8771ff17;
+  --pro-bg: oklch(0.65 0.22 285 / 0.09);
   --pro-fg: oklch(0.48 0.2 285);
   /* Confirmations and the privacy shield: 5.4:1 on background (emerald-500 was 2.5:1). */
   --success: oklch(0.5 0.13 160);
@@ -123,7 +123,7 @@
   --sidebar-accent-foreground: oklch(0.98 0.005 264);
   --sidebar-border: oklch(0.25 0.02 264);
   --sidebar-ring: oklch(0.45 0.02 264);
-  --pro-bg: #8771ff29;
+  --pro-bg: oklch(0.65 0.22 285 / 0.16);
   --pro-fg: oklch(0.8 0.13 285);
   --success: oklch(0.75 0.15 160);
   /* --destructive as text is 3.7:1 on this background; this is 7.0:1. */
@@ -245,9 +245,9 @@
     @apply bg-clip-text text-transparent;
     background-image: linear-gradient(
       to right,
-      oklch(0.6 0.18 264),
-      oklch(0.65 0.22 285),
-      oklch(0.65 0.2 340)
+      var(--brand-start),
+      var(--brand-mid),
+      var(--brand-end)
     );
   }
 
@@ -255,9 +255,9 @@
   .bg-gradient-brand {
     background: linear-gradient(
       135deg,
-      oklch(0.6 0.18 264) 0%,
-      oklch(0.65 0.22 285) 50%,
-      oklch(0.65 0.2 340) 100%
+      var(--brand-start) 0%,
+      var(--brand-mid) 50%,
+      var(--brand-end) 100%
     );
   }
 

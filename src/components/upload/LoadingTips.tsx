@@ -59,10 +59,8 @@ export function LoadingTips({ isProcessing }: LoadingTipsProps) {
               <Icon size={18} aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-zinc-900 dark:text-white">
-                {t(tip.titleKey)}
-              </p>
-              <p className="text-xs text-zinc-600 dark:text-zinc-300">{t(tip.descKey)}</p>
+              <p className="text-xs font-semibold text-foreground">{t(tip.titleKey)}</p>
+              <p className="text-xs text-muted-foreground">{t(tip.descKey)}</p>
             </div>
           </>
         );

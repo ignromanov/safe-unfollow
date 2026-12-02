@@ -24,7 +24,7 @@ export function RemoveAdsLink({ slot }: { slot: string | undefined }) {
       onClick={() => openProSheet('ads')}
       onPointerDown={warmProFlows}
       onFocus={warmProFlows}
-      className="me-auto mt-6 flex min-h-6 items-center gap-1.5 text-[13px] text-foreground underline underline-offset-2 hover:decoration-2"
+      className="me-auto mt-6 flex min-h-11 items-center gap-1.5 text-[13px] text-foreground underline underline-offset-2 hover:decoration-2"
     >
       {/* ProEntryPoints: a text link with an outline spark beside the ad slot. */}
       <span aria-hidden="true" className="pro-mark size-4" />

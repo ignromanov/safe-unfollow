@@ -83,7 +83,7 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
         {/* Logo */}
         <PrefixedLink
           to="/"
-          className="flex shrink-0 items-center gap-3 cursor-pointer group"
+          className="flex min-h-11 min-w-11 shrink-0 items-center gap-3 cursor-pointer group"
           aria-label={t('header.logoAria')}
         >
           <Logo
@@ -153,6 +153,7 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
           <LanguageSwitcher />
 
           <button
+            type="button"
             onClick={handleThemeToggle}
             className={`${CONTROL} ${QUIET}`}
             title={t(`theme.${current}`)}

@@ -18,26 +18,26 @@ const CARDS: CardSpec[] = [
   {
     badge: 'followers',
     labelKey: 'stats.followers',
-    icon: <UserPlus size={24} />,
+    icon: <UserPlus size={24} aria-hidden="true" />,
     colorClass: 'bg-emerald-500/10 text-emerald-500',
   },
   {
     badge: 'following',
     labelKey: 'stats.following',
-    icon: <Users size={24} />,
+    icon: <Users size={24} aria-hidden="true" />,
     colorClass: 'bg-blue-500/10 text-blue-500',
   },
   {
     badge: 'unfollowed',
     labelKey: 'stats.unfollowed',
-    icon: <XCircle size={24} />,
-    colorClass: 'bg-rose-500/10 text-rose-500',
+    icon: <XCircle size={24} aria-hidden="true" />,
+    colorClass: 'bg-rose-600/15 text-rose-600 dark:text-rose-400',
   },
   {
     badge: 'notFollowingBack',
     labelKey: 'stats.notFollowing',
-    icon: <TrendingDown size={24} />,
-    colorClass: 'bg-amber-500/10 text-amber-500',
+    icon: <TrendingDown size={24} aria-hidden="true" />,
+    colorClass: 'bg-rose-500/10 text-rose-500',
   },
 ];
 

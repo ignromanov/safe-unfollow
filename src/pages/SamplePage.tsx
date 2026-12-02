@@ -34,13 +34,14 @@ export function Component() {
     return (
       <div className="flex-1 flex items-center justify-center py-24">
         <div className="text-center">
-          <p className="text-destructive mb-4">Failed to generate sample data</p>
+          <p className="text-destructive-text mb-4">Failed to generate sample data</p>
           <button
+            type="button"
             onClick={() => {
               sampleLoadTriggeredRef.current = false;
               loadSampleData();
             }}
-            className="text-primary-strong hover:underline"
+            className="inline-flex min-h-11 items-center justify-center px-4 text-primary-strong font-bold hover:underline"
           >
             {t('buttons.tryAgain')}
           </button>

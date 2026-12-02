@@ -41,7 +41,7 @@ export function GuideStepSection({ step, isInView }: GuideStepSectionProps) {
       <div className="flex items-start gap-3 p-4 pb-3">
         <span
           aria-hidden="true"
-          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-black ${
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-sm font-black ${
             step.isWarning
               ? // Solid in dark mode too, one step down the ramp to match the
                 // heading and icon. Measured: every dimmed variant fails the
@@ -62,9 +62,7 @@ export function GuideStepSection({ step, isInView }: GuideStepSectionProps) {
             // what a keyboard/screen-reader user is focused on once it does.
             tabIndex={-1}
             className={`text-base font-bold font-display md:text-lg ${
-              step.isWarning
-                ? 'text-amber-800 dark:text-amber-500'
-                : 'text-zinc-900 dark:text-white'
+              step.isWarning ? 'text-amber-800 dark:text-amber-500' : 'text-foreground'
             }`}
           >
             {step.isWarning && (
@@ -79,7 +77,7 @@ export function GuideStepSection({ step, isInView }: GuideStepSectionProps) {
             )}
             {title}
           </h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
             {t(`steps.${step.id}.description` as any)}
           </p>
           {/* Step 1 is the only instruction the reader cannot carry out on a
@@ -94,9 +92,10 @@ export function GuideStepSection({ step, isInView }: GuideStepSectionProps) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => analytics.linkClick('meta_accounts')}
-              className="mt-3 inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 whitespace-normal rounded-2xl bg-primary px-6 py-3 text-center text-sm font-black text-primary-foreground shadow-lg"
+              className="mt-3 inline-flex min-h-[48px] cursor-pointer touch-manipulation items-center justify-center gap-2 whitespace-normal rounded-2xl bg-primary px-6 py-3 text-center text-sm font-bold text-primary-foreground shadow-lg transition-all hover:bg-primary/90 active:scale-95"
             >
               {t('entry.cta')} <ExternalLink size={18} className="shrink-0" aria-hidden="true" />
+              <span className="sr-only"> (opens in new tab)</span>
             </a>
           )}
         </div>

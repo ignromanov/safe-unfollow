@@ -82,7 +82,7 @@ export function ProStatusDialog({
         <span className="mb-1.5 grid size-12 place-items-center rounded-[14px] bg-pro-bg">
           <ProMark variant="filled" className="size-[26px]" />
         </span>
-        <DialogTitle className="font-display text-[22px] leading-7 font-extrabold tracking-[-0.04em]">
+        <DialogTitle className="font-display text-[22px] leading-7 font-extrabold">
           {t('pro.status.title')}
         </DialogTitle>
         {plan ? (
@@ -121,7 +121,7 @@ export function ProStatusDialog({
           <span className="text-xs font-semibold text-muted-foreground">
             {t('pro.status.keyLabel')}
           </span>
-          <span className="font-mono text-sm">
+          <span dir="ltr" className="font-mono text-sm">
             {/* Masked to its last four, as on the activation screen; never in full. */}
             {`${'•'.repeat(8)}${key.slice(-4)}`}
           </span>
@@ -137,6 +137,7 @@ export function ProStatusDialog({
             className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-border bg-card px-5 text-[15px] font-semibold text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {t('pro.status.portal')}
+            <span className="sr-only"> (opens in new tab)</span>
           </a>
         ) : null}
         <Button

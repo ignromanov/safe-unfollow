@@ -39,11 +39,11 @@ export interface DiagnosticErrorScreenProps {
 
 /** Primary action: filled background, the control that can actually work. */
 const PRIMARY_ACTION_CLASS =
-  'flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-lg';
+  'flex min-h-12 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-lg active:scale-95';
 
 /** Secondary action: bordered, colour-matched to the error's scheme. */
 function SECONDARY_ACTION_CLASS(colors: ReturnType<typeof getColorScheme>): string {
-  return `flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 ${colors.border} px-6 py-3 text-sm font-bold ${colors.title} transition-all hover:bg-white/50 dark:hover:bg-black/20`;
+  return `flex min-h-12 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-2xl border-2 ${colors.border} px-6 py-3 text-sm font-bold ${colors.title} transition-all hover:bg-white/50 active:scale-95 dark:hover:bg-black/20`;
 }
 
 export function DiagnosticErrorScreen({
@@ -124,7 +124,7 @@ export function DiagnosticErrorScreen({
   }, [diagnosticError]);
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10 md:py-16">
+    <div className="mx-auto max-w-2xl py-10 md:py-16">
       {/* Error card */}
       <div
         className={`animate-in slide-in-from-top-4 rounded-4xl border-2 ${colors.border} ${colors.bg} p-8 md:p-12`}
@@ -149,11 +149,11 @@ export function DiagnosticErrorScreen({
         </p>
 
         {/* Fix section — enhanced for HTML_FORMAT */}
-        <div className="mb-8 rounded-2xl bg-white/60 p-6 dark:bg-black/20">
-          <h3 className="mb-3 text-xs font-black uppercase tracking-widest text-zinc-900 dark:text-white">
+        <div className="mb-8 rounded-2xl bg-card/70 p-6">
+          <h3 className="mb-3 text-xs font-black uppercase tracking-widest text-foreground">
             {t('diagnostic.howToFix')}
           </h3>
-          <p className="text-sm font-medium leading-relaxed text-zinc-600 dark:text-zinc-400">
+          <p className="text-sm font-medium leading-relaxed text-muted-foreground">
             {t(`diagnostic.errors.${diagnosticError.code}.fix`, {
               defaultValue: diagnosticError.fix,
             })}
@@ -200,10 +200,11 @@ export function DiagnosticErrorScreen({
 
           {onTryAgain && (
             <button
+              type="button"
               onClick={handleTryAgain}
               className={recoverable ? SECONDARY_ACTION_CLASS(colors) : PRIMARY_ACTION_CLASS}
             >
-              {!recoverable && <RefreshCw size={18} />}
+              {!recoverable && <RefreshCw size={18} aria-hidden="true" />}
               {recoverable ? t('diagnostic.chooseDifferentFile') : t('diagnostic.tryAgain')}
             </button>
           )}
@@ -223,15 +224,16 @@ export function DiagnosticErrorScreen({
               {diagnosticError.code}
             </code>
             <button
+              type="button"
               onClick={handleCopyDetails}
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               title={copied ? t('diagnostic.copied') : t('diagnostic.copyDetails')}
               aria-label={t('diagnostic.copyDetails')}
             >
               {copied ? (
-                <Check size={14} className="text-emerald-600 dark:text-emerald-400" />
+                <Check size={14} aria-hidden="true" className="text-success" />
               ) : (
-                <Copy size={14} />
+                <Copy size={14} aria-hidden="true" />
               )}
             </button>
           </div>
@@ -243,10 +245,11 @@ export function DiagnosticErrorScreen({
               target="_blank"
               rel="noopener noreferrer"
               onClick={handleReportIssue}
-              className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 transition-colors hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+              className="inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
-              <ExternalLink size={14} />
+              <ExternalLink size={14} aria-hidden="true" />
               {t('diagnostic.reportIssue')}
+              <span className="sr-only"> (opens in new tab)</span>
             </a>
           )}
         </div>

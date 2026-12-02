@@ -21,7 +21,7 @@ export function Hero({ hasData }: HeroProps) {
     <section className="py-12 md:py-32 text-center max-w-5xl mx-auto flex flex-col items-center animate-in fade-in duration-700">
       {/* Version Badge */}
       <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary-strong font-bold text-xs mb-8 md:mb-12 border border-primary/20 backdrop-blur-md shadow-sm">
-        <span className="relative flex h-2 w-2">
+        <span className="relative flex h-2 w-2" aria-hidden="true">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
           <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
         </span>
@@ -47,7 +47,7 @@ export function Hero({ hasData }: HeroProps) {
             <PrefixedLink
               to="/results"
               cta="continue"
-              className="cursor-pointer w-full sm:w-auto px-10 md:px-12 py-4 md:py-5 rounded-2xl bg-primary text-primary-foreground font-bold text-base md:text-lg shadow-2xl shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2 group"
+              className="cursor-pointer touch-manipulation w-full sm:w-auto px-10 md:px-12 py-4 md:py-5 rounded-2xl bg-primary text-primary-foreground font-bold text-base md:text-lg shadow-2xl shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2 group"
             >
               {t('buttons.viewResults')}
               <ArrowRight
@@ -60,7 +60,7 @@ export function Hero({ hasData }: HeroProps) {
             <PrefixedLink
               to="/upload?guide=1"
               cta="guide"
-              className="cursor-pointer w-full sm:w-auto px-10 md:px-12 py-4 md:py-5 rounded-2xl bg-primary text-primary-foreground font-bold text-base md:text-lg shadow-2xl shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2 group"
+              className="cursor-pointer touch-manipulation w-full sm:w-auto px-10 md:px-12 py-4 md:py-5 rounded-2xl bg-primary text-primary-foreground font-bold text-base md:text-lg shadow-2xl shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2 group"
             >
               {t('buttons.getGuide')}
               <ArrowRight
@@ -113,15 +113,14 @@ export function Hero({ hasData }: HeroProps) {
         {/* Trust Badges */}
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs md:text-sm text-muted-foreground font-semibold">
           <div className="flex items-center gap-1.5">
-            <CheckCircle2 size={16} aria-hidden="true" className="text-emerald-500" />{' '}
-            {t('trust.free')}
+            <CheckCircle2 size={16} aria-hidden="true" className="text-success" /> {t('trust.free')}
           </div>
           <div className="flex items-center gap-1.5">
-            <CheckCircle2 size={16} aria-hidden="true" className="text-emerald-500" />{' '}
+            <CheckCircle2 size={16} aria-hidden="true" className="text-success" />{' '}
             {t('trust.noPassword')}
           </div>
           <div className="flex items-center gap-1.5">
-            <CheckCircle2 size={16} aria-hidden="true" className="text-emerald-500" />{' '}
+            <CheckCircle2 size={16} aria-hidden="true" className="text-success" />{' '}
             {t('trust.privacy')}
           </div>
         </div>
@@ -132,7 +131,7 @@ export function Hero({ hasData }: HeroProps) {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8 w-full max-w-6xl px-4">
         <div className="p-6 md:p-10 rounded-4xl border border-border bg-card text-start shadow-sm flex flex-col items-start">
           <div className="mb-6 flex justify-center">
-            <Shield className="text-emerald-500" size={24} aria-hidden="true" />
+            <Shield className="text-success" size={24} aria-hidden="true" />
           </div>
           <div className="font-bold text-sm md:text-lg mb-2 leading-tight">
             {t('features.local.title')}

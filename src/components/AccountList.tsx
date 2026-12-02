@@ -170,7 +170,7 @@ export const AccountList = memo(function AccountList({
             to resolve against h-[85dvh] and stretch this box to centre the
             message in a tall panel; the cap left the class inert. */}
         <div className="flex flex-col items-center justify-center py-24 text-center px-12">
-          <Ghost size={64} className="mb-8 opacity-10" />
+          <Ghost size={64} className="mb-8 opacity-10" aria-hidden="true" />
           {/*
             Names the filter and claims nothing else. There is no sentence here
             about what the export contains, because no value in scope can carry
@@ -187,8 +187,9 @@ export const AccountList = memo(function AccountList({
           </p>
           {onClearFilters && (
             <button
+              type="button"
               onClick={onClearFilters}
-              className="mt-4 text-primary-strong font-black uppercase text-xs tracking-widest hover:underline"
+              className="mt-4 inline-flex min-h-11 items-center justify-center px-4 text-primary-strong font-black uppercase text-xs tracking-widest hover:underline"
             >
               {/*
                 The specific label only when it is a true description of the tap.

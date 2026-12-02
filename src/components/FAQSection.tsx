@@ -110,7 +110,7 @@ export function FAQSection() {
         className="py-24 md:py-40 border-t border-border"
         aria-labelledby="faq-heading"
       >
-        <div className="max-w-3xl mx-auto px-4">
+        <div className="max-w-3xl mx-auto">
           <h2
             id="faq-heading"
             className="text-3xl md:text-5xl font-display font-extrabold mb-12 md:mb-24 text-center tracking-tight px-4"
@@ -127,6 +127,7 @@ export function FAQSection() {
                 {/* Semantic: h3 wraps button for proper hierarchy */}
                 <h3 className="text-lg md:text-2xl font-bold">
                   <button
+                    type="button"
                     id={`faq-trigger-${item.key}`}
                     onClick={() => {
                       const isOpening = openIndex !== index;
@@ -162,9 +163,7 @@ export function FAQSection() {
                   role="region"
                   aria-labelledby={`faq-trigger-${item.key}`}
                   hidden={openIndex !== index}
-                  className={`transition-all duration-500 ease-in-out ${
-                    openIndex === index ? 'max-h-[800px] opacity-100' : 'max-h-0 opacity-0'
-                  }`}
+                  className={openIndex === index ? 'animate-in fade-in duration-200' : undefined}
                 >
                   <div className="px-6 md:px-8 pb-6 md:pb-8 text-muted-foreground leading-[1.625] font-medium text-base md:text-lg">
                     <p>{item.answer}</p>
