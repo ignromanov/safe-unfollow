@@ -210,7 +210,7 @@ export function DiagnosticErrorScreen({
         </div>
 
         {/* Report Issue and Error Code Section */}
-        <div className="mt-6 flex flex-col items-start gap-3 border-t border-zinc-200 pt-6 dark:border-zinc-700 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col items-start gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
           {/* Error code badge with copy button */}
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">{t('diagnostic.errorCode')}:</span>
@@ -218,7 +218,7 @@ export function DiagnosticErrorScreen({
                 label — same reasoning as the precedent the paywall set (PaywallModal, retired in v1.8 · 06). */}
             <code
               dir="ltr"
-              className="rounded bg-zinc-100 px-2 py-1 font-mono text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
+              className="rounded bg-muted px-2 py-1 font-mono text-xs text-muted-foreground"
             >
               {diagnosticError.code}
             </code>

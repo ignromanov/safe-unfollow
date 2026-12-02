@@ -119,11 +119,11 @@ const DefaultErrorFallback = ({ error }: { error: Error | null }) => {
         </div>
 
         {/* Additional info */}
-        <div className="mt-8 rounded-3xl border border-zinc-200 bg-zinc-50 p-6 dark:border-zinc-800 dark:bg-zinc-900/40">
-          <h4 className="mb-4 text-xs font-black uppercase tracking-widest text-zinc-900 dark:text-white">
+        <div className="mt-8 rounded-3xl border border-border bg-muted/40 p-6">
+          <h3 className="mb-4 text-xs font-black uppercase tracking-widest text-foreground">
             What happened?
-          </h4>
-          <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
+          </h3>
+          <p className="text-sm font-medium text-muted-foreground">
             The app crashed due to an unexpected error. Your data is safe - everything is stored
             locally in your browser. Reloading the page should fix the issue.
           </p>

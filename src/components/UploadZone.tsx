@@ -311,7 +311,7 @@ export function UploadZone({
           />
 
           {/* Most Common Error */}
-          <div className="rounded-4xl border border-zinc-200 bg-zinc-50 p-8 dark:border-zinc-800 dark:bg-zinc-900/40">
+          <div className="rounded-4xl border border-border bg-muted/40 p-8">
             <h2 className="mb-4 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-zinc-900 dark:text-white">
               <Info size={16} className="text-primary-strong" aria-hidden="true" />{' '}
               {t('errors.commonTitle')}

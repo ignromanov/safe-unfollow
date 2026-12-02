@@ -269,7 +269,7 @@ export const FilterChips = memo(function FilterChips({
         className={`cursor-pointer flex flex-col items-start justify-between p-4 rounded-2xl text-xs font-bold transition-all border min-h-[85px] relative ${
           isActive
             ? 'bg-primary text-primary-foreground border-primary shadow-md'
-            : 'text-zinc-600 dark:text-zinc-400 border-border bg-zinc-50/50 dark:bg-zinc-900/20 hover:border-primary/40'
+            : 'text-muted-foreground border-border bg-muted/40 hover:bg-muted/70 hover:border-primary/40'
         } ${isUnavailable ? 'opacity-50 cursor-not-allowed hover:border-border' : ''}`}
         aria-label={optionAriaLabel({
           label,
@@ -350,7 +350,7 @@ export const FilterChips = memo(function FilterChips({
               {emptyFilters.map(cfg => (
                 <div
                   key={cfg.type}
-                  className="flex flex-col items-start justify-between p-4 rounded-2xl text-xs font-bold border border-border bg-zinc-50/20 dark:bg-zinc-900/10 opacity-60 min-h-[85px]"
+                  className="flex flex-col items-start justify-between p-4 rounded-2xl text-xs font-bold border border-border bg-muted/20 opacity-60 min-h-[85px]"
                 >
                   <div className="flex items-center justify-between w-full">
                     <span>{getBadgeIcon(cfg.type, false)}</span>

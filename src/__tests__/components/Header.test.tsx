@@ -182,10 +182,10 @@ describe('HeaderV2', () => {
       const confirm = screen.getByText(commonEN.buttons.clearData).closest('button')!;
       expect(document.activeElement).toBe(cancel);
 
-      fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+      fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true });
       expect(document.activeElement).toBe(confirm);
 
-      fireEvent.keyDown(document, { key: 'Tab' });
+      fireEvent.keyDown(dialog, { key: 'Tab' });
       expect(document.activeElement).toBe(cancel);
       expect(dialog.contains(document.activeElement)).toBe(true);
     });

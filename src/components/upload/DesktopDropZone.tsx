@@ -84,7 +84,7 @@ export function DesktopDropZone({
               ${
                 isDragOver
                   ? 'rotate-12 bg-primary text-primary-foreground'
-                  : 'bg-zinc-100 text-zinc-400 group-hover:rotate-6 group-hover:bg-primary group-hover:text-primary-foreground dark:bg-zinc-800'
+                  : 'bg-muted text-muted-foreground group-hover:rotate-6 group-hover:bg-primary group-hover:text-primary-foreground'
               }
             `}
           >

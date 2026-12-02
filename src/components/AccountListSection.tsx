@@ -496,7 +496,7 @@ export function AccountListSection({
             />
             <Sheet open={isFilterSheetOpen} onOpenChange={setFilterSheetOpen}>
               <SheetTrigger asChild>
-                <button className="cursor-pointer w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border border-border bg-zinc-50/50 dark:bg-zinc-900/20 text-xs font-black uppercase tracking-widest hover:border-primary/40">
+                <button className="cursor-pointer w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border border-border bg-muted/50 hover:bg-accent text-xs font-black uppercase tracking-widest hover:border-primary/40 transition-colors">
                   <Filter size={14} className="text-primary-strong" />
                   {filters.size > 0
                     ? t('filters.openSheetWithCount', { count: filters.size })

@@ -51,11 +51,11 @@ export const AccountItem = memo(function AccountItem({
         target="_blank"
         rel="noopener noreferrer"
         onClick={handleClick}
-        className="flex items-center justify-between px-5 md:px-8 py-4 md:py-6 hover:bg-zinc-50/50 dark:hover:bg-zinc-900/50 active:bg-zinc-100 dark:active:bg-zinc-800 transition-colors no-underline text-inherit"
+        className="flex items-center justify-between px-5 md:px-8 py-4 md:py-6 hover:bg-muted/50 active:bg-accent transition-colors no-underline text-inherit"
       >
         {/* Avatar + Info */}
         <div className="flex items-center gap-4 md:gap-6 min-w-0 flex-grow">
-          <div className="w-11 h-11 md:w-16 md:h-16 shrink-0 rounded-2xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-muted-foreground border border-border">
+          <div className="w-11 h-11 md:w-16 md:h-16 shrink-0 rounded-2xl bg-muted flex items-center justify-center text-muted-foreground border border-border">
             <User size={24} aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-grow">
