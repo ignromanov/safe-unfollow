@@ -24,11 +24,15 @@ import { WEBSITE_ID } from '../../config/entity';
 const root = mkdtempSync(join(tmpdir(), 'preview-images-'));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
-for (const lang of ['en', 'id']) {
+for (const lang of ['en', 'id', 'de']) {
   mkdirSync(join(root, 'src', 'locales', lang), { recursive: true });
   writeFileSync(
     join(root, 'src', 'locales', lang, 'meta.json'),
-    JSON.stringify({ title: `T ${lang}`, description: 'D', ogTitle: 'T', keywords: 'k' })
+    JSON.stringify(
+      lang === 'de'
+        ? { description: 'D', ogTitle: 'T', keywords: 'k' }
+        : { title: `T ${lang}`, description: 'D', ogTitle: 'T', keywords: 'k' }
+    )
   );
 }
 mkdirSync(join(root, 'public'), { recursive: true });
@@ -42,6 +46,7 @@ writeFileSync(
   JSON.stringify({
     '_locale-en-x.js': { file: 'assets/locale-en-x.js' },
     '_locale-id-x.js': { file: 'assets/locale-id-x.js' },
+    '_locale-de-x.js': { file: 'assets/locale-de-x.js' },
   })
 );
 
@@ -129,6 +134,14 @@ describe('WebPage node with primaryImageOfPage', () => {
 
   it('is absent from a noindex page, which has no thumbnail to steer', async () => {
     expect(webPageNodes(await render('/results'))).toEqual([]);
+  });
+
+  it('fails the build for a landing page with no title, naming the route and language', async () => {
+    await expect(render('/de/upload')).rejects.toThrow(/\/de\/upload.*lang de.*no meta title/);
+  });
+
+  it('does not need a title where it writes no node (noindex page)', async () => {
+    await expect(render('/de/results')).resolves.toContain('noindex');
   });
 
   it('sits in <head>, outside the React root', async () => {

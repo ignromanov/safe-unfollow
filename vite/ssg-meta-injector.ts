@@ -254,12 +254,20 @@ function previewImageTags(page: {
     <meta property="og:image:alt" content="${escapeHtml(SOCIAL_CARD_ALT)}"/>
     <meta name="twitter:image:alt" content="${escapeHtml(SOCIAL_CARD_ALT)}"/>`;
   if (!page.withWebPage) return alts;
+  // A landing page without a title is a defect to fail on, not to paper over: the node's name
+  // is the page's title, and a generic stand-in would publish a keyword phrase as our entity.
+  if (!page.title) {
+    throw new Error(
+      `ssg-meta-injector: ${page.canonicalUrl} (lang ${page.lang}) has no meta title, so its ` +
+        `WebPage node would have no name. Add one to src/locales/${page.lang}/meta.json.`
+    );
+  }
   const node = jsonLdForHead({
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     '@id': `${page.canonicalUrl}#webpage`,
     url: page.canonicalUrl,
-    name: page.title || 'Instagram Unfollowers',
+    name: page.title,
     inLanguage: page.lang,
     isPartOf: { '@id': WEBSITE_ID },
     primaryImageOfPage: {
