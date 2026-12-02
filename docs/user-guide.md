@@ -1,7 +1,7 @@
 ---
 layout: default
-title: "How to Use Instagram Unfollow Tracker — Complete Guide"
-description: 'Complete guide to using Instagram Unfollow Tracker. Upload your ZIP file, filter unfollowers, search accounts, and understand badges. Free and private.'
+title: "How to Use SafeUnfollow: Instagram Unfollow Tracker Guide"
+description: 'Complete guide to SafeUnfollow, the Instagram unfollow tracker. Upload your ZIP file, filter unfollowers, search accounts and read the badges. Free and private.'
 permalink: /user-guide/
 last_updated: 2026-12-01
 ---
@@ -10,8 +10,8 @@ last_updated: 2026-12-01
 
 ## Getting Started
 
-### What is Instagram Unfollow Tracker?
-Instagram Unfollow Tracker is a privacy-focused tool that analyzes your Instagram data export to help you understand your follower relationships. It shows you who unfollowed you, who you follow but doesn't follow back, and provides insights into your Instagram network.
+### What is SafeUnfollow?
+SafeUnfollow is a privacy-focused tool that analyzes your Instagram data export to help you understand your follower relationships. It shows you who unfollowed you, who you follow but doesn't follow back, and provides insights into your Instagram network.
 
 ### Key Benefits
 - **100% Private**: All processing happens in your browser
@@ -34,7 +34,7 @@ Instagram Unfollow Tracker is a privacy-focused tool that analyzes your Instagra
 **📖 Detailed instructions**: See [Instagram Export Guide](/docs/instagram-export)
 
 ### Step 2: Upload Your Data
-1. Open [Instagram Unfollow Tracker](https://safeunfollow.app)
+1. Open [SafeUnfollow](https://safeunfollow.app)
 2. Click "Upload ZIP" or drag & drop your ZIP file
 3. Wait for processing to complete (usually 1-3 seconds)
 4. Your data is now ready for analysis!
@@ -155,4 +155,4 @@ Instagram Unfollow Tracker is a privacy-focused tool that analyzes your Instagra
 
 ---
 
-*This user guide is designed to help you get the most out of Instagram Unfollow Tracker. For technical details, see [Technical Specification](/docs/tech-spec).*
+*This user guide is designed to help you get the most out of SafeUnfollow. For technical details, see [Technical Specification](/docs/tech-spec).*

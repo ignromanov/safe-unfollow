@@ -1,6 +1,6 @@
 ---
 layout: default
-title: "How the Instagram Unfollow Tracker Works: Architecture"
+title: "How SafeUnfollow Works: Unfollow Tracker Architecture"
 description: 'How the tracker works: 100% local processing, IndexedDB columnar storage, BitSet filtering, and how it is built to hold 1M+ accounts.'
 permalink: /tech-spec/
 last_updated: 2026-12-01

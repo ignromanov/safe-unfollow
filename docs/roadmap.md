@@ -1,6 +1,6 @@
 ---
 layout: default
-title: "Instagram Unfollow Tracker Roadmap: Planned Features"
+title: "SafeUnfollow Roadmap: Planned Features"
 description: 'What SafeUnfollow does today and what is planned next: comparing two exports over time, more parsed lists, and export options.'
 permalink: /roadmap/
 last_updated: 2026-12-01
