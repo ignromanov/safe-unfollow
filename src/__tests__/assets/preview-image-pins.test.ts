@@ -27,7 +27,7 @@ const ROOT = resolve(__dirname, '../../..');
 
 const PINS: Record<string, string> = {
   '/og-image-v3.png': '41b5a6fd568c4a6cd62e6443ca4c9077428eb8b4f0bcfab9d6f88752ed8eb364',
-  '/og-search-v1.jpg': 'f15f26b52141b5eea6e714130439f1a5d73315ecb43f76cc0b20429995a7cc53',
+  '/og-search-v1.jpg': '89ca64ee3c442434a75a2defb9d656f7802ed4f13f4f4dbf68d63a886ee13a06',
 };
 
 const IMAGES = [
