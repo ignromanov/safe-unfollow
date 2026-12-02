@@ -79,8 +79,10 @@ export function HowToSection() {
       position: step.id,
       name: step.title,
       text: step.description,
-      // Absolute: a JSON-LD consumer reading this block has no base URL to resolve against.
-      image: step.visual ? `https://safeunfollow.app${step.visual}-600w-poster.jpg` : undefined,
+      // No `image`. HowTo rich results are gone (Google, Aug-Sep 2023), so the field bought nothing,
+      // and it made the guide's screenshots candidates for the page's search thumbnail: step 4
+      // shows "Format: HTML / Date range: Last year", which is the setting that truncates a third
+      // of parses. The posters stay on the page as <video poster>.
     })),
   };
 

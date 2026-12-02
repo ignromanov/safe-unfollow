@@ -29,8 +29,9 @@ import { readHeaderRules, readRedirectRules } from '../../scripts/static-config'
  * ⛔ That copy was resolved by DELETING the file rather than repairing the list,
  * and the reason generalises. Nothing pointed at the endpoint: `69e34ee` unwired
  * it in January over a `@vercel/og` x Vite incompatibility and shipped a static
- * `og-image.png`, which `index.html` still serves for all ten locales, because
- * `vite/ssg-meta-injector.ts` emits no `og:image` at all. Repairing the list
+ * `og-image.png`, which `index.html` served for all ten locales, because
+ * `vite/ssg-meta-injector.ts` wrote the same `og:image` URL for every route (it does
+ * rewrite the tag; it never had a locale input). Repairing the list
  * would have turned a gate green over a surface that renders nothing, reading as
  * "the per-locale cards are correct" — the opposite of the truth. The locale list
  * below is different in the way that decides it: it is live, so it is gated here

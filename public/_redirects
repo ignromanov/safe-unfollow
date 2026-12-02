@@ -7,6 +7,10 @@
 /assets/scr-drop-data-mac.png /docs/assets/upload-zip.png 308
 /hi / 308
 
+# The social card was renamed to carry a version (preview-images.ts). Caches that still hold the
+# old address are sent to the current file instead of a 404.
+/og-image.png /og-image-v3.png 308
+
 # The wizard routes (GH#102): the guide is a dialog on /upload now.
 /wizard /upload 308
 /ar/wizard /ar/upload 308

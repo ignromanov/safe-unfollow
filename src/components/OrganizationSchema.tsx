@@ -8,6 +8,7 @@ import {
   WEBSITE_ID,
 } from '@/config/entity';
 import { SUPPORTED_LANGUAGES, createLanguagePrefixRegex } from '@/config/languages';
+import { SOCIAL_CARD_PATH } from '@/config/preview-images';
 
 const BASE_URL = 'https://safeunfollow.app';
 const GITHUB_URL = 'https://github.com/ignromanov/safe-unfollow';
@@ -174,7 +175,7 @@ export function OrganizationSchema() {
       // No `downloadUrl`: schema.org defines it as the URL of a binary to download, and a web
       // app has none. It pointed at the home page.
       url: BASE_URL,
-      screenshot: `${BASE_URL}/og-image.png`,
+      screenshot: `${BASE_URL}${SOCIAL_CARD_PATH}`,
       datePublished: '2025-11-22',
       license: 'https://spdx.org/licenses/AGPL-3.0-only.html',
       identifier: {
