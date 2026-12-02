@@ -204,6 +204,33 @@ describe('HeaderV2', () => {
       expect(onClear).toHaveBeenCalledTimes(1);
     });
 
+    // Radix returns focus to a DialogTrigger; this dialog has none, so without an explicit
+    // return focus lands on <body> and a keyboard reader starts over from the top.
+    it('should return focus to the Delete button when the dialog is cancelled', async () => {
+      renderWithRouter(<Header hasData={true} />);
+      const del = screen.getByText(commonEN.buttons.delete).closest('button')!;
+      fireEvent.click(del);
+      await screen.findByRole('alertdialog');
+
+      fireEvent.click(screen.getByText(commonEN.buttons.cancel).closest('button')!);
+
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+      await waitFor(() => expect(document.activeElement).toBe(del));
+    });
+
+    // While the delete runs, closing the dialog would hide its outcome: a failure set after
+    // Cancel lands in a closed dialog and is reset by the next open.
+    it('should disable Cancel while the delete is in flight', async () => {
+      const onClear = vi.fn(() => new Promise<boolean>(() => {}));
+      renderWithRouter(<Header hasData={true} onClear={onClear} />);
+      fireEvent.click(screen.getByText(commonEN.buttons.delete).closest('button')!);
+      fireEvent.click((await screen.findByText(commonEN.buttons.clearData)).closest('button')!);
+
+      await waitFor(() =>
+        expect(screen.getByText(commonEN.buttons.cancel).closest('button')).toBeDisabled()
+      );
+    });
+
     it('should close the dialog once clearing succeeded', async () => {
       const onClear = vi.fn().mockResolvedValue(true);
       renderWithRouter(<Header hasData={true} onClear={onClear} />);

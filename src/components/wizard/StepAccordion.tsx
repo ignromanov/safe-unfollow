@@ -61,7 +61,7 @@ export function StepAccordion({ onSelect }: StepAccordionProps = {}) {
         aria-expanded={isOpen}
         aria-controls={listId}
         onClick={() => setIsOpen(open => !open)}
-        className="flex min-h-14 w-full items-center justify-between gap-2 px-4 py-2 text-sm font-semibold text-zinc-900 dark:text-white"
+        className="flex min-h-14 w-full items-center justify-between gap-2 px-4 py-2 text-sm font-semibold text-foreground"
       >
         {/* No `truncate`: German and Russian, plus the step count, are the
             long cases at 360px, and clipping would risk cutting the count
@@ -92,7 +92,7 @@ export function StepAccordion({ onSelect }: StepAccordionProps = {}) {
                 <button
                   type="button"
                   onClick={() => onSelect?.(step.id)}
-                  className="flex w-full items-center gap-3 p-3 text-start hover:bg-muted/50 transition-colors"
+                  className="flex w-full items-center gap-3 p-3 text-start hover:bg-accent transition-colors"
                 >
                   {/* Decorative here, hence the empty alt: the row's whole
                       content is the link's accessible name, so a described
@@ -110,7 +110,7 @@ export function StepAccordion({ onSelect }: StepAccordionProps = {}) {
                     loading="lazy"
                     className="h-auto w-20 shrink-0 rounded-lg"
                   />
-                  <span className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
+                  <span className="text-sm font-medium text-foreground">
                     {step.isWarning && (
                       <>
                         <AlertTriangle

@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import { Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -17,6 +18,8 @@ export interface ClearDataDialogProps {
   clearPending: boolean;
   clearFailed: boolean;
   onConfirm: () => void;
+  /** Radix returns focus to a DialogTrigger; this dialog is opened without one. */
+  returnFocusTo?: RefObject<HTMLElement | null>;
 }
 
 /**
@@ -32,13 +35,28 @@ export function ClearDataDialog({
   clearPending,
   clearFailed,
   onConfirm,
+  returnFocusTo,
 }: ClearDataDialogProps) {
   const { t } = useTranslation('common');
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent role="alertdialog" showCloseButton={false} className="rounded-3xl bg-card">
-        <DialogHeader>
+      <DialogContent
+        role="alertdialog"
+        showCloseButton={false}
+        onInteractOutside={e => e.preventDefault()}
+        onEscapeKeyDown={e => {
+          if (clearPending) e.preventDefault();
+        }}
+        onCloseAutoFocus={e => {
+          const target = returnFocusTo?.current;
+          if (!target) return;
+          e.preventDefault();
+          target.focus();
+        }}
+        className="rounded-3xl bg-card"
+      >
+        <DialogHeader className="sm:text-center">
           <div className="mx-auto w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mb-2">
             <Trash2 size={28} aria-hidden="true" className="text-destructive-text" />
           </div>
@@ -46,15 +64,16 @@ export function ClearDataDialog({
           <DialogDescription>{t('header.clearDataDescription')}</DialogDescription>
         </DialogHeader>
         {clearFailed && (
-          <p role="alert" className="text-sm font-medium text-destructive-text">
+          <p role="alert" className="text-center text-sm font-medium text-destructive-text">
             {t('header.clearDataFailed')}
           </p>
         )}
-        <DialogFooter className="gap-2 sm:space-x-0">
+        <DialogFooter className="gap-2 sm:justify-center sm:space-x-0">
           <Button
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
+            disabled={clearPending}
             className="min-h-11 rounded-2xl font-bold"
           >
             {t('buttons.cancel')}

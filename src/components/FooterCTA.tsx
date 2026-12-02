@@ -7,7 +7,7 @@ export function FooterCTA() {
   const { t } = useTranslation('common');
 
   return (
-    <section className="py-32 md:py-48 border-t border-border text-center flex flex-col items-center animate-in fade-in duration-1000">
+    <section className="py-32 md:py-48 border-t border-border text-center flex flex-col items-center">
       <Logo
         size={64}
         className="md:w-20 md:h-20 shadow-2xl mb-10 hover:rotate-12 transition-transform duration-500"

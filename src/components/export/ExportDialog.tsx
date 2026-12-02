@@ -132,7 +132,7 @@ function SavedScreen({
     <div role="status" aria-live="polite" className="flex flex-col gap-3">
       <DialogHeader className="text-start pe-8">
         <DialogTitle className="flex items-center gap-2">
-          <Check className="h-5 w-5 shrink-0 text-emerald-500" />
+          <Check className="h-5 w-5 shrink-0 text-success" aria-hidden="true" />
           {t('export.dialog.savedTitle')}
         </DialogTitle>
         <DialogDescription className="break-words">
@@ -189,7 +189,7 @@ function FormatChoice({ format, onChange, disabled, showCeiling, rowCount }: For
               />
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="flex flex-wrap items-center gap-2 text-sm font-bold">
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {t(`export.dialog.${option}`)}
                   {option === 'html' ? (
                     <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary-strong">
@@ -253,13 +253,13 @@ function DownloadButton({
       onClick={onClick}
     >
       {pending ? (
-        // Wrapper div, not the svg: transforms on SVG nodes are not reliably
-        // hardware-accelerated.
-        <div className="animate-spin">
-          <Loader2 className="h-4 w-4" />
-        </div>
+        // Wrapper span, not the svg: transforms on SVG nodes are not reliably
+        // hardware-accelerated, and <div> inside <button> is invalid HTML.
+        <span className="animate-spin motion-reduce:animate-none">
+          <Loader2 className="h-4 w-4" aria-hidden="true" />
+        </span>
       ) : (
-        <Download className="h-4 w-4" />
+        <Download className="h-4 w-4" aria-hidden="true" />
       )}
       {sample
         ? t('export.dialog.downloadSample', { rows: FREE_EXPORT_ROWS })
@@ -460,8 +460,11 @@ export function ExportDialog({
       ) : null}
 
       {hasFailed && view === 'idle' ? (
-        <p role="alert" className="flex items-start gap-2 text-sm leading-normal text-destructive">
-          <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+        <p
+          role="alert"
+          className="flex items-start gap-2 text-sm leading-normal text-destructive-text"
+        >
+          <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="min-w-0">{t('export.dialog.error')}</span>
         </p>
       ) : null}

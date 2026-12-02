@@ -38,7 +38,7 @@ export function ProSoonList({ expanded, onToggle }: ProSoonListProps) {
         className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md text-start text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
       >
         {/* Not available yet: the Ended look of the mark, muted, no gradient. */}
-        <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-muted">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted">
           <Sparkles className="size-4" aria-hidden="true" />
         </span>
         <span className="grow font-medium">{t('pro.sheet.soonSummary')}</span>
@@ -60,12 +60,12 @@ export function ProSoonList({ expanded, onToggle }: ProSoonListProps) {
                   className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md text-start text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   <span className="grow">{t(`pro.sheet.soon.${feature}.title`)}</span>
-                  <span className="inline-flex h-[22px] shrink-0 items-center rounded-full bg-muted px-2 text-[11px] leading-none font-bold">
+                  <span className="inline-flex h-5.5 shrink-0 items-center rounded-full bg-muted px-2 text-xs leading-none font-bold">
                     {t('pro.sheet.soonTag')}
                   </span>
                 </button>
                 {isExpanded ? (
-                  <p className="pb-2 text-xs leading-[17px] text-muted-foreground">
+                  <p className="pb-2 text-xs leading-snug text-muted-foreground">
                     {t(`pro.sheet.soon.${feature}.hint`)}
                   </p>
                 ) : null}

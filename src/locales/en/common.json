@@ -175,5 +175,21 @@
     },
     "removeAds": "Remove ads",
     "loadFailed": "Couldn't load. Check your connection, then reload the page."
+  },
+  "sample": {
+    "error": "Failed to generate sample data",
+    "errorHint": "Make sure browser storage is enabled in this tab."
+  },
+  "notFound": {
+    "title": "Page Not Found",
+    "message": "The page you're looking for doesn't exist. It might have been moved or deleted.",
+    "goHome": "Go to Home",
+    "helpfulLinks": "Helpful Links",
+    "howToGet": "How to get Instagram data",
+    "uploadData": "Upload your data",
+    "trySample": "Try with sample data"
+  },
+  "a11y": {
+    "opensInNewTab": "opens in a new tab"
   }
 }

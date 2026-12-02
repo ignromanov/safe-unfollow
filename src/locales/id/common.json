@@ -175,5 +175,21 @@
     },
     "removeAds": "Hapus iklan",
     "loadFailed": "Gagal memuat. Periksa koneksi Anda, lalu muat ulang halaman."
+  },
+  "sample": {
+    "error": "Gagal membuat data contoh",
+    "errorHint": "Pastikan penyimpanan browser tersedia, lalu coba lagi."
+  },
+  "notFound": {
+    "title": "Halaman Tidak Ditemukan",
+    "message": "Halaman yang kamu cari tidak ada. Mungkin sudah dipindahkan atau dihapus.",
+    "goHome": "Kembali ke Beranda",
+    "helpfulLinks": "Tautan Berguna",
+    "howToGet": "Cara mendapatkan data Instagram",
+    "uploadData": "Unggah data kamu",
+    "trySample": "Coba dengan data contoh"
+  },
+  "a11y": {
+    "opensInNewTab": "terbuka di tab baru"
   }
 }

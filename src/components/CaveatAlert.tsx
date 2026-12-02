@@ -27,7 +27,7 @@ export function CaveatAlert({ title, body }: { title: ReactNode; body: ReactNode
       role="status"
       className="border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/50"
     >
-      <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+      <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
       <AlertTitle className="text-amber-800 dark:text-amber-200 line-clamp-none">
         {title}
       </AlertTitle>

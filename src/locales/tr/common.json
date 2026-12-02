@@ -175,5 +175,21 @@
     },
     "removeAds": "Reklamları kaldır",
     "loadFailed": "Yüklenemedi. Bağlantını kontrol edip sayfayı yenile."
+  },
+  "sample": {
+    "error": "Örnek veriler oluşturulamadı",
+    "errorHint": "Tarayıcı depolamasının kullanılabilir olduğunu kontrol edip tekrar deneyin."
+  },
+  "notFound": {
+    "title": "Sayfa Bulunamadı",
+    "message": "Aradığınız sayfa mevcut değil. Taşınmış veya silinmiş olabilir.",
+    "goHome": "Ana Sayfaya Dön",
+    "helpfulLinks": "Faydalı Bağlantılar",
+    "howToGet": "Instagram verileri nasıl alınır",
+    "uploadData": "Verilerinizi yükleyin",
+    "trySample": "Örnek verilerle deneyin"
+  },
+  "a11y": {
+    "opensInNewTab": "yeni sekmede açılır"
   }
 }

@@ -60,7 +60,7 @@ export function DesktopDropZone({
             className="mx-auto mb-6 h-16 w-16 animate-spin text-primary-strong"
             aria-hidden="true"
           />
-          <h3 className="text-2xl font-bold text-zinc-900 dark:text-white md:text-3xl">
+          <h3 className="font-display text-2xl font-bold text-foreground md:text-3xl">
             {t('zone.processing')}
           </h3>
           <p className="font-medium text-muted-foreground">{t('zone.processingHint')}</p>
@@ -92,7 +92,7 @@ export function DesktopDropZone({
           </div>
 
           {/* Upload prompt */}
-          <h3 className="mb-4 text-xl font-bold text-zinc-900 dark:text-white md:text-4xl">
+          <h3 className="mb-4 font-display text-xl font-bold text-foreground md:text-4xl">
             {t('zone.dropHere')}
           </h3>
           <p className="mx-auto mb-8 max-w-sm text-sm font-medium text-muted-foreground md:text-lg">

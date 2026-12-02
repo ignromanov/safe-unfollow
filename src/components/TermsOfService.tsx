@@ -6,13 +6,18 @@ interface TermsOfServiceProps {
 
 export function TermsOfService({ onBack }: TermsOfServiceProps) {
   return (
-    <article className="py-12 md:py-20 max-w-4xl mx-auto">
+    <article className="py-12 md:py-20 max-w-2xl mx-auto">
       {/* Back Button */}
       <button
+        type="button"
         onClick={onBack}
-        className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-8 group"
+        className="inline-flex min-h-11 items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-8 group"
       >
-        <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
+        <ArrowLeft
+          size={18}
+          aria-hidden="true"
+          className="rtl:rotate-180 group-hover:-translate-x-1 group-hover:rtl:translate-x-1 transition-transform"
+        />
         <span className="font-medium">Back to Home</span>
       </button>
 
@@ -20,7 +25,7 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
       <header className="mb-12">
         <div className="flex items-center gap-4 mb-6">
           <div className="p-3 bg-primary/10 rounded-2xl">
-            <ScrollText className="w-8 h-8 text-primary-strong" />
+            <ScrollText className="w-8 h-8 text-primary-strong" aria-hidden="true" />
           </div>
           <h1 className="text-4xl md:text-5xl font-display font-bold">Terms of Service</h1>
         </div>
@@ -28,11 +33,11 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
       </header>
 
       {/* Content */}
-      <div className="space-y-10">
+      <div className="space-y-12">
         {/* TL;DR */}
         <section className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-6 md:p-8">
-          <h2 className="text-xl font-bold mb-4 flex items-center gap-3">
-            <Scale className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+          <h2 className="text-xl font-display font-bold mb-4 flex items-center gap-3">
+            <Scale className="w-5 h-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
             TL;DR — Key Points
           </h2>
           <ul className="space-y-3 text-muted-foreground">
@@ -41,9 +46,9 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
               <span>
                 {/* Naming Pro here is what keeps the summary from contradicting §2.1 one
                     screen below it. */}
-                <strong className="text-foreground">Free to Use</strong> — SafeUnfollow is free and
-                open-source under the AGPL-3.0 license. Pro — the complete export file and no ads —
-                is an optional pass you pay for once, for a fixed term.
+                <strong className="text-foreground">Free to Use</strong> — SafeUnfollow.app is free
+                and open-source under the AGPL-3.0 license. Pro — the complete export file and no
+                ads — is an optional pass you pay for once, for a fixed term.
               </span>
             </li>
             <li className="flex items-start gap-3">
@@ -72,21 +77,21 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
 
         {/* Section 1 */}
         <section>
-          <h2 className="text-2xl font-bold mb-4 flex items-center gap-3">
-            <FileText className="w-6 h-6 text-primary-strong" />
+          <h2 className="text-2xl font-display font-bold mb-4 flex items-center gap-3">
+            <FileText className="w-6 h-6 text-primary-strong" aria-hidden="true" />
             1. Acceptance of Terms
           </h2>
           <p className="text-muted-foreground">
-            By accessing or using SafeUnfollow ("the Service"), you agree to be bound by these Terms
-            of Service. If you do not agree to these terms, please do not use the Service.
+            By accessing or using SafeUnfollow.app ("the Service"), you agree to be bound by these
+            Terms of Service. If you do not agree to these terms, please do not use the Service.
           </p>
         </section>
 
         {/* Section 2 */}
         <section>
-          <h2 className="text-2xl font-bold mb-4">2. Description of Service</h2>
+          <h2 className="text-2xl font-display font-bold mb-4">2. Description of Service</h2>
           <p className="text-muted-foreground mb-4">
-            SafeUnfollow is a privacy-focused web application that allows you to analyze your
+            SafeUnfollow.app is a privacy-focused web application that allows you to analyze your
             Instagram follower data locally in your browser. The Service:
           </p>
           <ul className="list-disc list-inside space-y-2 text-muted-foreground ms-4">
@@ -137,7 +142,7 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
 
         {/* Section 3 */}
         <section>
-          <h2 className="text-2xl font-bold mb-4">3. User Responsibilities</h2>
+          <h2 className="text-2xl font-display font-bold mb-4">3. User Responsibilities</h2>
           <p className="text-muted-foreground mb-4">By using the Service, you agree to:</p>
           <ul className="list-disc list-inside space-y-2 text-muted-foreground ms-4">
             <li>
@@ -156,11 +161,13 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
 
         {/* Section 4 */}
         <section>
-          <h2 className="text-2xl font-bold mb-4">4. Instagram Data and Third-Party Services</h2>
+          <h2 className="text-2xl font-display font-bold mb-4">
+            4. Instagram Data and Third-Party Services
+          </h2>
 
           <h3 className="text-lg font-semibold mt-6 mb-3">4.1 Not Affiliated with Instagram</h3>
           <p className="text-muted-foreground">
-            SafeUnfollow is an independent project and is not affiliated with, endorsed by, or
+            SafeUnfollow.app is an independent project and is not affiliated with, endorsed by, or
             sponsored by Instagram, Meta, or any of their subsidiaries. "Instagram" is a trademark
             of Meta Platforms, Inc.
           </p>
@@ -182,11 +189,11 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
 
         {/* Section 5 */}
         <section>
-          <h2 className="text-2xl font-bold mb-4">5. Intellectual Property</h2>
+          <h2 className="text-2xl font-display font-bold mb-4">5. Intellectual Property</h2>
 
           <h3 className="text-lg font-semibold mt-6 mb-3">5.1 Open Source License</h3>
           <p className="text-muted-foreground">
-            SafeUnfollow is open-source software released under the GNU Affero General Public
+            SafeUnfollow.app is open-source software released under the GNU Affero General Public
             License, version 3 only (AGPL-3.0-only). You may use, copy, modify, and distribute the
             software under that license&apos;s terms. If you let other people use a modified version
             over a network, the license requires you to offer them its source code. Versions up to
@@ -199,21 +206,25 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
               className="text-primary-strong hover:underline"
             >
               GitHub
+              <span className="sr-only"> (opens in new tab)</span>
             </a>
             .
           </p>
 
           <h3 className="text-lg font-semibold mt-6 mb-3">5.2 Trademarks</h3>
           <p className="text-muted-foreground">
-            The SafeUnfollow name, logo, and branding are proprietary. The AGPL-3.0 license applies
-            to the code, not to our trademarks.
+            The SafeUnfollow.app name, logo, and branding are proprietary. The AGPL-3.0 license
+            applies to the code, not to our trademarks.
           </p>
         </section>
 
         {/* Section 6 - Disclaimer */}
         <section className="bg-rose-500/10 border border-rose-500/20 rounded-2xl p-6 md:p-8">
-          <h2 className="text-2xl font-bold mb-4 flex items-center gap-3">
-            <AlertTriangle className="w-6 h-6 text-rose-600 dark:text-rose-400" />
+          <h2 className="text-2xl font-display font-bold mb-4 flex items-center gap-3">
+            <AlertTriangle
+              className="w-6 h-6 text-rose-600 dark:text-rose-400"
+              aria-hidden="true"
+            />
             6. Disclaimer of Warranties
           </h2>
           <p className="text-muted-foreground mb-4">
@@ -234,10 +245,10 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
 
         {/* Section 7 */}
         <section>
-          <h2 className="text-2xl font-bold mb-4">7. Limitation of Liability</h2>
+          <h2 className="text-2xl font-display font-bold mb-4">7. Limitation of Liability</h2>
           <p className="text-muted-foreground mb-4">
-            TO THE MAXIMUM EXTENT PERMITTED BY LAW, IN NO EVENT SHALL SAFEUNFOLLOW, ITS CREATORS,
-            CONTRIBUTORS, OR AFFILIATES BE LIABLE FOR:
+            TO THE MAXIMUM EXTENT PERMITTED BY LAW, IN NO EVENT SHALL SAFEUNFOLLOW.APP, ITS
+            CREATORS, CONTRIBUTORS, OR AFFILIATES BE LIABLE FOR:
           </p>
           <ul className="list-disc list-inside space-y-2 text-muted-foreground ms-4">
             <li>Any indirect, incidental, special, consequential, or punitive damages</li>
@@ -258,17 +269,17 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
 
         {/* Section 8 */}
         <section>
-          <h2 className="text-2xl font-bold mb-4">8. Indemnification</h2>
+          <h2 className="text-2xl font-display font-bold mb-4">8. Indemnification</h2>
           <p className="text-muted-foreground">
-            You agree to indemnify and hold harmless SafeUnfollow and its creators from any claims,
-            damages, losses, or expenses (including legal fees) arising from your use of the Service
-            or violation of these Terms.
+            You agree to indemnify and hold harmless SafeUnfollow.app and its creators from any
+            claims, damages, losses, or expenses (including legal fees) arising from your use of the
+            Service or violation of these Terms.
           </p>
         </section>
 
         {/* Section 9 */}
         <section>
-          <h2 className="text-2xl font-bold mb-4">9. Service Availability</h2>
+          <h2 className="text-2xl font-display font-bold mb-4">9. Service Availability</h2>
           <p className="text-muted-foreground">
             We do not guarantee that the Service will be available at all times. We may modify,
             suspend, or discontinue the Service at any time without notice. Since all processing
@@ -279,7 +290,7 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
 
         {/* Section 10 */}
         <section>
-          <h2 className="text-2xl font-bold mb-4">10. Changes to Terms</h2>
+          <h2 className="text-2xl font-display font-bold mb-4">10. Changes to Terms</h2>
           <p className="text-muted-foreground">
             We reserve the right to modify these Terms at any time. Changes will be posted on this
             page with an updated "Last updated" date. Your continued use of the Service after
@@ -289,7 +300,7 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
 
         {/* Section 11 */}
         <section>
-          <h2 className="text-2xl font-bold mb-4">11. Governing Law</h2>
+          <h2 className="text-2xl font-display font-bold mb-4">11. Governing Law</h2>
           <p className="text-muted-foreground">
             These Terms shall be governed by and construed in accordance with the laws of the
             jurisdiction in which the Service operator resides, without regard to conflict of law
@@ -299,7 +310,7 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
 
         {/* Section 12 */}
         <section>
-          <h2 className="text-2xl font-bold mb-4">12. Severability</h2>
+          <h2 className="text-2xl font-display font-bold mb-4">12. Severability</h2>
           <p className="text-muted-foreground">
             If any provision of these Terms is found to be unenforceable or invalid, that provision
             shall be limited or eliminated to the minimum extent necessary, and the remaining
@@ -309,8 +320,8 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
 
         {/* Section 13 */}
         <section>
-          <h2 className="text-2xl font-bold mb-4 flex items-center gap-3">
-            <Mail className="w-6 h-6 text-primary-strong" />
+          <h2 className="text-2xl font-display font-bold mb-4 flex items-center gap-3">
+            <Mail className="w-6 h-6 text-primary-strong" aria-hidden="true" />
             13. Contact
           </h2>
           <p className="text-muted-foreground">
@@ -324,8 +335,8 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
         {/* Acceptance Notice */}
         <section className="mt-12 p-6 bg-card border border-border rounded-2xl">
           <p className="text-muted-foreground text-center">
-            By using SafeUnfollow, you acknowledge that you have read, understood, and agree to be
-            bound by these Terms of Service.
+            By using SafeUnfollow.app, you acknowledge that you have read, understood, and agree to
+            be bound by these Terms of Service.
           </p>
         </section>
       </div>

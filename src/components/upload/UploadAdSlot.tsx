@@ -13,7 +13,7 @@ const AD_MIN_HEIGHT = 280;
  */
 const RESERVED_HEIGHT = AD_MIN_HEIGHT + 32;
 
-/** The "Remove ads" link inside the slot: its 24px clearance and its 24px line. */
+/** The "Remove ads" link inside the slot: its 4px outer margin (`mt-1`) and 44px touch target (`min-h-11`). */
 const REMOVE_ADS_HEIGHT = 48;
 
 /**

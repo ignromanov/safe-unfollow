@@ -9,6 +9,7 @@ import { ACCOUNTS_CENTER_URL, GUIDE_STEPS, guideStepAnchorId } from '@/config/wi
 import type { GuideSource } from '@/hooks/useGuideDialog';
 import { analytics } from '@/lib/analytics';
 import { openCalendarReminder } from '@/lib/calendar-reminder';
+import { NewTabHint } from '@/components/NewTabHint';
 
 export interface GuideDialogProps {
   open: boolean;
@@ -321,6 +322,7 @@ export function GuideDialog({ open, step, source, onGoToStep, onClose }: GuideDi
               className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 text-center text-sm font-bold text-primary-foreground shadow-lg active:scale-95 transition-all"
             >
               {t('entry.cta')} <ExternalLink size={18} className="shrink-0" aria-hidden="true" />
+              <NewTabHint />
             </a>
             {/* Secondary weight, still plainly a control: a bordered surface
                 above the card, a brand-tinted hover, no fill. Not
@@ -329,7 +331,7 @@ export function GuideDialog({ open, step, source, onGoToStep, onClose }: GuideDi
             <button
               type="button"
               onClick={handleReminder}
-              className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-2xl border border-border bg-card px-6 py-3 text-sm font-bold text-foreground transition-colors hover:bg-primary/10"
+              className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-2xl border border-border bg-card px-6 py-3 text-sm font-bold text-foreground transition-colors hover:bg-accent"
             >
               <Calendar size={18} aria-hidden="true" />
               {t('calendar.addReminder')}
@@ -339,19 +341,17 @@ export function GuideDialog({ open, step, source, onGoToStep, onClose }: GuideDi
                 without a min-height, so a reader at the bottom of the scroll
                 saw two buttons and a grey caption. Same size, less ink, is
                 what keeps it readable as a control without making it compete
-                with the CTA — and the hover is neutral (`bg-muted`) rather
-                than brand-tinted, because leaving is not one of the two
-                things this card is asking for. */}
+                with the CTA — and the hover is neutral (`bg-accent`). */}
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-2xl px-6 py-3 text-sm font-bold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-2xl px-6 py-3 text-sm font-bold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               {t('buttons.close')}
             </button>
             {/* The one line the design never had: three screens of scroll on a
                 product whose single load-bearing promise is this sentence. */}
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">{t('entry.trust.local')}</p>
+            <p className="text-xs text-muted-foreground">{t('entry.trust.local')}</p>
           </div>
         </div>
       </DialogContent>

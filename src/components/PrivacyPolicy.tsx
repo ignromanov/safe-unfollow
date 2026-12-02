@@ -6,13 +6,18 @@ interface PrivacyPolicyProps {
 
 export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
   return (
-    <article className="py-12 md:py-20 max-w-4xl mx-auto">
+    <article className="py-12 md:py-20 max-w-2xl mx-auto">
       {/* Back Button */}
       <button
+        type="button"
         onClick={onBack}
-        className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-8 group"
+        className="inline-flex min-h-11 items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-8 group"
       >
-        <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
+        <ArrowLeft
+          size={18}
+          aria-hidden="true"
+          className="rtl:rotate-180 group-hover:-translate-x-1 group-hover:rtl:translate-x-1 transition-transform"
+        />
         <span className="font-medium">Back to Home</span>
       </button>
 
@@ -20,7 +25,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
       <header className="mb-12">
         <div className="flex items-center gap-4 mb-6">
           <div className="p-3 bg-primary/10 rounded-2xl">
-            <Shield className="w-8 h-8 text-primary-strong" />
+            <Shield className="w-8 h-8 text-primary-strong" aria-hidden="true" />
           </div>
           <h1 className="text-4xl md:text-5xl font-display font-bold">Privacy Policy</h1>
         </div>
@@ -28,11 +33,11 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
       </header>
 
       {/* Content */}
-      <div className="space-y-10">
+      <div className="space-y-12">
         {/* TL;DR */}
         <section className="bg-primary/5 border border-primary/20 rounded-2xl p-6 md:p-8">
-          <h2 className="text-xl font-bold mb-4 flex items-center gap-3">
-            <Lock className="w-5 h-5 text-primary-strong" />
+          <h2 className="text-xl font-display font-bold mb-4 flex items-center gap-3">
+            <Lock className="w-5 h-5 text-primary-strong" aria-hidden="true" />
             TL;DR — Privacy Summary
           </h2>
           <ul className="space-y-3 text-muted-foreground">
@@ -71,8 +76,8 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
 
         {/* Section 1 */}
         <section>
-          <h2 className="text-2xl font-bold mb-4 flex items-center gap-3">
-            <Database className="w-6 h-6 text-primary-strong" />
+          <h2 className="text-2xl font-display font-bold mb-4 flex items-center gap-3">
+            <Database className="w-6 h-6 text-primary-strong" aria-hidden="true" />
             1. Data We Process Locally
           </h2>
           <p className="text-muted-foreground mb-4">
@@ -94,7 +99,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
 
         {/* Section 2 */}
         <section>
-          <h2 className="text-2xl font-bold mb-4">2. Data We Collect</h2>
+          <h2 className="text-2xl font-display font-bold mb-4">2. Data We Collect</h2>
           <p className="text-muted-foreground mb-4">
             We collect minimal analytics to improve the service. They never store your IP address or
             anything that names you:
@@ -194,7 +199,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
 
         {/* Section 3 */}
         <section>
-          <h2 className="text-2xl font-bold mb-4">3. Data We Do NOT Collect</h2>
+          <h2 className="text-2xl font-display font-bold mb-4">3. Data We Do NOT Collect</h2>
           <p className="text-muted-foreground mb-4">
             To be absolutely clear, we never collect or have access to:
           </p>
@@ -215,7 +220,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
 
         {/* Section 4 */}
         <section>
-          <h2 className="text-2xl font-bold mb-4">4. How Your Data is Protected</h2>
+          <h2 className="text-2xl font-display font-bold mb-4">4. How Your Data is Protected</h2>
 
           <h3 className="text-lg font-semibold mt-6 mb-3">4.1 Browser Sandboxing</h3>
           <p className="text-muted-foreground">
@@ -247,6 +252,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               className="text-primary-strong hover:underline"
             >
               GitHub
+              <span className="sr-only"> (opens in new tab)</span>
             </a>
             .
           </p>
@@ -276,7 +282,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
 
         {/* Section 5 */}
         <section>
-          <h2 className="text-2xl font-bold mb-4">5. Third-Party Services</h2>
+          <h2 className="text-2xl font-display font-bold mb-4">5. Third-Party Services</h2>
 
           <h3 className="text-lg font-semibold mt-6 mb-3">
             5.1 Hosting and network (Cloudflare, OVHcloud)
@@ -295,6 +301,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               className="text-primary-strong hover:underline"
             >
               Cloudflare's Privacy Policy
+              <span className="sr-only"> (opens in new tab)</span>
             </a>{' '}
             and{' '}
             <a
@@ -304,6 +311,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               className="text-primary-strong hover:underline"
             >
               OVHcloud's Privacy Policy
+              <span className="sr-only"> (opens in new tab)</span>
             </a>
             .
           </p>
@@ -321,6 +329,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               className="text-primary-strong hover:underline"
             >
               Dodo Payments' Privacy Policy
+              <span className="sr-only"> (opens in new tab)</span>
             </a>
             .
           </p>
@@ -402,6 +411,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               className="text-primary-strong hover:underline"
             >
               My Ad Center
+              <span className="sr-only"> (opens in new tab)</span>
             </a>
             . Details of Google's own processing are in{' '}
             <a
@@ -411,6 +421,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               className="text-primary-strong hover:underline"
             >
               How Google uses information from sites that use its services
+              <span className="sr-only"> (opens in new tab)</span>
             </a>
             .
           </p>
@@ -466,7 +477,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
 
         {/* Section 6 */}
         <section>
-          <h2 className="text-2xl font-bold mb-4">6. Children's Privacy</h2>
+          <h2 className="text-2xl font-display font-bold mb-4">6. Children's Privacy</h2>
           <p className="text-muted-foreground">
             This service is not intended for children under 13 years of age. We do not knowingly
             collect any information from children. Since all data processing is local and we collect
@@ -476,7 +487,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
 
         {/* Section 7 */}
         <section>
-          <h2 className="text-2xl font-bold mb-4">7. Your Rights</h2>
+          <h2 className="text-2xl font-display font-bold mb-4">7. Your Rights</h2>
           <p className="text-muted-foreground mb-4">
             Since we don't collect personal data, traditional data rights (access, deletion,
             portability) don't apply in the usual sense. However:
@@ -504,7 +515,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
 
         {/* Section 8 */}
         <section>
-          <h2 className="text-2xl font-bold mb-4">8. Changes to This Policy</h2>
+          <h2 className="text-2xl font-display font-bold mb-4">8. Changes to This Policy</h2>
           <p className="text-muted-foreground">
             We may update this Privacy Policy from time to time. Changes will be posted on this page
             with an updated "Last updated" date. Continued use of the service after changes
@@ -514,8 +525,8 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
 
         {/* Section 9 */}
         <section>
-          <h2 className="text-2xl font-bold mb-4 flex items-center gap-3">
-            <Mail className="w-6 h-6 text-primary-strong" />
+          <h2 className="text-2xl font-display font-bold mb-4 flex items-center gap-3">
+            <Mail className="w-6 h-6 text-primary-strong" aria-hidden="true" />
             9. Contact Us
           </h2>
           <p className="text-muted-foreground">
@@ -532,12 +543,12 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
 
         {/* Trust Badge */}
         <section className="mt-12 p-6 bg-card border border-border rounded-2xl flex items-center gap-4">
-          <Eye className="w-10 h-10 text-primary-strong flex-shrink-0" />
+          <Eye className="w-10 h-10 text-primary-strong shrink-0" aria-hidden="true" />
           <div>
             <p className="font-bold text-lg">Privacy by Design</p>
             <p className="text-muted-foreground">
-              We built SafeUnfollow with privacy as the foundation, not an afterthought. Your data
-              stays yours — always.
+              We built SafeUnfollow.app with privacy as the foundation, not an afterthought. Your
+              data stays yours — always.
             </p>
           </div>
         </section>

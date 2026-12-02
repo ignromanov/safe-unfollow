@@ -58,7 +58,7 @@ export function RecipeCard() {
           register — see DiagnosticErrorScreen.tsx:145, StatCard.tsx:52. */}
       <h3
         id={TITLE_ID}
-        className="mb-3 text-xs font-black uppercase tracking-widest text-zinc-500 dark:text-zinc-400"
+        className="mb-3 text-xs font-black uppercase tracking-widest text-muted-foreground"
       >
         {t('entry.recipe.title')}
       </h3>
@@ -73,7 +73,7 @@ export function RecipeCard() {
               className={
                 isWarning
                   ? '-mx-2 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-sm font-semibold text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-400'
-                  : 'flex items-start gap-2 text-sm text-zinc-600 dark:text-zinc-300'
+                  : 'flex items-start gap-2 text-sm text-foreground/85'
               }
             >
               {/* Both icons are aria-hidden: the row's text already carries
@@ -86,7 +86,7 @@ export function RecipeCard() {
                   aria-hidden="true"
                 />
               ) : (
-                <Check size={16} className="mt-0.5 shrink-0 text-emerald-500" aria-hidden="true" />
+                <Check size={16} className="mt-0.5 shrink-0 text-success" aria-hidden="true" />
               )}
               <span>
                 {isFormat

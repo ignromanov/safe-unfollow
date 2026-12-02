@@ -118,7 +118,7 @@ describe('ProStatusDialog', () => {
     vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_x');
     render(<ProStatusDialog open onOpenChange={vi.fn()} onEnterKey={vi.fn()} />);
 
-    expect(screen.getByRole('link', { name: S.portal })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: new RegExp(S.portal) })).toHaveAttribute(
       'href',
       'https://customer.dodopayments.com/login/bus_123'
     );
@@ -128,7 +128,7 @@ describe('ProStatusDialog', () => {
     vi.stubEnv('VITE_DODO_BUSINESS_ID', '');
     render(<ProStatusDialog open onOpenChange={vi.fn()} onEnterKey={vi.fn()} />);
 
-    expect(screen.queryByRole('link', { name: S.portal })).toBeNull();
+    expect(screen.queryByRole('link', { name: new RegExp(S.portal) })).toBeNull();
   });
 
   it('keeps "Enter another key" busy while key entry loads, and says when it failed', () => {

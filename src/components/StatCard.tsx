@@ -55,10 +55,11 @@ export const StatCard = memo(function StatCard({
     // depend on the counts, so the toggle keeps working while they are in error.
     <div className="relative">
       <button
+        type="button"
         onClick={() => badgeType && onClick(badgeType)}
         className={`p-5 md:p-6 rounded-3xl border transition-all flex flex-col items-start gap-3 md:gap-4 text-start group w-full ${
           isActive
-            ? 'bg-primary border-primary shadow-lg scale-[1.02]'
+            ? 'bg-primary border-primary shadow-lg [@media(hover:hover)]:scale-[1.02]'
             : 'bg-card border-border hover:border-primary/50 shadow-sm'
         }`}
         aria-label={t(isActive ? 'filters.removeFilterPlain' : 'filters.addFilterPlain', {
@@ -78,8 +79,8 @@ export const StatCard = memo(function StatCard({
         </div>
         <div className="space-y-0.5 md:space-y-1">
           <div
-            className={`text-xl md:text-3xl font-display font-extrabold tracking-tight leading-none ${
-              isActive ? 'text-primary-foreground' : 'text-zinc-900 dark:text-zinc-100'
+            className={`text-xl md:text-3xl font-display font-extrabold tabular-nums tracking-tight leading-none ${
+              isActive ? 'text-primary-foreground' : 'text-foreground'
             }`}
           >
             <StatValue value={value} status={status} language={i18n.language} />
@@ -101,7 +102,7 @@ export const StatCard = memo(function StatCard({
           className={`absolute top-2 end-2 inline-flex h-11 w-11 items-center justify-center rounded-xl transition-colors ${
             isActive
               ? 'text-primary-foreground hover:bg-white/20'
-              : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+              : 'text-muted-foreground hover:bg-accent hover:text-foreground'
           }`}
         >
           <RotateCw size={18} aria-hidden="true" />

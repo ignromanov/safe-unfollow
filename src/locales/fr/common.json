@@ -175,5 +175,21 @@
     },
     "removeAds": "Supprimer la publicité",
     "loadFailed": "Échec du chargement. Vérifiez votre connexion, puis rechargez la page."
+  },
+  "sample": {
+    "error": "Impossible de générer les données de démonstration",
+    "errorHint": "Vérifiez que le stockage du navigateur est disponible, puis réessayez."
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "message": "La page que vous recherchez n'existe pas. Elle a peut-être été déplacée ou supprimée.",
+    "goHome": "Retour à l'accueil",
+    "helpfulLinks": "Liens utiles",
+    "howToGet": "Comment obtenir vos données Instagram",
+    "uploadData": "Importer vos données",
+    "trySample": "Essayer avec des données de démo"
+  },
+  "a11y": {
+    "opensInNewTab": "s'ouvre dans un nouvel onglet"
   }
 }

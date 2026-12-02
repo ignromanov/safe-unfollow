@@ -43,10 +43,11 @@ export const AppliedFilters = memo(function AppliedFilters({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-xs font-black text-zinc-900 dark:text-zinc-100 uppercase tracking-widest">
+        <h2 className="text-xs font-black text-foreground uppercase tracking-widest">
           {t('filters.applied')}
         </h2>
         <button
+          type="button"
           onClick={onClearAll}
           className="cursor-pointer inline-flex min-h-11 items-center px-2 -me-2 text-xs font-black text-rose-600 dark:text-rose-400 uppercase tracking-widest hover:underline"
         >
@@ -59,6 +60,7 @@ export const AppliedFilters = memo(function AppliedFilters({
           return (
             <li key={badge}>
               <button
+                type="button"
                 onClick={() => onRemove(badge)}
                 aria-label={t('filters.removeOne', { label })}
                 className={`cursor-pointer flex min-h-10 sm:min-h-8 items-center gap-1.5 ps-3 pe-2 py-2 sm:py-1.5 rounded-full text-xs font-bold border ${BADGE_CHIP_STYLES[badge]} ${BADGE_CHIP_LABEL_CLASS}`}

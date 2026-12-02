@@ -4,6 +4,7 @@ import { pickDateLine, type FollowDateFormatter } from '@/lib/follow-dates';
 import { User } from 'lucide-react';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NewTabHint } from '@/components/NewTabHint';
 
 export interface AccountItemProps {
   account: AccountBadges;
@@ -51,7 +52,7 @@ export const AccountItem = memo(function AccountItem({
         target="_blank"
         rel="noopener noreferrer"
         onClick={handleClick}
-        className="flex items-center justify-between px-5 md:px-8 py-4 md:py-6 hover:bg-muted/50 active:bg-accent transition-colors no-underline text-inherit"
+        className="group flex items-center justify-between px-5 md:px-8 py-4 md:py-6 hover:bg-accent active:bg-accent transition-colors no-underline text-inherit"
       >
         {/* Avatar + Info */}
         <div className="flex items-center gap-4 md:gap-6 min-w-0 flex-grow">
@@ -62,7 +63,7 @@ export const AccountItem = memo(function AccountItem({
             {/* A handle is nobody's word to translate, and the one piece of the export this page shows. */}
             <span
               translate="no"
-              className="font-display font-bold text-base md:text-2xl truncate text-zinc-900 dark:text-white mb-1.5 md:mb-2 leading-tight block hover:text-primary-strong transition-colors"
+              className="font-display font-bold text-base md:text-2xl truncate text-foreground mb-1.5 md:mb-2 leading-tight block group-hover:text-primary-strong transition-colors"
             >
               @{account.username}
             </span>
@@ -90,7 +91,7 @@ export const AccountItem = memo(function AccountItem({
             )}
           </div>
         </div>
-        <span className="sr-only"> (opens in new tab)</span>
+        <NewTabHint />
       </a>
     </div>
   );

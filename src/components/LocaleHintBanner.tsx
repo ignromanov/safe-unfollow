@@ -45,7 +45,7 @@ export default function LocaleHintBanner({ target, href, path, onDismiss }: Loca
         bottom === 0 ? 'pb-[calc(0.75rem+env(safe-area-inset-bottom))]' : 'pb-3'
       }`}
     >
-      <div className="pointer-events-auto flex w-full max-w-xl flex-col gap-3 rounded-2xl border border-border bg-background p-4 shadow-lg motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 motion-safe:duration-200 sm:w-auto sm:flex-row sm:items-center sm:gap-3 sm:rounded-xl sm:py-2 sm:pe-2 sm:ps-4">
+      <div className="pointer-events-auto flex w-full max-w-xl flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-lg motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 motion-safe:duration-200 sm:w-auto sm:flex-row sm:items-center sm:gap-3 sm:rounded-xl sm:py-2 sm:pe-2 sm:ps-4">
         <div className="flex items-start gap-2 sm:contents">
           <p className="flex-1 pt-2.5 text-base leading-snug sm:pt-0 sm:text-sm">{copy.text}</p>
           <button
@@ -56,7 +56,7 @@ export default function LocaleHintBanner({ target, href, path, onDismiss }: Loca
               localeHintTelemetry.dismiss(target, path);
               onDismiss();
             }}
-            className="-me-2 -mt-1 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:order-last sm:m-0"
+            className="-me-2 -mt-1 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/80 sm:order-last sm:m-0"
           >
             <X size={20} aria-hidden="true" />
           </button>

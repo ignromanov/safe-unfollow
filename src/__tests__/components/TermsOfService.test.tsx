@@ -308,7 +308,9 @@ describe('TermsOfService', () => {
       render(<TermsOfService {...defaultProps} />);
 
       expect(
-        screen.getByText(/By using SafeUnfollow, you acknowledge that you have read, understood/)
+        screen.getByText(
+          /By using SafeUnfollow\.app, you acknowledge that you have read, understood/
+        )
       ).toBeInTheDocument();
     });
   });
