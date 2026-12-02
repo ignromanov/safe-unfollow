@@ -10,7 +10,7 @@ last_updated: 2026-03-05
 
 ## Our Accessibility Commitment
 
-Instagram Unfollow Tracker is designed to be accessible to all users, including those with disabilities. We follow WCAG 2.1 AA guidelines and implement best practices for inclusive design.
+SafeUnfollow is designed to be accessible to all users, including those with disabilities. We follow WCAG 2.1 AA guidelines and implement best practices for inclusive design.
 
 ## Supported Accessibility Features
 
@@ -147,4 +147,4 @@ We welcome feedback from users with disabilities. If you encounter accessibility
 
 ---
 
-*This accessibility guide is regularly updated to reflect current features and improvements. We're committed to making Instagram Unfollow Tracker accessible to all users.*
+*This accessibility guide is regularly updated to reflect current features and improvements. We're committed to making SafeUnfollow accessible to all users.*

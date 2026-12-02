@@ -1,7 +1,7 @@
 ---
 layout: default
-title: "Instagram Data Export: ZIP Guide and followers_1.json"
-description: "How to request your Instagram data export as a ZIP, choose JSON or HTML, and read what followers_1.json and pending_follow_requests.html hold."
+title: "Instagram Data Export: ZIP Guide, followers_1.html and .json"
+description: "How to request your Instagram data export as a ZIP, and what followers_1.html, followers_1.json and recently_unfollowed_profiles hold. JSON and HTML both work."
 permalink: /instagram-export/
 last_updated: 2026-11-09
 ---
@@ -20,7 +20,7 @@ last_updated: 2026-11-09
 6. **Change format to JSON** (HTML also works; JSON is read most reliably)
 7. **Review and click "Start export"** — verify: Followers and following, All time, JSON
 8. **Wait for the email** (usually 5-30 minutes) and **download the ZIP file**
-9. **Upload the ZIP** to [Instagram Unfollow Tracker](https://safeunfollow.app/upload) using the upload button
+9. **Upload the ZIP** to [SafeUnfollow](https://safeunfollow.app/upload) using the upload button
 
 ---
 
@@ -104,7 +104,7 @@ connections/followers_and_following/followers_1.html
 
 ## File Structure Inside the ZIP
 
-The Instagram data export ZIP contains a specific folder structure. Instagram Unfollow Tracker looks for files at these paths:
+The Instagram data export ZIP contains a specific folder structure. SafeUnfollow looks for files at these paths:
 
 ```
 your-instagram-export.zip
