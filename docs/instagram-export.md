@@ -149,18 +149,18 @@ your-instagram-export.zip
 
 ### What Each File Contains
 
-**`following.json`** — List of accounts you follow:
+The examples below follow the shape of a real export Meta produced on 2026-08-11. Only the usernames are replaced.
+
+**`following.json`** lists the accounts you follow. The list sits under the key `relationships_following`, and each username is in `title`:
 ```json
 {
   "relationships_following": [
     {
-      "title": "",
-      "media_list_data": [],
+      "title": "user001",
       "string_list_data": [
         {
-          "href": "https://www.instagram.com/username",
-          "value": "username",
-          "timestamp": 1704067200
+          "href": "https://www.instagram.com/_u/user001",
+          "timestamp": 1786415560
         }
       ]
     }
@@ -168,7 +168,36 @@ your-instagram-export.zip
 }
 ```
 
-**`followers_1.json`** — Your followers list (same structure, key is `"relationships_followers"`).
+**`followers_1.json`** lists your followers. It has no wrapping key: the file is a bare array, and each username is in `string_list_data[].value`, while `title` is empty:
+```json
+[
+  {
+    "title": "",
+    "media_list_data": [],
+    "string_list_data": [
+      {
+        "href": "https://www.instagram.com/user002",
+        "value": "user002",
+        "timestamp": 1785625582
+      }
+    ]
+  }
+]
+```
+
+### Field reference
+
+| Field | What it holds |
+|---|---|
+| `title` | The username in `following.json`. Empty in `followers_1.json` |
+| `string_list_data[].value` | The username in `followers_1.json`. Absent from `following.json` |
+| `string_list_data[].href` | The profile link. `following.json` writes it as `instagram.com/_u/NAME`, `followers_1.json` as `instagram.com/NAME` |
+| `string_list_data[].timestamp` | When the follow happened, in Unix seconds (UTC). `1785625582` is 1 August 2026 |
+| `media_list_data` | Empty in `followers_1.json`. `following.json` leaves it out |
+
+The HTML export carries the same records as text. `followers_1.html` shows the account above as `user002` followed by `Aug 01, 2026 3:06 pm`. The time of day is in a time zone the file does not name, so take dates from the JSON when the hour matters.
+
+Instagram changes these shapes without notice. `following.json` moved the username from `value` to `title` in January 2026, while `followers_1.json` kept it in `value`. In the August 2026 export some other files moved to a third shape, `label_values`, whose labels are written in the language of the export. SafeUnfollow reads all three.
 
 An HTML export holds the same files with `.html` in place of `.json` (`followers_1.html`, `pending_follow_requests.html`), and SafeUnfollow reads those too.
 
