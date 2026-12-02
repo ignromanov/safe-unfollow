@@ -80,18 +80,13 @@ describe('IntentPage keeps its secondary text on the measured token', () => {
     expect(offenders).toEqual([]);
   });
 
-  // text-zinc-400 stays, and this is the measurement rather than a waiver. It colours the User
-  // glyph inside the avatar well, copied verbatim from AccountItem.tsx:45 so the preview shows
-  // the row the reader is actually about to get. On the light well it measures 2.32:1, which
-  // would be a defect for text — the glyph is aria-hidden decoration beside the @handle that
-  // carries the same information, so 1.4.3 and 1.4.11 both exempt it. Recorded so the next
-  // reader finds the reasoning instead of the ratio.
-  it('keeps its raw grey only on the aria-hidden avatar glyph', () => {
+  // Both AccountItem.tsx and IntentPage.tsx now use `text-muted-foreground` on the
+  // avatar well too, so zero raw `text-zinc-400` lines remain in IntentPage.tsx.
+  it('contains no raw text-zinc-400 lines', () => {
     const source = readFileSync(resolve(process.cwd(), 'src/pages/IntentPage.tsx'), 'utf8');
     const greyLines = source.split('\n').filter(line => /\btext-zinc-400\b/.test(line));
 
-    expect(greyLines).toHaveLength(1);
-    expect(greyLines[0]).toContain('rounded-2xl');
+    expect(greyLines).toHaveLength(0);
     expect(source).toContain('<User size={22} aria-hidden="true" />');
   });
 

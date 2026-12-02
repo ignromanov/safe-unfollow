@@ -1,4 +1,4 @@
-import { Search, ArrowUpDown, Database, Upload, Filter } from 'lucide-react';
+import { Search, X, ArrowUpDown, Database, Upload, Filter } from 'lucide-react';
 import { FilterChips } from './FilterChips';
 import { AppliedFilters } from './AppliedFilters';
 import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
@@ -131,6 +131,75 @@ function chipsPending(
   listStatus: ListStatus
 ): boolean {
   return listStatus !== 'error' && candidateCountsFor !== combinationOf(filters);
+}
+
+/**
+ * Sticky search + sort toolbar extracted from AccountListSection to stay
+ * within the ESLint complexity budget while adding a clear-search control.
+ */
+function SearchSortBar({
+  query,
+  onQueryChange,
+  sortOrder,
+  onToggleSort,
+  t,
+}: {
+  query: string;
+  onQueryChange: (value: string) => void;
+  sortOrder: 'asc' | 'desc';
+  onToggleSort: () => void;
+  t: TFunction<'results'>;
+}) {
+  return (
+    <div className="sticky top-16 md:top-20 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 -mx-4 px-4 py-3">
+      <div className="flex items-center gap-2">
+        <div className="relative flex-grow md:w-80">
+          <Search
+            className="absolute start-4 top-1/2 -translate-y-1/2 text-muted-foreground"
+            size={18}
+            aria-hidden="true"
+          />
+          <label htmlFor="account-search" className="sr-only">
+            {t('search.placeholder')}
+          </label>
+          <input
+            id="account-search"
+            type="text"
+            placeholder={t('search.placeholder')}
+            value={query}
+            onChange={e => onQueryChange(e.target.value)}
+            autoCorrect="off"
+            autoCapitalize="none"
+            inputMode="search"
+            className="w-full ps-11 pe-12 py-3.5 rounded-2xl border border-border bg-card focus:ring-2 focus:ring-primary outline-none transition-all font-semibold text-base shadow-sm"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => onQueryChange('')}
+              aria-label={t('search.clearAriaLabel')}
+              className="absolute end-1 top-1/2 -translate-y-1/2 inline-flex size-11 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground cursor-pointer"
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        <button
+          onClick={onToggleSort}
+          className={`cursor-pointer p-3.5 rounded-2xl border transition-all shadow-sm shrink-0 ${
+            sortOrder === 'desc'
+              ? 'bg-primary text-primary-foreground border-primary'
+              : 'bg-card border-border text-muted-foreground hover:text-primary-strong'
+          }`}
+          title={sortOrder === 'asc' ? t('sort.desc') : t('sort.asc')}
+          aria-label={t('sort.ariaLabel', { defaultValue: 'Sort accounts' })}
+          aria-pressed={sortOrder === 'desc'}
+        >
+          <ArrowUpDown size={20} />
+        </button>
+      </div>
+    </div>
+  );
 }
 
 /**
@@ -358,47 +427,20 @@ export function AccountListSection({
         <h1 className="text-3xl md:text-5xl font-display font-extrabold mb-2 tracking-tight">
           {t('header.title')}
         </h1>
-        <p className="text-zinc-500 text-xs md:text-sm font-bold uppercase tracking-widest">
+        <p className="text-muted-foreground text-xs md:text-sm font-bold uppercase tracking-widest">
           {t('header.fileInfo', { filename, count: totalCount })}
         </p>
         <StaleDatesHint stale={datesStale} isSample={isSample} />
       </div>
 
       {/* Sticky: search and sort only. */}
-      <div className="sticky top-16 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 -mx-4 px-4 py-3">
-        <div className="flex items-center gap-2">
-          <div className="relative flex-grow md:w-80">
-            <Search className="absolute start-4 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
-            <label htmlFor="account-search" className="sr-only">
-              {t('search.placeholder')}
-            </label>
-            <input
-              id="account-search"
-              type="text"
-              placeholder={t('search.placeholder')}
-              value={query}
-              onChange={e => setQuery(e.target.value)}
-              autoCorrect="off"
-              autoCapitalize="none"
-              inputMode="search"
-              className="w-full ps-11 pe-4 py-3.5 rounded-2xl border border-border bg-card focus:ring-2 focus:ring-primary outline-none transition-all font-semibold text-base shadow-sm"
-            />
-          </div>
-          <button
-            onClick={() => setSortOrder(prev => (prev === 'asc' ? 'desc' : 'asc'))}
-            className={`cursor-pointer p-3.5 rounded-2xl border transition-all shadow-sm shrink-0 ${
-              sortOrder === 'desc'
-                ? 'bg-primary text-primary-foreground border-primary'
-                : 'bg-card border-border text-zinc-500 hover:text-primary-strong'
-            }`}
-            title={sortOrder === 'asc' ? t('sort.desc') : t('sort.asc')}
-            aria-label={t('sort.ariaLabel', { defaultValue: 'Sort accounts' })}
-            aria-pressed={sortOrder === 'desc'}
-          >
-            <ArrowUpDown size={20} />
-          </button>
-        </div>
-      </div>
+      <SearchSortBar
+        query={query}
+        onQueryChange={setQuery}
+        sortOrder={sortOrder}
+        onToggleSort={() => setSortOrder(prev => (prev === 'asc' ? 'desc' : 'asc'))}
+        t={t}
+      />
 
       {/* Top Cards - Priority View */}
       <ResultsStatCards
@@ -454,7 +496,7 @@ export function AccountListSection({
             />
             <Sheet open={isFilterSheetOpen} onOpenChange={setFilterSheetOpen}>
               <SheetTrigger asChild>
-                <button className="cursor-pointer w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border border-border bg-zinc-50/50 dark:bg-zinc-900/20 text-xs font-black uppercase tracking-widest hover:border-primary/40">
+                <button className="cursor-pointer w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border border-border bg-muted/50 hover:bg-accent text-xs font-black uppercase tracking-widest hover:border-primary/40 transition-colors">
                   <Filter size={14} className="text-primary-strong" />
                   {filters.size > 0
                     ? t('filters.openSheetWithCount', { count: filters.size })

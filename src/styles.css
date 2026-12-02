@@ -340,7 +340,8 @@
 @media (hover: none) {
   .hover\:scale-105:hover,
   .hover\:scale-\[1\.02\]:hover,
-  .hover\:scale-\[1\.05\]:hover {
+  .hover\:scale-\[1\.05\]:hover,
+  .hover\:rotate-12:hover {
     transform: none !important;
   }
   .hover\:shadow-lg:hover,
@@ -352,7 +353,9 @@
     transform: none !important;
   }
   .group:hover .group-hover\:scale-110,
-  .group:hover .group-hover\:scale-\[1\.02\] {
+  .group:hover .group-hover\:scale-\[1\.02\],
+  .group:hover .group-hover\:rotate-6,
+  .group:hover .group-hover\:rotate-12 {
     transform: none !important;
   }
   .group:hover .group-hover\:-translate-x-1,

@@ -138,7 +138,7 @@ export function LanguageSwitcher() {
           role="menu"
           aria-label={t('language.changeLanguage')}
           onKeyDown={handleMenuKeyDown}
-          className="absolute end-0 top-full mt-1 z-50 min-w-[140px] overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md"
+          className="absolute end-0 top-full mt-1 z-50 min-w-[140px] overflow-hidden rounded-2xl border border-border bg-popover p-1.5 text-popover-foreground shadow-md"
         >
           {SUPPORTED_LANGUAGES.map((lang, index) => (
             <button
@@ -149,7 +149,7 @@ export function LanguageSwitcher() {
               type="button"
               role="menuitem"
               onClick={() => handleLanguageChange(lang)}
-              className={`relative flex w-full cursor-pointer items-center rounded-sm px-2 py-1.5 text-sm outline-none select-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground ${
+              className={`relative flex min-h-11 md:min-h-9 w-full cursor-pointer items-center rounded-xl px-2.5 py-2.5 md:py-1.5 text-sm outline-none select-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground ${
                 currentLanguage === lang ? 'bg-primary/10 text-primary-strong font-bold' : ''
               }`}
             >

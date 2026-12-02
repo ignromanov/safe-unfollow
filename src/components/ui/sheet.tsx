@@ -84,7 +84,7 @@ const SheetContent = React.forwardRef<
         // holds focus, leaving clickable buttons above a modal surface. The
         // reasoning and the two neighbours (header z-[80], dropdown z-[100]) are
         // stated once, on DialogOverlay in `dialog.tsx`.
-        className="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-[90] bg-black/50"
+        className="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-[90] bg-black/50 max-sm:duration-300 max-sm:ease-out"
       />
       <DialogPrimitive.Content
         ref={ref}
@@ -105,20 +105,17 @@ const SheetContent = React.forwardRef<
         // and a `width` alongside both insets is over-constrained, so the
         // used width is the same one either declaration gives.
         className={cn(
-          'fixed z-[90] w-full max-h-[85dvh] overflow-y-auto border-border bg-card p-5 shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+          'fixed z-[90] w-full max-h-[90dvh] overflow-y-auto border-border bg-card p-5 shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
           // Below `sm`: bottom-anchored, full width, one border on top only —
-          // the option space is eleven items in three sections and 85% of
-          // this page's readers are on a phone. The safe-area padding is
-          // `ExportSheet.tsx:46`'s own fix for the same finding: at a flat
-          // `pb-5` the sheet's last row sat under the iOS home-indicator's
-          // swipe-up area (34px) with only 20px to spare.
-          'max-sm:inset-x-0 max-sm:bottom-0 max-sm:rounded-t-4xl max-sm:border-t max-sm:pb-[calc(1.75rem+env(safe-area-inset-bottom))] max-sm:data-[state=closed]:slide-out-to-bottom max-sm:data-[state=open]:slide-in-from-bottom',
+          // unified with ExportSheet (rounded-t-3xl, 300ms ease-out, safe-area
+          // bottom clearance) so both sheets on /results share one geometry.
+          'max-sm:inset-x-0 max-sm:bottom-0 max-sm:rounded-t-3xl max-sm:border-t max-sm:pb-[calc(1.75rem+env(safe-area-inset-bottom))] max-sm:shadow-[0_-8px_30px_oklch(0_0_0/0.12)] max-sm:duration-300 max-sm:ease-out max-sm:data-[state=closed]:slide-out-to-bottom max-sm:data-[state=open]:slide-in-from-bottom',
           // `sm` and up: the same centred, width-capped dialog every other
           // Radix dialog in this app uses (`dialog.tsx`'s `DialogContent`) —
           // a bottom sheet on a screen with room for a centred card is the
           // surprise, not the norm, and this page will carry two sheets on
           // the same primitive once `ExportSheet` is also present.
-          'sm:top-[50%] sm:left-[50%] sm:max-w-lg sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-lg sm:border sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95',
+          'sm:top-[50%] sm:left-[50%] sm:max-w-lg sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-3xl sm:border sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95',
           className
         )}
         {...props}

@@ -166,10 +166,11 @@ guide must keep that step loud.
 Everything is authored in **OKLCH**, never hex, for perceptual consistency across light and dark.
 The palette is one hue family — a violet-blue base at 264° — extended by two neighbours:
 
-- `--primary` `oklch(0.6 0.18 264)` — indigo. Every CTA, active state, focus ring, link hover.
-- `--accent` `oklch(0.65 0.22 285)` — violet. The middle gradient stop; secondary icon accents.
+- `--primary` `oklch(0.6 0.18 264)` — indigo fill for CTAs, active states, and focus rings (paired with `--primary-foreground` `oklch(0.12 0.01 264)`).
+- `--primary-strong` `oklch(0.53 0.18 264)` (dark: `oklch(0.7 0.16 264)`) — the brand colour in its foreground role (text and icons on light/dark surfaces, clearing 4.5:1 WCAG AA).
+- `--accent` `oklch(0.96 0.005 264)` (dark: `oklch(0.28 0.02 264)`) — neutral hover surface for ghost/outline controls and menu items. The violet middle gradient stop (`oklch(0.65 0.22 285)`) lives exclusively inside `.bg-gradient-brand` and `.text-gradient`.
 - `--secondary` `oklch(0.65 0.2 340)` — magenta. Gradient end stop. Rarely used as a solid fill.
-- `--destructive` `oklch(0.55 0.22 25)` — used with Tailwind `rose-500` for delete and data-loss.
+- `--destructive` `oklch(0.55 0.22 25)` — used with Tailwind `rose-600`/`dark:rose-400` for delete and data-loss.
 
 Surfaces are near-neutral with a 264° tint carried through: background `oklch(0.99 0.005 264)`,
 card pure white, muted `oklch(0.96 0.005 264)`, border `oklch(0.92 0.01 264)`.

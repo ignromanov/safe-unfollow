@@ -318,7 +318,7 @@ export function GuideDialog({ open, step, source, onGoToStep, onClose }: GuideDi
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => analytics.linkClick('meta_accounts')}
-              className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 text-center text-sm font-black text-primary-foreground shadow-lg"
+              className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 text-center text-sm font-bold text-primary-foreground shadow-lg active:scale-95 transition-all"
             >
               {t('entry.cta')} <ExternalLink size={18} className="shrink-0" aria-hidden="true" />
             </a>

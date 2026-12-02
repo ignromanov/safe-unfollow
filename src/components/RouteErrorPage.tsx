@@ -148,24 +148,21 @@ export function RouteErrorPage() {
 
   // Unknown error type
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+    <div className="min-h-dvh bg-background flex items-center justify-center p-4">
       <div className="max-w-2xl w-full">
-        <div className="animate-in slide-in-from-top-4 rounded-4xl border-2 border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/40 p-8 md:p-12">
+        <div className="animate-in slide-in-from-top-4 rounded-4xl border-2 border-border bg-muted/40 p-8 md:p-12">
           {/* Icon */}
-          <div className="mb-6 text-zinc-500">
-            <AlertTriangle size={48} strokeWidth={1.5} />
+          <div className="mb-6 text-muted-foreground">
+            <AlertTriangle size={48} strokeWidth={1.5} aria-hidden="true" />
           </div>
 
           {/* Title */}
-          <div className="mb-2 flex items-center gap-3">
-            <AlertTriangle size={20} className="text-zinc-500" aria-hidden="true" />
-            <h2 className="text-sm font-black uppercase tracking-widest text-zinc-700 dark:text-zinc-400">
-              Unknown Error
-            </h2>
-          </div>
+          <h2 className="mb-2 text-sm font-black uppercase tracking-widest text-foreground">
+            Unknown Error
+          </h2>
 
           {/* Message */}
-          <p className="mb-6 text-base font-medium leading-relaxed md:text-lg text-zinc-600 dark:text-zinc-400">
+          <p className="mb-6 text-base font-medium leading-relaxed md:text-lg text-muted-foreground">
             An unexpected error occurred.
           </p>
 
@@ -173,17 +170,17 @@ export function RouteErrorPage() {
           <div className="flex flex-col gap-3 sm:flex-row">
             <button
               onClick={handleGoHome}
-              className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-lg"
+              className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-lg active:scale-95"
             >
-              <Home size={18} />
+              <Home size={18} aria-hidden="true" />
               Go Home
             </button>
 
             <button
               onClick={handleReload}
-              className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-zinc-200 dark:border-zinc-800 px-6 py-3 text-sm font-bold text-zinc-700 dark:text-zinc-400 transition-all hover:bg-white/50 dark:hover:bg-black/20"
+              className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-border bg-card px-6 py-3 text-sm font-bold text-foreground transition-all hover:bg-accent active:scale-95"
             >
-              <RefreshCw size={18} />
+              <RefreshCw size={18} aria-hidden="true" />
               Reload
             </button>
           </div>

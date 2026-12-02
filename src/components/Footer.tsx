@@ -77,7 +77,7 @@ export function Footer() {
           </div>
 
           {/* Navigation Links */}
-          <div className="flex flex-wrap items-center justify-center lg:justify-end gap-x-12 gap-y-6 text-xs lg:text-sm font-black uppercase tracking-widest text-zinc-400">
+          <div className="flex flex-wrap items-center justify-center lg:justify-end gap-x-12 gap-y-6 text-xs lg:text-sm font-black uppercase tracking-widest text-muted-foreground">
             <PrefixedLink
               to="/privacy"
               className="hover:text-primary-strong transition-colors py-2 px-1 cursor-pointer"
@@ -132,7 +132,7 @@ export function Footer() {
             <button
               onClick={handleTrackingToggle}
               className={`cursor-pointer hover:text-primary-strong transition-colors py-2 px-1 flex items-center gap-1.5 ${
-                isOptedOut ? 'text-emerald-500' : ''
+                isOptedOut ? 'text-emerald-600 dark:text-emerald-400' : ''
               }`}
               title={isOptedOut ? t('footer.trackingDisabled') : t('footer.trackingEnabled')}
               suppressHydrationWarning
@@ -160,10 +160,14 @@ export function Footer() {
         </div>
 
         {/* Bottom Section */}
-        <div className="mt-8 lg:mt-10 flex flex-col lg:flex-row items-center justify-between gap-4 border-t border-border pt-6 text-sm text-zinc-400 font-bold">
+        <div className="mt-8 lg:mt-10 flex flex-col lg:flex-row items-center justify-between gap-4 border-t border-border pt-6 text-sm text-muted-foreground font-bold">
           <div className="flex flex-wrap items-center justify-center gap-2">
             {t('footer.madeWithLove')}{' '}
-            <Heart size={16} className="text-rose-500 fill-current animate-pulse" />{' '}
+            <Heart
+              size={16}
+              aria-hidden="true"
+              className="text-rose-500 fill-current animate-pulse"
+            />{' '}
             {t('footer.forTheCommunity')}
             {/* The visible half of the JSON-LD founder Person (`lasipan.cc/#person`) (OrganizationSchema.tsx): a
                 name marked up but shown nowhere is markup the page does not carry. A proper
@@ -180,7 +184,7 @@ export function Footer() {
           <div className="flex flex-wrap items-center justify-center gap-4 lg:gap-10">
             <span>{t('footer.copyright')}</span>
             <span className="hidden lg:block w-1.5 h-1.5 rounded-full bg-border" />
-            <span className="text-primary-strong opacity-90 uppercase tracking-tighter">
+            <span className="text-primary-strong uppercase tracking-tighter">
               {t('footer.license')}
             </span>
           </div>

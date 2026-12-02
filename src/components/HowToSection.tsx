@@ -97,7 +97,7 @@ export function HowToSection() {
       />
       <section id="how-it-works" className="py-24 md:py-40 border-t border-border">
         <div className="max-w-4xl mx-auto px-4">
-          <h2 className="text-3xl md:text-6xl font-display font-extrabold mb-8 text-center tracking-tight leading-[1.1]">
+          <h2 className="text-3xl md:text-6xl font-display font-extrabold mb-8 text-center tracking-tight">
             {renderInlineTag(t('title'), 'gradient', text => (
               <span className="text-gradient">{text}</span>
             ))}
@@ -144,7 +144,7 @@ export function HowToSection() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => analytics.linkClick('meta_accounts')}
-                      className="mt-6 inline-flex items-center justify-center gap-3 px-8 py-4 bg-primary text-primary-foreground rounded-2xl font-black shadow-xl hover:scale-105 active:scale-95 transition-all text-sm md:text-base cursor-pointer"
+                      className="mt-6 inline-flex items-center justify-center gap-3 px-8 py-4 bg-primary text-primary-foreground rounded-2xl font-bold shadow-xl hover:scale-105 active:scale-95 transition-all text-sm md:text-base cursor-pointer"
                     >
                       {t('wizard:entry.cta')}
                       <ExternalLink size={20} aria-hidden="true" className="shrink-0" />
@@ -166,7 +166,7 @@ export function HowToSection() {
                   {idx === STEP_COUNT - 1 && (
                     <PrefixedLink
                       to="/upload"
-                      className="mt-6 inline-flex items-center justify-center gap-3 px-8 py-4 bg-primary text-primary-foreground rounded-2xl font-black shadow-xl hover:scale-105 active:scale-95 transition-all text-sm md:text-base cursor-pointer"
+                      className="mt-6 inline-flex items-center justify-center gap-3 px-8 py-4 bg-primary text-primary-foreground rounded-2xl font-bold shadow-xl hover:scale-105 active:scale-95 transition-all text-sm md:text-base cursor-pointer"
                     >
                       <Upload size={20} aria-hidden="true" />
                       {t('uploadButton')}
@@ -179,7 +179,7 @@ export function HowToSection() {
 
           <div className="mt-24 md:mt-40 p-10 md:p-16 rounded-4xl bg-primary text-primary-foreground flex flex-col md:flex-row items-center justify-between gap-10 shadow-2xl shadow-primary/30">
             <div className="text-center md:text-start space-y-4">
-              <h4 className="text-3xl md:text-5xl font-display font-extrabold tracking-tight leading-none">
+              <h4 className="text-3xl md:text-5xl font-display font-extrabold tracking-tight">
                 {t('cta.title')}
               </h4>
               <p className="opacity-90 font-bold text-base md:text-xl leading-relaxed">
@@ -193,9 +193,9 @@ export function HowToSection() {
                 this literal out of the source and measures it. */}
             <PrefixedLink
               to="/upload?guide=1"
-              className="cursor-pointer w-full md:w-auto px-10 py-5 bg-white text-[oklch(0.53_0.18_264)] font-black rounded-3xl hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-3 text-lg shadow-xl"
+              className="cursor-pointer w-full md:w-auto px-10 py-5 bg-white text-[oklch(0.53_0.18_264)] font-bold rounded-2xl hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-3 text-lg shadow-xl"
             >
-              {t('cta.button')} <Play size={22} fill="currentColor" />
+              {t('cta.button')} <Play size={22} fill="currentColor" aria-hidden="true" />
             </PrefixedLink>
           </div>
         </div>

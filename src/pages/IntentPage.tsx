@@ -20,7 +20,7 @@ interface IntentPageProps {
  * own label is the one thing on this page that is comfortably above AA.
  */
 const CTA_CLASS =
-  'cursor-pointer w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-3xl bg-primary px-8 md:px-10 py-4 text-base md:text-lg font-bold text-primary-foreground shadow-2xl shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all';
+  'cursor-pointer w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-8 md:px-10 py-4 text-base md:text-lg font-bold text-primary-foreground shadow-2xl shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all';
 
 /** Reading measure. 768px of 16px text is ~95 characters a line; 40rem is ~73. */
 const PROSE = 'max-w-[40rem]';
@@ -154,7 +154,7 @@ export function Component({ page }: IntentPageProps) {
         <ul className="divide-y divide-border">
           {rows.map(username => (
             <li key={username} className="flex items-center gap-4 px-5 md:px-6 py-3">
-              <div className="w-11 h-11 shrink-0 rounded-2xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-400 border border-border">
+              <div className="w-11 h-11 shrink-0 rounded-2xl bg-muted flex items-center justify-center text-muted-foreground border border-border">
                 <User size={22} aria-hidden="true" />
               </div>
               <div className="min-w-0">
@@ -184,7 +184,7 @@ export function Component({ page }: IntentPageProps) {
       <div className="mt-8 flex flex-col items-start gap-3">
         <PrefixedLink to={ctaHref(page)} cta={page.slug} className={CTA_CLASS}>
           {content.ctaLabel}
-          <ArrowRight size={20} aria-hidden="true" />
+          <ArrowRight size={20} aria-hidden="true" className="rtl:rotate-180" />
         </PrefixedLink>
         {/* Restated at the point of the click because that is where the objection is, not where
             the paragraph is. "Free" and "nothing to install" are here because they are the
@@ -228,7 +228,7 @@ export function Component({ page }: IntentPageProps) {
         </div>
         <PrefixedLink to={ctaHref(page)} className={CTA_CLASS}>
           {content.ctaLabel}
-          <ArrowRight size={20} aria-hidden="true" />
+          <ArrowRight size={20} aria-hidden="true" className="rtl:rotate-180" />
         </PrefixedLink>
       </div>
 

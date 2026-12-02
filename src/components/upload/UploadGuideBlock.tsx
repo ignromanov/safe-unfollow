@@ -76,7 +76,7 @@ export function UploadGuideBlock({ onOpenGuide, onAskedInstagram }: UploadGuideB
             onAskedInstagram?.();
             analytics.linkClick('meta_accounts');
           }}
-          className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-3 whitespace-normal rounded-2xl bg-primary px-8 py-3 text-center text-sm font-black text-primary-foreground shadow-xl transition-all hover:scale-105 active:scale-95 sm:w-auto md:text-base"
+          className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-3 whitespace-normal rounded-2xl bg-primary px-8 py-3 text-center text-sm font-bold text-primary-foreground shadow-xl transition-all hover:scale-105 active:scale-95 sm:w-auto md:text-base"
         >
           {t('entry.cta')} <ExternalLink size={20} className="shrink-0" aria-hidden="true" />
         </a>

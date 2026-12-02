@@ -15,7 +15,7 @@ import { useDelayedFlag } from '@/hooks/useDelayedFlag';
 
 /** The list card. One class list for every state, so a state change never moves the box. */
 const LIST_CARD =
-  'relative flex-grow bg-card rounded-4xl border border-border shadow-sm overflow-hidden flex flex-col max-h-[65dvh] md:max-h-[90vh]';
+  'relative flex-grow bg-card rounded-4xl border border-border shadow-sm overflow-hidden flex flex-col max-h-[65dvh] md:max-h-[90dvh]';
 
 /** Rows drawn while the first answer is pending — about one phone screen of the real list. */
 const LOADING_ROWS = 6;
@@ -209,8 +209,8 @@ export const AccountList = memo(function AccountList({
   return (
     <div className={LIST_CARD}>
       {/* List Header */}
-      <div className="px-5 md:px-8 py-4 md:py-5 border-b border-border bg-zinc-50/50 dark:bg-zinc-900/30">
-        <h3 className="text-xs font-black text-zinc-500 uppercase tracking-widest">
+      <div className="px-5 md:px-8 py-4 md:py-5 border-b border-border bg-muted/50">
+        <h3 className="text-xs font-black text-muted-foreground uppercase tracking-widest">
           {t('list.header', { count: displayCount })}
         </h3>
       </div>

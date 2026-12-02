@@ -3,14 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { StatCard } from '@/components/StatCard';
 import { Users } from 'lucide-react';
 import type { BadgeKey } from '@/core/types';
-// Async factory: StatCard now imports react-i18next at module load, so the factory runs
-// during hoisting and may not read a top-level import. (It named createI18nMockSingle,
-// which mockI18n.ts does not export — harmless only while nothing triggered the mock.)
-vi.mock('react-i18next', async () => {
-  const commonEN = (await import('@/locales/en/common.json')).default;
-  const { createI18nMock } = await import('@/__tests__/utils/mockI18n');
-  return createI18nMock(commonEN);
-});
+// react-i18next is already mocked globally in vitest.setup.ts with all namespaces (common + results)
 
 describe('StatCard', () => {
   const mockOnClick = vi.fn();

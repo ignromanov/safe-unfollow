@@ -4,7 +4,7 @@
    eslint-plugin-react-refresh 0.5.5 began flagging this pattern (#193). */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronUp } from 'lucide-react';
 import { analytics } from '@/lib/analytics';
 import { PrefixedLink } from '@/components/PrefixedLink';
 import { useLanguagePrefix } from '@/hooks/useLanguagePrefix';
@@ -113,7 +113,7 @@ export function FAQSection() {
         <div className="max-w-3xl mx-auto px-4">
           <h2
             id="faq-heading"
-            className="text-3xl md:text-5xl font-display font-extrabold mb-12 md:mb-24 text-center tracking-tight leading-[1.15] px-4"
+            className="text-3xl md:text-5xl font-display font-extrabold mb-12 md:mb-24 text-center tracking-tight px-4"
           >
             {t('title')}
           </h2>
@@ -135,7 +135,7 @@ export function FAQSection() {
                       }
                       setOpenIndex(openIndex === index ? null : index);
                     }}
-                    className="cursor-pointer w-full px-6 py-6 md:px-10 md:py-10 flex items-center justify-between text-start hover:bg-[oklch(0.5_0_0_/_0.02)] transition-colors group"
+                    className="cursor-pointer w-full px-6 py-5 md:px-8 md:py-7 flex items-center justify-between text-start hover:bg-muted/40 transition-colors group"
                     aria-expanded={openIndex === index}
                     aria-controls={`faq-answer-${item.key}`}
                   >
@@ -143,13 +143,17 @@ export function FAQSection() {
                       {item.question}
                     </span>
                     <div
-                      className={`shrink-0 w-11 h-11 md:w-14 md:h-14 rounded-full flex items-center justify-center transition-all ${
+                      className={`shrink-0 w-11 h-11 md:w-12 md:h-12 rounded-2xl flex items-center justify-center transition-all ${
                         openIndex === index
                           ? 'bg-primary text-primary-foreground'
-                          : 'bg-[oklch(0.5_0_0_/_0.05)] text-zinc-400'
+                          : 'bg-muted text-muted-foreground'
                       }`}
                     >
-                      {openIndex === index ? <ChevronUp size={22} /> : <ChevronDown size={22} />}
+                      {openIndex === index ? (
+                        <ChevronUp size={20} aria-hidden="true" />
+                      ) : (
+                        <ChevronDown size={20} aria-hidden="true" />
+                      )}
                     </div>
                   </button>
                 </h3>
@@ -162,15 +166,16 @@ export function FAQSection() {
                     openIndex === index ? 'max-h-[800px] opacity-100' : 'max-h-0 opacity-0'
                   }`}
                 >
-                  <div className="px-6 md:px-10 pb-8 md:pb-12 text-zinc-600 dark:text-zinc-400 leading-[1.625] font-medium text-base md:text-xl">
+                  <div className="px-6 md:px-8 pb-6 md:pb-8 text-muted-foreground leading-[1.625] font-medium text-base md:text-lg">
                     <p>{item.answer}</p>
                     {item.relatedLink && (
                       <p className="mt-4 text-sm">
                         <PrefixedLink
                           to={item.relatedLink.href}
-                          className="text-primary-strong hover:underline"
+                          className="inline-flex items-center gap-0.5 text-primary-strong hover:underline"
                         >
-                          {item.relatedLink.text} ›
+                          {item.relatedLink.text}
+                          <ChevronRight size={14} aria-hidden="true" className="rtl:rotate-180" />
                         </PrefixedLink>
                       </p>
                     )}

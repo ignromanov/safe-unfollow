@@ -1,6 +1,6 @@
 import type { DiagnosticError, DiagnosticErrorCode, ParseWarning } from '@/core/types';
 import { createDiagnosticError, mapWarningToDiagnosticCode } from '@/core/types';
-import { AlertTriangle, Check, Copy, ExternalLink, RefreshCw } from 'lucide-react';
+import { Check, Copy, ExternalLink, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PrefixedLink } from '@/components/PrefixedLink';
@@ -133,14 +133,11 @@ export function DiagnosticErrorScreen({
         <div className={`mb-6 ${colors.icon}`}>{Icon}</div>
 
         {/* Title */}
-        <div className="mb-2 flex items-center gap-3">
-          <AlertTriangle size={20} className={colors.icon} aria-hidden="true" />
-          <h2 className={`text-sm font-black uppercase tracking-widest ${colors.title}`}>
-            {t(`diagnostic.errors.${diagnosticError.code}.title`, {
-              defaultValue: diagnosticError.title,
-            })}
-          </h2>
-        </div>
+        <h2 className={`mb-2 text-sm font-black uppercase tracking-widest ${colors.title}`}>
+          {t(`diagnostic.errors.${diagnosticError.code}.title`, {
+            defaultValue: diagnosticError.title,
+          })}
+        </h2>
 
         {/* Message */}
         <p className={`mb-6 text-base font-medium leading-relaxed md:text-lg ${colors.text}`}>
@@ -213,27 +210,29 @@ export function DiagnosticErrorScreen({
         </div>
 
         {/* Report Issue and Error Code Section */}
-        <div className="mt-6 flex flex-col items-start gap-3 border-t border-zinc-200 pt-6 dark:border-zinc-700 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col items-start gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
           {/* Error code badge with copy button */}
           <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-400 dark:text-zinc-500">
-              {t('diagnostic.errorCode')}:
-            </span>
+            <span className="text-xs text-muted-foreground">{t('diagnostic.errorCode')}:</span>
             {/* dir="ltr" keeps the underscore-separated code intact next to an RTL
                 label — same reasoning as the precedent the paywall set (PaywallModal, retired in v1.8 · 06). */}
             <code
               dir="ltr"
-              className="rounded bg-zinc-100 px-2 py-1 font-mono text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
+              className="rounded bg-muted px-2 py-1 font-mono text-xs text-muted-foreground"
             >
               {diagnosticError.code}
             </code>
             <button
               onClick={handleCopyDetails}
-              className="rounded p-1 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               title={copied ? t('diagnostic.copied') : t('diagnostic.copyDetails')}
               aria-label={t('diagnostic.copyDetails')}
             >
-              {copied ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
+              {copied ? (
+                <Check size={14} className="text-emerald-600 dark:text-emerald-400" />
+              ) : (
+                <Copy size={14} />
+              )}
             </button>
           </div>
 

@@ -269,7 +269,7 @@ export const FilterChips = memo(function FilterChips({
         className={`cursor-pointer flex flex-col items-start justify-between p-4 rounded-2xl text-xs font-bold transition-all border min-h-[85px] relative ${
           isActive
             ? 'bg-primary text-primary-foreground border-primary shadow-md'
-            : 'text-zinc-600 dark:text-zinc-400 border-border bg-zinc-50/50 dark:bg-zinc-900/20 hover:border-primary/40'
+            : 'text-muted-foreground border-border bg-muted/40 hover:bg-muted/70 hover:border-primary/40'
         } ${isUnavailable ? 'opacity-50 cursor-not-allowed hover:border-border' : ''}`}
         aria-label={optionAriaLabel({
           label,
@@ -286,9 +286,7 @@ export const FilterChips = memo(function FilterChips({
           {contextual !== undefined && (
             <span
               className={`px-2 py-0.5 rounded-lg text-xs font-black ${
-                isActive
-                  ? 'bg-white/20 text-primary-foreground'
-                  : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500'
+                isActive ? 'bg-white/20 text-primary-foreground' : 'bg-muted text-muted-foreground'
               }`}
             >
               {numberFormatter.format(contextual)}
@@ -324,9 +322,9 @@ export const FilterChips = memo(function FilterChips({
       )}
       {visibleGroups.map(group => (
         <section key={group.id} className="mt-6 first:mt-0">
-          <h5 className="mb-3 text-xs font-black text-zinc-500 uppercase tracking-widest">
+          <h3 className="mb-3 text-xs font-black text-muted-foreground uppercase tracking-widest">
             {t(`filters.groups.${group.id}`)}
-          </h5>
+          </h3>
           <div className="grid grid-cols-2 gap-2.5">{group.configs.map(renderOption)}</div>
         </section>
       ))}
@@ -340,7 +338,8 @@ export const FilterChips = memo(function FilterChips({
         <div className="mt-6 pt-6 border-t border-border">
           <button
             onClick={() => setShowEmptyFilters(!showEmptyFilters)}
-            className="cursor-pointer flex items-center justify-between w-full text-xs font-black text-zinc-500 dark:text-zinc-400 uppercase tracking-widest hover:text-primary-strong transition-colors"
+            aria-expanded={showEmptyFilters}
+            className="cursor-pointer flex min-h-11 items-center justify-between w-full text-xs font-black text-zinc-500 dark:text-zinc-400 uppercase tracking-widest hover:text-primary-strong transition-colors"
           >
             <span>{t('filters.emptyCategories', { count: emptyFilters.length })}</span>
             {showEmptyFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -351,11 +350,11 @@ export const FilterChips = memo(function FilterChips({
               {emptyFilters.map(cfg => (
                 <div
                   key={cfg.type}
-                  className="flex flex-col items-start justify-between p-4 rounded-2xl text-xs font-bold border border-border bg-zinc-50/20 dark:bg-zinc-900/10 opacity-60 min-h-[85px]"
+                  className="flex flex-col items-start justify-between p-4 rounded-2xl text-xs font-bold border border-border bg-muted/20 opacity-60 min-h-[85px]"
                 >
                   <div className="flex items-center justify-between w-full">
                     <span>{getBadgeIcon(cfg.type, false)}</span>
-                    <span className="px-2 py-0.5 rounded-lg text-xs font-black bg-zinc-100 dark:bg-zinc-800 text-zinc-400">
+                    <span className="px-2 py-0.5 rounded-lg text-xs font-black bg-muted text-muted-foreground">
                       0
                     </span>
                   </div>
