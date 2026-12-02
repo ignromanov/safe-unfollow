@@ -36,7 +36,7 @@ describe('TermsOfService', () => {
     it('should render last updated date', () => {
       render(<TermsOfService {...defaultProps} />);
 
-      expect(screen.getByText('Last updated: December 1, 2026')).toBeInTheDocument();
+      expect(screen.getByText('Last updated: December 2, 2026')).toBeInTheDocument();
     });
   });
 
@@ -312,6 +312,20 @@ describe('TermsOfService', () => {
           /By using SafeUnfollow\.app, you acknowledge that you have read, understood/
         )
       ).toBeInTheDocument();
+    });
+  });
+
+  describe('§5.2 trademarks', () => {
+    // The AGPL carve-out must reserve the bare name a fork would take, not only the
+    // domain: velum-cdpo, decisions/2026-12-02-velum-cdpo-the-brand-rename-stands-in-the-terms-*.
+    it('reserves both the bare SafeUnfollow mark and SafeUnfollow.app', () => {
+      render(<TermsOfService {...defaultProps} />);
+
+      const heading = screen.getByRole('heading', { name: '5.2 Trademarks' });
+      const clause = heading.nextElementSibling?.textContent ?? '';
+      expect(clause).toMatch(/SafeUnfollow(?!\.app)/);
+      expect(clause).toContain('SafeUnfollow.app');
+      expect(clause).toContain('not to our trademarks');
     });
   });
 

@@ -29,7 +29,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
           </div>
           <h1 className="text-4xl md:text-5xl font-display font-bold">Privacy Policy</h1>
         </div>
-        <p className="text-muted-foreground text-lg">Last updated: December 1, 2026</p>
+        <p className="text-muted-foreground text-lg">Last updated: December 2, 2026</p>
       </header>
 
       {/* Content */}

@@ -29,7 +29,7 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
           </div>
           <h1 className="text-4xl md:text-5xl font-display font-bold">Terms of Service</h1>
         </div>
-        <p className="text-muted-foreground text-lg">Last updated: December 1, 2026</p>
+        <p className="text-muted-foreground text-lg">Last updated: December 2, 2026</p>
       </header>
 
       {/* Content */}
@@ -213,8 +213,8 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
 
           <h3 className="text-lg font-semibold mt-6 mb-3">5.2 Trademarks</h3>
           <p className="text-muted-foreground">
-            The SafeUnfollow.app name, logo, and branding are proprietary. The AGPL-3.0 license
-            applies to the code, not to our trademarks.
+            The SafeUnfollow and SafeUnfollow.app names, logo, and branding are proprietary. The
+            AGPL-3.0 license applies to the code, not to our trademarks.
           </p>
         </section>
 
