@@ -62,6 +62,11 @@
 /tr/terms /terms 308
 /tr/terms/ /terms 308
 
+# iOS requests these by name on share and add-to-home, whatever <link rel="apple-touch-icon">
+# says: the -precomposed form and size variants (Cloudflare, Nov 24 - Dec 1: about 900 404s).
+# There is one icon, 180x180, and iOS scales it. The splat cannot match /apple-touch-icon.png
+# itself, which has no hyphen after "icon".
+/apple-touch-icon-* /apple-touch-icon.png 308
 /hi/* /:splat 308
 /wizard/step/:step /upload 308
 /ar/wizard/step/:step /ar/upload 308
