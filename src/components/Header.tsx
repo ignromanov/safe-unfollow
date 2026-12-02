@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useState } from 'react';
 import { AppState } from '@/core/types';
 import { analytics } from '@/lib/analytics';
 import { useIsClient } from '@/hooks/useIsClient';
@@ -6,6 +6,15 @@ import { LayoutDashboard, Moon, Sun, SunMoon, Trash2, Upload } from 'lucide-reac
 import { useTheme } from 'next-themes';
 import { useTranslation } from 'react-i18next';
 
+import { Button } from './ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from './ui/dialog';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { ProHeaderButton } from './pro/ProHeaderButton';
 import { Logo } from './Logo';
@@ -42,11 +51,6 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
   const [clearPending, setClearPending] = useState(false);
   const [clearFailed, setClearFailed] = useState(false);
-  const deleteTriggerRef = useRef<HTMLButtonElement>(null);
-  const cancelButtonRef = useRef<HTMLButtonElement>(null);
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const titleId = useId();
-  const descId = useId();
 
   // Prevent hydration mismatch - theme is unknown on server
   const mounted = useIsClient();
@@ -55,34 +59,6 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
   // Mode" while a press went to system.
   const current: ThemeName = mounted && (theme === 'light' || theme === 'dark') ? theme : 'system';
   const ThemeIcon = THEME_ICON[current];
-
-  useEffect(() => {
-    if (!clearDialogOpen) return;
-    cancelButtonRef.current?.focus();
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setClearDialogOpen(false);
-        deleteTriggerRef.current?.focus();
-        return;
-      }
-      // aria-modal promises a modal: wrap Tab at the dialog's edges so focus never
-      // reaches the page behind the overlay.
-      if (event.key !== 'Tab') return;
-      const buttons = dialogRef.current?.querySelectorAll<HTMLButtonElement>('button');
-      const first = buttons?.[0];
-      const last = buttons?.[buttons.length - 1];
-      if (!first || !last) return;
-      const edge = event.shiftKey ? first : last;
-      if (document.activeElement === edge || !dialogRef.current?.contains(document.activeElement)) {
-        event.preventDefault();
-        (event.shiftKey ? last : first).focus();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [clearDialogOpen]);
 
   const handleThemeToggle = () => {
     const nextTheme = NEXT_THEME[current];
@@ -133,11 +109,10 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
                 className={`${CONTROL} ${activeScreen === AppState.RESULTS ? ACTIVE : QUIET}`}
                 aria-label={t('buttons.viewResults')}
               >
-                <LayoutDashboard size={20} />
+                <LayoutDashboard size={20} aria-hidden="true" />
                 <span className={LABEL}>{t('buttons.viewResults')}</span>
               </PrefixedLink>
               <button
-                ref={deleteTriggerRef}
                 type="button"
                 onClick={() => {
                   setClearFailed(false);
@@ -147,68 +122,49 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
                 title={t('header.deleteData')}
                 aria-label={t('header.deleteData')}
               >
-                <Trash2 size={20} />
+                <Trash2 size={20} aria-hidden="true" />
                 <span className={LABEL}>{t('buttons.delete')}</span>
               </button>
-              {clearDialogOpen && (
-                <div
-                  className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
-                  onClick={event => {
-                    if (event.target === event.currentTarget) {
-                      setClearDialogOpen(false);
-                      deleteTriggerRef.current?.focus();
-                    }
-                  }}
+              <Dialog open={clearDialogOpen} onOpenChange={setClearDialogOpen}>
+                <DialogContent
+                  role="alertdialog"
+                  showCloseButton={false}
+                  className="rounded-3xl bg-card"
                 >
-                  <div
-                    ref={dialogRef}
-                    role="alertdialog"
-                    aria-modal="true"
-                    aria-labelledby={titleId}
-                    aria-describedby={descId}
-                    className="grid w-full max-w-lg gap-4 rounded-lg border border-border bg-background p-6 shadow-lg"
-                  >
-                    <div className="flex flex-col gap-2 text-center sm:text-start">
-                      <div className="mx-auto w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mb-2">
-                        <Trash2 size={28} className="text-destructive-text" />
-                      </div>
-                      <h2 id={titleId} className="text-lg font-semibold">
-                        {t('header.clearDataTitle')}
-                      </h2>
-                      <p id={descId} className="text-sm text-muted-foreground">
-                        {t('header.clearDataDescription')}
-                      </p>
+                  <DialogHeader>
+                    <div className="mx-auto w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mb-2">
+                      <Trash2 size={28} aria-hidden="true" className="text-destructive-text" />
                     </div>
-                    {clearFailed && (
-                      <p role="alert" className="text-sm font-medium text-destructive-text">
-                        {t('header.clearDataFailed')}
-                      </p>
-                    )}
-                    <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                      <button
-                        ref={cancelButtonRef}
-                        type="button"
-                        onClick={() => {
-                          setClearDialogOpen(false);
-                          deleteTriggerRef.current?.focus();
-                        }}
-                        className="inline-flex h-9 items-center justify-center rounded-md border border-border bg-background px-4 py-2 text-sm font-medium shadow-xs hover:bg-accent hover:text-accent-foreground transition-colors"
-                      >
-                        {t('buttons.cancel')}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleClear()}
-                        disabled={clearPending}
-                        aria-busy={clearPending}
-                        className="inline-flex h-9 items-center justify-center rounded-md bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground shadow-xs hover:bg-destructive/90 transition-colors"
-                      >
-                        {t('buttons.clearData')}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
+                    <DialogTitle>{t('header.clearDataTitle')}</DialogTitle>
+                    <DialogDescription>{t('header.clearDataDescription')}</DialogDescription>
+                  </DialogHeader>
+                  {clearFailed && (
+                    <p role="alert" className="text-sm font-medium text-destructive-text">
+                      {t('header.clearDataFailed')}
+                    </p>
+                  )}
+                  <DialogFooter className="gap-2 sm:space-x-0">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setClearDialogOpen(false)}
+                      className="min-h-11 rounded-2xl font-bold"
+                    >
+                      {t('buttons.cancel')}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      onClick={() => void handleClear()}
+                      disabled={clearPending}
+                      aria-busy={clearPending}
+                      className="min-h-11 rounded-2xl font-bold"
+                    >
+                      {t('buttons.clearData')}
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
             </>
           ) : (
             <PrefixedLink
@@ -216,7 +172,7 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
               className={`${CONTROL} ${activeScreen === AppState.UPLOAD ? ACTIVE : QUIET}`}
               aria-label={t('buttons.uploadFile')}
             >
-              <Upload size={20} />
+              <Upload size={20} aria-hidden="true" />
               <span className={LABEL}>{t('buttons.uploadFile')}</span>
             </PrefixedLink>
           )}
@@ -235,7 +191,7 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
             title={t(`theme.${current}`)}
             aria-label={t(`theme.${current}`)}
           >
-            <ThemeIcon size={20} />
+            <ThemeIcon size={20} aria-hidden="true" />
           </button>
         </div>
       </div>

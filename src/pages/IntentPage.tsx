@@ -20,7 +20,7 @@ interface IntentPageProps {
  * own label is the one thing on this page that is comfortably above AA.
  */
 const CTA_CLASS =
-  'cursor-pointer w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-3xl bg-primary px-8 md:px-10 py-4 text-base md:text-lg font-bold text-primary-foreground shadow-2xl shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all';
+  'cursor-pointer w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-8 md:px-10 py-4 text-base md:text-lg font-bold text-primary-foreground shadow-2xl shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all';
 
 /** Reading measure. 768px of 16px text is ~95 characters a line; 40rem is ~73. */
 const PROSE = 'max-w-[40rem]';
@@ -184,7 +184,7 @@ export function Component({ page }: IntentPageProps) {
       <div className="mt-8 flex flex-col items-start gap-3">
         <PrefixedLink to={ctaHref(page)} cta={page.slug} className={CTA_CLASS}>
           {content.ctaLabel}
-          <ArrowRight size={20} aria-hidden="true" />
+          <ArrowRight size={20} aria-hidden="true" className="rtl:rotate-180" />
         </PrefixedLink>
         {/* Restated at the point of the click because that is where the objection is, not where
             the paragraph is. "Free" and "nothing to install" are here because they are the
@@ -228,7 +228,7 @@ export function Component({ page }: IntentPageProps) {
         </div>
         <PrefixedLink to={ctaHref(page)} className={CTA_CLASS}>
           {content.ctaLabel}
-          <ArrowRight size={20} aria-hidden="true" />
+          <ArrowRight size={20} aria-hidden="true" className="rtl:rotate-180" />
         </PrefixedLink>
       </div>
 

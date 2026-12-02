@@ -86,7 +86,8 @@ describe('AccountItem date line', () => {
   it('the click payload carries badge keys only, never a date', () => {
     const onAccountClick = vi.fn();
     row({ following: 1727654400, followers: true }, { onAccountClick });
-    fireEvent.click(screen.getByRole('article'));
+    expect(screen.getByRole('article')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('link'));
     expect(onAccountClick).toHaveBeenCalledWith(['following', 'followers']);
   });
 });

@@ -96,7 +96,7 @@ describe('SheetContent', () => {
     // Bottom-anchoring geometry: scoped to max-sm:, not the base class list.
     expect(dialogClassName).toContain('max-sm:inset-x-0');
     expect(dialogClassName).toContain('max-sm:bottom-0');
-    expect(dialogClassName).toContain('max-sm:rounded-t-4xl');
+    expect(dialogClassName).toContain('max-sm:rounded-t-3xl');
 
     // A width cap exists at sm and above.
     expect(dialogClassName).toContain('sm:max-w-lg');

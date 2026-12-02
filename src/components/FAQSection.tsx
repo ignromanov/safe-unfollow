@@ -4,7 +4,7 @@
    eslint-plugin-react-refresh 0.5.5 began flagging this pattern (#193). */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronUp } from 'lucide-react';
 import { analytics } from '@/lib/analytics';
 import { PrefixedLink } from '@/components/PrefixedLink';
 import { useLanguagePrefix } from '@/hooks/useLanguagePrefix';
@@ -113,7 +113,7 @@ export function FAQSection() {
         <div className="max-w-3xl mx-auto px-4">
           <h2
             id="faq-heading"
-            className="text-3xl md:text-5xl font-display font-extrabold mb-12 md:mb-24 text-center tracking-tight leading-[1.15] px-4"
+            className="text-3xl md:text-5xl font-display font-extrabold mb-12 md:mb-24 text-center tracking-tight px-4"
           >
             {t('title')}
           </h2>
@@ -168,9 +168,10 @@ export function FAQSection() {
                       <p className="mt-4 text-sm">
                         <PrefixedLink
                           to={item.relatedLink.href}
-                          className="text-primary-strong hover:underline"
+                          className="inline-flex items-center gap-0.5 text-primary-strong hover:underline"
                         >
-                          {item.relatedLink.text} ›
+                          {item.relatedLink.text}
+                          <ChevronRight size={14} aria-hidden="true" className="rtl:rotate-180" />
                         </PrefixedLink>
                       </p>
                     )}

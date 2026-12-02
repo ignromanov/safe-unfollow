@@ -74,7 +74,7 @@ export const StatCard = memo(function StatCard({
           </div>
           <div
             className={`text-xs font-black uppercase tracking-widest leading-none ${
-              isActive ? 'text-primary-foreground/90' : 'text-zinc-400'
+              isActive ? 'text-primary-foreground/90' : 'text-muted-foreground'
             }`}
           >
             {label}

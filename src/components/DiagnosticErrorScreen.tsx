@@ -216,9 +216,7 @@ export function DiagnosticErrorScreen({
         <div className="mt-6 flex flex-col items-start gap-3 border-t border-zinc-200 pt-6 dark:border-zinc-700 sm:flex-row sm:items-center sm:justify-between">
           {/* Error code badge with copy button */}
           <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-400 dark:text-zinc-500">
-              {t('diagnostic.errorCode')}:
-            </span>
+            <span className="text-xs text-muted-foreground">{t('diagnostic.errorCode')}:</span>
             {/* dir="ltr" keeps the underscore-separated code intact next to an RTL
                 label — same reasoning as the precedent the paywall set (PaywallModal, retired in v1.8 · 06). */}
             <code
@@ -229,11 +227,15 @@ export function DiagnosticErrorScreen({
             </code>
             <button
               onClick={handleCopyDetails}
-              className="rounded p-1 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               title={copied ? t('diagnostic.copied') : t('diagnostic.copyDetails')}
               aria-label={t('diagnostic.copyDetails')}
             >
-              {copied ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
+              {copied ? (
+                <Check size={14} className="text-emerald-600 dark:text-emerald-400" />
+              ) : (
+                <Copy size={14} />
+              )}
             </button>
           </div>
 

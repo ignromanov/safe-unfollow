@@ -29,14 +29,14 @@ export function Hero({ hasData }: HeroProps) {
       </div>
 
       {/* Main Headline */}
-      <h1 className="text-4xl md:text-7xl lg:text-8xl font-display font-extrabold tracking-tight mb-8 leading-[1.0] text-balance px-4 text-zinc-900 dark:text-white">
+      <h1 className="text-4xl md:text-7xl lg:text-8xl font-display font-extrabold tracking-tight mb-8 text-balance px-4 text-zinc-900 dark:text-white">
         {t('headline.prefix')} <span className="text-gradient">{t('headline.highlight')}</span>{' '}
         <br className="hidden md:block" />
         {t('headline.suffix')}
       </h1>
 
       {/* Subheadline */}
-      <p className="text-base md:text-xl lg:text-2xl text-zinc-500 dark:text-zinc-400 mb-10 md:mb-14 max-w-2xl mx-auto font-medium px-6 leading-relaxed">
+      <p className="text-base md:text-xl lg:text-2xl text-muted-foreground mb-10 md:mb-14 max-w-2xl mx-auto font-medium px-6 leading-relaxed">
         {t('subheadline')}
       </p>
 
@@ -47,19 +47,27 @@ export function Hero({ hasData }: HeroProps) {
             <PrefixedLink
               to="/results"
               cta="continue"
-              className="cursor-pointer w-full sm:w-auto px-10 md:px-12 py-4 md:py-5 rounded-3xl bg-primary text-primary-foreground font-bold text-base md:text-lg shadow-2xl shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2 group"
+              className="cursor-pointer w-full sm:w-auto px-10 md:px-12 py-4 md:py-5 rounded-2xl bg-primary text-primary-foreground font-bold text-base md:text-lg shadow-2xl shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2 group"
             >
               {t('buttons.viewResults')}
-              <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
+              <ArrowRight
+                size={20}
+                aria-hidden="true"
+                className="rtl:rotate-180 group-hover:translate-x-1 group-hover:rtl:-translate-x-1 transition-transform"
+              />
             </PrefixedLink>
           ) : (
             <PrefixedLink
               to="/upload?guide=1"
               cta="guide"
-              className="cursor-pointer w-full sm:w-auto px-10 md:px-12 py-4 md:py-5 rounded-3xl bg-primary text-primary-foreground font-bold text-base md:text-lg shadow-2xl shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2 group"
+              className="cursor-pointer w-full sm:w-auto px-10 md:px-12 py-4 md:py-5 rounded-2xl bg-primary text-primary-foreground font-bold text-base md:text-lg shadow-2xl shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2 group"
             >
               {t('buttons.getGuide')}
-              <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
+              <ArrowRight
+                size={20}
+                aria-hidden="true"
+                className="rtl:rotate-180 group-hover:translate-x-1 group-hover:rtl:-translate-x-1 transition-transform"
+              />
             </PrefixedLink>
           )}
 
@@ -76,7 +84,7 @@ export function Hero({ hasData }: HeroProps) {
             <PrefixedLink
               to="/upload"
               cta="upload_direct"
-              className="cursor-pointer w-full sm:w-auto px-8 md:px-10 py-4 md:py-5 rounded-3xl border border-border bg-card font-bold text-base md:text-lg hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all flex items-center justify-center gap-2"
+              className="cursor-pointer w-full sm:w-auto px-8 md:px-10 py-4 md:py-5 rounded-2xl border border-border bg-card font-bold text-base md:text-lg hover:bg-accent transition-all flex items-center justify-center gap-2"
             >
               <Upload size={20} aria-hidden="true" />
               {t('buttons.haveFile')}
@@ -91,7 +99,7 @@ export function Hero({ hasData }: HeroProps) {
         <PrefixedLink
           to="/sample"
           cta="sample"
-          className="cursor-pointer w-full sm:w-auto px-8 py-3 rounded-3xl font-bold text-sm text-zinc-500 dark:text-zinc-400 hover:text-primary-strong transition-all flex items-center justify-center gap-2"
+          className="cursor-pointer w-full sm:w-auto px-8 py-3 rounded-2xl font-bold text-sm text-muted-foreground hover:text-primary-strong transition-all flex items-center justify-center gap-2"
         >
           {t('buttons.trySample')}
         </PrefixedLink>
@@ -103,7 +111,7 @@ export function Hero({ hasData }: HeroProps) {
             FAQPage JSON-LD FAQSection already emits. */}
 
         {/* Trust Badges */}
-        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs md:text-sm text-zinc-500 font-semibold">
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs md:text-sm text-muted-foreground font-semibold">
           <div className="flex items-center gap-1.5">
             <CheckCircle2 size={16} className="text-emerald-500" /> {t('trust.free')}
           </div>
@@ -126,7 +134,7 @@ export function Hero({ hasData }: HeroProps) {
           <div className="font-bold text-sm md:text-lg mb-2 leading-tight">
             {t('features.local.title')}
           </div>
-          <div className="text-xs md:text-sm text-zinc-500 leading-relaxed">
+          <div className="text-xs md:text-sm text-muted-foreground leading-relaxed">
             {t('features.local.description')}
           </div>
         </div>
@@ -138,7 +146,7 @@ export function Hero({ hasData }: HeroProps) {
           <div className="font-bold text-sm md:text-lg mb-2 leading-tight">
             {t('features.noLogin.title')}
           </div>
-          <div className="text-xs md:text-sm text-zinc-500 leading-relaxed">
+          <div className="text-xs md:text-sm text-muted-foreground leading-relaxed">
             {t('features.noLogin.description')}
           </div>
         </div>
@@ -150,7 +158,7 @@ export function Hero({ hasData }: HeroProps) {
           <div className="font-bold text-sm md:text-lg mb-2 leading-tight">
             {t('features.scale.title')}
           </div>
-          <div className="text-xs md:text-sm text-zinc-500 leading-relaxed">
+          <div className="text-xs md:text-sm text-muted-foreground leading-relaxed">
             {t('features.scale.description')}
           </div>
         </div>
@@ -162,7 +170,7 @@ export function Hero({ hasData }: HeroProps) {
           <div className="font-bold text-sm md:text-lg mb-2 leading-tight">
             {t('features.openSource.title')}
           </div>
-          <div className="text-xs md:text-sm text-zinc-500 leading-relaxed">
+          <div className="text-xs md:text-sm text-muted-foreground leading-relaxed">
             {t('features.openSource.description')}
           </div>
         </div>
