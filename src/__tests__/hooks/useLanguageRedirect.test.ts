@@ -52,6 +52,38 @@ describe('useLanguageRedirect', () => {
     vi.useRealTimers();
   });
 
+  describe('English-only pages', () => {
+    // /privacy, /terms and the intent pages have no locale copy, so their English URL says
+    // nothing about the reader's language. Syncing from it overwrote a stored 'es' with 'en'
+    // on every visit, and the next visit to / stayed in English.
+    it.each(['/privacy', '/terms', '/who-doesnt-follow-me-back', '/instagram-mutual-followers'])(
+      'keeps a stored language on %s',
+      path => {
+        mockStoreState.language = 'es';
+        mockLocation.pathname = path;
+
+        renderHook(() => useLanguageRedirect());
+        act(() => {
+          vi.runAllTimers();
+        });
+
+        expect(mockSetLanguage).not.toHaveBeenCalled();
+      }
+    );
+
+    it('still syncs a localized page that has an English twin', () => {
+      mockStoreState.language = 'es';
+      mockLocation.pathname = '/upload';
+
+      renderHook(() => useLanguageRedirect());
+      act(() => {
+        vi.runAllTimers();
+      });
+
+      expect(mockSetLanguage).toHaveBeenCalledWith('en');
+    });
+  });
+
   describe('hydration', () => {
     it('should not sync when store is not hydrated', () => {
       mockStoreState._hasHydrated = false;

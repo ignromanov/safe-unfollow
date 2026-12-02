@@ -65,6 +65,28 @@ describe('useLanguageFromPath', () => {
     vi.useRealTimers();
   });
 
+  describe('English-only pages', () => {
+    // /privacy, /terms and the intent pages have no locale copy, so their URL carries no
+    // language choice. Persisting 'en' from them erased a stored 'es' (headless Chromium:
+    // the store read 'en' after one visit to /privacy).
+    it.each(['/privacy', '/terms', '/who-doesnt-follow-me-back'])(
+      'does not persist a language on %s',
+      pathname => {
+        mockUseLocation.mockReturnValue({
+          pathname,
+          search: '',
+          hash: '',
+          state: null,
+          key: 'default',
+        });
+
+        renderHook(() => useLanguageFromPath());
+
+        expect(mockSetLanguage).not.toHaveBeenCalled();
+      }
+    );
+  });
+
   describe('language detection from path', () => {
     it('should detect English from root path', () => {
       mockUseLocation.mockReturnValue({

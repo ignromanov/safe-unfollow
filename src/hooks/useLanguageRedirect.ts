@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAppStore } from '@/lib/store';
+import { isEnglishOnlyPath } from '@/config/english-only-paths';
 import { detectLanguageFromPathname, NON_ENGLISH_LANGUAGES } from '@/config/languages';
 
 /**
@@ -29,6 +30,10 @@ export function useLanguageRedirect(): void {
   // in the dependency list, so the sync re-runs when persist flips it.
   useEffect(() => {
     if (!_hasHydrated) return;
+
+    // An English-only page (no locale copy) says nothing about the reader's language: syncing
+    // from it overwrote a stored choice with 'en'. index.html skips the same paths.
+    if (isEnglishOnlyPath(location.pathname)) return;
 
     // Detect language from current URL
     const urlLang = detectLanguageFromPathname(location.pathname);

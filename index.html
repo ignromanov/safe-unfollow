@@ -28,8 +28,20 @@
         // SYNC with src/config/languages.ts NON_ENGLISH_LANGUAGES
         var NON_EN_LANGS = ['ar', 'de', 'es', 'fr', 'id', 'ja', 'pt', 'ru', 'tr'];
 
+        // SYNC with LEGAL_PATHS (src/config/legal-pages.ts) + INTENT_PATHS (src/config/intent-pages.ts).
+        // These pages exist in English only: /xx/privacy is a 308 back here (a loop) and
+        // /xx/<intent> is a 404, so a stored language must not redirect them.
+        var ENGLISH_ONLY = [
+          '/privacy',
+          '/terms',
+          '/who-doesnt-follow-me-back',
+          '/instagram-pending-follow-requests',
+          '/instagram-mutual-followers',
+        ];
+
         // Skip if path already has language prefix
         var path = location.pathname;
+        if (ENGLISH_ONLY.indexOf(path.replace(/\/$/, '')) !== -1) return;
         for (var i = 0; i < NON_EN_LANGS.length; i++) {
           var prefix = '/' + NON_EN_LANGS[i];
           if (path === prefix || path.startsWith(prefix + '/')) return;
