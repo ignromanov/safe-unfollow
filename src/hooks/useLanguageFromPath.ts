@@ -8,6 +8,7 @@ import {
   detectLanguageFromPathname,
 } from '@/config/languages';
 import { INTENT_PATHS } from '@/config/intent-pages';
+import { isEnglishOnlyPath } from '@/config/english-only-paths';
 
 const BASE_URL = 'https://safeunfollow.app';
 
@@ -142,10 +143,12 @@ export function useLanguageFromPath(langFromRoute?: SupportedLanguage): void {
   // Detect language from URL (single source of truth)
   const urlLang = langFromRoute ?? detectLanguageFromPathname(location.pathname);
 
-  // Update store when URL language changes (for persistence only)
+  // Update store when URL language changes (for persistence only). An English-only page
+  // carries no choice, and persisting 'en' from it erased the reader's stored language.
+  const carriesLanguage = !isEnglishOnlyPath(location.pathname);
   useEffect(() => {
-    setLanguage(urlLang);
-  }, [urlLang, setLanguage]);
+    if (carriesLanguage) setLanguage(urlLang);
+  }, [urlLang, setLanguage, carriesLanguage]);
 
   // Sync HTML attributes, meta tags, and i18next with URL language
   useEffect(() => {
