@@ -175,5 +175,21 @@
     },
     "removeAds": "Quitar anuncios",
     "loadFailed": "No se pudo cargar. Revisa tu conexión y recarga la página."
+  },
+  "sample": {
+    "error": "No se pudieron generar los datos de ejemplo",
+    "errorHint": "Comprueba que el almacenamiento del navegador esté disponible e inténtalo de nuevo."
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "message": "La página que buscas no existe. Puede que se haya movido o eliminado.",
+    "goHome": "Ir al inicio",
+    "helpfulLinks": "Enlaces útiles",
+    "howToGet": "Cómo obtener tus datos de Instagram",
+    "uploadData": "Sube tus datos",
+    "trySample": "Probar con datos de ejemplo"
+  },
+  "a11y": {
+    "opensInNewTab": "se abre en una pestaña nueva"
   }
 }

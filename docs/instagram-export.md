@@ -1,14 +1,17 @@
 ---
 layout: default
-title: "Instagram Data Export: ZIP Guide and followers_1.json"
-description: "How to request your Instagram data export as a ZIP, choose JSON or HTML, and read what followers_1.json and pending_follow_requests.html hold."
+title: "Instagram Data Export: ZIP Guide, followers_1.html and .json"
+description: "How to request your Instagram data export as a ZIP, and what followers_1.html, followers_1.json and recently_unfollowed_profiles hold. JSON and HTML both work."
 permalink: /instagram-export/
-last_updated: 2026-11-09
+last_updated: 2026-12-02
 ---
 
 # How to Download Your Instagram Data as a ZIP (JSON or HTML)
 
-[SafeUnfollow](https://safeunfollow.app) reads the Instagram data export in both formats, JSON and HTML. This guide shows how to request the export from Meta and what each file inside the ZIP holds. The most important step is to **select only "Followers and following"**, because an export without it has nothing to analyze. For the format, **choose JSON**. HTML exports also work, but JSON is the format SafeUnfollow reads most reliably.
+[SafeUnfollow](https://safeunfollow.app) reads the Instagram data export in both formats, JSON and HTML. This guide covers two readers.
+
+- **You already have the ZIP**, or a file from it such as `followers_1.html`: read [what the files are](#already-have-followers_1html-or-followers_1json), then [upload the ZIP](https://safeunfollow.app/upload) exactly as Instagram sent it.
+- **You have not requested it yet**: follow the steps below. The one that matters most is to **select only "Followers and following"**, because an export without it has nothing to analyze. For the format, JSON is the safer pick. HTML works too.
 
 ## Quick Steps
 
@@ -20,17 +23,41 @@ last_updated: 2026-11-09
 6. **Change format to JSON** (HTML also works; JSON is read most reliably)
 7. **Review and click "Start export"** — verify: Followers and following, All time, JSON
 8. **Wait for the email** (usually 5-30 minutes) and **download the ZIP file**
-9. **Upload the ZIP** to [Instagram Unfollow Tracker](https://safeunfollow.app/upload) using the upload button
+9. **Upload the ZIP** to [SafeUnfollow](https://safeunfollow.app/upload) using the upload button
+
+---
+
+## Already Have followers_1.html or followers_1.json?
+
+These files are your follower list, as Instagram exported it. You will find them inside the ZIP in this folder:
+
+```
+connections/followers_and_following/
+```
+
+- **`followers_1.html`** opens in any browser and lists the accounts that follow you, with the date each one followed. A large account gets several files: `followers_2.html`, `followers_3.html` and so on.
+- **`following.html`** sits next to it and lists the accounts you follow.
+- **`.json`** files hold the same lists in a format meant for programs instead of people.
+
+To see who is in one list and missing from the other, `following` has to be checked against every `followers_` file. SafeUnfollow does that comparison for you. [Upload the whole ZIP](https://safeunfollow.app/upload) and it reads every list inside, in your browser.
+
+**Can't find a `connections` folder?** Search the ZIP for `followers_1` first. Some exports put the folder elsewhere, and SafeUnfollow finds the files by name wherever they sit. If there is no `followers_1` file at all, the export was made without "Followers and following": request a new one and tick only that section (Step 4 below).
+
+### Does the export show who unfollowed you?
+
+Instagram exports no list of people who unfollowed you. The export shows who follows you today. An account that unfollowed you, and that you still follow, is missing from `followers_1`, so SafeUnfollow lists it under **Not following back**.
+
+`recently_unfollowed_profiles` is a different list. It holds the accounts **you** unfollowed recently, as Instagram recorded them.
 
 ---
 
 ## JSON vs HTML: Why Format Matters
 
-Choosing HTML instead of JSON has historically been the **#1 cause of upload errors**. The tracker now reads HTML exports through a built-in converter, but JSON remains the format it reads most reliably.
+Both formats work. SafeUnfollow reads JSON directly and HTML through a built-in converter, so JSON is the safer pick when you request a new export. If you already have HTML, upload it.
 
 ### Comparison Table
 
-| Feature | JSON Format ✅ | HTML Format ⚠️ |
+| Feature | JSON Format | HTML Format |
 |---------|---------------|----------------|
 | **Works with tracker** | Yes — read directly | Usually — read via a built-in converter |
 | **File contents** | `.json` files with structured data | `.html` files for browser viewing |
@@ -40,13 +67,13 @@ Choosing HTML instead of JSON has historically been the **#1 cause of upload err
 
 ### How to Tell Which Format You Have
 
-**JSON format** — Inside the ZIP you'll see files like:
+**JSON format**: inside the ZIP you'll see files like:
 ```
 connections/followers_and_following/following.json
 connections/followers_and_following/followers_1.json
 ```
 
-**HTML format** — Inside the ZIP you'll see files like:
+**HTML format**: inside the ZIP you'll see files like:
 ```
 connections/followers_and_following/following.html
 connections/followers_and_following/followers_1.html
@@ -104,7 +131,7 @@ connections/followers_and_following/followers_1.html
 
 ## File Structure Inside the ZIP
 
-The Instagram data export ZIP contains a specific folder structure. Instagram Unfollow Tracker looks for files at these paths:
+The Instagram data export ZIP contains a specific folder structure. SafeUnfollow looks for files at these paths:
 
 ```
 your-instagram-export.zip
@@ -122,18 +149,18 @@ your-instagram-export.zip
 
 ### What Each File Contains
 
-**`following.json`** — List of accounts you follow:
+The examples below follow the shape of a real export Meta produced on 2026-08-11. Only the usernames are replaced.
+
+**`following.json`** lists the accounts you follow. The list sits under the key `relationships_following`, and each username is in `title`:
 ```json
 {
   "relationships_following": [
     {
-      "title": "",
-      "media_list_data": [],
+      "title": "user001",
       "string_list_data": [
         {
-          "href": "https://www.instagram.com/username",
-          "value": "username",
-          "timestamp": 1704067200
+          "href": "https://www.instagram.com/_u/user001",
+          "timestamp": 1786415560
         }
       ]
     }
@@ -141,7 +168,36 @@ your-instagram-export.zip
 }
 ```
 
-**`followers_1.json`** — Your followers list (same structure, key is `"relationships_followers"`).
+**`followers_1.json`** lists your followers. It has no wrapping key: the file is a bare array, and each username is in `string_list_data[].value`, while `title` is empty:
+```json
+[
+  {
+    "title": "",
+    "media_list_data": [],
+    "string_list_data": [
+      {
+        "href": "https://www.instagram.com/user002",
+        "value": "user002",
+        "timestamp": 1785625582
+      }
+    ]
+  }
+]
+```
+
+### Field reference
+
+| Field | What it holds |
+|---|---|
+| `title` | The username in `following.json`. Empty in `followers_1.json` |
+| `string_list_data[].value` | The username in `followers_1.json`. Absent from `following.json` |
+| `string_list_data[].href` | The profile link. `following.json` writes it as `instagram.com/_u/NAME`, `followers_1.json` as `instagram.com/NAME` |
+| `string_list_data[].timestamp` | When the follow happened, in Unix seconds (UTC). `1785625582` is 1 August 2026 |
+| `media_list_data` | Empty in `followers_1.json`. `following.json` leaves it out |
+
+The HTML export carries the same records as text. `followers_1.html` shows the account above as `user002` followed by `Aug 01, 2026 3:06 pm`. The time of day is in a time zone the file does not name, so take dates from the JSON when the hour matters.
+
+Instagram changes these shapes without notice. `following.json` moved the username from `value` to `title` in January 2026, while `followers_1.json` kept it in `value`. In the August 2026 export some other files moved to a third shape, `label_values`, whose labels are written in the language of the export. SafeUnfollow reads each of these shapes in the files where the 2026 exports use it.
 
 An HTML export holds the same files with `.html` in place of `.json` (`followers_1.html`, `pending_follow_requests.html`), and SafeUnfollow reads those too.
 
@@ -225,6 +281,6 @@ Your Instagram data export contains personal information. Here's how we handle i
 
 ## Ready to Analyze?
 
-1. **Already have your JSON ZIP?** → [Upload it now](https://safeunfollow.app/upload)
+1. **Already have your ZIP (JSON or HTML)?** → [Upload it now](https://safeunfollow.app/upload)
 2. **Need help downloading?** → [Follow our step-by-step guide](https://safeunfollow.app/upload?guide=1)
 3. **Want to try first?** → [Load sample data](https://safeunfollow.app/sample)

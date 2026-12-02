@@ -39,7 +39,7 @@ describe('PrivacyPolicy Component', () => {
     it('should render the last updated date', () => {
       render(<PrivacyPolicy onBack={mockOnBack} />);
 
-      expect(screen.getByText(/last updated: december 1, 2026/i)).toBeInTheDocument();
+      expect(screen.getByText(/last updated: december 2, 2026/i)).toBeInTheDocument();
     });
   });
 
@@ -213,7 +213,7 @@ describe('PrivacyPolicy Component', () => {
 
       expect(screen.getByText(/Privacy by Design/i)).toBeInTheDocument();
       expect(
-        screen.getByText(/We built SafeUnfollow with privacy as the foundation/i)
+        screen.getByText(/We built SafeUnfollow\.app with privacy as the foundation/i)
       ).toBeInTheDocument();
     });
 

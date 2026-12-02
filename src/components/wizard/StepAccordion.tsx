@@ -46,7 +46,7 @@ export function StepAccordion({ onSelect }: StepAccordionProps = {}) {
   const stepCount = GUIDE_STEPS.length;
 
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="rounded-2xl border border-border bg-card">
       {/*
         A plain button, not <details>/<summary>: jsdom's native <details>
         toggle behaviour is unreliable under click simulation, and a
@@ -61,7 +61,7 @@ export function StepAccordion({ onSelect }: StepAccordionProps = {}) {
         aria-expanded={isOpen}
         aria-controls={listId}
         onClick={() => setIsOpen(open => !open)}
-        className="flex min-h-14 w-full items-center justify-between gap-2 px-4 py-2 text-sm font-semibold text-zinc-900 dark:text-white"
+        className="flex min-h-14 w-full items-center justify-between gap-2 px-4 py-2 text-sm font-semibold text-foreground"
       >
         {/* No `truncate`: German and Russian, plus the step count, are the
             long cases at 360px, and clipping would risk cutting the count
@@ -78,7 +78,7 @@ export function StepAccordion({ onSelect }: StepAccordionProps = {}) {
         <ul
           id={listId}
           aria-labelledby={triggerId}
-          className="divide-y divide-zinc-200 border-t border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800"
+          className="divide-y divide-border border-t border-border"
         >
           {GUIDE_STEPS.map(step => {
             const size = guideStepPosterSize(step.id);
@@ -92,7 +92,7 @@ export function StepAccordion({ onSelect }: StepAccordionProps = {}) {
                 <button
                   type="button"
                   onClick={() => onSelect?.(step.id)}
-                  className="flex w-full items-center gap-3 p-3 text-start hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
+                  className="flex w-full items-center gap-3 p-3 text-start hover:bg-accent transition-colors"
                 >
                   {/* Decorative here, hence the empty alt: the row's whole
                       content is the link's accessible name, so a described
@@ -110,7 +110,7 @@ export function StepAccordion({ onSelect }: StepAccordionProps = {}) {
                     loading="lazy"
                     className="h-auto w-20 shrink-0 rounded-lg"
                   />
-                  <span className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
+                  <span className="text-sm font-medium text-foreground">
                     {step.isWarning && (
                       <>
                         <AlertTriangle

@@ -3,7 +3,6 @@
   "description": "Instagram（インスタ）でフォローを外された人を、ログインなしで確認できます。公式のデータエクスポート（ZIP）をアップロードすると、解析はブラウザの中だけで動き、ファイルは端末から出ません。無料で使えます。",
   "ogTitle": "Instagramでフォローを外された人を確認｜無料・ログイン不要",
   "twitterDescription": "インスタで誰にフォローを外されたかを、ログインなしで確認。ZIPを選ぶとSafeUnfollowがブラウザ内で読み込み、エクスポートをサーバーに送信することはありません。",
-  "keywords": "instagram フォローを外された, インスタ フォロー解除された, 誰がフォロー外した instagram, アンフォローチェッカー, instagram zip 分析, ログイン不要 フォロー確認",
   "routes": {
     "/upload": {
       "title": "Instagram ZIPをアップロード｜フォローを外した人を無料で確認",
@@ -11,9 +10,9 @@
       "ogTitle": "Instagram ZIPをアップロード｜フォローを外した人を無料で確認"
     },
     "/sample": {
-      "title": "Instagram Unfollow Trackerを試す｜無料デモ",
-      "description": "サンプルデータでInstagram Unfollow Trackerを試せます。バッジ、フィルター、検索の動きを、ファイルをアップロードせずに、アカウントも作らずに確認できます。",
-      "ogTitle": "Instagram Unfollow Trackerを試す｜無料デモ"
+      "title": "SafeUnfollowを試す｜無料デモ",
+      "description": "サンプルデータでSafeUnfollowを試せます。バッジ、フィルター、検索の動きを、ファイルをアップロードせずに、アカウントも作らずに確認できます。",
+      "ogTitle": "SafeUnfollowを試す｜無料デモ"
     },
     "/results": {
       "title": "Instagramでフォローを外された人の分析結果",

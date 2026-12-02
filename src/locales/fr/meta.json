@@ -3,7 +3,6 @@
   "description": "Découvrez qui s'est désabonné de vous sur Instagram sans mot de passe. Téléversez votre export Instagram : l'analyse se fait dans votre navigateur. Gratuit.",
   "ogTitle": "Désabonnements Instagram : gratuit, sans compte",
   "twitterDescription": "Voyez qui s'est désabonné sur Instagram, sans mot de passe. SafeUnfollow lit le ZIP choisi dans votre navigateur et ne l'envoie jamais à un serveur.",
-  "keywords": "désabonnements instagram, qui s'est désabonné instagram, suivi désabonnements, voir les désabonnements sans compte, analyseur zip instagram",
   "routes": {
     "/upload": {
       "title": "Vous avez votre ZIP Instagram ? Voyez qui s'est désabonné",
@@ -11,9 +10,9 @@
       "ogTitle": "Vous avez votre ZIP Instagram ? Voyez qui s'est désabonné"
     },
     "/sample": {
-      "title": "Essayer Instagram Unfollow Tracker : démo gratuite",
-      "description": "Essayez Instagram Unfollow Tracker avec des données d'exemple. Voyez les badges, les filtres et la recherche en action, sans rien téléverser ni créer de compte.",
-      "ogTitle": "Essayer Instagram Unfollow Tracker : démo gratuite"
+      "title": "Essayer SafeUnfollow : démo gratuite",
+      "description": "Essayez SafeUnfollow avec des données d'exemple. Voyez les badges, les filtres et la recherche en action, sans rien téléverser ni créer de compte.",
+      "ogTitle": "Essayer SafeUnfollow : démo gratuite"
     },
     "/results": {
       "title": "Vos résultats de désabonnements Instagram",

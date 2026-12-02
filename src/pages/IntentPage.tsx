@@ -20,7 +20,7 @@ interface IntentPageProps {
  * own label is the one thing on this page that is comfortably above AA.
  */
 const CTA_CLASS =
-  'cursor-pointer w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-3xl bg-primary px-8 md:px-10 py-4 text-base md:text-lg font-bold text-primary-foreground shadow-2xl shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all';
+  'cursor-pointer w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-8 md:px-10 py-4 text-base md:text-lg font-bold text-primary-foreground shadow-2xl shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all';
 
 /** Reading measure. 768px of 16px text is ~95 characters a line; 40rem is ~73. */
 const PROSE = 'max-w-[40rem]';
@@ -98,9 +98,7 @@ export function Component({ page }: IntentPageProps) {
       {/* The answer, and nothing else — see IntentContent.answer. A div rather than a <p>: it is
           ReactNode, and a block element inside a <p> is invalid markup that ships straight into
           the prerendered HTML a crawler reads. */}
-      <div
-        className={`text-base md:text-lg leading-relaxed text-zinc-600 dark:text-zinc-300 ${PROSE}`}
-      >
+      <div className={`text-base md:text-lg leading-relaxed text-muted-foreground ${PROSE}`}>
         {content.answer}
       </div>
 
@@ -154,15 +152,15 @@ export function Component({ page }: IntentPageProps) {
         <ul className="divide-y divide-border">
           {rows.map(username => (
             <li key={username} className="flex items-center gap-4 px-5 md:px-6 py-3">
-              <div className="w-11 h-11 shrink-0 rounded-2xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-400 border border-border">
+              <div className="w-11 h-11 shrink-0 rounded-2xl bg-muted flex items-center justify-center text-muted-foreground border border-border">
                 <User size={22} aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <span className="font-display font-bold text-base leading-tight block truncate text-zinc-900 dark:text-white">
+                <span className="font-display font-bold text-base leading-tight block truncate text-foreground">
                   @{username}
                 </span>
                 <span
-                  className={`mt-1.5 inline-flex text-[10px] uppercase tracking-wider font-black px-2 py-0.5 rounded-lg border leading-none ${badgeChip}`}
+                  className={`mt-1.5 inline-flex text-xs uppercase tracking-wider font-black px-2.5 py-1 rounded-lg border leading-none ${badgeChip}`}
                 >
                   {page.badgeLabel}
                 </span>
@@ -184,7 +182,7 @@ export function Component({ page }: IntentPageProps) {
       <div className="mt-8 flex flex-col items-start gap-3">
         <PrefixedLink to={ctaHref(page)} cta={page.slug} className={CTA_CLASS}>
           {content.ctaLabel}
-          <ArrowRight size={20} aria-hidden="true" />
+          <ArrowRight size={20} aria-hidden="true" className="rtl:rotate-180" />
         </PrefixedLink>
         {/* Restated at the point of the click because that is where the objection is, not where
             the paragraph is. "Free" and "nothing to install" are here because they are the
@@ -192,21 +190,17 @@ export function Component({ page }: IntentPageProps) {
             review) and appeared nowhere in the visible copy; "archive" names the subject, which
             monetization-claims.test.ts requires of any "never leaves" sentence. */}
         <span className="text-sm text-muted-foreground">
-          Free · no login · nothing to install. Your archive never leaves your device.
+          Free • no login • nothing to install. Your archive never leaves your device.
         </span>
       </div>
 
       <div className="mt-14 space-y-10">
-        <div className={`leading-relaxed text-zinc-600 dark:text-zinc-300 ${PROSE}`}>
-          {content.intro}
-        </div>
+        <div className={`leading-relaxed text-muted-foreground ${PROSE}`}>{content.intro}</div>
 
         {content.sections.map(section => (
           <section key={section.heading} className={PROSE}>
-            <h2 className="text-xl font-bold tracking-tight mb-3">{section.heading}</h2>
-            <div className="space-y-3 leading-relaxed text-zinc-600 dark:text-zinc-300">
-              {section.body}
-            </div>
+            <h2 className="font-display text-xl font-bold mb-3">{section.heading}</h2>
+            <div className="space-y-3 leading-relaxed text-muted-foreground">{section.body}</div>
           </section>
         ))}
       </div>
@@ -228,12 +222,12 @@ export function Component({ page }: IntentPageProps) {
         </div>
         <PrefixedLink to={ctaHref(page)} className={CTA_CLASS}>
           {content.ctaLabel}
-          <ArrowRight size={20} aria-hidden="true" />
+          <ArrowRight size={20} aria-hidden="true" className="rtl:rotate-180" />
         </PrefixedLink>
       </div>
 
       <nav aria-labelledby="other-questions-heading" className="mt-16 border-t border-border pt-8">
-        <h2 id="other-questions-heading" className="text-xl font-bold tracking-tight mb-4">
+        <h2 id="other-questions-heading" className="font-display text-xl font-bold mb-4">
           Other questions your export answers
         </h2>
         {/* Underlined foreground text rather than a coloured link. The original

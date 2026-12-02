@@ -80,8 +80,8 @@ describe('meta.json titles', () => {
   });
 
   it('spells the entity one way, never split', () => {
-    // `og:site_name` and the PWA manifest still say "Safe Unfollow"; the title must not add a
-    // third spelling of the same name.
+    // "Safe Unfollow" is an alias in the entity graph (#380), where it matches what people type;
+    // a title is the page's own name and spells the entity one way.
     for (const language of SUPPORTED_LANGUAGES) {
       for (const [key, title] of titlesOf(bundleFor(language))) {
         expect(title, `${language} ${key}`).not.toMatch(/Safe Unfollow/);

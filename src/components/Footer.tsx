@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { analytics, isTrackingOptedOut, optOutOfTracking, optIntoTracking } from '@/lib/analytics';
 import { Logo } from './Logo';
 import { PrefixedLink } from './PrefixedLink';
+import { NewTabHint } from '@/components/NewTabHint';
 
 /**
  * The GitHub mark, inline rather than from lucide-react.
@@ -71,23 +72,23 @@ export function Footer() {
                 SafeUnfollow<span className="text-primary-strong">.app</span>
               </span>
             </div>
-            <p className="text-zinc-500 dark:text-zinc-400 max-w-sm text-base lg:text-lg leading-relaxed font-medium mx-auto lg:mx-0">
+            <p className="text-muted-foreground max-w-sm text-base lg:text-lg leading-relaxed font-medium mx-auto lg:mx-0">
               {t('footer.description')}
             </p>
           </div>
 
           {/* Navigation Links */}
-          <div className="flex flex-wrap items-center justify-center lg:justify-end gap-x-12 gap-y-6 text-xs lg:text-sm font-black uppercase tracking-widest text-zinc-400">
+          <div className="flex flex-wrap items-center justify-center lg:justify-end gap-x-8 gap-y-2 md:gap-x-10 md:gap-y-5 text-xs lg:text-sm font-semibold text-muted-foreground">
             <PrefixedLink
               to="/privacy"
-              className="hover:text-primary-strong transition-colors py-2 px-1 cursor-pointer"
+              className="hover:text-primary-strong transition-colors min-h-11 md:min-h-0 inline-flex items-center py-2 px-1 cursor-pointer"
               onClick={() => analytics.linkClick('privacy-policy')}
             >
               {t('footer.privacyPolicy')}
             </PrefixedLink>
             <PrefixedLink
               to="/terms"
-              className="hover:text-primary-strong transition-colors py-2 px-1 cursor-pointer"
+              className="hover:text-primary-strong transition-colors min-h-11 md:min-h-0 inline-flex items-center py-2 px-1 cursor-pointer"
               onClick={() => analytics.linkClick('terms-of-service')}
             >
               {t('footer.termsOfService')}
@@ -96,50 +97,56 @@ export function Footer() {
               href="https://safeunfollow.app/docs"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-primary-strong transition-colors py-2 px-1 flex items-center gap-1.5 cursor-pointer"
+              className="hover:text-primary-strong transition-colors min-h-11 md:min-h-0 inline-flex items-center gap-1.5 py-2 px-1 cursor-pointer"
               onClick={() => analytics.linkClick('docs')}
             >
               <BookOpen size={14} aria-hidden="true" />
               {t('footer.docs')}
-              <span className="sr-only"> (opens in new tab)</span>
+              <NewTabHint />
             </a>
             <a
               href="https://safeunfollow.app/docs/troubleshooting"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-primary-strong transition-colors py-2 px-1 cursor-pointer"
+              className="hover:text-primary-strong transition-colors min-h-11 md:min-h-0 inline-flex items-center py-2 px-1 cursor-pointer"
               onClick={() => analytics.linkClick('docs-troubleshooting')}
             >
               {t('footer.troubleshooting')}
-              <span className="sr-only"> (opens in new tab)</span>
+              <NewTabHint />
             </a>
             <a
               href="https://safeunfollow.app/docs/accessibility"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-primary-strong transition-colors py-2 px-1 cursor-pointer"
+              className="hover:text-primary-strong transition-colors min-h-11 md:min-h-0 inline-flex items-center py-2 px-1 cursor-pointer"
               onClick={() => analytics.linkClick('docs-accessibility')}
             >
               {t('footer.accessibility')}
-              <span className="sr-only"> (opens in new tab)</span>
+              <NewTabHint />
             </a>
             <a
               href="mailto:hello@safeunfollow.app"
-              className="hover:text-primary-strong transition-colors py-2 px-1 cursor-pointer"
+              className="hover:text-primary-strong transition-colors min-h-11 md:min-h-0 inline-flex items-center py-2 px-1 cursor-pointer"
             >
               {t('footer.contact')}
             </a>
             <button
+              type="button"
+              aria-pressed={isOptedOut}
               onClick={handleTrackingToggle}
-              className={`cursor-pointer hover:text-primary-strong transition-colors py-2 px-1 flex items-center gap-1.5 ${
-                isOptedOut ? 'text-emerald-500' : ''
+              className={`cursor-pointer hover:text-primary-strong transition-colors min-h-11 md:min-h-0 inline-flex items-center gap-1.5 py-2 px-1 ${
+                isOptedOut ? 'text-success' : ''
               }`}
               title={isOptedOut ? t('footer.trackingDisabled') : t('footer.trackingEnabled')}
               suppressHydrationWarning
             >
               {/* Wrap children in spans with suppressHydrationWarning (shallow!) */}
               <span suppressHydrationWarning>
-                {isOptedOut ? <Eye size={14} /> : <EyeOff size={14} />}
+                {isOptedOut ? (
+                  <Eye size={14} aria-hidden="true" />
+                ) : (
+                  <EyeOff size={14} aria-hidden="true" />
+                )}
               </span>
               <span suppressHydrationWarning>
                 {isOptedOut ? t('footer.trackingOff') : t('footer.dontTrackMe')}
@@ -149,26 +156,30 @@ export function Footer() {
               href={__SOURCE_URL__}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-primary-strong transition-colors py-2 px-1 flex items-center gap-1.5 cursor-pointer"
+              className="hover:text-primary-strong transition-colors min-h-11 md:min-h-0 inline-flex items-center gap-1.5 py-2 px-1 cursor-pointer"
               onClick={() => analytics.linkClick('github')}
             >
               <GithubMark size={14} />
               {t('footer.viewSource')}
-              <span className="sr-only"> (opens in new tab)</span>
+              <NewTabHint />
             </a>
           </div>
         </div>
 
         {/* Bottom Section */}
-        <div className="mt-8 lg:mt-10 flex flex-col lg:flex-row items-center justify-between gap-4 border-t border-border pt-6 text-sm text-zinc-400 font-bold">
+        <div className="mt-8 lg:mt-10 flex flex-col lg:flex-row items-center justify-between gap-4 border-t border-border pt-6 text-sm text-muted-foreground font-bold">
           <div className="flex flex-wrap items-center justify-center gap-2">
             {t('footer.madeWithLove')}{' '}
-            <Heart size={16} className="text-rose-500 fill-current animate-pulse" />{' '}
+            <Heart
+              size={16}
+              aria-hidden="true"
+              className="text-rose-500 fill-current animate-pulse"
+            />{' '}
             {t('footer.forTheCommunity')}
             {/* The visible half of the JSON-LD founder Person (`lasipan.cc/#person`) (OrganizationSchema.tsx): a
                 name marked up but shown nowhere is markup the page does not carry. A proper
                 name, so it is not translated, and no "by" that would need ten translations. */}
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true">•</span>
             <a
               href="https://lasipan.cc/"
               rel="author"
@@ -179,8 +190,11 @@ export function Footer() {
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4 lg:gap-10">
             <span>{t('footer.copyright')}</span>
-            <span className="hidden lg:block w-1.5 h-1.5 rounded-full bg-border" />
-            <span className="text-primary-strong opacity-90 uppercase tracking-tighter">
+            <span
+              aria-hidden="true"
+              className="hidden lg:block w-1.5 h-1.5 rounded-full bg-border"
+            />
+            <span className="text-primary-strong uppercase tracking-widest">
               {t('footer.license')}
             </span>
           </div>

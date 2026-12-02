@@ -188,7 +188,7 @@ export function ResultsExportControls({
           variant="default"
           className="h-auto min-h-11 gap-2 rounded-2xl px-4 py-2.5 font-bold"
         >
-          <Download size={18} />
+          <Download size={18} aria-hidden="true" />
           {t('export.trigger')}
         </Button>
         {/* Answers the one uncertainty a reader has before the first click:
@@ -214,7 +214,7 @@ export function ResultsExportControls({
             the export dialog's message rather than adding a tenth translation
             of the same sentence. */}
         {hasError && (
-          <p role="alert" className="text-xs font-medium text-destructive">
+          <p role="alert" className="text-xs font-medium text-destructive-text">
             {t('export.dialog.error')}
           </p>
         )}

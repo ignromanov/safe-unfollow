@@ -32,7 +32,7 @@ export function GuideRail({ current, onSelect }: GuideRailProps) {
   return (
     <div className="flex flex-col gap-1">
       {current !== null && (
-        <span className="text-xs font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+        <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
           {t('header.stepOf', { current, total: GUIDE_STEPS.length })}
         </span>
       )}

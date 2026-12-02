@@ -252,7 +252,8 @@ describe('Layout', () => {
       expect(skipLink).toHaveClass(
         'focus:not-sr-only',
         'focus:absolute',
-        'focus:z-50',
+        'focus:start-4',
+        'focus:z-[90]',
         'focus:px-4',
         'focus:py-2'
       );

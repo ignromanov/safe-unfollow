@@ -147,16 +147,17 @@ describe('AccountList Virtual List', () => {
       />
     );
 
-    // The entire row is now a single <a> link (AccountItem)
-    const links = screen.getAllByRole('article');
-    const firstArticle = links[0];
+    // AccountItem renders <div role="article"> wrapping the <a href> link
+    const articles = screen.getAllByRole('article');
+    const firstArticle = articles[0];
+    const firstLink = firstArticle.querySelector('a');
 
     expect(firstArticle).toBeDefined();
-    expect(firstArticle).toHaveAttribute('href', 'https://instagram.com/test_user_0');
+    expect(firstLink).toHaveAttribute('href', 'https://instagram.com/test_user_0');
     expect(firstArticle.textContent).toContain('@test_user_0');
 
     // Click link to verify aggregation callback (V9: profileClick removed)
-    fireEvent.click(firstArticle);
+    fireEvent.click(firstLink!);
     expect(mockOnAccountClick).toHaveBeenCalledWith(['following']); // aggregation callback
   });
 
@@ -180,11 +181,8 @@ describe('AccountList Virtual List', () => {
     const accountIndices = [0];
     render(<AccountList {...defaultProps} accountIndices={accountIndices} hasLoadedData={true} />);
 
-    // The entire account row is an <a> link to Instagram
-    const articles = screen.getAllByRole('article');
-    const instagramLinks = articles.filter(el =>
-      el.getAttribute('href')?.includes('instagram.com')
-    );
+    const links = screen.getAllByRole('link');
+    const instagramLinks = links.filter(el => el.getAttribute('href')?.includes('instagram.com'));
     expect(instagramLinks.length).toBeGreaterThan(0);
   });
 
@@ -220,7 +218,7 @@ describe('AccountList Virtual List', () => {
     // which nobody discovers. See D9.
     expect(card.className).not.toMatch(/\bh-\[85dvh\]/);
     expect(card.className).toMatch(/max-h-\[65dvh\]/);
-    expect(card.className).toMatch(/md:max-h-\[90vh\]/);
+    expect(card.className).toMatch(/md:max-h-\[90dvh\]/);
   });
 
   it('caps its height rather than pinning it, so the page below the list is reachable (empty state)', () => {
@@ -239,7 +237,7 @@ describe('AccountList Virtual List', () => {
     const card = container.firstChild as HTMLElement;
     expect(card.className).not.toMatch(/\bh-\[85dvh\]/);
     expect(card.className).toMatch(/max-h-\[65dvh\]/);
-    expect(card.className).toMatch(/md:max-h-\[90vh\]/);
+    expect(card.className).toMatch(/md:max-h-\[90dvh\]/);
   });
 
   it('keeps overscroll-contain, which guards Android pull-to-refresh at the list top', () => {

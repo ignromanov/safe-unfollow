@@ -61,13 +61,14 @@ describe('RemoveAdsLink', () => {
     expect(screen.queryByRole('button', { name: commonEN.pro.removeAds })).toBeNull();
   });
 
-  // AdSense polices accidental clicks: a thumb that misses this link must not
-  // land on the creative right above it.
-  it('keeps 24px of clearance from the unit above it', () => {
+  // AdSense polices accidental clicks: keep an explicit gap from the creative
+  // above plus a 44px touch target (4px margin + ~14px inner top pad = 18px to
+  // the label, 48px total matching UploadAdSlot's reserved height).
+  it('keeps clearance from the unit above it with a 44px touch target', () => {
     render(<RemoveAdsLink slot="111" />);
 
-    expect(screen.getByRole('button', { name: commonEN.pro.removeAds }).className).toContain(
-      'mt-6'
-    );
+    const className = screen.getByRole('button', { name: commonEN.pro.removeAds }).className;
+    expect(className).toContain('mt-1');
+    expect(className).toContain('min-h-11');
   });
 });

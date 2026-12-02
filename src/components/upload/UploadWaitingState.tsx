@@ -32,8 +32,8 @@ export function UploadWaitingState({ onUploadNow, onDismiss }: UploadWaitingStat
             own h1 (UploadZone), and the guide block's h2 comes after it in
             DOM order - so an h3 here skipped a level in the middle of the
             document. It is a sibling section, not a child of anything. */}
-        <h2 className="text-base font-bold text-zinc-900 dark:text-white">{t('waiting.title')}</h2>
-        <p className="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+        <h2 className="font-display text-base font-bold text-foreground">{t('waiting.title')}</h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
           {t('waiting.description')}
         </p>
       </div>
@@ -44,14 +44,12 @@ export function UploadWaitingState({ onUploadNow, onDismiss }: UploadWaitingStat
           onClick={() =>
             openCalendarReminder(t('waiting.calendarTitle'), t('waiting.calendarDetails'))
           }
-          className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 text-sm font-black text-primary-foreground shadow-lg"
+          className="inline-flex min-h-[48px] cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg transition-all hover:bg-primary/90 active:scale-95"
         >
           <Calendar size={18} aria-hidden="true" />
           {t('waiting.addReminder')}
         </button>
-        <p className="text-center text-xs text-zinc-500 dark:text-zinc-400">
-          {t('waiting.reminderHint')}
-        </p>
+        <p className="text-center text-xs text-muted-foreground">{t('waiting.reminderHint')}</p>
       </div>
 
       <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-900/50 dark:bg-amber-950/20">
@@ -66,10 +64,8 @@ export function UploadWaitingState({ onUploadNow, onDismiss }: UploadWaitingStat
       </div>
 
       <div className="flex flex-col gap-1.5 border-t border-border pt-3">
-        <p className="text-sm font-bold text-zinc-900 dark:text-white">{t('waiting.haveFile')}</p>
-        <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-          {t('waiting.haveFileHint')}
-        </p>
+        <p className="text-sm font-bold text-foreground">{t('waiting.haveFile')}</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">{t('waiting.haveFileHint')}</p>
         {/* Both are controls and neither was drawn as one: "Upload Now" opens
             the file picker and was 14px of underlined text, "Skip for now"
             12px of grey. Same 48px box for both, and the tiers the guide's
@@ -86,14 +82,14 @@ export function UploadWaitingState({ onUploadNow, onDismiss }: UploadWaitingStat
           <button
             type="button"
             onClick={onUploadNow}
-            className="inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-2xl border border-border bg-card px-6 py-3 text-sm font-black text-primary-strong transition-colors hover:bg-primary/10"
+            className="inline-flex min-h-[48px] cursor-pointer touch-manipulation items-center justify-center rounded-2xl border border-border bg-card px-6 py-3 text-sm font-bold text-primary-strong transition-colors hover:bg-accent active:scale-95"
           >
             {t('waiting.uploadNow')}
           </button>
           <button
             type="button"
             onClick={onDismiss}
-            className="inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-2xl px-6 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-2xl px-6 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             {t('waiting.skip')}
           </button>

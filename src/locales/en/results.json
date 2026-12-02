@@ -94,7 +94,9 @@
   },
   "list": {
     "header": "Accounts ({{count, number}})",
-    "viewProfile": "View Profile"
+    "viewProfile": "View Profile",
+    "errorTitle": "Could not read the filtered list",
+    "errorHint": "Try running the filter again, or reload the page if this keeps happening."
   },
   "feedback": {
     "headline": "What should we build next?",

@@ -688,6 +688,19 @@ describe('AccountListSection', () => {
     expect(searchInput.value).toBe('alice');
   });
 
+  // The clear button unmounts as the query empties; focus must not fall to <body>.
+  it('should move focus to the search input when the query is cleared', () => {
+    mockUseAccountFiltering.mockReturnValue(
+      createMockReturnValue({ query: 'alice', filteredIndices: [0, 1] })
+    );
+    renderWithRouter(<AccountListSection {...defaultProps} />);
+
+    fireEvent.click(screen.getByRole('button', { name: resultsEN.search.clearAriaLabel }));
+
+    expect(mockSetQuery).toHaveBeenCalledWith('');
+    expect(document.activeElement).toBe(screen.getByPlaceholderText(resultsEN.search.placeholder));
+  });
+
   it('should pass filters to FilterChips', () => {
     const selectedFilters = new Set<BadgeKey>(['following', 'followers']);
 

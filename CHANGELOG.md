@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-02
+
+### Changed
+
+- The guide to the Instagram export (`/docs/instagram-export`) now opens with what to
+  do if you already have `followers_1.html` or `followers_1.json`, explains where the
+  files sit in the archive, and its JSON examples match a real export (#379, #385).
+- Search results, link previews and the installed app name the site SafeUnfollow.app,
+  and the docs call the product SafeUnfollow (#379, #381). The Terms and the Privacy
+  Policy use the same name; the Terms reserve both SafeUnfollow and SafeUnfollow.app
+  as trademarks.
+- New preview images: one for search results and a renamed social card, so link
+  previews stop showing the old one (#377).
+- Text has more contrast, controls on phones are at least 44px tall, and dialogs,
+  sheets and right-to-left layouts in Arabic are made consistent (#386, #388).
+
+### Fixed
+
+- With a language chosen in the switcher, `/privacy` and `/terms` no longer reload
+  endlessly, and the English-only guide pages no longer answer 404 (#389).
+- An address with a trailing slash now redirects permanently to the address without
+  it (#381).
+- iPhone requests for app-icon variants, made when sharing or adding to the home
+  screen, get the icon instead of a 404 (#383).
+
 ## [1.8.0] - 2026-12-01
 
 ### Changed

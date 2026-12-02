@@ -15,7 +15,7 @@ import { useDelayedFlag } from '@/hooks/useDelayedFlag';
 
 /** The list card. One class list for every state, so a state change never moves the box. */
 const LIST_CARD =
-  'relative flex-grow bg-card rounded-4xl border border-border shadow-sm overflow-hidden flex flex-col max-h-[65dvh] md:max-h-[90vh]';
+  'relative flex-grow bg-card rounded-4xl border border-border shadow-sm overflow-hidden flex flex-col max-h-[65dvh] md:max-h-[90dvh]';
 
 /** Rows drawn while the first answer is pending — about one phone screen of the real list. */
 const LOADING_ROWS = 6;
@@ -148,12 +148,21 @@ export const AccountList = memo(function AccountList({
     // Reached only with a filter or a query applied: the full list would be a wrong answer.
     return (
       <div className={LIST_CARD}>
-        <div className="flex flex-col items-center justify-center py-24 text-center px-12">
-          <Ghost size={64} className="mb-8 opacity-10" aria-hidden="true" />
+        <div
+          role="alert"
+          className="flex flex-col items-center justify-center py-20 text-center px-8 md:px-12"
+        >
+          <Ghost size={56} className="mb-6 opacity-15" aria-hidden="true" />
+          <p className="text-lg md:text-xl font-display font-bold text-foreground mb-2">
+            {t('list.errorTitle')}
+          </p>
+          <p className="text-sm text-muted-foreground max-w-sm mb-6 leading-relaxed">
+            {t('list.errorHint')}
+          </p>
           <button
             type="button"
             onClick={onRetry}
-            className="min-h-11 px-6 rounded-2xl border border-border bg-card text-primary-strong font-black uppercase text-xs tracking-widest hover:border-primary/40"
+            className="min-h-11 px-6 rounded-2xl border border-border bg-card text-primary-strong font-semibold text-sm hover:bg-accent hover:border-primary/40 transition-colors cursor-pointer"
           >
             {tCommon('buttons.tryAgain')}
           </button>
@@ -170,7 +179,7 @@ export const AccountList = memo(function AccountList({
             to resolve against h-[85dvh] and stretch this box to centre the
             message in a tall panel; the cap left the class inert. */}
         <div className="flex flex-col items-center justify-center py-24 text-center px-12">
-          <Ghost size={64} className="mb-8 opacity-10" />
+          <Ghost size={64} className="mb-8 opacity-10" aria-hidden="true" />
           {/*
             Names the filter and claims nothing else. There is no sentence here
             about what the export contains, because no value in scope can carry
@@ -187,8 +196,9 @@ export const AccountList = memo(function AccountList({
           </p>
           {onClearFilters && (
             <button
+              type="button"
               onClick={onClearFilters}
-              className="mt-4 text-primary-strong font-black uppercase text-xs tracking-widest hover:underline"
+              className="mt-4 inline-flex min-h-11 items-center justify-center px-4 text-primary-strong font-semibold text-sm hover:underline cursor-pointer"
             >
               {/*
                 The specific label only when it is a true description of the tap.
@@ -209,8 +219,8 @@ export const AccountList = memo(function AccountList({
   return (
     <div className={LIST_CARD}>
       {/* List Header */}
-      <div className="px-5 md:px-8 py-4 md:py-5 border-b border-border bg-zinc-50/50 dark:bg-zinc-900/30">
-        <h3 className="text-xs font-black text-zinc-500 uppercase tracking-widest">
+      <div className="px-5 md:px-8 py-4 md:py-5 border-b border-border bg-muted/50">
+        <h3 className="text-xs font-black text-muted-foreground uppercase tracking-widest">
           {t('list.header', { count: displayCount })}
         </h3>
       </div>

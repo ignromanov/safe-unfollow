@@ -2,7 +2,7 @@
 # This enables markdown processing for documentation
 
 # Site settings
-title: "Instagram Unfollow Tracker"
+title: "SafeUnfollow.app"
 description: "Free Instagram unfollow tracker - analyze your followers and following"
 baseurl: "/docs"
 url: "https://safeunfollow.app"
@@ -23,13 +23,13 @@ url: "https://safeunfollow.app"
 # ones that rank — and until now they asserted no entity at all.
 # ⛔ The count is deliberately not written here. This line said "these thirteen pages" while
 # `llms.txt` routed engines to ten and the sources declared fourteen — one sentence conflating
-# three different sets, none of them derived. The entity node goes on every docs page except
-# `instagram-export.md`, which is exempted below; what `llms.txt` carries is gated against the
+# three different sets, none of them derived. The entity node goes on every docs page (the
+# `instagram-export.md` exemption ended 2026-11-09); what `llms.txt` carries is gated against the
 # sources by `llms-txt-lists-every-docs-page.test.ts` (GH#248). Both sets are computed, so a
 # number restated here could only drift away from them.
 # `.claude/analytics/2026-09-07-entity-resolution/00-the-entity-defects.md` §2 and §3.
-# Since v1.7.0 the node also names its founder (a Person, `founder_id`), and the WebSite is named
-# "SafeUnfollow" like the app's (plan 2026-11-09-seo-aeo-geo, task 01). Since 2026-11-18 the founder
+# Since v1.7.0 the node also names its founder (a Person, `founder_id`). Since #380 every node is
+# named "SafeUnfollow.app", with the bare and spaced spellings as aliases. Since 2026-11-18 the founder
 # is the Person node shared by all of Ignat Romanov's sites, `https://lasipan.cc/#person`, with the
 # values of the vault entity-pack §1; it is not an id on safeunfollow.app.
 #
@@ -41,13 +41,15 @@ entity:
   id: "https://safeunfollow.app/#organization"
   website_id: "https://safeunfollow.app/#website"
   founder_id: "https://lasipan.cc/#person"
-  name: "SafeUnfollow"
+  name: "SafeUnfollow.app"
   alternate_name:
-    - "SafeUnfollow.app"
-    - "Instagram Unfollow Tracker"
+    - "SafeUnfollow"
+    - "Safe Unfollow"
+    - "Safe Unfollow app"
   website_alternate_name:
-    - "SafeUnfollow.app"
-    - "safeunfollow.app"
+    - "SafeUnfollow"
+    - "Safe Unfollow"
+    - "Safe Unfollow app"
   url: "https://safeunfollow.app"
   logo: "https://safeunfollow.app/logo.svg"
   same_as:

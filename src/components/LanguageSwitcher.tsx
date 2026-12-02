@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Globe, ChevronDown } from 'lucide-react';
+import { Check, Globe, ChevronDown } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { persistLanguageSync } from '@/lib/store';
 import { SUPPORTED_LANGUAGES, LANGUAGE_NAMES, type SupportedLanguage } from '@/locales';
@@ -128,9 +128,9 @@ export function LanguageSwitcher() {
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
       >
-        <Globe size={20} />
+        <Globe size={20} aria-hidden="true" />
         <span className="hidden md:inline text-xs font-bold uppercase">{currentLanguage}</span>
-        <ChevronDown size={14} className="hidden md:block" />
+        <ChevronDown size={14} aria-hidden="true" className="hidden md:block" />
       </button>
       {open && (
         <div
@@ -138,25 +138,30 @@ export function LanguageSwitcher() {
           role="menu"
           aria-label={t('language.changeLanguage')}
           onKeyDown={handleMenuKeyDown}
-          className="absolute end-0 top-full mt-1 z-50 min-w-[140px] overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md"
+          className="absolute end-0 top-full mt-1 z-[100] min-w-[160px] overflow-hidden rounded-2xl border border-border bg-popover p-1.5 text-popover-foreground shadow-md"
         >
-          {SUPPORTED_LANGUAGES.map((lang, index) => (
-            <button
-              key={lang}
-              ref={el => {
-                itemRefs.current[index] = el;
-              }}
-              type="button"
-              role="menuitem"
-              onClick={() => handleLanguageChange(lang)}
-              className={`relative flex w-full cursor-pointer items-center rounded-sm px-2 py-1.5 text-sm outline-none select-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground ${
-                currentLanguage === lang ? 'bg-primary/10 text-primary-strong font-bold' : ''
-              }`}
-            >
-              <span className="uppercase text-xs font-bold w-6 text-start">{lang}</span>
-              <span className="ms-2">{LANGUAGE_NAMES[lang]}</span>
-            </button>
-          ))}
+          {SUPPORTED_LANGUAGES.map((lang, index) => {
+            const isSelected = currentLanguage === lang;
+            return (
+              <button
+                key={lang}
+                ref={el => {
+                  itemRefs.current[index] = el;
+                }}
+                type="button"
+                role="menuitemradio"
+                aria-checked={isSelected}
+                onClick={() => handleLanguageChange(lang)}
+                className={`relative flex min-h-11 md:min-h-9 w-full cursor-pointer items-center rounded-xl px-2.5 py-2.5 md:py-1.5 text-sm select-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:bg-accent focus:text-accent-foreground ${
+                  isSelected ? 'bg-primary/10 text-primary-strong font-bold' : ''
+                }`}
+              >
+                <span className="uppercase text-xs font-bold w-6 text-start">{lang}</span>
+                <span className="ms-2 grow text-start">{LANGUAGE_NAMES[lang]}</span>
+                {isSelected && <Check size={14} aria-hidden="true" className="ms-2 shrink-0" />}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

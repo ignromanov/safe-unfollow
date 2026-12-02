@@ -156,9 +156,9 @@ function LicenseFooterActions({
     <>
       {isActivating ? (
         <Button size="lg" className={PRIMARY} disabled aria-busy>
-          <div className="animate-spin motion-reduce:animate-none">
-            <Loader2 className="h-4 w-4" />
-          </div>
+          <span className="animate-spin motion-reduce:animate-none">
+            <Loader2 className="h-4 w-4" aria-hidden="true" />
+          </span>
           {t('export.license.activating')}
         </Button>
       ) : null}
@@ -386,7 +386,7 @@ export function LicenseDialog({
           body, on the viewport 85% of sessions use. */}
       {hasOwnHeader ? null : (
         <DialogHeader className="gap-1.5 text-start pe-8">
-          <DialogTitle className="font-display text-[22px] leading-7 font-extrabold tracking-[-0.04em]">
+          <DialogTitle className="font-display text-[22px] leading-7 font-extrabold">
             {t('export.license.title')}
           </DialogTitle>
           <DialogDescription>

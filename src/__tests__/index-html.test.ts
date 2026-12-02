@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 
 import { describe, it, expect } from 'vitest';
 
+import { ENGLISH_ONLY_PATHS } from '@/config/english-only-paths';
 import { NON_ENGLISH_LANGUAGES } from '@/config/languages';
 import { FUNDING_CHOICES_SCRIPT_SRC, GA4_MEASUREMENT_ID, GA4_SCRIPT_ID } from '@/lib/ga4-loader';
 import { TRACKING_OPT_OUT_KEY } from '@/lib/stats/constants';
@@ -60,6 +61,18 @@ describe('index.html language redirect', () => {
       .filter(Boolean);
 
     expect([...inHtml].sort()).toEqual([...NON_ENGLISH_LANGUAGES].sort());
+  });
+
+  it('skips exactly the English-only pages, which have no locale copy to redirect to', () => {
+    // /xx/privacy is a 308 back to /privacy, so redirecting it looped forever (1416
+    // navigations in 5 s, headless Chromium); /xx/<intent> is a 404.
+    const match = redirectScript.match(/var ENGLISH_ONLY\s*=\s*\[([^\]]*)\]/);
+    expect(match, 'ENGLISH_ONLY array not found').not.toBeNull();
+    const listed = match![1]
+      .split(',')
+      .map(s => s.trim().replace(/^'|'$/g, ''))
+      .filter(Boolean);
+    expect([...listed].sort()).toEqual([...ENGLISH_ONLY_PATHS].sort());
   });
 
   it('never guesses a language from the browser', () => {

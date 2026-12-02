@@ -176,10 +176,11 @@ describe('LanguageSwitcher', () => {
 
     // Find the menu item containing "English" (current language)
     const englishOption = await screen.findByText('English');
-    const menuItem = englishOption.closest('[role="menuitem"]');
+    const menuItem = englishOption.closest('[role="menuitemradio"]');
 
-    // Current language should have special styling class
+    // Current language should have special styling class and checked state
     expect(menuItem).toHaveClass('bg-primary/10');
+    expect(menuItem).toHaveAttribute('aria-checked', 'true');
   });
 
   it('should not highlight non-current languages in dropdown', async () => {
@@ -189,9 +190,10 @@ describe('LanguageSwitcher', () => {
 
     // Find a non-current language
     const spanishOption = await screen.findByText('Español');
-    const menuItem = spanishOption.closest('[role="menuitem"]');
+    const menuItem = spanishOption.closest('[role="menuitemradio"]');
 
     // Non-current language should not have highlight class
     expect(menuItem).not.toHaveClass('bg-primary/10');
+    expect(menuItem).toHaveAttribute('aria-checked', 'false');
   });
 });

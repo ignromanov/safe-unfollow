@@ -237,15 +237,14 @@ describe('HomePage', () => {
     });
   });
 
-  describe('sections animation', () => {
-    it('should wrap sections in animated container', () => {
+  describe('sections layout', () => {
+    it('renders below-the-fold sections directly without redundant fade-in wrappers', () => {
       const { container } = render(<HomePage />);
 
-      const animatedDiv = container.querySelector('.animate-in.fade-in');
-      expect(animatedDiv).toBeInTheDocument();
-      expect(animatedDiv).toContainElement(screen.getByTestId('how-to-section'));
-      expect(animatedDiv).toContainElement(screen.getByTestId('faq-section'));
-      expect(animatedDiv).toContainElement(screen.getByTestId('footer-cta'));
+      expect(container.querySelector('.animate-in.fade-in')).not.toBeInTheDocument();
+      expect(screen.getByTestId('how-to-section')).toBeInTheDocument();
+      expect(screen.getByTestId('faq-section')).toBeInTheDocument();
+      expect(screen.getByTestId('footer-cta')).toBeInTheDocument();
     });
   });
 });

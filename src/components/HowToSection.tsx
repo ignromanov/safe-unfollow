@@ -6,6 +6,7 @@ import { GUIDE_STEPS } from '@/config/wizard-steps';
 import { analytics } from '@/lib/analytics';
 import { SOFTWARE_ID, WEBSITE_ID } from '@/config/entity';
 import { renderInlineTag } from '@/lib/i18n-tag';
+import { NewTabHint } from '@/components/NewTabHint';
 
 interface HowToStep {
   id: number;
@@ -79,8 +80,10 @@ export function HowToSection() {
       position: step.id,
       name: step.title,
       text: step.description,
-      // Absolute: a JSON-LD consumer reading this block has no base URL to resolve against.
-      image: step.visual ? `https://safeunfollow.app${step.visual}-600w-poster.jpg` : undefined,
+      // No `image`. HowTo rich results are gone (Google, Aug-Sep 2023), so the field bought nothing,
+      // and it made the guide's screenshots candidates for the page's search thumbnail: step 4
+      // shows "Format: HTML / Date range: Last year", which is the setting that truncates a third
+      // of parses. The posters stay on the page as <video poster>.
     })),
   };
 
@@ -94,13 +97,13 @@ export function HowToSection() {
         }}
       />
       <section id="how-it-works" className="py-24 md:py-40 border-t border-border">
-        <div className="max-w-4xl mx-auto px-4">
-          <h2 className="text-3xl md:text-6xl font-display font-extrabold mb-8 text-center tracking-tight leading-[1.1]">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-3xl md:text-6xl font-display font-extrabold mb-8 text-center tracking-tight">
             {renderInlineTag(t('title'), 'gradient', text => (
-              <span className="text-gradient">{text}</span>
+              <span className="text-primary-strong">{text}</span>
             ))}
           </h2>
-          <p className="text-zinc-500 dark:text-zinc-400 text-center mb-20 md:mb-32 max-w-2xl mx-auto text-base md:text-xl font-medium leading-relaxed">
+          <p className="text-muted-foreground text-center mb-20 md:mb-32 max-w-2xl mx-auto text-base md:text-xl font-medium leading-relaxed">
             {t('subtitle')}
           </p>
 
@@ -119,7 +122,7 @@ export function HowToSection() {
                   {step.id}
                 </div>
                 <div className="space-y-4">
-                  <h3 className="text-2xl md:text-3xl font-display font-bold flex items-center flex-wrap gap-3 text-zinc-900 dark:text-white">
+                  <h3 className="text-2xl md:text-3xl font-display font-bold flex items-center flex-wrap gap-3 text-foreground">
                     {step.title}
                     {step.isWarning && (
                       <span className="text-xs bg-amber-400 text-black px-3 py-1 rounded-full font-black uppercase tracking-widest shadow-sm">
@@ -127,7 +130,7 @@ export function HowToSection() {
                       </span>
                     )}
                   </h3>
-                  <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed font-medium text-base md:text-lg">
+                  <p className="text-muted-foreground leading-relaxed font-medium text-base md:text-lg">
                     {step.description}
                   </p>
                   {/* Step 1's own control, the same link the guide's section 1
@@ -142,10 +145,11 @@ export function HowToSection() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => analytics.linkClick('meta_accounts')}
-                      className="mt-6 inline-flex items-center justify-center gap-3 px-8 py-4 bg-primary text-primary-foreground rounded-2xl font-black shadow-xl hover:scale-105 active:scale-95 transition-all text-sm md:text-base cursor-pointer"
+                      className="mt-6 inline-flex items-center justify-center gap-3 px-8 py-4 bg-primary text-primary-foreground rounded-2xl font-bold shadow-xl hover:scale-105 active:scale-95 transition-all text-sm md:text-base cursor-pointer"
                     >
                       {t('wizard:entry.cta')}
                       <ExternalLink size={20} aria-hidden="true" className="shrink-0" />
+                      <NewTabHint />
                     </a>
                   )}
                   {step.visual && (
@@ -164,7 +168,7 @@ export function HowToSection() {
                   {idx === STEP_COUNT - 1 && (
                     <PrefixedLink
                       to="/upload"
-                      className="mt-6 inline-flex items-center justify-center gap-3 px-8 py-4 bg-primary text-primary-foreground rounded-2xl font-black shadow-xl hover:scale-105 active:scale-95 transition-all text-sm md:text-base cursor-pointer"
+                      className="mt-6 inline-flex items-center justify-center gap-3 px-8 py-4 bg-primary text-primary-foreground rounded-2xl font-bold shadow-xl hover:scale-105 active:scale-95 transition-all text-sm md:text-base cursor-pointer"
                     >
                       <Upload size={20} aria-hidden="true" />
                       {t('uploadButton')}
@@ -177,9 +181,7 @@ export function HowToSection() {
 
           <div className="mt-24 md:mt-40 p-10 md:p-16 rounded-4xl bg-primary text-primary-foreground flex flex-col md:flex-row items-center justify-between gap-10 shadow-2xl shadow-primary/30">
             <div className="text-center md:text-start space-y-4">
-              <h4 className="text-3xl md:text-5xl font-display font-extrabold tracking-tight leading-none">
-                {t('cta.title')}
-              </h4>
+              <h3 className="text-3xl md:text-5xl font-display font-extrabold">{t('cta.title')}</h3>
               <p className="opacity-90 font-bold text-base md:text-xl leading-relaxed">
                 {t('cta.subtitle')}
               </p>
@@ -191,9 +193,9 @@ export function HowToSection() {
                 this literal out of the source and measures it. */}
             <PrefixedLink
               to="/upload?guide=1"
-              className="cursor-pointer w-full md:w-auto px-10 py-5 bg-white text-[oklch(0.53_0.18_264)] font-black rounded-3xl hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-3 text-lg shadow-xl"
+              className="cursor-pointer w-full md:w-auto px-10 py-5 bg-white text-[oklch(0.53_0.18_264)] font-bold rounded-2xl hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-3 text-lg shadow-xl"
             >
-              {t('cta.button')} <Play size={22} fill="currentColor" />
+              {t('cta.button')} <Play size={22} fill="currentColor" aria-hidden="true" />
             </PrefixedLink>
           </div>
         </div>

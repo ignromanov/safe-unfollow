@@ -1,9 +1,9 @@
 ---
 layout: default
-title: "Instagram Unfollow Tracker Roadmap: Planned Features"
+title: "SafeUnfollow Roadmap: Planned Features"
 description: 'What SafeUnfollow does today and what is planned next: comparing two exports over time, more parsed lists, and export options.'
 permalink: /roadmap/
-last_updated: 2026-12-01
+last_updated: 2026-12-02
 ---
 
 # Roadmap
@@ -133,6 +133,11 @@ each third party does and does not receive.
 
 Every version since v1.6.0 is also archived on Zenodo, under the concept DOI
 [10.5281/zenodo.22663615](https://doi.org/10.5281/zenodo.22663615).
+
+### v1.8.1 (December 2, 2026)
+- **Export guide** — If you already have `followers_1.html` or `followers_1.json`, the guide starts with what to do with it
+- **Easier to read and tap** — Higher-contrast text, larger touch targets on phones, and right-to-left fixes in Arabic
+- **Language fix** — Privacy, Terms and the English-only guides open for readers who chose another language
 
 ### v1.8.0 (December 1, 2026)
 - **Pro passes** — The one-time export is replaced by Pro, paid once for 30 days or a year and never renewed. It unlocks the complete export file, and while it is active, ad scripts and Google Analytics don't load in that browser, in the app or in the docs. The analysis stays free in full

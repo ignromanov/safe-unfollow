@@ -28,8 +28,20 @@
         // SYNC with src/config/languages.ts NON_ENGLISH_LANGUAGES
         var NON_EN_LANGS = ['ar', 'de', 'es', 'fr', 'id', 'ja', 'pt', 'ru', 'tr'];
 
+        // SYNC with LEGAL_PATHS (src/config/legal-pages.ts) + INTENT_PATHS (src/config/intent-pages.ts).
+        // These pages exist in English only: /xx/privacy is a 308 back here (a loop) and
+        // /xx/<intent> is a 404, so a stored language must not redirect them.
+        var ENGLISH_ONLY = [
+          '/privacy',
+          '/terms',
+          '/who-doesnt-follow-me-back',
+          '/instagram-pending-follow-requests',
+          '/instagram-mutual-followers',
+        ];
+
         // Skip if path already has language prefix
         var path = location.pathname;
+        if (ENGLISH_ONLY.indexOf(path.replace(/\/$/, '')) !== -1) return;
         for (var i = 0; i < NON_EN_LANGS.length; i++) {
           var prefix = '/' + NON_EN_LANGS[i];
           if (path === prefix || path.startsWith(prefix + '/')) return;
@@ -284,11 +296,7 @@
     <!-- Meta tags below are replaced by vite.config.ts onPageRendered for each language -->
     <meta
       name="description"
-      content="Check who unfollowed you on Instagram without login. Upload your ZIP file, see unfollowers instantly. 100% free, privacy-first, handles 1M+ accounts."
-    />
-    <meta
-      name="keywords"
-      content="instagram unfollow tracker, who unfollowed me instagram, instagram followers analysis, instagram unfollow app, instagram mutual followers"
+      content="Check who unfollowed you on Instagram without login. Upload your ZIP file, see unfollowers instantly. Free analysis, privacy-first, handles 1M+ accounts."
     />
     <meta name="theme-color" content="#4E7EF5" />
 
@@ -308,10 +316,10 @@
     <meta property="og:title" content="Instagram Unfollowers — Free ZIP Upload, No Login" />
     <meta
       property="og:description"
-      content="Find who unfollowed you on Instagram. 100% free, 100% private, handles 1M+ accounts."
+      content="Find who unfollowed you on Instagram. Free analysis, 100% private, handles 1M+ accounts."
     />
-    <meta property="og:site_name" content="Safe Unfollow" />
-    <meta property="og:image" content="https://safeunfollow.app/og-image.png" />
+    <meta property="og:site_name" content="SafeUnfollow.app" />
+    <meta property="og:image" content="https://safeunfollow.app/og-image-v3.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <!-- og:locale and og:locale:alternate injected by SSG -->
@@ -324,11 +332,11 @@
       name="twitter:description"
       content="Find Instagram unfollowers in your browser. No login, nothing uploaded, handles millions."
     />
-    <meta name="twitter:image" content="https://safeunfollow.app/og-image.png" />
+    <meta name="twitter:image" content="https://safeunfollow.app/og-image-v3.png" />
 
     <!-- Additional SEO -->
     <meta name="author" content="Ignat Romanov" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <!-- canonical, hreflang injected by vite.config.ts onPageRendered -->
     <title>Instagram Unfollowers: Free ZIP, No Login | SafeUnfollow</title>
 

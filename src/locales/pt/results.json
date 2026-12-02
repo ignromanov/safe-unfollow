@@ -94,7 +94,9 @@
   },
   "list": {
     "header": "Contas ({{count, number}})",
-    "viewProfile": "Ver Perfil"
+    "viewProfile": "Ver Perfil",
+    "errorTitle": "Não foi possível ler a lista filtrada",
+    "errorHint": "Tente aplicar o filtro novamente ou recarregue a página se o erro continuar."
   },
   "feedback": {
     "headline": "O que devemos construir a seguir?",

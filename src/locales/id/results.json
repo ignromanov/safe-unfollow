@@ -94,7 +94,9 @@
   },
   "list": {
     "header": "Akun ({{count, number}})",
-    "viewProfile": "Lihat Profil"
+    "viewProfile": "Lihat Profil",
+    "errorTitle": "Tidak dapat membaca daftar yang difilter",
+    "errorHint": "Coba jalankan filter lagi, atau muat ulang halaman jika masalah berlanjut."
   },
   "feedback": {
     "headline": "Apa yang harus kami bangun selanjutnya?",

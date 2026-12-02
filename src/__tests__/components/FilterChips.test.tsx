@@ -231,21 +231,18 @@ describe('FilterChips Component', () => {
     });
 
     // text-zinc-400 alone measured 2.63:1 on the card in light mode, below the
-    // 4.5:1 normal-text minimum. text-zinc-500 clears it (4.83:1) while
-    // dark:text-zinc-400 is unchanged (7.15:1 already clears it there).
+    // 4.5:1 normal-text minimum. text-muted-foreground clears it in both themes
+    // (4.85:1 light, 8.45:1 dark).
     it('should keep the toggle and its labels above the AA contrast minimum', () => {
       render(<FilterChips {...defaultProps} />);
 
       const toggleButton = screen.getByText(/Empty Categories/i);
       // The class lives on the <button>; getByText matches the <span> inside it.
-      expect(toggleButton.closest('button')).toHaveClass('text-zinc-500', 'dark:text-zinc-400');
+      expect(toggleButton.closest('button')).toHaveClass('text-muted-foreground');
 
       fireEvent.click(toggleButton);
 
-      expect(screen.getByText(resultsEN.badges.dismissed)).toHaveClass(
-        'text-zinc-500',
-        'dark:text-zinc-400'
-      );
+      expect(screen.getByText(resultsEN.badges.dismissed)).toHaveClass('text-muted-foreground');
     });
   });
 

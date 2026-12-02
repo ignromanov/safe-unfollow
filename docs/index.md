@@ -8,7 +8,7 @@ last_updated: 2026-12-01
 
 # Documentation
 
-Welcome to the complete documentation for Instagram Unfollow Tracker, a privacy-focused tool for analyzing your Instagram follower relationships.
+Welcome to the complete documentation for SafeUnfollow, a privacy-focused tool for analyzing your Instagram follower relationships.
 
 **🚀 [Try the App](https://safeunfollow.app/)** • **📖 [GitHub Repository](https://github.com/ignromanov/safe-unfollow)**
 
@@ -45,7 +45,7 @@ Welcome to the complete documentation for Instagram Unfollow Tracker, a privacy-
 
 ## About This Tool
 
-Instagram Unfollow Tracker is a **100% private** tool that analyzes your Instagram data export to help you understand your follower relationships. All processing happens locally in your browser - your data never leaves your device.
+SafeUnfollow is a **100% private** tool that analyzes your Instagram data export to help you understand your follower relationships. All processing happens locally in your browser - your data never leaves your device.
 
 ### Key Features
 

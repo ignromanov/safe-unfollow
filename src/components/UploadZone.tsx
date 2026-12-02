@@ -2,7 +2,7 @@ import type { DiagnosticErrorCode, ParseWarning } from '@/core/types';
 import { ALL_DIAGNOSTIC_ERROR_CODES, createDiagnosticError } from '@/core/types';
 import { analytics } from '@/lib/analytics';
 import { useIsTouchDevice } from '@/hooks/useIsTouchDevice';
-import { ArrowLeft, Info } from 'lucide-react';
+import { ArrowRight, Info } from 'lucide-react';
 import type React from 'react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -162,7 +162,7 @@ export function UploadZone({
         : 'border-border bg-card shadow-sm hover:border-primary/50 hover:bg-primary/5 hover:shadow-xl';
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 md:py-24">
+    <div className="mx-auto max-w-4xl py-10 md:py-24">
       {/* Screen reader announcement for upload status */}
       <div role="status" aria-live="polite" className="sr-only">
         {isProcessing &&
@@ -174,10 +174,10 @@ export function UploadZone({
         <div className="flex flex-col gap-5 lg:col-span-3 lg:gap-8">
           {/* Title */}
           <div className="text-center md:text-start">
-            <h1 className="mb-4 text-4xl font-extrabold tracking-tight text-zinc-900 dark:text-white md:text-6xl">
+            <h1 className="mb-4 font-display text-4xl font-extrabold tracking-tight text-foreground md:text-6xl">
               {t('zone.title')}
             </h1>
-            <p className="text-base font-medium text-zinc-500 md:text-lg">
+            <p className="text-base font-medium text-muted-foreground md:text-lg">
               {t('zone.description')}
             </p>
           </div>
@@ -190,8 +190,12 @@ export function UploadZone({
               because HTML is what Instagram hands you by default. It no longer
               says HTML is refused: since the transcoder both formats parse, so
               this line states the choice rather than a requirement. */}
-          <p className="text-center text-xs font-medium text-zinc-500 dark:text-zinc-400 md:text-start md:text-sm">
-            <Info size={14} className="me-1.5 inline shrink-0 text-zinc-400" aria-hidden="true" />
+          <p className="text-center text-xs font-medium text-muted-foreground md:text-start md:text-sm">
+            <Info
+              size={14}
+              className="me-1.5 inline shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
             {t('zone.jsonShort', {
               defaultValue: 'Either export format works, JSON or HTML.',
             })}
@@ -199,6 +203,7 @@ export function UploadZone({
               <>
                 {' '}
                 <button
+                  type="button"
                   onClick={() => onOpenWizard?.()}
                   className="inline font-semibold text-primary-strong underline underline-offset-2 hover:text-primary-strong/80"
                 >
@@ -243,7 +248,7 @@ export function UploadZone({
             )}
 
             {/* Mobile-only: the sidebar carries this on desktop. */}
-            <p className="text-center text-xs font-medium text-zinc-400 lg:hidden dark:text-zinc-500">
+            <p className="text-center text-xs font-medium text-muted-foreground lg:hidden">
               {t('zone.privacyMicro', {
                 defaultValue: 'Your file never leaves your device',
               })}
@@ -283,8 +288,9 @@ export function UploadZone({
           {onOpenWizard && (
             <div className="text-center lg:hidden">
               <button
+                type="button"
                 onClick={() => onOpenWizard?.()}
-                className="text-xs font-semibold text-primary-strong underline underline-offset-2 hover:text-primary-strong/80"
+                className="inline-flex min-h-11 items-center px-3 text-xs font-semibold text-primary-strong underline underline-offset-2 hover:text-primary-strong/80"
               >
                 {t('zone.notSureLink', {
                   defaultValue: 'Not sure what to upload? See the guide',
@@ -307,23 +313,24 @@ export function UploadZone({
           />
 
           {/* Most Common Error */}
-          <div className="rounded-4xl border border-zinc-200 bg-zinc-50 p-8 dark:border-zinc-800 dark:bg-zinc-900/40">
-            <h4 className="mb-4 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-zinc-900 dark:text-white">
+          <div className="rounded-4xl border border-border bg-muted/40 p-8">
+            <h2 className="mb-4 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-foreground">
               <Info size={16} className="text-primary-strong" aria-hidden="true" />{' '}
               {t('errors.commonTitle')}
-            </h4>
-            <p className="text-xs font-medium leading-relaxed text-zinc-500 md:text-sm">
+            </h2>
+            <p className="text-xs font-medium leading-relaxed text-muted-foreground md:text-sm">
               {renderInlineTag(t('errors.commonHint'), 'strong', text => (
                 <strong>{text}</strong>
               ))}
             </p>
             {onOpenWizard && (
               <button
+                type="button"
                 onClick={() => onOpenWizard?.()}
-                className="mt-4 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-primary-strong hover:underline"
+                className="mt-4 flex min-h-11 items-center gap-2 text-xs font-black uppercase tracking-widest text-primary-strong hover:underline"
               >
                 {t('errors.learnFix')}{' '}
-                <ArrowLeft className="rotate-180" size={14} aria-hidden="true" />
+                <ArrowRight className="rtl:rotate-180" size={14} aria-hidden="true" />
               </button>
             )}
           </div>

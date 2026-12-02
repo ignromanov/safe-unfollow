@@ -3,7 +3,6 @@
   "description": "Finde heraus, wer dir auf Instagram entfolgt hat, ohne Login. Lade deinen offiziellen Instagram-Datenexport hoch: die Analyse läuft im Browser. Kostenlos.",
   "ogTitle": "Instagram Entfolger sehen: kostenlos und ohne Login",
   "twitterDescription": "Finde ohne Login heraus, wer dir auf Instagram entfolgt hat. Wähle deine ZIP aus, SafeUnfollow liest sie im Browser und schickt den Export nie an einen Server.",
-  "keywords": "instagram entfolger, wer hat mich entfolgt instagram, unfollow tracker ohne login, instagram zip analyzer, entfolger kostenlos prüfen",
   "routes": {
     "/upload": {
       "title": "Instagram-ZIP hochladen: wer dir entfolgt ist, kostenlos",
@@ -11,9 +10,9 @@
       "ogTitle": "Instagram-ZIP hochladen: wer dir entfolgt ist, kostenlos"
     },
     "/sample": {
-      "title": "Instagram Unfollow Tracker testen: kostenlose Demo",
-      "description": "Teste Instagram Unfollow Tracker mit Beispieldaten. Sieh, wie Abzeichen, Filter und Suche funktionieren, ohne etwas hochzuladen und ohne Konto.",
-      "ogTitle": "Instagram Unfollow Tracker testen: kostenlose Demo"
+      "title": "SafeUnfollow testen: kostenlose Demo",
+      "description": "Teste SafeUnfollow mit Beispieldaten. Sieh, wie Abzeichen, Filter und Suche funktionieren, ohne etwas hochzuladen und ohne Konto.",
+      "ogTitle": "SafeUnfollow testen: kostenlose Demo"
     },
     "/results": {
       "title": "Deine Instagram-Entfolger-Ergebnisse",

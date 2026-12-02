@@ -94,7 +94,9 @@
   },
   "list": {
     "header": "Hesaplar ({{count, number}})",
-    "viewProfile": "Profili Görüntüle"
+    "viewProfile": "Profili Görüntüle",
+    "errorTitle": "Filtrelenmiş liste okunamadı",
+    "errorHint": "Filtreyi yeniden çalıştırmayı deneyin veya sorun sürerse sayfayı yenileyin."
   },
   "feedback": {
     "headline": "Sırada ne inşa etmeliyiz?",

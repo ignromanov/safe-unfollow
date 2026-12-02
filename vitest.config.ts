@@ -118,7 +118,6 @@ export default defineConfig({
       "test-tsconfig.ts",
       "vitest.setup.ts",
       "vitest.setup.js",
-      "tailwind.config.js",
       "postcss.config.js",
       "eslint.config.js",
       "components.json",
@@ -181,7 +180,6 @@ export default defineConfig({
         "test-tsconfig.ts",
         "vitest.setup.ts",
         "vitest.setup.js",
-        "tailwind.config.js",
         "postcss.config.js",
         "eslint.config.js",
         "components.json",
@@ -248,7 +246,6 @@ export default defineConfig({
         "src/lib/search-index.ts", // 48.21% - trigram indexing with many branches
 
         // shadcn/ui primitives with many unused exports (library code)
-        "src/components/ui/dropdown-menu.tsx", // Only 4/14 exports used (LanguageSwitcher)
         "src/components/ui/dialog.tsx", // Radix primitive wrapper
 
         // Legacy/deprecated components pending removal

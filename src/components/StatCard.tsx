@@ -22,10 +22,18 @@ export interface StatCardProps {
   onClick: (type: BadgeKey) => void;
 }
 
-function StatValue({ value, status }: { value: number | null; status: CountsStatus }) {
+function StatValue({
+  value,
+  status,
+  language,
+}: {
+  value: number | null;
+  status: CountsStatus;
+  language?: string;
+}) {
   if (status === 'loading') return <StatValueSkeleton />;
   if (status === 'error' || value === null) return <>—</>;
-  return <>{value.toLocaleString()}</>;
+  return <>{value.toLocaleString(language)}</>;
 }
 
 export const StatCard = memo(function StatCard({
@@ -39,7 +47,7 @@ export const StatCard = memo(function StatCard({
   isActive,
   onClick,
 }: StatCardProps) {
-  const { t } = useTranslation('common');
+  const { t, i18n } = useTranslation(['results', 'common']);
 
   return (
     // The retry control is a sibling of the toggle, never inside it: a button in a button is
@@ -47,13 +55,18 @@ export const StatCard = memo(function StatCard({
     // depend on the counts, so the toggle keeps working while they are in error.
     <div className="relative">
       <button
+        type="button"
         onClick={() => badgeType && onClick(badgeType)}
         className={`p-5 md:p-6 rounded-3xl border transition-all flex flex-col items-start gap-3 md:gap-4 text-start group w-full ${
           isActive
-            ? 'bg-primary border-primary shadow-lg scale-[1.02]'
+            ? 'bg-primary border-primary shadow-lg [@media(hover:hover)]:scale-[1.02]'
             : 'bg-card border-border hover:border-primary/50 shadow-sm'
         }`}
-        aria-label={`${isActive ? 'Remove' : 'Add'} ${label} filter`}
+        aria-label={t(isActive ? 'filters.removeFilterPlain' : 'filters.addFilterPlain', {
+          ns: 'results',
+          label,
+          defaultValue: `${isActive ? 'Remove' : 'Add'} ${label} filter`,
+        })}
         aria-pressed={isActive}
         disabled={!badgeType}
       >
@@ -66,15 +79,15 @@ export const StatCard = memo(function StatCard({
         </div>
         <div className="space-y-0.5 md:space-y-1">
           <div
-            className={`text-xl md:text-3xl font-display font-extrabold tracking-tight leading-none ${
-              isActive ? 'text-primary-foreground' : 'text-zinc-900 dark:text-zinc-100'
+            className={`text-xl md:text-3xl font-display font-extrabold tabular-nums tracking-tight leading-none ${
+              isActive ? 'text-primary-foreground' : 'text-foreground'
             }`}
           >
-            <StatValue value={value} status={status} />
+            <StatValue value={value} status={status} language={i18n.language} />
           </div>
           <div
             className={`text-xs font-black uppercase tracking-widest leading-none ${
-              isActive ? 'text-primary-foreground/90' : 'text-zinc-400'
+              isActive ? 'text-primary-foreground/90' : 'text-muted-foreground'
             }`}
           >
             {label}
@@ -85,11 +98,11 @@ export const StatCard = memo(function StatCard({
         <button
           type="button"
           onClick={onRetry}
-          aria-label={t('buttons.tryAgain')}
+          aria-label={t('buttons.tryAgain', { ns: 'common' })}
           className={`absolute top-2 end-2 inline-flex h-11 w-11 items-center justify-center rounded-xl transition-colors ${
             isActive
               ? 'text-primary-foreground hover:bg-white/20'
-              : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+              : 'text-muted-foreground hover:bg-accent hover:text-foreground'
           }`}
         >
           <RotateCw size={18} aria-hidden="true" />

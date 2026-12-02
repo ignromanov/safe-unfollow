@@ -11,6 +11,16 @@ import {
 import { INTENT_PATHS } from '../src/config/intent-pages.js';
 import { LEGAL_PATHS } from '../src/config/legal-pages.js';
 import { shippedNoindexRoutes, type NoindexRoutes } from '../scripts/noindex-routes.js';
+import { WEBSITE_ID } from '../src/config/entity.js';
+import {
+  SEARCH_IMAGE_HEIGHT,
+  SEARCH_IMAGE_PATH,
+  SEARCH_IMAGE_WIDTH,
+  SOCIAL_CARD_ALT,
+  SOCIAL_CARD_HEIGHT,
+  SOCIAL_CARD_PATH,
+  SOCIAL_CARD_WIDTH,
+} from '../src/config/preview-images.js';
 
 const BASE_URL = 'https://safeunfollow.app';
 
@@ -181,7 +191,11 @@ export function applyRobotsMeta(html: string, basePath: string, noindex: Noindex
         'index.html, or move this rewrite to wherever the tag now comes from.'
     );
   }
-  const content = noindex.matches(basePath) ? 'noindex, follow' : 'index, follow';
+  // `max-image-preview:large` is what Google's Discover and large web previews are gated on, and
+  // Bing treats it as a directive. A noindex page has no preview to size, so it keeps its value.
+  const content = noindex.matches(basePath)
+    ? 'noindex, follow'
+    : 'index, follow, max-image-preview:large';
   return html.replace(anchor, `<meta name="robots" content="${content}" />`);
 }
 
@@ -217,6 +231,60 @@ const _LANGUAGE_FONT_SUBSETS: Record<SupportedLanguage, string[]> = {
 // Suppress unused variable warning - kept for documentation
 void _LANGUAGE_FONT_SUBSETS;
 
+/** A page a search result can land on: neither noindex nor the not-found page. */
+function isLandingPage(noindex: NoindexRoutes, basePath: string, route: string): boolean {
+  return !noindex.matches(basePath) && !/(^|\/)404$/.test(route);
+}
+
+/**
+ * The alt text for the social card, and the page's WebPage node naming its search image.
+ *
+ * The node is emitted here and not from a React component: the entry chunk has no bytes to spare,
+ * and a script outside #root cannot cause a hydration mismatch. Its @id is the canonical plus
+ * #webpage, which is also the id IntentPage.tsx gives its own WebPage node, so the two join
+ * instead of competing.
+ */
+function previewImageTags(page: {
+  canonicalUrl: string;
+  title: string | undefined;
+  lang: string;
+  withWebPage: boolean;
+}): string {
+  const alts = `
+    <meta property="og:image:alt" content="${escapeHtml(SOCIAL_CARD_ALT)}"/>
+    <meta name="twitter:image:alt" content="${escapeHtml(SOCIAL_CARD_ALT)}"/>`;
+  if (!page.withWebPage) return alts;
+  // A landing page without a title is a defect to fail on, not to paper over: the node's name
+  // is the page's title, and a generic stand-in would publish a keyword phrase as our entity.
+  if (!page.title) {
+    throw new Error(
+      `ssg-meta-injector: ${page.canonicalUrl} (lang ${page.lang}) has no meta title, so its ` +
+        `WebPage node would have no name. Add one to src/locales/${page.lang}/meta.json.`
+    );
+  }
+  const node = jsonLdForHead({
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${page.canonicalUrl}#webpage`,
+    url: page.canonicalUrl,
+    name: page.title,
+    inLanguage: page.lang,
+    isPartOf: { '@id': WEBSITE_ID },
+    primaryImageOfPage: {
+      '@type': 'ImageObject',
+      url: `${BASE_URL}${SEARCH_IMAGE_PATH}`,
+      width: SEARCH_IMAGE_WIDTH,
+      height: SEARCH_IMAGE_HEIGHT,
+    },
+  });
+  return `${alts}\n    <script type="application/ld+json">${node}</script>`;
+}
+
+/** JSON for an inline <script>: `<` is escaped so a string can never close the tag. */
+function jsonLdForHead(node: Record<string, unknown>): string {
+  return JSON.stringify(node).replace(/</g, '\\u003c');
+}
+
 function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')
@@ -229,10 +297,9 @@ function escapeHtml(text: string): string {
  * Special meta tags for 404 page (not in meta.json)
  */
 const NOT_FOUND_META: Record<string, string> = {
-  title: 'Page Not Found | Instagram Unfollow Tracker',
+  title: 'Page Not Found | SafeUnfollow.app',
   description: "The page you're looking for doesn't exist. It might have been moved or deleted.",
   ogTitle: 'Page Not Found',
-  keywords: '404, not found, instagram unfollow tracker',
   twitterDescription: "The page you're looking for doesn't exist.",
 };
 
@@ -306,7 +373,6 @@ export async function injectLocalizedMeta(
   const metaTags = loadMetaJson(currentLang, rootDir, normalizedRoute);
   const escapedTitle = escapeHtml(metaTags.title || 'Instagram Unfollowers');
   const escapedDescription = escapeHtml(metaTags.description || '');
-  const escapedKeywords = escapeHtml(metaTags.keywords || '');
   const escapedOgTitle = escapeHtml(metaTags.ogTitle || metaTags.title || '');
   const escapedTwitterDesc = escapeHtml(metaTags.twitterDescription || metaTags.description || '');
   const localeCode = getLocaleCode(currentLang);
@@ -352,6 +418,15 @@ export async function injectLocalizedMeta(
     .map(href => `<link rel="modulepreload" crossorigin href="${href}">`)
     .join('\n    ');
 
+  const noindexRoutes = readNoindexRoutes(rootDir);
+  const imageTags = previewImageTags({
+    canonicalUrl,
+    title: metaTags.title,
+    lang: currentLang,
+    // A noindex page has no thumbnail to steer; the 404 page is nobody's landing page.
+    withWebPage: isLandingPage(noindexRoutes, basePath, normalizedRoute),
+  });
+
   // SEO tags to inject before </head>
   const seoTags = `
     <!-- SSG SEO: canonical, hreflang, og:locale -->
@@ -362,10 +437,12 @@ export async function injectLocalizedMeta(
     ${alternateLocales}
     <!-- SSG i18n: preload locale chunks for the entry bundle -->
     ${preloadTags}
+    ${imageTags}
   `;
 
-  // OG image URL - static image for all languages (no per-locale image endpoint)
-  const ogImageUrl = `${BASE_URL}/og-image.png`;
+  // OG image URL - static image for all languages (no per-locale image endpoint). The file name
+  // is versioned because every cache that shows it is keyed by URL: see config/preview-images.ts.
+  const ogImageUrl = `${BASE_URL}${SOCIAL_CARD_PATH}`;
 
   // Replace all meta tags in HTML
   let html = renderedHTML;
@@ -388,13 +465,7 @@ export async function injectLocalizedMeta(
 
   // 2a. Make <meta name="robots"> agree with the X-Robots-Tag header for this path (GH#257).
   // Unlike its neighbours this one throws when its anchor is absent — see applyRobotsMeta.
-  html = applyRobotsMeta(html, basePath, readNoindexRoutes(rootDir));
-
-  // 3. Replace <meta name="keywords">
-  html = html.replace(
-    /<meta\s+name="keywords"\s+content="[^"]*"/,
-    `<meta name="keywords" content="${escapedKeywords}"`
-  );
+  html = applyRobotsMeta(html, basePath, noindexRoutes);
 
   // 4. Replace <meta property="og:title">
   html = html.replace(
@@ -413,6 +484,16 @@ export async function injectLocalizedMeta(
     /<meta\s+property="og:image"\s+content="[^"]*"/,
     `<meta property="og:image" content="${ogImageUrl}"`
   );
+  html = html.replace(
+    /<meta\s+property="og:image:width"\s+content="[^"]*"/,
+    `<meta property="og:image:width" content="${SOCIAL_CARD_WIDTH}"`
+  );
+  html = html.replace(
+    /<meta\s+property="og:image:height"\s+content="[^"]*"/,
+    `<meta property="og:image:height" content="${SOCIAL_CARD_HEIGHT}"`
+  );
+  // The alt tags are written once, in seoTags; drop any the shell carries so a page never has two.
+  html = html.replace(/<meta\s+(?:property="og:image:alt"|name="twitter:image:alt")[^>]*>\s*/g, '');
 
   // 7. Replace <meta property="og:url">
   html = html.replace(

@@ -60,10 +60,10 @@ export function DesktopDropZone({
             className="mx-auto mb-6 h-16 w-16 animate-spin text-primary-strong"
             aria-hidden="true"
           />
-          <h3 className="text-2xl font-bold text-zinc-900 dark:text-white md:text-3xl">
+          <h3 className="font-display text-2xl font-bold text-foreground md:text-3xl">
             {t('zone.processing')}
           </h3>
-          <p className="font-medium text-zinc-500">{t('zone.processingHint')}</p>
+          <p className="font-medium text-muted-foreground">{t('zone.processingHint')}</p>
         </div>
       ) : (
         <div className="text-center">
@@ -84,7 +84,7 @@ export function DesktopDropZone({
               ${
                 isDragOver
                   ? 'rotate-12 bg-primary text-primary-foreground'
-                  : 'bg-zinc-100 text-zinc-400 group-hover:rotate-6 group-hover:bg-primary group-hover:text-primary-foreground dark:bg-zinc-800'
+                  : 'bg-muted text-muted-foreground group-hover:rotate-6 group-hover:bg-primary group-hover:text-primary-foreground'
               }
             `}
           >
@@ -92,10 +92,10 @@ export function DesktopDropZone({
           </div>
 
           {/* Upload prompt */}
-          <h3 className="mb-4 text-xl font-bold text-zinc-900 dark:text-white md:text-4xl">
+          <h3 className="mb-4 font-display text-xl font-bold text-foreground md:text-4xl">
             {t('zone.dropHere')}
           </h3>
-          <p className="mx-auto mb-8 max-w-sm text-sm font-medium text-zinc-500 md:text-lg">
+          <p className="mx-auto mb-8 max-w-sm text-sm font-medium text-muted-foreground md:text-lg">
             {t('zone.orBrowse')}
           </p>
         </div>

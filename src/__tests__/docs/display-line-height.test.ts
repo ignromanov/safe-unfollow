@@ -27,7 +27,7 @@ const UI_ROOT = join(process.cwd(), 'src', 'components', 'ui');
  * owner" item 7.
  */
 const BELOW_FLOOR = ['leading-none', 'leading-tight'];
-const TITLE_PRIMITIVES = ['dialog.tsx', 'alert-dialog.tsx'];
+const TITLE_PRIMITIVES = ['dialog.tsx', 'sheet.tsx'];
 
 describe('the dialog primitives clear the measured line-height floor', () => {
   it.each(TITLE_PRIMITIVES)('%s carries no sub-floor leading utility', file => {
