@@ -29,7 +29,7 @@ handful of third parties, and the canonical policy names what each one receives:
 | Umami | page views, product events, and measurements of the export you load — how many accounts it holds and how large the file is. No personal identifiers, no usernames, nothing read from inside the archive. Runs on our own server at OVHcloud in Canada; location is stored as country only, and records are kept 25 months | every page |
 | OVHcloud (Canada) | the disk our analytics server runs on — the Umami database lives there | every page |
 | Google Analytics 4 | page views, referral source, coarse location and `_ga` cookies (consent-gated in EEA/UK/CH; Google Signals off; cleared by "Don't Track Me"). Never receives anything from your export | every page; none with Pro |
-| Google AdSense | ad requests and advertising cookies, subject to your consent choice | the units we place are on `/upload` and `/results`; Google's own automatic placements can appear on any screen once its script has started; none with Pro |
+| Google AdSense | ad requests and advertising cookies, subject to your consent choice | the units we place are on `/`, `/upload` and `/results`; Google's own automatic placements can appear on any screen once its script has started; none with Pro |
 | Google (Funding Choices) | your consent choice, stored so the banner stops asking | consent regions |
 | Dodo Payments | your email if you buy Pro; your licence key and activation id on activation and checks; on the checkout link, your device class, language and country. Its reply names the buyer; we keep none | Pro only |
 | Tally | the feedback you type, plus your language, the page you sent it from and the site version — and only if you open the form | `/results`, on click |
