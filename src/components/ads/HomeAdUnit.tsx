@@ -3,8 +3,8 @@ import type { ReactElement } from 'react';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { RemoveAdsLink } from '@/components/pro/RemoveAdsLink';
 
-/** The box itself: low on purpose (see HomeAdSlot). */
-export const HOME_AD_MIN_HEIGHT = 100;
+/** The box itself (see HomeAdSlot for why 280). */
+export const HOME_AD_MIN_HEIGHT = 280;
 
 /**
  * The home unit's body, in its own chunk. HomePage is in the entry bundle, and a static

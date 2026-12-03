@@ -61,7 +61,7 @@ describe('HomeAdSlot', () => {
     const html = renderToString(<HomeAdSlot />);
 
     expect(html).toContain('data-home-ad-reserve');
-    expect(html).toMatch(/min-height:\s*132px/);
+    expect(html).toMatch(/min-height:\s*312px/);
     expect(html).not.toContain('adsbygoogle');
     expect(html).not.toContain('data-ad-name');
   });
@@ -73,7 +73,7 @@ describe('HomeAdSlot', () => {
     vi.stubEnv('VITE_DODO_CHECKOUT_URL', 'https://checkout.dodopayments.com/buy/pdt_x');
     vi.stubEnv('VITE_ADSENSE_SLOT_HOME', '444');
 
-    expect(renderToString(<HomeAdSlot />)).toMatch(/min-height:\s*180px/);
+    expect(renderToString(<HomeAdSlot />)).toMatch(/min-height:\s*360px/);
 
     const { container } = render(<HomeAdSlot />);
 

@@ -145,9 +145,11 @@ export function AdSlot({
   }, [name]);
 
   // Counts a viewable slot opportunity, not a filled ad: the container keeps
-  // its reserved height whether or not a fill arrives. AdSense's own impression
-  // count divided by this one is the fill rate, which is the number worth
-  // knowing — so matching Google's count exactly buys no extra decision.
+  // its reserved height until AdSense answers. Since 2026-12-03 an unfilled
+  // answer collapses the slot (styles.css), so a slot that came back empty
+  // before it scrolled into view never counts here. AdSense's impressions
+  // divided by this count therefore reads higher than the true fill rate;
+  // AdSense's own MATCHED_AD_REQUESTS / AD_REQUESTS is the fill rate.
   useAdViewability(containerRef, approaching, reportViewable);
 
   if (!mounted || !eligible || !client || !slot) {
