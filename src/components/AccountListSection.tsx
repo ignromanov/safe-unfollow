@@ -603,17 +603,18 @@ export function AccountListSection({
         </div>
       </div>
 
-      {/* Tail unit. Better Ads measures density over the main content and
-          excludes ads below it, so the position keeps this one out of the
-          worst-case reading. `display` at 100px rather than multiplex: the fixed
-          height preserves the zero-CLS path, and at 26.4% worst-case mobile
-          density there is no slack for a unit that sizes itself. */}
+      {/* Tail unit. `display` at a fixed 280px rather than multiplex: the fixed
+          height preserves the zero-CLS path. It was 100px until 2026-12-03, when
+          it filled ~45% of its requests against ~75% for the 280px /upload unit;
+          an unfilled unit now collapses (styles.css). The 26.4% worst-case mobile
+          ad density this height was once held to was computed in Aug 2026 against
+          a layout since changed, and has not been re-measured at 280px. */}
       {!isSample && (
         <div data-pro-hide="">
           <AdSlot
             name="results_end"
             slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS_END}
-            minHeight={100}
+            minHeight={280}
             footer={<RemoveAdsLink slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS_END} />}
           />
         </div>

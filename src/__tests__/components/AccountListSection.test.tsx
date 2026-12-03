@@ -934,7 +934,7 @@ describe('AccountListSection', () => {
       }
     });
 
-    it('keeps the tail unit low profile — the density ceiling leaves no slack', () => {
+    it('gives the tail unit the 280px box the filled units use', () => {
       vi.stubEnv('VITE_ADSENSE_CLIENT', 'ca-pub-test');
       vi.stubEnv('VITE_ADSENSE_SLOT_RESULTS_END', '333');
       try {
@@ -945,7 +945,7 @@ describe('AccountListSection', () => {
         const reserved = container.querySelector(
           '[data-ad-name="results_end"] [style*="min-height"]'
         ) as HTMLElement;
-        expect(reserved.style.minHeight).toBe('100px');
+        expect(reserved.style.minHeight).toBe('280px');
       } finally {
         vi.unstubAllEnvs();
       }
