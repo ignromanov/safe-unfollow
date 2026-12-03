@@ -5,7 +5,13 @@ import { fileURLToPath } from "url";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vite";
 import { buildConfig } from "./vite/build-config";
-import { buildVersion, citationReleaseDate, scrubPreviewEnv, sourceUrl } from "./vite/build-env";
+import {
+  buildVersion,
+  citationReleaseDate,
+  previewAdPlaceholders,
+  scrubPreviewEnv,
+  sourceUrl,
+} from "./vite/build-env";
 import { pwaConfig } from "./vite/pwa-config";
 import { injectLocalizedMeta } from "./vite/ssg-meta-injector";
 import pkg from "./package.json";
@@ -16,6 +22,7 @@ const __dirname = path.dirname(__filename);
 // Before Vite resolves `import.meta.env`, which it reads from process.env after loading
 // this file. See vite/build-env.ts.
 scrubPreviewEnv(process.env);
+previewAdPlaceholders(process.env);
 
 export default defineConfig({
   // Build version for the Tally feedback hidden field (src/lib/feedback/tally.ts).

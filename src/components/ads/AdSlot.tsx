@@ -67,6 +67,9 @@ const LAZY_ROOT_MARGIN = '400px 0px';
  */
 const MAX_AD_WIDTH = 1200;
 
+/** How long a preview placeholder waits before answering, about as long as a real fill. */
+const PLACEHOLDER_ANSWER_MS = 800;
+
 /**
  * AdSense ad slot.
  *
@@ -100,6 +103,9 @@ export function AdSlot({
   const [approaching, setApproaching] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const pushedRef = useRef(false);
+  // Preview builds only: a sized frame instead of AdSense (vite/build-env.ts).
+  const placeholder = import.meta.env.VITE_AD_PLACEHOLDERS === '1';
+  const [placeholderStatus, setPlaceholderStatus] = useState<'filled' | 'unfilled' | null>(null);
 
   const eligible = Boolean(client) && Boolean(slot) && !isSampleRoute() && !hasProFlag();
 
@@ -135,19 +141,32 @@ export function AdSlot({
   }, [mounted, eligible, approaching]);
 
   useEffect(() => {
-    if (!approaching || !eligible || pushedRef.current || !client) return;
+    if (!approaching || !eligible || !client) return;
+    if (placeholder) {
+      // Answer the way AdSense does, a beat after the request, so the frame and the
+      // unfilled collapse (styles.css) can be judged on a preview. `?ad=unfilled` asks for
+      // the empty answer.
+      const id = window.setTimeout(() => {
+        const unfilled = new URLSearchParams(window.location.search).get('ad') === 'unfilled';
+        setPlaceholderStatus(unfilled ? 'unfilled' : 'filled');
+      }, PLACEHOLDER_ANSWER_MS);
+      return () => window.clearTimeout(id);
+    }
+    if (pushedRef.current) return;
     pushedRef.current = true;
     pushAdSlot(client);
-  }, [approaching, eligible, client]);
+  }, [approaching, eligible, client, placeholder]);
 
   const reportViewable = useCallback(() => {
     analytics.adSlotViewable(name);
   }, [name]);
 
   // Counts a viewable slot opportunity, not a filled ad: the container keeps
-  // its reserved height whether or not a fill arrives. AdSense's own impression
-  // count divided by this one is the fill rate, which is the number worth
-  // knowing — so matching Google's count exactly buys no extra decision.
+  // its reserved height until AdSense answers. Since 2026-12-03 an unfilled
+  // answer collapses the slot (styles.css), so a slot that came back empty
+  // before it scrolled into view never counts here. AdSense's impressions
+  // divided by this count therefore reads higher than the true fill rate;
+  // AdSense's own MATCHED_AD_REQUESTS / AD_REQUESTS is the fill rate.
   useAdViewability(containerRef, approaching, reportViewable);
 
   if (!mounted || !eligible || !client || !slot) {
@@ -222,7 +241,18 @@ export function AdSlot({
             // Multiplex is a different product: it has to declare its format,
             // and it sizes its own grid by design.
             {...(isMultiplex ? { 'data-ad-format': 'autorelaxed' } : {})}
-          />
+            {...(placeholder && placeholderStatus ? { 'data-ad-status': placeholderStatus } : {})}
+          >
+            {/* `placeholder` first: a build-time constant, so production drops the frame. */}
+            {placeholder && placeholderStatus === 'filled' && (
+              <span
+                data-ad-placeholder=""
+                className="flex h-full items-center justify-center border-2 border-dashed border-zinc-400 bg-zinc-100 text-xs text-zinc-600 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+              >
+                {`Ad placeholder · ${name} · ${minHeight}px`}
+              </span>
+            )}
+          </ins>
         )}
       </div>
       {footer}

@@ -692,8 +692,10 @@ html.su-pro [data-ad-name] {
   display: none !important;
 }
 
-/* UploadAdSlot prerenders its 312px reserve outside [data-ad-name]; collapse it before first paint. */
-html.su-pro [data-upload-ad-reserve] {
+/* UploadAdSlot and HomeAdSlot prerender their reserve outside [data-ad-name]; collapse it before
+   first paint. Without the home rule a Pro owner kept an empty box on / (from #393, 2026-12-03). */
+html.su-pro [data-upload-ad-reserve],
+html.su-pro [data-home-ad-reserve] {
   display: none !important;
 }
 
@@ -701,4 +703,16 @@ html.su-pro [data-upload-ad-reserve] {
    hidden before hydration so a prerendered page does not flash it to a Pro owner. */
 html.su-pro [data-pro-hide] {
   display: none !important;
+}
+
+/* AdSense marks a unit it could not fill data-ad-status="unfilled" and draws nothing in it: on
+   2026-12-03 that was 63% of the 100px units' requests and 27% of the 280px /upload unit's.
+   Collapse the slot with its label and "Remove ads" link, and the prerendered reserve around it,
+   so a reader never meets an empty labelled box. Google documents the same treatment for unfilled
+   units. If the slot is on screen when the answer arrives the page shifts; the unit is requested
+   400px before it scrolls in (AdSlot LAZY_ROOT_MARGIN), so the answer usually lands first. */
+[data-ad-name]:has(ins.adsbygoogle[data-ad-status='unfilled']),
+[data-upload-ad-reserve]:has(ins.adsbygoogle[data-ad-status='unfilled']),
+[data-home-ad-reserve]:has(ins.adsbygoogle[data-ad-status='unfilled']) {
+  display: none;
 }

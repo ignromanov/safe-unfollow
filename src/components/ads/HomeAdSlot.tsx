@@ -3,12 +3,14 @@ import { useEffect, useState, type ComponentType, type ReactElement } from 'reac
 import { isExportFeatureEnabled } from '@/lib/export/unlock';
 
 /**
- * The ad box: low on purpose. 100px takes a 320x100 or 320x50 banner on a phone and a
- * 728x90 leaderboard on desktop, on a page visitors leave after a median 2.3 s (Nov 2026).
+ * The ad box, the same height as the /upload and /results units. It started at 100px and
+ * filled 37% of its requests on its first day (2026-12-03), against 73% for the 280px
+ * /upload unit: a 100px box excludes the 300x250 demand. An unfilled unit collapses
+ * (styles.css), so the height costs space only when an ad is there to fill it.
  * Kept equal to HOME_AD_MIN_HEIGHT in HomeAdUnit, which this file must not import
  * statically (that would pull the unit back into the entry chunk).
  */
-const AD_MIN_HEIGHT = 100;
+const AD_MIN_HEIGHT = 280;
 
 /** The box plus its label line and margin (~20px) and the `mt-3` the unit opens with. */
 const RESERVED_HEIGHT = AD_MIN_HEIGHT + 32;

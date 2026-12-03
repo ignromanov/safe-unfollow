@@ -381,7 +381,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             </p>
           </div>
           <p className="text-muted-foreground mt-4">
-            Four of those ad units are ours: one on the home page, one on the upload screen and two
+            Three of those ad units are ours: one on the home page, one on the upload screen and one
             on the results screen. Google also serves placements of its own choosing, which can
             appear on any screen once its script is running — including a full-screen ad shown
             between pages. We do not select those and cannot list them here.

@@ -603,26 +603,10 @@ export function AccountListSection({
         </div>
       </div>
 
-      {/* Tail unit. Better Ads measures density over the main content and
-          excludes ads below it, so the position keeps this one out of the
-          worst-case reading. `display` at 100px rather than multiplex: the fixed
-          height preserves the zero-CLS path, and at 26.4% worst-case mobile
-          density there is no slack for a unit that sizes itself. */}
-      {!isSample && (
-        <div data-pro-hide="">
-          <AdSlot
-            name="results_end"
-            slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS_END}
-            minHeight={100}
-            footer={<RemoveAdsLink slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS_END} />}
-          />
-        </div>
-      )}
-
-      {/* Reciprocity ordering: after the value and behind the paid tail ad,
-          not before the list. Has no dismiss — asking what to build next isn't
-          a repeatable annoyance — and carries its own disclosure notice instead
-          of a close control. Delivers quietly without competing with primary CTAs. */}
+      {/* Reciprocity ordering: after the value, not before the list. Has no
+          dismiss — asking what to build next isn't a repeatable annoyance — and
+          carries its own disclosure notice instead of a close control. Delivers
+          quietly without competing with primary CTAs. */}
       <FeedbackPrompt isSample={isSample} />
     </div>
   );

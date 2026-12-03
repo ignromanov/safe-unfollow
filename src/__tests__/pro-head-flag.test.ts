@@ -191,12 +191,15 @@ describe('styles.css under the Pro flag', () => {
     expect(css).toMatch(/html\.su-pro \[data-ad-name\]\s*\{\s*display:\s*none !important;\s*\}/);
   });
 
-  // UploadAdSlot prerenders an empty 312px box outside [data-ad-name] (UploadAdSlot.tsx). A Pro
-  // owner would otherwise keep a blank hole on /upload after AdSlot correctly renders nothing.
-  it('collapses the prerendered /upload reserve too', () => {
-    const css = readFileSync(resolve(ROOT, 'src/styles.css'), 'utf-8');
-    expect(css).toMatch(
-      /html\.su-pro \[data-upload-ad-reserve\]\s*\{\s*display:\s*none !important;\s*\}/
-    );
-  });
+  // Both prerender their reserve outside [data-ad-name] (UploadAdSlot.tsx, HomeAdSlot.tsx). A Pro
+  // owner would otherwise keep a blank box after AdSlot correctly renders nothing.
+  it.each(['data-upload-ad-reserve', 'data-home-ad-reserve'])(
+    'collapses the prerendered [%s] too',
+    attr => {
+      const css = readFileSync(resolve(ROOT, 'src/styles.css'), 'utf-8');
+      expect(css).toMatch(
+        new RegExp(`html\\.su-pro \\[${attr}\\][^{]*\\{\\s*display:\\s*none !important;`)
+      );
+    }
+  );
 });
