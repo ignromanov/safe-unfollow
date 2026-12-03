@@ -710,9 +710,16 @@ html.su-pro [data-pro-hide] {
    Collapse the slot with its label and "Remove ads" link, and the prerendered reserve around it,
    so a reader never meets an empty labelled box. Google documents the same treatment for unfilled
    units. If the slot is on screen when the answer arrives the page shifts; the unit is requested
-   400px before it scrolls in (AdSlot LAZY_ROOT_MARGIN), so the answer usually lands first. */
+   400px before it scrolls in (AdSlot LAZY_ROOT_MARGIN), so the answer usually lands first.
+   AdSense zeroes the unit's inline height about a second before it sets the mark (recorded on
+   production 2026-12-03: height 0px at 2.02 s, unfilled at 2.97 s), and in that second the label
+   and "Remove ads" stood over nothing. The style match collapses the slot at the first signal.
+   Our own <ins> is rendered at a fixed nonzero height, so it never matches on its own. */
 [data-ad-name]:has(ins.adsbygoogle[data-ad-status='unfilled']),
 [data-upload-ad-reserve]:has(ins.adsbygoogle[data-ad-status='unfilled']),
-[data-home-ad-reserve]:has(ins.adsbygoogle[data-ad-status='unfilled']) {
+[data-home-ad-reserve]:has(ins.adsbygoogle[data-ad-status='unfilled']),
+[data-ad-name]:has(ins.adsbygoogle[style*='height: 0px']),
+[data-upload-ad-reserve]:has(ins.adsbygoogle[style*='height: 0px']),
+[data-home-ad-reserve]:has(ins.adsbygoogle[style*='height: 0px']) {
   display: none;
 }
