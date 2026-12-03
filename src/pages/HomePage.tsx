@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 
+import { HomeAdSlot } from '@/components/ads/HomeAdSlot';
 import { FAQSection } from '@/components/FAQSection';
 import { FooterCTA } from '@/components/FooterCTA';
 import { Hero } from '@/components/Hero';
@@ -61,6 +62,7 @@ export function Component() {
   return (
     <>
       <Hero hasData={hasResults} />
+      <HomeAdSlot />
       <HowToSection />
       <FAQSection />
       <FooterCTA />
