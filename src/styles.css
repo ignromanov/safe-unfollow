@@ -692,8 +692,10 @@ html.su-pro [data-ad-name] {
   display: none !important;
 }
 
-/* UploadAdSlot prerenders its 312px reserve outside [data-ad-name]; collapse it before first paint. */
-html.su-pro [data-upload-ad-reserve] {
+/* UploadAdSlot and HomeAdSlot prerender their reserve outside [data-ad-name]; collapse it before
+   first paint. Without the home rule a Pro owner kept an empty box on / (from #393, 2026-12-03). */
+html.su-pro [data-upload-ad-reserve],
+html.su-pro [data-home-ad-reserve] {
   display: none !important;
 }
 
