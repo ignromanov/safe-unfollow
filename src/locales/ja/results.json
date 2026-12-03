@@ -53,7 +53,22 @@
     "removeOne": "{{label}}フィルタを削除",
     "unavailable": "{{label}}。現在の選択では該当するアカウントがありません",
     "addFilterPlain": "{{label}}フィルタを追加",
-    "removeFilterPlain": "{{label}}フィルタを削除"
+    "removeFilterPlain": "{{label}}フィルタを削除",
+    "showHints": "説明を表示",
+    "hideHints": "説明を隠す",
+    "hints": {
+      "followers": "あなたをフォロー中",
+      "following": "あなたがフォロー中",
+      "mutuals": "お互いにフォロー中",
+      "notFollowingBack": "フォロー中・相手は未フォロー",
+      "notFollowedBack": "フォロワー・自分は未フォロー",
+      "unfollowed": "あなたが最近フォロー解除",
+      "pending": "承認待ちの送信リクエスト",
+      "permanent": "拒否またはブロックされた申請",
+      "restricted": "あなたが制限したアカウント",
+      "close": "親しい友達リストの相手",
+      "dismissed": "非表示にしたおすすめ"
+    }
   },
   "badges": {
     "followers": "フォロワー",

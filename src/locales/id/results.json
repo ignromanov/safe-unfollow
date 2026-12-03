@@ -53,7 +53,22 @@
     "removeOne": "Hapus filter {{label}}",
     "unavailable": "{{label}} — tidak ada akun dengan pilihan saat ini",
     "addFilterPlain": "Tambah filter {{label}}",
-    "removeFilterPlain": "Hapus filter {{label}}"
+    "removeFilterPlain": "Hapus filter {{label}}",
+    "showHints": "Arti filter",
+    "hideHints": "Sembunyikan arti",
+    "hints": {
+      "followers": "Akun yang mengikuti Anda",
+      "following": "Akun yang Anda ikuti",
+      "mutuals": "Anda saling mengikuti",
+      "notFollowingBack": "Anda ikuti, mereka tidak",
+      "notFollowedBack": "Mereka ikuti, Anda tidak",
+      "unfollowed": "Akun yang Anda berhenti ikuti",
+      "pending": "Permintaan Anda masih menunggu",
+      "permanent": "Permintaan ditolak atau diblokir",
+      "restricted": "Akun yang Anda batasi",
+      "close": "Di daftar Teman Dekat Anda",
+      "dismissed": "Saran yang Anda tolak"
+    }
   },
   "badges": {
     "followers": "Pengikut",

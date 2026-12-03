@@ -53,7 +53,22 @@
     "removeOne": "Retirer le filtre {{label}}",
     "unavailable": "{{label}} — aucun compte avec la sélection actuelle",
     "addFilterPlain": "Ajouter le filtre {{label}}",
-    "removeFilterPlain": "Retirer le filtre {{label}}"
+    "removeFilterPlain": "Retirer le filtre {{label}}",
+    "showHints": "Explications",
+    "hideHints": "Masquer l'aide",
+    "hints": {
+      "followers": "Comptes qui vous suivent",
+      "following": "Comptes que vous suivez",
+      "mutuals": "Vous vous suivez mutuellement",
+      "notFollowingBack": "Vous suivez, pas eux",
+      "notFollowedBack": "Ils suivent, pas vous",
+      "unfollowed": "Comptes dont vous vous êtes désabonné",
+      "pending": "Vos demandes en attente",
+      "permanent": "Demandes refusées ou bloquées",
+      "restricted": "Comptes que vous avez restreints",
+      "close": "Dans vos Amis proches",
+      "dismissed": "Suggestions que vous avez ignorées"
+    }
   },
   "badges": {
     "followers": "Abonnés",

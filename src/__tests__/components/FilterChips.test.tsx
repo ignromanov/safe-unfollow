@@ -728,4 +728,47 @@ describe('FilterChips Component', () => {
       expect(screen.getByText(resultsEN.badges.notFollowingBack)).toBeInTheDocument();
     });
   });
+
+  describe('inline hints toggle (Hybrid A)', () => {
+    it('shows per-chip hints by default and wires aria-describedby', () => {
+      render(<FilterChips {...defaultProps} />);
+
+      const toggle = screen.getByRole('button', { name: resultsEN.filters.hideHints });
+      expect(toggle).toHaveAttribute('aria-pressed', 'true');
+      expect(toggle).toHaveClass('min-h-11');
+
+      const hint = screen.getByText(resultsEN.filters.hints.unfollowed);
+      const chip = screen.getByRole('button', { name: /Add Recently unfollowed filter/i });
+      expect(hint).toBeInTheDocument();
+      expect(chip).toHaveAttribute('aria-describedby', hint.id);
+    });
+
+    it('hides and restores hints via the sheet-level toggle without touching selectedFilters', () => {
+      render(<FilterChips {...defaultProps} />);
+
+      const hideBtn = screen.getByRole('button', { name: resultsEN.filters.hideHints });
+      fireEvent.click(hideBtn);
+
+      expect(defaultProps.onFiltersChange).not.toHaveBeenCalled();
+      expect(screen.queryByText(resultsEN.filters.hints.unfollowed)).not.toBeInTheDocument();
+      const chip = screen.getByRole('button', { name: /Add Recently unfollowed filter/i });
+      expect(chip).not.toHaveAttribute('aria-describedby');
+
+      const showBtn = screen.getByRole('button', { name: resultsEN.filters.showHints });
+      expect(showBtn).toHaveAttribute('aria-pressed', 'false');
+      fireEvent.click(showBtn);
+
+      expect(screen.getByText(resultsEN.filters.hints.unfollowed)).toBeInTheDocument();
+    });
+
+    it('shows hints inside expanded empty categories too and hides them when toggled off', () => {
+      render(<FilterChips {...defaultProps} />);
+
+      fireEvent.click(screen.getByRole('button', { name: /Empty Categories/i }));
+      expect(screen.getByText(resultsEN.filters.hints.dismissed)).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: resultsEN.filters.hideHints }));
+      expect(screen.queryByText(resultsEN.filters.hints.dismissed)).not.toBeInTheDocument();
+    });
+  });
 });

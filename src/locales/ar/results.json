@@ -53,7 +53,22 @@
     "removeOne": "إزالة فلتر {{label}}",
     "unavailable": "{{label}}. لا توجد حسابات ضمن التحديد الحالي",
     "addFilterPlain": "إضافة فلتر {{label}}",
-    "removeFilterPlain": "إزالة فلتر {{label}}"
+    "removeFilterPlain": "إزالة فلتر {{label}}",
+    "showHints": "شرح الفلاتر",
+    "hideHints": "إخفاء الشرح",
+    "hints": {
+      "followers": "حسابات تتابعك",
+      "following": "حسابات تتابعها أنت",
+      "mutuals": "تتابعان بعضكما",
+      "notFollowingBack": "تتابعهم ولا يتابعونك",
+      "notFollowedBack": "يتابعونك ولا تتابعهم",
+      "unfollowed": "حسابات ألغيت متابعتها أنت",
+      "pending": "طلباتك بانتظار الرد",
+      "permanent": "طلبات مرفوضة أو محظورة",
+      "restricted": "حسابات قيّدتها أنت",
+      "close": "في قائمة أصدقائك المقرّبين",
+      "dismissed": "اقتراحات أخفيتها أنت"
+    }
   },
   "badges": {
     "followers": "المتابعون",

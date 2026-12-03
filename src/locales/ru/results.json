@@ -53,7 +53,22 @@
     "removeOne": "Убрать фильтр «{{label}}»",
     "unavailable": "«{{label}}» — нет аккаунтов при текущем выборе",
     "addFilterPlain": "Добавить фильтр «{{label}}»",
-    "removeFilterPlain": "Убрать фильтр «{{label}}»"
+    "removeFilterPlain": "Убрать фильтр «{{label}}»",
+    "showHints": "Пояснения",
+    "hideHints": "Скрыть пояснения",
+    "hints": {
+      "followers": "Подписаны на тебя",
+      "following": "На кого подписан(а) ты",
+      "mutuals": "Подписаны друг на друга",
+      "notFollowingBack": "Ты подписан(а), они — нет",
+      "notFollowedBack": "Они подписаны, ты — нет",
+      "unfollowed": "От кого отписался(ась) ты",
+      "pending": "Твои заявки ждут ответа",
+      "permanent": "Заявки отклонили или скрыли",
+      "restricted": "Кого ты ограничил(а)",
+      "close": "В твоих «Близких друзьях»",
+      "dismissed": "Рекомендации, что ты скрыл(а)"
+    }
   },
   "badges": {
     "followers": "Подписчики",

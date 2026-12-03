@@ -53,7 +53,22 @@
     "removeOne": "Remove {{label}} filter",
     "unavailable": "{{label}} — no accounts with your current selection",
     "addFilterPlain": "Add {{label}} filter",
-    "removeFilterPlain": "Remove {{label}} filter"
+    "removeFilterPlain": "Remove {{label}} filter",
+    "showHints": "What each means",
+    "hideHints": "Hide meanings",
+    "hints": {
+      "followers": "People who follow you",
+      "following": "People you follow",
+      "mutuals": "You follow each other",
+      "notFollowingBack": "You follow, they don’t",
+      "notFollowedBack": "They follow, you don’t",
+      "unfollowed": "Accounts you unfollowed",
+      "pending": "Your sent requests waiting",
+      "permanent": "Declined or blocked requests",
+      "restricted": "Accounts you restricted",
+      "close": "On your Close Friends list",
+      "dismissed": "Suggestions you dismissed"
+    }
   },
   "badges": {
     "followers": "Followers",

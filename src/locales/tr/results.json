@@ -53,7 +53,22 @@
     "removeOne": "{{label}} filtresini kaldır",
     "unavailable": "{{label}} — mevcut seçimle eşleşen hesap yok",
     "addFilterPlain": "{{label}} filtresi ekle",
-    "removeFilterPlain": "{{label}} filtresini kaldır"
+    "removeFilterPlain": "{{label}} filtresini kaldır",
+    "showHints": "Açıklamalar",
+    "hideHints": "Açıklamaları gizle",
+    "hints": {
+      "followers": "Seni takip eden hesaplar",
+      "following": "Takip ettiğin hesaplar",
+      "mutuals": "Birbirinizi takip ediyorsunuz",
+      "notFollowingBack": "Sen takip ediyorsun, o değil",
+      "notFollowedBack": "O takip ediyor, sen değil",
+      "unfollowed": "Takibi bıraktığın hesaplar",
+      "pending": "Bekleyen gönderdiğin istekler",
+      "permanent": "Reddedilen veya engellenen istekler",
+      "restricted": "Kısıtladığın hesaplar",
+      "close": "Yakın Arkadaşlar listendekiler",
+      "dismissed": "Reddettiğin öneriler"
+    }
   },
   "badges": {
     "followers": "Takipçiler",
