@@ -356,4 +356,51 @@ describe('AdSlot', () => {
     // the browser-equivalent name resolution actually lands on the element.
     expect(screen.getByRole('group', { name: 'Advertisement' })).toBeInTheDocument();
   });
+  describe('preview placeholder (VITE_AD_PLACEHOLDERS, preview builds only)', () => {
+    beforeEach(() => {
+      vi.stubEnv('VITE_AD_PLACEHOLDERS', '1');
+    });
+
+    it('draws a sized frame where the ad goes and never loads AdSense', () => {
+      const { container } = render(<AdSlot name="home" slot={SLOT} minHeight={280} />);
+      scrollIntoView();
+      act(() => {
+        vi.advanceTimersByTime(800);
+      });
+
+      expect(pushAdSlot).not.toHaveBeenCalled();
+      const ins = container.querySelector('ins.adsbygoogle') as HTMLElement;
+      expect(ins.getAttribute('data-ad-status')).toBe('filled');
+      expect(ins.style.height).toBe('280px');
+      expect(ins.textContent).toBe('Ad placeholder · home · 280px');
+    });
+
+    it('answers unfilled on ?ad=unfilled, so the collapse rule can be seen', () => {
+      window.history.pushState({}, '', '/?ad=unfilled');
+      const { container } = render(<AdSlot name="home" slot={SLOT} minHeight={280} />);
+      scrollIntoView();
+      act(() => {
+        vi.advanceTimersByTime(800);
+      });
+
+      const ins = container.querySelector('ins.adsbygoogle') as HTMLElement;
+      expect(ins.getAttribute('data-ad-status')).toBe('unfilled');
+      expect(container.querySelector('[data-ad-placeholder]')).toBeNull();
+    });
+
+    it('stays out of a build without the flag', () => {
+      vi.stubEnv('VITE_AD_PLACEHOLDERS', '');
+      const { container } = render(<AdSlot name="home" slot={SLOT} />);
+      scrollIntoView();
+      act(() => {
+        vi.advanceTimersByTime(800);
+      });
+
+      expect(pushAdSlot).toHaveBeenCalledTimes(1);
+      expect(container.querySelector('[data-ad-placeholder]')).toBeNull();
+      expect(container.querySelector('ins.adsbygoogle')?.hasAttribute('data-ad-status')).toBe(
+        false
+      );
+    });
+  });
 });

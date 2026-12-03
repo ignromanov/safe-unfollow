@@ -43,6 +43,33 @@ export function scrubPreviewEnv(env: Env): void {
   }
 }
 
+/** Every ad unit's slot variable. A preview fills each one, or that unit renders nothing. */
+export const AD_SLOT_VARS = [
+  'VITE_ADSENSE_SLOT_HOME',
+  'VITE_ADSENSE_SLOT_RESULTS',
+  'VITE_ADSENSE_SLOT_UPLOAD',
+] as const;
+
+/**
+ * Shows a sized frame in every ad slot of a preview build, in place of AdSense.
+ *
+ * A preview has no AdSense ids, so every unit rendered nothing and a layout change around an ad
+ * could not be seen before release (operator, 2026-12-03). Real ids would not help: workers.dev
+ * is not a site on the AdSense account, and our own clicks and views there are invalid traffic.
+ * So the build replaces whatever ids it inherited with placeholder values and sets
+ * `VITE_AD_PLACEHOLDERS`; `AdSlot` then draws the frame and never loads adsbygoogle.js.
+ * Main and local builds are left alone.
+ *
+ * Mutates `env` in place, like `scrubPreviewEnv`.
+ */
+export function previewAdPlaceholders(env: Env): void {
+  const branch = env.WORKERS_CI_BRANCH;
+  if (!branch || branch === PRODUCTION_BRANCH) return;
+  env.VITE_AD_PLACEHOLDERS = '1';
+  env.VITE_ADSENSE_CLIENT = 'ca-pub-preview';
+  for (const name of AD_SLOT_VARS) env[name] = 'preview';
+}
+
 /**
  * `date-released` from `CITATION.cff`, the one place the release date is written. Published as
  * `SoftwareApplication.dateModified` (src/components/OrganizationSchema.tsx), so the JSON-LD
