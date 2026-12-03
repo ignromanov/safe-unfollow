@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Component as HomePage } from '@/pages/HomePage';
@@ -209,28 +209,48 @@ describe('HomePage', () => {
   });
 
   describe('ad placements', () => {
-    // The landing page carries no ad unit, and the choice is not about this
-    // unit's own earnings. `adsbygoogle.js` is injected once per SPA session by
-    // whichever AdSlot first nears the viewport (ads/loader.ts, AdSlot.tsx), and
-    // from then on Google's Auto ads — the full-screen vignette included — may
-    // render on any route, including `/upload`, which declares no slot. So a
-    // modest banner here is not on the menu: igniting the script on `/` opts the
-    // landing page into the whole auto suite before a visitor has decided to
-    // trust the tool.
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    // One low unit between the hero and the HowTo section, run as a test by the operator
+    // from 2026-12-03. It is also the ignition: once it nears the viewport, adsbygoogle.js
+    // loads and Google's Auto ads may serve on the landing page too. That is why the page
+    // carried no unit from 2026-08-31 to 2026-12-03
+    // (.conclave/.claude/analytics/2026-08-31-adsense-ignition-and-the-vignette-date.md).
+    // Sizing and the revert reads: .conclave/.claude/analytics/2026-12-03-homepage-views-and-ad-sizing.md
     //
-    // What was given up is real: this unit reached 0.52% of `/` visits (35 of
-    // 6,684 in a week) where the results units reach 72.4%, and placing it where
-    // it would serve projected roughly +$20-30/month against an August AdSense
-    // total of $10.33. It was declined because the gain is measurable within a
-    // week and the cost — export-sale conversions on a rail that netted ~$11 in
-    // its last seven days, n = 2 — is not measurable at all.
-    // See .conclave/.claude/analytics/2026-08-31-adsense-ignition-and-the-vignette-date.md
-    //
-    // The `home_footer` multiplex went the same way earlier, on its own
-    // measurement: 725 impressions, $0.03, 2.49% viewability. Asserting the
-    // count rather than the absence of a name means neither can reappear here
-    // unnoticed. AdSlot is mocked above so this holds regardless of env.
-    it('should mount no AdSlot at all', () => {
+    // Asserting the count, not just the name, keeps a second unit (the deleted
+    // `home_footer` multiplex, say) from reappearing here unnoticed. AdSlot is mocked
+    // above and ignores configuration; HomeAdSlot's own env gate is what the stubs open.
+    it('mounts exactly one AdSlot, "home", between the hero and the HowTo section', async () => {
+      vi.stubEnv('VITE_ADSENSE_CLIENT', 'ca-pub-test');
+      vi.stubEnv('VITE_ADSENSE_SLOT_HOME', '555');
+
+      const { container } = render(<HomePage />);
+
+      // The unit's code is fetched after hydration (HomeAdSlot), so it arrives a tick later.
+      const units = await waitFor(() => {
+        const found = container.querySelectorAll('[data-ad-name]');
+        expect(found).toHaveLength(1);
+        return found;
+      });
+      expect(units[0].getAttribute('data-ad-name')).toBe('home');
+
+      const hero = screen.getByTestId('hero');
+      const howTo = screen.getByTestId('how-to-section');
+      expect(
+        hero.compareDocumentPosition(units[0]) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+      expect(
+        units[0].compareDocumentPosition(howTo) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    });
+
+    it('mounts no unit while the home slot is unconfigured', () => {
+      vi.stubEnv('VITE_ADSENSE_CLIENT', 'ca-pub-test');
+      vi.stubEnv('VITE_ADSENSE_SLOT_HOME', '');
+
       const { container } = render(<HomePage />);
 
       expect(container.querySelectorAll('[data-ad-name]')).toHaveLength(0);
