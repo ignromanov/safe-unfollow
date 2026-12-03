@@ -7,8 +7,6 @@ interface ImportMetaEnv {
   readonly VITE_ADSENSE_SLOT_HOME?: string;
   /** AdSense ad unit slot ID for the Results placement. */
   readonly VITE_ADSENSE_SLOT_RESULTS?: string;
-  /** AdSense ad unit slot ID for the unit at the end of Results. */
-  readonly VITE_ADSENSE_SLOT_RESULTS_END?: string;
   /** AdSense ad unit slot ID for the `/upload` body, where the NordVPN block was. */
   readonly VITE_ADSENSE_SLOT_UPLOAD?: string;
   /**

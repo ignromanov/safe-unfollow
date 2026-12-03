@@ -603,27 +603,10 @@ export function AccountListSection({
         </div>
       </div>
 
-      {/* Tail unit. `display` at a fixed 280px rather than multiplex: the fixed
-          height preserves the zero-CLS path. It was 100px until 2026-12-03, when
-          it filled ~45% of its requests against ~75% for the 280px /upload unit;
-          an unfilled unit now collapses (styles.css). The 26.4% worst-case mobile
-          ad density this height was once held to was computed in Aug 2026 against
-          a layout since changed, and has not been re-measured at 280px. */}
-      {!isSample && (
-        <div data-pro-hide="">
-          <AdSlot
-            name="results_end"
-            slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS_END}
-            minHeight={280}
-            footer={<RemoveAdsLink slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS_END} />}
-          />
-        </div>
-      )}
-
-      {/* Reciprocity ordering: after the value and behind the paid tail ad,
-          not before the list. Has no dismiss — asking what to build next isn't
-          a repeatable annoyance — and carries its own disclosure notice instead
-          of a close control. Delivers quietly without competing with primary CTAs. */}
+      {/* Reciprocity ordering: after the value, not before the list. Has no
+          dismiss — asking what to build next isn't a repeatable annoyance — and
+          carries its own disclosure notice instead of a close control. Delivers
+          quietly without competing with primary CTAs. */}
       <FeedbackPrompt isSample={isSample} />
     </div>
   );

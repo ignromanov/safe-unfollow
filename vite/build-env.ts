@@ -47,7 +47,6 @@ export function scrubPreviewEnv(env: Env): void {
 export const AD_SLOT_VARS = [
   'VITE_ADSENSE_SLOT_HOME',
   'VITE_ADSENSE_SLOT_RESULTS',
-  'VITE_ADSENSE_SLOT_RESULTS_END',
   'VITE_ADSENSE_SLOT_UPLOAD',
 ] as const;
 
