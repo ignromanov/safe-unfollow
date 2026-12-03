@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import resultsEN from '@/locales/en/results.json';
 import { SUPPORTED_LANGUAGES } from '@/config/languages';
+import { BADGE_ORDER } from '@/core/badges';
 
 /**
  * Neither list is written by hand. i18next falls back to the key string rather
@@ -25,4 +26,17 @@ describe('results copy parity', () => {
 
     expect(keyPaths(bundle).sort()).toEqual(english);
   });
+
+  it.each(SUPPORTED_LANGUAGES)(
+    'should provide a non-empty filter hint for every badge in %s',
+    async code => {
+      const bundle = (await import(`../../locales/${code}/results.json`)).default;
+      const hints = bundle.filters?.hints as Record<string, string> | undefined;
+
+      expect(hints).toBeDefined();
+      for (const badge of BADGE_ORDER) {
+        expect(hints?.[badge]?.trim().length, `${code}: filters.hints.${badge}`).toBeGreaterThan(0);
+      }
+    }
+  );
 });

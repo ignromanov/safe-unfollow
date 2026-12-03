@@ -53,7 +53,22 @@
     "removeOne": "Remover filtro {{label}}",
     "unavailable": "{{label}} — nenhuma conta com a seleção atual",
     "addFilterPlain": "Adicionar filtro {{label}}",
-    "removeFilterPlain": "Remover filtro {{label}}"
+    "removeFilterPlain": "Remover filtro {{label}}",
+    "showHints": "O que cada um inclui",
+    "hideHints": "Ocultar notas",
+    "hints": {
+      "followers": "Contas que seguem você",
+      "following": "Contas que você segue",
+      "mutuals": "Vocês se seguem",
+      "notFollowingBack": "Você segue, eles não",
+      "notFollowedBack": "Eles seguem, você não",
+      "unfollowed": "Contas que você deixou de seguir",
+      "pending": "Pedidos seus aguardando",
+      "permanent": "Pedidos recusados ou bloqueados",
+      "restricted": "Contas que você restringiu",
+      "close": "Na sua lista de Amigos próximos",
+      "dismissed": "Sugestões que você ignorou"
+    }
   },
   "badges": {
     "followers": "Seguidores",
