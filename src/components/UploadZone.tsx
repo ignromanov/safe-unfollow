@@ -104,8 +104,11 @@ export function UploadZone({
       e.preventDefault();
       setIsDragOver(false);
       setDragValidation('none');
+      // Every dropped file goes to the upload flow, as a picked one does: a
+      // non-ZIP is answered there with the NOT_ZIP screen and its event, where
+      // a filter here used to discard it silently.
       const file = e.dataTransfer.files[0];
-      if (file && file.name.endsWith('.zip')) {
+      if (file) {
         onUploadStart(file);
       }
     },
