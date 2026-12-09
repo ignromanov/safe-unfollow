@@ -271,7 +271,7 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
                 trimmedQuery.length,
                 indices.length,
                 totalCount,
-                activeFilters.length > 0,
+                activeFilters,
                 ...unfiltered
               );
             // A filtered search that found nothing is either "filtered out" or

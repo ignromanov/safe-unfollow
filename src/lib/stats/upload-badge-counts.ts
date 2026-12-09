@@ -1,5 +1,6 @@
 import type { BadgeKey, FileExpectation } from '@/core/types';
 import { indexedDBService } from '@/lib/indexeddb/indexeddb-service';
+import { BADGE_COUNT_CAPS, capCount } from './count-caps';
 
 /**
  * Which export files a badge's count is computed from, by `FileSpec.name`.
@@ -30,7 +31,7 @@ const snake = (key: string) => key.replace(/[A-Z]/g, c => `_${c.toLowerCase()}`)
  * `getBadgeStats` answers 0 both for a badge whose file was absent and for one
  * whose file was there and empty. A badge is sent only when every source file
  * was found and readable, so its absence from the row means "not measured",
- * and a 0 means zero. Flat keys, not one JSON string: Grafana charts them
+ * and a 0 means zero. Each count is clipped at its p99 cap (`count-caps.ts`). Flat keys, not one JSON string: Grafana charts them
  * without a parsing step.
  */
 export function measuredBadgeCounts(
@@ -42,7 +43,7 @@ export function measuredBadgeCounts(
   for (const [badge, sources] of Object.entries(BADGE_SOURCE_FILES)) {
     const count = stats[badge as BadgeKey];
     if (count !== undefined && sources.every(name => read.has(name))) {
-      counts[`count_${snake(badge)}`] = count;
+      counts[`count_${snake(badge)}`] = capCount(count, BADGE_COUNT_CAPS[badge as BadgeKey]);
     }
   }
   return counts;

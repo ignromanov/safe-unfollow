@@ -89,6 +89,15 @@ describe('useTimeOnResults', () => {
       expect(resultsTelemetry.clicksSummary).toHaveBeenCalledTimes(1);
     });
 
+    it('caps account_count at the p99 cap: 10x the cap in, the cap out (GH#233)', () => {
+      vi.spyOn(Date, 'now').mockReturnValue(0);
+      const { unmount } = render(<Harness accountCount={260_000} isActive />);
+      vi.spyOn(Date, 'now').mockReturnValue(7_000);
+      unmount();
+
+      expect(timeRows()[0]?.account_count).toBe(26_000);
+    });
+
     it('sends a visit under the five second floor, marked as such', () => {
       vi.spyOn(Date, 'now').mockReturnValue(0);
       const apiRef: MutableRefObject<TimeOnResultsApi | null> = { current: null };

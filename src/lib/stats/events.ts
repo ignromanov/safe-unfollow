@@ -5,12 +5,14 @@
 import { AnalyticsEvents, parseDurationBucket } from './constants';
 import type { LinkType, ParseOutcome } from './constants';
 import { trackBeacon, trackEvent } from './core';
+import { ACCOUNT_COUNT_CAP, ROW_COUNT_CAP, capCount, listCap } from './count-caps';
 import { uploadIdField } from './upload-context';
 import { enqueueEvent, flushEvents, trackNavigating } from './queue';
 import { getStoredUTM, getEntryCTA } from './utm';
 import type { GuideSource } from '@/hooks/useGuideDialog';
 import type {
   ArchiveScope,
+  BadgeKey,
   LabelResolutionMode,
   RelationshipFormat,
   RelationshipSkew,
@@ -95,7 +97,7 @@ export const analytics = {
     const utm = getStoredUTM();
     const entryCta = getEntryCTA();
     enqueueEvent(AnalyticsEvents.FILE_UPLOAD_SUCCESS, {
-      account_count: accountCount,
+      account_count: capCount(accountCount, ACCOUNT_COUNT_CAP),
       from_cache: fromCache,
       ...(format === undefined ? {} : { format }),
       ...(mixedRelationshipFormats === undefined
@@ -174,17 +176,20 @@ export const analytics = {
     queryLength: number,
     resultCount: number,
     totalCount: number,
-    hasFiltersActive: boolean,
+    // The active filters: a list count is capped by the badges it is drawn from.
+    activeFilters: readonly BadgeKey[],
     // Matches for the same query with no filters. Measured only when a filtered
     // search found nothing, so absent means "not measured", never 0.
     unfilteredCount?: number
   ) => {
     enqueueEvent(AnalyticsEvents.SEARCH_PERFORM, {
       query_length: queryLength,
-      result_count: resultCount,
-      total_count: totalCount,
-      has_filters_active: hasFiltersActive,
-      ...(unfilteredCount === undefined ? {} : { unfiltered_count: unfilteredCount }),
+      result_count: capCount(resultCount, listCap(activeFilters)),
+      total_count: capCount(totalCount, ACCOUNT_COUNT_CAP),
+      has_filters_active: activeFilters.length > 0,
+      ...(unfilteredCount === undefined
+        ? {}
+        : { unfiltered_count: capCount(unfilteredCount, ACCOUNT_COUNT_CAP) }),
     });
   },
 
@@ -328,7 +333,7 @@ export const analytics = {
   // Sample Data Load
   sampleDataLoad: (accountCount: number, loadTimeMs: number) => {
     trackEvent(AnalyticsEvents.SAMPLE_DATA_LOAD, {
-      account_count: accountCount,
+      account_count: capCount(accountCount, ACCOUNT_COUNT_CAP),
       load_time_ms: Math.round(loadTimeMs),
     });
   },
@@ -359,7 +364,7 @@ export const analytics = {
       severity,
       size,
       segment: `${severity}_${size}`,
-      account_count: accountCount,
+      account_count: capCount(accountCount, ACCOUNT_COUNT_CAP),
       unfollowed_percent: Math.round(unfollowedPercent * 10) / 10,
     });
   },
@@ -377,7 +382,7 @@ export const analytics = {
       severity,
       size,
       segment: `${severity}_${size}`,
-      account_count: accountCount,
+      account_count: capCount(accountCount, ACCOUNT_COUNT_CAP),
     });
   },
 
@@ -386,7 +391,7 @@ export const analytics = {
       severity,
       size,
       segment: `${severity}_${size}`,
-      account_count: accountCount,
+      account_count: capCount(accountCount, ACCOUNT_COUNT_CAP),
     });
   },
 
@@ -608,7 +613,8 @@ export const analytics = {
       // Export path only: the header, the ads link and the lapsed banner open
       // the sheet with no list in hand. Absent, never zero. Inline, because
       // the allowlist gate reads each payload where it is built.
-      ...(source === 'export' && rowCount !== undefined && { row_count: rowCount }),
+      ...(source === 'export' &&
+        rowCount !== undefined && { row_count: capCount(rowCount, ROW_COUNT_CAP) }),
     });
   },
 
@@ -626,7 +632,8 @@ export const analytics = {
       // Export path only: the header, the ads link and the lapsed banner open
       // the sheet with no list in hand. Absent, never zero. Inline, because
       // the allowlist gate reads each payload where it is built.
-      ...(source === 'export' && rowCount !== undefined && { row_count: rowCount }),
+      ...(source === 'export' &&
+        rowCount !== undefined && { row_count: capCount(rowCount, ROW_COUNT_CAP) }),
     });
   },
 
@@ -640,7 +647,8 @@ export const analytics = {
       // Export path only: the header, the ads link and the lapsed banner open
       // the sheet with no list in hand. Absent, never zero. Inline, because
       // the allowlist gate reads each payload where it is built.
-      ...(source === 'export' && rowCount !== undefined && { row_count: rowCount }),
+      ...(source === 'export' &&
+        rowCount !== undefined && { row_count: capCount(rowCount, ROW_COUNT_CAP) }),
     });
   },
 
@@ -655,7 +663,7 @@ export const analytics = {
   },
 
   download: (format: ExportFileFormat, rowCount: number) => {
-    trackEvent(AnalyticsEvents.DOWNLOAD, { format, row_count: rowCount });
+    trackEvent(AnalyticsEvents.DOWNLOAD, { format, row_count: capCount(rowCount, ROW_COUNT_CAP) });
   },
 
   exportError: (format: ExportFileFormat) => {

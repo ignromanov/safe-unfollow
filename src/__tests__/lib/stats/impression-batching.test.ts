@@ -157,7 +157,7 @@ describe('promo impression batching', () => {
 
     it('queues in-page interactions, which fire repeatedly inside one page life', () => {
       analytics.filterClearAll(3);
-      analytics.searchPerform(4, 10, 100, false);
+      analytics.searchPerform(4, 10, 100, []);
       analytics.faqExpand(2);
       analytics.themeToggle('dark');
 
@@ -209,7 +209,7 @@ describe('promo impression batching', () => {
     it('reports the batched events on any roll — nothing samples them', () => {
       const random = vi.spyOn(Math, 'random').mockReturnValue(0.99);
 
-      analytics.searchPerform(4, 10, 100, false);
+      analytics.searchPerform(4, 10, 100, []);
       analytics.guideOpen('accordion');
 
       expect(enqueueEvent).toHaveBeenCalledTimes(2);

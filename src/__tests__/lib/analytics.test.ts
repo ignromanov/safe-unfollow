@@ -460,7 +460,7 @@ describe('Analytics', () => {
       it('should not track events', () => {
         analytics.fileUploadStart(5.5);
         analytics.filterClearAll(1);
-        analytics.searchPerform(5, 10, 100, false);
+        analytics.searchPerform(5, 10, 100, []);
 
         expect(windowSpy.umami.track).not.toHaveBeenCalled();
       });
@@ -475,7 +475,7 @@ describe('Analytics', () => {
       it('should not track events', () => {
         analytics.fileUploadStart(5.5);
         analytics.filterClearAll(1);
-        analytics.searchPerform(5, 10, 100, false);
+        analytics.searchPerform(5, 10, 100, []);
 
         // umami was deleted during opt-out, so no calls
         expect(windowSpy.umami).toBeUndefined();

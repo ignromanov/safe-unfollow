@@ -6,6 +6,7 @@ import {
 } from '@/lib/stats/filter-session';
 import { resultsTelemetry } from '@/lib/stats/results-click-events';
 import { useCallback, useEffect, useRef } from 'react';
+import { ACCOUNT_COUNT_CAP, capCount } from '@/lib/stats/count-caps';
 
 interface UseTimeOnResultsReturn {
   trackAction: () => void;
@@ -83,7 +84,7 @@ export function useTimeOnResults(accountCount: number, isActive: boolean): UseTi
 
     trackBeacon(AnalyticsEvents.TIME_ON_RESULTS, {
       time_seconds: Math.round(timeSpent),
-      account_count: accountCount,
+      account_count: capCount(accountCount, ACCOUNT_COUNT_CAP),
       actions_count: actionsCountRef.current,
       below_floor: belowFloor,
       filter_session_id: visitIdRef.current,

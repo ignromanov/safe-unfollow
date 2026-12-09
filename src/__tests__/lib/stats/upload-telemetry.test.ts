@@ -89,7 +89,7 @@ describe('upload_id: one key for one upload attempt', () => {
 
   it('stays off events that are not part of an upload', () => {
     // The control: the id must not leak onto the rest of the session.
-    withUpload(newUploadId(), () => analytics.searchPerform(3, 0, 100, false));
+    withUpload(newUploadId(), () => analytics.searchPerform(3, 0, 100, []));
 
     expect(payloads()[0]).not.toHaveProperty('upload_id');
   });

@@ -377,7 +377,7 @@ describe('searchPerform', () => {
   });
 
   it('carries unfiltered_count when it was measured', () => {
-    analytics.searchPerform(5, 0, 100, true, 2);
+    analytics.searchPerform(5, 0, 100, ['mutuals'], 2);
 
     expect(enqueueEvent).toHaveBeenCalledWith('search_perform', {
       query_length: 5,
@@ -389,7 +389,7 @@ describe('searchPerform', () => {
   });
 
   it('omits unfiltered_count when it was not measured, rather than sending 0', () => {
-    analytics.searchPerform(5, 3, 100, true);
+    analytics.searchPerform(5, 3, 100, ['mutuals']);
 
     const [, payload] = enqueueEvent.mock.calls[0];
     expect(payload).not.toHaveProperty('unfiltered_count');

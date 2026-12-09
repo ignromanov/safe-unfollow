@@ -599,7 +599,7 @@ describe('useAccountFiltering', () => {
       // Asked of the same engine, with the same query and no filters.
       expect(mockEngine.filterToIndices).toHaveBeenCalledWith('alice', []);
       expect(search).toHaveBeenCalledTimes(1);
-      expect(search).toHaveBeenCalledWith(5, 0, 10, true, 2);
+      expect(search).toHaveBeenCalledWith(5, 0, 10, ['mutuals'], 2);
     });
 
     it('reports zero for both when the account is not in the export at all', async () => {
@@ -608,7 +608,7 @@ describe('useAccountFiltering', () => {
 
       const search = await runSearch('zzz');
 
-      expect(search).toHaveBeenCalledWith(3, 0, 10, true, 0);
+      expect(search).toHaveBeenCalledWith(3, 0, 10, ['mutuals'], 0);
     });
 
     it('does not run the second query when the filtered search found something', async () => {
@@ -618,7 +618,7 @@ describe('useAccountFiltering', () => {
       const search = await runSearch('bob');
 
       expect(mockEngine.filterToIndices).not.toHaveBeenCalledWith('bob', []);
-      expect(search).toHaveBeenCalledWith(3, 1, 10, true);
+      expect(search).toHaveBeenCalledWith(3, 1, 10, ['mutuals']);
     });
 
     it('does not run the second query when no filter is active', async () => {
@@ -627,7 +627,7 @@ describe('useAccountFiltering', () => {
       const search = await runSearch('bob');
 
       expect(mockEngine.filterToIndices).toHaveBeenCalledTimes(1);
-      expect(search).toHaveBeenCalledWith(3, 0, 10, false);
+      expect(search).toHaveBeenCalledWith(3, 0, 10, []);
     });
 
     it('still reports the search when the second query fails, without the count', async () => {
@@ -639,7 +639,7 @@ describe('useAccountFiltering', () => {
 
       const search = await runSearch('carol');
 
-      expect(search).toHaveBeenCalledWith(5, 0, 10, true);
+      expect(search).toHaveBeenCalledWith(5, 0, 10, ['mutuals']);
     });
   });
 
