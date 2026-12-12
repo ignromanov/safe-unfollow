@@ -31,7 +31,7 @@
   "stats": {
     "followers": "Seguidores",
     "following": "Siguiendo",
-    "unfollowed": "Dejaron de seguirte",
+    "unfollowed": "Dejaste de seguir",
     "notFollowing": "No te siguen"
   },
   "filters": {
@@ -50,29 +50,43 @@
     "openSheet": "Filtrar cuentas",
     "openSheetWithCount": "Filtrar cuentas ({{count}} activos)",
     "applied": "Filtros aplicados",
-    "removeOne": "Quitar filtro {{label}}",
+    "removeOne": "Quitar filtro «{{label}}»",
     "unavailable": "{{label}} — sin cuentas con la selección actual",
     "addFilterPlain": "Agregar filtro {{label}}",
-    "removeFilterPlain": "Quitar filtro {{label}}"
+    "removeFilterPlain": "Quitar filtro {{label}}",
+    "showHints": "Mostrar explicaciones",
+    "hideHints": "Ocultar explicaciones",
+    "hints": {
+      "followers": "Cuentas que te siguen",
+      "following": "Cuentas que sigues",
+      "mutuals": "Se siguen mutuamente",
+      "notFollowingBack": "Tú los sigues, ellos a ti no",
+      "notFollowedBack": "Te siguen, tú a ellos no",
+      "unfollowed": "Cuentas que dejaste de seguir hace poco",
+      "pending": "Enviadas, aún sin respuesta",
+      "permanent": "Enviadas hace poco, aceptadas o no",
+      "restricted": "Cuentas que restringiste",
+      "close": "En tu lista de Mejores amigos",
+      "dismissed": "Sugerencias que descartaste"
+    }
   },
   "badges": {
     "followers": "Seguidores",
     "following": "Siguiendo",
-    "unfollowed": "Dejaron de seguirte",
+    "unfollowed": "Dejaste de seguir",
     "notFollowingBack": "No te siguen de vuelta",
     "mutuals": "Mutuos",
     "notFollowedBack": "No sigues de vuelta",
     "pending": "Solicitud pendiente",
-    "permanent": "Pendiente (permanente)",
+    "permanent": "Solicitud reciente",
     "restricted": "Restringido",
-    "close": "Amigo cercano",
+    "close": "Mejores amigos",
     "dismissed": "Sugerencia descartada"
   },
   "caveat": {
     "followRequests": {
-      "title": "«No te siguen de vuelta» puede estar inflado.",
-      "body": "No pudimos leer tu archivo de solicitudes de seguimiento, así que las cuentas a las que enviaste una solicitud pueden aparecer en esta lista, y tus contadores de solicitudes pendientes se muestran vacíos. Seguidores, Siguiendo y Mutuos no se ven afectados.",
-      "chipHint": "Puede estar inflado — no pudimos leer tu archivo de solicitudes de seguimiento."
+      "title": "Puede que falten solicitudes de seguimiento.",
+      "body": "No pudimos leer un archivo de solicitudes de seguimiento de tu exportación, así que los contadores de solicitudes enviadas, pendientes y recientes, pueden aparecer vacíos o quedarse cortos. Seguidores, Siguiendo, Mutuos y «No te siguen de vuelta» no se ven afectados."
     },
     "truncated": {
       "followers": {
@@ -263,7 +277,7 @@
       "ceilingSection": "En la exportación CSV: {{count}} filas",
       "footer": "Hecho con SafeUnfollow",
       "caveat": {
-        "followRequests": "«No te siguen de vuelta» puede estar inflado. No pudimos leer tu archivo de solicitudes de seguimiento, así que las cuentas a las que enviaste una solicitud pueden aparecer ahí en lugar de en «Otras». «No sigues de vuelta» y «Mutuos» no se ven afectados.",
+        "followRequests": "Puede que falten solicitudes de seguimiento. No pudimos leer un archivo de solicitudes de seguimiento de tu exportación, así que las cuentas que solo aparecen en tus solicitudes pueden faltar en «Otras». Las demás secciones no se ven afectadas.",
         "truncatedFollowers": "Tu lista de seguidores parece incompleta. Empieza mucho después que tu lista de seguidos, que es lo que ocurre cuando se solicita una exportación con un rango de fechas limitado. Si elegiste uno, pide tus datos a Instagram de nuevo con el rango de fechas en \"Todo el tiempo\". Algunas cuentas de «No te siguen de vuelta», «No sigues de vuelta» y «Mutuos» pueden estar en la sección equivocada o faltar, así que esos recuentos pueden ser demasiado altos o demasiado bajos.",
         "truncatedFollowing": "Tu lista de seguidos parece incompleta. Empieza mucho después que tu lista de seguidores, que es lo que ocurre cuando se solicita una exportación con un rango de fechas limitado. Si elegiste uno, pide tus datos a Instagram de nuevo con el rango de fechas en \"Todo el tiempo\". Algunas cuentas de «No te siguen de vuelta», «No sigues de vuelta» y «Mutuos» pueden estar en la sección equivocada o faltar, así que esos recuentos pueden ser demasiado altos o demasiado bajos.",
         "datesStale": "Este informe no tiene fechas de seguimiento: la exportación se abrió antes de que SafeUnfollow las conservara. Vuelve a abrir el mismo ZIP de Instagram en SafeUnfollow y exporta un informe nuevo."

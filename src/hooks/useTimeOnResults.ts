@@ -34,6 +34,13 @@ interface UseTimeOnResultsReturn {
 /** Under this many seconds a visit is sent with `below_floor: true`. */
 const FLOOR_SECONDS = 5;
 
+/**
+ * A hidden tab re-sends the clicks row at most once per this interval. Every
+ * profile click hides the tab, so without it a visit cost one row per click.
+ * Exported for the test.
+ */
+export const CLICKS_CHECKPOINT_MS = 60_000;
+
 export function useTimeOnResults(accountCount: number, isActive: boolean): UseTimeOnResultsReturn {
   const startTimeRef = useRef<number | null>(null);
   const actionsCountRef = useRef(0);
@@ -45,6 +52,7 @@ export function useTimeOnResults(accountCount: number, isActive: boolean): UseTi
   // Click count at the last clicks row, and that row's seq. See `fireClicks`.
   const clicksSentRef = useRef(0);
   const clicksSeqRef = useRef(0);
+  const clicksSentAtRef = useRef<number | null>(null);
 
   // Track user actions (filter, search, etc.)
   const trackAction = useCallback(() => {
@@ -91,16 +99,30 @@ export function useTimeOnResults(accountCount: number, isActive: boolean): UseTi
   }, [accountCount]);
 
   // The clicks row is cumulative and superseding, so unlike `fireEvent` it has
-  // no per-side limit: it is re-sent on every trigger after the count moved.
+  // no per-side limit: it is re-sent on a trigger after the count moved.
   // It used to ride once with the first row past the floor, and a profile
   // opens in Instagram — the very click hides the tab — so the row nearly
   // always held exactly one click (97% of clicking visits). No floor gate
   // either: a later row supersedes, so a short first row costs nothing.
-  const fireClicks = useCallback(() => {
+  //
+  // That same hide made every click a row: 97.5% of them superseded (operator
+  // audit, 2026-12-02). So a hide is a checkpoint, sent at most once per
+  // `CLICKS_CHECKPOINT_MS`; pagehide and unmount end the visit and are never
+  // held. What a tab killed while hidden can lose is the clicks of one interval.
+  const fireClicks = useCallback((checkpoint: boolean) => {
     const clicks = clicksCountRef.current;
     if (startTimeRef.current === null || clicks === clicksSentRef.current) {
       return;
     }
+    const now = Date.now();
+    if (
+      checkpoint &&
+      clicksSentAtRef.current !== null &&
+      now - clicksSentAtRef.current < CLICKS_CHECKPOINT_MS
+    ) {
+      return;
+    }
+    clicksSentAtRef.current = now;
     clicksSentRef.current = clicks;
     resultsTelemetry.clicksSummary(
       {
@@ -173,6 +195,7 @@ export function useTimeOnResults(accountCount: number, isActive: boolean): UseTi
     sentRef.current = { below: false, above: false };
     clicksSentRef.current = 0;
     clicksSeqRef.current = 0;
+    clicksSentAtRef.current = null;
     // Captured at the start: the reset effect's cleanup rotates the id before
     // this effect's cleanup sends the last row.
     visitIdRef.current = currentFilterSessionId();
@@ -181,7 +204,7 @@ export function useTimeOnResults(accountCount: number, isActive: boolean): UseTi
     const handleVisibilityChange = () => {
       if (document.hidden) {
         fireEvent();
-        fireClicks();
+        fireClicks(true);
         fireFilterSummary();
       }
     };
@@ -189,7 +212,7 @@ export function useTimeOnResults(accountCount: number, isActive: boolean): UseTi
     // Layer 2: pagehide (Safari-specific)
     const handlePageHide = () => {
       fireEvent();
-      fireClicks();
+      fireClicks(false);
       fireFilterSummary();
     };
 
@@ -201,7 +224,7 @@ export function useTimeOnResults(accountCount: number, isActive: boolean): UseTi
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('pagehide', handlePageHide);
       fireEvent();
-      fireClicks();
+      fireClicks(false);
       // Firing twice on the way out is free: the signature check above returns
       // without emitting when the reset effect's cleanup has already sent this
       // exact summary.

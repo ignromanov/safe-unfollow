@@ -306,7 +306,7 @@ connections/followers_and_following/
 ### Core Calculations
 - **Set A**: Usernames you follow (from `following.json`)
 - **Set B**: Usernames who follow you (from `followers_*.json`)
-- **Not following back**: A − B (excluding pending/restricted)
+- **Not following back**: A − B
 - **Not followed back**: B − A
 - **Mutuals**: A ∩ B
 

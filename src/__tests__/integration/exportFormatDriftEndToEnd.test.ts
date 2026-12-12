@@ -56,16 +56,16 @@ async function parseZip(files: Record<string, unknown>) {
  * wrapper shapes from the task brief are exercised in one archive, the way a
  * real export actually mixes them.
  *
- * `carol_pending` is deliberately in both `following.json` and
- * `pending_follow_requests.json` — the badge-level regression this task
- * exists for: a pending outgoing request must not read as `notFollowingBack`.
+ * The two request files differ the way they do in real exports (GH#406):
+ * `carol_pending` has not answered, so she is not in `following.json`, while
+ * `dave_permanent` accepted, so he is in both.
  */
 function mixedEraFiles(labels: DriftLabelSet): Record<string, unknown> {
   return {
     'following.json': [
       titleOnlyEntry('alice_f'),
       titleOnlyEntry('bob_f'),
-      titleOnlyEntry('carol_pending'),
+      titleOnlyEntry('dave_permanent'),
     ],
     'followers_1.json': [classicValueEntry('alice_f'), classicValueEntry('erin_follower')],
     'pending_follow_requests.json': relationshipsWrapper('relationships_follow_requests_sent', [
@@ -90,7 +90,7 @@ describe.each<[string, DriftLabelSet]>([
     const result = await parseZip(mixedEraFiles(labels));
 
     expect(result.hasMinimalData).toBe(true);
-    expect(result.data.following).toEqual(new Set(['alice_f', 'bob_f', 'carol_pending']));
+    expect(result.data.following).toEqual(new Set(['alice_f', 'bob_f', 'dave_permanent']));
     expect(result.data.followers).toEqual(new Set(['alice_f', 'erin_follower']));
     expect([...result.data.pendingSent.keys()]).toEqual(['carol_pending']);
     expect([...result.data.permanentRequests.keys()]).toEqual(['dave_permanent']);
@@ -107,21 +107,25 @@ describe.each<[string, DriftLabelSet]>([
     expect(result.data.closeFriends.get('grace_close')).toBe(1_700_000_000);
   });
 
-  it('does not badge a pending outgoing request as notFollowingBack', async () => {
+  it('counts an accepted request as notFollowingBack, and a pending one not', async () => {
     const result = await parseZip(mixedEraFiles(labels));
     const badges = buildAccountBadgeIndex(result.data);
     const byUsername = new Map(badges.map(account => [account.username, account.badges]));
 
-    // The regression this task exists for: following + pendingSent together
-    // must not also carry notFollowingBack (core/badges/index.ts:23).
     const carol = byUsername.get('carol_pending');
-    expect(carol?.following).toBeTruthy();
     expect(carol?.pending).toBeTruthy();
+    expect(carol?.following).toBeUndefined();
     expect(carol?.notFollowingBack).toBeUndefined();
 
-    // Controls, so a mutation that disables the whole filter still gets
-    // caught: bob_f has no pending/permanent request and must still be
-    // notFollowingBack, and alice_f (mutual) must carry neither.
+    // GH#406: the recent-requests file keeps accepted requests, and this
+    // account used to disappear from the list because of it.
+    const dave = byUsername.get('dave_permanent');
+    expect(dave?.permanent).toBeTruthy();
+    expect(dave?.following).toBeTruthy();
+    expect(dave?.notFollowingBack).toBe(true);
+
+    // Controls: bob_f has no request on file, and alice_f (mutual) must not
+    // carry notFollowingBack.
     expect(byUsername.get('bob_f')?.notFollowingBack).toBe(true);
     expect(byUsername.get('alice_f')?.notFollowingBack).toBeUndefined();
     expect(byUsername.get('alice_f')?.mutuals).toBe(true);

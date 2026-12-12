@@ -113,6 +113,18 @@ describe('routes the site serves as noindex', () => {
     expect(routes.exact.size + routes.prefixes.length).toBe(0);
   });
 
+  it('ignores a rule on static files, which are not routes', () => {
+    // No route's URL carries an extension, so this pattern can match no page. The control rule
+    // proves the file rule was skipped, not that the whole list was.
+    const routes = noindexRoutes([noindex('/wizard/step-*-poster.jpg'), noindex('/results')]);
+    expect([...routes.exact]).toEqual(['/results']);
+    expect(routes.prefixes).toEqual([]);
+  });
+
+  it('refuses an .html source, because that file is a page', () => {
+    expect(() => noindexRoutes([noindex('/upload.html')])).toThrow(/unrecognised/);
+  });
+
   it('refuses a shape it does not understand instead of ignoring it', () => {
     expect(() => noindexRoutes([noindex('/a/:b/c/*')])).toThrow(/unrecognised/);
   });

@@ -13,12 +13,12 @@
   "badges": {
     "followers": "Takipçiler",
     "following": "Takip edilenler",
-    "unfollowed": "Son takibi bırakanlar",
+    "unfollowed": "Takibi bıraktıkların",
     "notFollowingBack": "Seni geri takip etmiyorlar",
     "mutuals": "Karşılıklı takip",
     "notFollowedBack": "Geri takip etmiyorsun",
     "pending": "Bekleyen istek",
-    "permanent": "Bekleyen (kalıcı)",
+    "permanent": "Son gönderilen istekler",
     "restricted": "Kısıtlanmış",
     "close": "Yakın arkadaş",
     "dismissed": "Reddedilen öneri"

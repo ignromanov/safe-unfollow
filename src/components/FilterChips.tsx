@@ -10,11 +10,9 @@ import {
   AlertCircle,
   AlertTriangle,
   Ghost,
+  Info,
 } from 'lucide-react';
-import {
-  BADGES_OVERSTATED_BY_UNREADABLE_REQUESTS,
-  badgesAffectedByTruncation,
-} from '@/core/badges';
+import { badgesAffectedByTruncation } from '@/core/badges';
 import { BADGE_GROUPS } from '@/core/badges/groups';
 import type { BadgeGroupId } from '@/core/badges/groups';
 import { namesTruncatedFile } from '@/core/types';
@@ -47,23 +45,20 @@ interface FilterChipsProps {
    */
   countsUnavailable?: boolean;
   /**
-   * Marks the notFollowingBack chip as overstated (GH#41). The page-level
-   * notice explains why; this is what connects the explanation to the number,
-   * since the two are far apart on a phone.
-   */
-  followRequestsUnreadable?: boolean;
-  /**
-   * Marks every chip whose count a truncated relationship file corrupts. Unlike
-   * the flag above this one is not a single badge: which counts are wrong
+   * Marks every chip whose count a truncated relationship file corrupts. The
+   * page-level notice explains why; the mark connects the explanation to the
+   * number, since the two are far apart on a phone. Which counts are wrong
    * depends on which file arrived short, so the set comes from
    * `badgesAffectedByTruncation` rather than being named here.
    */
   truncatedRelationshipFile?: RelationshipSkew;
 }
-import { recordToggle } from '@/lib/stats/filter-session';
+import { areFilterHintsHidden, rememberFilterHints } from '@/lib/filter-hints';
+import { currentFilterSessionId, recordToggle } from '@/lib/stats/filter-session';
+import { filterTelemetry } from '@/lib/stats/filter-step-events';
 import { CountPillSkeleton, FilterOptionsSkeleton } from './SkeletonLoader';
 import type { ReactNode } from 'react';
-import { memo, useMemo, useState } from 'react';
+import { memo, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 // Module-level icon map (outside component, never re-created)
@@ -118,11 +113,13 @@ export const FilterChips = memo(function FilterChips({
   candidateCountsPending = false,
   countsLoading = false,
   countsUnavailable = false,
-  followRequestsUnreadable = false,
   truncatedRelationshipFile = 'not-applicable',
 }: FilterChipsProps) {
   const { t, i18n } = useTranslation('results');
   const [showEmptyFilters, setShowEmptyFilters] = useState(false);
+  // Read in the initializer: this renders only inside an open sheet, never in prerendered HTML.
+  const [showHints, setShowHints] = useState(() => !areFilterHintsHidden());
+  const hintIdPrefix = useId();
 
   // Keyed on the page's own locale, never the browser's — `AccountListSection`'s
   // state line already formats from `i18n.language` via `toLocaleString`, and a
@@ -163,6 +160,13 @@ export const FilterChips = memo(function FilterChips({
     onFiltersChange(newFilters);
   };
 
+  const handleHintsToggle = () => {
+    const visible = !showHints;
+    setShowHints(visible);
+    rememberFilterHints(visible);
+    filterTelemetry.hintsToggle(currentFilterSessionId(), visible);
+  };
+
   // Unknown counts are not zero counts: with none read, nothing is hidden as empty.
   const getBadgeCount = (type: BadgeKey) =>
     countsUnavailable ? Number.POSITIVE_INFINITY : filterCounts[type] || 0;
@@ -185,7 +189,6 @@ export const FilterChips = memo(function FilterChips({
     chipLabel: string;
     isUnavailable: boolean;
     isUnreliable: boolean;
-    truncationAffectsChip: boolean;
   }) => {
     // A disabled option says what the selection yields, not that anything is
     // broken — and it says it INSTEAD of the add/remove affordance, which it no
@@ -213,12 +216,7 @@ export const FilterChips = memo(function FilterChips({
     // between two non-Latin runs.
     return t('filters.chipWithHint', {
       label: base,
-      // One hint, not both, when both causes apply to the same chip. The mark's
-      // job is "this number cannot be trusted, read the notice above", and both
-      // notices are on the page; reciting two causes inside an aria-label the
-      // reader cannot skim would cost more than it explains. Truncation wins
-      // because it is the wider damage.
-      hint: option.truncationAffectsChip ? truncationHint : t('caveat.followRequests.chipHint'),
+      hint: truncationHint,
     });
   };
 
@@ -239,10 +237,7 @@ export const FilterChips = memo(function FilterChips({
     // "Unreliable" rather than "overstated": a truncated file drives `mutuals`
     // and one of the two not-following counts DOWN, and calling that
     // overstatement would be a second wrong answer on top of the first.
-    const truncationAffectsChip = affectedByTruncation.has(cfg.type);
-    const isUnreliable =
-      truncationAffectsChip ||
-      (followRequestsUnreadable && BADGES_OVERSTATED_BY_UNREADABLE_REQUESTS.has(cfg.type));
+    const isUnreliable = affectedByTruncation.has(cfg.type);
 
     // The contextual figure, never the global one: Task 3 exists because
     // `filterCounts` systematically overstates under grouped OR, so leaving it
@@ -255,6 +250,8 @@ export const FilterChips = memo(function FilterChips({
             label,
             count: contextual,
           });
+
+    const hintId = `${hintIdPrefix}-${cfg.type}`;
 
     return (
       <button
@@ -278,8 +275,8 @@ export const FilterChips = memo(function FilterChips({
           chipLabel,
           isUnavailable,
           isUnreliable,
-          truncationAffectsChip,
         })}
+        aria-describedby={showHints ? hintId : undefined}
         aria-pressed={isActive}
       >
         <div className="flex items-center justify-between w-full">
@@ -295,16 +292,31 @@ export const FilterChips = memo(function FilterChips({
             </span>
           )}
         </div>
-        <span className="mt-3 flex items-center gap-1.5 leading-snug text-start text-xs">
-          {label}
-          {isUnreliable && (
-            <AlertTriangle
-              size={13}
-              aria-hidden="true"
-              className={isActive ? 'text-primary-foreground shrink-0' : 'text-amber-500 shrink-0'}
-            />
+        <div className="mt-3 w-full space-y-1 text-start">
+          <span className="flex items-center gap-1.5 leading-snug text-xs">
+            {label}
+            {isUnreliable && (
+              <AlertTriangle
+                size={13}
+                aria-hidden="true"
+                className={
+                  isActive ? 'text-primary-foreground shrink-0' : 'text-amber-500 shrink-0'
+                }
+              />
+            )}
+          </span>
+          {showHints && (
+            <span
+              id={hintId}
+              data-slot="filter-chip-hint"
+              className={`block text-xs font-normal leading-snug ${
+                isActive ? 'text-primary-foreground/90' : 'text-foreground/70'
+              }`}
+            >
+              {t(`filters.hints.${cfg.type}`)}
+            </span>
           )}
-        </span>
+        </div>
       </button>
     );
   };
@@ -318,9 +330,28 @@ export const FilterChips = memo(function FilterChips({
     <div className="space-y-6">
       {/* One hint above the whole group set, not one per section — the panel
           already scrolls for eleven options, and three identical sentences cost
-          more than they explain. */}
-      {visibleGroups.length > 0 && (
-        <p className="text-xs text-muted-foreground">{t('filters.groupHint')}</p>
+          more than they explain. Paired with one sheet-level toggle for the
+          per-chip explanations so 170px mobile tiles never fight over a second
+          44px tap target. */}
+      {(visibleGroups.length > 0 || emptyFilters.length > 0) && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {visibleGroups.length > 0 && (
+            <p className="text-xs text-muted-foreground">{t('filters.groupHint')}</p>
+          )}
+          <button
+            type="button"
+            onClick={handleHintsToggle}
+            aria-pressed={showHints}
+            className={`cursor-pointer inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors shrink-0 ${
+              showHints
+                ? 'border-primary/40 bg-primary/10 text-primary-strong hover:bg-primary/15'
+                : 'border-border bg-muted/50 text-foreground hover:bg-accent hover:border-primary/40'
+            }`}
+          >
+            <Info size={14} aria-hidden="true" />
+            <span>{t(showHints ? 'filters.hideHints' : 'filters.showHints')}</span>
+          </button>
+        </div>
       )}
       {visibleGroups.map(group => (
         <section key={group.id} className="mt-6 first:mt-0">
@@ -365,9 +396,19 @@ export const FilterChips = memo(function FilterChips({
                       0
                     </span>
                   </div>
-                  <span className="mt-3 block leading-snug text-start text-xs text-muted-foreground">
-                    {t(`badges.${cfg.type}`)}
-                  </span>
+                  <div className="mt-3 w-full space-y-1 text-start">
+                    <span className="block leading-snug text-xs text-muted-foreground">
+                      {t(`badges.${cfg.type}`)}
+                    </span>
+                    {showHints && (
+                      <span
+                        data-slot="filter-chip-hint"
+                        className="block text-xs font-normal leading-snug text-foreground/70"
+                      >
+                        {t(`filters.hints.${cfg.type}`)}
+                      </span>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

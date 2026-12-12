@@ -50,7 +50,12 @@
         font: 900 12px/1 var(--font-sans);
         text-transform: uppercase;
         letter-spacing: 0.1em;
-        color: #a1a1aa;
+        color: var(--muted-foreground);
+      }
+      .h {
+        margin-top: 4px;
+        font: 400 12px/1.375 var(--font-sans);
+        color: var(--muted-foreground);
       }
       .on {
         background: var(--primary);
@@ -67,7 +72,8 @@
       .on .v {
         color: var(--primary-foreground);
       }
-      .on .l {
+      .on .l,
+      .on .h {
         color: color-mix(in oklab, var(--primary-foreground) 90%, transparent);
       }
     </style>
@@ -86,7 +92,8 @@
           <path d="M22 17l-8.5-8.5-5 5L2 7M16 17h6v-6" /></svg></span
       ><span
         ><div class="v">150</div>
-        <div class="l">Not following</div></span
+        <div class="l">Not following</div>
+        <div class="h">You follow, they don’t</div></span
       >
     </button>
     <button class="c on" aria-pressed="true">
@@ -103,7 +110,8 @@
           <path d="m15 9-6 6M9 9l6 6" /></svg></span
       ><span
         ><div class="v">80</div>
-        <div class="l">Unfollowed</div></span
+        <div class="l">Unfollowed by You</div>
+        <div class="h">Accounts you unfollowed recently</div></span
       >
     </button>
   </body>

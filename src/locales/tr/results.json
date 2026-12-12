@@ -31,7 +31,7 @@
   "stats": {
     "followers": "Takipçiler",
     "following": "Takip Edilenler",
-    "unfollowed": "Takibi Bırakanlar",
+    "unfollowed": "Takibi Bıraktıkların",
     "notFollowing": "Takip Etmeyenler"
   },
   "filters": {
@@ -50,29 +50,43 @@
     "openSheet": "Hesapları filtrele",
     "openSheetWithCount": "Hesapları filtrele ({{count}} açık)",
     "applied": "Uygulanan filtreler",
-    "removeOne": "{{label}} filtresini kaldır",
+    "removeOne": "“{{label}}” filtresini kaldır",
     "unavailable": "{{label}} — mevcut seçimle eşleşen hesap yok",
     "addFilterPlain": "{{label}} filtresi ekle",
-    "removeFilterPlain": "{{label}} filtresini kaldır"
+    "removeFilterPlain": "{{label}} filtresini kaldır",
+    "showHints": "Açıklamaları göster",
+    "hideHints": "Açıklamaları gizle",
+    "hints": {
+      "followers": "Seni takip eden hesaplar",
+      "following": "Takip ettiğin hesaplar",
+      "mutuals": "Birbirinizi takip ediyorsunuz",
+      "notFollowingBack": "Sen takip ediyorsun, onlar etmiyor",
+      "notFollowedBack": "Onlar takip ediyor, sen etmiyorsun",
+      "unfollowed": "Yakın zamanda takibi bıraktığın hesaplar",
+      "pending": "Gönderildi, henüz yanıt yok",
+      "permanent": "Son gönderdiklerin, kabul edilenler dahil",
+      "restricted": "Kısıtladığın hesaplar",
+      "close": "Yakın Arkadaşlar listendekiler",
+      "dismissed": "Reddettiğin öneriler"
+    }
   },
   "badges": {
     "followers": "Takipçiler",
     "following": "Takip edilenler",
-    "unfollowed": "Son takibi bırakanlar",
+    "unfollowed": "Takibi bıraktıkların",
     "notFollowingBack": "Geri takip etmeyenler",
     "mutuals": "Karşılıklı takip",
     "notFollowedBack": "Geri takip etmediklerin",
     "pending": "Bekleyen istek",
-    "permanent": "Bekleyen (kalıcı)",
+    "permanent": "Son gönderilen istekler",
     "restricted": "Kısıtlanmış",
     "close": "Yakın arkadaş",
     "dismissed": "Reddedilen öneri"
   },
   "caveat": {
     "followRequests": {
-      "title": "“Geri takip etmeyenler” olduğundan fazla görünüyor olabilir.",
-      "body": "Takip istekleri dosyanı okuyamadık, bu yüzden istek gönderdiğin hesaplar bu listede çıkabilir ve bekleyen istek sayıların boş görünür. Takipçiler, Takip edilenler ve Karşılıklı takip bundan etkilenmedi.",
-      "chipHint": "Olduğundan fazla görünüyor olabilir — takip istekleri dosyanı okuyamadık."
+      "title": "Takip isteklerinin bir kısmı eksik olabilir.",
+      "body": "Dışa aktardığın verilerdeki bir takip istekleri dosyasını okuyamadık, bu yüzden gönderdiğin isteklerin (bekleyen ve son gönderilen) sayıları boş ya da olduğundan düşük görünebilir. Takipçiler, Takip edilenler, Karşılıklı takip ve “Geri takip etmeyenler” bundan etkilenmedi."
     },
     "truncated": {
       "followers": {
@@ -263,7 +277,7 @@
       "ceilingSection": "CSV dışa aktarmasında: {{count}} satır",
       "footer": "SafeUnfollow ile oluşturuldu",
       "caveat": {
-        "followRequests": "“Geri takip etmeyenler” olduğundan fazla görünüyor olabilir. Takip istekleri dosyanı okuyamadık, bu yüzden istek gönderdiğin hesaplar “Diğer” yerine orada listelenebilir. “Geri takip etmediklerin” ve “Karşılıklı takip” bundan etkilenmedi.",
+        "followRequests": "Takip isteklerinin bir kısmı eksik olabilir. Dışa aktardığın verilerdeki bir takip istekleri dosyasını okuyamadık, bu yüzden yalnızca isteklerinde yer alan hesaplar “Diğer” bölümünde eksik olabilir. Öteki bölümler bundan etkilenmedi.",
         "truncatedFollowers": "Takipçi listen eksik görünüyor. Takip ettiklerin listesinden çok daha geç başlıyor; bu da dışa aktarma sınırlı bir tarih aralığı için istendiğinde olur. Bir aralık seçtiysen verilerini Instagram'dan yeniden iste ve tarih aralığını \"Tüm zamanlar\" olarak ayarla. “Geri takip etmeyenler”, “Geri takip etmediklerin” ve “Karşılıklı takip” bölümlerindeki bazı hesaplar yanlış bölümde ya da eksik olabilir; bu yüzden bu sayılar fazla yüksek veya fazla düşük olabilir.",
         "truncatedFollowing": "Takip ettiklerin listesi eksik görünüyor. Takipçi listenden çok daha geç başlıyor; bu da dışa aktarma sınırlı bir tarih aralığı için istendiğinde olur. Bir aralık seçtiysen verilerini Instagram'dan yeniden iste ve tarih aralığını \"Tüm zamanlar\" olarak ayarla. “Geri takip etmeyenler”, “Geri takip etmediklerin” ve “Karşılıklı takip” bölümlerindeki bazı hesaplar yanlış bölümde ya da eksik olabilir; bu yüzden bu sayılar fazla yüksek veya fazla düşük olabilir.",
         "datesStale": "Bu raporda takip tarihleri yok: dışa aktarım, SafeUnfollow tarihleri saklamaya başlamadan önce açıldı. Aynı Instagram ZIP dosyasını SafeUnfollow'da yeniden aç, sonra yeni bir rapor dışa aktar."

@@ -116,8 +116,8 @@ export interface FileMetadataRecord {
   dateZones?: DateZones;
   /**
    * True when this upload's follow-requests file was found and could not be read,
-   * so its `notFollowingBack` badge is overstated (GH#41). See
-   * `ParseResult.followRequestsUnreadable` for how the badge inflates.
+   * so its follow-request badges are short or empty (GH#41). See
+   * `ParseResult.followRequestsUnreadable`.
    *
    * Stored here because it must outlive the parse. `/results` is reached long
    * after `ParseResult` is gone — a returning visitor never re-parses at all —

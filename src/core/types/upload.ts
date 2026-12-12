@@ -216,20 +216,16 @@ export interface ParseResult {
   labelResolutionMode: LabelResolutionMode;
   /**
    * True when a follow-requests file was found and could not be read, so the
-   * `notFollowingBack` badge is overstated (GH#41).
+   * `pending` and `permanent` badges are short or empty (GH#41).
    *
-   * `notFollowingBack` is `following` minus `followers`, minus `pendingSent`,
-   * minus `permanentRequests` (`core/badges/index.ts`). The last two come from
-   * `pending_follow_requests.json` and the permanent-requests file; when either
-   * is present but unreadable its map is empty, the subtraction removes nobody,
-   * and every account with an outstanding request is badged "not following you
-   * back". The drift warnings that record this carry severity 'warning', which
-   * is rendered on no screen in the app — so without this field the wrong answer
-   * ships as a right one.
+   * The drift warnings that record this carry severity 'warning', which is
+   * rendered on no screen in the app, so without this field "no pending
+   * requests" ships as an answer when the file was never understood.
+   * `notFollowingBack` does not depend on these files (GH#406).
    *
    * Required, not optional: every exit in `parseInstagramZipFile` knows the
    * answer, including the early ones that read no file at all (nothing was
-   * read, so nothing is overstated — `false`). Same reasoning as
+   * read, so no request was lost — `false`). Same reasoning as
    * `labelResolutionMode`'s `'not-applicable'`.
    *
    * An absent request file is NOT a failure: most users have no pending
@@ -250,10 +246,9 @@ export interface ParseResult {
    * Measured on one account's own exports two days apart, same following list
    * both times: followers 364 -> 118, `notFollowingBack` 95 -> 294.
    *
-   * Sibling to `followRequestsUnreadable` and overstates the same badge, but
-   * for the opposite reason: that flag means data we could not read, this one
-   * means data Instagram never put in the archive. They can fire together, and
-   * the UI reads both.
+   * Sibling to `followRequestsUnreadable`, for the opposite reason: that flag
+   * means data we could not read, this one means data Instagram never put in the
+   * archive. They can fire together, and the UI reads both.
    *
    * Required, not optional, for the same reason as its sibling: every exit in
    * `parseInstagramZipFile` knows the answer, including the early ones that

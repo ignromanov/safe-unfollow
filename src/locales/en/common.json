@@ -13,12 +13,12 @@
   "badges": {
     "followers": "Followers",
     "following": "Following",
-    "unfollowed": "Recently unfollowed",
+    "unfollowed": "Unfollowed by you",
     "notFollowingBack": "Not following back",
     "mutuals": "Mutuals",
     "notFollowedBack": "Not followed back",
     "pending": "Pending request",
-    "permanent": "Pending (permanent)",
+    "permanent": "Recent request",
     "restricted": "Restricted",
     "close": "Close friend",
     "dismissed": "Dismissed suggestion"
