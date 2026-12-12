@@ -31,8 +31,8 @@
   "stats": {
     "followers": "المتابعون",
     "following": "المتابَعون",
-    "unfollowed": "ألغوا المتابعة",
-    "notFollowing": "لا يتابعون"
+    "unfollowed": "أنت ألغيت متابعتهم",
+    "notFollowing": "لا يتابعونك"
   },
   "filters": {
     "title": "تصفية النتائج",
@@ -50,23 +50,38 @@
     "openSheet": "تصفية الحسابات",
     "openSheetWithCount": "تصفية الحسابات (مُفعّل: {{count}})",
     "applied": "الفلاتر المطبقة",
-    "removeOne": "إزالة فلتر {{label}}",
+    "removeOne": "إزالة فلتر «{{label}}»",
     "unavailable": "{{label}}. لا توجد حسابات ضمن التحديد الحالي",
     "addFilterPlain": "إضافة فلتر {{label}}",
-    "removeFilterPlain": "إزالة فلتر {{label}}"
+    "removeFilterPlain": "إزالة فلتر {{label}}",
+    "showHints": "إظهار الشرح",
+    "hideHints": "إخفاء الشرح",
+    "hints": {
+      "followers": "حسابات تتابعك",
+      "following": "حسابات تتابعها أنت",
+      "mutuals": "تتابعان بعضكما",
+      "notFollowingBack": "تتابعهم ولا يتابعونك",
+      "notFollowedBack": "يتابعونك ولا تتابعهم",
+      "unfollowed": "حسابات ألغيت متابعتها أنت مؤخراً",
+      "pending": "أُرسلت ولم يُرد عليها بعد",
+      "permanent": "أُرسلت مؤخراً، حتى لو قُبلت",
+      "restricted": "حسابات قيّدتها أنت",
+      "close": "في قائمة أصدقائك المقرّبين",
+      "dismissed": "اقتراحات أخفيتها أنت"
+    }
   },
   "badges": {
     "followers": "المتابعون",
     "following": "المتابَعون",
-    "unfollowed": "ألغوا المتابعة مؤخراً",
+    "unfollowed": "أنت ألغيت متابعتهم",
     "notFollowingBack": "لا يتابعونك",
     "mutuals": "متبادلون",
     "notFollowedBack": "لا تتابعهم",
     "pending": "طلب معلق",
-    "permanent": "معلق (دائم)",
+    "permanent": "طلب حديث",
     "restricted": "مقيّد",
     "close": "صديق مقرب",
-    "dismissed": "اقتراح مرفوض"
+    "dismissed": "اقتراح مخفي"
   },
   "caveat": {
     "followRequests": {

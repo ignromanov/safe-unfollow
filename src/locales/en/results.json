@@ -31,8 +31,8 @@
   "stats": {
     "followers": "Followers",
     "following": "Following",
-    "unfollowed": "Unfollowed",
-    "notFollowing": "Not Following"
+    "unfollowed": "Unfollowed by You",
+    "notFollowing": "Not Following Back"
   },
   "filters": {
     "title": "Filter Results",
@@ -53,17 +53,32 @@
     "removeOne": "Remove {{label}} filter",
     "unavailable": "{{label}} — no accounts with your current selection",
     "addFilterPlain": "Add {{label}} filter",
-    "removeFilterPlain": "Remove {{label}} filter"
+    "removeFilterPlain": "Remove {{label}} filter",
+    "showHints": "Show explanations",
+    "hideHints": "Hide explanations",
+    "hints": {
+      "followers": "People who follow you",
+      "following": "People you follow",
+      "mutuals": "You follow each other",
+      "notFollowingBack": "You follow, they don’t",
+      "notFollowedBack": "They follow, you don’t",
+      "unfollowed": "Accounts you unfollowed recently",
+      "pending": "Sent, no answer yet",
+      "permanent": "Sent recently, accepted or not",
+      "restricted": "Accounts you restricted",
+      "close": "On your Close Friends list",
+      "dismissed": "Suggestions you dismissed"
+    }
   },
   "badges": {
     "followers": "Followers",
     "following": "Following",
-    "unfollowed": "Recently unfollowed",
+    "unfollowed": "Unfollowed by you",
     "notFollowingBack": "Not following back",
     "mutuals": "Mutuals",
     "notFollowedBack": "Not followed back",
     "pending": "Pending request",
-    "permanent": "Pending (permanent)",
+    "permanent": "Recent request",
     "restricted": "Restricted",
     "close": "Close friend",
     "dismissed": "Dismissed suggestion"

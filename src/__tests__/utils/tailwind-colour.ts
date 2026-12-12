@@ -75,11 +75,14 @@ export function resolveColour(utility: string, theme: Theme): Tint | null {
   if (utility.startsWith('[') && utility.endsWith(']')) {
     return parseOklchTint(utility.slice(1, -1).replace(/_/g, ' '));
   }
-  if (isPaletteStep(utility)) {
-    return { lch: [NaN, NaN, NaN], rgb: paletteColour(utility), alpha: 1 };
+  const opacityMatch = utility.match(/^(.+)\/(\d{1,3})$/);
+  const baseUtility = opacityMatch ? opacityMatch[1] : utility;
+  const alpha = opacityMatch ? Number(opacityMatch[2]) / 100 : 1;
+  if (isPaletteStep(baseUtility)) {
+    return { lch: [NaN, NaN, NaN], rgb: paletteColour(baseUtility), alpha };
   }
-  if (`--${utility}` in readThemeTokens(theme)) {
-    return { lch: [NaN, NaN, NaN], rgb: token(theme, `--${utility}`), alpha: 1 };
+  if (`--${baseUtility}` in readThemeTokens(theme)) {
+    return { lch: [NaN, NaN, NaN], rgb: token(theme, `--${baseUtility}`), alpha };
   }
   return null;
 }

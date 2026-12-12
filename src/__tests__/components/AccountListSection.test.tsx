@@ -134,7 +134,7 @@ vi.mock('@/components/StatCard', () => ({
     badgeType?: BadgeKey;
     onClick: (type: BadgeKey) => void;
   }) => (
-    <div data-testid={`stat-card-${label.toLowerCase()}`} data-status={status}>
+    <div data-testid={`stat-card-${badgeType}`} data-status={status}>
       <button onClick={() => badgeType && onClick(badgeType)} disabled={!badgeType}>
         {label}: {value}
       </button>
@@ -325,7 +325,7 @@ describe('AccountListSection', () => {
 
       // Suppressing the badge would render "0 Not Following Back", which reads
       // as good news and lies in the other direction — silently, again.
-      expect(screen.getByTestId('stat-card-not following')).toHaveTextContent('3');
+      expect(screen.getByTestId('stat-card-notFollowingBack')).toHaveTextContent('3');
     });
   });
 
@@ -617,7 +617,7 @@ describe('AccountListSection', () => {
     expect(screen.getByTestId('stat-card-unfollowed')).toHaveTextContent(
       `${resultsEN.stats.unfollowed}: 4`
     );
-    expect(screen.getByTestId('stat-card-not following')).toHaveTextContent(
+    expect(screen.getByTestId('stat-card-notFollowingBack')).toHaveTextContent(
       `${resultsEN.stats.notFollowing}: 3`
     );
   });
@@ -1331,8 +1331,8 @@ describe('AccountListSection', () => {
       return { ...view, settle };
     };
 
-    const clickCard = (label: string) =>
-      fireEvent.click(within(screen.getByTestId(`stat-card-${label}`)).getByRole('button'));
+    const clickCard = (badge: BadgeKey) =>
+      fireEvent.click(within(screen.getByTestId(`stat-card-${badge}`)).getByRole('button'));
 
     it('emits one step per action with the sorted combination and the exact count', () => {
       const stepSpy = vi.spyOn(filterTelemetry, 'step');
@@ -1349,7 +1349,7 @@ describe('AccountListSection', () => {
       // StatCard clicks switch exclusively to the clicked badge (Dashboard F2 fix:
       // prevents 100%-empty `notFollowingBack+unfollowed` intersections); multi-select
       // lives in the FilterChips sheet.
-      clickCard('not following');
+      clickCard('notFollowingBack');
       settle({ filters: notFollowing, resultKey: resultKeyOf(unfollowed, '') });
       settle({ filters: notFollowing, filteredIndices: [0, 1, 2] });
 

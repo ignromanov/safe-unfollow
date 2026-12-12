@@ -378,4 +378,61 @@ describe('StatCard', () => {
       expect(container.querySelectorAll('button button')).toHaveLength(0);
     });
   });
+
+  describe('inline filter hint', () => {
+    it('renders the hint and links it via aria-describedby when provided', () => {
+      render(
+        <StatCard
+          icon={<Users />}
+          label="Unfollowed"
+          hint="Accounts you unfollowed"
+          value={42}
+          status="ready"
+          colorClass="bg-rose-600/15 text-rose-600"
+          badgeType="unfollowed"
+          isActive={false}
+          onClick={mockOnClick}
+        />
+      );
+
+      const hint = screen.getByText('Accounts you unfollowed');
+      const button = screen.getByRole('button');
+      expect(hint).toBeInTheDocument();
+      expect(hint).toHaveClass('text-muted-foreground');
+      expect(button).toHaveAttribute('aria-describedby', hint.id);
+    });
+
+    it('uses primary-foreground/90 on active cards and omits aria-describedby when absent', () => {
+      const { rerender } = render(
+        <StatCard
+          icon={<Users />}
+          label="Unfollowed"
+          hint="Accounts you unfollowed"
+          value={42}
+          status="ready"
+          colorClass="bg-rose-600/15 text-rose-600"
+          badgeType="unfollowed"
+          isActive={true}
+          onClick={mockOnClick}
+        />
+      );
+
+      expect(screen.getByText('Accounts you unfollowed')).toHaveClass('text-primary-foreground/90');
+
+      rerender(
+        <StatCard
+          icon={<Users />}
+          label="Unfollowed"
+          value={42}
+          status="ready"
+          colorClass="bg-rose-600/15 text-rose-600"
+          badgeType="unfollowed"
+          isActive={false}
+          onClick={mockOnClick}
+        />
+      );
+
+      expect(screen.getByRole('button')).not.toHaveAttribute('aria-describedby');
+    });
+  });
 });

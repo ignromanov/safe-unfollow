@@ -13,12 +13,12 @@
   "badges": {
     "followers": "フォロワー",
     "following": "フォロー中",
-    "unfollowed": "最近フォロー解除",
+    "unfollowed": "自分がフォロー解除",
     "notFollowingBack": "フォローバックなし",
     "mutuals": "相互フォロー",
     "notFollowedBack": "フォローし返していません",
     "pending": "リクエスト中",
-    "permanent": "リクエスト中（長期）",
+    "permanent": "最近のリクエスト",
     "restricted": "制限中",
     "close": "親しい友達",
     "dismissed": "非表示にした候補"

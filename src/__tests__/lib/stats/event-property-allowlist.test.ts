@@ -88,6 +88,8 @@ const ALLOWED_EVENT_PROPERTIES: Record<AnalyticsEventName, readonly string[]> = 
     'total_count',
   ],
 
+  [AnalyticsEvents.FILTER_HINTS_TOGGLE]: ['filter_session_id', 'visible'],
+
   // Search
   [AnalyticsEvents.SEARCH_PERFORM]: [
     'query_length',
