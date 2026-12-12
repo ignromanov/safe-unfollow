@@ -110,3 +110,85 @@ describe('AccountItem under a page translator', () => {
     expect(screen.getByText('@some.friend')).toHaveAttribute('translate', 'no');
   });
 });
+
+describe('AccountItem cleanup queue integration', () => {
+  it('calls both onAccountClick and onProfileOpen when clicking the profile link', () => {
+    const onAccountClick = vi.fn();
+    const onProfileOpen = vi.fn();
+    row({ notFollowingBack: true }, { onAccountClick, onProfileOpen });
+
+    fireEvent.click(screen.getByRole('link'));
+
+    expect(onAccountClick).toHaveBeenCalledWith(['notFollowingBack']);
+    expect(onProfileOpen).toHaveBeenCalledWith('a');
+  });
+
+  it('calls onProfileOpen even when onAccountClick is omitted', () => {
+    const onProfileOpen = vi.fn();
+    row({ notFollowingBack: true }, { onProfileOpen });
+
+    fireEvent.click(screen.getByRole('link'));
+
+    expect(onProfileOpen).toHaveBeenCalledWith('a');
+  });
+
+  it('renders mark status pill and valid sibling Undo button outside the anchor', () => {
+    const onUndoMark = vi.fn();
+    const { container } = row(
+      { notFollowingBack: true },
+      {
+        account: { username: 'marked.user', badges: { notFollowingBack: true } },
+        markState: 'unfollowed',
+        onUndoMark,
+        dateZones: null,
+        reserveDateLine: false,
+      }
+    );
+
+    const article = screen.getByRole('article');
+    expect(article).toHaveClass('flex-col', 'sm:flex-row');
+
+    const link = screen.getByRole('link');
+    expect(link).toHaveClass('w-full', 'sm:w-auto', 'sm:flex-grow');
+
+    expect(screen.getByText('Unfollowed')).toBeInTheDocument();
+    const undoBtn = screen.getByRole('button', { name: /Undo @marked\.user/i });
+    expect(undoBtn).toHaveAttribute('type', 'button');
+    expect(undoBtn.className).toContain('min-h-11');
+    expect(undoBtn.closest('a')).toBeNull();
+    expect(container.querySelector('p')).toBeNull();
+
+    fireEvent.click(undoBtn);
+    expect(onUndoMark).toHaveBeenCalledWith('marked.user');
+  });
+
+  it('keeps unmarked rows on their original block geometry without flex-col stacking', () => {
+    row({ notFollowingBack: true });
+
+    const article = screen.getByRole('article');
+    expect(article).not.toHaveClass('flex-col');
+    expect(article).not.toHaveClass('sm:flex-row');
+  });
+
+  it('renders localized status labels for kept and gone states', () => {
+    const keptView = row(
+      { notFollowingBack: true },
+      {
+        account: { username: 'kept.user', badges: { notFollowingBack: true } },
+        markState: 'kept',
+      }
+    );
+    expect(screen.getByText('Keep')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    keptView.unmount();
+
+    row(
+      { notFollowingBack: true },
+      {
+        account: { username: 'gone.user', badges: { notFollowingBack: true } },
+        markState: 'gone',
+      }
+    );
+    expect(screen.getByText('Account gone')).toBeInTheDocument();
+  });
+});

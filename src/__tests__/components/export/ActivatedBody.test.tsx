@@ -48,4 +48,12 @@ describe('ActivatedBody key button', () => {
     expect(share).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'export.license.keyCopied' })).toBeInTheDocument();
   });
+
+  it('lists export, cleanup queue, and ad-free benefits', () => {
+    renderBody();
+
+    expect(screen.getByText('export.license.itemExport')).toBeInTheDocument();
+    expect(screen.getByText('export.license.itemCleanup')).toBeInTheDocument();
+    expect(screen.getByText('export.license.itemAds')).toBeInTheDocument();
+  });
 });

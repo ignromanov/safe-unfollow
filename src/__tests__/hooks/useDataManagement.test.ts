@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { renderHook, act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { MARKS_DATABASE as SCHEMA_MARKS_DATABASE } from '@/lib/cleanup/marks-db';
 import { DB_CONFIG } from '@/lib/indexeddb/indexeddb-schema';
 
 /**
@@ -21,16 +22,17 @@ vi.mock('@/lib/store', () => ({
 }));
 
 const DB = DB_CONFIG.name;
+const MARKS_DB = 'safeunfollow-marks-v1';
 
 /** A database holding one record, as an uploaded export leaves it. */
-function seed(): Promise<IDBDatabase> {
+function seed(dbName: string = DB, storeName: string = 'files'): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB, 1);
-    request.onupgradeneeded = () => request.result.createObjectStore('files');
+    const request = indexedDB.open(dbName, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore(storeName);
     request.onsuccess = () => {
       const db = request.result;
-      const tx = db.transaction('files', 'readwrite');
-      tx.objectStore('files').put({ name: 'export' }, 'hash1');
+      const tx = db.transaction(storeName, 'readwrite');
+      tx.objectStore(storeName).put({ name: 'export' }, 'hash1');
       tx.oncomplete = () => resolve(db);
       tx.onerror = () => reject(tx.error);
     };
@@ -38,8 +40,8 @@ function seed(): Promise<IDBDatabase> {
   });
 }
 
-async function databaseExists(): Promise<boolean> {
-  return (await indexedDB.databases()).some(d => d.name === DB);
+async function databaseExists(dbName: string = DB): Promise<boolean> {
+  return (await indexedDB.databases()).some(d => d.name === dbName);
 }
 
 async function loadHook(clearCache: 'resolves' | 'chunk-fails') {
@@ -54,24 +56,34 @@ async function loadHook(clearCache: 'resolves' | 'chunk-fails') {
 
 describe('useDataManagement', () => {
   let held: IDBDatabase | null = null;
+  let heldMarks: IDBDatabase | null = null;
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    await new Promise<void>(resolve => {
-      const r = indexedDB.deleteDatabase(DB);
-      r.onsuccess = r.onerror = () => resolve();
-    });
+    await Promise.all(
+      [DB, MARKS_DB].map(
+        name =>
+          new Promise<void>(resolve => {
+            const r = indexedDB.deleteDatabase(name);
+            r.onsuccess = r.onerror = () => resolve();
+          })
+      )
+    );
   });
 
   afterEach(() => {
     held?.close();
     held = null;
+    heldMarks?.close();
+    heldMarks = null;
     vi.doUnmock('@/lib/indexeddb/clear-cache');
   });
 
-  it('names the database the schema opens', async () => {
-    const { USER_DATABASE } = await import('@/hooks/useDataManagement');
+  it('names the databases the schemas open', async () => {
+    const { USER_DATABASE, MARKS_DATABASE } = await import('@/hooks/useDataManagement');
     expect(USER_DATABASE).toBe(DB_CONFIG.name);
+    expect(MARKS_DATABASE).toBe('safeunfollow-marks-v1');
+    expect(MARKS_DATABASE).toBe(SCHEMA_MARKS_DATABASE);
   });
 
   it('clears IndexedDB first, then the store, and reports success', async () => {
@@ -97,8 +109,9 @@ describe('useDataManagement', () => {
     );
   });
 
-  it('deletes the database itself when the clear chunk does not load', async () => {
-    (await seed()).close();
+  it('deletes both user and marks databases when the clear chunk does not load', async () => {
+    (await seed(DB, 'files')).close();
+    (await seed(MARKS_DB, 'marks')).close();
     const result = await loadHook('chunk-fails');
 
     let ok: boolean | undefined;
@@ -107,13 +120,15 @@ describe('useDataManagement', () => {
     });
 
     expect(ok).toBe(true);
-    expect(await databaseExists()).toBe(false);
+    expect(await databaseExists(DB)).toBe(false);
+    expect(await databaseExists(MARKS_DB)).toBe(false);
     expect(mockClearData).toHaveBeenCalledTimes(1);
   });
 
   // The failure Velum names: nothing may look cleared while IndexedDB still holds the export.
-  it('reports failure and clears nothing when the database cannot be deleted either', async () => {
-    held = await seed(); // an open connection that never yields blocks deleteDatabase
+  it('reports failure and clears nothing when USER_DATABASE cannot be deleted', async () => {
+    held = await seed(DB, 'files'); // an open connection that never yields blocks deleteDatabase
+    (await seed(MARKS_DB, 'marks')).close();
     const result = await loadHook('chunk-fails');
 
     let ok: boolean | undefined;
@@ -129,6 +144,21 @@ describe('useDataManagement', () => {
       get.onsuccess = () => resolve(get.result);
     });
     expect(still).toEqual({ name: 'export' });
+  });
+
+  it('reports failure and clears nothing when MARKS_DATABASE is blocked during fallback delete', async () => {
+    (await seed(DB, 'files')).close();
+    heldMarks = await seed(MARKS_DB, 'marks');
+    const result = await loadHook('chunk-fails');
+
+    let ok: boolean | undefined;
+    await act(async () => {
+      ok = await result.current.handleClearData();
+    });
+
+    expect(ok).toBe(false);
+    expect(mockClearData).not.toHaveBeenCalled();
+    expect(mockSetUploadInfo).not.toHaveBeenCalled();
   });
 
   it('removes the legacy analytics_last_upload key while preserving umami-opt-out', async () => {

@@ -88,6 +88,20 @@ describe('ProStatusDialog', () => {
     expect(dialog.textContent).not.toMatch(/\d{1,2}[./]\d{1,2}[./]\d{2,4}|\d{4}/);
   });
 
+  it('lists export, cleanup queue, and ad-free states', () => {
+    render(<ProStatusDialog open onOpenChange={vi.fn()} onEnterKey={vi.fn()} />);
+
+    expect(
+      screen.getByText(commonEN.pro.sheet.included.export).nextElementSibling
+    ).toHaveTextContent(S.state.export);
+    expect(
+      screen.getByText(commonEN.pro.sheet.included.cleanup).nextElementSibling
+    ).toHaveTextContent(S.state.cleanup);
+    expect(
+      screen.getByText(commonEN.pro.sheet.included.adFree).nextElementSibling
+    ).toHaveTextContent(S.state.adFree);
+  });
+
   // ProStatus: the pass, and the key masked to its last four, never in full.
   it('names the pass and shows the key masked', () => {
     storeLicense('aaaabbbb-cccc-dddd-eeee-ffffffffwxyz', 'instance', 'year');

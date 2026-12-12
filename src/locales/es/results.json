@@ -232,6 +232,7 @@
       "planYear": "1 año",
       "planLifetime": "Sin fecha de fin",
       "itemExport": "Exportación completa: informe, CSV o JSON, tantas veces como quieras",
+      "itemCleanup": "Cola de limpieza con marcas guardadas y sin límite diario",
       "itemAds": "Los anuncios de esta página ya están ocultos. Tras recargar la página, los scripts de anuncios y Google Analytics no se cargan en absoluto.",
       "openPortal": "Abrir la página de compra",
       "planMeta": "{{plan}} · en este navegador"
@@ -304,5 +305,71 @@
     "mutual": "Se siguen desde el {{date}}",
     "requested": "Solicitud enviada el {{date}}",
     "staleHint": "Vuelve a subir tu ZIP de Instagram para ver las fechas. Sirve el mismo archivo."
+  },
+  "cleanup": {
+    "disclosure": "SafeUnfollow.app nunca deja de seguir por ti. Tus marcas se quedan en este navegador.",
+    "quota": {
+      "usedOfPace": "{{used}} de {{pace}} hoy",
+      "freeLeft": "quedan {{remaining}} gratis",
+      "recommendedPace": "Ritmo recomendado",
+      "unlockWithPro": "{{extra}} más se desbloquean con Pro",
+      "paceDisclaimer": "{{pace}} es el ritmo diario recomendado, no un límite de Instagram. Las marcas de «Mantener» y «Cuenta eliminada» no cuentan.",
+      "youngAccountNotice": "Tu cuenta parece nueva: el seguimiento más antiguo en este archivo tiene menos de 6 meses, así que el ritmo recomendado es de {{pace}} al día, con {{freeLimit}} gratis."
+    },
+    "queue": {
+      "heading": "Cola de limpieza",
+      "compactSummary": "{{processed}} de {{total}} • {{status}}",
+      "startButton": "Empezar uno por uno",
+      "collapse": "Contraer",
+      "position": "{{position}} de {{total}}",
+      "followingSinceNotBack": "Siguiendo desde el {{date}} • no te sigue de vuelta",
+      "notFollowingBackOnly": "No te sigue de vuelta",
+      "undo": "Deshacer @{{username}}"
+    },
+    "actions": {
+      "openInInstagram": "Abrir en Instagram",
+      "unfollowed": "Dejé de seguir",
+      "keep": "Mantener",
+      "later": "Luego",
+      "accountGone": "Cuenta eliminada"
+    },
+    "quotaReached": {
+      "title": "Son {{used}} de {{limit}} por hoy",
+      "body": "Continúa ahora con Pro o vuelve mañana: la cola seguirá donde lo dejaste.",
+      "continueToday": "Continuar hoy",
+      "comeBackTomorrow": "Volver mañana"
+    },
+    "doneForToday": {
+      "title": "Listo por hoy",
+      "body": "{{processed}} marcadas. La cola continuará mañana donde lo dejaste.",
+      "openQueue": "Abrir cola"
+    },
+    "allDone": {
+      "title": "Las {{total}} cuentas revisadas"
+    },
+    "returnSheet": {
+      "title": "¿Qué hiciste con @{{username}}?",
+      "quotaFree": "{{used}} de {{pace}} hoy · quedan {{remaining}} gratis",
+      "quotaReached": "Usaste {{used}} de {{limit}} marcas gratis de dejar de seguir hoy. «Mantener» y «Cuenta eliminada» siguen disponibles.",
+      "quotaPro": "{{used}} de {{pace}} hoy · Ritmo recomendado"
+    },
+    "paceDialog": {
+      "title": "Eso supera el ritmo recomendado",
+      "description": "Más allá de {{pace}} cuentas dejadas de seguir al día, Instagram puede restringir temporalmente una cuenta. Pro te permite seguir; tú decides.",
+      "stopForToday": "Parar por hoy",
+      "continueAnyway": "Continuar de todos modos"
+    },
+    "notices": {
+      "inAppBrowser": "Abre esta página en Safari o Chrome para que los enlaces de perfil abran la app de Instagram. Dentro de esta ventana se quedan aquí.",
+      "iosStorage": "En iPhone, Safari puede borrar los datos guardados por los sitios tras unas 4 semanas. Si ocurre, perderás tu lista de «Mantener».",
+      "dismiss": "Cerrar aviso"
+    },
+    "listBar": {
+      "hideMarked": "Ocultar marcadas ({{count}})",
+      "showMarked": "Mostrar marcadas ({{count}})",
+      "unfollowedCount": "{{count}} dejadas de seguir",
+      "keptCount": "{{count}} mantenidas",
+      "goneCount": "{{count}} eliminadas"
+    }
   }
 }

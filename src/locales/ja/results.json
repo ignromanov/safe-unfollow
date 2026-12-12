@@ -232,6 +232,7 @@
       "planYear": "1年間",
       "planLifetime": "期限なし",
       "itemExport": "完全版エクスポート：レポート、CSV、JSON を何度でも",
+      "itemCleanup": "記録が残る整理キュー（1日の上限なし）",
       "itemAds": "このページの広告はすでに非表示です。ページを再読み込みした後は、広告スクリプトと Google Analytics は一切読み込まれません。",
       "openPortal": "購入ページを開く",
       "planMeta": "{{plan}} · このブラウザ"
@@ -304,5 +305,71 @@
     "mutual": "{{date}}から相互フォロー",
     "requested": "{{date}}にリクエスト",
     "staleHint": "フォローした日付を表示するには、Instagram ZIPをもう一度アップロードしてください。同じファイルで大丈夫です。"
+  },
+  "cleanup": {
+    "disclosure": "SafeUnfollow.app が代わりにフォロー解除することはありません。記録はこのブラウザ内にのみ保存されます。",
+    "quota": {
+      "usedOfPace": "今日 {{used}} / {{pace}}件",
+      "freeLeft": "無料あと{{remaining}}件",
+      "recommendedPace": "推奨ペース",
+      "unlockWithPro": "Pro であと{{extra}}件利用可能",
+      "paceDisclaimer": "{{pace}}件は1日の推奨ペースであり、Instagram の公式上限ではありません。「残す」「アカウントなし」の記録はカウントされません。",
+      "youngAccountNotice": "新しいアカウントのようです。このファイルで最も古いフォローが6か月未満のため、推奨ペースは1日{{pace}}件（無料枠{{freeLimit}}件）になります。"
+    },
+    "queue": {
+      "heading": "整理キュー",
+      "compactSummary": "{{processed}} / {{total}}件 • {{status}}",
+      "startButton": "1件ずつ始める",
+      "collapse": "閉じる",
+      "position": "{{position}} / {{total}}件",
+      "followingSinceNotBack": "{{date}}からフォロー中 • フォローバックなし",
+      "notFollowingBackOnly": "フォローバックなし",
+      "undo": "@{{username}} を元に戻す"
+    },
+    "actions": {
+      "openInInstagram": "Instagram で開く",
+      "unfollowed": "解除済み",
+      "keep": "残す",
+      "later": "あとで",
+      "accountGone": "アカウントなし"
+    },
+    "quotaReached": {
+      "title": "本日の無料枠（{{used}} / {{limit}}件）に達しました",
+      "body": "Pro でこのまま続けるか、明日また再開できます。キューは止まったところから続きます。",
+      "continueToday": "今日このまま続ける",
+      "comeBackTomorrow": "明日また続ける"
+    },
+    "doneForToday": {
+      "title": "今日はここまで",
+      "body": "{{processed}}件を記録しました。明日は止まったところから再開します。",
+      "openQueue": "キューを開く"
+    },
+    "allDone": {
+      "title": "全{{total}}アカウントを確認済み"
+    },
+    "returnSheet": {
+      "title": "@{{username}} をどうしましたか？",
+      "quotaFree": "今日 {{used}} / {{pace}}件 · 無料あと{{remaining}}件",
+      "quotaReached": "本日の無料フォロー解除記録（{{used}} / {{limit}}件）を使い切りました。「残す」と「アカウントなし」は引き続き記録できます。",
+      "quotaPro": "今日 {{used}} / {{pace}}件 · 推奨ペース"
+    },
+    "paceDialog": {
+      "title": "推奨ペースを超えています",
+      "description": "1日{{pace}}件を超えてフォロー解除すると、Instagram から一時的に制限される場合があります。Pro なら続けられますが、ご自身の判断で進めてください。",
+      "stopForToday": "今日はここまでにする",
+      "continueAnyway": "このまま続ける"
+    },
+    "notices": {
+      "inAppBrowser": "プロフィールリンクを Instagram アプリで開くには、このページを Safari または Chrome で開いてください。アプリ内ブラウザではこの画面内で開きます。",
+      "iosStorage": "iPhone では、Safari がサイト保存データを約4週間後に削除することがあります。削除されると「残す」リストも消えます。",
+      "dismiss": "お知らせを閉じる"
+    },
+    "listBar": {
+      "hideMarked": "記録済みを隠す（{{count}}）",
+      "showMarked": "記録済みを表示（{{count}}）",
+      "unfollowedCount": "解除済み {{count}}",
+      "keptCount": "残す {{count}}",
+      "goneCount": "アカウントなし {{count}}"
+    }
   }
 }

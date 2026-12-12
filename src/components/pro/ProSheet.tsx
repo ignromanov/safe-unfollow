@@ -35,6 +35,7 @@ const TITLE_KEY = {
   expired: 'pro.sheet.title.expired',
   export: 'pro.sheet.title.export',
   ads: 'pro.sheet.title.ads',
+  quota: 'pro.sheet.title.quota',
 } as const satisfies Record<ProSheetSource, string>;
 
 const SUBTITLE_KEY = {
@@ -42,6 +43,7 @@ const SUBTITLE_KEY = {
   expired: 'pro.sheet.subtitle.expired',
   export: 'pro.sheet.subtitle.export',
   ads: 'pro.sheet.subtitle.ads',
+  quota: 'pro.sheet.subtitle.quota',
 } as const satisfies Record<ProSheetSource, string>;
 
 const PAY_KEY = {
@@ -63,11 +65,12 @@ export interface ProSheetProps {
 }
 
 /**
- * The one Pro screen (v1.8 · 06). Layout from the design system's ProPaywallSheet
- * and, while the payment page opens, ProCheckout step 1; content from design §5.3:
- * two things Pro includes now, five greyed "soon" rows, two passes with the 30 days
- * preselected. No dates, timers, struck-through prices or rival comparison (the
- * card's rival line waits for lumen-cro). Only `openProSheet` mounts it.
+ * The one Pro screen (v1.8 · 06, extended in v1.9). Layout from the design
+ * system's ProPaywallSheet and, while the payment page opens, ProCheckout step 1:
+ * three things Pro includes now, three greyed "soon" rows, two passes with the
+ * 1-year pass preselected. No dates, timers, struck-through prices or rival
+ * comparison (the card's rival line waits for lumen-cro). Only `openProSheet`
+ * mounts it.
  */
 /** Where "Already purchased?" / "Enter another key" stands while its dialog loads. */
 export type ManualEntryState = 'idle' | 'loading' | 'failed';

@@ -232,6 +232,7 @@
       "planYear": "1 an",
       "planLifetime": "Sans date de fin",
       "itemExport": "Export complet : rapport, CSV ou JSON, autant de fois que vous voulez",
+      "itemCleanup": "File de nettoyage avec marques enregistrées et sans plafond quotidien",
       "itemAds": "Les publicités de cette page sont déjà masquées. Après le rechargement de la page, les scripts publicitaires et Google Analytics ne se chargent plus du tout.",
       "openPortal": "Ouvrir la page d’achat",
       "planMeta": "{{plan}} · dans ce navigateur"
@@ -304,5 +305,71 @@
     "mutual": "Vous vous suivez depuis le {{date}}",
     "requested": "Demande envoyée le {{date}}",
     "staleHint": "Téléversez à nouveau votre ZIP Instagram pour voir les dates d’abonnement. Le même fichier convient."
+  },
+  "cleanup": {
+    "disclosure": "SafeUnfollow.app ne se désabonne jamais à votre place. Vos marques restent dans ce navigateur.",
+    "quota": {
+      "usedOfPace": "{{used}} sur {{pace}} aujourd’hui",
+      "freeLeft": "{{remaining}} gratuits restants",
+      "recommendedPace": "Rythme recommandé",
+      "unlockWithPro": "{{extra}} de plus débloqués avec Pro",
+      "paceDisclaimer": "{{pace}} est le rythme quotidien recommandé, pas une limite d’Instagram. Les marques « Garder » et « Compte disparu » ne comptent pas.",
+      "youngAccountNotice": "Votre compte semble récent : le plus ancien abonnement de ce fichier date de moins de 6 mois, le rythme recommandé est donc de {{pace}} par jour, dont {{freeLimit}} gratuits."
+    },
+    "queue": {
+      "heading": "File de nettoyage",
+      "compactSummary": "{{processed}} sur {{total}} • {{status}}",
+      "startButton": "Commencer un par un",
+      "collapse": "Réduire",
+      "position": "{{position}} sur {{total}}",
+      "followingSinceNotBack": "Vous suivez depuis le {{date}} • ne vous suit pas",
+      "notFollowingBackOnly": "Ne vous suit pas",
+      "undo": "Annuler @{{username}}"
+    },
+    "actions": {
+      "openInInstagram": "Ouvrir dans Instagram",
+      "unfollowed": "Désabonné",
+      "keep": "Garder",
+      "later": "Plus tard",
+      "accountGone": "Compte disparu"
+    },
+    "quotaReached": {
+      "title": "C’est {{used}} sur {{limit}} pour aujourd’hui",
+      "body": "Continuez maintenant avec Pro, ou revenez demain : la file reprendra là où vous vous êtes arrêté.",
+      "continueToday": "Continuer aujourd’hui",
+      "comeBackTomorrow": "Revenir demain"
+    },
+    "doneForToday": {
+      "title": "Terminé pour aujourd’hui",
+      "body": "{{processed}} marqués. La file reprendra demain là où vous vous êtes arrêté.",
+      "openQueue": "Ouvrir la file"
+    },
+    "allDone": {
+      "title": "Les {{total}} comptes passés en revue"
+    },
+    "returnSheet": {
+      "title": "Qu’avez-vous fait avec @{{username}} ?",
+      "quotaFree": "{{used}} sur {{pace}} aujourd’hui · {{remaining}} gratuits restants",
+      "quotaReached": "{{used}} sur {{limit}} désabonnements gratuits utilisés aujourd’hui. « Garder » et « Compte disparu » fonctionnent toujours.",
+      "quotaPro": "{{used}} sur {{pace}} aujourd’hui · Rythme recommandé"
+    },
+    "paceDialog": {
+      "title": "C’est au-dessus du rythme recommandé",
+      "description": "Au-delà de {{pace}} désabonnements par jour, Instagram peut restreindre temporairement un compte. Pro vous laisse continuer ; c’est vous qui décidez.",
+      "stopForToday": "Arrêter pour aujourd’hui",
+      "continueAnyway": "Continuer quand même"
+    },
+    "notices": {
+      "inAppBrowser": "Ouvrez cette page dans Safari ou Chrome pour que les liens de profil ouvrent l’app Instagram. Dans cette fenêtre, ils restent ici.",
+      "iosStorage": "Sur iPhone, Safari peut effacer les données enregistrées par les sites après environ 4 semaines. Si cela arrive, votre liste « Garder » est perdue.",
+      "dismiss": "Fermer l’avis"
+    },
+    "listBar": {
+      "hideMarked": "Masquer les marqués ({{count}})",
+      "showMarked": "Afficher les marqués ({{count}})",
+      "unfollowedCount": "{{count}} désabonnés",
+      "keptCount": "{{count}} gardés",
+      "goneCount": "{{count}} disparus"
+    }
   }
 }

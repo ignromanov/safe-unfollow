@@ -29,22 +29,31 @@ Lucide, stroke icons, via shadcn/ui (new-york style, Radix primitives). Icons in
 
 `logo-v3.svg` (squircle, headers, decks), `logo-v3-avatar.svg` (full bleed, for circular crops), `logo-text.svg` (horizontal lockup, light backgrounds), `logo-text-dark.svg` (dark backgrounds). On video end-cards use the lockup, not the icon alone.
 
-## Export and Pro (v1.8 — shipped)
+## Export and Pro (v1.8 — shipped, extended in v1.9)
 
-The paid flow is one `bg-card` sheet family (`ExportSheet`): `ProHeaderButton` / `ResultsExportControls` / `RemoveAdsLink` → `ProSheet` (30-day or 1-year one-time pass via `ProPassPicker`, with `ProBenefitRows` and folded `ProSoonList`, plus inline `ProCheckoutOpening` handoff) → payment page → `LicenseDialog` (key from redirect or manual entry, checking and activated states) → `ExportDialog` (HTML report, CSV, JSON — first 10 accounts free, full list with Pro) → `ProStatusDialog` ("Your Pro") / `ProLapsedBanner`. `RevokedLicenseNotice` and the "All 3 browsers are in use" state are the two dead ends, and both end in support email, not a second purchase.
+The paid flow is one `bg-card` sheet family (`ExportSheet`): `ProHeaderButton` / `ResultsExportControls` / `RemoveAdsLink` / `CleanupQueueCard` (quota gate) / `ProLapsedBanner` → `ProSheet` (30-day or 1-year one-time pass via `ProPassPicker`, with the 1-year pass preselected, three active rows in `ProBenefitRows` — export, cleanup queue, ad-free — and three folded upcoming rows in `ProSoonList`, plus inline `ProCheckoutOpening` handoff) → payment page → `LicenseDialog` (key from redirect or manual entry, checking and activated states) → `ExportDialog` (HTML report, CSV, JSON — first 10 accounts free, full list with Pro) → `ProStatusDialog` ("Your Pro") / `ProLapsedBanner`. `RevokedLicenseNotice` and the "All 3 browsers are in use" state are the two dead ends, and both end in support email, not a second purchase.
 
-- **Give before asking.** Free users can download the first 10 accounts in any format; `ProSheet` opens from Export, the header chip, or "Remove ads", showing the real account count.
-- **One payment, written plainly.** Two one-time passes (30 days / 1 year), no auto-renewal. Amounts come from the country price table, never typed into a layout. No timers, scarcity, struck-through prices or hidden close.
-- **The only privacy claim.** The Instagram export stays in the browser and the payment page never sees it. Say nothing broader: ads, analytics and payments exist and are disclosed.
+- **Give before asking.** Free users can download the first 10 accounts in any format and mark up to 10 unfollows per day in the cleanup queue (5 for young accounts); `ProSheet` opens from five entry points (`header`, `export`, `ads`, `quota`, `expired`), reordering `ProBenefitRows` so the reason you opened it leads and showing the real account count on export.
+- **One payment, written plainly.** Two one-time passes (30 days / 1 year, 1 year preselected), no auto-renewal. Amounts come from the country price table, never typed into a layout. No timers, scarcity, struck-through prices or hidden close.
+- **The only privacy claim.** The Instagram export and local cleanup marks stay in the browser and the payment page never sees them. Say nothing broader: ads, analytics and payments exist and are disclosed.
 - **Every failure has a next step.** Wrong key: re-enter. Network: retry. Three browsers used or key revoked: email support. After paying, a person is never left on a silent screen.
 - **Phone first.** All of it is a bottom sheet below 640px, ≥44px touch targets (48px+ primary), `rounded-2xl` buttons.
 
+## Cleanup Queue and Daily Quota (v1.9 — shipped)
+
+The cleanup flow layers non-destructive local progress onto `/results` without altering the eleven relationship badges or filter counts:
+
+- **`CleanupQueueCard`** (`src/components/cleanup/CleanupQueueCard.tsx`) — Starts as a compact summary card with `DailyQuotaBar` and **Start one by one**; expands to a one-by-one card ordered oldest-follow-first across `notFollowingBack`, carrying a real `<a href="https://instagram.com/<username>">` **Open in Instagram** link, three primary marks (**Unfollowed**, **Keep**, **Later**), quiet **Account gone** and **Undo** controls, a **"Done for today"** state, an all-reviewed summary, and two dismissible platform notices (in-app browser Safari/Chrome reminder and iOS 4-week Safari storage warning).
+- **`DailyQuotaBar` and `CleanupPaceDialog`** (`src/components/cleanup/DailyQuotaBar.tsx`, `CleanupPaceDialog.tsx`) — Shows the recommended daily pace (`40` a day with `10` free; `20` a day with `5` free for accounts whose earliest non-truncated follow is under 6 months old). A hatched locked segment plus explicit text keeps quota status off colour alone. Say "recommended daily pace", never "Instagram limit". **Keep**, **Gone**, and **Later** never spend quota; hitting the free cap always offers **Come back tomorrow**; Pro has no hard cap and asks once per day via `CleanupPaceDialog` (**Stop for today** primary, **Continue anyway** secondary) before continuing past `40` / `20`.
+- **`CleanupReturnSheet`, `CleanupListBar`, and marked `AccountItem` rows** (`src/components/cleanup/CleanupReturnSheet.tsx`, `CleanupListBar.tsx`, `src/components/AccountItem.tsx`) — Returning to the tab (`visibilitychange`) after opening any Instagram profile from the queue or `/results` list opens `CleanupReturnSheet` (`"What did you do with @handle?"`). Once marks exist, `CleanupListBar` toggles **Hide marked** / **Show marked** (default hiding marked rows) with per-state counts; in **Show marked** mode each marked `AccountItem` renders a status pill and a sibling **Undo** button outside the profile `<a>` (stacked on mobile, inline-end on desktop).
+- **Local-only honesty.** Marks live in a dedicated IndexedDB database (`safeunfollow-marks-v1`) so they survive uploading a new Instagram export and are removed by **Clear Data**. They never enter Zustand and usernames never enter analytics. Copy always states plainly that **SafeUnfollow.app** never unfollows for you.
+
 ## Upcoming Pro concepts (not in `src/` yet)
 
-The remaining v1.8+ concepts (`ProSuggestions`, `CleanupQueue`, `DailyQuota`) are not implemented in `src/` yet; their cards under `design-system/components/` remain reference concepts.
+`ProSuggestions` ("Who to unfollow first" suggestions and smart lists) is the remaining v1.8+ concept not implemented in `src/` yet; its card under `design-system/components/ProSuggestions/` remains a reference concept.
 
 ## Sync status & retired primitives
 
-Synced with `src/styles.css` and `src/` at v1.8 (`2026-12-02`). Tailwind v4 `@theme inline` in `src/styles.css` is the sole token source (`tailwind.config.js` was removed). Six unused shadcn primitives (`Accordion`, `AlertDialog`, `Badge`, `DropdownMenu`, `Separator`, `Tabs`) and superseded export screens (`PaywallModal`, `CheckoutHandoff`, `SearchBar`) were retired from `src/`; their legacy preview cards in `design-system/components/` are archival only.
+Synced with `src/styles.css` and `src/` at v1.9 (`2026-12-12`). Tailwind v4 `@theme inline` in `src/styles.css` is the sole token source (`tailwind.config.js` was removed). Six unused shadcn primitives (`Accordion`, `AlertDialog`, `Badge`, `DropdownMenu`, `Separator`, `Tabs`) and superseded export screens (`PaywallModal`, `CheckoutHandoff`, `SearchBar`) were retired from `src/`; their legacy preview cards in `design-system/components/` are archival only.
 
 **Deprecated, removed from this system:** the Rescue Plan affiliate card (`RescueToolCard`). It is an old mechanism that is not shown anywhere in the product (`RESCUE_PLAN_BANNER_ENABLED = false`); do not design with it.

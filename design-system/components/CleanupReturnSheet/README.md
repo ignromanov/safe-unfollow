@@ -1,0 +1,11 @@
+**Shipped in v1.9** (`src/components/cleanup/CleanupReturnSheet.tsx`, `src/components/cleanup/CleanupListBar.tsx`, and marked-row states in `src/components/AccountItem.tsx`). All handles are synthetic.
+
+Three coordinated surfaces keep local cleanup progress accurate across both the one-by-one queue and direct `/results` list browsing:
+
+1. **Return-triage bottom sheet (`CleanupReturnSheet`).** Built on `ExportSheet` (bottom sheet below 640px, centred dialog at 640px+). Whenever a reader opens an Instagram profile link — either from `CleanupQueueCard` or from any row in `AccountList` — and returns to the tab (`visibilitychange`), the sheet asks `"What did you do with @mattcoffee_co?"` (`@username` wrapped in `translate="no"`). Below the title sits today's pace caption (`"4 of 40 today · 6 free left"`, Pro pace, or free-quota-reached note), followed by stacked 48px controls (**Unfollowed** primary, **Keep** outline, **Later** ghost), a quiet centered 44px **Account gone** button, and the **SafeUnfollow.app** local-marks disclosure.
+2. **List visibility bar (`CleanupListBar`).** Renders above the `/results` account list whenever at least one mark exists in `safeunfollow-marks-v1`. Default state hides marked rows so the list stays focused; toggling the `aria-pressed` pill switches between **Show marked (14)** (`Eye` icon, tinted `primary/10` + `primary-strong`) and **Hide marked (14)** (`EyeOff` icon, neutral `muted`), beside a tabular breakdown (`11 unfollowed · 3 kept`). Non-destructive: never alters the eleven relationship badges or filter counts.
+3. **Marked `AccountItem` rows in `"Show marked"` mode.** The profile remains a full `<a href="https://instagram.com/<username>">` link, while the mark status badge (**Unfollowed**, **Keep**, or **Account gone**) and a sibling **Undo @handle** button (`min-h-11`, `RotateCcw` icon, `primary-strong`) render outside the `<a>` as siblings — never nested interactive elements. Below 640px (`390px` mobile) the sibling bar stacks cleanly below the link; from 640px (`520px+` desktop) it sits inline at the end of the row.
+
+Marks are stored strictly in local IndexedDB (`safeunfollow-marks-v1`), cleared by **Clear Data**, and never sent by username to analytics.
+
+Static rendition: no behaviour.

@@ -82,23 +82,17 @@
         "header": "Exportação completa, sem anúncios",
         "export": "Exportação completa",
         "ads": "Sem anúncios",
-        "expired": "Seu passe Pro terminou"
+        "expired": "Seu passe Pro terminou",
+        "quota": "Termine sua limpeza em uma semana"
       },
       "included": {
         "export": "Exportação completa",
+        "cleanup": "Fila de limpeza",
         "adFree": "Scripts de anúncios e Google Analytics"
       },
       "soonHeading": "Em breve",
       "soonTag": "em breve",
       "soon": {
-        "queue": {
-          "title": "Fila de limpeza, uma por vez",
-          "hint": "Percorra uma por vez as contas que você quer deixar de seguir, sem perder onde parou."
-        },
-        "no_daily_limit": {
-          "title": "Sem limite diário na fila",
-          "hint": "A fila gratuita terá um limite diário. O Pro não tem."
-        },
         "suggestions": {
           "title": "“Quem deixar de seguir primeiro”",
           "hint": "Uma lista curta ordenada a partir da sua própria exportação, calculada neste navegador."
@@ -134,17 +128,21 @@
         "header": "Todas as contas da sua exportação, não só as 10 primeiras. Sem anúncios neste navegador.",
         "export": "Seu relatório gratuito traz todos os totais, mas lista só as primeiras 10 contas.",
         "ads": "Enquanto o Pro está ativo, os scripts de anúncios e o Google Analytics não carregam neste navegador.",
-        "expired": "Escolha um passe para liberar de novo a exportação completa e esconder os anúncios neste navegador."
+        "expired": "Escolha um passe para liberar de novo a exportação completa e esconder os anúncios neste navegador.",
+        "quota": "A versão gratuita inclui 10 marcações de deixar de seguir por dia. O Pro remove o limite diário e libera a exportação completa."
       },
       "givesHeading": "O que o Pro oferece",
       "nowWithPro": "agora · com Pro",
       "includedDetail": {
         "export": "Relatório, CSV ou JSON",
+        "cleanup": "Marcações salvas, mais antigas primeiro",
         "adFree": "Não carregam enquanto o Pro está ativo"
       },
       "value": {
         "exportNow": "10",
         "exportPro": "Todas",
+        "cleanupNow": "10 / dia",
+        "cleanupPro": "Sem limite",
         "adsNow": "Sim",
         "adsPro": "Não"
       },
@@ -162,6 +160,7 @@
       "planLifetime": "Sem data de término",
       "state": {
         "export": "quando quiser",
+        "cleanup": "sem limite diário",
         "adFree": "não carregam",
         "adFreeNextLoad": "após recarregar"
       },

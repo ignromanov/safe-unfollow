@@ -232,6 +232,7 @@
       "planYear": "1 year",
       "planLifetime": "No end date",
       "itemExport": "Full export: report, CSV or JSON, as often as you like",
+      "itemCleanup": "Cleanup queue with saved marks and no daily cap",
       "itemAds": "Ads on this page are hidden now. After you reload the page, ad scripts and Google Analytics don't load at all.",
       "openPortal": "Open purchase page",
       "planMeta": "{{plan}} · in this browser"
@@ -304,5 +305,71 @@
     "mutual": "Mutual since {{date}}",
     "requested": "Request sent {{date}}",
     "staleHint": "Upload your Instagram ZIP again to see follow dates. The same file works."
+  },
+  "cleanup": {
+    "disclosure": "SafeUnfollow.app never unfollows for you. Your marks stay in this browser.",
+    "quota": {
+      "usedOfPace": "{{used}} of {{pace}} today",
+      "freeLeft": "{{remaining}} free left",
+      "recommendedPace": "Recommended pace",
+      "unlockWithPro": "{{extra}} more unlock with Pro",
+      "paceDisclaimer": "{{pace}} is the recommended daily pace, not an Instagram limit. Keep and gone marks do not count.",
+      "youngAccountNotice": "Your account looks new: the earliest follow in this file is under 6 months old, so the recommended pace is {{pace}} a day, with {{freeLimit}} free."
+    },
+    "queue": {
+      "heading": "Cleanup queue",
+      "compactSummary": "{{processed}} of {{total}} • {{status}}",
+      "startButton": "Start one by one",
+      "collapse": "Collapse",
+      "position": "{{position}} of {{total}}",
+      "followingSinceNotBack": "Following since {{date}} • not following back",
+      "notFollowingBackOnly": "Not following back",
+      "undo": "Undo @{{username}}"
+    },
+    "actions": {
+      "openInInstagram": "Open in Instagram",
+      "unfollowed": "Unfollowed",
+      "keep": "Keep",
+      "later": "Later",
+      "accountGone": "Account gone"
+    },
+    "quotaReached": {
+      "title": "That is {{used}} of {{limit}} for today",
+      "body": "Continue now with Pro, or come back tomorrow: the queue continues where you stopped.",
+      "continueToday": "Continue today",
+      "comeBackTomorrow": "Come back tomorrow"
+    },
+    "doneForToday": {
+      "title": "Done for today",
+      "body": "{{processed}} marked. The queue continues tomorrow where you stopped.",
+      "openQueue": "Open queue"
+    },
+    "allDone": {
+      "title": "All {{total}} accounts reviewed"
+    },
+    "returnSheet": {
+      "title": "What did you do with @{{username}}?",
+      "quotaFree": "{{used}} of {{pace}} today · {{remaining}} free left",
+      "quotaReached": "{{used}} of {{limit}} free unfollows used today. Keep and gone marks still work.",
+      "quotaPro": "{{used}} of {{pace}} today · Recommended pace"
+    },
+    "paceDialog": {
+      "title": "That is above the recommended pace",
+      "description": "Past {{pace}} unfollows a day, Instagram may temporarily restrict an account. Pro lets you continue; it is your call.",
+      "stopForToday": "Stop for today",
+      "continueAnyway": "Continue anyway"
+    },
+    "notices": {
+      "inAppBrowser": "Open this page in Safari or Chrome so profile links open the Instagram app. Inside this window they stay here.",
+      "iosStorage": "On iPhone, Safari can delete data saved by sites after about 4 weeks. If that happens, your Keep list is lost.",
+      "dismiss": "Dismiss notice"
+    },
+    "listBar": {
+      "hideMarked": "Hide marked ({{count}})",
+      "showMarked": "Show marked ({{count}})",
+      "unfollowedCount": "{{count}} unfollowed",
+      "keptCount": "{{count}} kept",
+      "goneCount": "{{count}} gone"
+    }
   }
 }

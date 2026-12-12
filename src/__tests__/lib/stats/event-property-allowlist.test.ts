@@ -154,6 +154,19 @@ const ALLOWED_EVENT_PROPERTIES: Record<AnalyticsEventName, readonly string[]> = 
   [AnalyticsEvents.LICENSE_ERROR]: ['reason'],
   [AnalyticsEvents.LICENSE_REVOKED]: [],
 
+  // v1.9 Cleanup Queue
+  [AnalyticsEvents.CLEANUP_MARK]: [
+    'filter_session_id',
+    'seq',
+    'unfollowed',
+    'kept',
+    'gone',
+    'later',
+    'from_queue',
+    'from_list',
+  ],
+  [AnalyticsEvents.CLEANUP_QUOTA_REACHED]: ['is_young_account'],
+
   // Diagnostic Errors
   [AnalyticsEvents.DIAGNOSTIC_ERROR_VIEW]: ['error_code', 'source'],
   [AnalyticsEvents.DIAGNOSTIC_ERROR_RETRY]: ['error_code'],
@@ -408,6 +421,7 @@ describe('Umami event property allowlist (T5 / v1.8 task 09)', () => {
     expect(calls.length).toBeGreaterThan(30);
     expect([...files].sort()).toEqual([
       'src/hooks/useTimeOnResults.ts',
+      'src/lib/stats/cleanup-events.ts',
       'src/lib/stats/cta-capture.ts',
       'src/lib/stats/events.ts',
       'src/lib/stats/filter-step-events.ts',

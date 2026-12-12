@@ -232,6 +232,7 @@
       "planYear": "Год",
       "planLifetime": "Без срока",
       "itemExport": "Полный экспорт: отчёт, CSV или JSON, сколько угодно раз",
+      "itemCleanup": "Очередь чистки с сохранёнными отметками и без дневного лимита",
       "itemAds": "Реклама на этой странице уже скрыта. После перезагрузки страницы рекламные скрипты и Google Analytics не загружаются совсем.",
       "openPortal": "Открыть страницу покупки",
       "planMeta": "{{plan}} · в этом браузере"
@@ -304,5 +305,71 @@
     "mutual": "Взаимно с {{date}}",
     "requested": "Запрос отправлен {{date}}",
     "staleHint": "Загрузи ZIP-файл Instagram ещё раз, чтобы увидеть даты подписок. Подойдёт тот же файл."
+  },
+  "cleanup": {
+    "disclosure": "SafeUnfollow.app никогда не отписывается за тебя. Твои отметки хранятся только в этом браузере.",
+    "quota": {
+      "usedOfPace": "{{used}} из {{pace}} сегодня",
+      "freeLeft": "ещё {{remaining}} бесплатно",
+      "recommendedPace": "Рекомендуемый темп",
+      "unlockWithPro": "ещё {{extra}} открываются с Pro",
+      "paceDisclaimer": "{{pace}} — рекомендуемый дневной темп, а не лимит Instagram. Отметки «Оставить» и «Аккаунт удалён» не считаются.",
+      "youngAccountNotice": "Похоже, аккаунт новый: самая ранняя подписка в этом файле младше 6 месяцев, поэтому рекомендуемый темп — {{pace}} в день, из них {{freeLimit}} бесплатно."
+    },
+    "queue": {
+      "heading": "Очередь чистки",
+      "compactSummary": "{{processed}} из {{total}} • {{status}}",
+      "startButton": "Начать по одному",
+      "collapse": "Свернуть",
+      "position": "{{position}} из {{total}}",
+      "followingSinceNotBack": "Подписка с {{date}} • нет взаимной подписки",
+      "notFollowingBackOnly": "Нет взаимной подписки",
+      "undo": "Отменить @{{username}}"
+    },
+    "actions": {
+      "openInInstagram": "Открыть в Instagram",
+      "unfollowed": "Отписка",
+      "keep": "Оставить",
+      "later": "Позже",
+      "accountGone": "Аккаунт удалён"
+    },
+    "quotaReached": {
+      "title": "На сегодня {{used}} из {{limit}}",
+      "body": "Продолжай сейчас с Pro или вернись завтра — очередь продолжится с того же места.",
+      "continueToday": "Продолжить сегодня",
+      "comeBackTomorrow": "Вернуться завтра"
+    },
+    "doneForToday": {
+      "title": "На сегодня хватит",
+      "body": "Отмечено {{processed}}. Завтра очередь продолжится с того же места.",
+      "openQueue": "Открыть очередь"
+    },
+    "allDone": {
+      "title": "Все {{total}} аккаунтов проверены"
+    },
+    "returnSheet": {
+      "title": "Что с аккаунтом @{{username}}?",
+      "quotaFree": "{{used}} из {{pace}} сегодня · ещё {{remaining}} бесплатно",
+      "quotaReached": "Использовано {{used}} из {{limit}} бесплатных отметок об отписке сегодня. «Оставить» и «Аккаунт удалён» всё ещё работают.",
+      "quotaPro": "{{used}} из {{pace}} сегодня · Рекомендуемый темп"
+    },
+    "paceDialog": {
+      "title": "Это выше рекомендуемого темпа",
+      "description": "После {{pace}} отписок в день Instagram может временно ограничить аккаунт. Pro позволяет продолжить — решение за тобой.",
+      "stopForToday": "Хватит на сегодня",
+      "continueAnyway": "Всё равно продолжить"
+    },
+    "notices": {
+      "inAppBrowser": "Открой эту страницу в Safari или Chrome, чтобы ссылки открывали приложение Instagram. Внутри этого окна они останутся здесь.",
+      "iosStorage": "На iPhone Safari может удалить данные сайтов примерно через 4 недели. Если это случится, список «Оставить» пропадёт.",
+      "dismiss": "Скрыть уведомление"
+    },
+    "listBar": {
+      "hideMarked": "Скрыть отмеченные ({{count}})",
+      "showMarked": "Показать отмеченные ({{count}})",
+      "unfollowedCount": "отписка: {{count}}",
+      "keptCount": "оставить: {{count}}",
+      "goneCount": "удалён: {{count}}"
+    }
   }
 }

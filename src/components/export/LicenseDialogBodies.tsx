@@ -123,7 +123,7 @@ export function ActivatedBody({ activatedKey, plan }: { activatedKey: string; pl
         <DialogDescription>{t('export.license.successBody')}</DialogDescription>
       </DialogHeader>
       <ul className="flex flex-col gap-2 text-sm">
-        {(['itemExport', 'itemAds'] as const).map(item => (
+        {(['itemExport', 'itemCleanup', 'itemAds'] as const).map(item => (
           <li key={item} className="flex items-start gap-3">
             <span aria-hidden="true" className="pro-mark pro-mark-filled mt-0.5 size-4" />
             <span>{t(`export.license.${item}`)}</span>

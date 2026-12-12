@@ -82,23 +82,17 @@
         "header": "Tam dışa aktarma, reklamsız",
         "export": "Tam dışa aktarma",
         "ads": "Reklamsız",
-        "expired": "Pro paketin sona erdi"
+        "expired": "Pro paketin sona erdi",
+        "quota": "Temizliğini bir haftada bitir"
       },
       "included": {
         "export": "Tam dışa aktarma",
+        "cleanup": "Temizlik sırası",
         "adFree": "Reklam betikleri ve Google Analytics"
       },
       "soonHeading": "Yakında",
       "soonTag": "yakında",
       "soon": {
-        "queue": {
-          "title": "Temizlik sırası, tek tek",
-          "hint": "Takibi bırakacağın hesapları tek tek geç, kaldığın yeri kaybetmeden."
-        },
-        "no_daily_limit": {
-          "title": "Sırada günlük sınır yok",
-          "hint": "Ücretsiz sırada günlük bir sınır olacak. Pro’da yok."
-        },
         "suggestions": {
           "title": "“Önce kimi takipten çıkmalı”",
           "hint": "Kendi dışa aktarımından sıralanan kısa bir liste, bu tarayıcıda hesaplanır."
@@ -134,17 +128,21 @@
         "header": "Dışa aktarımındaki tüm hesaplar, sadece ilk 10 değil. Bu tarayıcıda reklamsız.",
         "export": "Ücretsiz raporunda tüm sayılar var ama yalnızca ilk 10 hesap listeleniyor.",
         "ads": "Pro etkinken reklam betikleri ve Google Analytics bu tarayıcıda yüklenmez.",
-        "expired": "Tam dışa aktarmayı yeniden açmak ve bu tarayıcıda reklamları gizlemek için bir paket seç."
+        "expired": "Tam dışa aktarmayı yeniden açmak ve bu tarayıcıda reklamları gizlemek için bir paket seç.",
+        "quota": "Ücretsiz sürüm günde 10 takipten çıkma işareti içerir. Pro günlük sınırı kaldırır ve tam dışa aktarmayı açar."
       },
       "givesHeading": "Pro sana ne verir",
       "nowWithPro": "şimdi · Pro ile",
       "includedDetail": {
         "export": "Rapor, CSV veya JSON",
+        "cleanup": "Kayıtlı işaretler, en eskiden başlayarak",
         "adFree": "Pro etkinken yüklenmez"
       },
       "value": {
         "exportNow": "10",
         "exportPro": "Tümü",
+        "cleanupNow": "10 / gün",
+        "cleanupPro": "Sınır yok",
         "adsNow": "Açık",
         "adsPro": "Kapalı"
       },
@@ -162,6 +160,7 @@
       "planLifetime": "Bitiş tarihi yok",
       "state": {
         "export": "istediğin zaman",
+        "cleanup": "günlük sınır yok",
         "adFree": "yüklenmiyor",
         "adFreeNextLoad": "yeniledikten sonra"
       },

@@ -88,6 +88,10 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             <li>Your followers and following lists</li>
             <li>Account relationships (mutual, non-mutual, etc.)</li>
             <li>Timestamps from Instagram's export</li>
+            <li>
+              Cleanup marks you set on accounts (unfollowed, keep, or gone), saved in a local
+              IndexedDB store in your browser
+            </li>
           </ul>
           <div className="mt-4 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
             <p className="text-sm text-emerald-700 dark:text-emerald-400 font-medium">
@@ -124,7 +128,8 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               <strong className="text-foreground">How you use the app:</strong> which screens,
               buttons, filters and badges you use, and how long you stay on the results. For a
               search, how many characters it has and how many accounts it found — never the text you
-              type.
+              type. When you use the cleanup queue, how many accounts you mark in a visit by mark
+              type — never which accounts you marked.
             </li>
             <li>
               <strong className="text-foreground">Your export, as numbers only:</strong> its account
@@ -495,8 +500,9 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
           <ul className="list-disc list-inside space-y-2 text-muted-foreground ms-4">
             <li>
               <strong className="text-foreground">Delete your data:</strong> Clear your browser's
-              IndexedDB storage or use the "Clear Data" button in the app. Files you have exported
-              stay on your device until you delete them yourself (section 4.4)
+              IndexedDB storage or use the "Clear Data" button in the app, which removes both your
+              loaded Instagram export and your saved cleanup marks. Files you have exported stay on
+              your device until you delete them yourself (section 4.4)
             </li>
             <li>
               <strong className="text-foreground">Opt out of analytics:</strong> Click "Don't Track

@@ -1,16 +1,22 @@
-import { ArrowRight, Ban, Download, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Ban, Download, ListChecks, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import type { ProSheetSource } from '@/lib/export/pro-plans';
 import { cn } from '@/lib/utils';
 
-type Included = 'export' | 'adFree';
+type Included = 'export' | 'cleanup' | 'adFree';
 
-const ICON: Record<Included, LucideIcon> = { export: Download, adFree: Ban };
+const ICON: Record<Included, LucideIcon> = {
+  export: Download,
+  cleanup: ListChecks,
+  adFree: Ban,
+};
 
 /** The reason you came goes first (design system: ProPaywallSheet). */
 function orderFor(source: ProSheetSource): readonly Included[] {
-  return source === 'ads' ? ['adFree', 'export'] : ['export', 'adFree'];
+  if (source === 'ads') return ['adFree', 'cleanup', 'export'];
+  if (source === 'quota') return ['cleanup', 'export', 'adFree'];
+  return ['export', 'cleanup', 'adFree'];
 }
 
 export interface ProBenefitRowsProps {
@@ -35,6 +41,7 @@ export function ProBenefitRows({ source, rowCount }: ProBenefitRowsProps) {
         ? new Intl.NumberFormat(i18n.language).format(rowCount)
         : t('pro.sheet.value.exportPro'),
     ],
+    cleanup: [t('pro.sheet.value.cleanupNow'), t('pro.sheet.value.cleanupPro')],
     adFree: [t('pro.sheet.value.adsNow'), t('pro.sheet.value.adsPro')],
   };
 

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Pro v1.8 (concept)" height=780 subtitle="Concept: one by one, with marks that outlive a new upload" -->
+<!-- @dsCard group="Cleanup (v1.9)" height=880 subtitle="Shipped v1.9: compact entry, one-by-one queue, done for today, and platform notices" -->
 <!doctype html>
 <html>
   <head>
@@ -27,244 +27,6 @@
         font: 500 12px/16px var(--font-sans);
         color: var(--muted-foreground);
       }
-      /* scrim + sheet: ExportSheet below 640px */
-      .sc {
-        width: 390px;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-end;
-        padding-top: 32px;
-        background: linear-gradient(rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.5)), var(--background);
-        outline: 1px solid var(--border);
-        overflow: hidden;
-      }
-      .sc.wide {
-        width: 440px;
-        justify-content: center;
-        padding: 32px 24px;
-      }
-      .sh {
-        position: relative;
-        display: grid;
-        gap: 16px;
-        padding: 24px 20px 28px;
-        border: 1px solid var(--border);
-        border-bottom: 0;
-        border-radius: 24px 24px 0 0;
-        background: var(--background);
-        box-shadow: 0 -8px 30px rgb(0 0 0 / 0.12);
-      }
-      .sh.dk {
-        padding: 24px;
-        border-bottom: 1px solid var(--border);
-        border-radius: var(--radius-lg);
-        box-shadow:
-          0 10px 15px -3px rgb(0 0 0 / 0.1),
-          0 4px 6px -4px rgb(0 0 0 / 0.1);
-      }
-      .gr {
-        position: absolute;
-        top: 8px;
-        inset-inline-start: 50%;
-        width: 36px;
-        height: 4px;
-        margin-inline-start: -18px;
-        border-radius: 999px;
-        background: var(--border);
-      }
-      .x {
-        position: absolute;
-        top: 4px;
-        inset-inline-end: 4px;
-        width: 44px;
-        height: 44px;
-        display: grid;
-        place-items: center;
-        border: 0;
-        border-radius: 999px;
-        background: transparent;
-        color: var(--foreground);
-        opacity: 0.7;
-      }
-      .hd {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        text-align: start;
-      }
-      .hd.pe {
-        padding-inline-end: 32px;
-      }
-      h2 {
-        margin: 0;
-        font: 600 18px/1.375 var(--font-sans);
-      }
-      h2.ti {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .ds {
-        margin: 0;
-        font: 400 14px/20px var(--font-sans);
-        color: var(--muted-foreground);
-      }
-      .ds.fg {
-        color: var(--foreground);
-        line-height: 1.625;
-      }
-      .ft {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-      }
-      .ft.tight {
-        gap: 4px;
-      }
-      .em {
-        color: #10b981;
-        flex: none;
-      }
-      .xs {
-        margin: 0;
-        font: 400 12px/1.5 var(--font-sans);
-        color: var(--muted-foreground);
-      }
-      .al {
-        margin: 0;
-        display: flex;
-        gap: 8px;
-        align-items: flex-start;
-        font: 400 14px/1.5 var(--font-sans);
-        color: var(--destructive);
-      }
-      .al svg {
-        margin-top: 2px;
-        flex: none;
-      }
-      /* buttons */
-      .btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        min-height: 48px;
-        padding: 0 24px;
-        border: 1px solid transparent;
-        border-radius: 16px;
-        font: 700 14px/20px var(--font-sans);
-        text-decoration: none;
-        white-space: nowrap;
-        cursor: pointer;
-      }
-      .pri {
-        background: var(--primary);
-        color: var(--primary-foreground);
-        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
-      }
-      .gh {
-        background: transparent;
-        color: var(--muted-foreground);
-      }
-      .dis {
-        opacity: 0.5;
-        pointer-events: none;
-      }
-      .spin {
-        animation: spin 1s linear infinite;
-        display: inline-flex;
-      }
-      @keyframes spin {
-        to {
-          transform: rotate(360deg);
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .spin {
-          animation: none;
-        }
-      }
-      /* format buttons */
-      .fmt {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 2px;
-        min-height: 48px;
-        padding: 8px 24px;
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        background: var(--background);
-        color: var(--foreground);
-        text-align: start;
-        font: 700 14px/20px var(--font-sans);
-        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
-      }
-      [data-theme='dark'] .fmt:not(.pri) {
-        background: color-mix(in oklab, var(--input) 30%, transparent);
-        border-color: var(--input);
-      }
-      .fmt.pri {
-        border-color: transparent;
-        background: var(--primary);
-        color: var(--primary-foreground);
-      }
-      .fmt .l {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .fmt .h {
-        font-weight: 400;
-        font-size: 12px;
-        line-height: 16px;
-        color: var(--muted-foreground);
-        white-space: normal;
-      }
-      .fmt.pri .h {
-        color: color-mix(in oklab, var(--primary-foreground) 80%, transparent);
-      }
-      /* input */
-      .in {
-        height: 48px;
-        width: 100%;
-        padding: 4px 12px;
-        border: 1px solid var(--input);
-        border-radius: 16px;
-        background: transparent;
-        color: var(--foreground);
-        font: 400 16px/24px var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
-      }
-      [data-theme='dark'] .in {
-        background: color-mix(in oklab, var(--input) 30%, transparent);
-      }
-      .in::placeholder {
-        color: var(--muted-foreground);
-      }
-      .in.inv {
-        border-color: var(--destructive);
-        outline: 3px solid color-mix(in oklab, var(--destructive) 20%, transparent);
-      }
-
-      .dsc {
-        font: 500 11px/16px var(--font-sans);
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        color: var(--muted-foreground);
-      }
-      .tag {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 2px 8px;
-        border: 1px solid var(--border);
-        border-radius: 999px;
-        font: 700 11px/16px var(--font-sans);
-        color: var(--primary-strong);
-        background: var(--background);
-      }
       .pg {
         width: 390px;
         padding: 16px;
@@ -277,27 +39,34 @@
       .card {
         padding: 16px;
         border: 1px solid var(--border);
-        border-radius: var(--radius-lg);
+        border-radius: 24px;
         background: var(--card);
         display: grid;
-        gap: 12px;
+        gap: 14px;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
       }
       .tt {
         margin: 0;
-        font: 700 16px/24px var(--font-sans);
+        font: 700 16px/1.25 var(--font-display);
+        letter-spacing: -0.04em;
+        color: var(--foreground);
       }
-      .tt2 {
+      .handle {
         margin: 0;
-        font: 700 20px/28px var(--font-sans);
+        font: 700 18px/1.25 var(--font-display);
+        letter-spacing: -0.04em;
+        color: var(--foreground);
+        word-break: break-all;
       }
       .mut {
         margin: 0;
         font: 400 14px/20px var(--font-sans);
         color: var(--muted-foreground);
       }
-      .fgt {
+      .xs {
         margin: 0;
-        font: 400 14px/1.5 var(--font-sans);
+        font: 400 12px/1.5 var(--font-sans);
+        color: var(--muted-foreground);
       }
       .row {
         display: flex;
@@ -307,169 +76,43 @@
       .sp {
         justify-content: space-between;
       }
+      .wrap {
+        flex-wrap: wrap;
+      }
       .num {
         font-variant-numeric: tabular-nums;
-        font-weight: 700;
       }
-      .sm2 {
-        min-height: 40px;
-        padding: 0 16px;
-        border-radius: 12px;
-        font-size: 14px;
-      }
-      .outl {
-        background: var(--background);
-        color: var(--foreground);
-        border-color: var(--border);
-      }
-      [data-theme='dark'] .outl {
-        background: color-mix(in oklab, var(--input) 30%, transparent);
-        border-color: var(--input);
-      }
-      .tl {
-        align-self: center;
-        padding: 8px 4px;
-        border: 0;
-        background: none;
-        font: 400 12px/16px var(--font-sans);
-        color: var(--muted-foreground);
-        text-decoration: underline;
-        text-underline-offset: 2px;
-        cursor: pointer;
-      }
-      .ctr {
-        text-align: center;
-      }
-      .tlk {
-        color: var(--muted-foreground);
-        flex: none;
-      }
-      /* benefits */
-      .bn {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: grid;
-        gap: 8px;
-      }
-      .bn li {
-        display: flex;
-        gap: 8px;
-        align-items: flex-start;
-        font: 400 14px/20px var(--font-sans);
-      }
-      .bn svg {
-        flex: none;
-        margin-top: 2px;
-      }
-      /* pass picker */
-      .pk {
-        display: grid;
-        gap: 8px;
-      }
-      .pr {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        min-height: 56px;
-        padding: 0 16px;
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        background: var(--background);
-      }
-      .pr.on {
-        border: 2px solid var(--primary);
-        padding: 0 15px;
-        background: color-mix(in oklab, var(--primary) 8%, var(--background));
-      }
-      .rd {
-        width: 20px;
-        height: 20px;
-        flex: none;
-        border: 2px solid var(--muted-foreground);
-        border-radius: 50%;
-      }
-      .on .rd {
-        border-color: var(--primary);
-        background: radial-gradient(circle, var(--primary) 5px, transparent 6px);
-      }
-      .pl {
-        flex: 1;
-        font: 600 14px/20px var(--font-sans);
-      }
-      .pp {
-        font: 700 16px/24px var(--font-sans);
-        font-variant-numeric: tabular-nums;
-      }
-      .cta {
-        font-size: 16px;
-        padding: 0 20px;
-        box-shadow: 0 25px 50px -12px color-mix(in oklab, var(--primary) 30%, transparent);
-      }
-      /* locked strips and skeletons */
-      .sk {
-        display: block;
-        height: 14px;
-        border-radius: 6px;
-        background: var(--muted);
-      }
-      .lkw {
-        position: relative;
+      .quota {
         display: grid;
         gap: 10px;
-        padding: 12px 0;
       }
-      .lkp {
-        position: absolute;
-        inset: 0;
-        display: grid;
-        place-items: center;
-      }
-      .lkb {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        min-height: 40px;
-        padding: 0 16px;
-        border: 1px solid var(--border);
-        border-radius: 999px;
-        background: var(--background);
-        color: var(--foreground);
-        font: 600 13px/16px var(--font-sans);
-        box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
-      }
-      .rl {
+      .qline {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        min-height: 48px;
-        padding: 8px 16px;
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        background: var(--background);
+        gap: 8px;
         font: 400 14px/20px var(--font-sans);
       }
-      .rl .num {
-        margin-inline-start: auto;
+      .qline b {
+        font-weight: 700;
+        color: var(--foreground);
       }
-      .acc {
-        display: grid;
-        gap: 2px;
-        padding: 8px 0;
-        border-top: 1px solid var(--border);
+      .qline span {
+        color: var(--muted-foreground);
       }
-      .acc:first-of-type {
-        border-top: 0;
-      }
-      .acc b {
-        font: 600 14px/20px var(--font-sans);
-      }
-      .acc span {
+      .lock-line {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
         font: 400 12px/16px var(--font-sans);
         color: var(--muted-foreground);
       }
-      /* progress */
+      .lock-line svg {
+        flex: none;
+        color: var(--muted-foreground);
+      }
+      /* progress & quota bars */
       .pb {
         display: flex;
         height: 8px;
@@ -492,56 +135,268 @@
         );
         opacity: 0.35;
       }
+      /* buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 20px;
+        border: 1px solid transparent;
+        border-radius: 16px;
+        font: 700 14px/20px var(--font-sans);
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .btn-lg {
+        min-height: 48px;
+        padding: 0 24px;
+      }
+      .pri {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+      }
+      .outl {
+        background: var(--background);
+        color: var(--foreground);
+        border-color: var(--border);
+      }
+      [data-theme='dark'] .outl {
+        background: color-mix(in oklch, var(--input) 30%, transparent);
+        border-color: var(--input);
+      }
+      .marks {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .marks .btn {
+        padding: 8px;
+        font-size: 13px;
+        line-height: 1.25;
+        text-align: center;
+      }
+      .collapse-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 44px;
+        padding-inline: 12px;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: var(--muted-foreground);
+        font: 600 12px/16px var(--font-sans);
+        cursor: pointer;
+      }
+      .collapse-btn:hover {
+        background: var(--accent);
+        color: var(--foreground);
+      }
+      .quiet-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding-inline: 8px;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: var(--muted-foreground);
+        font: 500 12px/16px var(--font-sans);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        cursor: pointer;
+      }
+      .undo-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding-inline: 8px;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: var(--primary-strong);
+        font: 500 12px/16px var(--font-sans);
+        cursor: pointer;
+      }
+      .resume-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding-inline: 4px;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: var(--primary-strong);
+        font: 500 14px/20px var(--font-sans);
+        cursor: pointer;
+        justify-self: start;
+      }
+      /* notices */
       .nt {
         display: flex;
-        gap: 8px;
         align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
         padding: 12px;
         border: 1px solid var(--border);
-        border-radius: 12px;
+        border-radius: var(--radius-lg);
         background: var(--muted);
         font: 400 12px/1.5 var(--font-sans);
         color: var(--foreground);
       }
-      .nt svg {
+      .nt-body {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        min-width: 0;
+      }
+      .nt-body svg {
         flex: none;
-        margin-top: 1px;
+        margin-top: 2px;
         color: var(--muted-foreground);
       }
-      .ad {
-        display: grid;
+      .nt-x {
+        display: inline-grid;
         place-items: center;
-        height: 72px;
-        border: 1px dashed var(--border);
+        width: 44px;
+        height: 44px;
+        margin-block: -8px;
+        margin-inline-end: -8px;
+        flex: none;
+        border: 0;
         border-radius: 12px;
-        font: 500 11px/16px var(--font-sans);
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
+        background: transparent;
         color: var(--muted-foreground);
+        cursor: pointer;
       }
-      a.btn {
-        text-decoration: none;
+      .nt-x:hover {
+        background: var(--accent);
+        color: var(--foreground);
       }
-      .btn.fmt {
-        align-items: center;
+      .candidate {
+        display: grid;
+        gap: 4px;
+        padding-block: 4px;
+        text-align: start;
       }
     </style>
   </head>
   <body>
     <figure>
-      <figcaption>One by one</figcaption>
+      <figcaption>Compact entry card (default collapsed summary)</figcaption>
       <div class="pg">
-        <div class="card">
+        <section class="card">
+          <div class="row sp wrap">
+            <h2 class="tt">Cleanup queue</h2>
+            <p class="mut num">37 of 218 • 6 free left</p>
+          </div>
+          <div class="quota">
+            <div class="qline num">
+              <b>4 of 40 today</b>
+              <span>6 free left</span>
+            </div>
+            <div class="pb" aria-hidden="true">
+              <i class="f" style="width: 10%"></i><i style="width: 15%"></i
+              ><i class="l" style="width: 75%"></i>
+            </div>
+            <p class="lock-line">
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <span>30 more unlock with Pro</span>
+            </p>
+            <p class="xs">
+              40 is the recommended daily pace, not an Instagram limit. Keep and gone marks do not
+              count.
+            </p>
+          </div>
+          <button type="button" class="btn pri">Start one by one</button>
+        </section>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption>Active one-by-one card</figcaption>
+      <div class="pg">
+        <section class="card">
           <div class="row sp">
-            <span class="tt num">37 of 218</span><span class="mut">12 more today</span>
+            <span class="tt num">38 of 218</span>
+            <button type="button" class="collapse-btn">
+              <span>Collapse</span>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m18 15-6-6-6 6" />
+              </svg>
+            </button>
           </div>
           <div class="pb" aria-hidden="true"><i class="f" style="width: 17%"></i></div>
-          <div style="padding: 12px 0; display: grid; gap: 4px">
-            <p class="tt" style="font-size: 18px">@build.jason23</p>
-            <p class="mut">Followed since March 2021 · not following back</p>
+          <div class="quota">
+            <div class="qline num">
+              <b>4 of 40 today</b>
+              <span>6 free left</span>
+            </div>
+            <div class="pb" aria-hidden="true">
+              <i class="f" style="width: 10%"></i><i style="width: 15%"></i
+              ><i class="l" style="width: 75%"></i>
+            </div>
+            <p class="lock-line">
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <span>30 more unlock with Pro</span>
+            </p>
+            <p class="xs">
+              40 is the recommended daily pace, not an Instagram limit. Keep and gone marks do not
+              count.
+            </p>
           </div>
-          <a class="btn pri" href="https://instagram.com/build.jason23" style="min-height: 48px"
-            >Open in Instagram<svg
+          <div class="candidate">
+            <p class="handle" translate="no">@build.jason23</p>
+            <p class="mut">Following since March 2021 • not following back</p>
+          </div>
+          <a
+            class="btn btn-lg pri"
+            href="https://instagram.com/build.jason23"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>Open in Instagram</span>
+            <svg
               width="16"
               height="16"
               viewBox="0 0 24 24"
@@ -554,37 +409,20 @@
             >
               <path d="M15 3h6v6" />
               <path d="M10 14 21 3" />
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg
-          ></a>
-          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px">
-            <button class="btn outl" style="padding: 0 8px">Unfollowed</button
-            ><button class="btn outl" style="padding: 0 8px">Keep</button
-            ><button class="btn outl" style="padding: 0 8px">Later</button>
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            </svg>
+          </a>
+          <div class="marks">
+            <button type="button" class="btn outl">Unfollowed</button>
+            <button type="button" class="btn outl">Keep</button>
+            <button type="button" class="btn outl">Later</button>
           </div>
-          <p class="xs">SafeUnfollow never unfollows for you. Your marks stay in this browser.</p>
-        </div>
-      </div>
-    </figure>
-    <figure>
-      <figcaption>Back from Instagram: the question</figcaption>
-      <div class="sc" style="height: auto">
-        <div
-          class="pg"
-          style="width: 100%; outline: 0; background: transparent; opacity: 0.6; padding-bottom: 0"
-        >
-          <div class="card">
-            <div class="row sp">
-              <span class="tt num">37 of 218</span><span class="mut">12 more today</span>
-            </div>
-            <div class="pb" aria-hidden="true"><i class="f" style="width: 17%"></i></div>
-            <div style="padding: 12px 0; display: grid; gap: 4px">
-              <p class="tt" style="font-size: 18px">@build.jason23</p>
-              <p class="mut">Followed since March 2021 · not following back</p>
-            </div>
-            <a class="btn pri" href="https://instagram.com/build.jason23" style="min-height: 48px"
-              >Open in Instagram<svg
-                width="16"
-                height="16"
+          <div class="row sp wrap">
+            <button type="button" class="quiet-link">Account gone</button>
+            <button type="button" class="undo-btn">
+              <svg
+                width="14"
+                height="14"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -593,80 +431,107 @@
                 stroke-linejoin="round"
                 aria-hidden="true"
               >
-                <path d="M15 3h6v6" />
-                <path d="M10 14 21 3" />
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg
-            ></a>
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px">
-              <button class="btn outl" style="padding: 0 8px">Unfollowed</button
-              ><button class="btn outl" style="padding: 0 8px">Keep</button
-              ><button class="btn outl" style="padding: 0 8px">Later</button>
-            </div>
-            <p class="xs">SafeUnfollow never unfollows for you. Your marks stay in this browser.</p>
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span>Undo <span translate="no">@mattcoffee_co</span></span>
+            </button>
           </div>
-        </div>
-        <div class="sh" role="dialog">
-          <div class="gr"></div>
-          <div class="hd pe"><h2>What did you do with @build.jason23?</h2></div>
-          <div class="ft">
-            <button class="btn pri">Unfollowed</button
-            ><button class="btn fmt" style="justify-content: center; flex-direction: row">
-              Keep</button
-            ><button class="btn gh">Later</button>
-          </div>
-        </div>
+          <p class="xs">
+            SafeUnfollow.app never unfollows for you. Your marks stay in this browser.
+          </p>
+        </section>
       </div>
     </figure>
+
     <figure>
-      <figcaption>Finished for today</figcaption>
+      <figcaption>Done for today</figcaption>
       <div class="pg">
-        <div class="card">
-          <p class="tt">Done for today</p>
-          <p class="mut">37 marked. The queue continues tomorrow where you stopped.</p>
+        <section class="card">
+          <h2 class="tt">Done for today</h2>
+          <p class="mut num">37 marked. The queue continues tomorrow where you stopped.</p>
           <div class="pb" aria-hidden="true"><i class="f" style="width: 17%"></i></div>
-        </div>
+          <button type="button" class="resume-link">Open queue</button>
+        </section>
       </div>
     </figure>
+
     <figure>
-      <figcaption>Two notices</figcaption>
+      <figcaption>Two dismissible notices</figcaption>
       <div class="pg">
         <div class="nt">
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <path d="M12 16v-4M12 8h.01" /></svg
-          ><span
-            >Open this page in Safari so profile links open the Instagram app. Inside this window
-            they stay here.</span
-          >
+          <div class="nt-body">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 16v-4M12 8h.01" />
+            </svg>
+            <span>
+              Open this page in Safari or Chrome so profile links open the Instagram app. Inside
+              this window they stay here.
+            </span>
+          </div>
+          <button type="button" class="nt-x" aria-label="Dismiss notice">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
         </div>
         <div class="nt">
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <path d="M12 16v-4M12 8h.01" /></svg
-          ><span
-            >On iPhone, Safari can delete data saved by sites after about 4 weeks. If that happens,
-            your Keep list is lost.</span
-          >
+          <div class="nt-body">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 16v-4M12 8h.01" />
+            </svg>
+            <span>
+              On iPhone, Safari can delete data saved by sites after about 4 weeks. If that happens,
+              your Keep list is lost.
+            </span>
+          </div>
+          <button type="button" class="nt-x" aria-label="Dismiss notice">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
         </div>
       </div>
     </figure>

@@ -232,6 +232,7 @@
       "planYear": "1 Jahr",
       "planLifetime": "Ohne Enddatum",
       "itemExport": "Vollständiger Export: Bericht, CSV oder JSON, so oft du willst",
+      "itemCleanup": "Aufräumliste mit gespeicherten Markierungen und ohne Tageslimit",
       "itemAds": "Werbung auf dieser Seite ist jetzt ausgeblendet. Nach dem Neuladen der Seite laden Werbeskripte und Google Analytics gar nicht mehr.",
       "openPortal": "Kaufseite öffnen",
       "planMeta": "{{plan}} · in diesem Browser"
@@ -304,5 +305,71 @@
     "mutual": "Gegenseitig seit dem {{date}}",
     "requested": "Anfrage gesendet am {{date}}",
     "staleHint": "Lade deine Instagram-ZIP-Datei erneut hoch, um die Datumsangaben zu sehen. Dieselbe Datei reicht."
+  },
+  "cleanup": {
+    "disclosure": "SafeUnfollow.app entfolgt niemals für dich. Deine Markierungen bleiben in diesem Browser.",
+    "quota": {
+      "usedOfPace": "{{used}} von {{pace}} heute",
+      "freeLeft": "noch {{remaining}} kostenlos",
+      "recommendedPace": "Empfohlenes Tempo",
+      "unlockWithPro": "{{extra}} weitere mit Pro freischalten",
+      "paceDisclaimer": "{{pace}} ist das empfohlene Tagestempo, kein Instagram-Limit. „Behalten“- und „Weg“-Markierungen zählen nicht mit.",
+      "youngAccountNotice": "Dein Konto wirkt neu: Der früheste Follow in dieser Datei ist weniger als 6 Monate alt. Daher liegt das empfohlene Tempo bei {{pace}} pro Tag, davon {{freeLimit}} kostenlos."
+    },
+    "queue": {
+      "heading": "Aufräumliste",
+      "compactSummary": "{{processed}} von {{total}} • {{status}}",
+      "startButton": "Einzeln durchgehen",
+      "collapse": "Einklappen",
+      "position": "{{position}} von {{total}}",
+      "followingSinceNotBack": "Folge ich seit dem {{date}} • folgt nicht zurück",
+      "notFollowingBackOnly": "Folgt nicht zurück",
+      "undo": "@{{username}} rückgängig"
+    },
+    "actions": {
+      "openInInstagram": "In Instagram öffnen",
+      "unfollowed": "Entfolgt",
+      "keep": "Behalten",
+      "later": "Später",
+      "accountGone": "Konto weg"
+    },
+    "quotaReached": {
+      "title": "Das sind {{used}} von {{limit}} für heute",
+      "body": "Mach jetzt mit Pro weiter oder komm morgen wieder: Die Liste macht dort weiter, wo du aufgehört hast.",
+      "continueToday": "Heute weitermachen",
+      "comeBackTomorrow": "Morgen wiederkommen"
+    },
+    "doneForToday": {
+      "title": "Fertig für heute",
+      "body": "{{processed}} markiert. Morgen geht die Liste dort weiter, wo du aufgehört hast.",
+      "openQueue": "Liste öffnen"
+    },
+    "allDone": {
+      "title": "Alle {{total}} Konten geprüft"
+    },
+    "returnSheet": {
+      "title": "Was hast du mit @{{username}} gemacht?",
+      "quotaFree": "{{used}} von {{pace}} heute · noch {{remaining}} kostenlos",
+      "quotaReached": "{{used}} von {{limit}} kostenlosen Entfolgen-Markierungen heute genutzt. „Behalten“ und „Konto weg“ funktionieren weiter.",
+      "quotaPro": "{{used}} von {{pace}} heute · Empfohlenes Tempo"
+    },
+    "paceDialog": {
+      "title": "Das liegt über dem empfohlenen Tempo",
+      "description": "Ab mehr als {{pace}} Entfolgen-Aktionen pro Tag kann Instagram ein Konto vorübergehend einschränken. Mit Pro kannst du weitermachen – es ist deine Entscheidung.",
+      "stopForToday": "Für heute aufhören",
+      "continueAnyway": "Trotzdem weitermachen"
+    },
+    "notices": {
+      "inAppBrowser": "Öffne diese Seite in Safari oder Chrome, damit Profillinks die Instagram-App öffnen. In diesem Fenster bleiben sie hier.",
+      "iosStorage": "Auf dem iPhone kann Safari von Websites gespeicherte Daten nach etwa 4 Wochen löschen. Passiert das, geht deine „Behalten“-Liste verloren.",
+      "dismiss": "Hinweis schließen"
+    },
+    "listBar": {
+      "hideMarked": "Markierte ausblenden ({{count}})",
+      "showMarked": "Markierte einblenden ({{count}})",
+      "unfollowedCount": "{{count}} entfolgt",
+      "keptCount": "{{count}} behalten",
+      "goneCount": "{{count}} weg"
+    }
   }
 }

@@ -10,8 +10,8 @@ export type PassPlan = 'month' | 'year';
 /** `lifetime` is the pre-v1.8 one-time product, and anything we cannot name. */
 export type ProPlan = PassPlan | 'lifetime';
 
-/** Where the Pro sheet was opened from. Shared by tasks 07a, 09, 06 and 11. */
-export type ProSheetSource = 'header' | 'export' | 'ads' | 'expired';
+/** Where the Pro sheet was opened from. Shared by tasks 07a, 09, 06, 11, and v1.9 quota. */
+export type ProSheetSource = 'header' | 'export' | 'ads' | 'expired' | 'quota';
 
 /**
  * What each pass costs, in US dollars, everywhere. One price, no local grid:
@@ -21,7 +21,7 @@ export type ProSheetSource = 'header' | 'export' | 'ads' | 'expired';
 export const PASS_PRICE_USD: Readonly<Record<PassPlan, number>> = { month: 7.99, year: 19.99 };
 
 /** The pass the Pro sheet preselects. */
-export const DEFAULT_PASS: PassPlan = 'month';
+export const DEFAULT_PASS: PassPlan = 'year';
 
 /**
  * A pass price spelled the way the reader's language writes dollars: `$7.99`

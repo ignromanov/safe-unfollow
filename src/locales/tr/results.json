@@ -232,6 +232,7 @@
       "planYear": "1 yıl",
       "planLifetime": "Bitiş tarihi yok",
       "itemExport": "Tam dışa aktarma: rapor, CSV veya JSON, istediğin kadar",
+      "itemCleanup": "Temizlik sırası: kayıtlı işaretler ve günlük sınır yok",
       "itemAds": "Bu sayfadaki reklamlar şimdi gizlendi. Sayfayı yeniledikten sonra reklam betikleri ve Google Analytics hiç yüklenmez.",
       "openPortal": "Satın alma sayfasını aç",
       "planMeta": "{{plan}} · bu tarayıcıda"
@@ -304,5 +305,71 @@
     "mutual": "Karşılıklı takip: {{date}}",
     "requested": "İstek gönderildi: {{date}}",
     "staleHint": "Takip tarihlerini görmek için Instagram ZIP dosyanı yeniden yükle. Aynı dosya da olur."
+  },
+  "cleanup": {
+    "disclosure": "SafeUnfollow.app senin yerine asla takipten çıkmaz. İşaretlerin bu tarayıcıda kalır.",
+    "quota": {
+      "usedOfPace": "Bugün {{used}} / {{pace}}",
+      "freeLeft": "{{remaining}} ücretsiz kaldı",
+      "recommendedPace": "Önerilen tempo",
+      "unlockWithPro": "Pro ile {{extra}} tane daha açılır",
+      "paceDisclaimer": "{{pace}} önerilen günlük tempodur, Instagram sınırı değildir. «Kalsın» ve «Hesap yok» işaretleri sayılmaz.",
+      "youngAccountNotice": "Hesabın yeni görünüyor: bu dosyadaki en eski takip 6 aydan yeni olduğu için önerilen tempo günde {{pace}}, bunun {{freeLimit}} tanesi ücretsiz."
+    },
+    "queue": {
+      "heading": "Temizlik sırası",
+      "compactSummary": "{{processed}} / {{total}} • {{status}}",
+      "startButton": "Tek tek başla",
+      "collapse": "Daralt",
+      "position": "{{position}} / {{total}}",
+      "followingSinceNotBack": "Takip başlangıcı: {{date}} • geri takip etmiyor",
+      "notFollowingBackOnly": "Geri takip etmiyor",
+      "undo": "@{{username}} geri al"
+    },
+    "actions": {
+      "openInInstagram": "Instagram'da aç",
+      "unfollowed": "Takipten çıktım",
+      "keep": "Kalsın",
+      "later": "Sonra",
+      "accountGone": "Hesap yok"
+    },
+    "quotaReached": {
+      "title": "Bugün için {{used}} / {{limit}} tamamlandı",
+      "body": "Pro ile şimdi devam et veya yarın geri gel: sıra kaldığın yerden devam eder.",
+      "continueToday": "Bugün devam et",
+      "comeBackTomorrow": "Yarın geri gel"
+    },
+    "doneForToday": {
+      "title": "Bugünlük bu kadar",
+      "body": "{{processed}} hesap işaretlendi. Sıra yarın kaldığın yerden devam eder.",
+      "openQueue": "Sırayı aç"
+    },
+    "allDone": {
+      "title": "Tüm {{total}} hesap incelendi"
+    },
+    "returnSheet": {
+      "title": "@{{username}} için ne yaptın?",
+      "quotaFree": "Bugün {{used}} / {{pace}} · {{remaining}} ücretsiz kaldı",
+      "quotaReached": "Bugün {{used}} / {{limit}} ücretsiz takipten çıkma işareti kullanıldı. «Kalsın» ve «Hesap yok» hâlâ çalışır.",
+      "quotaPro": "Bugün {{used}} / {{pace}} · Önerilen tempo"
+    },
+    "paceDialog": {
+      "title": "Bu önerilen temponun üzerinde",
+      "description": "Günde {{pace}} takipten çıkmanın üzerinde Instagram bir hesabı geçici olarak kısıtlayabilir. Pro devam etmene izin verir; karar senin.",
+      "stopForToday": "Bugünlük dur",
+      "continueAnyway": "Yine de devam et"
+    },
+    "notices": {
+      "inAppBrowser": "Profil bağlantılarının Instagram uygulamasında açılması için bu sayfayı Safari veya Chrome'da aç. Bu pencerede bağlantılar burada kalır.",
+      "iosStorage": "iPhone'da Safari, sitelerin kaydettiği verileri yaklaşık 4 hafta sonra silebilir. Bu olursa «Kalsın» listen kaybolur.",
+      "dismiss": "Uyarıyı kapat"
+    },
+    "listBar": {
+      "hideMarked": "İşaretlileri gizle ({{count}})",
+      "showMarked": "İşaretlileri göster ({{count}})",
+      "unfollowedCount": "{{count}} takipten çıkıldı",
+      "keptCount": "{{count}} kalsın",
+      "goneCount": "{{count}} hesap yok"
+    }
   }
 }

@@ -232,6 +232,7 @@
       "planYear": "سنة واحدة",
       "planLifetime": "بلا تاريخ انتهاء",
       "itemExport": "التصدير الكامل: تقرير أو CSV أو JSON، كلما أردت",
+      "itemCleanup": "قائمة التنظيف مع علامات محفوظة وبلا حد يومي",
       "itemAds": "الإعلانات في هذه الصفحة مخفية الآن. وبعد إعادة تحميل الصفحة، لا تُحمَّل سكربتات الإعلانات وGoogle Analytics إطلاقًا.",
       "openPortal": "افتح صفحة الشراء",
       "planMeta": "{{plan}} · في هذا المتصفّح"
@@ -304,5 +305,71 @@
     "mutual": "متابعة متبادلة منذ {{date}}",
     "requested": "أُرسل الطلب في {{date}}",
     "staleHint": "ارفع ملف ZIP من Instagram مرة أخرى لرؤية تواريخ المتابعة. الملف نفسه يكفي."
+  },
+  "cleanup": {
+    "disclosure": "لا يقوم SafeUnfollow.app أبدًا بإلغاء المتابعة نيابةً عنك. تبقى علاماتك محفوظة في هذا المتصفح.",
+    "quota": {
+      "usedOfPace": "{{used}} من {{pace}} اليوم",
+      "freeLeft": "يتبقى {{remaining}} مجانًا",
+      "recommendedPace": "الوتيرة الموصى بها",
+      "unlockWithPro": "يفتح Pro عدد {{extra}} إضافية",
+      "paceDisclaimer": "{{pace}} هي الوتيرة اليومية الموصى بها وليست حدًا من Instagram. علامات «إبقاء» و«الحساب غير موجود» لا تُحتسب.",
+      "youngAccountNotice": "يبدو حسابك جديدًا: أقدم متابعة في هذا الملف عمرها أقل من 6 أشهر، لذا الوتيرة الموصى بها هي {{pace}} يوميًا، منها {{freeLimit}} مجانًا."
+    },
+    "queue": {
+      "heading": "قائمة التنظيف",
+      "compactSummary": "{{processed}} من {{total}} • {{status}}",
+      "startButton": "ابدأ واحدًا تلو الآخر",
+      "collapse": "طيّ",
+      "position": "{{position}} من {{total}}",
+      "followingSinceNotBack": "تتابعه منذ {{date}} • لا يتابعك",
+      "notFollowingBackOnly": "لا يتابعك",
+      "undo": "تراجع عن @{{username}}"
+    },
+    "actions": {
+      "openInInstagram": "افتح في Instagram",
+      "unfollowed": "ألغيت المتابعة",
+      "keep": "إبقاء",
+      "later": "لاحقًا",
+      "accountGone": "الحساب غير موجود"
+    },
+    "quotaReached": {
+      "title": "بلغت {{used}} من {{limit}} لهذا اليوم",
+      "body": "تابع الآن مع Pro، أو عُد غدًا: ستواصل القائمة من حيث توقفت.",
+      "continueToday": "تابع اليوم",
+      "comeBackTomorrow": "عُد غدًا"
+    },
+    "doneForToday": {
+      "title": "انتهيت لليوم",
+      "body": "تم تعليم {{processed}}. ستواصل القائمة غدًا من حيث توقفت.",
+      "openQueue": "افتح القائمة"
+    },
+    "allDone": {
+      "title": "تمت مراجعة جميع الحسابات ({{total}})"
+    },
+    "returnSheet": {
+      "title": "ماذا فعلت مع @{{username}}؟",
+      "quotaFree": "{{used}} من {{pace}} اليوم · يتبقى {{remaining}} مجانًا",
+      "quotaReached": "استخدمت {{used}} من {{limit}} علامة مجانية لإلغاء المتابعة اليوم. ما زالت علامات الإبقاء و«الحساب غير موجود» متاحة.",
+      "quotaPro": "{{used}} من {{pace}} اليوم · الوتيرة الموصى بها"
+    },
+    "paceDialog": {
+      "title": "هذا يتجاوز الوتيرة الموصى بها",
+      "description": "بعد أكثر من {{pace}} إلغاء متابعة يوميًا، قد يقيّد Instagram الحساب مؤقتًا. يتيح لك Pro المتابعة؛ القرار لك.",
+      "stopForToday": "توقف لليوم",
+      "continueAnyway": "المتابعة على أي حال"
+    },
+    "notices": {
+      "inAppBrowser": "افتح هذه الصفحة في Safari أو Chrome لتفتح روابط الملفات الشخصية داخل تطبيق Instagram. داخل هذه النافذة تبقى الروابط هنا.",
+      "iosStorage": "على iPhone، قد يحذف Safari البيانات المحفوظة للمواقع بعد نحو 4 أسابيع. إذا حدث ذلك، ستُفقد قائمة «إبقاء».",
+      "dismiss": "إغلاق التنبيه"
+    },
+    "listBar": {
+      "hideMarked": "إخفاء المُعلَّمة ({{count}})",
+      "showMarked": "إظهار المُعلَّمة ({{count}})",
+      "unfollowedCount": "تم إلغاء متابعة {{count}}",
+      "keptCount": "إبقاء {{count}}",
+      "goneCount": "غير موجود {{count}}"
+    }
   }
 }

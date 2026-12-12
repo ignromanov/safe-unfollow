@@ -7,7 +7,7 @@ import type { ExportFormat as ExportFileFormat } from '@/lib/export/types';
 export type ProPage = 'home' | 'upload' | 'results' | 'sample' | 'privacy' | 'terms' | 'other';
 
 /** The grey "soon" rows on the Pro sheet. */
-export type SoonFeature = 'queue' | 'no_daily_limit' | 'suggestions' | 'smart_lists' | 'date_sort';
+export type SoonFeature = 'suggestions' | 'smart_lists' | 'date_sort';
 
 /** Calendar days since the previous Pro visit, bucketed in the browser. */
 export type DaysBucket = '0' | '1' | '2-3' | '4-7' | '8-14' | '15-30' | '30+';

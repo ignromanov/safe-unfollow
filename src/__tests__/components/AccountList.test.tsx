@@ -277,3 +277,43 @@ describe('list states', () => {
     expect(screen.getAllByTestId('account-row-skeleton').length).toBeGreaterThan(0);
   });
 });
+
+describe('cleanup mark overlay wiring', () => {
+  it('normalizes mixed-case usernames when looking up marksByUsername and threads profile/undo callbacks', async () => {
+    const { useAccountDataSource } = await import('@/hooks/useAccountDataSource');
+    vi.mocked(useAccountDataSource).mockReturnValue({
+      getAccount: vi.fn(() => ({
+        username: 'MixedCase.User',
+        badges: { notFollowingBack: true },
+      })),
+    } as unknown as ReturnType<typeof useAccountDataSource>);
+
+    const onProfileOpen = vi.fn();
+    const onUndoMark = vi.fn();
+    const marksByUsername = new Map([['mixedcase.user', 'kept' as const]]);
+
+    render(
+      <AccountList
+        fileHash="h"
+        accountCount={1}
+        accountIndices={null}
+        hasLoadedData
+        listStatus="ready"
+        dateZones={null}
+        onProfileOpen={onProfileOpen}
+        marksByUsername={marksByUsername}
+        onUndoMark={onUndoMark}
+      />
+    );
+
+    expect(screen.getByText('Keep')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('link', { name: /@MixedCase\.User/i }));
+    expect(onProfileOpen).toHaveBeenCalledWith('MixedCase.User');
+
+    const undoBtn = screen.getByRole('button', { name: /Undo @MixedCase\.User/i });
+    expect(undoBtn.closest('a')).toBeNull();
+    await userEvent.click(undoBtn);
+    expect(onUndoMark).toHaveBeenCalledWith('MixedCase.User');
+  });
+});

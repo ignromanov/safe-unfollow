@@ -94,4 +94,25 @@ describe('PrivacyPage', () => {
       expect(backButton).toBeInTheDocument();
     });
   });
+
+  describe('PrivacyPolicy cleanup marks disclosures (v1.9)', () => {
+    it('discloses local IndexedDB cleanup marks, count-only cleanup analytics, and Clear Data removal', async () => {
+      const { PrivacyPolicy: RealPrivacyPolicy } = await vi.importActual<
+        typeof import('@/components/PrivacyPolicy')
+      >('@/components/PrivacyPolicy');
+
+      const { container } = render(<RealPrivacyPolicy onBack={vi.fn()} />);
+      const text = (container.textContent ?? '').replace(/\s+/g, ' ');
+
+      expect(text).toMatch(
+        /Cleanup marks you set on accounts \(unfollowed, keep, or gone\), saved in a local IndexedDB store in your browser/i
+      );
+      expect(text).toMatch(
+        /When you use the cleanup queue, how many accounts you mark in a visit by mark type — never which accounts you marked\./i
+      );
+      expect(text).toMatch(
+        /use the "Clear Data" button in the app, which removes both your loaded Instagram export and your saved cleanup marks/i
+      );
+    });
+  });
 });

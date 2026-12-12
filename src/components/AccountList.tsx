@@ -4,6 +4,7 @@ import { Ghost } from 'lucide-react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DateZones } from '@/core/types';
+import { normalizeHandle, type CleanupMarkState } from '@/lib/cleanup/marks-db';
 import { createFollowDateFormatter, reservesDateLine } from '@/lib/follow-dates';
 import { AccountItem } from './AccountItem';
 import { estimateRowHeight } from './account-row-geometry';
@@ -55,6 +56,12 @@ export interface AccountListProps {
   onClearFilters?: () => void;
   /** V7: Callback to track account click with badges for aggregation */
   onAccountClick?: (badges: string[]) => void;
+  /** Callback when a user opens an Instagram profile from the list (arms return-triage) */
+  onProfileOpen?: (username: string) => void;
+  /** Optional map of normalized lowercase username -> cleanup mark state when showing marked rows */
+  marksByUsername?: ReadonlyMap<string, CleanupMarkState>;
+  /** Callback to undo a cleanup mark on a marked account row */
+  onUndoMark?: (username: string) => void;
   /** The file's date zones; null when dates cannot be shown. Read by the row renderer. */
   dateZones: DateZones | null;
 }
@@ -71,6 +78,9 @@ export const AccountList = memo(function AccountList({
   searchActive,
   onClearFilters,
   onAccountClick,
+  onProfileOpen,
+  marksByUsername,
+  onUndoMark,
   dateZones,
 }: AccountListProps) {
   const { t, i18n } = useTranslation('results');
@@ -258,6 +268,10 @@ export const AccountList = memo(function AccountList({
               );
             }
 
+            const markState = marksByUsername
+              ? marksByUsername.get(normalizeHandle(account.username))
+              : undefined;
+
             return (
               <div
                 key={virtualItem.key}
@@ -270,6 +284,9 @@ export const AccountList = memo(function AccountList({
                   index={virtualItem.index}
                   totalCount={displayCount}
                   onAccountClick={onAccountClick}
+                  onProfileOpen={onProfileOpen}
+                  markState={markState}
+                  onUndoMark={onUndoMark}
                   dateZones={dateZones}
                   formatDate={formatDate}
                   reserveDateLine={reserveDateLine}

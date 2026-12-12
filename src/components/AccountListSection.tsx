@@ -14,18 +14,26 @@ import { PrefixedLink } from './PrefixedLink';
 import { AdSlot } from './ads/AdSlot';
 import { RemoveAdsLink } from '@/components/pro/RemoveAdsLink';
 import { ResultsRescueBanner } from './results/ResultsRescueBanner';
+import {
+  ResultsCleanupCard,
+  ResultsCleanupListBar,
+  ResultsCleanupModals,
+} from './results/ResultsCleanupOverlay';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { ResultsExportControls } from './export/ResultsExportControls';
 import type { BadgeKey } from '@/core/types';
 import { BADGE_ORDER } from '@/core/badges';
 import { RESCUE_PLAN_BANNER_ENABLED } from '@/config/feature-flags';
 import { useAccountFiltering } from '@/hooks/useAccountFiltering';
+import { useCleanupQueue } from '@/hooks/useCleanupQueue';
 import { useUploadCaveats } from '@/hooks/useUploadCaveats';
 import type { UploadCaveatsState } from '@/hooks/useUploadCaveats';
 import type { CountsStatus, ListStatus } from '@/hooks/useAccountFiltering';
 import { useTimeOnResults } from '@/hooks/useTimeOnResults';
 import { useFilterSteps } from '@/hooks/useFilterSteps';
 import { analytics } from '@/lib/analytics';
+import { applyHiddenIndicesOverlay } from '@/lib/cleanup/filter-overlay';
+import type { CleanupMarkRecord, CleanupMarkState } from '@/lib/cleanup/marks-db';
 import { claimProIntro } from '@/lib/pro/pro-intro';
 import {
   combinationOf,
@@ -33,7 +41,7 @@ import {
   recordEmptyResult,
   recordToggle,
 } from '@/lib/stats/filter-session';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -85,7 +93,13 @@ function describeSelection({
   const total = totalCount.toLocaleString(language);
 
   if (appliedLabels.length === 0) {
-    return { stateLine: t('header.showingAll', { total }), activeFilter };
+    return {
+      stateLine:
+        displayCount === totalCount
+          ? t('header.showingAll', { total })
+          : t('header.showing', { filtered, total }),
+      activeFilter,
+    };
   }
 
   if (appliedLabels.length === 1) {
@@ -107,10 +121,11 @@ function describeSelection({
  * second after the numbers it qualifies reads as a change in the data. Outside the component
  * for the same `complexity` budget as `describeSelection`.
  */
-function readiness(countsStatus: CountsStatus, caveats: UploadCaveatsState) {
+function readiness(countsStatus: CountsStatus, caveats: UploadCaveatsState, isSample: boolean) {
   const initialReady = countsStatus !== 'loading' && caveats.isRead;
   return {
     initialReady,
+    cleanupEnabled: !isSample && initialReady,
     followRequestsUnreadable: initialReady && caveats.followRequestsUnreadable,
     truncatedRelationshipFile: initialReady
       ? caveats.truncatedRelationshipFile
@@ -118,6 +133,50 @@ function readiness(countsStatus: CountsStatus, caveats: UploadCaveatsState) {
     dateZones: initialReady ? caveats.dateZones : null,
     datesStale: initialReady && caveats.datesStale,
   };
+}
+
+function deriveListView({
+  filteredIndices,
+  totalCount,
+  markedIndices,
+  hideProcessed,
+  sortOrder,
+}: {
+  filteredIndices: number[] | null;
+  totalCount: number;
+  markedIndices: ReadonlySet<number>;
+  hideProcessed: boolean;
+  sortOrder: 'asc' | 'desc';
+}) {
+  const sortedIndices =
+    filteredIndices === null
+      ? null
+      : sortOrder === 'desc'
+        ? [...filteredIndices].reverse()
+        : filteredIndices;
+  const visibleIndices = applyHiddenIndicesOverlay(
+    sortedIndices,
+    totalCount,
+    markedIndices,
+    hideProcessed,
+    sortOrder
+  );
+  const rawDisplayCount = sortedIndices === null ? totalCount : sortedIndices.length;
+  const displayCount = visibleIndices === null ? totalCount : visibleIndices.length;
+  return { visibleIndices, rawDisplayCount, displayCount };
+}
+
+function buildVisibleMarksMap(
+  enabled: boolean,
+  hideProcessed: boolean,
+  marks: ReadonlyMap<string, CleanupMarkRecord>
+): ReadonlyMap<string, CleanupMarkState> | undefined {
+  if (!enabled || hideProcessed || marks.size === 0) return undefined;
+  const map = new Map<string, CleanupMarkState>();
+  for (const [username, record] of marks) {
+    map.set(username, record.state);
+  }
+  return map;
 }
 
 /**
@@ -278,11 +337,19 @@ export function AccountListSection({
   const caveats = useUploadCaveats(fileHash);
   const {
     initialReady,
+    cleanupEnabled,
     followRequestsUnreadable,
     truncatedRelationshipFile,
     dateZones,
     datesStale,
-  } = readiness(countsStatus, caveats);
+  } = readiness(countsStatus, caveats, isSample);
+
+  const cleanup = useCleanupQueue({
+    fileHash,
+    enabled: cleanupEnabled,
+    truncatedRelationshipFile,
+    dateZones,
+  });
 
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [isFilterSheetOpen, setFilterSheetOpen] = useState(false);
@@ -302,16 +369,29 @@ export function AccountListSection({
   // and the sessions where they disagree are the ones that bought an export.
   const { search } = useLocation();
 
-  // Apply sort order to filtered indices (null = show all)
-  const sortedIndices =
-    filteredIndices === null
-      ? null
-      : sortOrder === 'desc'
-        ? [...filteredIndices].reverse()
-        : filteredIndices;
+  const { visibleIndices, rawDisplayCount, displayCount } = useMemo(
+    () =>
+      deriveListView({
+        filteredIndices,
+        totalCount,
+        markedIndices: cleanup.markedIndices,
+        hideProcessed: cleanup.hideProcessed,
+        sortOrder,
+      }),
+    [filteredIndices, totalCount, cleanup.markedIndices, cleanup.hideProcessed, sortOrder]
+  );
 
-  // Display count: null means "show all" so use totalCount
-  const displayCount = sortedIndices === null ? totalCount : sortedIndices.length;
+  const marksByUsername = useMemo(
+    () => buildVisibleMarksMap(cleanupEnabled, cleanup.hideProcessed, cleanup.marks),
+    [cleanupEnabled, cleanup.hideProcessed, cleanup.marks]
+  );
+
+  const handleListProfileOpen = useCallback(
+    (username: string) => {
+      cleanup.notifyProfileOpened(username, 'list');
+    },
+    [cleanup.notifyProfileOpened]
+  );
 
   // The only clear-all in the shipped surface after the filter card lost its
   // Reset button, so it is the only `filter_clear_all` call site in `src/`.
@@ -362,7 +442,7 @@ export function AccountListSection({
     isFiltering,
     resultKey,
     resultFailed,
-    displayCount,
+    displayCount: rawDisplayCount,
     totalCount,
     filterCounts,
     candidateCounts,
@@ -379,11 +459,11 @@ export function AccountListSection({
   // `!isFiltering` is load-bearing: a list still resolving is not a dead end,
   // and reporting one would be reporting a measurement not taken as a zero.
   useEffect(() => {
-    if (filters.size > 0 && hasLoadedData && !isFiltering && displayCount === 0) {
+    if (filters.size > 0 && hasLoadedData && !isFiltering && rawDisplayCount === 0) {
       recordEmptyResult();
       fireFilterSummary();
     }
-  }, [filters.size, hasLoadedData, isFiltering, displayCount, fireFilterSummary]);
+  }, [filters.size, hasLoadedData, isFiltering, rawDisplayCount, fireFilterSummary]);
 
   // The header chip's intro plays on the first results view of the tab session
   // only. Set after mount, so the prerender and the hydrated tree agree.
@@ -556,6 +636,8 @@ export function AccountListSection({
 
         {/* Account List */}
         <div className="min-w-0">
+          <ResultsCleanupCard enabled={cleanupEnabled} cleanup={cleanup} dateZones={dateZones} />
+
           {/* Content header for the list: what you are looking at on the left,
               what it costs to take it with you on the right. Deliberately
               outside the list card — the card is the virtualiser's measured
@@ -576,7 +658,7 @@ export function AccountListSection({
             {!isSample && (
               <ResultsExportControls
                 fileHash={fileHash}
-                indices={sortedIndices}
+                indices={visibleIndices}
                 totalCount={totalCount}
                 filters={BADGE_ORDER.filter(badge => filters.has(badge))}
                 searchApplied={query.trim() !== ''}
@@ -585,10 +667,12 @@ export function AccountListSection({
             )}
           </div>
 
+          <ResultsCleanupListBar enabled={cleanupEnabled} cleanup={cleanup} />
+
           <AccountList
             fileHash={fileHash}
             accountCount={accountCount}
-            accountIndices={sortedIndices}
+            accountIndices={visibleIndices}
             hasLoadedData={hasLoadedData}
             listStatus={listStatus}
             onRetry={retryEngines}
@@ -597,6 +681,9 @@ export function AccountListSection({
             searchActive={query.length > 0}
             onClearFilters={handleClearFilters}
             onAccountClick={trackClick}
+            onProfileOpen={handleListProfileOpen}
+            marksByUsername={marksByUsername}
+            onUndoMark={cleanup.undoMark}
             dateZones={dateZones}
           />
         </div>
@@ -607,6 +694,8 @@ export function AccountListSection({
           carries its own disclosure notice instead of a close control. Delivers
           quietly without competing with primary CTAs. */}
       <FeedbackPrompt isSample={isSample} />
+
+      <ResultsCleanupModals enabled={cleanupEnabled} cleanup={cleanup} />
     </div>
   );
 }

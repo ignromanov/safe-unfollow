@@ -232,6 +232,7 @@
       "planYear": "1 tahun",
       "planLifetime": "Tanpa batas waktu",
       "itemExport": "Ekspor lengkap: laporan, CSV, atau JSON, sesering yang Anda mau",
+      "itemCleanup": "Antrean pembersihan dengan tanda tersimpan dan tanpa batas harian",
       "itemAds": "Iklan di halaman ini sudah disembunyikan. Setelah halaman dimuat ulang, skrip iklan dan Google Analytics tidak dimuat sama sekali.",
       "openPortal": "Buka halaman pembelian",
       "planMeta": "{{plan}} · di browser ini"
@@ -304,5 +305,71 @@
     "mutual": "Saling mengikuti sejak {{date}}",
     "requested": "Permintaan dikirim {{date}}",
     "staleHint": "Unggah ZIP Instagram Anda lagi untuk melihat tanggal mengikuti. File yang sama juga bisa."
+  },
+  "cleanup": {
+    "disclosure": "SafeUnfollow.app tidak pernah berhenti mengikuti atas nama Anda. Tanda Anda tetap tersimpan di browser ini.",
+    "quota": {
+      "usedOfPace": "{{used}} dari {{pace}} hari ini",
+      "freeLeft": "tersisa {{remaining}} gratis",
+      "recommendedPace": "Kecepatan disarankan",
+      "unlockWithPro": "{{extra}} lagi terbuka dengan Pro",
+      "paceDisclaimer": "{{pace}} adalah kecepatan harian yang disarankan, bukan batas dari Instagram. Tanda «Simpan» dan «Akun hilang» tidak dihitung.",
+      "youngAccountNotice": "Akun Anda terlihat baru: tanggal mengikuti paling awal di file ini kurang dari 6 bulan, jadi kecepatan yang disarankan adalah {{pace}} per hari, dengan {{freeLimit}} gratis."
+    },
+    "queue": {
+      "heading": "Antrean pembersihan",
+      "compactSummary": "{{processed}} dari {{total}} • {{status}}",
+      "startButton": "Mulai satu per satu",
+      "collapse": "Ciutkan",
+      "position": "{{position}} dari {{total}}",
+      "followingSinceNotBack": "Mengikuti sejak {{date}} • tidak mengikuti balik",
+      "notFollowingBackOnly": "Tidak mengikuti balik",
+      "undo": "Batalkan @{{username}}"
+    },
+    "actions": {
+      "openInInstagram": "Buka di Instagram",
+      "unfollowed": "Berhenti ikuti",
+      "keep": "Simpan",
+      "later": "Nanti",
+      "accountGone": "Akun hilang"
+    },
+    "quotaReached": {
+      "title": "Sudah {{used}} dari {{limit}} untuk hari ini",
+      "body": "Lanjutkan sekarang dengan Pro, atau kembali besok: antrean berlanjut dari tempat Anda berhenti.",
+      "continueToday": "Lanjutkan hari ini",
+      "comeBackTomorrow": "Kembali besok"
+    },
+    "doneForToday": {
+      "title": "Selesai untuk hari ini",
+      "body": "{{processed}} ditandai. Antrean berlanjut besok dari tempat Anda berhenti.",
+      "openQueue": "Buka antrean"
+    },
+    "allDone": {
+      "title": "Semua {{total}} akun sudah ditinjau"
+    },
+    "returnSheet": {
+      "title": "Apa yang Anda lakukan pada @{{username}}?",
+      "quotaFree": "{{used}} dari {{pace}} hari ini · tersisa {{remaining}} gratis",
+      "quotaReached": "{{used}} dari {{limit}} tanda berhenti mengikuti gratis terpakai hari ini. Tanda Simpan dan Akun hilang tetap bisa dipakai.",
+      "quotaPro": "{{used}} dari {{pace}} hari ini · Kecepatan disarankan"
+    },
+    "paceDialog": {
+      "title": "Itu melebihi kecepatan yang disarankan",
+      "description": "Di atas {{pace}} berhenti mengikuti per hari, Instagram dapat membatasi akun sementara. Pro memungkinkan Anda melanjutkan; keputusan ada di tangan Anda.",
+      "stopForToday": "Berhenti untuk hari ini",
+      "continueAnyway": "Tetap lanjutkan"
+    },
+    "notices": {
+      "inAppBrowser": "Buka halaman ini di Safari atau Chrome agar tautan profil membuka aplikasi Instagram. Di jendela ini tautan tetap terbuka di sini.",
+      "iosStorage": "Di iPhone, Safari dapat menghapus data yang disimpan situs setelah sekitar 4 minggu. Jika itu terjadi, daftar Simpan Anda akan hilang.",
+      "dismiss": "Tutup pemberitahuan"
+    },
+    "listBar": {
+      "hideMarked": "Sembunyikan yang ditandai ({{count}})",
+      "showMarked": "Tampilkan yang ditandai ({{count}})",
+      "unfollowedCount": "{{count}} berhenti ikuti",
+      "keptCount": "{{count}} disimpan",
+      "goneCount": "{{count}} hilang"
+    }
   }
 }

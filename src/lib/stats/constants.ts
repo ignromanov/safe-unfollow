@@ -115,6 +115,10 @@ export const AnalyticsEvents = {
   LICENSE_ERROR: 'license_error',
   LICENSE_REVOKED: 'license_revoked',
 
+  // v1.9 Cleanup Queue (aggregated counts / boolean only; never usernames, hashes, or dates)
+  CLEANUP_MARK: 'cleanup_mark',
+  CLEANUP_QUOTA_REACHED: 'cleanup_quota_reached',
+
   // Diagnostic Errors
   DIAGNOSTIC_ERROR_VIEW: 'diagnostic_error_view',
   DIAGNOSTIC_ERROR_RETRY: 'diagnostic_error_retry',
