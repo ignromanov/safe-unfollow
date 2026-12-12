@@ -61,7 +61,10 @@ export default tseslint.config(
       'import': importPlugin,
     },
     rules: {
-      ...reactHooks.configs.recommended.rules,
+      // Named one by one: since v7 `recommended` also carries the React Compiler
+      // rules, and this project does not use the compiler.
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'warn',
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },
