@@ -31,6 +31,28 @@ describe('SheetContent', () => {
     expect(header?.className).toContain('bg-card');
   });
 
+  it('leaves the top padding to the sticky header, so the header cannot cover the first row', () => {
+    render(
+      <Sheet open>
+        <SheetContent title="Filters">
+          <button>Hide explanations</button>
+        </SheetContent>
+      </Sheet>
+    );
+
+    // `sticky top-0` is measured from the scroll container's padding edge. With
+    // `p-5` on the container the header rested 20px low, whatever its own
+    // `-mt-5` said, and covered 16px of the first row (measured in Chrome and
+    // WebKit). No top padding on the container means no offset to undo.
+    const content = document.querySelector('[data-slot="sheet-content"]');
+    const header = document.querySelector('[data-slot="sheet-header"]');
+    const classes = (node: Element | null) => node?.className.split(/\s+/) ?? [];
+
+    expect(classes(content).filter(c => /^(?:[\w-]+:)?(?:p|py|pt)-/.test(c))).toEqual([]);
+    expect(classes(header).filter(c => /^(?:[\w-]+:)?-m[ty]-/.test(c))).toEqual([]);
+    expect(classes(header)).toContain('pt-5');
+  });
+
   it('exposes aria-labelledby pointing at a rendered title node', () => {
     render(
       <Sheet open>

@@ -31,8 +31,8 @@
   "stats": {
     "followers": "Pengikut",
     "following": "Mengikuti",
-    "unfollowed": "Berhenti Mengikuti",
-    "notFollowing": "Tidak Mengikuti"
+    "unfollowed": "Sudah Anda Unfollow",
+    "notFollowing": "Tidak Mengikuti Balik"
   },
   "filters": {
     "title": "Filter Hasil",
@@ -50,20 +50,35 @@
     "openSheet": "Filter akun",
     "openSheetWithCount": "Filter akun ({{count}} aktif)",
     "applied": "Filter yang diterapkan",
-    "removeOne": "Hapus filter {{label}}",
+    "removeOne": "Hapus filter “{{label}}”",
     "unavailable": "{{label}} — tidak ada akun dengan pilihan saat ini",
     "addFilterPlain": "Tambah filter {{label}}",
-    "removeFilterPlain": "Hapus filter {{label}}"
+    "removeFilterPlain": "Hapus filter {{label}}",
+    "showHints": "Tampilkan penjelasan",
+    "hideHints": "Sembunyikan penjelasan",
+    "hints": {
+      "followers": "Akun yang mengikuti Anda",
+      "following": "Akun yang Anda ikuti",
+      "mutuals": "Anda dan mereka saling mengikuti",
+      "notFollowingBack": "Anda mengikuti, mereka tidak",
+      "notFollowedBack": "Mereka mengikuti, Anda tidak",
+      "unfollowed": "Akun yang baru Anda unfollow",
+      "pending": "Terkirim, belum dijawab",
+      "permanent": "Baru Anda kirim, disetujui atau tidak",
+      "restricted": "Akun yang Anda batasi",
+      "close": "Di daftar Teman Dekat Anda",
+      "dismissed": "Saran yang Anda tolak"
+    }
   },
   "badges": {
     "followers": "Pengikut",
     "following": "Mengikuti",
-    "unfollowed": "Baru berhenti mengikuti",
+    "unfollowed": "Sudah Anda unfollow",
     "notFollowingBack": "Tidak mengikuti balik",
     "mutuals": "Saling mengikuti",
-    "notFollowedBack": "Tidak diikuti balik",
+    "notFollowedBack": "Tidak Anda ikuti balik",
     "pending": "Permintaan tertunda",
-    "permanent": "Tertunda (permanen)",
+    "permanent": "Permintaan terbaru",
     "restricted": "Dibatasi",
     "close": "Teman dekat",
     "dismissed": "Saran ditolak"
@@ -263,8 +278,8 @@
       "footer": "Dibuat dengan SafeUnfollow",
       "caveat": {
         "followRequests": "Sebagian permintaan mengikuti mungkin tidak tampil. Kami tidak dapat membaca file permintaan mengikuti di ekspor Anda, jadi akun yang hanya ada di daftar permintaan Anda mungkin tidak tercantum di “Lainnya”. Bagian lain tidak terpengaruh.",
-        "truncatedFollowers": "Daftar pengikut Anda tampak tidak lengkap. Daftar ini dimulai jauh setelah daftar yang Anda ikuti, dan itulah yang terjadi ketika ekspor diminta untuk rentang tanggal terbatas. Jika Anda memilih rentang tanggal, minta data Anda lagi ke Instagram dengan rentang tanggal diatur ke \"Sepanjang waktu\". Sebagian akun di “Tidak mengikuti balik”, “Tidak diikuti balik”, dan “Saling mengikuti” mungkin berada di bagian yang salah atau tidak tercantum, jadi jumlahnya bisa terlalu tinggi atau terlalu rendah.",
-        "truncatedFollowing": "Daftar yang Anda ikuti tampak tidak lengkap. Daftar ini dimulai jauh setelah daftar pengikut Anda, dan itulah yang terjadi ketika ekspor diminta untuk rentang tanggal terbatas. Jika Anda memilih rentang tanggal, minta data Anda lagi ke Instagram dengan rentang tanggal diatur ke \"Sepanjang waktu\". Sebagian akun di “Tidak mengikuti balik”, “Tidak diikuti balik”, dan “Saling mengikuti” mungkin berada di bagian yang salah atau tidak tercantum, jadi jumlahnya bisa terlalu tinggi atau terlalu rendah.",
+        "truncatedFollowers": "Daftar pengikut Anda tampak tidak lengkap. Daftar ini dimulai jauh setelah daftar yang Anda ikuti, dan itulah yang terjadi ketika ekspor diminta untuk rentang tanggal terbatas. Jika Anda memilih rentang tanggal, minta data Anda lagi ke Instagram dengan rentang tanggal diatur ke \"Sepanjang waktu\". Sebagian akun di “Tidak mengikuti balik”, “Tidak Anda ikuti balik”, dan “Saling mengikuti” mungkin berada di bagian yang salah atau tidak tercantum, jadi jumlahnya bisa terlalu tinggi atau terlalu rendah.",
+        "truncatedFollowing": "Daftar yang Anda ikuti tampak tidak lengkap. Daftar ini dimulai jauh setelah daftar pengikut Anda, dan itulah yang terjadi ketika ekspor diminta untuk rentang tanggal terbatas. Jika Anda memilih rentang tanggal, minta data Anda lagi ke Instagram dengan rentang tanggal diatur ke \"Sepanjang waktu\". Sebagian akun di “Tidak mengikuti balik”, “Tidak Anda ikuti balik”, dan “Saling mengikuti” mungkin berada di bagian yang salah atau tidak tercantum, jadi jumlahnya bisa terlalu tinggi atau terlalu rendah.",
         "datesStale": "Laporan ini tidak memuat tanggal mengikuti: ekspor ini dibuka sebelum SafeUnfollow mulai mencatatnya. Buka lagi ZIP Instagram yang sama di SafeUnfollow, lalu ekspor laporan baru."
       },
       "explain": {

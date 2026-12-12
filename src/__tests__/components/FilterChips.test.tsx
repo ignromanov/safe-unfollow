@@ -5,7 +5,12 @@ import { BADGE_ORDER } from '@/core/badges';
 import { BADGE_GROUPS } from '@/core/badges/groups';
 import type { BadgeKey } from '@/core/types';
 import resultsEN from '@/locales/en/results.json';
-import { buildFilterSummary, resetFilterSession } from '@/lib/stats/filter-session';
+import {
+  buildFilterSummary,
+  currentFilterSessionId,
+  resetFilterSession,
+} from '@/lib/stats/filter-session';
+import { filterTelemetry } from '@/lib/stats/filter-step-events';
 
 // react-i18next is already mocked globally in vitest.setup.ts
 
@@ -40,6 +45,8 @@ describe('FilterChips Component', () => {
     vi.clearAllMocks();
     // Module state, shared with every other suite in the run.
     resetFilterSession();
+    // The hint toggle is remembered here.
+    localStorage.clear();
   });
 
   describe('rendering', () => {
@@ -694,6 +701,94 @@ describe('FilterChips Component', () => {
 
       expect(screen.queryByText(/empty categor/i)).not.toBeInTheDocument();
       expect(screen.getByText(resultsEN.badges.notFollowingBack)).toBeInTheDocument();
+    });
+  });
+
+  describe('inline hints toggle (Hybrid A)', () => {
+    it('shows per-chip hints by default and wires aria-describedby', () => {
+      render(<FilterChips {...defaultProps} />);
+
+      const toggle = screen.getByRole('button', { name: resultsEN.filters.hideHints });
+      expect(toggle).toHaveAttribute('aria-pressed', 'true');
+      expect(toggle).toHaveClass('min-h-11');
+
+      const hint = screen.getByText(resultsEN.filters.hints.unfollowed);
+      const chip = screen.getByRole('button', {
+        name: new RegExp(`Add ${resultsEN.badges.unfollowed} filter`),
+      });
+      expect(hint).toBeInTheDocument();
+      expect(chip).toHaveAttribute('aria-describedby', hint.id);
+    });
+
+    it('hides and restores hints via the sheet-level toggle without touching selectedFilters', () => {
+      render(<FilterChips {...defaultProps} />);
+
+      const hideBtn = screen.getByRole('button', { name: resultsEN.filters.hideHints });
+      fireEvent.click(hideBtn);
+
+      expect(defaultProps.onFiltersChange).not.toHaveBeenCalled();
+      expect(screen.queryByText(resultsEN.filters.hints.unfollowed)).not.toBeInTheDocument();
+      const chip = screen.getByRole('button', {
+        name: new RegExp(`Add ${resultsEN.badges.unfollowed} filter`),
+      });
+      expect(chip).not.toHaveAttribute('aria-describedby');
+
+      const showBtn = screen.getByRole('button', { name: resultsEN.filters.showHints });
+      expect(showBtn).toHaveAttribute('aria-pressed', 'false');
+      fireEvent.click(showBtn);
+
+      expect(screen.getByText(resultsEN.filters.hints.unfollowed)).toBeInTheDocument();
+    });
+
+    it('shows hints inside expanded empty categories too and hides them when toggled off', () => {
+      render(<FilterChips {...defaultProps} />);
+
+      fireEvent.click(screen.getByRole('button', { name: /Empty Categories/i }));
+      expect(screen.getByText(resultsEN.filters.hints.dismissed)).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: resultsEN.filters.hideHints }));
+      expect(screen.queryByText(resultsEN.filters.hints.dismissed)).not.toBeInTheDocument();
+    });
+
+    it('keeps the hints hidden the next time the sheet opens', () => {
+      // Closing the sheet unmounts this component, so a remount is a reopen.
+      const { unmount } = render(<FilterChips {...defaultProps} />);
+      fireEvent.click(screen.getByRole('button', { name: resultsEN.filters.hideHints }));
+      unmount();
+
+      const reopened = render(<FilterChips {...defaultProps} />);
+      expect(screen.queryByText(resultsEN.filters.hints.unfollowed)).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: resultsEN.filters.showHints }));
+      reopened.unmount();
+
+      render(<FilterChips {...defaultProps} />);
+      expect(screen.getByText(resultsEN.filters.hints.unfollowed)).toBeInTheDocument();
+    });
+
+    it('reports each press with the state it led to, and nothing on open', () => {
+      const toggleSpy = vi.spyOn(filterTelemetry, 'hintsToggle');
+      const id = currentFilterSessionId();
+      const { unmount } = render(<FilterChips {...defaultProps} />);
+      expect(toggleSpy).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByRole('button', { name: resultsEN.filters.hideHints }));
+      expect(toggleSpy.mock.calls).toEqual([[id, false]]);
+
+      // The remembered choice is read on reopen and never sent.
+      unmount();
+      render(<FilterChips {...defaultProps} />);
+      expect(toggleSpy).toHaveBeenCalledTimes(1);
+
+      fireEvent.click(screen.getByRole('button', { name: resultsEN.filters.showHints }));
+      expect(toggleSpy.mock.calls[1]).toEqual([id, true]);
+    });
+
+    it('does not count as filtering', () => {
+      render(<FilterChips {...defaultProps} />);
+      fireEvent.click(screen.getByRole('button', { name: resultsEN.filters.hideHints }));
+
+      // A press must not turn a visit that never filtered into a filtering session.
+      expect(buildFilterSummary()).toBeNull();
     });
   });
 });

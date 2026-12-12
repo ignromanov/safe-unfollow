@@ -29,6 +29,7 @@ export const AnalyticsEvents = {
   FILTER_SESSION_SUMMARY: 'filter_session_summary',
   FILTER_STEP: 'filter_step',
   FILTER_ANOMALY: 'filter_anomaly',
+  FILTER_HINTS_TOGGLE: 'filter_hints_toggle',
 
   // Search
   SEARCH_PERFORM: 'search_perform',

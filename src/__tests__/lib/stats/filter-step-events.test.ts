@@ -29,6 +29,14 @@ describe('filter step and anomaly payloads', () => {
     result: { count: 0, searchActive: false },
   };
 
+  it('sends a hint toggle as the session and the new state, and nothing else', () => {
+    filterTelemetry.hintsToggle('abc1230', false);
+
+    expect(enqueueEvent.mock.calls).toEqual([
+      ['filter_hints_toggle', { filter_session_id: 'abc1230', visible: false }],
+    ]);
+  });
+
   it('sends a resolved step with exact counts', () => {
     filterTelemetry.step(resolved, 840);
 

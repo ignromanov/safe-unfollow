@@ -31,7 +31,7 @@
   "stats": {
     "followers": "Abonnés",
     "following": "Abonnements",
-    "unfollowed": "Désabonnés",
+    "unfollowed": "Vous ne suivez plus",
     "notFollowing": "Ne vous suivent pas"
   },
   "filters": {
@@ -50,20 +50,35 @@
     "openSheet": "Filtrer les comptes",
     "openSheetWithCount": "Filtrer les comptes ({{count}} actifs)",
     "applied": "Filtres appliqués",
-    "removeOne": "Retirer le filtre {{label}}",
+    "removeOne": "Retirer le filtre « {{label}} »",
     "unavailable": "{{label}} — aucun compte avec la sélection actuelle",
     "addFilterPlain": "Ajouter le filtre {{label}}",
-    "removeFilterPlain": "Retirer le filtre {{label}}"
+    "removeFilterPlain": "Retirer le filtre {{label}}",
+    "showHints": "Afficher les explications",
+    "hideHints": "Masquer les explications",
+    "hints": {
+      "followers": "Comptes qui vous suivent",
+      "following": "Comptes que vous suivez",
+      "mutuals": "Vous vous suivez mutuellement",
+      "notFollowingBack": "Vous les suivez, eux non",
+      "notFollowedBack": "Ils vous suivent, vous non",
+      "unfollowed": "Comptes que vous ne suivez plus depuis peu",
+      "pending": "Envoyées, sans réponse",
+      "permanent": "Envoyées récemment, acceptées ou non",
+      "restricted": "Comptes que vous avez restreints",
+      "close": "Dans vos Amis proches",
+      "dismissed": "Suggestions que vous avez ignorées"
+    }
   },
   "badges": {
     "followers": "Abonnés",
     "following": "Abonnements",
-    "unfollowed": "Récemment désabonnés",
+    "unfollowed": "Vous ne suivez plus",
     "notFollowingBack": "Ne vous suivent pas",
     "mutuals": "Mutuels",
     "notFollowedBack": "Vous ne suivez pas en retour",
     "pending": "Demande en attente",
-    "permanent": "En attente (permanent)",
+    "permanent": "Demande récente",
     "restricted": "Restreint",
     "close": "Ami proche",
     "dismissed": "Suggestion ignorée"
