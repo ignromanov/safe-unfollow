@@ -13,7 +13,7 @@
   "badges": {
     "followers": "フォロワー",
     "following": "フォロー中",
-    "unfollowed": "最近フォロー解除",
+    "unfollowed": "自分がフォロー解除",
     "notFollowingBack": "フォローバックなし",
     "mutuals": "相互フォロー",
     "notFollowedBack": "フォローし返していません",

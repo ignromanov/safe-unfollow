@@ -738,7 +738,9 @@ describe('FilterChips Component', () => {
       expect(toggle).toHaveClass('min-h-11');
 
       const hint = screen.getByText(resultsEN.filters.hints.unfollowed);
-      const chip = screen.getByRole('button', { name: /Add Recently unfollowed filter/i });
+      const chip = screen.getByRole('button', {
+        name: new RegExp(`Add ${resultsEN.badges.unfollowed} filter`),
+      });
       expect(hint).toBeInTheDocument();
       expect(chip).toHaveAttribute('aria-describedby', hint.id);
     });
@@ -751,7 +753,9 @@ describe('FilterChips Component', () => {
 
       expect(defaultProps.onFiltersChange).not.toHaveBeenCalled();
       expect(screen.queryByText(resultsEN.filters.hints.unfollowed)).not.toBeInTheDocument();
-      const chip = screen.getByRole('button', { name: /Add Recently unfollowed filter/i });
+      const chip = screen.getByRole('button', {
+        name: new RegExp(`Add ${resultsEN.badges.unfollowed} filter`),
+      });
       expect(chip).not.toHaveAttribute('aria-describedby');
 
       const showBtn = screen.getByRole('button', { name: resultsEN.filters.showHints });

@@ -31,7 +31,7 @@
   "stats": {
     "followers": "Pengikut",
     "following": "Mengikuti",
-    "unfollowed": "Berhenti Mengikuti",
+    "unfollowed": "Sudah Anda Unfollow",
     "notFollowing": "Tidak Mengikuti"
   },
   "filters": {
@@ -50,21 +50,21 @@
     "openSheet": "Filter akun",
     "openSheetWithCount": "Filter akun ({{count}} aktif)",
     "applied": "Filter yang diterapkan",
-    "removeOne": "Hapus filter {{label}}",
+    "removeOne": "Hapus filter “{{label}}”",
     "unavailable": "{{label}} — tidak ada akun dengan pilihan saat ini",
     "addFilterPlain": "Tambah filter {{label}}",
     "removeFilterPlain": "Hapus filter {{label}}",
-    "showHints": "Arti filter",
-    "hideHints": "Sembunyikan arti",
+    "showHints": "Tampilkan penjelasan",
+    "hideHints": "Sembunyikan penjelasan",
     "hints": {
       "followers": "Akun yang mengikuti Anda",
       "following": "Akun yang Anda ikuti",
-      "mutuals": "Anda saling mengikuti",
-      "notFollowingBack": "Anda ikuti, mereka tidak",
-      "notFollowedBack": "Mereka ikuti, Anda tidak",
-      "unfollowed": "Akun yang Anda berhenti ikuti",
-      "pending": "Permintaan Anda masih menunggu",
-      "permanent": "Permintaan ditolak atau diblokir",
+      "mutuals": "Anda dan mereka saling mengikuti",
+      "notFollowingBack": "Anda mengikuti, mereka tidak",
+      "notFollowedBack": "Mereka mengikuti, Anda tidak",
+      "unfollowed": "Akun yang baru Anda unfollow",
+      "pending": "Terkirim, belum dijawab",
+      "permanent": "Baru Anda kirim, disetujui atau tidak",
       "restricted": "Akun yang Anda batasi",
       "close": "Di daftar Teman Dekat Anda",
       "dismissed": "Saran yang Anda tolak"
@@ -73,7 +73,7 @@
   "badges": {
     "followers": "Pengikut",
     "following": "Mengikuti",
-    "unfollowed": "Baru berhenti mengikuti",
+    "unfollowed": "Sudah Anda unfollow",
     "notFollowingBack": "Tidak mengikuti balik",
     "mutuals": "Saling mengikuti",
     "notFollowedBack": "Tidak diikuti balik",

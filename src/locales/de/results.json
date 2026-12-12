@@ -31,7 +31,7 @@
   "stats": {
     "followers": "Follower",
     "following": "Folge ich",
-    "unfollowed": "Entfolgt",
+    "unfollowed": "Von dir entfolgt",
     "notFollowing": "Folgt nicht"
   },
   "filters": {
@@ -50,21 +50,21 @@
     "openSheet": "Accounts filtern",
     "openSheetWithCount": "Accounts filtern ({{count}} aktiv)",
     "applied": "Angewendete Filter",
-    "removeOne": "Filter {{label}} entfernen",
+    "removeOne": "Filter „{{label}}“ entfernen",
     "unavailable": "{{label}} — keine Accounts bei der aktuellen Auswahl",
     "addFilterPlain": "Filter {{label}} hinzufügen",
     "removeFilterPlain": "Filter {{label}} entfernen",
-    "showHints": "Erklärungen",
-    "hideHints": "Hinweise ausblenden",
+    "showHints": "Erklärungen anzeigen",
+    "hideHints": "Erklärungen ausblenden",
     "hints": {
       "followers": "Accounts, die dir folgen",
       "following": "Accounts, denen du folgst",
       "mutuals": "Ihr folgt einander",
       "notFollowingBack": "Du folgst, sie nicht",
       "notFollowedBack": "Sie folgen, du nicht",
-      "unfollowed": "Accounts, denen du entfolgt bist",
-      "pending": "Deine offenen Anfragen",
-      "permanent": "Abgelehnte oder blockierte Anfragen",
+      "unfollowed": "Du folgst ihnen seit Kurzem nicht mehr",
+      "pending": "Gesendet, noch ohne Antwort",
+      "permanent": "Kürzlich gesendet, auch angenommene",
       "restricted": "Accounts, die du eingeschränkt hast",
       "close": "Auf deiner Liste Enge Freunde",
       "dismissed": "Vorschläge, die du abgelehnt hast"
@@ -73,7 +73,7 @@
   "badges": {
     "followers": "Follower",
     "following": "Folge ich",
-    "unfollowed": "Kürzlich entfolgt",
+    "unfollowed": "Von dir entfolgt",
     "notFollowingBack": "Folgt dir nicht zurück",
     "mutuals": "Gegenseitig",
     "notFollowedBack": "Du folgst nicht zurück",

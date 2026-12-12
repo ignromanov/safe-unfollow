@@ -31,7 +31,7 @@
   "stats": {
     "followers": "フォロワー",
     "following": "フォロー中",
-    "unfollowed": "フォロー解除",
+    "unfollowed": "自分がフォロー解除",
     "notFollowing": "フォローなし"
   },
   "filters": {
@@ -50,7 +50,7 @@
     "openSheet": "アカウントを絞り込む",
     "openSheetWithCount": "アカウントを絞り込む（{{count}}件適用中）",
     "applied": "適用中のフィルタ",
-    "removeOne": "{{label}}フィルタを削除",
+    "removeOne": "「{{label}}」フィルタを削除",
     "unavailable": "{{label}}。現在の選択では該当するアカウントがありません",
     "addFilterPlain": "{{label}}フィルタを追加",
     "removeFilterPlain": "{{label}}フィルタを削除",
@@ -62,9 +62,9 @@
       "mutuals": "お互いにフォロー中",
       "notFollowingBack": "フォロー中・相手は未フォロー",
       "notFollowedBack": "フォロワー・自分は未フォロー",
-      "unfollowed": "あなたが最近フォロー解除",
-      "pending": "承認待ちの送信リクエスト",
-      "permanent": "拒否またはブロックされた申請",
+      "unfollowed": "最近あなたがフォローをやめた相手",
+      "pending": "送信済み・まだ返答なし",
+      "permanent": "最近の送信分（承認済みも含む）",
       "restricted": "あなたが制限したアカウント",
       "close": "親しい友達リストの相手",
       "dismissed": "非表示にしたおすすめ"
@@ -73,7 +73,7 @@
   "badges": {
     "followers": "フォロワー",
     "following": "フォロー中",
-    "unfollowed": "最近フォロー解除",
+    "unfollowed": "自分がフォロー解除",
     "notFollowingBack": "フォローバックなし",
     "mutuals": "相互フォロー",
     "notFollowedBack": "フォローし返していません",

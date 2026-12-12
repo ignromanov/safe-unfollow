@@ -31,7 +31,7 @@
   "stats": {
     "followers": "Seguidores",
     "following": "Siguiendo",
-    "unfollowed": "Dejaron de seguirte",
+    "unfollowed": "Dejaste de seguir",
     "notFollowing": "No te siguen"
   },
   "filters": {
@@ -50,21 +50,21 @@
     "openSheet": "Filtrar cuentas",
     "openSheetWithCount": "Filtrar cuentas ({{count}} activos)",
     "applied": "Filtros aplicados",
-    "removeOne": "Quitar filtro {{label}}",
+    "removeOne": "Quitar filtro «{{label}}»",
     "unavailable": "{{label}} — sin cuentas con la selección actual",
     "addFilterPlain": "Agregar filtro {{label}}",
     "removeFilterPlain": "Quitar filtro {{label}}",
-    "showHints": "Qué incluye cada uno",
-    "hideHints": "Ocultar notas",
+    "showHints": "Mostrar explicaciones",
+    "hideHints": "Ocultar explicaciones",
     "hints": {
       "followers": "Cuentas que te siguen",
       "following": "Cuentas que sigues",
       "mutuals": "Se siguen mutuamente",
-      "notFollowingBack": "Los sigues, ellos no",
-      "notFollowedBack": "Te siguen, tú no",
-      "unfollowed": "Cuentas que dejaste de seguir",
-      "pending": "Tus solicitudes en espera",
-      "permanent": "Solicitudes rechazadas o bloqueadas",
+      "notFollowingBack": "Tú los sigues, ellos a ti no",
+      "notFollowedBack": "Te siguen, tú a ellos no",
+      "unfollowed": "Cuentas que dejaste de seguir hace poco",
+      "pending": "Enviadas, aún sin respuesta",
+      "permanent": "Enviadas hace poco, aceptadas o no",
       "restricted": "Cuentas que restringiste",
       "close": "En tu lista de Mejores amigos",
       "dismissed": "Sugerencias que descartaste"
@@ -73,7 +73,7 @@
   "badges": {
     "followers": "Seguidores",
     "following": "Siguiendo",
-    "unfollowed": "Dejaron de seguirte",
+    "unfollowed": "Dejaste de seguir",
     "notFollowingBack": "No te siguen de vuelta",
     "mutuals": "Mutuos",
     "notFollowedBack": "No sigues de vuelta",
