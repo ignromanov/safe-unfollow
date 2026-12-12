@@ -28,7 +28,7 @@
  * would have moved the app's colour and left this suite green. Five dependabot
  * PRs are open on this repo as this is written, two of them major.
  */
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { contrastRatio, over, paintedContrast, token, WCAG_AA_NORMAL } from '@tests/utils/contrast';
@@ -301,6 +301,9 @@ describe('FilterChips count pill clears WCAG AA on its own fill', () => {
 });
 
 describe('FilterChips inline hints and toggle clear WCAG AA in both themes', () => {
+  // The toggle is remembered, so one theme's press would hide the hints for the next.
+  beforeEach(() => localStorage.clear());
+
   const counts = Object.fromEntries(BADGE_ORDER.map(b => [b, 7])) as Record<BadgeKey, number>;
 
   function renderChips(selected = new Set<BadgeKey>()) {

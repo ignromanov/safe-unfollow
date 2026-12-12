@@ -61,7 +61,9 @@ interface FilterChipsProps {
    */
   truncatedRelationshipFile?: RelationshipSkew;
 }
-import { recordToggle } from '@/lib/stats/filter-session';
+import { areFilterHintsHidden, rememberFilterHints } from '@/lib/filter-hints';
+import { currentFilterSessionId, recordToggle } from '@/lib/stats/filter-session';
+import { filterTelemetry } from '@/lib/stats/filter-step-events';
 import { CountPillSkeleton, FilterOptionsSkeleton } from './SkeletonLoader';
 import type { ReactNode } from 'react';
 import { memo, useId, useMemo, useState } from 'react';
@@ -124,7 +126,8 @@ export const FilterChips = memo(function FilterChips({
 }: FilterChipsProps) {
   const { t, i18n } = useTranslation('results');
   const [showEmptyFilters, setShowEmptyFilters] = useState(false);
-  const [showHints, setShowHints] = useState(true);
+  // Read in the initializer: this renders only inside an open sheet, never in prerendered HTML.
+  const [showHints, setShowHints] = useState(() => !areFilterHintsHidden());
   const hintIdPrefix = useId();
 
   // Keyed on the page's own locale, never the browser's — `AccountListSection`'s
@@ -164,6 +167,13 @@ export const FilterChips = memo(function FilterChips({
 
     recordToggle(filter, action, newFilters, 'chip');
     onFiltersChange(newFilters);
+  };
+
+  const handleHintsToggle = () => {
+    const visible = !showHints;
+    setShowHints(visible);
+    rememberFilterHints(visible);
+    filterTelemetry.hintsToggle(currentFilterSessionId(), visible);
   };
 
   // Unknown counts are not zero counts: with none read, nothing is hidden as empty.
@@ -349,7 +359,7 @@ export const FilterChips = memo(function FilterChips({
           )}
           <button
             type="button"
-            onClick={() => setShowHints(prev => !prev)}
+            onClick={handleHintsToggle}
             aria-pressed={showHints}
             className={`cursor-pointer inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors shrink-0 ${
               showHints
