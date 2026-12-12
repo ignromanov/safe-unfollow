@@ -269,19 +269,19 @@ describe('AccountListSection', () => {
   };
 
   /**
-   * GH#41. When a follow-requests file is present and unreadable, both request
-   * maps come back empty and every outstanding request joins notFollowingBack.
-   * The badge still renders — showing 0 instead would read as good news and be
-   * wrong in the other direction — so the page has to say the number may be high.
+   * GH#41. When a follow-requests file is present and unreadable, the request
+   * badges fall to 0 and the page reads as "no pending requests". The notice says
+   * that the file was not understood. notFollowingBack does not depend on it
+   * (GH#406), so nothing here may call that count wrong.
    */
-  describe('overstated notFollowingBack caveat', () => {
+  describe('unreadable follow-requests caveat', () => {
     it('says nothing when the follow-requests files read fine', () => {
       renderWithRouter(<AccountListSection {...defaultProps} />);
 
       expect(screen.queryByText(resultsEN.caveat.followRequests.title)).not.toBeInTheDocument();
     });
 
-    it('names the badge, the cause, and what is still trustworthy', () => {
+    it('shows the notice when a follow-requests file was unreadable', () => {
       mockUseUploadCaveats.mockReturnValue(caveats({ followRequestsUnreadable: true }));
       renderWithRouter(<AccountListSection {...defaultProps} />);
 
@@ -292,10 +292,9 @@ describe('AccountListSection', () => {
     it('reassures only about counts that survive an unreadable requests file', () => {
       // The body used to end "everything else on this page is unaffected",
       // which was false about the same file: badges.pending and
-      // badges.permanent read the two maps the caveat is about
-      // (core/badges/index.ts:58-60), so they fall to 0 and FilterChips sweeps
-      // them into "empty categories" — the page says "no pending requests" off
-      // the file it could not read, and the notice vouched for it.
+      // badges.permanent are read from it, so they fall to 0 and FilterChips
+      // sweeps them into "empty categories" — the page says "no pending
+      // requests" off the file it could not read, and the notice vouched for it.
       const body = resultsEN.caveat.followRequests.body;
 
       // Followers, Following and Mutuals derive from following.json and
@@ -303,7 +302,6 @@ describe('AccountListSection', () => {
       expect(body).toMatch(/followers/i);
       expect(body).toMatch(/following/i);
       expect(body).toMatch(/mutuals/i);
-      // The understatement is stated, not just the overstatement.
       expect(body).toMatch(/pending/i);
       expect(body).not.toMatch(/everything else/i);
     });

@@ -80,13 +80,11 @@
  * `resolveEntry`'s third shape and its localised username label is resolved by
  * `instagram-labels.ts`, both unchanged.
  *
- * Reading it is a correctness stake rather than completeness.
- * `pending_follow_requests` and `recent_follow_requests` are SUBTRACTED from
- * `following` to compute `notFollowingBack` (`core/badges/index.ts`), and both
- * are grammar C. A reader that returned nothing from them would not empty a
- * badge, it would inflate the app's most-used one — and in silence, if an
- * unread file and an empty one were the same empty array, because
- * `followRequestsUnreadable` (GH#41) is raised by the first and not the second.
+ * Reading it is a correctness stake rather than completeness: a reader that
+ * returned nothing from `pending_follow_requests` would tell the reader they
+ * have no pending requests, and in silence, if an unread file and an empty one
+ * were the same empty array — `followRequestsUnreadable` (GH#41) is raised by
+ * the first and not the second.
  *
  * They are not the same value here, and making them different is what the
  * `null` below is for. They WERE the same until 2026-08-28, which is how this
@@ -114,8 +112,7 @@
  * This module returned `[]` for both until 2026-08-28, and the difference is
  * the whole GH#41 failure it was written to prevent — a renamed wrapper class
  * in `pending_follow_requests.html` came back as "you have no pending
- * requests", `followRequestsUnreadable` stayed false, and `notFollowingBack`
- * silently absorbed every request the file held. Meanwhile the JSON path
+ * requests" with `followRequestsUnreadable` still false. Meanwhile the JSON path
  * reports the same drift as `INVALID_*_FORMAT`, so this reader was strictly the
  * weaker of the two on exactly the case it names as its reason to exist.
  *
@@ -478,8 +475,7 @@ function readRecords(html: string): RawRecord[] | null {
     // model" and "you have no pending follow requests".
     //
     // Dropping it instead would make a grammar we have never seen come back as
-    // an empty file: no drift warning, no `followRequestsUnreadable`, and
-    // `notFollowingBack` inflated by every request the file held. That is
+    // an empty file: no drift warning and no `followRequestsUnreadable`. That is
     // strictly worse than the JSON path, which has counted unreadable records
     // since GH#21, and this reader must not be the weaker of the two.
     //

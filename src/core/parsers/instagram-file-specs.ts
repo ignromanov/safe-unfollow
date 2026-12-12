@@ -51,25 +51,17 @@ export interface FileSpec {
    * exactly that: an account you unfollowed is by definition gone from
    * `following.json`, and measured against the real exports its correct label
    * matched 0 of 2 (English) and 0 of 22 (Russian) — enough volume to bury the
-   * signal. Pending and permanent follow requests are excluded for the same
-   * reason; the request was never accepted.
+   * signal. Pending follow requests are excluded for the same reason: the
+   * request was never accepted. Recent ones are a mix, so they stay out too.
    */
   impliesKnownAccount?: boolean;
   /**
-   * True when `notFollowingBack` is computed by *subtracting* this file's
-   * accounts (`core/badges/index.ts`), so failing to read it does not zero a
-   * badge — it inflates one, silently (GH#41).
-   *
-   * Declared on the spec rather than read off two named results in
-   * `parseOptionalFiles`, for the same reason `OPTIONAL_FILE_DRIFT_CODES` is
-   * derived: a third exclusion added to the badge subtraction fails
-   * `badges.test.ts`, whoever fixes that arrives at the exclusion set, and the
-   * flag they must also set is one field on the file they are already holding.
-   * Spelled out as an OR of two variables instead, the caveat keeps compiling
-   * while covering two of three files — a wrong answer with no warning, which
-   * is the class this change exists to remove.
+   * True for the files that list follow requests you sent. One of them present
+   * and unreadable empties or shortens a request badge, and the page must say so
+   * (GH#41). Declared on the spec so that `parseOptionalFiles` folds over the
+   * set rather than naming two results by hand.
    */
-  feedsNotFollowingBackExclusion?: boolean;
+  holdsFollowRequests?: boolean;
 }
 
 /**
@@ -99,7 +91,7 @@ export const FILE_SPECS: FileSpec[] = [
     propCandidates: ['relationships_follow_requests_sent'],
     driftCode: 'INVALID_PENDING_FORMAT',
     entryDriftCode: 'UNRESOLVED_ENTRIES_PENDING',
-    feedsNotFollowingBackExclusion: true,
+    holdsFollowRequests: true,
   },
   {
     name: 'restricted_profiles.json',
@@ -147,11 +139,15 @@ export const FILE_SPECS: FileSpec[] = [
 ];
 
 /**
- * Permanent follow requests spec (not in main FILE_SPECS for historical reasons)
+ * Recent follow requests (not in main FILE_SPECS for historical reasons).
+ *
+ * "Permanent" is Meta's JSON key, not the meaning: the file is titled "Recent
+ * follow requests", and in real exports most of its entries are also in
+ * `following` (GH#406).
  */
 export const PERMANENT_REQUESTS_SPEC: FileSpec = {
   name: 'permanent_follow_requests.json',
-  description: 'Follow requests that were declined or blocked',
+  description: 'Follow requests you sent recently, accepted or not',
   required: false,
   fileNames: ['recent_follow_requests.json', 'permanent_follow_requests.json'],
   propCandidates: [
@@ -160,7 +156,7 @@ export const PERMANENT_REQUESTS_SPEC: FileSpec = {
   ],
   driftCode: 'INVALID_PERMANENT_FORMAT',
   entryDriftCode: 'UNRESOLVED_ENTRIES_PERMANENT',
-  feedsNotFollowingBackExclusion: true,
+  holdsFollowRequests: true,
 };
 
 /**

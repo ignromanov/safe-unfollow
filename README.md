@@ -221,7 +221,7 @@ A: Yes! All processing happens locally in your browser. Your export is never upl
 A: No. You only need the ZIP file from Instagram Data Download.
 
 **Q: What does "Not following back" mean?**  
-A: Accounts you follow who don't follow you back (excluding pending/restricted accounts).
+A: Accounts you follow who don't follow you back.
 
 **Q: Can I use it offline?**  
 A: Partly. Pages and analyses you have already run keep working with the network off; a first visit and the first upload need a connection.

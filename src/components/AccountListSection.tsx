@@ -460,7 +460,7 @@ export function AccountListSection({
       />
 
       {/* Between the "Not Following" stat card and the filter chips — the two
-          places the overstated number is read — and full width in both layouts,
+          places these counts are read — and full width in both layouts,
           because the sidebar it would otherwise sit in is 20rem on desktop. */}
       {followRequestsUnreadable && <FollowRequestsCaveat />}
       <TruncatedFileCaveat truncated={truncatedRelationshipFile} />
@@ -523,7 +523,6 @@ export function AccountListSection({
                   candidateCountsPending={chipsPending(candidateCountsFor, filters, listStatus)}
                   countsLoading={countsStatus === 'loading'}
                   countsUnavailable={countsStatus === 'error'}
-                  followRequestsUnreadable={followRequestsUnreadable}
                   truncatedRelationshipFile={truncatedRelationshipFile}
                 />
               </SheetContent>

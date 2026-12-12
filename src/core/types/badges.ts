@@ -2,12 +2,12 @@ export type BadgeKey =
   | 'following' // User follows this account
   | 'followers' // This account follows the user
   | 'pending' // Outgoing follow request is pending
-  | 'permanent' // Follow request was permanently rejected
+  | 'permanent' // Listed in recent_follow_requests: a request sent lately, accepted or not
   | 'restricted' // Account has restricted profile
   | 'close' // Account is marked as close friend
   | 'unfollowed' // Account was recently unfollowed
   | 'dismissed' // Account suggestion was dismissed
-  | 'notFollowingBack' // User follows but account doesn't follow back (excluding pending/permanent)
+  | 'notFollowingBack' // User follows but account doesn't follow back
   | 'notFollowedBack' // Account follows but user doesn't follow back
   | 'mutuals'; // Both user and account follow each other
 
