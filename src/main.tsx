@@ -17,6 +17,13 @@ import './styles.css';
 // that way on two real visits (GH#312). No-op without a window, i.e. at SSG time.
 stripCheckoutReturnParams();
 
+// Before ViteReactSSG for the same reason: on the client it imports the matched route's chunk
+// before awaiting the callback. Installed from the callback, this missed a dead chunk on a
+// direct load: React never attached, and the prerendered page looked ready but did nothing.
+// Before initI18n too, whose locale bundles are dynamic imports a deploy removes with
+// everything else. GH#103, GH#59.
+if (typeof window !== 'undefined') installStaleChunkRecovery();
+
 /**
  * SSG Entry Point
  *
@@ -39,13 +46,6 @@ export const createRoot = ViteReactSSG(
     },
   },
   async ({ isClient }) => {
-    // Before initI18n, not after: its locale bundles are dynamic imports too, and a deploy
-    // takes them with everything else. vite-react-ssg awaits this callback and catches nothing,
-    // so a rejection here means hydrate() is never reached — the reader keeps looking at the
-    // prerendered HTML while React never attaches, and ErrorBoundary cannot report it because
-    // ErrorBoundary is inside React. GH#103, GH#59.
-    if (isClient) installStaleChunkRecovery();
-
     // Initialize i18n
     // - SSG (isClient=false): Loads ALL languages for prerendering
     // - Client (isClient=true): Loads only the language from URL
