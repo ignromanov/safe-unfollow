@@ -386,11 +386,12 @@ export function AccountListSection({
     [cleanupEnabled, cleanup.hideProcessed, cleanup.marks]
   );
 
+  const { notifyProfileOpened } = cleanup;
   const handleListProfileOpen = useCallback(
     (username: string) => {
-      cleanup.notifyProfileOpened(username, 'list');
+      notifyProfileOpened(username, 'list');
     },
-    [cleanup.notifyProfileOpened]
+    [notifyProfileOpened]
   );
 
   // The only clear-all in the shipped surface after the filter card lost its
