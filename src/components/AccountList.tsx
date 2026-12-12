@@ -124,7 +124,7 @@ export const AccountList = memo(function AccountList({
   // Zones can resolve after the first paint; sizes cached for the old reserve state are stale.
   useEffect(() => {
     virtualizer.measure();
-  }, [rowEstimate]);
+  }, [rowEstimate, virtualizer]);
 
   const virtualItems = virtualizer.getVirtualItems();
 

@@ -4,7 +4,7 @@
  */
 
 import { logger } from '@/lib/logger';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 // Worker timeout constants (ms)
 const WORKER_INIT_TIMEOUT_MS = 5000;
@@ -90,7 +90,7 @@ export function useParseWorker(): UseParseWorkerReturn {
     };
   }, []);
 
-  const isWorkerReady = () => workerReadyRef.current;
+  const isWorkerReady = useCallback(() => workerReadyRef.current, []);
 
   return {
     workerRef,
