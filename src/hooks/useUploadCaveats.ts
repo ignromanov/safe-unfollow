@@ -12,7 +12,7 @@ import { useEffect, useMemo, useState } from 'react';
  * and the stale-dates marker, described on the fields below):
  *
  * - `followRequestsUnreadable` — a follow-requests file was found and could
- *   not be read, so `notFollowingBack` is overstated (GH#41).
+ *   not be read, so the follow-request counts are short or empty (GH#41).
  * - `truncatedRelationshipFile` — a date range chosen when the export was
  *   requested left one of the two required files short, so four counts are
  *   wrong in two directions (`core/badges/index.ts`).

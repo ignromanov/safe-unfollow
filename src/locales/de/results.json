@@ -85,9 +85,8 @@
   },
   "caveat": {
     "followRequests": {
-      "title": "„Folgt dir nicht zurück“ ist möglicherweise zu hoch.",
-      "body": "Wir konnten deine Datei mit den Follow-Anfragen nicht lesen. Konten, denen du eine Anfrage geschickt hast, können deshalb in dieser Liste auftauchen, und deine Zähler für ausstehende Anfragen stehen auf null. Follower, „Folge ich“ und „Gegenseitig“ sind davon nicht betroffen.",
-      "chipHint": "Möglicherweise zu hoch — wir konnten deine Datei mit den Follow-Anfragen nicht lesen."
+      "title": "Follow-Anfragen fehlen möglicherweise.",
+      "body": "Wir konnten eine Datei mit Follow-Anfragen in deinem Export nicht lesen. Die Zähler für gesendete Anfragen, ausstehende wie kürzlich gesendete, können deshalb auf null stehen oder zu niedrig sein. Follower, „Folge ich“, „Gegenseitig“ und „Folgt dir nicht zurück“ sind davon nicht betroffen."
     },
     "truncated": {
       "followers": {
@@ -278,7 +277,7 @@
       "ceilingSection": "Im CSV-Export: {{count}} Zeilen",
       "footer": "Erstellt mit SafeUnfollow",
       "caveat": {
-        "followRequests": "„Folgt dir nicht zurück“ ist möglicherweise zu hoch. Wir konnten deine Datei mit den Follow-Anfragen nicht lesen. Konten, denen du eine Anfrage geschickt hast, können deshalb dort statt unter „Sonstige“ stehen. „Du folgst nicht zurück“ und „Gegenseitig“ sind davon nicht betroffen.",
+        "followRequests": "Follow-Anfragen fehlen möglicherweise. Wir konnten eine Datei mit Follow-Anfragen in deinem Export nicht lesen. Konten, die nur in deinen Anfragen vorkommen, können deshalb unter „Sonstige“ fehlen. Die anderen Abschnitte sind davon nicht betroffen.",
         "truncatedFollowers": "Deine Follower-Liste wirkt unvollständig. Sie beginnt deutlich später als deine Gefolgt-Liste, und genau das passiert, wenn ein Export für einen begrenzten Zeitraum angefordert wird. Falls du einen Zeitraum gewählt hast, fordere deine Daten bei Instagram erneut an und setze den Zeitraum auf \"Gesamter Zeitraum\". Einige Konten in „Folgt dir nicht zurück“, „Du folgst nicht zurück“ und „Gegenseitig“ stehen womöglich im falschen Abschnitt oder fehlen, deshalb können diese Zahlen zu hoch oder zu niedrig sein.",
         "truncatedFollowing": "Deine Gefolgt-Liste wirkt unvollständig. Sie beginnt deutlich später als deine Follower-Liste, und genau das passiert, wenn ein Export für einen begrenzten Zeitraum angefordert wird. Falls du einen Zeitraum gewählt hast, fordere deine Daten bei Instagram erneut an und setze den Zeitraum auf \"Gesamter Zeitraum\". Einige Konten in „Folgt dir nicht zurück“, „Du folgst nicht zurück“ und „Gegenseitig“ stehen womöglich im falschen Abschnitt oder fehlen, deshalb können diese Zahlen zu hoch oder zu niedrig sein.",
         "datesStale": "Dieser Bericht enthält keine Datumsangaben: Der Export wurde geöffnet, bevor SafeUnfollow sie aufbewahrt hat. Öffne dieselbe Instagram-ZIP-Datei erneut in SafeUnfollow und exportiere einen neuen Bericht."

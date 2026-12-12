@@ -85,9 +85,8 @@
   },
   "caveat": {
     "followRequests": {
-      "title": "“Not following back” may be overstated.",
-      "body": "We could not read your follow-requests file, so accounts you have requested may appear in this list, and your pending-request counts show as empty. Your Followers, Following and Mutuals are unaffected.",
-      "chipHint": "May be overstated — we could not read your follow-requests file."
+      "title": "Some follow requests may be missing.",
+      "body": "We could not read a follow-requests file in your export, so the counts of requests you sent, pending and recent, may be empty or too low. Followers, Following, Mutuals and “Not following back” are unaffected."
     },
     "truncated": {
       "followers": {
@@ -292,7 +291,7 @@
       "ceilingSection": "In the CSV export: {{count}} rows",
       "footer": "Made with SafeUnfollow",
       "caveat": {
-        "followRequests": "“Not following back” may be overstated. We could not read your follow-requests file, so accounts you sent a request to may be listed there instead of under “Other”. “Not followed back” and “Mutuals” are unaffected.",
+        "followRequests": "Some follow requests may be missing. We could not read a follow-requests file in your export, so accounts that appear only in your requests may be missing from “Other”. The other sections are unaffected.",
         "truncatedFollowers": "Your followers list looks incomplete. It begins long after your following list does, which is what happens when an export is requested for a limited date range. If you chose one, ask Instagram for your data again with the date range set to “All time”. Some accounts in “Not following back”, “Not followed back” and “Mutuals” may be in the wrong section or missing, so those counts may be too high or too low.",
         "truncatedFollowing": "Your following list looks incomplete. It begins long after your followers list does, which is what happens when an export is requested for a limited date range. If you chose one, ask Instagram for your data again with the date range set to “All time”. Some accounts in “Not following back”, “Not followed back” and “Mutuals” may be in the wrong section or missing, so those counts may be too high or too low.",
         "datesStale": "This report has no follow dates: the export was opened before SafeUnfollow kept them. Open the same Instagram ZIP in SafeUnfollow again, then export a new report."

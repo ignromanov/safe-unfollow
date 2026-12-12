@@ -381,8 +381,7 @@ describe('parseOptionalFiles entry-level drift (GH#21 Task 3)', () => {
   it('reports permanent_follow_requests in fileExpectations', async () => {
     // Pre-existing hole: the file is read and warned about, but the loop that
     // builds fileExpectations only walked FILE_SPECS.slice(2), so nothing
-    // downstream could say anything about one of the two files feeding
-    // notFollowingBack.
+    // downstream could say anything about it.
     const reader = makeReader(VALID_ARRAY_OF_ONE, PERMANENT_REQUESTS_SPEC.fileNames[0]!);
     const result = await parseOptionalFiles([], reader);
 
@@ -434,12 +433,10 @@ describe('parseOptionalFiles entry-level drift (GH#21 Task 3)', () => {
 });
 
 /**
- * GH#41: `notFollowingBack` is defined by EXCLUDING pendingSent and
- * permanentRequests. When either request file is present but unreadable, both
- * maps come back empty, and every still-pending outgoing follow request lands
- * in the app's most-used filter as "not following you back" — with no error and
- * no banner, because severity 'warning' reaches no screen anywhere. This flag
- * is the one fact the results page needs to say so out loud.
+ * GH#41: when a request file is present but unreadable its map comes back empty
+ * and the page reads as "no pending requests" — with no error and no banner,
+ * because severity 'warning' reaches no screen anywhere. This flag is the one
+ * fact the results page needs to say so out loud.
  */
 describe('parseOptionalFiles followRequestsUnreadable (GH#41)', () => {
   const permanentFile = PERMANENT_REQUESTS_SPEC.fileNames[0]!;
@@ -467,8 +464,8 @@ describe('parseOptionalFiles followRequestsUnreadable (GH#41)', () => {
   });
 
   it('raises the caveat for the permanent-requests file, not just the pending one', async () => {
-    // Both files feed the same two exclusions, so either one failing overstates
-    // the badge. permanent-requests is the easier one to forget: it is not part
+    // Each file feeds its own request badge, so either one failing has to be
+    // said. permanent-requests is the easier one to forget: it is not part
     // of FILE_SPECS.slice(2) and had to be appended to the spec list by hand.
     const reader = makeReader(UNKNOWN_TOP_LEVEL_KEY, permanentFile);
     const result = await parseOptionalFiles([], reader);
@@ -498,8 +495,7 @@ describe('parseOptionalFiles followRequestsUnreadable (GH#41)', () => {
 
   it('does NOT raise the caveat when some OTHER optional file drifts', async () => {
     // close_friends.json drifting zeroes the `close` badge and nothing else.
-    // The caveat names one specific badge, so it must not fire for a file that
-    // badge is not derived from.
+    // The caveat is about follow requests, so it must not fire for another file.
     const reader = makeReader(ARRAY_UNREADABLE_ENTRIES, FILE_SPECS[4]!.fileNames[0]!);
     const result = await parseOptionalFiles([], reader);
 

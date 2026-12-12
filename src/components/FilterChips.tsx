@@ -12,10 +12,7 @@ import {
   Ghost,
   Info,
 } from 'lucide-react';
-import {
-  BADGES_OVERSTATED_BY_UNREADABLE_REQUESTS,
-  badgesAffectedByTruncation,
-} from '@/core/badges';
+import { badgesAffectedByTruncation } from '@/core/badges';
 import { BADGE_GROUPS } from '@/core/badges/groups';
 import type { BadgeGroupId } from '@/core/badges/groups';
 import { namesTruncatedFile } from '@/core/types';
@@ -48,14 +45,9 @@ interface FilterChipsProps {
    */
   countsUnavailable?: boolean;
   /**
-   * Marks the notFollowingBack chip as overstated (GH#41). The page-level
-   * notice explains why; this is what connects the explanation to the number,
-   * since the two are far apart on a phone.
-   */
-  followRequestsUnreadable?: boolean;
-  /**
-   * Marks every chip whose count a truncated relationship file corrupts. Unlike
-   * the flag above this one is not a single badge: which counts are wrong
+   * Marks every chip whose count a truncated relationship file corrupts. The
+   * page-level notice explains why; the mark connects the explanation to the
+   * number, since the two are far apart on a phone. Which counts are wrong
    * depends on which file arrived short, so the set comes from
    * `badgesAffectedByTruncation` rather than being named here.
    */
@@ -121,7 +113,6 @@ export const FilterChips = memo(function FilterChips({
   candidateCountsPending = false,
   countsLoading = false,
   countsUnavailable = false,
-  followRequestsUnreadable = false,
   truncatedRelationshipFile = 'not-applicable',
 }: FilterChipsProps) {
   const { t, i18n } = useTranslation('results');
@@ -198,7 +189,6 @@ export const FilterChips = memo(function FilterChips({
     chipLabel: string;
     isUnavailable: boolean;
     isUnreliable: boolean;
-    truncationAffectsChip: boolean;
   }) => {
     // A disabled option says what the selection yields, not that anything is
     // broken — and it says it INSTEAD of the add/remove affordance, which it no
@@ -226,12 +216,7 @@ export const FilterChips = memo(function FilterChips({
     // between two non-Latin runs.
     return t('filters.chipWithHint', {
       label: base,
-      // One hint, not both, when both causes apply to the same chip. The mark's
-      // job is "this number cannot be trusted, read the notice above", and both
-      // notices are on the page; reciting two causes inside an aria-label the
-      // reader cannot skim would cost more than it explains. Truncation wins
-      // because it is the wider damage.
-      hint: option.truncationAffectsChip ? truncationHint : t('caveat.followRequests.chipHint'),
+      hint: truncationHint,
     });
   };
 
@@ -252,10 +237,7 @@ export const FilterChips = memo(function FilterChips({
     // "Unreliable" rather than "overstated": a truncated file drives `mutuals`
     // and one of the two not-following counts DOWN, and calling that
     // overstatement would be a second wrong answer on top of the first.
-    const truncationAffectsChip = affectedByTruncation.has(cfg.type);
-    const isUnreliable =
-      truncationAffectsChip ||
-      (followRequestsUnreadable && BADGES_OVERSTATED_BY_UNREADABLE_REQUESTS.has(cfg.type));
+    const isUnreliable = affectedByTruncation.has(cfg.type);
 
     // The contextual figure, never the global one: Task 3 exists because
     // `filterCounts` systematically overstates under grouped OR, so leaving it
@@ -293,7 +275,6 @@ export const FilterChips = memo(function FilterChips({
           chipLabel,
           isUnavailable,
           isUnreliable,
-          truncationAffectsChip,
         })}
         aria-describedby={showHints ? hintId : undefined}
         aria-pressed={isActive}

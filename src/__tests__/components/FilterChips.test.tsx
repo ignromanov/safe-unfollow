@@ -309,13 +309,11 @@ describe('FilterChips Component', () => {
     const chipName = (fragment: string) =>
       screen.getByRole('button', { name: new RegExp(fragment, 'i') });
 
-    const hint = resultsEN.caveat.followRequests.chipHint;
-    const hintPattern = new RegExp(hint.slice(0, 20), 'i');
     const truncatedHint = resultsEN.caveat.truncated.followers.chipHint;
     const truncatedPattern = new RegExp(truncatedHint.slice(0, 20), 'i');
 
-    it('marks the notFollowingBack chip when a follow-requests file was unreadable', () => {
-      render(<FilterChips {...defaultProps} followRequestsUnreadable />);
+    it('joins the label and the hint through the translated template', () => {
+      render(<FilterChips {...defaultProps} truncatedRelationshipFile="followers" />);
 
       const chipLabel = resultsEN.filters.addFilter
         .replace('{{label}}', resultsEN.badges.notFollowingBack)
@@ -327,20 +325,10 @@ describe('FilterChips Component', () => {
       // hardcoded dash in the component would pass a fragment match and fail
       // this one.
       expect(chipName('Add Not following back filter')).toHaveAccessibleName(
-        resultsEN.filters.chipWithHint.replace('{{label}}', chipLabel).replace('{{hint}}', hint)
+        resultsEN.filters.chipWithHint
+          .replace('{{label}}', chipLabel)
+          .replace('{{hint}}', truncatedHint)
       );
-    });
-
-    it('leaves every other chip alone', () => {
-      render(<FilterChips {...defaultProps} followRequestsUnreadable />);
-
-      expect(chipName('Add Followers filter')).not.toHaveAccessibleName(hintPattern);
-    });
-
-    it('marks nothing when the follow-requests files read fine', () => {
-      render(<FilterChips {...defaultProps} />);
-
-      expect(chipName('Add Not following back filter')).not.toHaveAccessibleName(hintPattern);
     });
 
     /**
@@ -375,26 +363,6 @@ describe('FilterChips Component', () => {
       render(<FilterChips {...defaultProps} />);
 
       expect(chipName('Add Mutuals filter')).not.toHaveAccessibleName(truncatedPattern);
-    });
-
-    /**
-     * Both causes can hit notFollowingBack at once. The chip carries one hint,
-     * because its job is "this number cannot be trusted, read the notice", and
-     * both notices are on the page — reciting two causes inside an aria-label
-     * costs more than it explains.
-     */
-    it('gives one hint, not two, when both causes apply to the same chip', () => {
-      render(
-        <FilterChips
-          {...defaultProps}
-          followRequestsUnreadable
-          truncatedRelationshipFile="followers"
-        />
-      );
-
-      const name = chipName('Add Not following back filter');
-      expect(name).toHaveAccessibleName(truncatedPattern);
-      expect(name).not.toHaveAccessibleName(hintPattern);
     });
   });
 
@@ -451,7 +419,7 @@ describe('FilterChips Component', () => {
         <FilterChips
           {...defaultProps}
           selectedFilters={new Set<BadgeKey>(['notFollowingBack'])}
-          followRequestsUnreadable
+          truncatedRelationshipFile="followers"
         />
       );
 

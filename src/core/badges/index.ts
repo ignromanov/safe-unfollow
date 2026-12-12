@@ -7,7 +7,7 @@ function collectAllUsernames(parsed: ParsedAll): Set<string> {
     ...parsed.following, // Accounts user follows
     ...parsed.followers, // Accounts that follow user
     ...parsed.pendingSent.keys(), // Pending follow requests
-    ...parsed.permanentRequests.keys(), // Permanently rejected requests
+    ...parsed.permanentRequests.keys(), // Follow requests sent recently
     ...parsed.restricted.keys(), // Restricted profiles
     ...parsed.closeFriends.keys(), // Close friends
     ...parsed.unfollowed.keys(), // Recently unfollowed
@@ -16,33 +16,18 @@ function collectAllUsernames(parsed: ParsedAll): Set<string> {
 }
 
 /**
- * Badges whose count is too HIGH when a follow-requests file is present and
- * unreadable (GH#41), because `computeDerivedRelationships` below subtracts
- * those files' accounts and an empty map subtracts nobody.
- *
- * Declared beside the subtraction that causes it, and read by `FilterChips` to
- * mark the chip: which badge inflates is a fact about the derivation, and a UI
- * component comparing against a badge key by hand is a third independent copy
- * of it. Only overstatement is listed — `pending` and `permanent` read the same
- * maps and fall to 0, which is a different failure the caveat's own copy names.
- */
-export const BADGES_OVERSTATED_BY_UNREADABLE_REQUESTS: ReadonlySet<BadgeKey> = new Set([
-  'notFollowingBack',
-]);
-
-/**
  * Badges whose count is wrong when one relationship file was cut short before
  * export — a date range picked in Meta's dialog filters `followers_*.json` by
  * entry timestamp and leaves `following.json` whole.
  *
- * A function rather than a constant, because unlike GH#41 the damage depends on
- * *which* file is short. The two cases are not disjoint and mostly overlap:
+ * A function rather than a constant, because the damage depends on *which* file
+ * is short. The two cases are not disjoint and mostly overlap:
  * each names its own file's badge, plus the same three derived badges, which
  * are all read from both lists and so move whichever one lost people.
  *
- * Wrong in both directions, which is why this is not named "overstated" like
- * its GH#41 sibling. A short followers list inflates `notFollowingBack` — the
- * missing followers become accusations — and deflates `followers`, `mutuals`
+ * Wrong in both directions, which is why this is not named "overstated". A
+ * short followers list inflates `notFollowingBack` — the missing followers
+ * become accusations — and deflates `followers`, `mutuals`
  * and `notFollowedBack`, all of which are read from the list that lost people.
  * Measured on a real export: `notFollowingBack` 95 -> 294 while mutuals fell
  * 298 -> 99. Telling the reader only about the inflated number would leave them
@@ -84,22 +69,12 @@ export function badgesAffectedByTruncation(truncated: RelationshipSkew): Readonl
 
 // Helper function to compute derived relationship categories
 function computeDerivedRelationships(parsed: ParsedAll) {
-  // notFollowingBack: User follows but account doesn't follow back (excluding pending/permanent requests)
+  // notFollowingBack: User follows but account doesn't follow back.
   //
-  // GH#41: the two request exclusions come from optional files that can be
-  // present and unreadable, in which case their maps are empty, nobody is
-  // subtracted, and this badge silently overstates itself. `ParseResult`
-  // carries `followRequestsUnreadable` for exactly this, and `/results` renders
-  // a caveat from it. Adding a THIRD exclusion here means asking whether that
-  // flag still covers the badge — `badges.test.ts` fails until someone does.
-  // What they must set is `feedsNotFollowingBackExclusion` on the new file's
-  // spec (`instagram-file-specs.ts`); the flag is what the caveat folds over.
-  const notFollowingBack = new Set(
-    [...parsed.following].filter(
-      u =>
-        !parsed.followers.has(u) && !parsed.pendingSent.has(u) && !parsed.permanentRequests.has(u)
-    )
-  );
+  // No request list is subtracted (GH#406). An unanswered request is not in
+  // `following`, so subtracting it did nothing; an accepted one is, so
+  // subtracting it hid an account that really does not follow back.
+  const notFollowingBack = new Set([...parsed.following].filter(u => !parsed.followers.has(u)));
 
   // notFollowedBack: Account follows but user doesn't follow back
   const notFollowedBack = new Set([...parsed.followers].filter(u => !parsed.following.has(u)));

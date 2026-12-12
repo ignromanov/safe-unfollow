@@ -127,8 +127,8 @@ describe('IndexedDBService (Integration Tests)', () => {
     /**
      * GH#41. `/results` is reached long after the parse — a returning visitor
      * never re-parses at all — so the caveat has to live in this store or it
-     * shows once and disappears, leaving the returning user with the silent
-     * overstatement the issue is about.
+     * shows once and disappears, leaving the returning user with a silent
+     * "no pending requests".
      */
     it('should round-trip followRequestsUnreadable so the caveat survives the parse', async () => {
       const caveatHash = 'follow-requests-unreadable-hash';
