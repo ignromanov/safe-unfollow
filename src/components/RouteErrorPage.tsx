@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 
 import { analytics } from '@/lib/analytics';
 import { useLanguagePrefix } from '@/hooks/useLanguagePrefix';
+import { isStaleChunkReloadPending } from '@/lib/stale-chunk-recovery';
 
 /**
  * RouteErrorPage - Error boundary for React Router
@@ -37,6 +38,9 @@ export function RouteErrorPage() {
   const handleGoHome = () => {
     navigate(`${prefix}/`);
   };
+
+  // The page is about to reload itself; an error screen would only flash.
+  if (isStaleChunkReloadPending()) return null;
 
   // HTTP Error Response (404, 500, etc.)
   if (isRouteErrorResponse(error)) {
