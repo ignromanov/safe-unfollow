@@ -13,11 +13,11 @@ export interface FeedbackPromptProps {
 
 /**
  * The after-the-fact feedback ask on /results — see the comment above its
- * mount point in AccountListSection.tsx for why it sits below the tail ad
- * after the list rather than beside the controls above it.
+ * mount point in AccountListSection.tsx for why it sits after the list
+ * rather than beside the controls above it.
  *
  * A bordered strip with no fill and subdued visual weight, keeping it below
- * primary actions on the screen (Export, List, Tail Ad):
+ * primary actions on the screen (Export, List):
  *
  * 1. The disclosure line is `text-muted-foreground` at 12px. On `bg-muted`
  *    that would measure 4.32:1 — under the 4.5:1 floor — making velum-cdpo's

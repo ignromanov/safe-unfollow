@@ -28,6 +28,8 @@ const LANG_PREFIX = new RegExp(`^/(?:${SUPPORTED_LANGUAGES.join("|")})(?=/)`);
 const LITERAL = /^\/[a-z0-9-]+$/;
 /** `/affiliate/*` */
 const PREFIX_WILDCARD = /^(\/[a-z0-9-]+)\/\*$/;
+/** `/wizard/step-*-poster.jpg` — routes are served without an extension; an .html file is a page. */
+const STATIC_FILE = /\.(?!html$)[a-z0-9]+$/;
 
 export function noindexRoutes(rules: HeaderRule[]): NoindexRoutes {
   const exact = new Set<string>();
@@ -44,6 +46,9 @@ export function noindexRoutes(rules: HeaderRule[]): NoindexRoutes {
 
     // Scoped to another host (the workers.dev copies), never to safeunfollow.app.
     if (source.startsWith("https://")) continue;
+
+    // A file, not a route: nothing for the sitemap or the robots meta to agree with.
+    if (STATIC_FILE.test(source)) continue;
 
     if (source === "/*") {
       throw new Error(

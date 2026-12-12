@@ -29,7 +29,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
           </div>
           <h1 className="text-4xl md:text-5xl font-display font-bold">Privacy Policy</h1>
         </div>
-        <p className="text-muted-foreground text-lg">Last updated: December 2, 2026</p>
+        <p className="text-muted-foreground text-lg">Last updated: December 3, 2026</p>
       </header>
 
       {/* Content */}
@@ -381,10 +381,10 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             </p>
           </div>
           <p className="text-muted-foreground mt-4">
-            Three of those ad units are ours: one on the upload screen and two on the results
-            screen. Google also serves placements of its own choosing, which can appear on any
-            screen once its script is running — including a full-screen ad shown between pages. We
-            do not select those and cannot list them here.
+            Three of those ad units are ours: one on the home page, one on the upload screen and one
+            on the results screen. Google also serves placements of its own choosing, which can
+            appear on any screen once its script is running — including a full-screen ad shown
+            between pages. We do not select those and cannot list them here.
           </p>
           <p className="text-muted-foreground mt-4">
             The upload screen is where your export is read, so Google's ad script is usually already

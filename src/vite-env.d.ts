@@ -3,13 +3,17 @@
 interface ImportMetaEnv {
   /** AdSense publisher/client ID (e.g. ca-pub-XXXX). Empty disables all ads. */
   readonly VITE_ADSENSE_CLIENT?: string;
-  /** AdSense ad unit slot ID for the HomePage in-content placement. */
+  /** AdSense ad unit slot ID for the low unit on `/`, between the hero and the HowTo section. */
+  readonly VITE_ADSENSE_SLOT_HOME?: string;
   /** AdSense ad unit slot ID for the Results placement. */
   readonly VITE_ADSENSE_SLOT_RESULTS?: string;
-  /** AdSense ad unit slot ID for the low-profile unit at the end of Results. */
-  readonly VITE_ADSENSE_SLOT_RESULTS_END?: string;
   /** AdSense ad unit slot ID for the `/upload` body, where the NordVPN block was. */
   readonly VITE_ADSENSE_SLOT_UPLOAD?: string;
+  /**
+   * '1' on preview builds only (vite/build-env.ts `previewAdPlaceholders`): every ad slot draws a
+   * sized frame instead of loading AdSense. Unset in production, where the branch folds away.
+   */
+  readonly VITE_AD_PLACEHOLDERS?: string;
   /**
    * Dodo Payments checkout URL for Pro Export. Empty disables the export UI.
    * Its hostname also selects the License API mode: a `test.` host routes

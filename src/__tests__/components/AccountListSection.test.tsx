@@ -896,56 +896,22 @@ describe('AccountListSection', () => {
       });
     });
 
-    // Both sit below the list, so both keep the reciprocity the move down bought.
-    // Between them the order is the paid one first: the feedback prompt sits last
-    // behind the tail ad, which needs to be reached while it still earns.
-    it('places the low-profile unit below the list but ahead of the feedback prompt', () => {
+    // The tail unit below the list was removed on 2026-12-03: $0.72 over 30 days, 1.2% of all
+    // AdSense earnings, mostly 320x50 and 728x90 strips. An env var left behind in a build
+    // must not bring it back.
+    it('renders only the Results unit, never a tail unit below the list', () => {
       vi.stubEnv('VITE_ADSENSE_CLIENT', 'ca-pub-test');
+      vi.stubEnv('VITE_ADSENSE_SLOT_RESULTS', '222');
       vi.stubEnv('VITE_ADSENSE_SLOT_RESULTS_END', '333');
       try {
         const { container } = renderThemedRouted(
           <AccountListSection fileHash="abc" accountCount={100} filename="d.zip" />
         );
 
-        const list = container.querySelector('[data-testid="account-list"]') as HTMLElement;
-        const tail = container.querySelector('[data-ad-name="results_end"]') as HTMLElement;
-        const feedback = container.querySelector('[data-testid="feedback-prompt"]') as HTMLElement;
-        expect(tail).not.toBeNull();
-        expect(feedback).not.toBeNull();
-        expect(list.compareDocumentPosition(tail) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-        expect(
-          tail.compareDocumentPosition(feedback) & Node.DOCUMENT_POSITION_FOLLOWING
-        ).toBeTruthy();
-      } finally {
-        vi.unstubAllEnvs();
-      }
-    });
-
-    it('renders nothing for the tail unit without its env var', () => {
-      vi.stubEnv('VITE_ADSENSE_CLIENT', 'ca-pub-test');
-      try {
-        const { container } = renderThemedRouted(
-          <AccountListSection fileHash="abc" accountCount={100} filename="d.zip" />
+        const names = [...container.querySelectorAll('[data-ad-name]')].map(el =>
+          el.getAttribute('data-ad-name')
         );
-
-        expect(container.querySelector('[data-ad-name="results_end"]')).toBeNull();
-      } finally {
-        vi.unstubAllEnvs();
-      }
-    });
-
-    it('keeps the tail unit low profile — the density ceiling leaves no slack', () => {
-      vi.stubEnv('VITE_ADSENSE_CLIENT', 'ca-pub-test');
-      vi.stubEnv('VITE_ADSENSE_SLOT_RESULTS_END', '333');
-      try {
-        const { container } = renderThemedRouted(
-          <AccountListSection fileHash="abc" accountCount={100} filename="d.zip" />
-        );
-
-        const reserved = container.querySelector(
-          '[data-ad-name="results_end"] [style*="min-height"]'
-        ) as HTMLElement;
-        expect(reserved.style.minHeight).toBe('100px');
+        expect(names).toEqual(['results']);
       } finally {
         vi.unstubAllEnvs();
       }

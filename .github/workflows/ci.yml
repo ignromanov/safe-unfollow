@@ -57,8 +57,8 @@ jobs:
           VITE_DODO_PRODUCT_YEAR: ${{ env.BUDGET_PRODUCT_YEAR }}
           VITE_ADSENSE_CLIENT: ${{ env.BUDGET_ADSENSE_CLIENT }}
           VITE_ADSENSE_SLOT_RESULTS: ${{ env.BUDGET_ADSENSE_SLOT }}
-          VITE_ADSENSE_SLOT_RESULTS_END: ${{ env.BUDGET_ADSENSE_SLOT }}
           VITE_ADSENSE_SLOT_UPLOAD: ${{ env.BUDGET_ADSENSE_SLOT }}
+          VITE_ADSENSE_SLOT_HOME: ${{ env.BUDGET_ADSENSE_SLOT }}
       # Packages dist/ exactly as Workers Builds will, against wrangler.jsonc, without
       # uploading anything: a malformed config or an unservable asset fails here.
       - run: npx wrangler deploy --dry-run
