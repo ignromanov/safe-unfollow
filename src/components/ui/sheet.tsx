@@ -89,11 +89,16 @@ const SheetContent = React.forwardRef<
       <DialogPrimitive.Content
         ref={ref}
         data-slot="sheet-content"
-        // The content is its own scroll container. `p-5` is the same value
+        // The content is its own scroll container. `px-5` is the same value
         // at every breakpoint on purpose: the sticky header below undoes and
-        // reapplies exactly this padding (`-mx-5 -mt-5 … px-5 pt-5`), and a
-        // padding that forked by breakpoint would force that arithmetic to
-        // fork with it for no reason this component needs.
+        // reapplies exactly this padding (`-mx-5 … px-5`), and a padding that
+        // forked by breakpoint would force that arithmetic to fork with it for
+        // no reason this component needs.
+        //
+        // No top padding here: the header carries it (`pt-5`). `sticky top-0`
+        // is measured from the container's padding edge, so a `pt-5` on this
+        // box holds the header 20px low, over the first row of content, and a
+        // negative margin on the header cannot undo it.
         //
         // `w-full` is load-bearing, not decoration. This box is `fixed` with
         // `left` set and `right: auto`, which is shrink-to-fit: without a
@@ -105,7 +110,7 @@ const SheetContent = React.forwardRef<
         // and a `width` alongside both insets is over-constrained, so the
         // used width is the same one either declaration gives.
         className={cn(
-          'fixed z-[90] w-full max-h-[90dvh] overflow-y-auto border-border bg-card p-5 shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+          'fixed z-[90] w-full max-h-[90dvh] overflow-y-auto border-border bg-card px-5 pb-5 shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
           // Below `sm`: bottom-anchored, full width, one border on top only —
           // unified with ExportSheet (rounded-t-3xl, 300ms ease-out, safe-area
           // bottom clearance) so both sheets on /results share one geometry.
@@ -132,7 +137,7 @@ const SheetContent = React.forwardRef<
             container: an absolute row scrolls out of reach on the way down. */}
         <div
           data-slot="sheet-header"
-          className="sticky top-0 z-10 -mx-5 -mt-5 mb-1 flex items-center justify-between gap-3 bg-card px-5 pt-5 pb-3"
+          className="sticky top-0 z-10 -mx-5 mb-1 flex items-center justify-between gap-3 bg-card px-5 pt-5 pb-3"
         >
           <SheetTitle className={title ? undefined : 'sr-only'}>{title ?? ariaLabel}</SheetTitle>
           {/* `dialog.tsx`'s own control, imported rather than retyped: every
