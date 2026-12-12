@@ -39,11 +39,20 @@ describe('PrivacyPolicy Component', () => {
     it('should render the last updated date', () => {
       render(<PrivacyPolicy onBack={mockOnBack} />);
 
-      expect(screen.getByText(/last updated: december 3, 2026/i)).toBeInTheDocument();
+      expect(screen.getByText(/last updated: december 12, 2026/i)).toBeInTheDocument();
     });
   });
 
   describe('privacy policy content', () => {
+    // Covers `filter-hints-hidden` and `locale-hint-dismissed` (velum-cdpo, 2026-12-12).
+    it('should say that hidden hints and notices are stored in the browser', () => {
+      render(<PrivacyPolicy onBack={mockOnBack} />);
+
+      expect(
+        screen.getByText(/the filters you selected, and hints or notices you have hidden/i)
+      ).toBeInTheDocument();
+    });
+
     it('should render the TL;DR summary section', () => {
       render(<PrivacyPolicy onBack={mockOnBack} />);
 

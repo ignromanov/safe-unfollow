@@ -29,7 +29,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
           </div>
           <h1 className="text-4xl md:text-5xl font-display font-bold">Privacy Policy</h1>
         </div>
-        <p className="text-muted-foreground text-lg">Last updated: December 3, 2026</p>
+        <p className="text-muted-foreground text-lg">Last updated: December 12, 2026</p>
       </header>
 
       {/* Content */}
@@ -169,7 +169,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
           <ul className="list-disc list-inside space-y-2 text-muted-foreground ms-4 mt-2">
             <li>Theme preference (dark/light mode)</li>
             <li>Analytics opt-out preference</li>
-            <li>UI state (filter selections)</li>
+            <li>Display choices: the filters you selected, and hints or notices you have hidden</li>
             <li>
               Pro license (<code>su-pro-export</code>) — the license key from your purchase, the
               activation id Dodo Payments issued for this browser, your pass type and when it was
