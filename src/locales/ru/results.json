@@ -78,10 +78,10 @@
     "mutuals": "Взаимные",
     "notFollowedBack": "Ты не подписан(а) в ответ",
     "pending": "Ожидает подтверждения",
-    "permanent": "Ожидает (навсегда)",
+    "permanent": "Недавняя заявка",
     "restricted": "Ограниченный доступ",
     "close": "Близкий друг",
-    "dismissed": "Отклонённое предложение"
+    "dismissed": "Скрытая рекомендация"
   },
   "caveat": {
     "followRequests": {

@@ -32,7 +32,7 @@
     "followers": "المتابعون",
     "following": "المتابَعون",
     "unfollowed": "أنت ألغيت متابعتهم",
-    "notFollowing": "لا يتابعون"
+    "notFollowing": "لا يتابعونك"
   },
   "filters": {
     "title": "تصفية النتائج",
@@ -78,10 +78,10 @@
     "mutuals": "متبادلون",
     "notFollowedBack": "لا تتابعهم",
     "pending": "طلب معلق",
-    "permanent": "معلق (دائم)",
+    "permanent": "طلب حديث",
     "restricted": "مقيّد",
     "close": "صديق مقرب",
-    "dismissed": "اقتراح مرفوض"
+    "dismissed": "اقتراح مخفي"
   },
   "caveat": {
     "followRequests": {

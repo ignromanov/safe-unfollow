@@ -32,7 +32,7 @@
     "followers": "Follower",
     "following": "Folge ich",
     "unfollowed": "Von dir entfolgt",
-    "notFollowing": "Folgt nicht"
+    "notFollowing": "Folgt dir nicht"
   },
   "filters": {
     "title": "Ergebnisse filtern",
@@ -78,7 +78,7 @@
     "mutuals": "Gegenseitig",
     "notFollowedBack": "Du folgst nicht zurück",
     "pending": "Ausstehende Anfrage",
-    "permanent": "Ausstehend (permanent)",
+    "permanent": "Gesendete Anfrage",
     "restricted": "Eingeschränkt",
     "close": "Enge Freunde",
     "dismissed": "Abgelehnter Vorschlag"

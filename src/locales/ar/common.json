@@ -18,10 +18,10 @@
     "mutuals": "متبادلون",
     "notFollowedBack": "لا تتابعهم",
     "pending": "طلب معلق",
-    "permanent": "معلق (دائم)",
+    "permanent": "طلب حديث",
     "restricted": "مقيّد",
     "close": "صديق مقرب",
-    "dismissed": "اقتراح مرفوض"
+    "dismissed": "اقتراح مخفي"
   },
   "theme": {
     "light": "الوضع الفاتح",
