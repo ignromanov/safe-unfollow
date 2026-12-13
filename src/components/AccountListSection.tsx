@@ -163,7 +163,7 @@ function deriveListView({
   );
   const rawDisplayCount = sortedIndices === null ? totalCount : sortedIndices.length;
   const displayCount = visibleIndices === null ? totalCount : visibleIndices.length;
-  return { visibleIndices, rawDisplayCount, displayCount };
+  return { sortedIndices, visibleIndices, rawDisplayCount, displayCount };
 }
 
 function buildVisibleMarksMap(
@@ -369,7 +369,7 @@ export function AccountListSection({
   // and the sessions where they disagree are the ones that bought an export.
   const { search } = useLocation();
 
-  const { visibleIndices, rawDisplayCount, displayCount } = useMemo(
+  const { sortedIndices, visibleIndices, rawDisplayCount, displayCount } = useMemo(
     () =>
       deriveListView({
         filteredIndices,
@@ -655,11 +655,13 @@ export function AccountListSection({
               listStatus={listStatus}
               initialReady={initialReady}
             />
-            {/* Sample data is demo content — never worth paying to export */}
+            {/* Sample data is demo content — never worth paying to export.
+                Export uses sortedIndices (filtered + searched) rather than visibleIndices so
+                the non-destructive Hide Marked visual overlay never silently drops marked rows. */}
             {!isSample && (
               <ResultsExportControls
                 fileHash={fileHash}
-                indices={visibleIndices}
+                indices={sortedIndices}
                 totalCount={totalCount}
                 filters={BADGE_ORDER.filter(badge => filters.has(badge))}
                 searchApplied={query.trim() !== ''}

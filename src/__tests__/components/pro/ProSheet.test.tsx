@@ -60,7 +60,7 @@ describe('ProSheet', () => {
     ['expired', S.title.expired, S.subtitle.expired],
     ['export', S.title.export, S.subtitle.export],
     ['ads', S.title.ads, S.subtitle.ads],
-    ['quota', S.title.quota, S.subtitle.quota],
+    ['quota', S.title.quota, S.subtitle.quota.replace('{{limit}}', '10')],
   ] as const)('titles the sheet by where it was opened from (%s)', (source, title, subtitle) => {
     renderSheet({ source });
 
@@ -282,6 +282,15 @@ describe('ProSheet', () => {
     const first = screen.getAllByRole('listitem')[0];
     expect(first).toHaveTextContent(lead);
     expect(first.className).toContain('bg-pro-bg');
+  });
+
+  it('reflects the young-account daily limit (5) in quota subtitle and cleanup benefit row', () => {
+    renderSheet({ source: 'quota', dailyLimit: 5 });
+
+    expect(screen.getByText(S.subtitle.quota.replace('{{limit}}', '5'))).toBeInTheDocument();
+    const first = screen.getAllByRole('listitem')[0];
+    expect(first).toHaveTextContent(S.value.cleanupNow.replace('{{limit}}', '5'));
+    expect(first).toHaveTextContent(S.value.cleanupPro);
   });
 
   it('keeps the trust line on screen before checkout opens', () => {

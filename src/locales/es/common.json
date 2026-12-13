@@ -129,7 +129,7 @@
         "export": "Tu informe gratuito tiene todos los totales, pero solo lista las primeras 10 cuentas.",
         "ads": "Mientras Pro está activo, los scripts de anuncios y Google Analytics no se cargan en este navegador.",
         "expired": "Elige un pase para volver a abrir la exportación completa y ocultar los anuncios en este navegador.",
-        "quota": "La versión gratuita incluye 10 marcas de dejar de seguir al día. Pro quita el tope diario y abre la exportación completa."
+        "quota": "La versión gratuita incluye {{limit}} marcas de dejar de seguir al día. Pro quita el tope diario y abre la exportación completa."
       },
       "givesHeading": "Lo que te da Pro",
       "nowWithPro": "ahora · con Pro",
@@ -141,7 +141,7 @@
       "value": {
         "exportNow": "10",
         "exportPro": "Todas",
-        "cleanupNow": "10 / día",
+        "cleanupNow": "{{limit}} / día",
         "cleanupPro": "Sin tope",
         "adsNow": "Sí",
         "adsPro": "No"

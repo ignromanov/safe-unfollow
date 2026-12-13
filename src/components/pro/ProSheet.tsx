@@ -58,6 +58,8 @@ export interface ProSheetProps {
   source: ProSheetSource;
   /** Rows in the view the free sample was cut from — export path only. */
   rowCount?: number;
+  /** Free daily unfollow mark limit for this account (5 young, 10 standard) — quota path. */
+  dailyLimit?: number;
   /** "Already purchased?" — a purchase path, so it never counts as a dismissal. */
   onManualEntry: () => void;
   /** Key entry's chunk: `loading` keeps this sheet up with the link busy. */
@@ -80,11 +82,13 @@ export function ProSheet({
   onOpenChange,
   source,
   rowCount,
+  dailyLimit,
   onManualEntry,
   manualEntry = 'idle',
 }: ProSheetProps) {
   const { t, i18n } = useTranslation('common');
   const { checkoutState, startCheckout, resetCheckout } = useProExport();
+  const effectiveDailyLimit = dailyLimit ?? 10;
   const [plan, setPlan] = useState<PassPlan>(DEFAULT_PASS);
   const [expanded, setExpanded] = useState<SoonFeature | null>(null);
   // One view per opening: ProSheetMount keys each request, so a new opening is
@@ -151,7 +155,9 @@ export function ProSheet({
             {t(TITLE_KEY[source])}
           </DialogTitle>
           <DialogDescription className="text-sm leading-relaxed">
-            {t(SUBTITLE_KEY[source])}
+            {source === 'quota'
+              ? t(SUBTITLE_KEY.quota, { limit: effectiveDailyLimit })
+              : t(SUBTITLE_KEY[source])}
           </DialogDescription>
         </DialogHeader>
 
@@ -159,7 +165,7 @@ export function ProSheet({
           <ProCheckoutOpening plan={plan} />
         ) : (
           <>
-            <ProBenefitRows source={source} rowCount={rowCount} />
+            <ProBenefitRows source={source} rowCount={rowCount} dailyLimit={effectiveDailyLimit} />
             <ProSoonList expanded={expanded} onToggle={toggleSoon} />
             <ProPassPicker plan={plan} onChange={choosePlan} />
             {/* Terms and currency as one caption under the passes they qualify. */}

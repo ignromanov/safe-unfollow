@@ -129,7 +129,7 @@
         "export": "Laporan gratis Anda memuat semua jumlah, tetapi hanya mencantumkan 10 akun pertama.",
         "ads": "Selama Pro aktif, skrip iklan dan Google Analytics tidak dimuat di browser ini.",
         "expired": "Pilih paket untuk membuka ekspor lengkap dan menyembunyikan iklan di browser ini lagi.",
-        "quota": "Versi gratis mencakup 10 tanda berhenti mengikuti per hari. Pro menghapus batas harian dan membuka ekspor lengkap."
+        "quota": "Versi gratis mencakup {{limit}} tanda berhenti mengikuti per hari. Pro menghapus batas harian dan membuka ekspor lengkap."
       },
       "givesHeading": "Yang Anda dapat dari Pro",
       "nowWithPro": "sekarang · dengan Pro",
@@ -141,7 +141,7 @@
       "value": {
         "exportNow": "10",
         "exportPro": "Semua",
-        "cleanupNow": "10 / hari",
+        "cleanupNow": "{{limit}} / hari",
         "cleanupPro": "Tanpa batas",
         "adsNow": "Aktif",
         "adsPro": "Nonaktif"

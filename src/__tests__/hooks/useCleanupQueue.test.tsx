@@ -253,7 +253,7 @@ describe('useCleanupQueue', () => {
     });
 
     expect(mocks.openProSheet).toHaveBeenCalledTimes(1);
-    expect(mocks.openProSheet).toHaveBeenCalledWith('quota');
+    expect(mocks.openProSheet).toHaveBeenCalledWith('quota', undefined, 10);
     expect(mocks.quotaReached).toHaveBeenCalledTimes(1);
     const marksAfterBlock = await marksDB.getAllMarks();
     expect(marksAfterBlock.has('nfb_10')).toBe(false);
@@ -312,7 +312,7 @@ describe('useCleanupQueue', () => {
         'blocked_quota'
       );
     });
-    expect(mocks.openProSheet).toHaveBeenCalledWith('quota');
+    expect(mocks.openProSheet).toHaveBeenCalledWith('quota', undefined, 5);
   });
 
   it('allows Pro past 10, prompts once on the 41st mark, and allows the 42nd after confirmAbovePace', async () => {
@@ -517,14 +517,14 @@ describe('useCleanupQueue', () => {
     expect(result.current.isExpanded).toBe(true);
     expect(result.current.quotaGateDismissed).toBe(true);
 
-    // Keep still works and Unfollowed is still blocked -> openProSheet('quota')
+    // Keep still works and Unfollowed is still blocked -> openProSheet('quota', undefined, 10)
     await act(async () => {
       expect(await result.current.applyAction('cap_10', 'kept', 'queue')).toBe('applied');
       expect(await result.current.applyAction('cap_11', 'unfollowed', 'queue')).toBe(
         'blocked_quota'
       );
     });
-    expect(mocks.openProSheet).toHaveBeenCalledWith('quota');
+    expect(mocks.openProSheet).toHaveBeenCalledWith('quota', undefined, 10);
 
     // Undoing an unfollow drops below cap and resets quotaGateDismissed
     await act(async () => {
@@ -559,6 +559,62 @@ describe('useCleanupQueue', () => {
     expect(result.current.quota.isYoungAccount).toBe(false);
     expect(result.current.quota.freeLimit).toBe(10);
     expect(result.current.quota.recommendedPace).toBe(40);
+  });
+
+  it('resets daily quota and stopped-for-today state automatically past local midnight in an open tab', async () => {
+    const accounts: AccountBadges[] = Array.from({ length: 12 }, (_, i) => ({
+      username: `midnight_${String(i).padStart(2, '0')}`,
+      badges: { following: OLD_FOLLOW_BASE + i * 60, notFollowingBack: true },
+    }));
+    await seedTracked('midnight-hash', accounts);
+
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    try {
+      vi.setSystemTime(new Date(2026, 5, 1, 23, 59, 50, 0));
+
+      const { result } = renderHook(() =>
+        useCleanupQueue({
+          fileHash: 'midnight-hash',
+          enabled: true,
+          truncatedRelationshipFile: 'no-skew',
+          dateZones: { following: 'utc' },
+        })
+      );
+
+      for (let attempt = 0; attempt < 20 && !result.current.isReady; attempt++) {
+        await act(async () => {
+          await new Promise(resolve => setImmediate(resolve));
+        });
+      }
+      expect(result.current.isReady).toBe(true);
+
+      await act(async () => {
+        for (let i = 0; i < 10; i++) {
+          await result.current.applyAction(
+            `midnight_${String(i).padStart(2, '0')}`,
+            'unfollowed',
+            'queue'
+          );
+        }
+        result.current.stopForToday();
+      });
+
+      expect(result.current.quota.usedToday).toBe(10);
+      expect(result.current.quota.isFreeQuotaReached).toBe(true);
+      expect(result.current.stoppedForToday).toBe(true);
+
+      // Advance across local midnight without reloading or adding another mark.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(11_000);
+      });
+
+      expect(result.current.quota.usedToday).toBe(0);
+      expect(result.current.quota.isFreeQuotaReached).toBe(false);
+      expect(result.current.stoppedForToday).toBe(false);
+      expect(result.current.quotaGateDismissed).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('fires return-triage only when armed by notifyProfileOpened and cleared on answer or dismiss', async () => {

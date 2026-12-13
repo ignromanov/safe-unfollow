@@ -43,7 +43,7 @@ export function ResultsCleanupCard({
         onUndo={username => {
           void cleanup.undoMark(username);
         }}
-        onUpgrade={() => openProSheet('quota')}
+        onUpgrade={() => openProSheet('quota', undefined, cleanup.quota.freeLimit)}
         onStopForToday={cleanup.stopForToday}
         onResumeToday={cleanup.resumeToday}
       />

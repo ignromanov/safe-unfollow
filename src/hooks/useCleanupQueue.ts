@@ -164,8 +164,10 @@ function removeStorageItem(key: string): void {
   }
 }
 
-function isStoredForToday(key: string): boolean {
-  return readStorageItem(key) === formatLocalDayKey(Date.now());
+function msUntilNextLocalMidnight(nowMs: number): number {
+  const now = new Date(nowMs);
+  const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 50);
+  return Math.max(1000, nextMidnight.getTime() - nowMs);
 }
 
 async function loadCleanupData(fileHash: string): Promise<LoadedCleanupState> {
@@ -269,8 +271,12 @@ function pickNextCandidate(
 function resolveUsernameIndex(
   normalized: string,
   knownIndices: ReadonlyMap<string, number>,
-  reader: StringColumnReader | null
+  reader: StringColumnReader | null,
+  currentCandidate: QueueCandidateItem | null
 ): number | undefined {
+  if (currentCandidate && normalizeHandle(currentCandidate.username) === normalized) {
+    return currentCandidate.index;
+  }
   const cached = knownIndices.get(normalized);
   if (cached !== undefined) return cached;
   if (!reader) return undefined;
@@ -305,6 +311,7 @@ export function useCleanupQueue({
   const isActive = enabled && Boolean(fileHash) && typeof indexedDB !== 'undefined';
 
   const [isReady, setIsReady] = useState(false);
+  const [dayKey, setDayKey] = useState<string>(() => formatLocalDayKey(Date.now()));
   const [marks, setMarks] = useState<ReadonlyMap<string, CleanupMarkRecord>>(EMPTY_MARKS);
   const [knownIndices, setKnownIndices] = useState<ReadonlyMap<string, number>>(EMPTY_INDICES);
   const [orderedCandidates, setOrderedCandidates] =
@@ -333,11 +340,13 @@ export function useCleanupQueue({
   const readerRef = useRef<StringColumnReader | null>(reader);
   const isProRef = useRef(isPro);
   isProRef.current = isPro;
-  const confirmedAbovePaceRef = useRef(false);
+  const confirmedAbovePaceDayRef = useRef<string | null>(null);
   const quotaReachedEmittedRef = useRef(false);
   const laterSeqRef = useRef(0);
   const armedReturnRef = useRef<ArmedReturnState | null>(null);
   const pacePromptRef = useRef<{ username: string; source: CleanupTriggerSource } | null>(null);
+  const currentCandidateRef = useRef<QueueCandidateItem | null>(null);
+  const quotaRef = useRef<DailyQuotaSnapshot | null>(null);
 
   // Telemetry accumulator refs (cumulative per visit, zero usernames).
   const sessionCountsRef = useRef<CleanupSessionCounts>(freshSessionCounts());
@@ -367,9 +376,11 @@ export function useCleanupQueue({
         marks,
         isPro,
         isYoungAccount,
+        todayKey: dayKey,
       }),
-    [marks, isPro, isYoungAccount]
+    [marks, isPro, isYoungAccount, dayKey]
   );
+  quotaRef.current = quota;
 
   const { markedIndices, countsByState } = useMemo(
     () => deriveMarkedSummary(marks, knownIndices),
@@ -387,12 +398,48 @@ export function useCleanupQueue({
       pickNextCandidate(orderedCandidates, markedIndices, laterWeights, reader, hasFollowingZone),
     [orderedCandidates, markedIndices, laterWeights, reader, hasFollowingZone]
   );
+  currentCandidateRef.current = currentCandidate;
 
   useEffect(() => {
     if (!quota.isFreeQuotaReached) {
       setQuotaGateDismissed(false);
     }
   }, [quota.isFreeQuotaReached]);
+
+  // Roll over daily quota and "stopped for today" state automatically when local
+  // midnight passes in an open tab (scheduled timer + wake-up check on focus/visibility).
+  useEffect(() => {
+    if (!isActive || typeof window === 'undefined') return;
+
+    const syncDay = (): void => {
+      const current = formatLocalDayKey(Date.now());
+      setDayKey(prev => (prev === current ? prev : current));
+    };
+
+    const timeoutId = window.setTimeout(syncDay, msUntilNextLocalMidnight(Date.now()));
+    const handleWake = (): void => {
+      if (typeof document === 'undefined' || document.visibilityState !== 'hidden') {
+        syncDay();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleWake);
+    window.addEventListener('focus', handleWake);
+    return () => {
+      window.clearTimeout(timeoutId);
+      document.removeEventListener('visibilitychange', handleWake);
+      window.removeEventListener('focus', handleWake);
+    };
+  }, [isActive, dayKey]);
+
+  const prevDayKeyRef = useRef(dayKey);
+  useEffect(() => {
+    if (prevDayKeyRef.current === dayKey) return;
+    prevDayKeyRef.current = dayKey;
+    quotaReachedEmittedRef.current = false;
+    setStoppedForToday(marksRef.current.size > 0 && readStorageItem(STOPPED_DAY_KEY) === dayKey);
+    setQuotaGateDismissed(false);
+  }, [dayKey]);
 
   // Detect platform notices client-side only to avoid SSR hydration mismatches.
   useEffect(() => {
@@ -454,8 +501,13 @@ export function useCleanupQueue({
         readerRef.current = loaded.reader;
 
         const hasMarks = loaded.marks.size > 0;
-        const hasTodayUnfollows = countUnfollowedToday(loaded.marks) > 0;
-        confirmedAbovePaceRef.current = hasTodayUnfollows && isStoredForToday(ABOVE_PACE_DAY_KEY);
+        const currentDay = formatLocalDayKey(Date.now());
+        setDayKey(prev => (prev === currentDay ? prev : currentDay));
+        const hasTodayUnfollows = countUnfollowedToday(loaded.marks, undefined, currentDay) > 0;
+        confirmedAbovePaceDayRef.current =
+          hasTodayUnfollows && readStorageItem(ABOVE_PACE_DAY_KEY) === currentDay
+            ? currentDay
+            : null;
         quotaReachedEmittedRef.current = false;
 
         setMarks(loaded.marks);
@@ -464,7 +516,7 @@ export function useCleanupQueue({
         setReader(loaded.reader);
         setEarliestFollowSeconds(loaded.earliestFollowSeconds);
         setIsExpanded(hasMarks);
-        setStoppedForToday(hasMarks && isStoredForToday(STOPPED_DAY_KEY));
+        setStoppedForToday(hasMarks && readStorageItem(STOPPED_DAY_KEY) === currentDay);
         setIsReady(true);
       })
       .catch(() => {
@@ -572,18 +624,26 @@ export function useCleanupQueue({
       normalized: string,
       state: CleanupMarkState,
       source: CleanupTriggerSource
-    ): Promise<DailyQuotaSnapshot> => {
-      const record = await marksDB.putMark(normalized, state);
+    ): Promise<DailyQuotaSnapshot | null> => {
+      let record: CleanupMarkRecord;
+      try {
+        record = await marksDB.putMark(normalized, state);
+      } catch (error) {
+        console.error('[CleanupQueue] Failed to persist mark:', error);
+        return null;
+      }
 
       const nextMarks = new Map(marksRef.current);
       nextMarks.set(normalized, record);
       marksRef.current = nextMarks;
       setMarks(nextMarks);
+      setDayKey(prev => (prev === record.dayKey ? prev : record.dayKey));
 
       const resolvedIdx = resolveUsernameIndex(
         normalized,
         knownIndicesRef.current,
-        readerRef.current
+        readerRef.current,
+        currentCandidateRef.current
       );
       if (resolvedIdx !== undefined && !knownIndicesRef.current.has(normalized)) {
         const nextKnown = new Map(knownIndicesRef.current);
@@ -637,8 +697,19 @@ export function useCleanupQueue({
       setPendingReturn(null);
 
       if (action === 'later') {
-        const idx = resolveUsernameIndex(normalized, knownIndicesRef.current, readerRef.current);
+        const idx = resolveUsernameIndex(
+          normalized,
+          knownIndicesRef.current,
+          readerRef.current,
+          currentCandidateRef.current
+        );
         if (idx !== undefined) {
+          if (!knownIndicesRef.current.has(normalized)) {
+            const nextKnown = new Map(knownIndicesRef.current);
+            nextKnown.set(normalized, idx);
+            knownIndicesRef.current = nextKnown;
+            setKnownIndices(nextKnown);
+          }
           const nextWeight = ++laterSeqRef.current;
           setLaterWeights(prev => {
             const next = new Map(prev);
@@ -651,19 +722,23 @@ export function useCleanupQueue({
       }
 
       if (action === 'unfollowed') {
+        const currentDay = formatLocalDayKey(Date.now());
+        setDayKey(prev => (prev === currentDay ? prev : currentDay));
         const currentSnapshot = computeDailyQuotaSnapshot({
           marks: marksRef.current,
           isPro: isProRef.current,
           isYoungAccount: isYoungAccountRef.current,
+          todayKey: currentDay,
         });
-        const decision = evaluateUnfollowAttempt(currentSnapshot, confirmedAbovePaceRef.current);
+        const confirmedToday = confirmedAbovePaceDayRef.current === currentDay;
+        const decision = evaluateUnfollowAttempt(currentSnapshot, confirmedToday);
 
         if (decision === 'block_free_quota') {
           if (!quotaReachedEmittedRef.current) {
             quotaReachedEmittedRef.current = true;
             cleanupTelemetry.quotaReached(currentSnapshot.isYoungAccount);
           }
-          openProSheet('quota');
+          openProSheet('quota', undefined, currentSnapshot.freeLimit);
           return 'blocked_quota';
         }
 
@@ -677,6 +752,7 @@ export function useCleanupQueue({
 
       const nextSnapshot = await persistMark(normalized, action, source);
       if (
+        nextSnapshot &&
         action === 'unfollowed' &&
         nextSnapshot.isFreeQuotaReached &&
         !quotaReachedEmittedRef.current
@@ -691,8 +767,9 @@ export function useCleanupQueue({
   );
 
   const confirmAbovePace = useCallback(async () => {
-    confirmedAbovePaceRef.current = true;
-    writeStorageItem(ABOVE_PACE_DAY_KEY, formatLocalDayKey(Date.now()));
+    const todayKey = formatLocalDayKey(Date.now());
+    confirmedAbovePaceDayRef.current = todayKey;
+    writeStorageItem(ABOVE_PACE_DAY_KEY, todayKey);
 
     const target = pacePromptRef.current;
     pacePromptRef.current = null;
@@ -712,7 +789,12 @@ export function useCleanupQueue({
     const normalized = normalizeHandle(username);
     if (!normalized) return;
 
-    await marksDB.deleteMark(normalized);
+    try {
+      await marksDB.deleteMark(normalized);
+    } catch (error) {
+      console.error('[CleanupQueue] Failed to remove mark:', error);
+      return;
+    }
 
     const nextMarks = new Map(marksRef.current);
     nextMarks.delete(normalized);
@@ -734,7 +816,9 @@ export function useCleanupQueue({
   const resumeToday = useCallback(() => {
     removeStorageItem(STOPPED_DAY_KEY);
     setStoppedForToday(false);
-    setQuotaGateDismissed(true);
+    if (quotaRef.current?.isFreeQuotaReached) {
+      setQuotaGateDismissed(true);
+    }
     setIsExpanded(true);
   }, []);
 

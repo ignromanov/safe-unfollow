@@ -39,9 +39,10 @@ export function isYoungAccountFromEarliestFollow(params: {
 
 export function countUnfollowedToday(
   marks: ReadonlyMap<string, CleanupMarkRecord>,
-  nowMs?: number
+  nowMs?: number,
+  todayKeyOverride?: string
 ): number {
-  const todayKey = formatLocalDayKey(nowMs ?? Date.now());
+  const todayKey = todayKeyOverride ?? formatLocalDayKey(nowMs ?? Date.now());
   let count = 0;
   for (const record of marks.values()) {
     if (record.state === 'unfollowed' && record.dayKey === todayKey) {
@@ -56,9 +57,10 @@ export function computeDailyQuotaSnapshot(params: {
   isPro: boolean;
   isYoungAccount: boolean;
   nowMs?: number;
+  todayKey?: string;
 }): DailyQuotaSnapshot {
-  const { marks, isPro, isYoungAccount, nowMs } = params;
-  const usedToday = countUnfollowedToday(marks, nowMs);
+  const { marks, isPro, isYoungAccount, nowMs, todayKey } = params;
+  const usedToday = countUnfollowedToday(marks, nowMs, todayKey);
   const freeLimit = isYoungAccount ? YOUNG_FREE_LIMIT : STANDARD_FREE_LIMIT;
   const recommendedPace = isYoungAccount ? YOUNG_PACE : STANDARD_PACE;
   const freeRemaining = Math.max(0, freeLimit - usedToday);

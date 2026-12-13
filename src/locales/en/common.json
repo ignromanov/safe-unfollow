@@ -129,7 +129,7 @@
         "export": "Your free report has every count but lists only the first 10 accounts.",
         "ads": "While Pro is on, ad scripts and Google Analytics do not load in this browser.",
         "expired": "Pick a pass to open the full export and hide ads in this browser again.",
-        "quota": "Free includes 10 unfollow marks a day. Pro removes the daily cap and opens full exports."
+        "quota": "Free includes {{limit}} unfollow marks a day. Pro removes the daily cap and opens full exports."
       },
       "givesHeading": "What Pro gives you",
       "nowWithPro": "now · with Pro",
@@ -141,7 +141,7 @@
       "value": {
         "exportNow": "10",
         "exportPro": "All",
-        "cleanupNow": "10 / day",
+        "cleanupNow": "{{limit}} / day",
         "cleanupPro": "No cap",
         "adsNow": "On",
         "adsPro": "Off"

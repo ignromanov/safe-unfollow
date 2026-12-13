@@ -32,6 +32,8 @@ const stableMocks = vi.hoisted(() => ({
   retry: vi.fn(),
   startCheckout: vi.fn(),
   resetCheckout: vi.fn(),
+  isProEnabled: false,
+  isProUnlocked: false,
 }));
 
 // Fall back to the real IndexedDBFilterEngine in jsdom instead of spawning a worker thread.
@@ -51,8 +53,8 @@ vi.mock('@/hooks/useLanguagePrefix', () => ({
 
 vi.mock('@/hooks/useProExport', () => ({
   useProExport: () => ({
-    isEnabled: false,
-    isUnlocked: false,
+    isEnabled: stableMocks.isProEnabled,
+    isUnlocked: stableMocks.isProUnlocked,
     checkoutState: 'idle' as const,
     startCheckout: stableMocks.startCheckout,
     resetCheckout: stableMocks.resetCheckout,
@@ -110,6 +112,8 @@ describe('AccountListSection cleanup queue integration', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    stableMocks.isProEnabled = false;
+    stableMocks.isProUnlocked = false;
     localStorage.clear();
     sessionStorage.clear();
     useAppStore.getState().setFilters(new Set());
@@ -162,8 +166,8 @@ describe('AccountListSection cleanup queue integration', () => {
     );
 
     // Wait for CleanupQueueCard compact view and real AccountList rows to render
-    const startButton = await screen.findByRole('button', { name: 'Start one by one' });
-    expect(screen.getByText('Cleanup queue')).toBeInTheDocument();
+    await screen.findByText('Cleanup queue', undefined, { timeout: 5000 });
+    const startButton = screen.getByRole('button', { name: 'Start one by one' });
     expect(screen.getByText('0 of 40 today')).toBeInTheDocument();
     expect(screen.getByText('Showing 4 accounts')).toBeInTheDocument();
 
@@ -316,5 +320,57 @@ describe('AccountListSection cleanup queue integration', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect((await marksDB.getAllMarks()).size).toBe(0);
+  });
+
+  it('exports the full filtered selection even while marked accounts are hidden from the list', async () => {
+    const user = userEvent.setup();
+    const fileHash = 'cleanup-export-hash';
+    stableMocks.isProEnabled = true;
+    stableMocks.isProUnlocked = true;
+
+    await seedTracked(fileHash, [
+      {
+        username: 'acct_one',
+        badges: { following: OLD_FOLLOW_BASE, notFollowingBack: true },
+      },
+      {
+        username: 'acct_two',
+        badges: { following: OLD_FOLLOW_BASE + 100, notFollowingBack: true },
+      },
+      {
+        username: 'acct_three',
+        badges: { following: OLD_FOLLOW_BASE + 200, notFollowingBack: true },
+      },
+      {
+        username: 'acct_four',
+        badges: { following: OLD_FOLLOW_BASE + 300, notFollowingBack: true },
+      },
+    ]);
+    await marksDB.putMark('acct_one', 'unfollowed');
+    await marksDB.putMark('acct_two', 'kept');
+
+    render(
+      <MemoryRouter initialEntries={['/results']}>
+        <AccountListSection
+          fileHash={fileHash}
+          accountCount={4}
+          filename="instagram-export.zip"
+          isSample={false}
+        />
+      </MemoryRouter>
+    );
+
+    // Wait for hidden-marked overlay to take effect: 2 of 4 visible in the list
+    await screen.findByText('Showing 2 of 4 accounts', undefined, { timeout: 5000 });
+    expect(screen.getByRole('button', { name: 'Show marked (2)' })).toBeInTheDocument();
+
+    // Export still covers all 4 accounts in the selection, not just the 2 unmarked ones
+    await user.click(screen.getByRole('button', { name: 'Export' }));
+    const exportDialog = await screen.findByRole(
+      'dialog',
+      { name: 'Choose a format' },
+      { timeout: 5000 }
+    );
+    expect(exportDialog).toHaveTextContent('4 accounts will be exported');
   });
 });

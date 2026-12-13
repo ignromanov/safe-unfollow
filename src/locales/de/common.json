@@ -129,7 +129,7 @@
         "export": "Dein kostenloser Bericht zeigt alle Zahlen, listet aber nur die ersten 10 Konten.",
         "ads": "Solange Pro aktiv ist, laden Werbeskripte und Google Analytics in diesem Browser nicht.",
         "expired": "Wähle einen Pass, um den vollständigen Export wieder freizuschalten und Werbung in diesem Browser auszublenden.",
-        "quota": "Kostenlos sind 10 Entfolgen-Markierungen pro Tag enthalten. Pro hebt das Tageslimit auf und schaltet den vollständigen Export frei."
+        "quota": "Kostenlos sind {{limit}} Entfolgen-Markierungen pro Tag enthalten. Pro hebt das Tageslimit auf und schaltet den vollständigen Export frei."
       },
       "givesHeading": "Was Pro dir bringt",
       "nowWithPro": "jetzt · mit Pro",
@@ -141,7 +141,7 @@
       "value": {
         "exportNow": "10",
         "exportPro": "Alle",
-        "cleanupNow": "10 / Tag",
+        "cleanupNow": "{{limit}} / Tag",
         "cleanupPro": "Ohne Limit",
         "adsNow": "An",
         "adsPro": "Aus"
