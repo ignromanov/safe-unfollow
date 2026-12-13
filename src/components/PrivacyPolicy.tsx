@@ -176,6 +176,12 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             <li>Analytics opt-out preference</li>
             <li>Display choices: the filters you selected, and hints or notices you have hidden</li>
             <li>
+              Cleanup queue day flags (<code>su-cleanup-stopped-day</code>,{' '}
+              <code>su-cleanup-above-pace-day</code>) — local calendar dates remembering if you
+              paused cleanup or confirmed going above the recommended daily pace today, cleared by
+              Clear Data and never sent anywhere.
+            </li>
+            <li>
               Pro license (<code>su-pro-export</code>) — the license key from your purchase, the
               activation id Dodo Payments issued for this browser, your pass type and when it was
               last checked, stored so Pro stays active here. Treat it like a password.

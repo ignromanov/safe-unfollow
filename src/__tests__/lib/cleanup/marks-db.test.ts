@@ -152,6 +152,15 @@ describe('marks-db', () => {
 
       db.close();
     });
+
+    it('ignores blank or punctuation-only handles without storing an empty key', async () => {
+      const db = new MarksDatabase();
+      await db.putMark('   ', 'unfollowed');
+      await db.putMark('@@@', 'kept');
+      expect((await db.getAllMarks()).size).toBe(0);
+      await expect(db.deleteMark('   ')).resolves.toBeUndefined();
+      db.close();
+    });
   });
 
   describe('missing indexedDB fallback', () => {

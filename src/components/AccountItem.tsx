@@ -5,6 +5,7 @@ import { pickDateLine, type FollowDateFormatter } from '@/lib/follow-dates';
 import { RotateCcw, User } from 'lucide-react';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { NewTabHint } from '@/components/NewTabHint';
 
 /** Invisible separator to wrap @username in translate="no" regardless of locale word order. */
@@ -25,8 +26,7 @@ const MARK_STATE_STYLES: Record<CleanupMarkState, string> = {
   gone: 'border-border bg-card text-muted-foreground',
 };
 
-function UndoRowLabel({ username }: { username: string }) {
-  const { t } = useTranslation('results');
+function UndoRowLabel({ username, t }: { username: string; t: TFunction<'results'> }) {
   const [before = '', after = ''] = t('cleanup.queue.undo', { username: HANDLE_SLOT }).split(
     HANDLE_SLOT
   );
@@ -157,11 +157,11 @@ export const AccountItem = memo(function AccountItem({
             <button
               type="button"
               onClick={() => onUndoMark(account.username)}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-primary-strong transition-colors hover:border-primary/40 hover:bg-accent touch-manipulation focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/80"
+              className="inline-flex min-h-11 min-w-0 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-primary-strong transition-colors hover:border-primary/40 hover:bg-accent touch-manipulation focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/80"
             >
               <RotateCcw className="size-3.5 shrink-0" aria-hidden="true" />
               <span className="max-w-44 truncate">
-                <UndoRowLabel username={account.username} />
+                <UndoRowLabel username={account.username} t={t} />
               </span>
             </button>
           )}

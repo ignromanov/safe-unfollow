@@ -44,7 +44,7 @@ export class MarksDatabase {
   private initPromise: Promise<IDBDatabase> | null = null;
 
   private async open(): Promise<IDBDatabase | null> {
-    if (typeof indexedDB === 'undefined') {
+    if (typeof indexedDB === 'undefined' || !indexedDB) {
       this.close();
       return null;
     }
@@ -52,7 +52,14 @@ export class MarksDatabase {
     if (this.initPromise) return this.initPromise;
 
     this.initPromise = new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open(MARKS_DATABASE, MARKS_DB_VERSION);
+      let request: IDBOpenDBRequest;
+      try {
+        request = indexedDB.open(MARKS_DATABASE, MARKS_DB_VERSION);
+      } catch (error) {
+        this.initPromise = null;
+        reject(error);
+        return;
+      }
 
       request.onerror = () => {
         this.initPromise = null;
@@ -120,6 +127,7 @@ export class MarksDatabase {
       updatedAt: now,
       dayKey: formatLocalDayKey(now),
     };
+    if (!normalized) return record;
 
     const db = await this.open();
     if (!db) return record;
@@ -131,10 +139,12 @@ export class MarksDatabase {
   }
 
   async deleteMark(username: string): Promise<void> {
+    const normalized = normalizeHandle(username);
+    if (!normalized) return;
+
     const db = await this.open();
     if (!db) return;
 
-    const normalized = normalizeHandle(username);
     const tx = db.transaction(MARKS_STORE, 'readwrite');
     tx.objectStore(MARKS_STORE).delete(normalized);
     await waitTransactionComplete(tx);

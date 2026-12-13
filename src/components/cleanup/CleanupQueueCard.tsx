@@ -63,7 +63,9 @@ function UndoLabel({ username }: { username: string }) {
   return (
     <>
       {cleanBefore}
-      <span translate="no">{endsWithAt ? `@${username}` : username}</span>
+      <span translate="no" dir="ltr">
+        {endsWithAt ? `@${username}` : username}
+      </span>
       {after}
     </>
   );

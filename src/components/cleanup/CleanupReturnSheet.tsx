@@ -31,7 +31,7 @@ function ReturnTitle({ username }: { username: string }) {
   return (
     <>
       {cleanBefore}
-      <span translate="no" className="break-all">
+      <span translate="no" dir="ltr" className="break-all">
         {endsWithAt ? `@${username}` : username}
       </span>
       {after}

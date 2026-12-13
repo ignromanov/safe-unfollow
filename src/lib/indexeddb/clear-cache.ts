@@ -8,4 +8,10 @@ import { dbCache } from './indexeddb-cache';
  */
 export async function clearIndexedDBCache(): Promise<void> {
   await Promise.all([dbCache.clear(), marksDB.clearAllMarks()]);
+  try {
+    localStorage.removeItem('su-cleanup-stopped-day');
+    localStorage.removeItem('su-cleanup-above-pace-day');
+  } catch {
+    // localStorage may be unavailable (private browsing / restricted storage)
+  }
 }
