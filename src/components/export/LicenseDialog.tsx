@@ -322,7 +322,7 @@ export function LicenseDialog({
         clearPendingLicenseKey();
       }
     },
-    [onOpenChange, source]
+    [source]
   );
 
   useEffect(() => {
