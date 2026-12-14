@@ -14,7 +14,18 @@ import {
   type CleanupQueueCardProps,
 } from '@/components/cleanup/CleanupQueueCard';
 import { DailyQuotaBar } from '@/components/cleanup/DailyQuotaBar';
+import type { CleanupCountsByState } from '@/hooks/useCleanupQueue';
 import type { DailyQuotaSnapshot } from '@/lib/cleanup/quota';
+
+function counts(partial: Partial<CleanupCountsByState> = {}): CleanupCountsByState {
+  const base = { unfollowed: 0, removed: 0, followed: 0, blocked: 0, kept: 0, gone: 0, ...partial };
+  const total =
+    partial.total ??
+    base.unfollowed + base.removed + base.followed + base.blocked + base.kept + base.gone;
+  return { ...base, total };
+}
+
+const TOUCH_HEIGHT = /\b(?:min-)?h-(?:11|12)\b/;
 
 function makeQuota(overrides: Partial<DailyQuotaSnapshot> = {}): DailyQuotaSnapshot {
   return {
@@ -36,7 +47,7 @@ function makeCardProps(overrides: Partial<CleanupQueueCardProps> = {}): CleanupQ
     isReady: true,
     queueTotal: 218,
     queueProcessedCount: 36,
-    countsByState: { unfollowed: 30, kept: 5, gone: 1, total: 36 },
+    countsByState: counts({ unfollowed: 30, kept: 5, gone: 1 }),
     currentCandidate: {
       index: 12,
       username: 'build.jason23',
@@ -46,7 +57,8 @@ function makeCardProps(overrides: Partial<CleanupQueueCardProps> = {}): CleanupQ
     quota: makeQuota(),
     isExpanded: true,
     stoppedForToday: false,
-    lastMarkedUsername: null,
+    lastMarked: null,
+    paceConfirmedToday: false,
     notices: {
       showInAppBrowser: false,
       dismissInAppBrowser: vi.fn(),
@@ -61,6 +73,7 @@ function makeCardProps(overrides: Partial<CleanupQueueCardProps> = {}): CleanupQ
     onUpgrade: vi.fn(),
     onStopForToday: vi.fn(),
     onResumeToday: vi.fn(),
+    onConfirmAbovePace: vi.fn(),
     ...overrides,
   };
 }
@@ -76,31 +89,24 @@ describe('CleanupQueueCard', () => {
     expect(empty.firstChild).toBeNull();
   });
 
-  it('renders the compact summary state and expands when clicking Start one by one', async () => {
+  it('renders the compact entry card once, without repeating the free count, and expands', async () => {
     const user = userEvent.setup();
     const props = makeCardProps({ isExpanded: false, queueProcessedCount: 0 });
     render(<CleanupQueueCard {...props} />);
 
-    expect(screen.getByText('Cleanup queue')).toBeInTheDocument();
-    expect(screen.getByText('0 of 218 • 6 free left')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Cleanup queue' })).toBeInTheDocument();
+    expect(screen.getByText('0 of 218')).toBeInTheDocument();
+    expect(screen.getAllByText('6 free left')).toHaveLength(1);
 
     const startBtn = screen.getByRole('button', { name: 'Start one by one' });
-    expect(startBtn.className).toMatch(/min-h-(?:11|12)/);
+    expect(startBtn.className).toMatch(TOUCH_HEIGHT);
     await user.click(startBtn);
     expect(props.onExpand).toHaveBeenCalledTimes(1);
   });
 
-  it('renders active one-by-one card with real https instagram link, translate="no" handle, >= 44px controls, and SafeUnfollow.app disclosure', async () => {
+  it('renders the active card: real https link, untranslated handle, answers, quiet answers, disclosure', async () => {
     const user = userEvent.setup();
-    const props = makeCardProps({
-      lastMarkedUsername: 'emilyski.ig',
-      notices: {
-        showInAppBrowser: true,
-        dismissInAppBrowser: vi.fn(),
-        showIosStorage: true,
-        dismissIosStorage: vi.fn(),
-      },
-    });
+    const props = makeCardProps();
     render(<CleanupQueueCard {...props} />);
 
     // Real <a> link to https://instagram.com/... (never instagram://)
@@ -110,60 +116,85 @@ describe('CleanupQueueCard', () => {
     expect(profileLink).toHaveAttribute('rel', 'noopener noreferrer');
     expect(profileLink.getAttribute('href')).not.toContain('instagram://');
     expect(profileLink).toHaveTextContent('opens in a new tab');
-    expect(profileLink.className).toMatch(/min-h-(?:11|12)/);
+    expect(profileLink.className).toMatch(TOUCH_HEIGHT);
 
     await user.click(profileLink);
     expect(props.onOpenProfile).toHaveBeenCalledWith('build.jason23');
 
-    // Handle carries translate="no"
     const handle = screen.getByText('@build.jason23');
     expect(handle).toHaveAttribute('translate', 'no');
+    expect(handle).toHaveAttribute('dir', 'ltr');
 
-    // Dated subline
-    expect(screen.getByText(/Following since .+ • not following back/)).toBeInTheDocument();
+    // Relationship as the same chip the list uses, the date as its own line
+    expect(screen.getByText('Not following back')).toBeInTheDocument();
+    expect(screen.getByText(/^Following since /)).toBeInTheDocument();
+    expect(screen.getByText('37 of 218')).toBeInTheDocument();
 
-    // 4 action buttons with >= 44px touch target classes
-    const unfollowedBtn = screen.getByRole('button', { name: 'Unfollowed' });
-    const keepBtn = screen.getByRole('button', { name: 'Keep' });
-    const laterBtn = screen.getByRole('button', { name: 'Later' });
-    const goneBtn = screen.getByRole('button', { name: 'Account gone' });
-
-    for (const btn of [unfollowedBtn, keepBtn, laterBtn, goneBtn]) {
-      expect(btn).toHaveAttribute('type', 'button');
-      expect(btn.className).toMatch(/min-h-(?:11|12)/);
+    const answers = [
+      ['Unfollowed', 'unfollowed'],
+      ['Keep', 'kept'],
+      ['Later', 'later'],
+      ['Blocked', 'blocked'],
+      ['Account gone', 'gone'],
+    ] as const;
+    for (const [name, action] of answers) {
+      const button = screen.getByRole('button', { name });
+      expect(button).toHaveAttribute('type', 'button');
+      expect(button.className).toMatch(TOUCH_HEIGHT);
+      await user.click(button);
+      expect(props.onAction).toHaveBeenLastCalledWith('build.jason23', action);
     }
-    // 3-column grid buttons allow multi-line wrapping without overflowing a fixed height
-    for (const btn of [unfollowedBtn, keepBtn, laterBtn]) {
-      expect(btn.className).toContain('h-auto');
-      expect(btn.className).toContain('sm:h-auto');
-    }
 
-    await user.click(unfollowedBtn);
-    expect(props.onAction).toHaveBeenCalledWith('build.jason23', 'unfollowed');
-
-    await user.click(keepBtn);
-    expect(props.onAction).toHaveBeenCalledWith('build.jason23', 'kept');
-
-    await user.click(laterBtn);
-    expect(props.onAction).toHaveBeenCalledWith('build.jason23', 'later');
-
-    await user.click(goneBtn);
-    expect(props.onAction).toHaveBeenCalledWith('build.jason23', 'gone');
-
-    // Undo button with translate="no" on previous handle
-    const undoBtn = screen.getByRole('button', { name: /Undo @emilyski\.ig/i });
-    expect(undoBtn.querySelector('[translate="no"]')).toHaveTextContent('@emilyski.ig');
-    await user.click(undoBtn);
-    expect(props.onUndo).toHaveBeenCalledWith('emilyski.ig');
-
-    // Full domain disclosure
     expect(
       screen.getByText('SafeUnfollow.app never unfollows for you. Your marks stay in this browser.')
     ).toBeInTheDocument();
+  });
 
-    // Platform notices visible and dismissible
-    expect(screen.getByText(/Instagram app/i)).toBeInTheDocument();
-    expect(screen.getByText(/4 weeks/i)).toBeInTheDocument();
+  it('moves focus off the answer buttons after a mark, so a double tap cannot mark the next account', async () => {
+    const user = userEvent.setup();
+    render(<CleanupQueueCard {...makeCardProps()} />);
+
+    const keep = screen.getByRole('button', { name: 'Keep' });
+    await user.click(keep);
+    expect(keep).not.toHaveFocus();
+    expect(document.activeElement).toContainElement(screen.getByText('@build.jason23'));
+  });
+
+  it('confirms the last mark in a live region and offers Undo for it', async () => {
+    const user = userEvent.setup();
+    const props = makeCardProps({ lastMarked: { username: 'emilyski.ig', state: 'unfollowed' } });
+    render(<CleanupQueueCard {...props} />);
+
+    const status = screen.getByRole('status');
+    expect(status).toHaveAttribute('aria-live', 'polite');
+    expect(status).toHaveTextContent('@emilyski.ig');
+    expect(status).toHaveTextContent('Unfollowed');
+    expect(status.querySelector('[translate="no"]')).toHaveTextContent('@emilyski.ig');
+
+    const undoBtn = screen.getByRole('button', { name: 'Undo @emilyski.ig' });
+    expect(undoBtn).toHaveTextContent('Undo');
+    await user.click(undoBtn);
+    expect(props.onUndo).toHaveBeenCalledWith('emilyski.ig');
+  });
+
+  it('shows platform notices before the Instagram link, each dismissible', async () => {
+    const user = userEvent.setup();
+    const props = makeCardProps({
+      notices: {
+        showInAppBrowser: true,
+        dismissInAppBrowser: vi.fn(),
+        showIosStorage: true,
+        dismissIosStorage: vi.fn(),
+      },
+    });
+    render(<CleanupQueueCard {...props} />);
+
+    const inApp = screen.getByText(/Instagram app/i);
+    const link = screen.getByRole('link', { name: /Open in Instagram/i });
+    // DOCUMENT_POSITION_FOLLOWING: the link comes after the notice.
+    expect(inApp.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getAllByRole('note')).toHaveLength(2);
+
     const dismissButtons = screen.getAllByRole('button', { name: 'Dismiss notice' });
     expect(dismissButtons).toHaveLength(2);
     await user.click(dismissButtons[0]!);
@@ -172,7 +203,7 @@ describe('CleanupQueueCard', () => {
     expect(props.notices.dismissIosStorage).toHaveBeenCalledTimes(1);
   });
 
-  it('falls back to undated subline when followedAtSeconds or dateZones.following is absent', () => {
+  it('leaves out the date line when followedAtSeconds or dateZones.following is absent', () => {
     render(
       <CleanupQueueCard
         {...makeCardProps({
@@ -183,36 +214,46 @@ describe('CleanupQueueCard', () => {
     );
 
     expect(screen.getByText('Not following back')).toBeInTheDocument();
+    expect(screen.queryByText(/Following since/)).not.toBeInTheDocument();
   });
 
-  it('renders free-quota-reached screen with Continue today and Come back tomorrow', async () => {
+  it('gates the next profile at the free cap: Continue today or Come back tomorrow, no Instagram link', async () => {
     const user = userEvent.setup();
     const props = makeCardProps({
-      quota: makeQuota({
-        usedToday: 10,
-        freeRemaining: 0,
-        isFreeQuotaReached: true,
-      }),
+      quota: makeQuota({ usedToday: 10, freeRemaining: 0, isFreeQuotaReached: true }),
     });
     render(<CleanupQueueCard {...props} />);
 
     expect(screen.getByText('That is 10 of 10 for today')).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'Continue now with Pro, or come back tomorrow: the queue continues where you stopped.'
-      )
-    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Open in Instagram/i })).not.toBeInTheDocument();
 
     const continueBtn = screen.getByRole('button', { name: 'Continue today' });
     const tomorrowBtn = screen.getByRole('button', { name: 'Come back tomorrow' });
-    expect(continueBtn.className).toMatch(/min-h-(?:11|12)/);
-    expect(tomorrowBtn.className).toMatch(/min-h-(?:11|12)/);
+    expect(continueBtn.className).toMatch(TOUCH_HEIGHT);
+    expect(tomorrowBtn.className).toMatch(TOUCH_HEIGHT);
 
     await user.click(continueBtn);
     expect(props.onUpgrade).toHaveBeenCalledTimes(1);
-
     await user.click(tomorrowBtn);
     expect(props.onStopForToday).toHaveBeenCalledTimes(1);
+  });
+
+  it('gates Pro once at the recommended pace, before the next profile, until confirmed', async () => {
+    const user = userEvent.setup();
+    const proAtPace = makeQuota({ usedToday: 40, isPro: true, isAtOrAbovePace: true });
+    const props = makeCardProps({ quota: proAtPace });
+    const { rerender } = render(<CleanupQueueCard {...props} />);
+
+    expect(screen.getByText('That is above the recommended pace')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Open in Instagram/i })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Stop for today' }));
+    expect(props.onStopForToday).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole('button', { name: 'Continue anyway' }));
+    expect(props.onConfirmAbovePace).toHaveBeenCalledTimes(1);
+
+    rerender(<CleanupQueueCard {...props} paceConfirmedToday={true} />);
+    expect(screen.getByRole('link', { name: /Open in Instagram/i })).toBeInTheDocument();
   });
 
   it('renders the Done for today screen when stoppedForToday is true', async () => {
@@ -225,45 +266,24 @@ describe('CleanupQueueCard', () => {
       screen.getByText('37 marked. The queue continues tomorrow where you stopped.')
     ).toBeInTheDocument();
 
-    const openBtn = screen.getByRole('button', { name: 'Open queue' });
-    await user.click(openBtn);
+    await user.click(screen.getByRole('button', { name: 'Open queue' }));
     expect(props.onResumeToday).toHaveBeenCalledTimes(1);
   });
 
-  it('opens the active queue card at free cap when bypassQuotaGate is true', async () => {
-    const user = userEvent.setup();
-    const props = makeCardProps({
-      bypassQuotaGate: true,
-      quota: makeQuota({
-        usedToday: 10,
-        freeRemaining: 0,
-        isFreeQuotaReached: true,
-      }),
-    });
-    render(<CleanupQueueCard {...props} />);
-
-    expect(screen.queryByText('That is 10 of 10 for today')).not.toBeInTheDocument();
-    expect(screen.getByText('@build.jason23')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Keep' }));
-    expect(props.onAction).toHaveBeenCalledWith('build.jason23', 'kept');
-
-    await user.click(screen.getByRole('button', { name: 'Unfollowed' }));
-    expect(props.onAction).toHaveBeenCalledWith('build.jason23', 'unfollowed');
-  });
-
-  it('renders the all-complete screen when currentCandidate is null', () => {
+  it('renders the all-complete screen with every non-zero mark', () => {
     render(
       <CleanupQueueCard
         {...makeCardProps({
           queueTotal: 10,
           queueProcessedCount: 10,
           currentCandidate: null,
+          countsByState: counts({ unfollowed: 6, removed: 1, blocked: 1, kept: 2 }),
         })}
       />
     );
 
     expect(screen.getByText('All 10 accounts reviewed')).toBeInTheDocument();
+    expect(screen.getByText('6 unfollowed · 1 removed · 1 blocked · 2 kept')).toBeInTheDocument();
   });
 
   it('renders DailyQuotaBar for free, Pro, and young accounts', () => {
@@ -273,11 +293,15 @@ describe('CleanupQueueCard', () => {
     expect(screen.getByText('30 more unlock with Pro')).toBeInTheDocument();
     expect(
       screen.getByText(
-        '40 is the recommended daily pace, not an Instagram limit. Keep and gone marks do not count.'
+        '40 is the recommended daily pace, not an Instagram limit. Only unfollows count.'
       )
     ).toBeInTheDocument();
 
-    // Young account
+    // The inline variant inside the active queue keeps the numbers and drops the explanation
+    rerender(<DailyQuotaBar quota={makeQuota()} variant="inline" />);
+    expect(screen.getByText('4 of 40 today')).toBeInTheDocument();
+    expect(screen.queryByText(/recommended daily pace/)).not.toBeInTheDocument();
+
     rerender(
       <DailyQuotaBar
         quota={makeQuota({
@@ -293,64 +317,48 @@ describe('CleanupQueueCard', () => {
     expect(screen.getByText('3 of 20 today')).toBeInTheDocument();
     expect(screen.getByText('2 free left')).toBeInTheDocument();
     expect(screen.getByText('15 more unlock with Pro')).toBeInTheDocument();
-    expect(
-      screen.getByText(/earliest follow in this file is under 6 months old/i)
-    ).toBeInTheDocument();
-
-    // Pro account
-    rerender(
-      <DailyQuotaBar
-        quota={makeQuota({
-          usedToday: 27,
-          isPro: true,
-          isYoungAccount: false,
-        })}
-      />
+    expect(screen.getByRole('note')).toHaveTextContent(
+      /earliest follow in this file is under 6 months old/i
     );
+
+    rerender(<DailyQuotaBar quota={makeQuota({ usedToday: 27, isPro: true })} />);
     expect(screen.getByText('27 of 40 today')).toBeInTheDocument();
-    expect(screen.getByText('Recommended pace')).toBeInTheDocument();
+    expect(screen.getByText('No daily cap with Pro')).toBeInTheDocument();
     expect(screen.queryByText(/unlock with Pro/i)).not.toBeInTheDocument();
   });
 
-  it('renders CleanupListBar only when marks exist and toggles aria-pressed', async () => {
+  it('renders CleanupListBar only when marks exist, with one label whose pressed state means shown', async () => {
     const user = userEvent.setup();
     const onToggle = vi.fn();
 
     const { container, rerender } = render(
       <CleanupListBar
-        countsByState={{ unfollowed: 0, kept: 0, gone: 0, total: 0 }}
+        countsByState={counts()}
         hideProcessed={true}
         onToggleHideProcessed={onToggle}
       />
     );
     expect(container.firstChild).toBeNull();
 
+    const four = counts({ unfollowed: 2, kept: 1, gone: 1 });
     rerender(
-      <CleanupListBar
-        countsByState={{ unfollowed: 2, kept: 1, gone: 1, total: 4 }}
-        hideProcessed={true}
-        onToggleHideProcessed={onToggle}
-      />
+      <CleanupListBar countsByState={four} hideProcessed={true} onToggleHideProcessed={onToggle} />
     );
 
-    const toggleBtn = screen.getByRole('button', { name: 'Show marked (4)' });
-    expect(toggleBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(toggleBtn.className).toContain('min-h-11');
-    expect(screen.getByText(/2 unfollowed/)).toBeInTheDocument();
-    expect(screen.getByText(/1 kept/)).toBeInTheDocument();
-    expect(screen.getByText(/1 gone/)).toBeInTheDocument();
+    const toggle = screen.getByRole('button', { name: 'Show marked (4)' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(toggle.className).toContain('min-h-11');
+    expect(screen.getByText('2 unfollowed · 1 kept · 1 gone')).toBeInTheDocument();
 
-    await user.click(toggleBtn);
-    expect(onToggle).toHaveBeenCalledWith(false);
+    await user.click(toggle);
+    expect(onToggle).toHaveBeenLastCalledWith(false);
 
     rerender(
-      <CleanupListBar
-        countsByState={{ unfollowed: 2, kept: 1, gone: 1, total: 4 }}
-        hideProcessed={false}
-        onToggleHideProcessed={onToggle}
-      />
+      <CleanupListBar countsByState={four} hideProcessed={false} onToggleHideProcessed={onToggle} />
     );
-    const hideBtn = screen.getByRole('button', { name: 'Hide marked (4)' });
-    expect(hideBtn).toHaveAttribute('aria-pressed', 'false');
+    const pressed = screen.getByRole('button', { name: 'Show marked (4)' });
+    expect(pressed).toHaveAttribute('aria-pressed', 'true');
+    await user.click(pressed);
+    expect(onToggle).toHaveBeenLastCalledWith(true);
   });
 });

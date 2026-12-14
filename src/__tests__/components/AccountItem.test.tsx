@@ -120,7 +120,8 @@ describe('AccountItem cleanup queue integration', () => {
     fireEvent.click(screen.getByRole('link'));
 
     expect(onAccountClick).toHaveBeenCalledWith(['notFollowingBack']);
-    expect(onProfileOpen).toHaveBeenCalledWith('a');
+    // The badges travel with the username: they decide which answers the return sheet offers.
+    expect(onProfileOpen).toHaveBeenCalledWith('a', { notFollowingBack: true });
   });
 
   it('calls onProfileOpen even when onAccountClick is omitted', () => {
@@ -129,7 +130,7 @@ describe('AccountItem cleanup queue integration', () => {
 
     fireEvent.click(screen.getByRole('link'));
 
-    expect(onProfileOpen).toHaveBeenCalledWith('a');
+    expect(onProfileOpen).toHaveBeenCalledWith('a', { notFollowingBack: true });
   });
 
   it('renders mark status pill and valid sibling Undo button outside the anchor', () => {
@@ -152,9 +153,10 @@ describe('AccountItem cleanup queue integration', () => {
     expect(link).toHaveClass('w-full', 'sm:w-auto', 'sm:flex-grow');
 
     expect(screen.getByText('Unfollowed')).toBeInTheDocument();
-    const undoBtn = screen.getByRole('button', { name: /Undo @marked\.user/i });
+    const undoBtn = screen.getByRole('button', { name: 'Undo @marked.user' });
+    expect(undoBtn).toHaveTextContent(/^Undo$/);
     expect(undoBtn).toHaveAttribute('type', 'button');
-    expect(undoBtn.className).toContain('min-h-11');
+    expect(undoBtn.className).toMatch(/\bh-11\b/);
     expect(undoBtn.closest('a')).toBeNull();
     expect(container.querySelector('p')).toBeNull();
 
@@ -190,5 +192,20 @@ describe('AccountItem cleanup queue integration', () => {
       }
     );
     expect(screen.getByText('Account gone')).toBeInTheDocument();
+  });
+
+  it('renders the Instagram-action marks a reader can record from the list', () => {
+    for (const [state, label] of [
+      ['removed', 'Removed follower'],
+      ['followed', 'Followed'],
+      ['blocked', 'Blocked'],
+    ] as const) {
+      const view = row(
+        { followers: true },
+        { account: { username: `${state}.user`, badges: { followers: true } }, markState: state }
+      );
+      expect(screen.getByText(label)).toBeInTheDocument();
+      view.unmount();
+    }
   });
 });

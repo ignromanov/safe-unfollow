@@ -3,7 +3,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { Ghost } from 'lucide-react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { DateZones } from '@/core/types';
+import type { BadgeMap, DateZones } from '@/core/types';
 import { normalizeHandle, type CleanupMarkState } from '@/lib/cleanup/marks-db';
 import { createFollowDateFormatter, reservesDateLine } from '@/lib/follow-dates';
 import { AccountItem } from './AccountItem';
@@ -57,7 +57,7 @@ export interface AccountListProps {
   /** V7: Callback to track account click with badges for aggregation */
   onAccountClick?: (badges: string[]) => void;
   /** Callback when a user opens an Instagram profile from the list (arms return-triage) */
-  onProfileOpen?: (username: string) => void;
+  onProfileOpen?: (username: string, badges: BadgeMap) => void;
   /** Optional map of normalized lowercase username -> cleanup mark state when showing marked rows */
   marksByUsername?: ReadonlyMap<string, CleanupMarkState>;
   /** Callback to undo a cleanup mark on a marked account row */

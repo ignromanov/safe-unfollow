@@ -311,24 +311,25 @@
     "quota": {
       "usedOfPace": "{{used}} من {{pace}} اليوم",
       "freeLeft": "يتبقى {{remaining}} مجانًا",
-      "recommendedPace": "الوتيرة الموصى بها",
+      "proNoCap": "بلا حد يومي مع Pro",
       "unlockWithPro": "يفتح Pro عدد {{extra}} إضافية",
-      "paceDisclaimer": "{{pace}} هي الوتيرة اليومية الموصى بها وليست حدًا من Instagram. علامات «إبقاء» و«الحساب غير موجود» لا تُحتسب.",
+      "paceDisclaimer": "{{pace}} هي الوتيرة اليومية الموصى بها وليست حدًا من Instagram. لا يُحتسب إلا إلغاء المتابعة.",
       "youngAccountNotice": "يبدو حسابك جديدًا: أقدم متابعة في هذا الملف عمرها أقل من 6 أشهر، لذا الوتيرة الموصى بها هي {{pace}} يوميًا، منها {{freeLimit}} مجانًا."
     },
     "queue": {
       "heading": "قائمة التنظيف",
-      "compactSummary": "{{processed}} من {{total}} • {{status}}",
       "startButton": "ابدأ واحدًا تلو الآخر",
       "collapse": "طيّ",
       "position": "{{position}} من {{total}}",
-      "followingSinceNotBack": "تتابعه منذ {{date}} • لا يتابعك",
-      "notFollowingBackOnly": "لا يتابعك",
-      "undo": "تراجع عن @{{username}}"
+      "undo": "تراجع عن @{{username}}",
+      "undoShort": "تراجع"
     },
     "actions": {
       "openInInstagram": "افتح في Instagram",
       "unfollowed": "ألغيت المتابعة",
+      "removed": "أزلت المتابِع",
+      "followed": "تابعت",
+      "blocked": "حظرت",
       "keep": "إبقاء",
       "later": "لاحقًا",
       "accountGone": "الحساب غير موجود"
@@ -348,10 +349,9 @@
       "title": "تمت مراجعة جميع الحسابات ({{total}})"
     },
     "returnSheet": {
-      "title": "ماذا فعلت مع @{{username}}؟",
+      "title": "ماذا فعلت مع <handle>@{{username}}</handle>؟",
       "quotaFree": "{{used}} من {{pace}} اليوم · يتبقى {{remaining}} مجانًا",
-      "quotaReached": "استخدمت {{used}} من {{limit}} علامة مجانية لإلغاء المتابعة اليوم. ما زالت علامات الإبقاء و«الحساب غير موجود» متاحة.",
-      "quotaPro": "{{used}} من {{pace}} اليوم · الوتيرة الموصى بها"
+      "quotaReached": "اليوم {{used}} من {{limit}} إلغاءات متابعة مجانية. ما زالت علاماتك تُحفظ؛ وتستمر القائمة غدًا أو مع Pro."
     },
     "paceDialog": {
       "title": "هذا يتجاوز الوتيرة الموصى بها",
@@ -365,9 +365,11 @@
       "dismiss": "إغلاق التنبيه"
     },
     "listBar": {
-      "hideMarked": "إخفاء المُعلَّمة ({{count}})",
       "showMarked": "إظهار المُعلَّمة ({{count}})",
       "unfollowedCount": "تم إلغاء متابعة {{count}}",
+      "removedCount": "إزالة متابِع {{count}}",
+      "followedCount": "متابعة {{count}}",
+      "blockedCount": "حظر {{count}}",
       "keptCount": "إبقاء {{count}}",
       "goneCount": "غير موجود {{count}}"
     }

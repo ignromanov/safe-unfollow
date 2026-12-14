@@ -311,24 +311,25 @@
     "quota": {
       "usedOfPace": "{{used}} из {{pace}} сегодня",
       "freeLeft": "ещё {{remaining}} бесплатно",
-      "recommendedPace": "Рекомендуемый темп",
+      "proNoCap": "С Pro без дневного лимита",
       "unlockWithPro": "ещё {{extra}} открываются с Pro",
-      "paceDisclaimer": "{{pace}} — рекомендуемый дневной темп, а не лимит Instagram. Отметки «Оставить» и «Аккаунт удалён» не считаются.",
+      "paceDisclaimer": "{{pace}} — рекомендуемый дневной темп, а не лимит Instagram. Считаются только отписки.",
       "youngAccountNotice": "Похоже, аккаунт новый: самая ранняя подписка в этом файле младше 6 месяцев, поэтому рекомендуемый темп — {{pace}} в день, из них {{freeLimit}} бесплатно."
     },
     "queue": {
       "heading": "Очередь чистки",
-      "compactSummary": "{{processed}} из {{total}} • {{status}}",
       "startButton": "Начать по одному",
       "collapse": "Свернуть",
       "position": "{{position}} из {{total}}",
-      "followingSinceNotBack": "Подписка с {{date}} • нет взаимной подписки",
-      "notFollowingBackOnly": "Нет взаимной подписки",
-      "undo": "Отменить @{{username}}"
+      "undo": "Отменить @{{username}}",
+      "undoShort": "Отменить"
     },
     "actions": {
       "openInInstagram": "Открыть в Instagram",
       "unfollowed": "Отписка",
+      "removed": "Убран из подписчиков",
+      "followed": "Подписка",
+      "blocked": "Блокировка",
       "keep": "Оставить",
       "later": "Позже",
       "accountGone": "Аккаунт удалён"
@@ -348,10 +349,9 @@
       "title": "Все {{total}} аккаунтов проверены"
     },
     "returnSheet": {
-      "title": "Что с аккаунтом @{{username}}?",
+      "title": "Что с аккаунтом <handle>@{{username}}</handle>?",
       "quotaFree": "{{used}} из {{pace}} сегодня · ещё {{remaining}} бесплатно",
-      "quotaReached": "Использовано {{used}} из {{limit}} бесплатных отметок об отписке сегодня. «Оставить» и «Аккаунт удалён» всё ещё работают.",
-      "quotaPro": "{{used}} из {{pace}} сегодня · Рекомендуемый темп"
+      "quotaReached": "Сегодня {{used}} из {{limit}} бесплатных отписок. Отметки всё равно сохраняются; очередь продолжится завтра или с Pro."
     },
     "paceDialog": {
       "title": "Это выше рекомендуемого темпа",
@@ -365,9 +365,11 @@
       "dismiss": "Скрыть уведомление"
     },
     "listBar": {
-      "hideMarked": "Скрыть отмеченные ({{count}})",
       "showMarked": "Показать отмеченные ({{count}})",
       "unfollowedCount": "отписка: {{count}}",
+      "removedCount": "убран: {{count}}",
+      "followedCount": "подписка: {{count}}",
+      "blockedCount": "блокировка: {{count}}",
       "keptCount": "оставить: {{count}}",
       "goneCount": "удалён: {{count}}"
     }

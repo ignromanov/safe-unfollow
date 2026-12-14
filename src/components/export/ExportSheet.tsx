@@ -10,6 +10,12 @@ export interface ExportSheetProps {
    * "Not now" that reads as a choice rather than an escape — and passes false.
    */
   showCloseButton?: boolean;
+  /**
+   * Opens with focus on the sheet itself instead of its first button. For sheets whose first
+   * button records an answer: a stray Enter or a second tap carried over from the page would
+   * otherwise answer the question before it was read.
+   */
+  focusSheetOnOpen?: boolean;
   children: ReactNode;
 }
 
@@ -36,14 +42,23 @@ export function ExportSheet({
   open,
   onOpenChange,
   showCloseButton = true,
+  focusSheetOnOpen = false,
   children,
 }: ExportSheetProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={showCloseButton}
+        onOpenAutoFocus={
+          focusSheetOnOpen
+            ? event => {
+                event.preventDefault();
+                (event.currentTarget as HTMLElement | null)?.focus();
+              }
+            : undefined
+        }
         overlayClassName="max-sm:duration-300 max-sm:ease-out"
-        className="bg-card max-sm:top-auto max-sm:bottom-0 max-sm:max-w-none max-sm:translate-y-0 max-sm:rounded-t-3xl max-sm:rounded-b-none max-sm:border-b-0 max-sm:max-h-[90dvh] max-sm:overflow-y-auto max-sm:px-5 max-sm:pb-[calc(1.75rem+env(safe-area-inset-bottom))] max-sm:shadow-[0_-8px_30px_oklch(0_0_0/0.12)] max-sm:duration-300 max-sm:ease-out max-sm:data-[state=open]:slide-in-from-bottom max-sm:data-[state=closed]:slide-out-to-bottom max-sm:data-[state=open]:zoom-in-100 max-sm:data-[state=closed]:zoom-out-100 max-sm:data-[state=open]:fade-in-100 max-sm:data-[state=closed]:fade-out-100 sm:max-h-[calc(100dvh-2rem)] sm:overflow-y-auto sm:rounded-3xl"
+        className={`${focusSheetOnOpen ? 'outline-none ' : ''}bg-card max-sm:top-auto max-sm:bottom-0 max-sm:max-w-none max-sm:translate-y-0 max-sm:rounded-t-3xl max-sm:rounded-b-none max-sm:border-b-0 max-sm:max-h-[90dvh] max-sm:overflow-y-auto max-sm:px-5 max-sm:pb-[calc(1.75rem+env(safe-area-inset-bottom))] max-sm:shadow-[0_-8px_30px_oklch(0_0_0/0.12)] max-sm:duration-300 max-sm:ease-out max-sm:data-[state=open]:slide-in-from-bottom max-sm:data-[state=closed]:slide-out-to-bottom max-sm:data-[state=open]:zoom-in-100 max-sm:data-[state=closed]:zoom-out-100 max-sm:data-[state=open]:fade-in-100 max-sm:data-[state=closed]:fade-out-100 sm:max-h-[calc(100dvh-2rem)] sm:overflow-y-auto sm:rounded-3xl`}
       >
         {children}
       </DialogContent>

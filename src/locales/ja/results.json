@@ -311,24 +311,25 @@
     "quota": {
       "usedOfPace": "今日 {{used}} / {{pace}}件",
       "freeLeft": "無料あと{{remaining}}件",
-      "recommendedPace": "推奨ペース",
+      "proNoCap": "Pro なら1日の上限なし",
       "unlockWithPro": "Pro であと{{extra}}件利用可能",
-      "paceDisclaimer": "{{pace}}件は1日の推奨ペースであり、Instagram の公式上限ではありません。「残す」「アカウントなし」の記録はカウントされません。",
+      "paceDisclaimer": "{{pace}}件は1日の推奨ペースであり、Instagram の公式上限ではありません。カウントされるのはフォロー解除だけです。",
       "youngAccountNotice": "新しいアカウントのようです。このファイルで最も古いフォローが6か月未満のため、推奨ペースは1日{{pace}}件（無料枠{{freeLimit}}件）になります。"
     },
     "queue": {
       "heading": "整理キュー",
-      "compactSummary": "{{processed}} / {{total}}件 • {{status}}",
       "startButton": "1件ずつ始める",
       "collapse": "閉じる",
       "position": "{{position}} / {{total}}件",
-      "followingSinceNotBack": "{{date}}からフォロー中 • フォローバックなし",
-      "notFollowingBackOnly": "フォローバックなし",
-      "undo": "@{{username}} を元に戻す"
+      "undo": "@{{username}} を元に戻す",
+      "undoShort": "元に戻す"
     },
     "actions": {
       "openInInstagram": "Instagram で開く",
       "unfollowed": "解除済み",
+      "removed": "フォロワー削除済み",
+      "followed": "フォロー済み",
+      "blocked": "ブロック済み",
       "keep": "残す",
       "later": "あとで",
       "accountGone": "アカウントなし"
@@ -348,10 +349,9 @@
       "title": "全{{total}}アカウントを確認済み"
     },
     "returnSheet": {
-      "title": "@{{username}} をどうしましたか？",
+      "title": "<handle>@{{username}}</handle> をどうしましたか？",
       "quotaFree": "今日 {{used}} / {{pace}}件 · 無料あと{{remaining}}件",
-      "quotaReached": "本日の無料フォロー解除記録（{{used}} / {{limit}}件）を使い切りました。「残す」と「アカウントなし」は引き続き記録できます。",
-      "quotaPro": "今日 {{used}} / {{pace}}件 · 推奨ペース"
+      "quotaReached": "本日の無料フォロー解除は {{used}} / {{limit}} 件です。記録はこれまでどおり保存されます。キューは明日、または Pro で続けられます。"
     },
     "paceDialog": {
       "title": "推奨ペースを超えています",
@@ -365,9 +365,11 @@
       "dismiss": "お知らせを閉じる"
     },
     "listBar": {
-      "hideMarked": "記録済みを隠す（{{count}}）",
       "showMarked": "記録済みを表示（{{count}}）",
       "unfollowedCount": "解除済み {{count}}",
+      "removedCount": "フォロワー削除 {{count}}",
+      "followedCount": "フォロー {{count}}",
+      "blockedCount": "ブロック {{count}}",
       "keptCount": "残す {{count}}",
       "goneCount": "アカウントなし {{count}}"
     }

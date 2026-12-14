@@ -1,10 +1,16 @@
 import { CleanupListBar } from '@/components/cleanup/CleanupListBar';
-import { CleanupPaceDialog } from '@/components/cleanup/CleanupPaceDialog';
-import { CleanupQueueCard } from '@/components/cleanup/CleanupQueueCard';
+import { CleanupQueueCard, type LastMarked } from '@/components/cleanup/CleanupQueueCard';
 import { CleanupReturnSheet } from '@/components/cleanup/CleanupReturnSheet';
 import type { DateZones } from '@/core/types';
 import type { UseCleanupQueueResult } from '@/hooks/useCleanupQueue';
 import { openProSheet } from '@/lib/pro/pro-sheet-opener';
+
+function lastMarkedOf(cleanup: UseCleanupQueueResult): LastMarked | null {
+  const username = cleanup.lastMarkedUsername;
+  if (!username) return null;
+  const record = cleanup.marks.get(username);
+  return record ? { username, state: record.state } : null;
+}
 
 export function ResultsCleanupCard({
   enabled,
@@ -31,8 +37,8 @@ export function ResultsCleanupCard({
         quota={cleanup.quota}
         isExpanded={cleanup.isExpanded}
         stoppedForToday={cleanup.stoppedForToday}
-        bypassQuotaGate={cleanup.quotaGateDismissed}
-        lastMarkedUsername={cleanup.lastMarkedUsername}
+        paceConfirmedToday={cleanup.paceConfirmedToday}
+        lastMarked={lastMarkedOf(cleanup)}
         notices={cleanup.notices}
         onExpand={() => cleanup.setIsExpanded(true)}
         onCollapse={() => cleanup.setIsExpanded(false)}
@@ -46,6 +52,7 @@ export function ResultsCleanupCard({
         onUpgrade={() => openProSheet('quota', undefined, cleanup.quota.freeLimit)}
         onStopForToday={cleanup.stopForToday}
         onResumeToday={cleanup.resumeToday}
+        onConfirmAbovePace={cleanup.confirmAbovePace}
       />
     </div>
   );
@@ -79,24 +86,13 @@ export function ResultsCleanupModals({
   if (!enabled) return null;
 
   return (
-    <>
-      <CleanupReturnSheet
-        pendingReturn={cleanup.pendingReturn}
-        quota={cleanup.quota}
-        onAction={(username, action, source) => {
-          void cleanup.applyAction(username, action, source);
-        }}
-        onDismiss={cleanup.dismissReturn}
-      />
-      <CleanupPaceDialog
-        open={cleanup.pacePromptTarget !== null}
-        recommendedPace={cleanup.quota.recommendedPace}
-        onStopForToday={cleanup.stopForToday}
-        onContinueAnyway={() => {
-          void cleanup.confirmAbovePace();
-        }}
-        onCancel={cleanup.cancelAbovePace}
-      />
-    </>
+    <CleanupReturnSheet
+      pendingReturn={cleanup.pendingReturn}
+      quota={cleanup.quota}
+      onAction={(username, action, source) => {
+        void cleanup.applyAction(username, action, source);
+      }}
+      onDismiss={cleanup.dismissReturn}
+    />
   );
 }

@@ -311,24 +311,25 @@
     "quota": {
       "usedOfPace": "{{used}} sur {{pace}} aujourd’hui",
       "freeLeft": "{{remaining}} gratuits restants",
-      "recommendedPace": "Rythme recommandé",
+      "proNoCap": "Sans plafond quotidien avec Pro",
       "unlockWithPro": "{{extra}} de plus débloqués avec Pro",
-      "paceDisclaimer": "{{pace}} est le rythme quotidien recommandé, pas une limite d’Instagram. Les marques « Garder » et « Compte disparu » ne comptent pas.",
+      "paceDisclaimer": "{{pace}} est le rythme quotidien recommandé, pas une limite d’Instagram. Seuls les désabonnements comptent.",
       "youngAccountNotice": "Votre compte semble récent : le plus ancien abonnement de ce fichier date de moins de 6 mois, le rythme recommandé est donc de {{pace}} par jour, dont {{freeLimit}} gratuits."
     },
     "queue": {
       "heading": "File de nettoyage",
-      "compactSummary": "{{processed}} sur {{total}} • {{status}}",
       "startButton": "Commencer un par un",
       "collapse": "Réduire",
       "position": "{{position}} sur {{total}}",
-      "followingSinceNotBack": "Vous suivez depuis le {{date}} • ne vous suit pas",
-      "notFollowingBackOnly": "Ne vous suit pas",
-      "undo": "Annuler @{{username}}"
+      "undo": "Annuler @{{username}}",
+      "undoShort": "Annuler"
     },
     "actions": {
       "openInInstagram": "Ouvrir dans Instagram",
       "unfollowed": "Désabonné",
+      "removed": "Abonné retiré",
+      "followed": "Suivi",
+      "blocked": "Bloqué",
       "keep": "Garder",
       "later": "Plus tard",
       "accountGone": "Compte disparu"
@@ -348,10 +349,9 @@
       "title": "Les {{total}} comptes passés en revue"
     },
     "returnSheet": {
-      "title": "Qu’avez-vous fait avec @{{username}} ?",
+      "title": "Qu’avez-vous fait avec <handle>@{{username}}</handle> ?",
       "quotaFree": "{{used}} sur {{pace}} aujourd’hui · {{remaining}} gratuits restants",
-      "quotaReached": "{{used}} sur {{limit}} désabonnements gratuits utilisés aujourd’hui. « Garder » et « Compte disparu » fonctionnent toujours.",
-      "quotaPro": "{{used}} sur {{pace}} aujourd’hui · Rythme recommandé"
+      "quotaReached": "{{used}} sur {{limit}} désabonnements gratuits aujourd’hui. Vos marques sont toujours enregistrées ; la file reprend demain ou avec Pro."
     },
     "paceDialog": {
       "title": "C’est au-dessus du rythme recommandé",
@@ -365,9 +365,11 @@
       "dismiss": "Fermer l’avis"
     },
     "listBar": {
-      "hideMarked": "Masquer les marqués ({{count}})",
       "showMarked": "Afficher les marqués ({{count}})",
       "unfollowedCount": "{{count}} désabonnés",
+      "removedCount": "{{count}} retirés",
+      "followedCount": "{{count}} suivis",
+      "blockedCount": "{{count}} bloqués",
       "keptCount": "{{count}} gardés",
       "goneCount": "{{count}} disparus"
     }

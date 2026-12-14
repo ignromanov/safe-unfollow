@@ -275,7 +275,10 @@ describe('AccountListSection cleanup queue integration', () => {
 
     await waitFor(() => {
       expect(screen.getByText('0 of 40 today')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Hide marked (1)' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Show marked (1)' })).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      );
     });
     expect((await marksDB.getAllMarks()).has('oldest_unfollower')).toBe(false);
     expect(

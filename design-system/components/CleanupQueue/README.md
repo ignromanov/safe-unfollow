@@ -1,18 +1,19 @@
-**Shipped in v1.9** (`src/components/cleanup/CleanupQueueCard.tsx`, paired with `DailyQuotaBar.tsx` and `CleanupReturnSheet.tsx`). Numbers on screen (`37 of 218`, `4 of 40`) are illustrative, and all handles are synthetic.
+**Shipped in v1.9** (`src/components/cleanup/CleanupQueueCard.tsx`, states in `CleanupQueueStates.tsx`, shared parts in `cleanup-ui.tsx`). Numbers on screen (`37 of 218`, `4 of 40`) are illustrative, and all handles are synthetic.
 
-The one-by-one cleanup mode on `/results` (not rendered on `/sample`), ordered oldest-follow-first across `notFollowingBack`:
+The one-by-one cleanup mode on `/results` (not rendered on `/sample`), ordered oldest-follow-first across `notFollowingBack`. Card shell: `CleanupCard`, the same `rounded-4xl` / `p-5 md:p-6` card as the filter card and account list beside it.
 
-- **Compact entry card (default).** Shows the **Cleanup queue** heading, summary (`37 of 218 • 6 free left`), embedded `DailyQuotaBar`, and a full-width **Start one by one** button (`min-h-11`).
-- **Active one-by-one card.** Shows the counter (`38 of 218`), a **Collapse** control, the overall progress track, `DailyQuotaBar`, the current account (`@build.jason23`, `translate="no"`) with `"Following since March 2021 • not following back"`, a 48px primary **Open in Instagram** link, a 3-column row of 44px outline marks (**Unfollowed**, **Keep**, **Later**), a quiet footer row with underlined **Account gone** and **Undo @mattcoffee_co** (`primary-strong`), and the local-marks disclosure.
-- **Done for today / All reviewed.** When the user chooses **Come back tomorrow** or **Stop for today**, the card settles into **Done for today** (`37 marked. The queue continues tomorrow where you stopped.`) with an **Open queue** link (`primary-strong`) to resume. When every candidate is marked, it renders a completion summary with `success` check icon and per-state counts.
-- **Two dismissible platform notices.** In embedded in-app browsers, reminds the reader to open the page in Safari or Chrome so links open the Instagram app; on iOS Safari, warns that Safari can clear saved site data after about 4 weeks (losing the Keep list). Dismiss state is stored locally in `localStorage`.
+- **Compact entry (default).** **Cleanup queue** heading, `37 of 218`, the full `DailyQuotaBar` (numbers, bar, "30 more unlock with Pro", pace disclaimer, young-account notice), **Start one by one** (`Button size="lg"`).
+- **Active card, top to bottom.** Heading + `38 of 218` and a ghost **Collapse**; platform notices (`CleanupNotice`, before the link they are about); a polite live status with the last mark (`@mattcoffee_co` + `MarkChip`) and a ghost **Undo** (`aria-label` "Undo @mattcoffee_co"); the account: avatar, `Handle` (`@build.jason23`, `bdi translate="no" dir="ltr"`), the list's own **Not following back** chip, "Following since Mar 6, 2021"; **Open in Instagram** (`<a>` with `buttonVariants({ size: 'lg' })`); three outline answers **Unfollowed**, **Keep**, **Later**; two ghost answers **Blocked**, **Account gone**; a divider, the inline `DailyQuotaBar` and the disclosure. After an answer focus moves to the next account.
+- **Gates (before the next profile, never after a mark).** `FreeQuotaReachedCard` at the free cap, `PaceGateCard` for Pro at the recommended pace (once a day). See `DailyQuota/`.
+- **Done for today / All reviewed.** `StoppedForTodayCard` ("37 marked…", outline **Open queue**); `AllCompleteCard` with a `success` check and every non-zero mark count.
+- **Platform notices.** In-app browsers: open the page in Safari or Chrome so links open the Instagram app. iOS Safari: site data can be cleared after about 4 weeks, losing the Keep list. Dismissal stored in `localStorage`.
 
 Rules enforced in `src/`:
 
-- **Open in Instagram** is always a real `<a href="https://instagram.com/<username>" target="_blank" rel="noopener noreferrer">` tap — never a redirect and never `instagram://` — so iOS and Android hand off cleanly to the Instagram app.
-- Returning to the tab triggers `CleanupReturnSheet` (see `CleanupReturnSheet/` for that sheet and the `/results` marked-row controls).
-- Never imply an account was unfollowed on Instagram: **SafeUnfollow.app** never acts on Instagram or contacts it. Copy always reads `"SafeUnfollow.app never unfollows for you. Your marks stay in this browser."`
-- Marks live in their own IndexedDB database (`safeunfollow-marks-v1`) so they survive uploading a new Instagram export and are removed by **Clear Data**. They never enter Zustand, and usernames never enter analytics.
-- Interactive targets are at least 44px (`min-h-11`, 48px primary `min-h-12`) with logical RTL spacing and `translate="no"` on handles.
+- **Open in Instagram** is a real `<a href="https://instagram.com/<username>" target="_blank" rel="noopener noreferrer">` tap — never a redirect, never `instagram://`.
+- Returning to the tab opens `CleanupReturnSheet` (see `CleanupReturnSheet/`).
+- Never imply an account was unfollowed by us: "SafeUnfollow.app never unfollows for you. Your marks stay in this browser."
+- Marks live in `safeunfollow-marks-v1`, survive a new export, are removed by **Clear Data**, never enter Zustand, never reach analytics by username.
+- Touch targets ≥ 44px (48px primary), logical RTL spacing, `Handle` for every username.
 
-Static rendition: no behaviour.
+Static rendition: no behaviour. ⚠️ `preview.html` predates the 2026-12-13 review and still shows the earlier layout (two stacked bars, underlined text buttons, "Undo @handle" in the footer); regenerate it from `src/`.

@@ -8,8 +8,8 @@ import { createI18nMock } from '@/__tests__/utils/mockI18n';
 
 vi.mock('react-i18next', () => createI18nMock({ ...resultsEN, ...commonEN }));
 
-import { CleanupPaceDialog } from '@/components/cleanup/CleanupPaceDialog';
 import { CleanupReturnSheet } from '@/components/cleanup/CleanupReturnSheet';
+import type { CleanupRelation } from '@/lib/cleanup/actions';
 import type { DailyQuotaSnapshot } from '@/lib/cleanup/quota';
 
 function makeQuota(overrides: Partial<DailyQuotaSnapshot> = {}): DailyQuotaSnapshot {
@@ -27,6 +27,12 @@ function makeQuota(overrides: Partial<DailyQuotaSnapshot> = {}): DailyQuotaSnaps
   };
 }
 
+const YOU_FOLLOW: CleanupRelation = { following: true, followers: false };
+const MUTUAL: CleanupRelation = { following: true, followers: true };
+const FOLLOWS_YOU: CleanupRelation = { following: false, followers: true };
+
+const TOUCH_HEIGHT = /\b(?:min-)?h-(?:11|12)\b/;
+
 describe('CleanupReturnSheet', () => {
   it('does not render a dialog when pendingReturn is null', () => {
     render(
@@ -41,134 +47,135 @@ describe('CleanupReturnSheet', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('renders @username with translate="no", all 4 actions, and calls onAction / onDismiss', async () => {
+  it('asks about an account you follow: handle not translated, Unfollowed leads, every answer is reported', async () => {
     const user = userEvent.setup();
     const onAction = vi.fn();
     const onDismiss = vi.fn();
 
     render(
       <CleanupReturnSheet
-        pendingReturn={{ username: 'build.jason23', source: 'list' }}
+        pendingReturn={{ username: 'build.jason23', source: 'list', relation: YOU_FOLLOW }}
         quota={makeQuota()}
         onAction={onAction}
         onDismiss={onDismiss}
       />
     );
 
-    const dialog = screen.getByRole('dialog', {
-      name: 'What did you do with @build.jason23?',
-    });
-    expect(dialog).toBeInTheDocument();
-
+    expect(
+      screen.getByRole('dialog', { name: 'What did you do with @build.jason23?' })
+    ).toBeInTheDocument();
     const handle = screen.getByText('@build.jason23');
     expect(handle).toHaveAttribute('translate', 'no');
+    expect(handle).toHaveAttribute('dir', 'ltr');
 
     expect(screen.getByText('4 of 40 today · 6 free left')).toBeInTheDocument();
     expect(
       screen.getByText('SafeUnfollow.app never unfollows for you. Your marks stay in this browser.')
     ).toBeInTheDocument();
 
-    const unfollowedBtn = screen.getByRole('button', { name: 'Unfollowed' });
-    const keepBtn = screen.getByRole('button', { name: 'Keep' });
-    const laterBtn = screen.getByRole('button', { name: 'Later' });
-    const goneBtn = screen.getByRole('button', { name: 'Account gone' });
+    // Only what Instagram lets you do with someone you follow and who does not follow you.
+    expect(screen.queryByRole('button', { name: 'Removed follower' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Followed' })).not.toBeInTheDocument();
 
-    for (const btn of [unfollowedBtn, keepBtn, laterBtn, goneBtn]) {
-      expect(btn).toHaveAttribute('type', 'button');
-      expect(btn.className).toMatch(/min-h-(?:11|12)/);
+    const answers = [
+      ['Unfollowed', 'unfollowed'],
+      ['Keep', 'kept'],
+      ['Later', 'later'],
+      ['Blocked', 'blocked'],
+      ['Account gone', 'gone'],
+    ] as const;
+    for (const [name, action] of answers) {
+      const button = screen.getByRole('button', { name });
+      expect(button).toHaveAttribute('type', 'button');
+      expect(button.className).toMatch(TOUCH_HEIGHT);
+      await user.click(button);
+      expect(onAction).toHaveBeenLastCalledWith('build.jason23', action, 'list');
     }
-
-    await user.click(unfollowedBtn);
-    expect(onAction).toHaveBeenCalledWith('build.jason23', 'unfollowed', 'list');
-
-    await user.click(keepBtn);
-    expect(onAction).toHaveBeenCalledWith('build.jason23', 'kept', 'list');
-
-    await user.click(laterBtn);
-    expect(onAction).toHaveBeenCalledWith('build.jason23', 'later', 'list');
-
-    await user.click(goneBtn);
-    expect(onAction).toHaveBeenCalledWith('build.jason23', 'gone', 'list');
 
     await user.click(screen.getByRole('button', { name: 'Close' }));
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the quota-reached caption when a free user is at the daily cap', () => {
+  it('opens with focus on the sheet, not on an answer', () => {
     render(
       <CleanupReturnSheet
-        pendingReturn={{ username: 'julia_fitness', source: 'list' }}
-        quota={makeQuota({
-          usedToday: 10,
-          freeRemaining: 0,
-          isFreeQuotaReached: true,
-        })}
+        pendingReturn={{ username: 'build.jason23', source: 'queue', relation: YOU_FOLLOW }}
+        quota={makeQuota()}
         onAction={vi.fn()}
         onDismiss={vi.fn()}
       />
     );
 
-    expect(
-      screen.getByText('10 of 10 free unfollows used today. Keep and gone marks still work.')
-    ).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toHaveFocus();
   });
 
-  it('shows the Pro recommended pace caption for Pro users', () => {
+  it('offers Unfollowed and Removed follower side by side for a mutual', () => {
     render(
       <CleanupReturnSheet
-        pendingReturn={{ username: 'mattcoffee_co', source: 'queue' }}
-        quota={makeQuota({
-          usedToday: 27,
-          isPro: true,
-          isFreeQuotaReached: false,
-        })}
+        pendingReturn={{ username: 'emilyski.ig', source: 'list', relation: MUTUAL }}
+        quota={makeQuota()}
         onAction={vi.fn()}
         onDismiss={vi.fn()}
       />
     );
 
-    expect(screen.getByText('27 of 40 today · Recommended pace')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Unfollowed' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Removed follower' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Followed' })).not.toBeInTheDocument();
   });
-});
 
-describe('CleanupPaceDialog', () => {
-  it('renders recommended pace warning and invokes Stop for today, Continue anyway, and cancel', async () => {
+  it('offers Removed follower and Followed for someone who follows you, without the pace caption', async () => {
     const user = userEvent.setup();
-    const onStopForToday = vi.fn();
-    const onContinueAnyway = vi.fn();
-    const onCancel = vi.fn();
-
+    const onAction = vi.fn();
     render(
-      <CleanupPaceDialog
-        open={true}
-        recommendedPace={40}
-        onStopForToday={onStopForToday}
-        onContinueAnyway={onContinueAnyway}
-        onCancel={onCancel}
+      <CleanupReturnSheet
+        pendingReturn={{ username: 'julia_fitness', source: 'list', relation: FOLLOWS_YOU }}
+        quota={makeQuota()}
+        onAction={onAction}
+        onDismiss={vi.fn()}
       />
     );
 
-    expect(
-      screen.getByRole('dialog', { name: 'That is above the recommended pace' })
-    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Unfollowed' })).not.toBeInTheDocument();
+    expect(screen.queryByText('4 of 40 today · 6 free left')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Removed follower' }));
+    expect(onAction).toHaveBeenLastCalledWith('julia_fitness', 'removed', 'list');
+    await user.click(screen.getByRole('button', { name: 'Followed' }));
+    expect(onAction).toHaveBeenLastCalledWith('julia_fitness', 'followed', 'list');
+  });
+
+  it('still records Unfollowed when a free reader is at the daily cap', async () => {
+    const user = userEvent.setup();
+    const onAction = vi.fn();
+    render(
+      <CleanupReturnSheet
+        pendingReturn={{ username: 'julia_fitness', source: 'list', relation: YOU_FOLLOW }}
+        quota={makeQuota({ usedToday: 10, freeRemaining: 0, isFreeQuotaReached: true })}
+        onAction={onAction}
+        onDismiss={vi.fn()}
+      />
+    );
+
     expect(
       screen.getByText(
-        'Past 40 unfollows a day, Instagram may temporarily restrict an account. Pro lets you continue; it is your call.'
+        '10 of 10 free unfollows today. Your marks still save; the queue continues tomorrow or with Pro.'
       )
     ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Unfollowed' }));
+    expect(onAction).toHaveBeenCalledWith('julia_fitness', 'unfollowed', 'list');
+  });
 
-    const stopBtn = screen.getByRole('button', { name: 'Stop for today' });
-    const continueBtn = screen.getByRole('button', { name: 'Continue anyway' });
-    expect(stopBtn.className).toMatch(/min-h-(?:11|12)/);
-    expect(continueBtn.className).toMatch(/min-h-(?:11|12)/);
+  it('shows the Pro caption for Pro users', () => {
+    render(
+      <CleanupReturnSheet
+        pendingReturn={{ username: 'mattcoffee_co', source: 'queue', relation: YOU_FOLLOW }}
+        quota={makeQuota({ usedToday: 27, isPro: true })}
+        onAction={vi.fn()}
+        onDismiss={vi.fn()}
+      />
+    );
 
-    await user.click(stopBtn);
-    expect(onStopForToday).toHaveBeenCalledTimes(1);
-
-    await user.click(continueBtn);
-    expect(onContinueAnyway).toHaveBeenCalledTimes(1);
-
-    await user.click(screen.getByRole('button', { name: 'Close' }));
-    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('27 of 40 today · No daily cap with Pro')).toBeInTheDocument();
   });
 });

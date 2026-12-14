@@ -309,7 +309,7 @@ describe('cleanup mark overlay wiring', () => {
     expect(screen.getByText('Keep')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('link', { name: /@MixedCase\.User/i }));
-    expect(onProfileOpen).toHaveBeenCalledWith('MixedCase.User');
+    expect(onProfileOpen).toHaveBeenCalledWith('MixedCase.User', { notFollowingBack: true });
 
     const undoBtn = screen.getByRole('button', { name: /Undo @MixedCase\.User/i });
     expect(undoBtn.closest('a')).toBeNull();

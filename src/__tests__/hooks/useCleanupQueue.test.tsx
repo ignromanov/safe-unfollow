@@ -137,8 +137,7 @@ describe('useCleanupQueue', () => {
 
     // Rotate oldest_nfb with Later (not persisted to marksDB)
     await act(async () => {
-      const outcome = await result.current.applyAction('oldest_nfb', 'later', 'queue');
-      expect(outcome).toBe('applied');
+      await result.current.applyAction('oldest_nfb', 'later', 'queue');
     });
     expect(result.current.currentCandidate?.username).toBe('mid_nfb');
     expect((await marksDB.getAllMarks()).size).toBe(0);
@@ -155,6 +154,9 @@ describe('useCleanupQueue', () => {
     expect(result.current.queueProcessedCount).toBe(3);
     expect(result.current.countsByState).toEqual({
       unfollowed: 1,
+      removed: 0,
+      followed: 0,
+      blocked: 0,
       kept: 1,
       gone: 1,
       total: 3,
@@ -200,7 +202,7 @@ describe('useCleanupQueue', () => {
     expect(result.current.currentCandidate?.username).toBe('mid_nfb');
   });
 
-  it('enforces the 10-free unfollow cap, emits quotaReached once, blocks the 11th unfollow, and allows Keep/Gone/Later at cap', async () => {
+  it('records every unfollow past the 10-free cap, emits quotaReached once, and never opens Pro from a mark', async () => {
     const accounts: AccountBadges[] = Array.from({ length: 15 }, (_, i) => ({
       username: `nfb_${String(i).padStart(2, '0')}`,
       badges: { following: OLD_FOLLOW_BASE + i * 60, notFollowingBack: true },
@@ -220,12 +222,11 @@ describe('useCleanupQueue', () => {
 
     await act(async () => {
       for (let i = 0; i < 9; i++) {
-        const res = await result.current.applyAction(
+        await result.current.applyAction(
           `nfb_${String(i).padStart(2, '0')}`,
           'unfollowed',
           'queue'
         );
-        expect(res).toBe('applied');
       }
     });
 
@@ -236,8 +237,7 @@ describe('useCleanupQueue', () => {
 
     // 10th unfollow hits the boundary and emits quotaReached(false) once
     await act(async () => {
-      const res = await result.current.applyAction('nfb_09', 'unfollowed', 'queue');
-      expect(res).toBe('applied');
+      await result.current.applyAction('nfb_09', 'unfollowed', 'queue');
     });
 
     expect(result.current.quota.usedToday).toBe(10);
@@ -246,30 +246,32 @@ describe('useCleanupQueue', () => {
     expect(mocks.quotaReached).toHaveBeenCalledWith(false);
     expect(mocks.openProSheet).not.toHaveBeenCalled();
 
-    // 11th unfollow returns blocked_quota, does NOT write to marksDB, opens ProSheet('quota'), does NOT re-emit quotaReached
+    // The 11th was already done in Instagram: it is recorded, and Pro is not pushed on top of it.
+    // The free cap gates opening the next profile in the queue (CleanupQueueCard), not the record.
     await act(async () => {
-      const res = await result.current.applyAction('nfb_10', 'unfollowed', 'list');
-      expect(res).toBe('blocked_quota');
+      await result.current.applyAction('nfb_10', 'unfollowed', 'list');
     });
 
-    expect(mocks.openProSheet).toHaveBeenCalledTimes(1);
-    expect(mocks.openProSheet).toHaveBeenCalledWith('quota', undefined, 10);
+    expect(mocks.openProSheet).not.toHaveBeenCalled();
     expect(mocks.quotaReached).toHaveBeenCalledTimes(1);
-    const marksAfterBlock = await marksDB.getAllMarks();
-    expect(marksAfterBlock.has('nfb_10')).toBe(false);
-    expect(marksAfterBlock.size).toBe(10);
+    expect(result.current.quota.usedToday).toBe(11);
+    const marksAfterCap = await marksDB.getAllMarks();
+    expect(marksAfterCap.get('nfb_10')?.state).toBe('unfollowed');
 
-    // Keep, Gone, and Later still succeed at 10/10 without opening ProSheet
+    // Every other answer is recorded too, and none of them spends the pace.
     await act(async () => {
-      expect(await result.current.applyAction('nfb_11', 'kept', 'list')).toBe('applied');
-      expect(await result.current.applyAction('nfb_12', 'gone', 'list')).toBe('applied');
-      expect(await result.current.applyAction('nfb_13', 'later', 'queue')).toBe('applied');
+      await result.current.applyAction('nfb_11', 'kept', 'list');
+      await result.current.applyAction('nfb_12', 'gone', 'list');
+      await result.current.applyAction('nfb_13', 'blocked', 'list');
+      await result.current.applyAction('nfb_14', 'later', 'queue');
     });
 
-    expect(mocks.openProSheet).toHaveBeenCalledTimes(1);
+    expect(mocks.openProSheet).not.toHaveBeenCalled();
+    expect(result.current.quota.usedToday).toBe(11);
     const marksAfterNonQuota = await marksDB.getAllMarks();
     expect(marksAfterNonQuota.get('nfb_11')?.state).toBe('kept');
     expect(marksAfterNonQuota.get('nfb_12')?.state).toBe('gone');
+    expect(marksAfterNonQuota.get('nfb_13')?.state).toBe('blocked');
   });
 
   it('uses young-account 5/20 limits and emits quotaReached(true) when earliest follow is under 180 days old', async () => {
@@ -297,9 +299,7 @@ describe('useCleanupQueue', () => {
 
     await act(async () => {
       for (let i = 0; i < 5; i++) {
-        expect(await result.current.applyAction(`young_${i}`, 'unfollowed', 'queue')).toBe(
-          'applied'
-        );
+        await result.current.applyAction(`young_${i}`, 'unfollowed', 'queue');
       }
     });
 
@@ -308,14 +308,13 @@ describe('useCleanupQueue', () => {
     expect(mocks.quotaReached).toHaveBeenCalledWith(true);
 
     await act(async () => {
-      expect(await result.current.applyAction('young_5', 'unfollowed', 'queue')).toBe(
-        'blocked_quota'
-      );
+      await result.current.applyAction('young_5', 'unfollowed', 'queue');
     });
-    expect(mocks.openProSheet).toHaveBeenCalledWith('quota', undefined, 5);
+    expect(result.current.quota.usedToday).toBe(6);
+    expect(mocks.openProSheet).not.toHaveBeenCalled();
   });
 
-  it('allows Pro past 10, prompts once on the 41st mark, and allows the 42nd after confirmAbovePace', async () => {
+  it('lets Pro record past 10 and 40, and remembers a confirmation to go past the pace for today', async () => {
     mocks.isUnlocked = true;
     const accounts: AccountBadges[] = Array.from({ length: 45 }, (_, i) => ({
       username: `pro_user_${String(i).padStart(2, '0')}`,
@@ -337,50 +336,34 @@ describe('useCleanupQueue', () => {
 
     await act(async () => {
       for (let i = 0; i < 40; i++) {
-        const res = await result.current.applyAction(
+        await result.current.applyAction(
           `pro_user_${String(i).padStart(2, '0')}`,
           'unfollowed',
           'queue'
         );
-        expect(res).toBe('applied');
       }
     });
 
     expect(result.current.quota.usedToday).toBe(40);
-    expect(result.current.pacePromptTarget).toBeNull();
+    expect(result.current.quota.isAtOrAbovePace).toBe(true);
+    expect(result.current.paceConfirmedToday).toBe(false);
     expect(mocks.openProSheet).not.toHaveBeenCalled();
 
-    // 41st mark prompts instead of writing
+    // The 41st is recorded: the pace question comes before the next profile, not after it.
     await act(async () => {
-      const res = await result.current.applyAction('pro_user_40', 'unfollowed', 'queue');
-      expect(res).toBe('prompt_pace');
+      await result.current.applyAction('pro_user_40', 'unfollowed', 'queue');
     });
-
-    expect(result.current.pacePromptTarget).toEqual({
-      username: 'pro_user_40',
-      source: 'queue',
-    });
-    expect((await marksDB.getAllMarks()).has('pro_user_40')).toBe(false);
-
-    // Confirm saves the 41st mark and lets the 42nd proceed without re-prompting
-    await act(async () => {
-      await result.current.confirmAbovePace();
-    });
-
-    expect(result.current.pacePromptTarget).toBeNull();
-    expect(result.current.quota.usedToday).toBe(41);
     expect((await marksDB.getAllMarks()).get('pro_user_40')?.state).toBe('unfollowed');
+    expect(result.current.quota.usedToday).toBe(41);
 
-    await act(async () => {
-      const res = await result.current.applyAction('pro_user_41', 'unfollowed', 'queue');
-      expect(res).toBe('applied');
+    act(() => {
+      result.current.confirmAbovePace();
     });
-
-    expect(result.current.pacePromptTarget).toBeNull();
-    expect(result.current.quota.usedToday).toBe(42);
+    expect(result.current.paceConfirmedToday).toBe(true);
+    expect(localStorage.getItem('su-cleanup-above-pace-day')).not.toBeNull();
   });
 
-  it('supports cancelAbovePace, stopForToday/resumeToday, and dismissible platform notices', async () => {
+  it('supports stopForToday/resumeToday, and dismissible platform notices', async () => {
     mocks.isUnlocked = true;
     const originalUA = navigator.userAgent;
     Object.defineProperty(navigator, 'userAgent', {
@@ -429,41 +412,22 @@ describe('useCleanupQueue', () => {
       expect(result.current.stoppedForToday).toBe(false);
       expect(result.current.isExpanded).toBe(true);
 
-      // Cancel above pace leaves 41st account unmarked
-      await act(async () => {
-        for (let i = 0; i < 40; i++) {
-          await result.current.applyAction(`acct_${i}`, 'unfollowed', 'queue');
-        }
-        expect(await result.current.applyAction('acct_40', 'unfollowed', 'queue')).toBe(
-          'prompt_pace'
-        );
-      });
-
-      act(() => {
-        result.current.cancelAbovePace();
-      });
-      expect(result.current.pacePromptTarget).toBeNull();
-      expect((await marksDB.getAllMarks()).has('acct_40')).toBe(false);
-
-      // Re-trigger pace prompt and arm a pending return, then stopForToday() clears both
-      await act(async () => {
-        expect(await result.current.applyAction('acct_40', 'unfollowed', 'queue')).toBe(
-          'prompt_pace'
-        );
-      });
+      // A pending return question is cleared by stopForToday()
       act(() => {
         result.current.notifyProfileOpened('acct_41', 'queue');
         setVisibilityState('hidden');
         setVisibilityState('visible');
       });
-      expect(result.current.pacePromptTarget).toEqual({ username: 'acct_40', source: 'queue' });
-      expect(result.current.pendingReturn).toEqual({ username: 'acct_41', source: 'queue' });
+      expect(result.current.pendingReturn).toEqual({
+        username: 'acct_41',
+        source: 'queue',
+        relation: { following: true, followers: false },
+      });
 
       act(() => {
         result.current.stopForToday();
       });
       expect(result.current.stoppedForToday).toBe(true);
-      expect(result.current.pacePromptTarget).toBeNull();
       expect(result.current.pendingReturn).toBeNull();
     } finally {
       Object.defineProperty(navigator, 'userAgent', {
@@ -473,7 +437,7 @@ describe('useCleanupQueue', () => {
     }
   });
 
-  it('sets quotaGateDismissed via resumeToday at free cap and resets it when quota drops below cap', async () => {
+  it('keeps the free cap in force after Open queue, and an undo frees the slot', async () => {
     const accounts: AccountBadges[] = Array.from({ length: 12 }, (_, i) => ({
       username: `cap_${String(i).padStart(2, '0')}`,
       badges: { following: OLD_FOLLOW_BASE + i * 60, notFollowingBack: true },
@@ -502,7 +466,6 @@ describe('useCleanupQueue', () => {
     });
 
     expect(result.current.quota.isFreeQuotaReached).toBe(true);
-    expect(result.current.quotaGateDismissed).toBe(false);
 
     // Come back tomorrow -> Done for today -> Open queue
     act(() => {
@@ -515,23 +478,15 @@ describe('useCleanupQueue', () => {
     });
     expect(result.current.stoppedForToday).toBe(false);
     expect(result.current.isExpanded).toBe(true);
-    expect(result.current.quotaGateDismissed).toBe(true);
+    // Reopening does not lift the cap: the card shows the gate again instead of the next profile.
+    expect(result.current.quota.isFreeQuotaReached).toBe(true);
 
-    // Keep still works and Unfollowed is still blocked -> openProSheet('quota', undefined, 10)
-    await act(async () => {
-      expect(await result.current.applyAction('cap_10', 'kept', 'queue')).toBe('applied');
-      expect(await result.current.applyAction('cap_11', 'unfollowed', 'queue')).toBe(
-        'blocked_quota'
-      );
-    });
-    expect(mocks.openProSheet).toHaveBeenCalledWith('quota', undefined, 10);
-
-    // Undoing an unfollow drops below cap and resets quotaGateDismissed
+    // Undoing an unfollow frees a slot
     await act(async () => {
       await result.current.undoMark('cap_09');
     });
     expect(result.current.quota.isFreeQuotaReached).toBe(false);
-    expect(result.current.quotaGateDismissed).toBe(false);
+    expect(result.current.quota.freeRemaining).toBe(1);
   });
 
   it('treats dateZones: null as undated (followedAtSeconds: null and isYoungAccount: false)', async () => {
@@ -611,7 +566,7 @@ describe('useCleanupQueue', () => {
       expect(result.current.quota.usedToday).toBe(0);
       expect(result.current.quota.isFreeQuotaReached).toBe(false);
       expect(result.current.stoppedForToday).toBe(false);
-      expect(result.current.quotaGateDismissed).toBe(false);
+      expect(result.current.paceConfirmedToday).toBe(false);
     } finally {
       vi.useRealTimers();
     }
@@ -650,7 +605,7 @@ describe('useCleanupQueue', () => {
 
     // Armed via list click -> hidden -> visible opens pendingReturn
     act(() => {
-      result.current.notifyProfileOpened('alice', 'list');
+      result.current.notifyProfileOpened('alice', 'list', { following: false, followers: true });
     });
     expect(result.current.pendingReturn).toBeNull();
 
@@ -662,7 +617,11 @@ describe('useCleanupQueue', () => {
     act(() => {
       setVisibilityState('visible');
     });
-    expect(result.current.pendingReturn).toEqual({ username: 'alice', source: 'list' });
+    expect(result.current.pendingReturn).toEqual({
+      username: 'alice',
+      source: 'list',
+      relation: { following: false, followers: true },
+    });
 
     // Answering clears pendingReturn
     await act(async () => {
@@ -683,7 +642,11 @@ describe('useCleanupQueue', () => {
       window.dispatchEvent(new Event('blur'));
       window.dispatchEvent(new Event('focus'));
     });
-    expect(result.current.pendingReturn).toEqual({ username: 'bob', source: 'queue' });
+    expect(result.current.pendingReturn).toEqual({
+      username: 'bob',
+      source: 'queue',
+      relation: { following: true, followers: false },
+    });
 
     act(() => {
       result.current.dismissReturn();
@@ -729,6 +692,9 @@ describe('useCleanupQueue', () => {
     const [firstCounts, firstVisitId, firstSeq] = mocks.markSummary.mock.calls[0]!;
     expect(firstCounts).toEqual({
       unfollowed: 1,
+      removed: 0,
+      followed: 0,
+      blocked: 0,
       kept: 1,
       gone: 0,
       later: 1,
@@ -750,6 +716,9 @@ describe('useCleanupQueue', () => {
     const [secondCounts, secondVisitId, secondSeq] = mocks.markSummary.mock.calls[1]!;
     expect(secondCounts).toEqual({
       unfollowed: 1,
+      removed: 0,
+      followed: 0,
+      blocked: 0,
       kept: 1,
       gone: 1,
       later: 1,

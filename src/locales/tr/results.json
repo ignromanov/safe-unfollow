@@ -311,24 +311,25 @@
     "quota": {
       "usedOfPace": "Bugün {{used}} / {{pace}}",
       "freeLeft": "{{remaining}} ücretsiz kaldı",
-      "recommendedPace": "Önerilen tempo",
+      "proNoCap": "Pro ile günlük sınır yok",
       "unlockWithPro": "Pro ile {{extra}} tane daha açılır",
-      "paceDisclaimer": "{{pace}} önerilen günlük tempodur, Instagram sınırı değildir. «Kalsın» ve «Hesap yok» işaretleri sayılmaz.",
+      "paceDisclaimer": "{{pace}} önerilen günlük tempodur, Instagram sınırı değildir. Yalnızca takipten çıkmalar sayılır.",
       "youngAccountNotice": "Hesabın yeni görünüyor: bu dosyadaki en eski takip 6 aydan yeni olduğu için önerilen tempo günde {{pace}}, bunun {{freeLimit}} tanesi ücretsiz."
     },
     "queue": {
       "heading": "Temizlik sırası",
-      "compactSummary": "{{processed}} / {{total}} • {{status}}",
       "startButton": "Tek tek başla",
       "collapse": "Daralt",
       "position": "{{position}} / {{total}}",
-      "followingSinceNotBack": "Takip başlangıcı: {{date}} • geri takip etmiyor",
-      "notFollowingBackOnly": "Geri takip etmiyor",
-      "undo": "@{{username}} geri al"
+      "undo": "@{{username}} geri al",
+      "undoShort": "Geri al"
     },
     "actions": {
       "openInInstagram": "Instagram'da aç",
       "unfollowed": "Takipten çıktım",
+      "removed": "Takipçiden çıkardım",
+      "followed": "Takip ettim",
+      "blocked": "Engelledim",
       "keep": "Kalsın",
       "later": "Sonra",
       "accountGone": "Hesap yok"
@@ -348,10 +349,9 @@
       "title": "Tüm {{total}} hesap incelendi"
     },
     "returnSheet": {
-      "title": "@{{username}} için ne yaptın?",
+      "title": "<handle>@{{username}}</handle> için ne yaptın?",
       "quotaFree": "Bugün {{used}} / {{pace}} · {{remaining}} ücretsiz kaldı",
-      "quotaReached": "Bugün {{used}} / {{limit}} ücretsiz takipten çıkma işareti kullanıldı. «Kalsın» ve «Hesap yok» hâlâ çalışır.",
-      "quotaPro": "Bugün {{used}} / {{pace}} · Önerilen tempo"
+      "quotaReached": "Bugün {{used}} / {{limit}} ücretsiz takipten çıkma. İşaretlerin yine kaydedilir; sıra yarın ya da Pro ile devam eder."
     },
     "paceDialog": {
       "title": "Bu önerilen temponun üzerinde",
@@ -365,9 +365,11 @@
       "dismiss": "Uyarıyı kapat"
     },
     "listBar": {
-      "hideMarked": "İşaretlileri gizle ({{count}})",
       "showMarked": "İşaretlileri göster ({{count}})",
       "unfollowedCount": "{{count}} takipten çıkıldı",
+      "removedCount": "{{count}} takipçi çıkarıldı",
+      "followedCount": "{{count}} takip edildi",
+      "blockedCount": "{{count}} engellendi",
       "keptCount": "{{count}} kalsın",
       "goneCount": "{{count}} hesap yok"
     }

@@ -2,7 +2,22 @@ export const MARKS_DATABASE = 'safeunfollow-marks-v1';
 export const MARKS_STORE = 'marks';
 const MARKS_DB_VERSION = 1;
 
-export type CleanupMarkState = 'unfollowed' | 'kept' | 'gone';
+/**
+ * What the reader says they did. `unfollowed`, `removed` (removed them as a follower), `followed`
+ * and `blocked` are Instagram actions the reader took themselves; `kept` and `gone` are decisions
+ * about the row. Only `unfollowed` spends the daily pace (`quota.ts`).
+ */
+export type CleanupMarkState = 'unfollowed' | 'removed' | 'followed' | 'blocked' | 'kept' | 'gone';
+
+/** Display and count order, shared by the list bar, the summary card and telemetry. */
+export const CLEANUP_MARK_STATES: readonly CleanupMarkState[] = [
+  'unfollowed',
+  'removed',
+  'followed',
+  'blocked',
+  'kept',
+  'gone',
+];
 
 export interface CleanupMarkRecord {
   username: string;

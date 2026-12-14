@@ -9,7 +9,6 @@ import {
   YOUNG_PACE,
   computeDailyQuotaSnapshot,
   countUnfollowedToday,
-  evaluateUnfollowAttempt,
   isYoungAccountFromEarliestFollow,
 } from '@/lib/cleanup/quota';
 
@@ -111,6 +110,9 @@ describe('quota', () => {
         makeMark('u1', 'unfollowed', todayNoon),
         makeMark('u2', 'unfollowed', todayNoon - 60_000),
         makeMark('k1', 'kept', todayNoon),
+        makeMark('r1', 'removed', todayNoon),
+        makeMark('f1', 'followed', todayNoon),
+        makeMark('b1', 'blocked', todayNoon),
         makeMark('g1', 'gone', todayNoon),
         makeMark('old1', 'unfollowed', yesterdayNoon),
         makeMark('old2', 'unfollowed', yesterdayNoon - 86_400_000),
@@ -120,7 +122,7 @@ describe('quota', () => {
     });
   });
 
-  describe('computeDailyQuotaSnapshot and evaluateUnfollowAttempt', () => {
+  describe('computeDailyQuotaSnapshot', () => {
     it('computes 10/40 standard free snapshot (usedToday = 4 -> freeRemaining = 6, proExtraCount = 30)', () => {
       const marks = new Map<string, CleanupMarkRecord>([
         makeMark('u1', 'unfollowed', todayNoon),
@@ -128,6 +130,9 @@ describe('quota', () => {
         makeMark('u3', 'unfollowed', todayNoon),
         makeMark('u4', 'unfollowed', todayNoon),
         makeMark('k1', 'kept', todayNoon),
+        makeMark('r1', 'removed', todayNoon),
+        makeMark('f1', 'followed', todayNoon),
+        makeMark('b1', 'blocked', todayNoon),
         makeMark('old', 'unfollowed', yesterdayNoon),
       ]);
 
@@ -149,10 +154,9 @@ describe('quota', () => {
         isFreeQuotaReached: false,
         isAtOrAbovePace: false,
       });
-      expect(evaluateUnfollowAttempt(snapshot, false)).toBe('allow');
     });
 
-    it('blocks free users once 10/10 is reached', () => {
+    it('marks the free quota reached at 10/10', () => {
       const marks = new Map<string, CleanupMarkRecord>(
         Array.from({ length: 10 }, (_, i) => makeMark(`u${i}`, 'unfollowed', todayNoon))
       );
@@ -169,8 +173,6 @@ describe('quota', () => {
       expect(snapshot.proExtraCount).toBe(30);
       expect(snapshot.isFreeQuotaReached).toBe(true);
       expect(snapshot.isAtOrAbovePace).toBe(false);
-      expect(evaluateUnfollowAttempt(snapshot, false)).toBe('block_free_quota');
-      expect(evaluateUnfollowAttempt(snapshot, true)).toBe('block_free_quota');
     });
 
     it('uses 5/20 limits for young accounts', () => {
@@ -187,7 +189,6 @@ describe('quota', () => {
       expect(under.recommendedPace).toBe(20);
       expect(under.freeRemaining).toBe(2);
       expect(under.proExtraCount).toBe(15);
-      expect(evaluateUnfollowAttempt(under, false)).toBe('allow');
 
       const marksReached = new Map<string, CleanupMarkRecord>(
         Array.from({ length: 5 }, (_, i) => makeMark(`u${i}`, 'unfollowed', todayNoon))
@@ -199,10 +200,9 @@ describe('quota', () => {
         nowMs: todayNoon,
       });
       expect(reached.isFreeQuotaReached).toBe(true);
-      expect(evaluateUnfollowAttempt(reached, false)).toBe('block_free_quota');
     });
 
-    it('allows Pro users past 10 without free-quota block and asks once at recommended pace (40 / 20)', () => {
+    it('never reaches the free quota for Pro and flags the recommended pace (40 / 20)', () => {
       const below40Marks = new Map<string, CleanupMarkRecord>(
         Array.from({ length: 25 }, (_, i) => makeMark(`u${i}`, 'unfollowed', todayNoon))
       );
@@ -214,7 +214,6 @@ describe('quota', () => {
       });
       expect(below40.isFreeQuotaReached).toBe(false);
       expect(below40.isAtOrAbovePace).toBe(false);
-      expect(evaluateUnfollowAttempt(below40, false)).toBe('allow');
 
       const at40Marks = new Map<string, CleanupMarkRecord>(
         Array.from({ length: 40 }, (_, i) => makeMark(`u${i}`, 'unfollowed', todayNoon))
@@ -227,8 +226,6 @@ describe('quota', () => {
       });
       expect(at40.isFreeQuotaReached).toBe(false);
       expect(at40.isAtOrAbovePace).toBe(true);
-      expect(evaluateUnfollowAttempt(at40, false)).toBe('confirm_above_pace');
-      expect(evaluateUnfollowAttempt(at40, true)).toBe('allow');
 
       const youngProAt20Marks = new Map<string, CleanupMarkRecord>(
         Array.from({ length: 20 }, (_, i) => makeMark(`u${i}`, 'unfollowed', todayNoon))
@@ -240,8 +237,6 @@ describe('quota', () => {
         nowMs: todayNoon,
       });
       expect(youngProAt20.isAtOrAbovePace).toBe(true);
-      expect(evaluateUnfollowAttempt(youngProAt20, false)).toBe('confirm_above_pace');
-      expect(evaluateUnfollowAttempt(youngProAt20, true)).toBe('allow');
     });
   });
 });

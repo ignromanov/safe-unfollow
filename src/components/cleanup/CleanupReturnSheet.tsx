@@ -8,10 +8,11 @@ import type {
   CleanupTriggerSource,
   PendingReturnTarget,
 } from '@/hooks/useCleanupQueue';
+import { instagramActionsFor } from '@/lib/cleanup/actions';
 import type { DailyQuotaSnapshot } from '@/lib/cleanup/quota';
 
-/** Invisible separator to wrap @username in translate="no" regardless of word order. */
-const HANDLE_SLOT = String.fromCodePoint(0x2063);
+import { ACTION_ICONS, ACTION_LABEL_KEYS } from './cleanup-copy';
+import { HandleText } from './cleanup-ui';
 
 export interface CleanupReturnSheetProps {
   pendingReturn: PendingReturnTarget | null;
@@ -20,25 +21,30 @@ export interface CleanupReturnSheetProps {
   onDismiss: () => void;
 }
 
-function ReturnTitle({ username }: { username: string }) {
+function useQuotaCaption(quota: DailyQuotaSnapshot): string {
   const { t } = useTranslation('results');
-  const [before = '', after = ''] = t('cleanup.returnSheet.title', { username: HANDLE_SLOT }).split(
-    HANDLE_SLOT
-  );
-  const endsWithAt = before.endsWith('@');
-  const cleanBefore = endsWithAt ? before.slice(0, -1) : before;
-
-  return (
-    <>
-      {cleanBefore}
-      <span translate="no" dir="ltr" className="break-all">
-        {endsWithAt ? `@${username}` : username}
-      </span>
-      {after}
-    </>
-  );
+  if (quota.isPro) {
+    return `${t('cleanup.quota.usedOfPace', { used: quota.usedToday, pace: quota.recommendedPace })} · ${t('cleanup.quota.proNoCap')}`;
+  }
+  if (quota.isFreeQuotaReached) {
+    return t('cleanup.returnSheet.quotaReached', {
+      used: quota.freeLimit,
+      limit: quota.freeLimit,
+    });
+  }
+  return t('cleanup.returnSheet.quotaFree', {
+    used: quota.usedToday,
+    pace: quota.recommendedPace,
+    remaining: quota.freeRemaining,
+  });
 }
 
+/**
+ * "What did you do with @name?" after the reader comes back from a profile. It offers only
+ * what Instagram lets you do with that account (unfollow someone you follow, remove a follower,
+ * follow someone you don't), then the decisions (keep, later), then the rare ones (blocked, gone).
+ * Every answer is recorded: the daily pace gates the queue, never the record.
+ */
 export function CleanupReturnSheet({
   pendingReturn,
   quota,
@@ -46,88 +52,91 @@ export function CleanupReturnSheet({
   onDismiss,
 }: CleanupReturnSheetProps) {
   const { t } = useTranslation('results');
+  const quotaCaption = useQuotaCaption(quota);
 
-  if (pendingReturn === null) {
-    return null;
-  }
+  if (pendingReturn === null) return null;
 
-  const quotaCaption = quota.isPro
-    ? t('cleanup.returnSheet.quotaPro', {
-        used: quota.usedToday,
-        pace: quota.recommendedPace,
-      })
-    : quota.isFreeQuotaReached
-      ? t('cleanup.returnSheet.quotaReached', {
-          used: quota.freeLimit,
-          limit: quota.freeLimit,
-        })
-      : t('cleanup.returnSheet.quotaFree', {
-          used: quota.usedToday,
-          pace: quota.recommendedPace,
-          remaining: quota.freeRemaining,
-        });
+  const { username, source, relation } = pendingReturn;
+  const instagramActions = instagramActionsFor(relation);
+  const answer = (action: CleanupAction) => onAction(username, action, source);
+  const showsQuota = relation.following;
 
   return (
     <ExportSheet
       open={true}
+      focusSheetOnOpen
       onOpenChange={open => {
         if (!open) onDismiss();
       }}
     >
-      <div className="flex flex-col gap-4">
-        <div
-          className="mx-auto -mt-2 h-1 w-9 rounded-full bg-border sm:hidden"
-          aria-hidden="true"
-        />
-
-        <DialogHeader className="pe-8 text-start">
-          <DialogTitle className="font-display text-lg font-bold leading-snug text-foreground">
-            <ReturnTitle username={pendingReturn.username} />
+      <div className="flex flex-col gap-5">
+        <DialogHeader className="gap-1.5 pe-8 text-start">
+          <DialogTitle className="font-display text-xl leading-7 font-extrabold [overflow-wrap:anywhere]">
+            <HandleText text={t('cleanup.returnSheet.title', { username })} />
           </DialogTitle>
-          <DialogDescription className="text-sm tabular-nums text-muted-foreground">
-            {quotaCaption}
+          <DialogDescription className="text-sm leading-relaxed tabular-nums">
+            {showsQuota ? quotaCaption : t('cleanup.disclosure')}
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-2">
-          <Button
-            type="button"
-            size="lg"
-            onClick={() => onAction(pendingReturn.username, 'unfollowed', pendingReturn.source)}
-            className="min-h-12 w-full rounded-2xl touch-manipulation"
-          >
-            {t('cleanup.actions.unfollowed')}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            onClick={() => onAction(pendingReturn.username, 'kept', pendingReturn.source)}
-            className="min-h-12 w-full rounded-2xl touch-manipulation"
-          >
-            {t('cleanup.actions.keep')}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="lg"
-            onClick={() => onAction(pendingReturn.username, 'later', pendingReturn.source)}
-            className="min-h-12 w-full rounded-2xl text-muted-foreground touch-manipulation"
-          >
-            {t('cleanup.actions.later')}
-          </Button>
-          <button
-            type="button"
-            onClick={() => onAction(pendingReturn.username, 'gone', pendingReturn.source)}
-            className="inline-flex min-h-11 cursor-pointer items-center justify-center self-center rounded-xl px-3 text-xs font-medium text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground touch-manipulation focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/80"
-          >
-            {t('cleanup.actions.accountGone')}
-          </button>
+          {instagramActions.map(action => {
+            const Icon = ACTION_ICONS[action];
+            return (
+              <Button
+                key={action}
+                type="button"
+                size="lg"
+                variant={instagramActions.length === 1 ? 'default' : 'outline'}
+                onClick={() => answer(action)}
+                className="w-full"
+              >
+                <Icon aria-hidden="true" />
+                {t(ACTION_LABEL_KEYS[action])}
+              </Button>
+            );
+          })}
+
+          <div className="grid grid-cols-2 gap-2">
+            <Button type="button" variant="outline" size="lg" onClick={() => answer('kept')}>
+              {t(ACTION_LABEL_KEYS.kept)}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="lg"
+              onClick={() => answer('later')}
+              className="text-muted-foreground"
+            >
+              {t(ACTION_LABEL_KEYS.later)}
+            </Button>
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-1">
+            {(['blocked', 'gone'] as const).map(action => {
+              const Icon = ACTION_ICONS[action];
+              return (
+                <Button
+                  key={action}
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => answer(action)}
+                  className="font-medium text-muted-foreground"
+                >
+                  <Icon aria-hidden="true" />
+                  {t(ACTION_LABEL_KEYS[action])}
+                </Button>
+              );
+            })}
+          </div>
         </div>
 
-        <p className="text-center text-xs leading-relaxed text-muted-foreground">
-          {t('cleanup.disclosure')}
-        </p>
+        {showsQuota && (
+          <p className="text-center text-xs leading-relaxed text-muted-foreground">
+            {t('cleanup.disclosure')}
+          </p>
+        )}
       </div>
     </ExportSheet>
   );

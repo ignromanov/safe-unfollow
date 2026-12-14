@@ -3,17 +3,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DateZones, RelationshipSkew } from '@/core/types';
 import { useProExport } from '@/hooks/useProExport';
 import {
+  CLEANUP_MARK_STATES,
   formatLocalDayKey,
   marksDB,
   normalizeHandle,
   type CleanupMarkRecord,
   type CleanupMarkState,
 } from '@/lib/cleanup/marks-db';
+import { QUEUE_RELATION, type CleanupRelation } from '@/lib/cleanup/actions';
 import { isEmbeddedInAppBrowser, isIOSDevice } from '@/lib/cleanup/platform-notices';
 import {
   computeDailyQuotaSnapshot,
   countUnfollowedToday,
-  evaluateUnfollowAttempt,
   isYoungAccountFromEarliestFollow,
   type DailyQuotaSnapshot,
 } from '@/lib/cleanup/quota';
@@ -24,7 +25,6 @@ import {
 } from '@/lib/cleanup/username-index';
 import type { StringColumnReader } from '@/lib/indexeddb/bitset';
 import { indexedDBService } from '@/lib/indexeddb/indexeddb-service';
-import { openProSheet } from '@/lib/pro/pro-sheet-opener';
 import { cleanupTelemetry, type CleanupSessionCounts } from '@/lib/stats/cleanup-events';
 import { currentFilterSessionId } from '@/lib/stats/filter-session';
 
@@ -40,6 +40,8 @@ export interface QueueCandidateItem {
 export interface PendingReturnTarget {
   username: string;
   source: CleanupTriggerSource;
+  /** Decides which Instagram actions the return sheet offers. */
+  relation: CleanupRelation;
 }
 
 export interface UseCleanupQueueOptions {
@@ -49,12 +51,7 @@ export interface UseCleanupQueueOptions {
   dateZones: DateZones | null;
 }
 
-export interface CleanupCountsByState {
-  unfollowed: number;
-  kept: number;
-  gone: number;
-  total: number;
-}
+export type CleanupCountsByState = Record<CleanupMarkState, number> & { total: number };
 
 export interface CleanupPlatformNotices {
   showInAppBrowser: boolean;
@@ -78,20 +75,29 @@ export interface UseCleanupQueueResult {
   isExpanded: boolean;
   setIsExpanded: (next: boolean) => void;
   stoppedForToday: boolean;
-  quotaGateDismissed: boolean;
+  /** Pro crossed the recommended pace today and chose to continue. */
+  paceConfirmedToday: boolean;
   stopForToday: () => void;
   resumeToday: () => void;
   pendingReturn: PendingReturnTarget | null;
   dismissReturn: () => void;
-  pacePromptTarget: { username: string; source: CleanupTriggerSource } | null;
-  confirmAbovePace: () => Promise<void>;
-  cancelAbovePace: () => void;
-  notifyProfileOpened: (username: string, source: CleanupTriggerSource) => void;
+  /** Pro only: continue past the recommended pace for the rest of today. */
+  confirmAbovePace: () => void;
+  notifyProfileOpened: (
+    username: string,
+    source: CleanupTriggerSource,
+    relation?: CleanupRelation
+  ) => void;
+  /**
+   * Records what the reader did. Never refused: the account was already acted on in Instagram,
+   * and a list that forgets it would be wrong. The daily pace gates opening the next profile in
+   * the queue instead (`CleanupQueueCard`).
+   */
   applyAction: (
     username: string,
     action: CleanupAction,
     source: CleanupTriggerSource
-  ) => Promise<'applied' | 'blocked_quota' | 'prompt_pace'>;
+  ) => Promise<void>;
   undoMark: (username: string) => Promise<void>;
   notices: CleanupPlatformNotices;
 }
@@ -104,6 +110,7 @@ interface OrderedCandidate {
 interface ArmedReturnState {
   username: string;
   source: CleanupTriggerSource;
+  relation: CleanupRelation;
   sawHidden: boolean;
   sawBlur: boolean;
 }
@@ -129,6 +136,9 @@ const EMPTY_CANDIDATES: readonly OrderedCandidate[] = [];
 function freshSessionCounts(): CleanupSessionCounts {
   return {
     unfollowed: 0,
+    removed: 0,
+    followed: 0,
+    blocked: 0,
     kept: 0,
     gone: 0,
     later: 0,
@@ -200,22 +210,21 @@ function deriveMarkedSummary(
   knownIndices: ReadonlyMap<string, number>
 ): { markedIndices: ReadonlySet<number>; countsByState: CleanupCountsByState } {
   const indices = new Set<number>();
-  let unfollowed = 0;
-  let kept = 0;
-  let gone = 0;
+  const counts = Object.fromEntries(CLEANUP_MARK_STATES.map(state => [state, 0])) as Record<
+    CleanupMarkState,
+    number
+  >;
 
   for (const [username, record] of marks) {
     const idx = knownIndices.get(username);
     if (idx === undefined) continue;
     indices.add(idx);
-    if (record.state === 'unfollowed') unfollowed++;
-    else if (record.state === 'kept') kept++;
-    else if (record.state === 'gone') gone++;
+    if (record.state in counts) counts[record.state] += 1;
   }
 
   return {
     markedIndices: indices,
-    countsByState: { unfollowed, kept, gone, total: indices.size },
+    countsByState: { ...counts, total: indices.size },
   };
 }
 
@@ -288,17 +297,16 @@ function recordSessionAction(
   action: CleanupAction,
   source: CleanupTriggerSource
 ): void {
-  if (action === 'unfollowed') counts.unfollowed += 1;
-  else if (action === 'kept') counts.kept += 1;
-  else if (action === 'gone') counts.gone += 1;
-  else counts.later += 1;
+  counts[action] += 1;
 
   if (source === 'queue') counts.fromQueue += 1;
   else counts.fromList += 1;
 }
 
 function flushSignature(counts: CleanupSessionCounts): string {
-  return `${counts.unfollowed}:${counts.kept}:${counts.gone}:${counts.later}:${counts.fromQueue}:${counts.fromList}`;
+  return [...CLEANUP_MARK_STATES, 'later', 'fromQueue', 'fromList']
+    .map(key => counts[key as keyof CleanupSessionCounts])
+    .join(':');
 }
 
 export function useCleanupQueue({
@@ -322,13 +330,9 @@ export function useCleanupQueue({
   const [hideProcessed, setHideProcessed] = useState(true);
   const [isExpanded, setIsExpanded] = useState(false);
   const [stoppedForToday, setStoppedForToday] = useState(false);
-  const [quotaGateDismissed, setQuotaGateDismissed] = useState(false);
+  const [paceConfirmedToday, setPaceConfirmedToday] = useState(false);
   const [lastMarkedUsername, setLastMarkedUsername] = useState<string | null>(null);
   const [pendingReturn, setPendingReturn] = useState<PendingReturnTarget | null>(null);
-  const [pacePromptTarget, setPacePromptTarget] = useState<{
-    username: string;
-    source: CleanupTriggerSource;
-  } | null>(null);
   const [showInAppBrowser, setShowInAppBrowser] = useState(false);
   const [showIosStorage, setShowIosStorage] = useState(false);
 
@@ -344,9 +348,7 @@ export function useCleanupQueue({
   const quotaReachedEmittedRef = useRef(false);
   const laterSeqRef = useRef(0);
   const armedReturnRef = useRef<ArmedReturnState | null>(null);
-  const pacePromptRef = useRef<{ username: string; source: CleanupTriggerSource } | null>(null);
   const currentCandidateRef = useRef<QueueCandidateItem | null>(null);
-  const quotaRef = useRef<DailyQuotaSnapshot | null>(null);
 
   // Telemetry accumulator refs (cumulative per visit, zero usernames).
   const sessionCountsRef = useRef<CleanupSessionCounts>(freshSessionCounts());
@@ -380,7 +382,6 @@ export function useCleanupQueue({
       }),
     [marks, isPro, isYoungAccount, dayKey]
   );
-  quotaRef.current = quota;
 
   const { markedIndices, countsByState } = useMemo(
     () => deriveMarkedSummary(marks, knownIndices),
@@ -399,12 +400,6 @@ export function useCleanupQueue({
     [orderedCandidates, markedIndices, laterWeights, reader, hasFollowingZone]
   );
   currentCandidateRef.current = currentCandidate;
-
-  useEffect(() => {
-    if (!quota.isFreeQuotaReached) {
-      setQuotaGateDismissed(false);
-    }
-  }, [quota.isFreeQuotaReached]);
 
   // Roll over daily quota and "stopped for today" state automatically when local
   // midnight passes in an open tab (scheduled timer + wake-up check on focus/visibility).
@@ -438,7 +433,11 @@ export function useCleanupQueue({
     prevDayKeyRef.current = dayKey;
     quotaReachedEmittedRef.current = false;
     setStoppedForToday(marksRef.current.size > 0 && readStorageItem(STOPPED_DAY_KEY) === dayKey);
-    setQuotaGateDismissed(false);
+    // A confirmation to go past the pace is for one day only.
+    if (confirmedAbovePaceDayRef.current !== dayKey) {
+      confirmedAbovePaceDayRef.current = null;
+      setPaceConfirmedToday(false);
+    }
   }, [dayKey]);
 
   // Detect platform notices client-side only to avoid SSR hydration mismatches.
@@ -465,7 +464,6 @@ export function useCleanupQueue({
       knownIndicesRef.current = EMPTY_INDICES;
       readerRef.current = null;
       armedReturnRef.current = null;
-      pacePromptRef.current = null;
       setIsReady(false);
       setMarks(EMPTY_MARKS);
       setKnownIndices(EMPTY_INDICES);
@@ -475,9 +473,8 @@ export function useCleanupQueue({
       setLaterWeights(new Map());
       setLastMarkedUsername(null);
       setPendingReturn(null);
-      setPacePromptTarget(null);
+      setPaceConfirmedToday(false);
       setStoppedForToday(false);
-      setQuotaGateDismissed(false);
       setIsExpanded(false);
       return;
     }
@@ -487,10 +484,7 @@ export function useCleanupQueue({
     setLaterWeights(new Map());
     setLastMarkedUsername(null);
     setPendingReturn(null);
-    setPacePromptTarget(null);
-    setQuotaGateDismissed(false);
     armedReturnRef.current = null;
-    pacePromptRef.current = null;
     laterSeqRef.current = 0;
 
     loadCleanupData(fileHash)
@@ -508,6 +502,7 @@ export function useCleanupQueue({
           hasTodayUnfollows && readStorageItem(ABOVE_PACE_DAY_KEY) === currentDay
             ? currentDay
             : null;
+        setPaceConfirmedToday(confirmedAbovePaceDayRef.current !== null);
         quotaReachedEmittedRef.current = false;
 
         setMarks(loaded.marks);
@@ -530,7 +525,7 @@ export function useCleanupQueue({
 
   const flushMarkSummary = useCallback((checkpoint: boolean) => {
     const counts = sessionCountsRef.current;
-    const total = counts.unfollowed + counts.kept + counts.gone + counts.later;
+    const total = CLEANUP_MARK_STATES.reduce((sum, state) => sum + counts[state], counts.later);
     if (total === 0) return;
 
     const now = Date.now();
@@ -572,7 +567,11 @@ export function useCleanupQueue({
       const armed = armedReturnRef.current;
       if (!armed) return;
       armedReturnRef.current = null;
-      setPendingReturn({ username: armed.username, source: armed.source });
+      setPendingReturn({
+        username: armed.username,
+        source: armed.source,
+        relation: armed.relation,
+      });
     };
 
     const handleVisibilityChange = (): void => {
@@ -664,17 +663,25 @@ export function useCleanupQueue({
     []
   );
 
-  const notifyProfileOpened = useCallback((username: string, source: CleanupTriggerSource) => {
-    if (!isActiveRef.current) return;
-    const normalized = normalizeHandle(username);
-    if (!normalized) return;
-    armedReturnRef.current = {
-      username: normalized,
-      source,
-      sawHidden: false,
-      sawBlur: false,
-    };
-  }, []);
+  const notifyProfileOpened = useCallback(
+    (
+      username: string,
+      source: CleanupTriggerSource,
+      relation: CleanupRelation = QUEUE_RELATION
+    ) => {
+      if (!isActiveRef.current) return;
+      const normalized = normalizeHandle(username);
+      if (!normalized) return;
+      armedReturnRef.current = {
+        username: normalized,
+        source,
+        relation,
+        sawHidden: false,
+        sawBlur: false,
+      };
+    },
+    []
+  );
 
   const dismissReturn = useCallback(() => {
     armedReturnRef.current = null;
@@ -686,10 +693,10 @@ export function useCleanupQueue({
       username: string,
       action: CleanupAction,
       source: CleanupTriggerSource
-    ): Promise<'applied' | 'blocked_quota' | 'prompt_pace'> => {
-      if (!isActiveRef.current) return 'applied';
+    ): Promise<void> => {
+      if (!isActiveRef.current) return;
       const normalized = normalizeHandle(username);
-      if (!normalized) return 'applied';
+      if (!normalized) return;
 
       if (armedReturnRef.current?.username === normalized) {
         armedReturnRef.current = null;
@@ -718,36 +725,7 @@ export function useCleanupQueue({
           });
         }
         recordSessionAction(sessionCountsRef.current, 'later', source);
-        return 'applied';
-      }
-
-      if (action === 'unfollowed') {
-        const currentDay = formatLocalDayKey(Date.now());
-        setDayKey(prev => (prev === currentDay ? prev : currentDay));
-        const currentSnapshot = computeDailyQuotaSnapshot({
-          marks: marksRef.current,
-          isPro: isProRef.current,
-          isYoungAccount: isYoungAccountRef.current,
-          todayKey: currentDay,
-        });
-        const confirmedToday = confirmedAbovePaceDayRef.current === currentDay;
-        const decision = evaluateUnfollowAttempt(currentSnapshot, confirmedToday);
-
-        if (decision === 'block_free_quota') {
-          if (!quotaReachedEmittedRef.current) {
-            quotaReachedEmittedRef.current = true;
-            cleanupTelemetry.quotaReached(currentSnapshot.isYoungAccount);
-          }
-          openProSheet('quota', undefined, currentSnapshot.freeLimit);
-          return 'blocked_quota';
-        }
-
-        if (decision === 'confirm_above_pace') {
-          const target = { username: normalized, source };
-          pacePromptRef.current = target;
-          setPacePromptTarget(target);
-          return 'prompt_pace';
-        }
+        return;
       }
 
       const nextSnapshot = await persistMark(normalized, action, source);
@@ -760,28 +738,15 @@ export function useCleanupQueue({
         quotaReachedEmittedRef.current = true;
         cleanupTelemetry.quotaReached(nextSnapshot.isYoungAccount);
       }
-
-      return 'applied';
     },
     [persistMark]
   );
 
-  const confirmAbovePace = useCallback(async () => {
+  const confirmAbovePace = useCallback(() => {
     const todayKey = formatLocalDayKey(Date.now());
     confirmedAbovePaceDayRef.current = todayKey;
     writeStorageItem(ABOVE_PACE_DAY_KEY, todayKey);
-
-    const target = pacePromptRef.current;
-    pacePromptRef.current = null;
-    setPacePromptTarget(null);
-
-    if (!target || !isActiveRef.current) return;
-    await persistMark(target.username, 'unfollowed', target.source);
-  }, [persistMark]);
-
-  const cancelAbovePace = useCallback(() => {
-    pacePromptRef.current = null;
-    setPacePromptTarget(null);
+    setPaceConfirmedToday(true);
   }, []);
 
   const undoMark = useCallback(async (username: string) => {
@@ -806,8 +771,6 @@ export function useCleanupQueue({
 
   const stopForToday = useCallback(() => {
     writeStorageItem(STOPPED_DAY_KEY, formatLocalDayKey(Date.now()));
-    pacePromptRef.current = null;
-    setPacePromptTarget(null);
     armedReturnRef.current = null;
     setPendingReturn(null);
     setStoppedForToday(true);
@@ -816,9 +779,6 @@ export function useCleanupQueue({
   const resumeToday = useCallback(() => {
     removeStorageItem(STOPPED_DAY_KEY);
     setStoppedForToday(false);
-    if (quotaRef.current?.isFreeQuotaReached) {
-      setQuotaGateDismissed(true);
-    }
     setIsExpanded(true);
   }, []);
 
@@ -857,14 +817,12 @@ export function useCleanupQueue({
     isExpanded,
     setIsExpanded,
     stoppedForToday,
-    quotaGateDismissed,
+    paceConfirmedToday,
     stopForToday,
     resumeToday,
     pendingReturn,
     dismissReturn,
-    pacePromptTarget,
     confirmAbovePace,
-    cancelAbovePace,
     notifyProfileOpened,
     applyAction,
     undoMark,

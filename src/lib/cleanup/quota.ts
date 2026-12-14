@@ -19,8 +19,6 @@ export interface DailyQuotaSnapshot {
   isAtOrAbovePace: boolean;
 }
 
-export type UnfollowGateDecision = 'allow' | 'block_free_quota' | 'confirm_above_pace';
-
 export function isYoungAccountFromEarliestFollow(params: {
   earliestFollowSeconds: number | null;
   truncatedRelationshipFile: RelationshipSkew;
@@ -77,22 +75,4 @@ export function computeDailyQuotaSnapshot(params: {
     isFreeQuotaReached: !isPro && usedToday >= freeLimit,
     isAtOrAbovePace: usedToday >= recommendedPace,
   };
-}
-
-export function evaluateUnfollowAttempt(
-  snapshot: DailyQuotaSnapshot,
-  confirmedAbovePaceToday: boolean
-): UnfollowGateDecision {
-  if (!snapshot.isPro) {
-    return snapshot.isFreeQuotaReached || snapshot.usedToday >= snapshot.freeLimit
-      ? 'block_free_quota'
-      : 'allow';
-  }
-  if (
-    (snapshot.isAtOrAbovePace || snapshot.usedToday >= snapshot.recommendedPace) &&
-    !confirmedAbovePaceToday
-  ) {
-    return 'confirm_above_pace';
-  }
-  return 'allow';
 }

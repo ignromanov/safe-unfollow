@@ -311,24 +311,25 @@
     "quota": {
       "usedOfPace": "{{used}} von {{pace}} heute",
       "freeLeft": "noch {{remaining}} kostenlos",
-      "recommendedPace": "Empfohlenes Tempo",
+      "proNoCap": "Mit Pro ohne Tageslimit",
       "unlockWithPro": "{{extra}} weitere mit Pro freischalten",
-      "paceDisclaimer": "{{pace}} ist das empfohlene Tagestempo, kein Instagram-Limit. „Behalten“- und „Weg“-Markierungen zählen nicht mit.",
+      "paceDisclaimer": "{{pace}} ist das empfohlene Tagestempo, kein Instagram-Limit. Nur Entfolgen zählt.",
       "youngAccountNotice": "Dein Konto wirkt neu: Der früheste Follow in dieser Datei ist weniger als 6 Monate alt. Daher liegt das empfohlene Tempo bei {{pace}} pro Tag, davon {{freeLimit}} kostenlos."
     },
     "queue": {
       "heading": "Aufräumliste",
-      "compactSummary": "{{processed}} von {{total}} • {{status}}",
       "startButton": "Einzeln durchgehen",
       "collapse": "Einklappen",
       "position": "{{position}} von {{total}}",
-      "followingSinceNotBack": "Folge ich seit dem {{date}} • folgt nicht zurück",
-      "notFollowingBackOnly": "Folgt nicht zurück",
-      "undo": "@{{username}} rückgängig"
+      "undo": "@{{username}} rückgängig",
+      "undoShort": "Rückgängig"
     },
     "actions": {
       "openInInstagram": "In Instagram öffnen",
       "unfollowed": "Entfolgt",
+      "removed": "Follower entfernt",
+      "followed": "Gefolgt",
+      "blocked": "Blockiert",
       "keep": "Behalten",
       "later": "Später",
       "accountGone": "Konto weg"
@@ -348,10 +349,9 @@
       "title": "Alle {{total}} Konten geprüft"
     },
     "returnSheet": {
-      "title": "Was hast du mit @{{username}} gemacht?",
+      "title": "Was hast du mit <handle>@{{username}}</handle> gemacht?",
       "quotaFree": "{{used}} von {{pace}} heute · noch {{remaining}} kostenlos",
-      "quotaReached": "{{used}} von {{limit}} kostenlosen Entfolgen-Markierungen heute genutzt. „Behalten“ und „Konto weg“ funktionieren weiter.",
-      "quotaPro": "{{used}} von {{pace}} heute · Empfohlenes Tempo"
+      "quotaReached": "Heute {{used}} von {{limit}} kostenlosen Entfolgen. Markierungen werden trotzdem gespeichert; die Warteschlange geht morgen oder mit Pro weiter."
     },
     "paceDialog": {
       "title": "Das liegt über dem empfohlenen Tempo",
@@ -365,9 +365,11 @@
       "dismiss": "Hinweis schließen"
     },
     "listBar": {
-      "hideMarked": "Markierte ausblenden ({{count}})",
       "showMarked": "Markierte einblenden ({{count}})",
       "unfollowedCount": "{{count}} entfolgt",
+      "removedCount": "{{count}} entfernt",
+      "followedCount": "{{count}} gefolgt",
+      "blockedCount": "{{count}} blockiert",
       "keptCount": "{{count}} behalten",
       "goneCount": "{{count}} weg"
     }

@@ -311,24 +311,25 @@
     "quota": {
       "usedOfPace": "{{used}} dari {{pace}} hari ini",
       "freeLeft": "tersisa {{remaining}} gratis",
-      "recommendedPace": "Kecepatan disarankan",
+      "proNoCap": "Tanpa batas harian dengan Pro",
       "unlockWithPro": "{{extra}} lagi terbuka dengan Pro",
-      "paceDisclaimer": "{{pace}} adalah kecepatan harian yang disarankan, bukan batas dari Instagram. Tanda «Simpan» dan «Akun hilang» tidak dihitung.",
+      "paceDisclaimer": "{{pace}} adalah kecepatan harian yang disarankan, bukan batas dari Instagram. Hanya berhenti mengikuti yang dihitung.",
       "youngAccountNotice": "Akun Anda terlihat baru: tanggal mengikuti paling awal di file ini kurang dari 6 bulan, jadi kecepatan yang disarankan adalah {{pace}} per hari, dengan {{freeLimit}} gratis."
     },
     "queue": {
       "heading": "Antrean pembersihan",
-      "compactSummary": "{{processed}} dari {{total}} • {{status}}",
       "startButton": "Mulai satu per satu",
       "collapse": "Ciutkan",
       "position": "{{position}} dari {{total}}",
-      "followingSinceNotBack": "Mengikuti sejak {{date}} • tidak mengikuti balik",
-      "notFollowingBackOnly": "Tidak mengikuti balik",
-      "undo": "Batalkan @{{username}}"
+      "undo": "Batalkan @{{username}}",
+      "undoShort": "Batalkan"
     },
     "actions": {
       "openInInstagram": "Buka di Instagram",
       "unfollowed": "Berhenti ikuti",
+      "removed": "Pengikut dihapus",
+      "followed": "Diikuti",
+      "blocked": "Diblokir",
       "keep": "Simpan",
       "later": "Nanti",
       "accountGone": "Akun hilang"
@@ -348,10 +349,9 @@
       "title": "Semua {{total}} akun sudah ditinjau"
     },
     "returnSheet": {
-      "title": "Apa yang Anda lakukan pada @{{username}}?",
+      "title": "Apa yang Anda lakukan pada <handle>@{{username}}</handle>?",
       "quotaFree": "{{used}} dari {{pace}} hari ini · tersisa {{remaining}} gratis",
-      "quotaReached": "{{used}} dari {{limit}} tanda berhenti mengikuti gratis terpakai hari ini. Tanda Simpan dan Akun hilang tetap bisa dipakai.",
-      "quotaPro": "{{used}} dari {{pace}} hari ini · Kecepatan disarankan"
+      "quotaReached": "Hari ini {{used}} dari {{limit}} berhenti mengikuti gratis. Tanda Anda tetap tersimpan; antrean berlanjut besok atau dengan Pro."
     },
     "paceDialog": {
       "title": "Itu melebihi kecepatan yang disarankan",
@@ -365,9 +365,11 @@
       "dismiss": "Tutup pemberitahuan"
     },
     "listBar": {
-      "hideMarked": "Sembunyikan yang ditandai ({{count}})",
       "showMarked": "Tampilkan yang ditandai ({{count}})",
       "unfollowedCount": "{{count}} berhenti ikuti",
+      "removedCount": "{{count}} pengikut dihapus",
+      "followedCount": "{{count}} diikuti",
+      "blockedCount": "{{count}} diblokir",
       "keptCount": "{{count}} disimpan",
       "goneCount": "{{count}} hilang"
     }

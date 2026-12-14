@@ -311,24 +311,25 @@
     "quota": {
       "usedOfPace": "{{used}} de {{pace}} hoje",
       "freeLeft": "{{remaining}} grátis restantes",
-      "recommendedPace": "Ritmo recomendado",
+      "proNoCap": "Sem limite diário com Pro",
       "unlockWithPro": "mais {{extra}} liberados com o Pro",
-      "paceDisclaimer": "{{pace}} é o ritmo diário recomendado, não um limite do Instagram. Marcações de «Manter» e «Conta sumiu» não contam.",
+      "paceDisclaimer": "{{pace}} é o ritmo diário recomendado, não um limite do Instagram. Só contam os deixar de seguir.",
       "youngAccountNotice": "Sua conta parece nova: o follow mais antigo neste arquivo tem menos de 6 meses, então o ritmo recomendado é de {{pace}} por dia, com {{freeLimit}} grátis."
     },
     "queue": {
       "heading": "Fila de limpeza",
-      "compactSummary": "{{processed}} de {{total}} • {{status}}",
       "startButton": "Começar um por um",
       "collapse": "Recolher",
       "position": "{{position}} de {{total}}",
-      "followingSinceNotBack": "Seguindo desde {{date}} • não te segue de volta",
-      "notFollowingBackOnly": "Não te segue de volta",
-      "undo": "Desfazer @{{username}}"
+      "undo": "Desfazer @{{username}}",
+      "undoShort": "Desfazer"
     },
     "actions": {
       "openInInstagram": "Abrir no Instagram",
       "unfollowed": "Deixei de seguir",
+      "removed": "Removi o seguidor",
+      "followed": "Segui",
+      "blocked": "Bloqueei",
       "keep": "Manter",
       "later": "Depois",
       "accountGone": "Conta sumiu"
@@ -348,10 +349,9 @@
       "title": "Todas as {{total}} contas revisadas"
     },
     "returnSheet": {
-      "title": "O que você fez com @{{username}}?",
+      "title": "O que você fez com <handle>@{{username}}</handle>?",
       "quotaFree": "{{used}} de {{pace}} hoje · {{remaining}} grátis restantes",
-      "quotaReached": "{{used}} de {{limit}} marcações grátis usadas hoje. «Manter» e «Conta sumiu» continuam disponíveis.",
-      "quotaPro": "{{used}} de {{pace}} hoje · Ritmo recomendado"
+      "quotaReached": "Hoje {{used}} de {{limit}} deixar de seguir grátis. Suas marcações continuam sendo salvas; a fila continua amanhã ou com Pro."
     },
     "paceDialog": {
       "title": "Isso está acima do ritmo recomendado",
@@ -365,9 +365,11 @@
       "dismiss": "Fechar aviso"
     },
     "listBar": {
-      "hideMarked": "Ocultar marcados ({{count}})",
       "showMarked": "Mostrar marcados ({{count}})",
       "unfollowedCount": "{{count}} deixados de seguir",
+      "removedCount": "{{count}} removidos",
+      "followedCount": "{{count}} seguidos",
+      "blockedCount": "{{count}} bloqueados",
       "keptCount": "{{count}} mantidos",
       "goneCount": "{{count}} sumiram"
     }

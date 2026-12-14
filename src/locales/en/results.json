@@ -311,24 +311,25 @@
     "quota": {
       "usedOfPace": "{{used}} of {{pace}} today",
       "freeLeft": "{{remaining}} free left",
-      "recommendedPace": "Recommended pace",
+      "proNoCap": "No daily cap with Pro",
       "unlockWithPro": "{{extra}} more unlock with Pro",
-      "paceDisclaimer": "{{pace}} is the recommended daily pace, not an Instagram limit. Keep and gone marks do not count.",
+      "paceDisclaimer": "{{pace}} is the recommended daily pace, not an Instagram limit. Only unfollows count.",
       "youngAccountNotice": "Your account looks new: the earliest follow in this file is under 6 months old, so the recommended pace is {{pace}} a day, with {{freeLimit}} free."
     },
     "queue": {
       "heading": "Cleanup queue",
-      "compactSummary": "{{processed}} of {{total}} • {{status}}",
       "startButton": "Start one by one",
       "collapse": "Collapse",
       "position": "{{position}} of {{total}}",
-      "followingSinceNotBack": "Following since {{date}} • not following back",
-      "notFollowingBackOnly": "Not following back",
-      "undo": "Undo @{{username}}"
+      "undo": "Undo @{{username}}",
+      "undoShort": "Undo"
     },
     "actions": {
       "openInInstagram": "Open in Instagram",
       "unfollowed": "Unfollowed",
+      "removed": "Removed follower",
+      "followed": "Followed",
+      "blocked": "Blocked",
       "keep": "Keep",
       "later": "Later",
       "accountGone": "Account gone"
@@ -348,10 +349,9 @@
       "title": "All {{total}} accounts reviewed"
     },
     "returnSheet": {
-      "title": "What did you do with @{{username}}?",
+      "title": "What did you do with <handle>@{{username}}</handle>?",
       "quotaFree": "{{used}} of {{pace}} today · {{remaining}} free left",
-      "quotaReached": "{{used}} of {{limit}} free unfollows used today. Keep and gone marks still work.",
-      "quotaPro": "{{used}} of {{pace}} today · Recommended pace"
+      "quotaReached": "{{used}} of {{limit}} free unfollows today. Your marks still save; the queue continues tomorrow or with Pro."
     },
     "paceDialog": {
       "title": "That is above the recommended pace",
@@ -365,9 +365,11 @@
       "dismiss": "Dismiss notice"
     },
     "listBar": {
-      "hideMarked": "Hide marked ({{count}})",
       "showMarked": "Show marked ({{count}})",
       "unfollowedCount": "{{count}} unfollowed",
+      "removedCount": "{{count}} removed",
+      "followedCount": "{{count}} followed",
+      "blockedCount": "{{count}} blocked",
       "keptCount": "{{count}} kept",
       "goneCount": "{{count}} gone"
     }

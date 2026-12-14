@@ -1,15 +1,13 @@
+import type { CleanupMarkState } from '@/lib/cleanup/marks-db';
+
 import { AnalyticsEvents } from './constants';
 import { trackBeacon } from './core';
 import { enqueueEvent } from './queue';
 
-export interface CleanupSessionCounts {
-  unfollowed: number;
-  kept: number;
-  gone: number;
-  later: number;
+export type CleanupSessionCounts = Record<CleanupMarkState | 'later', number> & {
   fromQueue: number;
   fromList: number;
-}
+};
 
 /**
  * v1.9 Cleanup Queue emitters called only from lazy `/results` chunks.
@@ -28,6 +26,9 @@ export const cleanupTelemetry = {
       filter_session_id: visitId,
       seq,
       unfollowed: counts.unfollowed,
+      removed: counts.removed,
+      followed: counts.followed,
+      blocked: counts.blocked,
       kept: counts.kept,
       gone: counts.gone,
       later: counts.later,

@@ -1,55 +1,22 @@
 import { BADGE_STYLES } from '@/constants/badge-styles';
-import type { AccountBadges, BadgeKey, DateZones } from '@/core/types';
+import type { AccountBadges, BadgeKey, BadgeMap, DateZones } from '@/core/types';
 import type { CleanupMarkState } from '@/lib/cleanup/marks-db';
 import { pickDateLine, type FollowDateFormatter } from '@/lib/follow-dates';
 import { RotateCcw, User } from 'lucide-react';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import { NewTabHint } from '@/components/NewTabHint';
-
-/** Invisible separator to wrap @username in translate="no" regardless of locale word order. */
-const HANDLE_SLOT = String.fromCodePoint(0x2063);
-
-const MARK_STATE_KEYS: Record<
-  CleanupMarkState,
-  'cleanup.actions.unfollowed' | 'cleanup.actions.keep' | 'cleanup.actions.accountGone'
-> = {
-  unfollowed: 'cleanup.actions.unfollowed',
-  kept: 'cleanup.actions.keep',
-  gone: 'cleanup.actions.accountGone',
-};
-
-const MARK_STATE_STYLES: Record<CleanupMarkState, string> = {
-  unfollowed: 'border-primary/30 bg-primary/10 text-primary-strong',
-  kept: 'border-border bg-muted text-foreground',
-  gone: 'border-border bg-card text-muted-foreground',
-};
-
-function UndoRowLabel({ username, t }: { username: string; t: TFunction<'results'> }) {
-  const [before = '', after = ''] = t('cleanup.queue.undo', { username: HANDLE_SLOT }).split(
-    HANDLE_SLOT
-  );
-  const endsWithAt = before.endsWith('@');
-  const cleanBefore = endsWithAt ? before.slice(0, -1) : before;
-
-  return (
-    <>
-      {cleanBefore}
-      <span translate="no" dir="ltr">
-        {endsWithAt ? `@${username}` : username}
-      </span>
-      {after}
-    </>
-  );
-}
+import { MarkChip } from '@/components/cleanup/cleanup-ui';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 export interface AccountItemProps {
   account: AccountBadges;
   index: number;
   totalCount: number;
   onAccountClick?: (badges: string[]) => void;
-  onProfileOpen?: (username: string) => void;
+  /** Arms the return question; the badges decide which Instagram actions it offers. */
+  onProfileOpen?: (username: string, badges: BadgeMap) => void;
   markState?: CleanupMarkState;
   onUndoMark?: (username: string) => void;
   dateZones: DateZones | null;
@@ -73,7 +40,7 @@ export const AccountItem = memo(function AccountItem({
   const { t } = useTranslation('results');
 
   const handleClick = () => {
-    onProfileOpen?.(account.username);
+    onProfileOpen?.(account.username, account.badges);
     if (!onAccountClick) return;
     const activeBadges = (Object.entries(account.badges) as [BadgeKey, boolean][])
       .filter(([, active]) => active)
@@ -118,7 +85,9 @@ export const AccountItem = memo(function AccountItem({
               translate="no"
               className="font-display font-bold text-base md:text-2xl truncate text-foreground mb-1.5 md:mb-2 leading-tight block group-hover:text-primary-strong transition-colors"
             >
-              @{account.username}
+              <bdi translate="no" dir="ltr">
+                @{account.username}
+              </bdi>
             </span>
             {/* Horizontal Badge Scroll on Mobile */}
             <div className="flex gap-1.5 md:gap-2 overflow-x-auto pb-1 no-scrollbar -mx-1 px-1">
@@ -148,21 +117,19 @@ export const AccountItem = memo(function AccountItem({
       </a>
       {markState && (
         <div className="flex shrink-0 items-center justify-between gap-2 px-5 pb-3 sm:justify-end sm:py-0 sm:ps-0 sm:pe-6 md:pe-8">
-          <span
-            className={`shrink-0 rounded-lg border px-2.5 py-1 text-xs font-semibold leading-none ${MARK_STATE_STYLES[markState]}`}
-          >
-            {t(MARK_STATE_KEYS[markState])}
-          </span>
+          <MarkChip state={markState} />
           {onUndoMark && (
             <button
               type="button"
               onClick={() => onUndoMark(account.username)}
-              className="inline-flex min-h-11 min-w-0 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-primary-strong transition-colors hover:border-primary/40 hover:bg-accent touch-manipulation focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/80"
+              aria-label={t('cleanup.queue.undo', { username: account.username })}
+              className={cn(
+                buttonVariants({ variant: 'ghost', size: 'sm' }),
+                'font-semibold text-primary-strong'
+              )}
             >
-              <RotateCcw className="size-3.5 shrink-0" aria-hidden="true" />
-              <span className="max-w-44 truncate">
-                <UndoRowLabel username={account.username} t={t} />
-              </span>
+              <RotateCcw aria-hidden="true" />
+              {t('cleanup.queue.undoShort')}
             </button>
           )}
         </div>

@@ -21,7 +21,7 @@ import {
 } from './results/ResultsCleanupOverlay';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { ResultsExportControls } from './export/ResultsExportControls';
-import type { BadgeKey } from '@/core/types';
+import type { BadgeKey, BadgeMap } from '@/core/types';
 import { BADGE_ORDER } from '@/core/badges';
 import { RESCUE_PLAN_BANNER_ENABLED } from '@/config/feature-flags';
 import { useAccountFiltering } from '@/hooks/useAccountFiltering';
@@ -32,6 +32,7 @@ import type { CountsStatus, ListStatus } from '@/hooks/useAccountFiltering';
 import { useTimeOnResults } from '@/hooks/useTimeOnResults';
 import { useFilterSteps } from '@/hooks/useFilterSteps';
 import { analytics } from '@/lib/analytics';
+import { relationFromBadges } from '@/lib/cleanup/actions';
 import { applyHiddenIndicesOverlay } from '@/lib/cleanup/filter-overlay';
 import type { CleanupMarkRecord, CleanupMarkState } from '@/lib/cleanup/marks-db';
 import { claimProIntro } from '@/lib/pro/pro-intro';
@@ -388,8 +389,8 @@ export function AccountListSection({
 
   const { notifyProfileOpened } = cleanup;
   const handleListProfileOpen = useCallback(
-    (username: string) => {
-      notifyProfileOpened(username, 'list');
+    (username: string, badges: BadgeMap) => {
+      notifyProfileOpened(username, 'list', relationFromBadges(badges));
     },
     [notifyProfileOpened]
   );
