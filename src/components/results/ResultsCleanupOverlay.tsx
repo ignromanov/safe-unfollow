@@ -4,26 +4,35 @@ import { MarkFilterChips, MarkedListControls } from '@/components/cleanup/Marked
 import type { UseCleanupQueueResult } from '@/hooks/useCleanupQueue';
 import { openProSheet } from '@/lib/pro/pro-sheet-opener';
 
-/** Under the account list: the way into the cleanup queue's own page. */
+/**
+ * The way into the cleanup queue's own page: under the filters in the desktop sidebar, under the
+ * list in the single column. The caller places it; `className` carries the breakpoint.
+ */
 export function ResultsCleanupInvite({
   enabled,
   cleanup,
+  className,
 }: {
   enabled: boolean;
   cleanup: UseCleanupQueueResult;
+  className?: string;
 }) {
   if (!enabled || !cleanup.isReady) return null;
   return (
     <CleanupInvite
+      className={className}
       queueTotal={cleanup.queueTotal}
       queueProcessedCount={cleanup.queueProcessedCount}
       allReviewed={cleanup.currentCandidate === null}
       quota={cleanup.quota}
+      askPaused={cleanup.askPaused}
+      onPauseAsk={cleanup.pauseAsk}
+      onResumeAsk={cleanup.resumeAsk}
     />
   );
 }
 
-/** The list card header's controls: show marked rows, turn paused questions back on. */
+/** The list card header's control: show marked rows. */
 export function ResultsMarkedListControls({
   enabled,
   cleanup,
@@ -37,8 +46,6 @@ export function ResultsMarkedListControls({
       countsByState={cleanup.countsByState}
       hideProcessed={cleanup.hideProcessed}
       onToggleHideProcessed={cleanup.setHideProcessed}
-      askPaused={cleanup.askPaused}
-      onResumeAsk={cleanup.resumeAsk}
     />
   );
 }
@@ -76,6 +83,11 @@ export function ResultsCleanupModals({
   return (
     <CleanupReturnSheet
       pendingReturn={cleanup.pendingReturn}
+      currentMark={
+        cleanup.pendingReturn
+          ? (cleanup.marks.get(cleanup.pendingReturn.username)?.state ?? null)
+          : null
+      }
       quota={cleanup.quota}
       onAction={(username, action, source) => {
         void cleanup.applyAction(username, action, source);

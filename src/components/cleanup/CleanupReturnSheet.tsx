@@ -1,29 +1,32 @@
-import { Sparkles } from 'lucide-react';
+import { BellOff, Check, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { ExportSheet } from '@/components/export/ExportSheet';
 import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import type {
-  AskPause,
   CleanupAction,
   CleanupTriggerSource,
   PendingReturnTarget,
 } from '@/hooks/useCleanupQueue';
 import { instagramActionsFor } from '@/lib/cleanup/actions';
-import type { DailyQuotaSnapshot } from '@/lib/cleanup/quota';
+import type { CleanupMarkState } from '@/lib/cleanup/marks-db';
+import { isQuotaAction, type DailyQuotaSnapshot } from '@/lib/cleanup/quota';
+import { cn } from '@/lib/utils';
 
-import { AnswerButton, HandleText } from './cleanup-ui';
+import { AnswerButton, HandleText, MarkChip } from './cleanup-ui';
 
 export interface CleanupReturnSheetProps {
   pendingReturn: PendingReturnTarget | null;
+  /** The mark this account already carries; changes the question to "anything new?". */
+  currentMark?: CleanupMarkState | null;
   quota: DailyQuotaSnapshot;
   onAction: (username: string, action: CleanupAction, source: CleanupTriggerSource) => void;
   onDismiss: () => void;
   /** Opens Pro: the free daily limit is reached and an Instagram action was chosen. */
   onUpgrade: () => void;
-  /** Stop asking after profiles opened from the list. */
-  onPause: (pause: Exclude<AskPause, 'none'>) => void;
+  /** Stop asking after profiles opened from the list, until tomorrow. */
+  onPause: () => void;
 }
 
 function useQuotaCaption(quota: DailyQuotaSnapshot, locked: boolean): string {
@@ -46,32 +49,20 @@ function useQuotaCaption(quota: DailyQuotaSnapshot, locked: boolean): string {
   });
 }
 
-function PauseRow({ onPause }: { onPause: CleanupReturnSheetProps['onPause'] }) {
+/** One quiet line, not a section: the reader came here to answer, not to configure. */
+function PauseLink({ onPause }: { onPause: () => void }) {
   const { t } = useTranslation('results');
   return (
-    <div className="flex flex-col items-center gap-1 border-t border-border pt-3 text-center">
-      <p className="text-xs text-muted-foreground">{t('cleanup.returnSheet.pauseLabel')}</p>
-      <div className="flex flex-wrap justify-center gap-1">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => onPause('today')}
-          className="font-medium text-primary-strong"
-        >
-          {t('cleanup.returnSheet.pauseToday')}
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => onPause('always')}
-          className="font-medium text-primary-strong"
-        >
-          {t('cleanup.returnSheet.pauseAlways')}
-        </Button>
-      </div>
-    </div>
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      onClick={onPause}
+      className="-mt-2 self-center text-xs font-medium text-muted-foreground hover:text-foreground"
+    >
+      <BellOff aria-hidden="true" />
+      {t('cleanup.returnSheet.pauseToday')}
+    </Button>
   );
 }
 
@@ -82,10 +73,14 @@ function PauseRow({ onPause }: { onPause: CleanupReturnSheetProps['onPause'] }) 
  * someone you don't), then Keep and Later, then the rare ones (Blocked, Account gone). Each mark
  * answer wears its mark's colour. The four Instagram actions spend the daily limit: once a free
  * reader has used it, they are shown locked behind Pro and a press opens Pro instead of saving.
- * Profiles opened from the list can be paused; the queue always asks.
+ *
+ * An account that already carries a mark gets a different question: "Anything new with @name?",
+ * its current mark beside it, the other answers to change it, and **Nothing changed** in place of
+ * Later. Profiles opened from the list can be paused until tomorrow; the queue always asks.
  */
 export function CleanupReturnSheet({
   pendingReturn,
+  currentMark = null,
   quota,
   onAction,
   onDismiss,
@@ -99,9 +94,13 @@ export function CleanupReturnSheet({
   if (pendingReturn === null) return null;
 
   const { username, source, relation } = pendingReturn;
-  const instagramActions = instagramActionsFor(relation);
+  const marked = currentMark !== null;
+  const other = (action: CleanupAction) => action !== currentMark;
+  const instagramActions = instagramActionsFor(relation).filter(other);
+  const quietActions = (['blocked', 'gone'] as const).filter(other);
   const answer = (action: CleanupAction) => onAction(username, action, source);
-  const limited = (action: CleanupAction) => (locked ? onUpgrade : () => answer(action));
+  const limited = (action: CleanupAction) =>
+    locked && isQuotaAction(action) ? onUpgrade : () => answer(action);
 
   return (
     <ExportSheet
@@ -114,8 +113,18 @@ export function CleanupReturnSheet({
       <div className="flex flex-col gap-5">
         <DialogHeader className="gap-1.5 pe-8 text-start">
           <DialogTitle className="font-display text-xl leading-7 font-extrabold [overflow-wrap:anywhere]">
-            <HandleText text={t('cleanup.returnSheet.title', { username })} />
+            <HandleText
+              text={t(marked ? 'cleanup.returnSheet.titleMarked' : 'cleanup.returnSheet.title', {
+                username,
+              })}
+            />
           </DialogTitle>
+          {currentMark !== null && (
+            <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+              {t('cleanup.returnSheet.markedNow')}
+              <MarkChip state={currentMark} />
+            </p>
+          )}
           <DialogDescription className="text-sm leading-relaxed tabular-nums">
             {caption}
           </DialogDescription>
@@ -141,13 +150,38 @@ export function CleanupReturnSheet({
           ))}
 
           <div className="grid grid-cols-2 gap-2">
-            <AnswerButton action="kept" size="lg" onClick={() => answer('kept')} />
-            <AnswerButton action="later" size="lg" onClick={() => answer('later')} />
+            {other('kept') && (
+              <AnswerButton action="kept" size="lg" onClick={() => answer('kept')} />
+            )}
+            {marked ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={onDismiss}
+                data-answer="unchanged"
+                className={cn('bg-card', !other('kept') && 'col-span-2')}
+              >
+                <Check aria-hidden="true" className="text-muted-foreground" />
+                {t('cleanup.returnSheet.noChange')}
+              </Button>
+            ) : (
+              <AnswerButton action="later" size="lg" onClick={() => answer('later')} />
+            )}
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
-            <AnswerButton action="blocked" size="sm" locked={locked} onClick={limited('blocked')} />
-            <AnswerButton action="gone" size="sm" onClick={() => answer('gone')} />
+          <div
+            className={cn('grid gap-2', quietActions.length > 1 ? 'grid-cols-2' : 'grid-cols-1')}
+          >
+            {quietActions.map(action => (
+              <AnswerButton
+                key={action}
+                action={action}
+                size="sm"
+                locked={locked && isQuotaAction(action)}
+                onClick={limited(action)}
+              />
+            ))}
           </div>
         </div>
 
@@ -155,7 +189,7 @@ export function CleanupReturnSheet({
           {t('cleanup.disclosure')}
         </p>
 
-        {source === 'list' && <PauseRow onPause={onPause} />}
+        {source === 'list' && <PauseLink onPause={onPause} />}
       </div>
     </ExportSheet>
   );

@@ -225,7 +225,7 @@ describe('CleanupReturnSheet', () => {
     expect(screen.getByRole('button', { name: 'Later' }).className).toContain('bg-card');
   });
 
-  it('offers to stop asking after list profiles, until tomorrow or until turned back on', async () => {
+  it('offers one quiet way to stop asking after list profiles, until tomorrow only', async () => {
     const user = userEvent.setup();
     const onPause = vi.fn();
     const { rerender } = render(
@@ -239,11 +239,9 @@ describe('CleanupReturnSheet', () => {
       />
     );
 
-    expect(screen.getByText('Stop asking after profiles from the list:')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Until tomorrow' }));
-    expect(onPause).toHaveBeenLastCalledWith('today');
-    await user.click(screen.getByRole('button', { name: 'Until I turn it back on' }));
-    expect(onPause).toHaveBeenLastCalledWith('always');
+    expect(screen.queryByText(/until i turn it back on/i)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Don’t ask again today' }));
+    expect(onPause).toHaveBeenCalledTimes(1);
 
     // The queue always asks.
     rerender(
@@ -256,7 +254,37 @@ describe('CleanupReturnSheet', () => {
         onPause={onPause}
       />
     );
-    expect(screen.queryByRole('button', { name: 'Until tomorrow' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Don’t ask again today' })).not.toBeInTheDocument();
+  });
+
+  it('asks "anything new" about an account that already carries a mark', async () => {
+    const user = userEvent.setup();
+    const onAction = vi.fn();
+    const onDismiss = vi.fn();
+    render(
+      <CleanupReturnSheet
+        pendingReturn={{ username: 'emilyski.ig', source: 'list', relation: MUTUAL }}
+        currentMark="unfollowed"
+        quota={makeQuota()}
+        onAction={onAction}
+        onDismiss={onDismiss}
+        onUpgrade={vi.fn()}
+        onPause={vi.fn()}
+      />
+    );
+
+    expect(screen.getByRole('dialog')).toHaveAccessibleName('Anything new with @emilyski.ig?');
+    expect(
+      screen.getByText('Marked now:').querySelector('[data-mark="unfollowed"]')
+    ).not.toBeNull();
+    // The current answer is not offered again; Later gives way to Nothing changed.
+    expect(screen.queryByRole('button', { name: 'Unfollowed' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Later' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Keep' }));
+    expect(onAction).toHaveBeenLastCalledWith('emilyski.ig', 'kept', 'list');
+    await user.click(screen.getByRole('button', { name: 'Nothing changed' }));
+    expect(onDismiss).toHaveBeenCalled();
   });
 
   it('shows the Pro caption for Pro users', () => {

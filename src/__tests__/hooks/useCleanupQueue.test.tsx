@@ -801,7 +801,7 @@ describe('useCleanupQueue', () => {
     await waitFor(() => expect(result.current.isReady).toBe(true));
     expect(result.current.askPaused).toBe('none');
 
-    act(() => result.current.pauseAsk('today'));
+    act(() => result.current.pauseAsk());
     expect(result.current.askPaused).toBe('today');
     expect(localStorage.getItem('su-cleanup-ask-paused')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -820,8 +820,11 @@ describe('useCleanupQueue', () => {
     expect(result.current.pendingReturn?.username).toBe('carl');
     act(() => result.current.dismissReturn());
 
-    act(() => result.current.pauseAsk('always'));
-    expect(localStorage.getItem('su-cleanup-ask-paused')).toBe('always');
+    // A stored day that is not today is no pause.
+    localStorage.setItem('su-cleanup-ask-paused', '2020-01-01');
+    act(() => result.current.resumeAsk());
+    act(() => result.current.pauseAsk());
+    expect(result.current.askPaused).toBe('today');
     act(() => result.current.resumeAsk());
     expect(result.current.askPaused).toBe('none');
     expect(localStorage.getItem('su-cleanup-ask-paused')).toBeNull();

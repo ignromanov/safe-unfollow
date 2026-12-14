@@ -337,15 +337,12 @@ describe('CleanupQueueCard', () => {
   it('puts the marked toggle in the list card header: one stable label, pressed when shown, count flashing', async () => {
     const user = userEvent.setup();
     const onToggle = vi.fn();
-    const onResume = vi.fn();
 
     const { container, rerender } = render(
       <MarkedListControls
         countsByState={counts()}
         hideProcessed={true}
         onToggleHideProcessed={onToggle}
-        askPaused="none"
-        onResumeAsk={onResume}
       />
     );
     expect(container.firstChild).toBeNull();
@@ -356,8 +353,6 @@ describe('CleanupQueueCard', () => {
         countsByState={four}
         hideProcessed={true}
         onToggleHideProcessed={onToggle}
-        askPaused="none"
-        onResumeAsk={onResume}
       />
     );
     const toggle = screen.getByRole('button', { name: '4 marked — show them in the list' });
@@ -377,8 +372,6 @@ describe('CleanupQueueCard', () => {
         countsByState={counts({ unfollowed: 3, kept: 1, gone: 1 })}
         hideProcessed={false}
         onToggleHideProcessed={onToggle}
-        askPaused="today"
-        onResumeAsk={onResume}
       />
     );
     const pressed = screen.getByRole('button', { name: '5 marked — show them in the list' });
@@ -388,12 +381,43 @@ describe('CleanupQueueCard', () => {
     expect(onToggle).toHaveBeenLastCalledWith(true);
     expect(telemetry.markedToggle).toHaveBeenLastCalledWith('header', 'all', false);
 
-    // Paused questions: a pill in the same header, a press turns them back on.
-    const paused = screen.getByRole('button', {
-      name: 'Paused: turn the “What did you do” questions back on',
+    // Paused questions are not switched back on here: that is the queue card's line.
+    expect(screen.queryByRole('button', { name: /paused/i })).not.toBeInTheDocument();
+  });
+
+  it('switches the list questions off until tomorrow and back on from the queue card', async () => {
+    const user = userEvent.setup();
+    const onPause = vi.fn();
+    const onResume = vi.fn();
+    const props = {
+      queueTotal: 218,
+      queueProcessedCount: 37,
+      allReviewed: false,
+      quota: makeQuota(),
+      onPauseAsk: onPause,
+      onResumeAsk: onResume,
+    };
+    const { rerender } = render(
+      <MemoryRouter>
+        <CleanupInvite {...props} askPaused="none" />
+      </MemoryRouter>
+    );
+    const toggle = screen.getByRole('switch', {
+      name: 'Ask what I did after opening a profile from the list',
     });
-    expect(paused).toHaveTextContent('Paused');
-    await user.click(paused);
+    expect(toggle).toHaveAttribute('aria-checked', 'true');
+    expect(screen.queryByText('Off until tomorrow')).not.toBeInTheDocument();
+    await user.click(toggle);
+    expect(onPause).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <MemoryRouter>
+        <CleanupInvite {...props} askPaused="today" />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByText('Off until tomorrow')).toBeInTheDocument();
+    await user.click(screen.getByRole('switch'));
     expect(onResume).toHaveBeenCalledTimes(1);
   });
 

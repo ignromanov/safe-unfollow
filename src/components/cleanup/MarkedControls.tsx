@@ -1,88 +1,71 @@
-import { BellOff, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { MARK_STYLES } from '@/constants/mark-styles';
-import type { AskPause, CleanupCountsByState } from '@/hooks/useCleanupQueue';
+import type { CleanupCountsByState } from '@/hooks/useCleanupQueue';
 import { CLEANUP_MARK_STATES, type CleanupMarkState } from '@/lib/cleanup/marks-db';
 import { cleanupTelemetry } from '@/lib/stats/cleanup-events';
 import { cn } from '@/lib/utils';
 
 import { ACTION_ICONS, ACTION_LABEL_KEYS } from './cleanup-copy';
 
+// 32px to the eye on every viewport, so the header row stays a header; the ::after strip
+// widens the press area to 44px top to bottom without growing the pill.
 const PILL =
-  'inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/80 touch-manipulation sm:min-h-8';
+  "relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold whitespace-nowrap transition-colors outline-none after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] focus-visible:ring-[3px] focus-visible:ring-ring/80 touch-manipulation";
 
 /**
- * The list card's own header ("Accounts (897)") carries the two list-view controls, so the line
- * above the card keeps only what the list is and how to export it:
- * - marked rows: one pill with the count, pressed while those rows are in the list. The label
- *   never flips; the count flashes when it changes, the cue that a row just left the list;
- * - paused questions: shown only while paused, a press turns them back on.
+ * The list card's own header ("Accounts (897)") carries the marked-rows control, so the line above
+ * the card keeps only what the list is and how to export it. One pill with the count, pressed while
+ * those rows are in the list. The label never flips; the count flashes when it changes, the cue
+ * that a row just left the list. (Paused questions are switched back on from the queue's card,
+ * `CleanupInvite`, where the reader can tell what they belong to.)
  */
 export function MarkedListControls({
   countsByState,
   hideProcessed,
   onToggleHideProcessed,
-  askPaused,
-  onResumeAsk,
 }: {
   countsByState: CleanupCountsByState;
   hideProcessed: boolean;
   onToggleHideProcessed: (next: boolean) => void;
-  askPaused: AskPause;
-  onResumeAsk: () => void;
 }) {
   const { t } = useTranslation('results');
   const total = countsByState.total;
-  if (total === 0 && askPaused === 'none') return null;
+  if (total === 0) return null;
   const shown = !hideProcessed;
 
   return (
-    <div className="flex shrink-0 items-center gap-1.5">
-      {askPaused !== 'none' && (
-        <button
-          type="button"
-          onClick={onResumeAsk}
-          aria-label={t('cleanup.listHeader.askPausedLabel')}
-          title={t('cleanup.listHeader.askPausedLabel')}
-          className={cn(PILL, 'border-border bg-card text-muted-foreground hover:bg-accent')}
-        >
-          <BellOff className="size-3.5 shrink-0" aria-hidden="true" />
-          {t('cleanup.listHeader.askPausedShort')}
-        </button>
+    <button
+      type="button"
+      aria-pressed={shown}
+      aria-label={`${t('cleanup.listHeader.markedShown', { count: total })} — ${t('cleanup.listHeader.showInList')}`}
+      onClick={() => {
+        onToggleHideProcessed(shown);
+        cleanupTelemetry.markedToggle('header', 'all', !shown);
+      }}
+      className={cn(
+        PILL,
+        'shrink-0',
+        shown
+          ? 'border-primary/40 bg-primary/10 text-primary-strong hover:bg-primary/15'
+          : 'border-border bg-card text-foreground hover:border-primary/40 hover:bg-accent'
       )}
-      {total > 0 && (
-        <button
-          type="button"
-          aria-pressed={shown}
-          aria-label={`${t('cleanup.listHeader.markedShown', { count: total })} — ${t('cleanup.listHeader.showInList')}`}
-          onClick={() => {
-            onToggleHideProcessed(shown);
-            cleanupTelemetry.markedToggle('header', 'all', !shown);
-          }}
-          className={cn(
-            PILL,
-            shown
-              ? 'border-primary/40 bg-primary/10 text-primary-strong hover:bg-primary/15'
-              : 'border-border bg-card text-foreground hover:border-primary/40 hover:bg-accent'
-          )}
-        >
-          {shown ? (
-            <Eye className="size-3.5 shrink-0" aria-hidden="true" />
-          ) : (
-            <EyeOff className="size-3.5 shrink-0" aria-hidden="true" />
-          )}
-          <span
-            key={total}
-            data-flash=""
-            className="rounded px-0.5 tabular-nums motion-safe:animate-[su-flash_1.2s_ease-out]"
-          >
-            {t('cleanup.listHeader.markedShown', { count: total })}
-          </span>
-        </button>
+    >
+      {shown ? (
+        <Eye className="size-3.5 shrink-0" aria-hidden="true" />
+      ) : (
+        <EyeOff className="size-3.5 shrink-0" aria-hidden="true" />
       )}
-    </div>
+      <span
+        key={total}
+        data-flash=""
+        className="rounded px-0.5 tabular-nums motion-safe:animate-[su-flash_1.2s_ease-out]"
+      >
+        {t('cleanup.listHeader.markedShown', { count: total })}
+      </span>
+    </button>
   );
 }
 

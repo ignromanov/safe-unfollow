@@ -350,12 +350,13 @@
     },
     "returnSheet": {
       "title": "Apa yang Anda lakukan pada <handle>@{{username}}</handle>?",
+      "titleMarked": "Ada yang baru dengan <handle>@{{username}}</handle>?",
+      "markedNow": "Tanda saat ini:",
+      "noChange": "Tidak ada perubahan",
       "quotaFree": "{{used}} dari {{pace}} hari ini · tersisa {{remaining}} gratis",
       "limitReached": "Hari ini {{used}} dari {{limit}} aksi gratis. Berhenti mengikuti, hapus, ikuti, dan blokir terbuka dengan Pro; Simpan dan Nanti tetap bisa dipakai.",
       "lockedHint": "terbuka dengan Pro",
-      "pauseLabel": "Berhenti bertanya setelah profil dari daftar:",
-      "pauseToday": "Sampai besok",
-      "pauseAlways": "Sampai saya aktifkan lagi"
+      "pauseToday": "Jangan tanya lagi hari ini"
     },
     "paceDialog": {
       "title": "Itu melebihi kecepatan yang disarankan",
@@ -378,8 +379,6 @@
     },
     "listHeader": {
       "markedShown": "{{count}} ditandai",
-      "askPausedShort": "Dijeda",
-      "askPausedLabel": "Dijeda: aktifkan lagi pertanyaan «Apa yang Anda lakukan»",
       "showInList": "tampilkan di daftar"
     },
     "filters": {
@@ -390,7 +389,9 @@
       "lead": "Periksa satu per satu akun yang tidak mengikuti balik, dengan kecepatan harian yang aman.",
       "progress": "{{processed}} dari {{total}} diperiksa",
       "open": "Buka antrean",
-      "continue": "Lanjutkan antrean"
+      "continue": "Lanjutkan antrean",
+      "askLabel": "Tanyakan apa yang saya lakukan setelah membuka profil dari daftar",
+      "askOffUntil": "Mati sampai besok"
     },
     "page": {
       "intro": "Satu akun setiap kali, mulai dari yang paling lama diikuti. Buka profilnya di Instagram, lakukan di sana, lalu beri tahu kami di sini apa yang Anda lakukan.",

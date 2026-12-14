@@ -164,9 +164,23 @@ describe('AccountListSection cleanup queue integration', () => {
       </MemoryRouter>
     );
 
-    // 1. The queue is its own page: under the list there is only the way in.
-    const invite = await screen.findByRole('region', { name: 'Cleanup queue' }, { timeout: 5000 });
+    // 1. The queue is its own page; /results only invites there. Two placements of the same
+    //    card, one per layout: under the filters in the desktop sidebar (before the rows),
+    //    under the list in the single column (after them). CSS shows one; jsdom sees both.
+    const invites = await screen.findAllByRole(
+      'region',
+      { name: 'Cleanup queue' },
+      { timeout: 5000 }
+    );
+    expect(invites).toHaveLength(2);
     const feed = screen.getByRole('feed');
+    const [sidebarInvite, invite] = invites as [HTMLElement, HTMLElement];
+    expect(sidebarInvite.className).toMatch(/(^| )hidden( |$)/);
+    expect(sidebarInvite.className).toContain('lg:block');
+    expect(
+      feed.compareDocumentPosition(sidebarInvite) & Node.DOCUMENT_POSITION_PRECEDING
+    ).toBeTruthy();
+    expect(invite.className).toContain('lg:hidden');
     expect(feed.compareDocumentPosition(invite) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(invite).getByText('0 of 3 reviewed')).toBeInTheDocument();
     expect(within(invite).getByRole('link', { name: 'Open the queue' })).toHaveAttribute(

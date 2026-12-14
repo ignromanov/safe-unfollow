@@ -350,12 +350,13 @@
     },
     "returnSheet": {
       "title": "<handle>@{{username}}</handle> için ne yaptın?",
+      "titleMarked": "<handle>@{{username}}</handle> ile ilgili yeni bir şey var mı?",
+      "markedNow": "Şu anki işaret:",
+      "noChange": "Değişiklik yok",
       "quotaFree": "Bugün {{used}} / {{pace}} · {{remaining}} ücretsiz kaldı",
       "limitReached": "Bugün {{used}} / {{limit}} ücretsiz işlem. Takipten çıkma, çıkarma, takip etme ve engelleme Pro ile açılır; «Kalsın» ve «Sonra» çalışmaya devam eder.",
       "lockedHint": "Pro ile açılır",
-      "pauseLabel": "Listeden açılan profillerden sonra sorma:",
-      "pauseToday": "Yarına kadar",
-      "pauseAlways": "Tekrar açana kadar"
+      "pauseToday": "Bugün bir daha sorma"
     },
     "paceDialog": {
       "title": "Bu önerilen temponun üzerinde",
@@ -378,8 +379,6 @@
     },
     "listHeader": {
       "markedShown": "{{count}} işaretli",
-      "askPausedShort": "Duraklatıldı",
-      "askPausedLabel": "Duraklatıldı: «Ne yaptın» sorularını yeniden aç",
       "showInList": "listede göster"
     },
     "filters": {
@@ -390,7 +389,9 @@
       "lead": "Seni geri takip etmeyen hesapları güvenli bir günlük tempoyla tek tek gözden geçir.",
       "progress": "{{total}} hesaptan {{processed}} tanesi incelendi",
       "open": "Sırayı aç",
-      "continue": "Sıraya devam et"
+      "continue": "Sıraya devam et",
+      "askLabel": "Listeden bir profil açtıktan sonra ne yaptığımı sor",
+      "askOffUntil": "Yarına kadar kapalı"
     },
     "page": {
       "intro": "Her seferinde bir hesap, en eski takiplerden başlayarak. Profili Instagram’da aç, işlemi orada yap, sonra burada ne yaptığını söyle.",

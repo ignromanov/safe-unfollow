@@ -609,6 +609,14 @@ export function AccountListSection({
               </SheetContent>
             </Sheet>
           </div>
+          {/* Under the filters in the sidebar: the queue is a way to act on the same list,
+              so it sits with the controls that shape it. Its twin under the list serves the
+              single column, where the sidebar comes before the rows. */}
+          <ResultsCleanupInvite
+            enabled={cleanupEnabled}
+            cleanup={cleanup}
+            className="hidden lg:block"
+          />
         </div>
 
         {/* The only promo above the list. On desktop it takes the full-width
@@ -687,7 +695,11 @@ export function AccountListSection({
             headerActions={<ResultsMarkedListControls enabled={cleanupEnabled} cleanup={cleanup} />}
             dateZones={dateZones}
           />
-          <ResultsCleanupInvite enabled={cleanupEnabled} cleanup={cleanup} />
+          <ResultsCleanupInvite
+            enabled={cleanupEnabled}
+            cleanup={cleanup}
+            className="mt-4 md:mt-6 lg:hidden"
+          />
         </div>
       </div>
 

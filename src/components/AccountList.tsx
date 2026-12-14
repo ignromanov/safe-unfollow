@@ -235,7 +235,7 @@ export const AccountList = memo(function AccountList({
   return (
     <div className={LIST_CARD}>
       {/* List Header */}
-      <div className="flex min-h-12 items-center justify-between gap-3 border-b border-border bg-muted/50 px-5 py-2 md:min-h-14 md:px-8">
+      <div className="flex min-h-14 items-center justify-between gap-3 border-b border-border bg-muted/50 px-5 py-3 md:px-8">
         <h3 className="min-w-0 truncate text-xs font-black text-muted-foreground uppercase tracking-widest">
           {t('list.header', { count: displayCount })}
         </h3>

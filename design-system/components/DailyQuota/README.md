@@ -8,4 +8,4 @@
 
 The hatched segment plus text keeps the state off colour alone. Clearing storage resets marks and quota; accepted by design.
 
-Static rendition: no behaviour. ⚠️ `preview.html` predates the 2026-12-13 reviews; regenerate it from `src/`.
+Static rendition: no behaviour. `preview.html` regenerated from `src/` on 2026-12-14.

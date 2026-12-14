@@ -1,8 +1,10 @@
-<!-- @dsCard group="Cleanup (v1.9)" height=780 subtitle="Shipped v1.9: daily pace bar, free cap, young account, and Pro pace warning" -->
+<!-- @dsCard group="Cleanup (v1.9)" height=900 subtitle="Shipped v1.9: full and inline quota bar, free limit gate, young account, Pro pace gate" -->
 <!doctype html>
 <html>
   <head>
     <meta charset="utf-8" />
+    <!-- Generated from src/ (2026-12-14). Static rendition: no behaviour. Colours are tokens
+         (mark-* mirror src/constants/mark-styles.ts, checked by docs/mark-tokens-sync.test.ts). -->
     <style>
       * {
         box-sizing: border-box;
@@ -22,9 +24,20 @@
         margin: 0;
         display: grid;
         gap: 8px;
+        align-content: start;
       }
       figcaption {
         font: 500 12px/16px var(--font-sans);
+        color: var(--muted-foreground);
+        max-width: 390px;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+      .i {
+        flex-shrink: 0;
+      }
+      .muted {
         color: var(--muted-foreground);
       }
       .pg {
@@ -36,149 +49,351 @@
         outline: 1px solid var(--border);
         align-content: start;
       }
-      .card {
-        padding: 16px;
-        border: 1px solid var(--border);
-        border-radius: 24px;
-        background: var(--card);
-        display: grid;
-        gap: 12px;
-        box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+      .side {
+        width: 352px;
       }
-      .tt {
+      /* CleanupCard: the /results card shell (rounded-4xl, p-5 md:p-6) */
+      .card {
+        display: grid;
+        gap: 16px;
+        padding: 20px;
+        border: 1px solid var(--border);
+        border-radius: 32px;
+        background: var(--card);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+      }
+      .side .card {
+        padding: 24px;
+      }
+      .h2 {
         margin: 0;
-        font: 700 16px/1.25 var(--font-display);
+        font: 700 18px/1.375 var(--font-display);
         letter-spacing: -0.04em;
         color: var(--foreground);
       }
-      .mut {
+      .h1 {
         margin: 0;
-        font: 400 14px/20px var(--font-sans);
+        font: 800 30px/1.25 var(--font-display);
+        letter-spacing: -0.04em;
+      }
+      .p {
+        margin: 0;
+        font: 400 14px/1.625 var(--font-sans);
         color: var(--muted-foreground);
       }
       .xs {
         margin: 0;
-        font: 400 12px/1.5 var(--font-sans);
+        font: 400 12px/1.625 var(--font-sans);
         color: var(--muted-foreground);
+      }
+      .stack {
+        display: grid;
+        gap: 6px;
       }
       .row {
         display: flex;
         align-items: center;
         gap: 8px;
       }
-      .sp {
-        justify-content: space-between;
-      }
-      .num {
-        font-variant-numeric: tabular-nums;
-      }
-      .qline {
+      .between {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        font: 400 14px/20px var(--font-sans);
       }
-      .qline b {
-        font-weight: 700;
-        color: var(--foreground);
-      }
-      .qline span {
-        color: var(--muted-foreground);
-      }
-      .lock-line {
-        margin: 0;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font: 400 12px/16px var(--font-sans);
-        color: var(--muted-foreground);
-      }
-      .lock-line svg {
-        flex: none;
-        color: var(--muted-foreground);
-      }
-      /* progress bar */
-      .pb {
-        display: flex;
-        height: 8px;
-        overflow: hidden;
-        border-radius: 999px;
-        background: var(--muted);
-      }
-      .pb i {
-        display: block;
-        height: 100%;
-      }
-      .pb .f {
-        background: var(--primary);
-      }
-      .pb .l {
-        background: repeating-linear-gradient(
-          135deg,
-          var(--muted-foreground) 0 2px,
-          transparent 2px 6px
-        );
-        opacity: 0.35;
-      }
-      /* info notice */
-      .nt {
-        display: flex;
-        gap: 8px;
-        align-items: flex-start;
-        padding: 12px;
-        border: 1px solid var(--border);
-        border-radius: var(--radius-lg);
-        background: var(--muted);
-        font: 400 12px/1.5 var(--font-sans);
-        color: var(--foreground);
-      }
-      .nt svg {
-        flex: none;
-        margin-top: 2px;
-        color: var(--muted-foreground);
-      }
-      /* buttons */
-      .ft {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
+      .g2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
         gap: 8px;
       }
+      .g3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      /* Button (buttonVariants): rounded-2xl, 14px semibold */
       .btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
-        min-height: 48px;
-        padding: 0 24px;
+        height: 40px;
+        padding: 0 16px;
         border: 1px solid transparent;
         border-radius: 16px;
-        font: 700 14px/20px var(--font-sans);
-        text-decoration: none;
+        font: 600 14px/20px var(--font-sans);
+        color: var(--foreground);
+        background: transparent;
         white-space: nowrap;
+        text-decoration: none;
         cursor: pointer;
+      }
+      .btn.lg {
+        height: 48px;
+        padding: 0 24px;
+      }
+      .btn.sm {
+        height: 36px;
+        padding: 0 12px;
+        font-size: 14px;
+      }
+      .btn.w {
+        width: 100%;
       }
       .pri {
         background: var(--primary);
         color: var(--primary-foreground);
         box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
       }
-      .outl {
+      .out {
         background: var(--background);
-        color: var(--foreground);
         border-color: var(--border);
         box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
       }
-      [data-theme='dark'] .outl {
+      [data-theme='dark'] .out {
         background: color-mix(in oklch, var(--input) 30%, transparent);
         border-color: var(--input);
       }
-      .gh {
-        background: transparent;
+      .ghost {
         color: var(--muted-foreground);
       }
-      /* scrim + sheet: ExportSheet below 640px */
+      .link {
+        color: var(--primary-strong);
+      }
+      /* AnswerButton: outline geometry in the mark's tint; label stays foreground, icon in mark colour */
+      .ans {
+        composes: btn;
+      }
+      .a-unfollowed {
+        background: var(--mark-unfollowed-button-bg);
+        border-color: var(--mark-unfollowed-button-border);
+      }
+      .a-removed {
+        background: var(--mark-removed-button-bg);
+        border-color: var(--mark-removed-button-border);
+      }
+      .a-followed {
+        background: var(--mark-followed-button-bg);
+        border-color: var(--mark-followed-button-border);
+      }
+      .a-kept {
+        background: var(--mark-kept-button-bg);
+        border-color: var(--mark-kept-button-border);
+      }
+      .a-blocked {
+        background: var(--card);
+        border-color: color-mix(in oklch, var(--foreground) 40%, transparent);
+      }
+      .a-gone {
+        background: var(--card);
+        border: 1px dashed color-mix(in oklch, var(--muted-foreground) 60%, transparent);
+      }
+      .a-later,
+      .a-unchanged {
+        background: var(--card);
+        border-color: var(--border);
+      }
+      .c-unfollowed {
+        color: var(--mark-unfollowed-icon);
+      }
+      .c-removed {
+        color: var(--mark-removed-icon);
+      }
+      .c-followed {
+        color: var(--mark-followed-icon);
+      }
+      .c-kept {
+        color: var(--mark-kept-icon);
+      }
+      .c-blocked {
+        color: var(--foreground);
+      }
+      .c-gone,
+      .c-later,
+      .c-unchanged {
+        color: var(--muted-foreground);
+      }
+      .stackbtn {
+        flex-direction: column;
+        gap: 4px;
+        height: auto;
+        min-height: 44px;
+        padding: 8px 6px;
+        font-size: 12px;
+        line-height: 1.25;
+        white-space: normal;
+      }
+      /* Locked: dimmed, Pro outline (the running light is motion; static here as the pro-fg rim) */
+      .locked {
+        background: var(--card) !important;
+        border: 1.5px solid color-mix(in oklch, var(--pro-fg) 55%, transparent) !important;
+        color: var(--muted-foreground);
+        box-shadow: none;
+      }
+      .locked .i:first-child {
+        opacity: 0.6;
+        color: var(--muted-foreground);
+      }
+      .promark {
+        color: var(--pro-fg);
+      }
+      /* MarkChip: round, sentence case, icon + word */
+      .mk {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 8px;
+        border: 1px solid;
+        border-radius: 999px;
+        font: 600 12px/16px var(--font-sans);
+        white-space: nowrap;
+      }
+      .m-unfollowed {
+        background: var(--mark-unfollowed-bg);
+        border-color: var(--mark-unfollowed-border);
+        color: var(--mark-unfollowed-fg);
+      }
+      .m-removed {
+        background: var(--mark-removed-bg);
+        border-color: var(--mark-removed-border);
+        color: var(--mark-removed-fg);
+      }
+      .m-followed {
+        background: var(--mark-followed-bg);
+        border-color: var(--mark-followed-border);
+        color: var(--mark-followed-fg);
+      }
+      .m-kept {
+        background: var(--mark-kept-bg);
+        border-color: var(--mark-kept-border);
+        color: var(--mark-kept-fg);
+      }
+      .m-blocked {
+        background: var(--foreground);
+        border-color: var(--foreground);
+        color: var(--background);
+      }
+      .m-gone {
+        background: var(--card);
+        border-style: dashed;
+        border-color: color-mix(in oklch, var(--muted-foreground) 60%, transparent);
+        color: var(--muted-foreground);
+      }
+      /* relationship chip (AccountItem) */
+      .rel {
+        display: inline-flex;
+        padding: 4px 10px;
+        border: 1px solid;
+        border-radius: 8px;
+        font: 900 12px/1 var(--font-sans);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .r-nfb {
+        background: var(--rel-notFollowingBack-bg);
+        border-color: var(--rel-notFollowingBack-border);
+        color: var(--rel-notFollowingBack-fg);
+      }
+      .r-fol {
+        background: var(--rel-following-bg);
+        border-color: var(--rel-following-border);
+        color: var(--rel-following-fg);
+      }
+      /* DailyQuotaBar */
+      .bar {
+        display: flex;
+        height: 8px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--muted);
+      }
+      .bar .u {
+        background: var(--primary);
+      }
+      .bar .l {
+        background: repeating-linear-gradient(135deg, var(--pro-fg) 0 2px, transparent 2px 6px);
+        opacity: 0.4;
+      }
+      .qline {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 2px 12px;
+        font-size: 14px;
+      }
+      .qline b {
+        font-weight: 600;
+      }
+      .qline span {
+        font-size: 12px;
+        color: var(--muted-foreground);
+      }
+      .prohint {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted-foreground);
+      }
+      .prohint .i {
+        color: var(--pro-fg);
+      }
+      .sep {
+        border-top: 1px solid var(--border);
+        padding-top: 16px;
+        display: grid;
+        gap: 12px;
+      }
+      .avatar {
+        width: 48px;
+        height: 48px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--muted);
+        color: var(--muted-foreground);
+      }
+      .handle {
+        font: 700 20px/1.25 var(--font-display);
+      }
+      .status {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 4px 4px 4px 12px;
+        border-radius: 16px;
+        background: var(--muted);
+        font-size: 14px;
+      }
+      .note {
+        position: relative;
+        display: grid;
+        grid-template-columns: 16px 1fr;
+        gap: 12px;
+        padding: 12px 48px 12px 16px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      .note .x {
+        position: absolute;
+        top: 2px;
+        inset-inline-end: 2px;
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        color: var(--muted-foreground);
+      }
+      /* ExportSheet below 640px: bottom sheet over its scrim */
       .sc {
         width: 390px;
         display: flex;
@@ -192,13 +407,162 @@
       .sh {
         position: relative;
         display: grid;
-        gap: 16px;
-        padding: 24px 20px 28px;
+        gap: 20px;
+        padding: 24px 20px 20px;
         border: 1px solid var(--border);
         border-bottom: 0;
         border-radius: 24px 24px 0 0;
         background: var(--card);
         box-shadow: 0 -8px 30px oklch(0 0 0 / 0.12);
+      }
+      .sh .xb {
+        position: absolute;
+        top: 6px;
+        inset-inline-end: 6px;
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        color: var(--muted-foreground);
+      }
+      .sh h2 {
+        margin: 0;
+        padding-inline-end: 32px;
+        font: 800 20px/28px var(--font-display);
+        letter-spacing: -0.04em;
+        overflow-wrap: anywhere;
+      }
+      .btn.pause {
+        justify-self: center;
+        margin-top: -8px;
+        height: 36px;
+        font: 500 12px/16px var(--font-sans);
+        color: var(--muted-foreground);
+      }
+      /* List card header + rows */
+      .list {
+        border: 1px solid var(--border);
+        border-radius: 32px;
+        background: var(--card);
+        overflow: hidden;
+      }
+      .lh {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 56px;
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--border);
+        background: color-mix(in oklch, var(--muted) 50%, transparent);
+      }
+      .lh h3 {
+        margin: 0;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font: 900 12px/16px var(--font-sans);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted-foreground);
+      }
+      .pill {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        padding: 0 10px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--card);
+        font: 700 12px/16px var(--font-sans);
+        white-space: nowrap;
+        color: var(--foreground);
+      }
+      .pill.on {
+        border-color: color-mix(in oklch, var(--primary) 40%, transparent);
+        background: color-mix(in oklch, var(--primary) 10%, transparent);
+        color: var(--primary-strong);
+      }
+      .pill.q {
+        color: var(--muted-foreground);
+      }
+      .ar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+      }
+      .ar:last-child {
+        border-bottom: 0;
+      }
+      .ar .avatar {
+        width: 56px;
+        height: 56px;
+        border: 0;
+      }
+      .ar .hd {
+        font: 700 18px/1.3 var(--font-display);
+      }
+      .ar .chips {
+        display: flex;
+        gap: 8px;
+        overflow: hidden;
+        margin-top: 6px;
+      }
+      .ar .u {
+        margin-inline-start: auto;
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        color: var(--primary-strong);
+      }
+      .fade {
+        opacity: 0.4;
+      }
+      .lead {
+        font-size: 14px;
+        color: var(--muted-foreground);
+        padding: 0 4px;
+      }
+      .flt {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .fc {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 44px;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: color-mix(in oklch, var(--muted) 40%, transparent);
+        font: 700 12px/16px var(--font-sans);
+        color: var(--muted-foreground);
+      }
+      .fc .n {
+        padding: 2px 8px;
+        border-radius: 8px;
+        background: var(--muted);
+        color: color-mix(in oklch, var(--foreground) 70%, transparent);
+      }
+      .fc.on {
+        color: var(--foreground);
+      }
+      .fc.on.a-unfollowed {
+        background: var(--mark-unfollowed-button-bg);
+        border-color: var(--mark-unfollowed-button-border);
+      }
+      .fc.on.a-kept {
+        background: var(--mark-kept-button-bg);
+        border-color: var(--mark-kept-button-border);
       }
       .gr {
         position: absolute;
@@ -210,199 +574,291 @@
         border-radius: 999px;
         background: var(--border);
       }
-      .x {
-        position: absolute;
-        top: 6px;
-        inset-inline-end: 6px;
-        width: 44px;
-        height: 44px;
-        display: grid;
-        place-items: center;
-        border: 0;
-        border-radius: 999px;
-        background: transparent;
+      .cap {
+        font: 900 12px/16px var(--font-sans);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
         color: var(--muted-foreground);
-      }
-      .hd {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        padding-inline-end: 32px;
-        text-align: start;
-      }
-      .hd h2 {
         margin: 0;
-        font: 700 18px/1.3 var(--font-display);
-        letter-spacing: -0.04em;
+      }
+      .filterbtn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: color-mix(in oklch, var(--muted) 50%, transparent);
+        font: 600 14px/20px var(--font-sans);
+      }
+      .filterbtn .i {
+        color: var(--primary-strong);
+      }
+      .ask {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: 16px;
+        background: var(--muted);
+        color: var(--muted-foreground);
+        font: 400 12px/1.375 var(--font-sans);
+      }
+      .ask b {
+        display: block;
+        font-weight: 500;
         color: var(--foreground);
       }
-      .ds {
-        margin: 0;
-        font: 400 14px/1.6 var(--font-sans);
-        color: var(--muted-foreground);
+      .ask span {
+        display: block;
+      }
+      .sw {
+        position: relative;
+        flex-shrink: 0;
+        width: 40px;
+        height: 24px;
+        padding: 2px;
+        border-radius: 999px;
+        background: color-mix(in oklch, var(--muted-foreground) 60%, transparent);
+      }
+      .sw i {
+        display: block;
+        width: 20px;
+        height: 20px;
+        border-radius: 999px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+      }
+      .sw.on {
+        background: var(--primary);
+      }
+      .sw.on i {
+        transform: translateX(16px);
       }
     </style>
   </head>
   <body>
     <figure>
-      <figcaption>Free (4 of 40)</figcaption>
+      <figcaption>Full: numbers, bar, Pro hint, pace disclaimer</figcaption>
       <div class="pg">
-        <div class="card">
-          <div class="qline num">
-            <b>4 of 40 today</b>
-            <span>6 free left</span>
+        <section class="card">
+          <div class="between">
+            <h2 class="h2">Cleanup queue</h2>
+            <span class="p num">37 of 218</span>
           </div>
-          <div class="pb" aria-hidden="true">
-            <i class="f" style="width: 10%"></i><i style="width: 15%"></i
-            ><i class="l" style="width: 75%"></i>
+          <div class="stack" style="gap: 8px">
+            <div class="qline num"><b>4 of 40 today</b><span>6 free left</span></div>
+            <div class="bar">
+              <span class="u" style="width: 10%"></span><span style="width: 15%"></span
+              ><span class="l" style="width: 75%"></span>
+            </div>
+            <p class="prohint">
+              <svg
+                class="i"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.13 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"
+                /></svg
+              ><span>30 more unlock with Pro</span>
+            </p>
+            <p class="xs">
+              40 is the recommended daily pace, not an Instagram limit. Unfollows, follows, removals
+              and blocks count; Keep and Gone don’t.
+            </p>
           </div>
-          <p class="lock-line">
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-            </svg>
-            <span>30 more unlock with Pro</span>
-          </p>
-          <p class="xs">
-            40 is the recommended daily pace, not an Instagram limit. Keep and gone marks do not
-            count.
-          </p>
-        </div>
+          <span class="btn lg w pri">Start one by one</span>
+        </section>
       </div>
     </figure>
-
     <figure>
-      <figcaption>Free quota reached (10 of 10): always a free way out</figcaption>
+      <figcaption>Free limit reached: gate before the next profile</figcaption>
       <div class="pg">
-        <div class="card">
-          <h2 class="tt num">That is 10 of 10 for today</h2>
-          <p class="mut">
-            Continue now with Pro, or come back tomorrow: the queue continues where you stopped.
-          </p>
-          <div class="ft">
-            <button type="button" class="btn pri">Continue today</button>
-            <button type="button" class="btn gh">Come back tomorrow</button>
+        <section class="card">
+          <div class="stack">
+            <h2 class="h2">That is 10 of 10 for today</h2>
+            <p class="p">
+              Continue now with Pro, or come back tomorrow: the queue continues where you stopped.
+            </p>
           </div>
-        </div>
+          <div class="stack" style="gap: 8px">
+            <div class="qline num"><b>10 of 40 today</b><span>0 free left</span></div>
+            <div class="bar">
+              <span class="u" style="width: 25%"></span><span style="width: 0%"></span
+              ><span class="l" style="width: 75%"></span>
+            </div>
+            <p class="prohint">
+              <svg
+                class="i"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.13 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"
+                /></svg
+              ><span>30 more unlock with Pro</span>
+            </p>
+            <p class="xs">
+              40 is the recommended daily pace, not an Instagram limit. Unfollows, follows, removals
+              and blocks count; Keep and Gone don’t.
+            </p>
+          </div>
+          <div class="stack" style="gap: 8px">
+            <span class="btn lg w pri"
+              ><svg
+                class="i"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.13 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"
+                /></svg
+              >Continue today</span
+            ><span class="btn lg w ghost">Come back tomorrow</span>
+          </div>
+        </section>
       </div>
     </figure>
-
     <figure>
-      <figcaption>Pro (27 of 40)</figcaption>
+      <figcaption>Inline variants (Pro / free)</figcaption>
       <div class="pg">
-        <div class="card">
-          <div class="qline num">
-            <b>27 of 40 today</b>
-            <span>Recommended pace</span>
+        <section class="card">
+          <p class="xs">Inline (working view, Pro)</p>
+          <div class="stack" style="gap: 8px">
+            <div class="qline num"><b>27 of 40 today</b><span>No daily cap with Pro</span></div>
+            <div class="bar"><span class="u" style="width: 67.5%"></span></div>
           </div>
-          <div class="pb" aria-hidden="true"><i class="f" style="width: 67.5%"></i></div>
-          <p class="xs">
-            40 is the recommended daily pace, not an Instagram limit. Keep and gone marks do not
-            count.
-          </p>
-        </div>
+          <p class="xs" style="margin-top: 8px">Inline (free)</p>
+          <div class="stack" style="gap: 8px">
+            <div class="qline num"><b>4 of 40 today</b><span>6 free left</span></div>
+            <div class="bar">
+              <span class="u" style="width: 10%"></span><span style="width: 15%"></span
+              ><span class="l" style="width: 75%"></span>
+            </div>
+            <p class="prohint">
+              <svg
+                class="i"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.13 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"
+                /></svg
+              ><span>30 more unlock with Pro</span>
+            </p>
+          </div>
+        </section>
       </div>
     </figure>
-
     <figure>
-      <figcaption>Young account (3 of 20)</figcaption>
+      <figcaption>Young account: pace 20, 5 free</figcaption>
       <div class="pg">
-        <div class="card">
-          <div class="qline num">
-            <b>3 of 20 today</b>
-            <span>2 free left</span>
+        <section class="card">
+          <p class="xs">Full, young account</p>
+          <div class="stack" style="gap: 8px">
+            <div class="qline num"><b>3 of 20 today</b><span>2 free left</span></div>
+            <div class="bar">
+              <span class="u" style="width: 15%"></span><span style="width: 10%"></span
+              ><span class="l" style="width: 75%"></span>
+            </div>
+            <p class="prohint">
+              <svg
+                class="i"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.13 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"
+                /></svg
+              ><span>15 more unlock with Pro</span>
+            </p>
+            <p class="xs">
+              20 is the recommended daily pace, not an Instagram limit. Unfollows, follows, removals
+              and blocks count; Keep and Gone don’t.
+            </p>
+            <div class="note">
+              <svg
+                class="i"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 16v-4" />
+                <path d="M12 8h.01" /></svg
+              ><span
+                >Your account looks new: the earliest follow in this file is under 6 months old, so
+                the recommended pace is 20 a day, with 5 free.</span
+              >
+            </div>
           </div>
-          <div class="pb" aria-hidden="true">
-            <i class="f" style="width: 15%"></i><i style="width: 10%"></i
-            ><i class="l" style="width: 75%"></i>
-          </div>
-          <p class="lock-line">
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-            </svg>
-            <span>15 more unlock with Pro</span>
-          </p>
-          <p class="xs">
-            20 is the recommended daily pace, not an Instagram limit. Keep and gone marks do not
-            count.
-          </p>
-          <div class="nt">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <path d="M12 16v-4M12 8h.01" />
-            </svg>
-            <span>
-              Your account looks new: the earliest follow in this file is under 6 months old, so the
-              recommended pace is 20 a day, with 5 free.
-            </span>
-          </div>
-        </div>
+        </section>
       </div>
     </figure>
-
     <figure>
-      <figcaption>Pro, past 40: confirmation sheet</figcaption>
-      <div class="sc">
-        <div class="sh" role="dialog" aria-label="That is above the recommended pace">
-          <div class="gr" aria-hidden="true"></div>
-          <button type="button" class="x" aria-label="Close">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
-          </button>
-          <div class="hd">
-            <h2>That is above the recommended pace</h2>
-            <p class="ds">
-              Past 40 unfollows a day, Instagram may temporarily restrict an account. Pro lets you
+      <figcaption>Pro at the pace: once a day</figcaption>
+      <div class="pg">
+        <section class="card">
+          <div class="stack">
+            <h2 class="h2">That is above the recommended pace</h2>
+            <p class="p">
+              Past 40 actions a day, Instagram may temporarily restrict an account. Pro lets you
               continue; it is your call.
             </p>
           </div>
-          <div class="ft">
-            <button type="button" class="btn pri">Stop for today</button>
-            <button type="button" class="btn outl">Continue anyway</button>
+          <div class="stack" style="gap: 8px">
+            <div class="qline num"><b>40 of 40 today</b><span>No daily cap with Pro</span></div>
+            <div class="bar"><span class="u" style="width: 100%"></span></div>
           </div>
-        </div>
+          <div class="stack" style="gap: 8px">
+            <span class="btn lg w pri">Stop for today</span
+            ><span class="btn lg w out">Continue anyway</span>
+          </div>
+        </section>
       </div>
     </figure>
   </body>

@@ -350,12 +350,13 @@
     },
     "returnSheet": {
       "title": "<handle>@{{username}}</handle> をどうしましたか？",
+      "titleMarked": "<handle>@{{username}}</handle> に変化はありましたか？",
+      "markedNow": "現在のマーク：",
+      "noChange": "変更なし",
       "quotaFree": "今日 {{used}} / {{pace}}件 · 無料あと{{remaining}}件",
       "limitReached": "本日の無料アクションは {{used}} / {{limit}} 件です。フォロー解除・削除・フォロー・ブロックは Pro で使えます。「残す」「あとで」は引き続き使えます。",
       "lockedHint": "Pro で使えます",
-      "pauseLabel": "リストから開いたプロフィールのあとで聞かない:",
-      "pauseToday": "明日まで",
-      "pauseAlways": "オンに戻すまで"
+      "pauseToday": "今日はもう聞かない"
     },
     "paceDialog": {
       "title": "推奨ペースを超えています",
@@ -378,8 +379,6 @@
     },
     "listHeader": {
       "markedShown": "記録済み {{count}} 件",
-      "askPausedShort": "一時停止中",
-      "askPausedLabel": "一時停止中: 「どうしましたか」の質問をオンに戻す",
       "showInList": "リストに表示"
     },
     "filters": {
@@ -390,7 +389,9 @@
       "lead": "フォローバックしていないアカウントを、安全な1日のペースで1件ずつ確認します。",
       "progress": "{{total}} 件中 {{processed}} 件確認済み",
       "open": "キューを開く",
-      "continue": "キューを続ける"
+      "continue": "キューを続ける",
+      "askLabel": "リストからプロフィールを開いた後、何をしたか聞く",
+      "askOffUntil": "明日までオフ"
     },
     "page": {
       "intro": "1件ずつ、古いフォローから順に表示します。Instagram でプロフィールを開いて操作し、ここで何をしたか記録してください。",

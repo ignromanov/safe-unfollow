@@ -32,8 +32,8 @@ import { currentFilterSessionId } from '@/lib/stats/filter-session';
 
 export type CleanupAction = CleanupMarkState | 'later';
 
-/** 'today' lasts until local midnight; 'always' until the reader turns questions back on. */
-export type AskPause = 'none' | 'today' | 'always';
+/** A pause lasts until local midnight; the list header's Paused pill ends it sooner. */
+export type AskPause = 'none' | 'today';
 export type CleanupTriggerSource = 'queue' | 'list';
 
 export interface QueueCandidateItem {
@@ -83,7 +83,8 @@ export interface UseCleanupQueueResult {
   fadingUsernames: ReadonlySet<string>;
   /** "What did you do with…" for profiles opened from the list is paused. */
   askPaused: AskPause;
-  pauseAsk: (pause: Exclude<AskPause, 'none'>) => void;
+  /** Stop asking after list profiles until local midnight. */
+  pauseAsk: () => void;
   resumeAsk: () => void;
   /**
    * Pro was opened from the return question. Keeps the question for this tab, so it comes back
@@ -151,7 +152,6 @@ const IOS_NOTICE_DISMISSED_KEY = 'su-cleanup-notice-ios-dismissed';
 const STOPPED_DAY_KEY = 'su-cleanup-stopped-day';
 const ABOVE_PACE_DAY_KEY = 'su-cleanup-above-pace-day';
 const ASK_PAUSED_KEY = 'su-cleanup-ask-paused';
-const ASK_PAUSED_ALWAYS = 'always';
 /** sessionStorage: the open return question, kept across the checkout redirect. */
 const RETURN_RESUME_KEY = 'su-cleanup-return-resume';
 /** How long a freshly marked row stays visible, dimmed, before the list drops it. */
@@ -305,9 +305,7 @@ function forgetReturnResume(): void {
 }
 
 function readAskPause(todayKey: string): AskPause {
-  const stored = readStorageItem(ASK_PAUSED_KEY);
-  if (stored === ASK_PAUSED_ALWAYS) return 'always';
-  return stored === todayKey ? 'today' : 'none';
+  return readStorageItem(ASK_PAUSED_KEY) === todayKey ? 'today' : 'none';
 }
 
 function countProcessedInQueue(
@@ -533,15 +531,13 @@ export function useCleanupQueue({
     setAskPaused(isActive ? readAskPause(dayKey) : 'none');
   }, [isActive, dayKey]);
 
-  const pauseAsk = useCallback(
-    (pause: Exclude<AskPause, 'none'>) => {
-      writeStorageItem(ASK_PAUSED_KEY, pause === 'always' ? ASK_PAUSED_ALWAYS : dayKey);
-      setAskPaused(pause);
-      armedReturnRef.current = null;
-      setPendingReturn(null);
-    },
-    [dayKey]
-  );
+  const pauseAsk = useCallback(() => {
+    writeStorageItem(ASK_PAUSED_KEY, dayKey);
+    setAskPaused('today');
+    armedReturnRef.current = null;
+    forgetReturnResume();
+    setPendingReturn(null);
+  }, [dayKey]);
 
   const resumeAsk = useCallback(() => {
     removeStorageItem(ASK_PAUSED_KEY);

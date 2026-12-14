@@ -350,12 +350,13 @@
     },
     "returnSheet": {
       "title": "O que você fez com <handle>@{{username}}</handle>?",
+      "titleMarked": "Algo novo com <handle>@{{username}}</handle>?",
+      "markedNow": "Marcado agora:",
+      "noChange": "Nada mudou",
       "quotaFree": "{{used}} de {{pace}} hoje · {{remaining}} grátis restantes",
       "limitReached": "Hoje {{used}} de {{limit}} ações grátis. Deixar de seguir, remover, seguir e bloquear liberam com Pro; «Manter» e «Depois» continuam funcionando.",
       "lockedHint": "libera com Pro",
-      "pauseLabel": "Parar de perguntar após perfis da lista:",
-      "pauseToday": "Até amanhã",
-      "pauseAlways": "Até eu ativar de novo"
+      "pauseToday": "Não perguntar mais hoje"
     },
     "paceDialog": {
       "title": "Isso está acima do ritmo recomendado",
@@ -378,8 +379,6 @@
     },
     "listHeader": {
       "markedShown": "{{count}} marcados",
-      "askPausedShort": "Pausado",
-      "askPausedLabel": "Pausado: voltar a perguntar «O que você fez»",
       "showInList": "mostrar na lista"
     },
     "filters": {
@@ -390,7 +389,9 @@
       "lead": "Revise uma a uma as contas que não te seguem de volta, num ritmo diário seguro.",
       "progress": "{{processed}} de {{total}} revisadas",
       "open": "Abrir a fila",
-      "continue": "Continuar a fila"
+      "continue": "Continuar a fila",
+      "askLabel": "Perguntar o que fiz depois de abrir um perfil da lista",
+      "askOffUntil": "Desligado até amanhã"
     },
     "page": {
       "intro": "Uma conta por vez, dos follows mais antigos primeiro. Abra o perfil no Instagram, faça lá e conte aqui o que você fez.",

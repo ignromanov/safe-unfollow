@@ -350,12 +350,13 @@
     },
     "returnSheet": {
       "title": "Was hast du mit <handle>@{{username}}</handle> gemacht?",
+      "titleMarked": "Gibt es Neues bei <handle>@{{username}}</handle>?",
+      "markedNow": "Aktuell markiert:",
+      "noChange": "Nichts geändert",
       "quotaFree": "{{used}} von {{pace}} heute · noch {{remaining}} kostenlos",
       "limitReached": "Heute {{used}} von {{limit}} kostenlosen Aktionen. Entfolgen, Entfernen, Folgen und Blockieren gibt es mit Pro; „Behalten“ und „Später“ funktionieren weiter.",
       "lockedHint": "mit Pro verfügbar",
-      "pauseLabel": "Nach Profilen aus der Liste nicht mehr fragen:",
-      "pauseToday": "Bis morgen",
-      "pauseAlways": "Bis ich es wieder einschalte"
+      "pauseToday": "Heute nicht mehr fragen"
     },
     "paceDialog": {
       "title": "Das liegt über dem empfohlenen Tempo",
@@ -378,8 +379,6 @@
     },
     "listHeader": {
       "markedShown": "{{count}} markiert",
-      "askPausedShort": "Pausiert",
-      "askPausedLabel": "Pausiert: „Was hast du gemacht“-Fragen wieder einschalten",
       "showInList": "in der Liste zeigen"
     },
     "filters": {
@@ -390,7 +389,9 @@
       "lead": "Geh die Konten, die dir nicht zurückfolgen, einzeln durch – in einem sicheren Tagestempo.",
       "progress": "{{processed}} von {{total}} geprüft",
       "open": "Warteschlange öffnen",
-      "continue": "Warteschlange fortsetzen"
+      "continue": "Warteschlange fortsetzen",
+      "askLabel": "Nach dem Öffnen eines Profils aus der Liste fragen, was ich getan habe",
+      "askOffUntil": "Aus bis morgen"
     },
     "page": {
       "intro": "Ein Konto nach dem anderen, die ältesten Follows zuerst. Öffne das Profil in Instagram, erledige es dort und sag hier, was du getan hast.",

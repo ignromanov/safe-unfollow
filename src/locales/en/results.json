@@ -350,12 +350,13 @@
     },
     "returnSheet": {
       "title": "What did you do with <handle>@{{username}}</handle>?",
+      "titleMarked": "Anything new with <handle>@{{username}}</handle>?",
+      "markedNow": "Marked now:",
+      "noChange": "Nothing changed",
       "quotaFree": "{{used}} of {{pace}} today · {{remaining}} free left",
       "limitReached": "{{used}} of {{limit}} free actions today. Unfollow, remove, follow and block unlock with Pro; Keep and Later still work.",
       "lockedHint": "unlocks with Pro",
-      "pauseLabel": "Stop asking after profiles from the list:",
-      "pauseToday": "Until tomorrow",
-      "pauseAlways": "Until I turn it back on"
+      "pauseToday": "Don’t ask again today"
     },
     "paceDialog": {
       "title": "That is above the recommended pace",
@@ -378,8 +379,6 @@
     },
     "listHeader": {
       "markedShown": "{{count}} marked",
-      "askPausedShort": "Paused",
-      "askPausedLabel": "Paused: turn the “What did you do” questions back on",
       "showInList": "show them in the list"
     },
     "filters": {
@@ -390,7 +389,9 @@
       "lead": "Go through the accounts that don’t follow you back one at a time, at a safe daily pace.",
       "progress": "{{processed}} of {{total}} reviewed",
       "open": "Open the queue",
-      "continue": "Continue the queue"
+      "continue": "Continue the queue",
+      "askLabel": "Ask what I did after opening a profile from the list",
+      "askOffUntil": "Off until tomorrow"
     },
     "page": {
       "intro": "One account at a time, oldest follow first. Open the profile in Instagram, do it there, then tell us here what you did.",
