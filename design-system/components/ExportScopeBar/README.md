@@ -1,4 +1,4 @@
-**New in this revision, not in `src/` yet.** How much of the list a file holds, drawn the same way as `DailyQuotaBar` (v1.9, `src/components/cleanup/DailyQuotaBar.tsx`): one set of anatomy for "what is free, what Pro opens", wherever it appears. Used by ExportDialog in the chooser and on the free receipt.
+**Shipped** (`src/components/export/ExportScopeBar.tsx`). How much of the list a file holds, drawn the same way as `DailyQuotaBar` (v1.9, `src/components/cleanup/DailyQuotaBar.tsx`): one set of anatomy for "what is free, what Pro opens", wherever it appears. Used by ExportDialog in the chooser and on the free receipt.
 
 Anatomy, top to bottom:
 
@@ -16,6 +16,6 @@ Variants:
 
 Rules: never on its own as a status; the count line is the accessible content, the bar decorates it. The bar follows the reading direction (it starts on the right in Arabic). No percentages, no price, no "N left" pressure wording. The 5px floor is a drawing minimum, never a claim: the numbers in the count line are exact.
 
-Props, proposed: `rows: number`, `total: number`, `isPro: boolean`. Rows come from `freeSampleLimit` (`src/lib/export/free-tier.ts`), so the bar and the file cannot disagree.
+Props: `rows: number`, `total: number`, `isPro: boolean`. ExportDialog passes `FREE_EXPORT_ROWS` for a free sample (`src/lib/export/free-tier.ts`), the same constant that cuts the file, so the bar and the file cannot disagree. Strings: `export.scope.inFile`, `free`, `pro`, `more` in `results.json`; the numbers are preformatted, and no placeholder is named `count` (that would switch i18next to plural keys).
 
 Static rendition: no behaviour.

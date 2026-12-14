@@ -13,15 +13,19 @@ import {
   rememberExportModal,
   takeExportResume,
 } from '@/lib/export/export-resume';
-import { FREE_EXPORT_ROWS, freeSampleLimit } from '@/lib/export/free-tier';
+import { takeAfterSaveOffer } from '@/lib/export/after-save-offer';
+import { freeSampleLimit } from '@/lib/export/free-tier';
 import { isStaleChunkReloadPending } from '@/lib/stale-chunk-recovery';
-import { onProSheetFailed, openProSheet } from '@/lib/pro/pro-sheet-opener';
+import { onProSheetFailed, openProSheet, openProSheetAfterSave } from '@/lib/pro/pro-sheet-opener';
 import { analytics } from '@/lib/stats';
 
 // Lazy: the export dialog and everything it pulls in (export builders, the
 // worker) are needed only after a click. Keeping it out of the main bundle
 // spares the ~99% of visitors who never open it. The Pro sheet is drawn by
 // ProSheetMount in Layout (v1.8 · 06); the dialog's "Full file" button asks for it.
+/** The receipt lands, is read for a moment, then the sheet slides over it. */
+const OFFER_DELAY_MS = 700;
+
 const ExportDialog = lazy(() =>
   import('./ExportDialog').then(module => ({ default: module.ExportDialog }))
 );
@@ -71,6 +75,7 @@ export function ResultsExportControls({
   const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
   const [hasError, setHasError] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const offerTimer = useRef<number | undefined>(undefined);
 
   // Above the early return by necessity: hooks placed after it would change in
   // count the moment `isEnabled` flips, which React rejects. Harmless when
@@ -107,6 +112,12 @@ export function ResultsExportControls({
       setIsExportDialogOpen(true);
     }
   }, [isEnabled, fileHash]);
+
+  // A reader who closes the receipt within the beat has answered: no sheet after that.
+  useEffect(() => {
+    if (!isExportDialogOpen) window.clearTimeout(offerTimer.current);
+  }, [isExportDialogOpen]);
+  useEffect(() => () => window.clearTimeout(offerTimer.current), []);
 
   // The Pro sheet lives in Layout's mount now, outside this file's boundary: a sheet
   // whose chunk failed reports back, and lands on the same error line under the button.
@@ -157,6 +168,15 @@ export function ResultsExportControls({
     openProSheet('export', rowCount);
   };
 
+  // A capped free file was just saved: the Pro sheet opens over its receipt by itself,
+  // once per page load, after a beat so the receipt is seen first. Not remembered for a
+  // chunk-failure reload — nobody asked for it, so a reload owes nobody this sheet.
+  const handleSampleSaved = (): void => {
+    if (!takeAfterSaveOffer()) return;
+    window.clearTimeout(offerTimer.current);
+    offerTimer.current = window.setTimeout(() => openProSheetAfterSave(rowCount), OFFER_DELAY_MS);
+  };
+
   return (
     <>
       {/* No aria-label: the visible text is the accessible name. An aria-label
@@ -192,24 +212,11 @@ export function ResultsExportControls({
           <Download size={18} aria-hidden="true" />
           {t('export.trigger')}
         </Button>
-        {/* Answers the one uncertainty a reader has before the first click:
-            what it costs. Not shown once unlocked (the operator's rule: a buyer
-            told their click is free is being told something irrelevant). The
-            receipt that used to hide it lives in the format dialog now. No price
-            in this line on purpose — see the component's docstring.
-
-            `max-w-44`, because this column is `shrink-0` and whatever is widest
-            in it sets its width. Once the hint names the report (GH#286 PR-4)
-            it runs to ~290px in fr/de/pt, and at 360px that left the "Showing
-            N accounts" line opposite it 0–16px. Capped, the hint wraps under
-            the button instead, and the state line keeps >=108px.
-            `text-balance` stops a one-glyph tail: ja wrapped レポート as
-            レポ|ート. */}
-        {!isUnlocked && (
-          <p className="max-w-44 text-end text-xs text-balance text-muted-foreground">
-            {t('export.freeHint', { rows: FREE_EXPORT_ROWS })}
-          </p>
-        )}
+        {/* No caption under the button, free or Pro. "Free: the first 10 accounts"
+            used to sit here in a 176px column that wrapped to three lines and crowded the
+            "Showing N accounts" line at 360px. How much the file holds is now said where
+            the choice is made: the scope bar at the top of the format dialog
+            (ExportScopeBar, design-system/components/ExportTrigger). */}
         {/* A dead click is the worst outcome at the narrowest step of the
             funnel, and IndexedDB here has a known hang with no timeout. Reuses
             the export dialog's message rather than adding a tenth translation
@@ -239,6 +246,7 @@ export function ResultsExportControls({
                 searchApplied={searchApplied}
                 mode={mode}
                 onUpgrade={handleUpgrade}
+                onSampleSaved={handleSampleSaved}
               />
               <ForgetExportResume />
             </>

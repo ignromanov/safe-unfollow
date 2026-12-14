@@ -4,9 +4,9 @@ Where a person meets Pro, in place. These are the lead surfaces; each opens ProP
 
 1. **Locked hints**: a skeleton strip with a pill "138 more — in Pro" (`05`). The grey bars are placeholders, never real names behind a blur.
 2. **End of the daily quota**: "That is 10 of 10 for today", with "Continue today" and a free "Come back tomorrow" (`04`).
-3. **Export**: the Export button has no caption. Inside the chooser the ExportScopeBar shows "10 of 1,284 in the file", a hatched rest and "1,274 more with Pro"; "Get the full export with Pro" opens the sheet, and so does a capped free save, once a session, over its receipt.
+3. **Export**: the Export button has no caption. Inside the chooser the ExportScopeBar shows "10 of 1,284 in the file", a hatched rest and "1,274 more with Pro"; "Get the full export with Pro" opens the sheet, and so does a capped free save, once per page load, over its receipt.
 4. **Remove ads**: a text link beside an ad slot (`06`, `08`).
 
-Rules: never before the results and never over the analysis itself; the sheet never opens on its own, only on a tap, at the end of the quota, or once a session right after a capped free export; locks stay tappable after the sheet was closed. Do not put names, dates or counts in attributes, titles or tooltips near an ad block (`05`).
+Rules: never before the results and never over the analysis itself; the sheet never opens on its own, only on a tap, at the end of the quota, or once per page load right after a capped free export; locks stay tappable after the sheet was closed. Do not put names, dates or counts in attributes, titles or tooltips near an ad block (`05`).
 
 Static rendition: no behaviour.

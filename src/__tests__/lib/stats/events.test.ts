@@ -460,6 +460,31 @@ describe('Pro sheet funnel sources', () => {
     });
   });
 
+  // Absent means a tap, which is every view sent before the after-save offer existed.
+  it('marks only the opening nobody pressed for, on the view and the dismissal', () => {
+    analytics.paywallView('en', 'export', 42, 'auto');
+    analytics.paywallDismiss('en', 'export', 42, 'auto');
+    analytics.paywallView('en', 'export', 42);
+
+    expect(enqueueEvent).toHaveBeenNthCalledWith(1, 'paywall_view', {
+      locale: 'en',
+      source: 'export',
+      row_count: 42,
+      trigger: 'auto',
+    });
+    expect(enqueueEvent).toHaveBeenNthCalledWith(2, 'paywall_dismiss', {
+      locale: 'en',
+      source: 'export',
+      row_count: 42,
+      trigger: 'auto',
+    });
+    expect(enqueueEvent).toHaveBeenNthCalledWith(3, 'paywall_view', {
+      locale: 'en',
+      source: 'export',
+      row_count: 42,
+    });
+  });
+
   it('sends paywall_dismiss with the same dimensions as the view', () => {
     analytics.paywallDismiss('id', 'export', 8930);
 

@@ -171,7 +171,12 @@ describe('ProSheet', () => {
     await user.click(screen.getByRole('button', { name: PAY }));
 
     expect(hook.startCheckout).toHaveBeenCalledWith('en', 'year', 'header', undefined);
-    expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledWith('en', 'header', undefined);
+    expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledWith(
+      'en',
+      'header',
+      undefined,
+      undefined
+    );
   });
 
   it('counts one view per opening', () => {
@@ -179,7 +184,12 @@ describe('ProSheet', () => {
     rerender(<ProSheet {...props} />);
 
     expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledWith('en', 'ads', undefined);
+    expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledWith(
+      'en',
+      'ads',
+      undefined,
+      undefined
+    );
   });
 
   it('acknowledges the press while checkout opens, and says the export stays here', () => {
@@ -223,9 +233,20 @@ describe('ProSheet', () => {
 
     await user.click(screen.getByRole('button', { name: S.close }));
 
-    expect(vi.mocked(analytics.paywallDismiss)).toHaveBeenCalledWith('en', 'export', 42);
+    expect(vi.mocked(analytics.paywallDismiss)).toHaveBeenCalledWith('en', 'export', 42, undefined);
     expect(hook.resetCheckout).toHaveBeenCalled();
     expect(props.onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  // The after-save offer: the one opening nobody pressed for is counted apart.
+  it('marks a view and a dismissal it was not asked for', async () => {
+    const user = userEvent.setup();
+    renderSheet({ source: 'export', rowCount: 42, trigger: 'auto' });
+
+    await user.click(screen.getByRole('button', { name: S.close }));
+
+    expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledWith('en', 'export', 42, 'auto');
+    expect(vi.mocked(analytics.paywallDismiss)).toHaveBeenCalledWith('en', 'export', 42, 'auto');
   });
 
   // Review Focus 3: entering a key is a purchase path, not a refusal.

@@ -33,12 +33,12 @@ Lucide, stroke icons, via shadcn/ui (new-york style, Radix primitives). Icons in
 
 The paid flow is one `bg-card` sheet family (`ExportSheet`): `ProHeaderButton` / `ResultsExportControls` / `RemoveAdsLink` / `CleanupQueueCard` (quota gate) / `ProLapsedBanner` → `ProSheet` (30-day or 1-year one-time pass via `ProPassPicker`, with the 1-year pass preselected, three active rows in `ProBenefitRows` — export, cleanup queue, ad-free — and three folded upcoming rows in `ProSoonList`, plus inline `ProCheckoutOpening` handoff) → payment page → `LicenseDialog` (key from redirect or manual entry, checking and activated states) → `ExportDialog` (HTML report, CSV, JSON — first 10 accounts free, full list with Pro) → `ProStatusDialog` ("Your Pro") / `ProLapsedBanner`. `RevokedLicenseNotice` and the "All 3 browsers are in use" state are the two dead ends, and both end in support email, not a second purchase.
 
-The export path for a free reader, as revised (cards: ExportTrigger, ExportDialog, ExportScopeBar; not in `src/` yet):
+The export path for a free reader, since 2026-12-14 (cards: ExportTrigger, ExportDialog, ExportScopeBar; `ResultsExportControls.tsx`, `ExportDialog.tsx`, `ExportScopeBar.tsx`, `ExportReceipt.tsx`):
 
 1. **Export** — the button alone, no caption under it.
 2. **Choose a format** — the ExportScopeBar first ("10 of 1,284 in the file · Free", a `primary` free part with a 5px floor, a hatched `pro-fg` rest, "1,274 more with Pro"), then the three formats, then "Download the first 10 free" and "Get the full export with Pro".
 3. **Saved** — a receipt that repeats the scope bar, with "Get the full export with Pro" as the primary action and no "Export again".
-4. **ProSheet** (`source="export"`) opens over the receipt by itself, once per browser session. "Not now" returns to the receipt.
+4. **ProSheet** (`source="export"`) opens over the receipt by itself, once per page load. "Not now" returns to the receipt.
 
 - **Give before asking.** Free users can download the first 10 accounts in any format and mark up to 10 unfollows per day in the cleanup queue (5 for young accounts); `ProSheet` opens from five entry points (`header`, `export`, `ads`, `quota`, `expired`), reordering `ProBenefitRows` so the reason you opened it leads and showing the real account count on export.
 - **Give before asking, and say how much.** Free users can download the first 10 accounts in any format, and the chooser says so with both numbers before the press. Views of 30 rows or fewer (`PAYWALL_MIN_ROWS`) are handed over whole, with no bar and no pitch.
@@ -100,7 +100,5 @@ Answers follow the relationship (`instagramActionsFor`): **Unfollowed** if you f
 ## Sync status & retired primitives
 
 Synced with `src/styles.css` and `src/` at v1.9 (`2026-12-14`; the three cleanup previews are generated from the current components). Tailwind v4 `@theme inline` in `src/styles.css` is the sole token source (`tailwind.config.js` was removed). Six unused shadcn primitives (`Accordion`, `AlertDialog`, `Badge`, `DropdownMenu`, `Separator`, `Tabs`) and superseded export screens (`PaywallModal`, `CheckoutHandoff`, `SearchBar`) were retired from `src/`; their legacy preview cards in `design-system/components/` are archival only.
-
-**Ahead of `src/`:** ExportTrigger, ExportDialog and ExportScopeBar describe the export-scope revision of 2026-12-14 (no caption under Export, the scope bar in the chooser and on the receipt, ProSheet once after a capped free save). Until it is built, `ResultsExportControls.tsx` and `ExportDialog.tsx` still show the caption and the three-button receipt.
 
 **Deprecated, removed from this system:** the Rescue Plan affiliate card (`RescueToolCard`). It is an old mechanism that is not shown anywhere in the product (`RESCUE_PLAN_BANNER_ENABLED = false`); do not design with it.
