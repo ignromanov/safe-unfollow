@@ -1,0 +1,204 @@
+<!-- @dsCard group="Export & payment" height=420 subtitle="Static rendition: free, Pro, a narrow phone, right to left" -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        background: var(--background);
+        color: var(--foreground);
+        font-family: var(--font-sans);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 32px 24px;
+        align-items: flex-start;
+      }
+      figure {
+        margin: 0;
+        display: grid;
+        gap: 8px;
+      }
+      figcaption {
+        font: 500 12px/16px var(--font-sans);
+        color: var(--muted-foreground);
+      }
+      .card {
+        width: 350px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--card);
+      }
+      .card.narrow {
+        width: 280px;
+      }
+      .sb {
+        display: grid;
+        gap: 8px;
+      }
+      .top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 2px 12px;
+        font: 600 14px/20px var(--font-sans);
+        font-variant-numeric: tabular-nums;
+      }
+      .top span {
+        font: 400 12px/16px var(--font-sans);
+        color: var(--muted-foreground);
+      }
+      .bar {
+        display: flex;
+        height: 8px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--muted);
+      }
+      .fr {
+        min-width: 5px;
+        background: var(--primary);
+      }
+      .lk {
+        flex: 1;
+        background: repeating-linear-gradient(135deg, var(--pro-fg) 0 2px, transparent 2px 6px);
+        opacity: 0.4;
+      }
+      .pl {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font: 400 12px/16px var(--font-sans);
+        color: var(--muted-foreground);
+      }
+      .pl svg {
+        color: var(--pro-fg);
+        flex: none;
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-spark" viewBox="0 0 24 24">
+          <path
+            d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"
+          />
+          <path d="M20 3v4M22 5h-4M4 17v2M5 18H3" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <figure>
+      <figcaption>Free · 10 of 1,284 (the free part held at its 5px floor)</figcaption>
+      <div class="card">
+        <div class="sb">
+          <div class="top">10 of 1,284 in the file<span>Free</span></div>
+          <div class="bar" aria-hidden="true">
+            <span class="fr" style="width: 0.8%"></span><span class="lk"></span>
+          </div>
+          <p class="pl">
+            <svg
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <use href="#i-spark" /></svg
+            >1,274 more with Pro
+          </p>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption>Free · 10 of 42 (just past the 30-row line)</figcaption>
+      <div class="card">
+        <div class="sb">
+          <div class="top">10 of 42 in the file<span>Free</span></div>
+          <div class="bar" aria-hidden="true">
+            <span class="fr" style="width: 23.8%"></span><span class="lk"></span>
+          </div>
+          <p class="pl">
+            <svg
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <use href="#i-spark" /></svg
+            >32 more with Pro
+          </p>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption>Pro · the whole list</figcaption>
+      <div class="card">
+        <div class="sb">
+          <div class="top">1,284 of 1,284 in the file<span>Pro</span></div>
+          <div class="bar" aria-hidden="true"><span class="fr" style="width: 100%"></span></div>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption>
+        Narrow (280px) · leave room for 30% longer strings: the label wraps under the count
+      </figcaption>
+      <div class="card narrow">
+        <div class="sb">
+          <div class="top">10 of 1,284 in the file<span>Free</span></div>
+          <div class="bar" aria-hidden="true">
+            <span class="fr" style="width: 0.8%"></span><span class="lk"></span>
+          </div>
+          <p class="pl">
+            <svg
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <use href="#i-spark" /></svg
+            >1,274 more with Pro
+          </p>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption>
+        Right to left · the free part starts on the right (English text isolated with bdi for the
+        drawing)
+      </figcaption>
+      <div class="card" dir="rtl">
+        <div class="sb">
+          <div class="top"><bdi>10 of 1,284 in the file</bdi><span>Free</span></div>
+          <div class="bar" aria-hidden="true">
+            <span class="fr" style="width: 0.8%"></span><span class="lk"></span>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </body>
+</html>

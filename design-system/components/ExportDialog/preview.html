@@ -1,4 +1,4 @@
-<!-- @dsCard group="Export & payment" height=800 subtitle="Static rendition: format chooser, building, saved, failed" -->
+<!-- @dsCard group="Export & payment" height=1500 subtitle="Static rendition: format chooser with the scope bar, building, saved receipt, failed" -->
 <!doctype html>
 <html>
   <head>
@@ -26,6 +26,7 @@
       figcaption {
         font: 500 12px/16px var(--font-sans);
         color: var(--muted-foreground);
+        max-width: 390px;
       }
       /* scrim + sheet: ExportSheet below 640px */
       .sc {
@@ -38,11 +39,6 @@
         outline: 1px solid var(--border);
         overflow: hidden;
       }
-      .sc.wide {
-        width: 440px;
-        justify-content: center;
-        padding: 32px 24px;
-      }
       .sh {
         position: relative;
         display: grid;
@@ -53,14 +49,6 @@
         border-radius: 24px 24px 0 0;
         background: var(--background);
         box-shadow: 0 -8px 30px rgb(0 0 0 / 0.12);
-      }
-      .sh.dk {
-        padding: 24px;
-        border-bottom: 1px solid var(--border);
-        border-radius: var(--radius-lg);
-        box-shadow:
-          0 10px 15px -3px rgb(0 0 0 / 0.1),
-          0 4px 6px -4px rgb(0 0 0 / 0.1);
       }
       .gr {
         position: absolute;
@@ -90,16 +78,11 @@
         display: flex;
         flex-direction: column;
         gap: 8px;
-        text-align: start;
-      }
-      .hd.pe {
         padding-inline-end: 32px;
       }
       h2 {
         margin: 0;
         font: 600 18px/1.375 var(--font-sans);
-      }
-      h2.ti {
         display: flex;
         align-items: center;
         gap: 8px;
@@ -108,42 +91,113 @@
         margin: 0;
         font: 400 14px/20px var(--font-sans);
         color: var(--muted-foreground);
-      }
-      .ds.fg {
-        color: var(--foreground);
-        line-height: 1.625;
-      }
-      .ft {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-      }
-      .ft.tight {
-        gap: 4px;
-      }
-      .em {
-        color: #10b981;
-        flex: none;
+        overflow-wrap: anywhere;
       }
       .xs {
         margin: 0;
         font: 400 12px/1.5 var(--font-sans);
         color: var(--muted-foreground);
       }
-      .al {
-        margin: 0;
-        display: flex;
-        gap: 8px;
-        align-items: flex-start;
-        font: 400 14px/1.5 var(--font-sans);
-        color: var(--destructive);
-      }
-      .al svg {
-        margin-top: 2px;
+      .ok {
+        color: var(--success);
         flex: none;
       }
-      /* buttons */
+      /* scope bar: same anatomy as DailyQuotaBar (v1.9) */
+      .sb {
+        display: grid;
+        gap: 8px;
+      }
+      .sb .top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 2px 12px;
+        font: 600 14px/20px var(--font-sans);
+        font-variant-numeric: tabular-nums;
+      }
+      .sb .top span {
+        font: 400 12px/16px var(--font-sans);
+        color: var(--muted-foreground);
+      }
+      .bar {
+        display: flex;
+        height: 8px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--muted);
+      }
+      .bar .fr {
+        min-width: 5px;
+        background: var(--primary);
+      }
+      .bar .lk {
+        flex: 1;
+        background: repeating-linear-gradient(135deg, var(--pro-fg) 0 2px, transparent 2px 6px);
+        opacity: 0.4;
+      }
+      .pl {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font: 400 12px/16px var(--font-sans);
+        color: var(--muted-foreground);
+      }
+      .pl svg {
+        color: var(--pro-fg);
+        flex: none;
+      }
+      /* format radios */
+      .rg {
+        display: grid;
+        gap: 8px;
+      }
+      .opt {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+      }
+      .opt.on {
+        border-color: var(--primary);
+        background: color-mix(in oklab, var(--primary) 5%, transparent);
+      }
+      .opt.dim {
+        opacity: 0.6;
+      }
+      .rd {
+        margin-top: 2px;
+        width: 16px;
+        height: 16px;
+        flex: none;
+        border: 1px solid var(--muted-foreground);
+        border-radius: 999px;
+      }
+      .opt.on .rd {
+        border: 5px solid var(--primary);
+      }
+      .ol {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font: 700 14px/20px var(--font-sans);
+      }
+      .rec {
+        border-radius: 999px;
+        padding: 2px 8px;
+        background: color-mix(in oklab, var(--primary) 10%, transparent);
+        color: var(--primary-strong);
+        font: 500 12px/16px var(--font-sans);
+      }
+      .ft {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
       .btn {
         display: inline-flex;
         align-items: center;
@@ -154,112 +208,97 @@
         border: 1px solid transparent;
         border-radius: 16px;
         font: 700 14px/20px var(--font-sans);
-        text-decoration: none;
         white-space: nowrap;
-        cursor: pointer;
       }
       .pri {
         background: var(--primary);
         color: var(--primary-foreground);
-        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
       }
-      .gh {
-        background: transparent;
-        color: var(--muted-foreground);
+      .out {
+        background: var(--background);
+        border-color: var(--border);
+        color: var(--foreground);
       }
       .dis {
         opacity: 0.5;
-        pointer-events: none;
       }
-      .spin {
-        animation: spin 1s linear infinite;
-        display: inline-flex;
+      .prog {
+        height: 8px;
+        border-radius: 999px;
+        background: var(--muted);
+        overflow: hidden;
       }
-      @keyframes spin {
-        to {
-          transform: rotate(360deg);
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .spin {
-          animation: none;
-        }
-      }
-      /* format buttons */
-      .fmt {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 2px;
-        min-height: 48px;
-        padding: 8px 24px;
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        background: var(--background);
-        color: var(--foreground);
-        text-align: start;
-        font: 700 14px/20px var(--font-sans);
-        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
-      }
-      [data-theme='dark'] .fmt:not(.pri) {
-        background: color-mix(in oklab, var(--input) 30%, transparent);
-        border-color: var(--input);
-      }
-      .fmt.pri {
-        border-color: transparent;
+      .prog i {
+        display: block;
+        width: 41%;
+        height: 100%;
         background: var(--primary);
-        color: var(--primary-foreground);
       }
-      .fmt .l {
+      .al {
+        margin: 0;
         display: flex;
-        align-items: center;
         gap: 8px;
+        align-items: flex-start;
+        font: 400 14px/1.5 var(--font-sans);
+        color: var(--destructive-text);
       }
-      .fmt .h {
-        font-weight: 400;
-        font-size: 12px;
-        line-height: 16px;
+      .note {
+        margin: 0;
+        padding: 8px 12px;
+        border: 1px dashed var(--border);
+        border-radius: 12px;
+        font: 400 12px/1.5 var(--font-sans);
         color: var(--muted-foreground);
-        white-space: normal;
-      }
-      .fmt.pri .h {
-        color: color-mix(in oklab, var(--primary-foreground) 80%, transparent);
-      }
-      /* input */
-      .in {
-        height: 48px;
-        width: 100%;
-        padding: 4px 12px;
-        border: 1px solid var(--input);
-        border-radius: 16px;
-        background: transparent;
-        color: var(--foreground);
-        font: 400 16px/24px var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
-      }
-      [data-theme='dark'] .in {
-        background: color-mix(in oklab, var(--input) 30%, transparent);
-      }
-      .in::placeholder {
-        color: var(--muted-foreground);
-      }
-      .in.inv {
-        border-color: var(--destructive);
-        outline: 3px solid color-mix(in oklab, var(--destructive) 20%, transparent);
       }
     </style>
   </head>
   <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></symbol>
+        <symbol id="i-dl" viewBox="0 0 24 24">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+        </symbol>
+        <symbol id="i-doc" viewBox="0 0 24 24">
+          <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+          <path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8" />
+        </symbol>
+        <symbol id="i-csv" viewBox="0 0 24 24">
+          <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+          <path d="M14 2v4a2 2 0 0 0 2 2h4M8 13h2M14 13h2M8 17h2M14 17h2" />
+        </symbol>
+        <symbol id="i-json" viewBox="0 0 24 24">
+          <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+          <path
+            d="M14 2v4a2 2 0 0 0 2 2h4M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"
+          />
+        </symbol>
+        <symbol id="i-spark" viewBox="0 0 24 24">
+          <path
+            d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"
+          />
+          <path d="M20 3v4M22 5h-4M4 17v2M5 18H3" />
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" />
+          <path d="m9 12 2 2 4-4" />
+        </symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 8v4M12 16h.01" />
+        </symbol>
+      </defs>
+    </svg>
+
     <figure>
-      <figcaption>Choose a format</figcaption>
+      <figcaption>Free, view above 30 rows · choose a format</figcaption>
       <div class="sc">
-        <div class="sh" role="dialog">
+        <div class="sh" role="dialog" aria-labelledby="t1">
           <div class="gr"></div>
           <button class="x" aria-label="Close">
             <svg
               width="16"
               height="16"
-              viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               stroke-width="2"
@@ -267,424 +306,326 @@
               stroke-linejoin="round"
               aria-hidden="true"
             >
-              <path d="M18 6 6 18M6 6l12 12" />
+              <use href="#i-x" />
             </svg>
           </button>
-          <div class="hd pe">
-            <h2>Export accounts</h2>
-            <p class="ds">1,284 accounts will be exported</p>
-          </div>
-          <div class="ft">
-            <button class="fmt pri">
-              <span class="l"
-                ><svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-                  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-                  <path d="M10 9H8M16 13H8M16 17H8" /></svg
-                >Download report</span
-              ><span class="h"
-                >Opens in a browser on your phone or computer. Print it to save a PDF.</span
-              ></button
-            ><button class="fmt">
-              <span class="l"
-                ><svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-                  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-                  <path d="M8 13h2M14 13h2M8 17h2M14 17h2" /></svg
-                >Download CSV</span
-              ><span class="h">Opens in Excel, Google Sheets and Numbers</span></button
-            ><button class="fmt">
-              <span class="l"
-                ><svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-                  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-                  <path
-                    d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"
-                  /></svg
-                >Download JSON</span
-              ><span class="h">For scripts and your own tools</span>
-            </button>
-            <p class="xs">A blank date means we found no date for that account in your file.</p>
-          </div>
-        </div>
-      </div>
-    </figure>
-    <figure>
-      <figcaption>Report ceiling above 50,000 accounts</figcaption>
-      <div class="sc">
-        <div class="sh" role="dialog">
-          <div class="gr"></div>
-          <button class="x" aria-label="Close">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
-          </button>
-          <div class="hd pe">
-            <h2>Export accounts</h2>
-            <p class="ds">62,410 accounts will be exported</p>
-          </div>
-          <div class="ft">
-            <button class="fmt pri">
-              <span class="l"
-                ><svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-                  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-                  <path d="M10 9H8M16 13H8M16 17H8" /></svg
-                >Download report</span
-              ><span class="h"
-                >Opens in a browser on your phone or computer. Print it to save a PDF.</span
+          <div class="hd"><h2 id="t1">Choose a format</h2></div>
+          <div class="sb">
+            <div class="top">10 of 1,284 in the file<span>Free</span></div>
+            <div class="bar" aria-hidden="true">
+              <span class="fr" style="width: 0.8%"></span><span class="lk"></span>
+            </div>
+            <p class="pl">
+              <svg
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
               >
-            </button>
-            <p class="xs">The report lists up to 50,000 accounts. The CSV has all 62,410.</p>
-            <button class="fmt">
-              <span class="l"
-                ><svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-                  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-                  <path d="M8 13h2M14 13h2M8 17h2M14 17h2" /></svg
-                >Download CSV</span
-              ><span class="h">Opens in Excel, Google Sheets and Numbers</span></button
-            ><button class="fmt">
-              <span class="l"
-                ><svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-                  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-                  <path
-                    d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"
-                  /></svg
-                >Download JSON</span
-              ><span class="h">For scripts and your own tools</span>
-            </button>
-            <p class="xs">A blank date means we found no date for that account in your file.</p>
+                <use href="#i-spark" /></svg
+              >1,274 more with Pro
+            </p>
+          </div>
+          <div class="rg" role="radiogroup" aria-label="Choose a format">
+            <div class="opt on">
+              <span class="rd"></span
+              ><span
+                ><span class="ol"
+                  ><svg
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <use href="#i-doc" /></svg
+                  >Report (HTML)<span class="rec">Recommended</span></span
+                ><span class="xs"
+                  >Opens in a browser on your phone or computer. Print it to save a PDF.</span
+                ></span
+              >
+            </div>
+            <div class="opt">
+              <span class="rd"></span
+              ><span
+                ><span class="ol"
+                  ><svg
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <use href="#i-csv" /></svg
+                  >Spreadsheet (CSV)</span
+                ><span class="xs">Opens in Excel, Google Sheets and Numbers</span></span
+              >
+            </div>
+            <div class="opt">
+              <span class="rd"></span
+              ><span
+                ><span class="ol"
+                  ><svg
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <use href="#i-json" /></svg
+                  >JSON</span
+                ><span class="xs">For scripts and your own tools</span></span
+              >
+            </div>
+          </div>
+          <p class="xs">A blank date means we found no date for that account in your file.</p>
+          <div class="ft">
+            <span class="btn pri"
+              ><svg
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <use href="#i-dl" /></svg
+              >Download the first 10 free</span
+            >
+            <span class="btn out">Get the full export with Pro</span>
           </div>
         </div>
       </div>
     </figure>
+
     <figure>
-      <figcaption>Building: progress, buttons locked</figcaption>
+      <figcaption>Pro · choose a format (the bar is full, no Pro line, one button)</figcaption>
       <div class="sc">
-        <div class="sh" role="dialog">
+        <div class="sh" role="dialog" aria-labelledby="t2">
           <div class="gr"></div>
-          <button class="x" aria-label="Close">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
-          </button>
-          <div style="display: flex; flex-direction: column; gap: 12px">
-            <div class="hd pe">
-              <h2>Building your file</h2>
-              <p class="ds">Your export is built here, in this browser.</p>
+          <div class="hd"><h2 id="t2">Choose a format</h2></div>
+          <div class="sb">
+            <div class="top">1,284 of 1,284 in the file<span>Pro</span></div>
+            <div class="bar" aria-hidden="true"><span class="fr" style="width: 100%"></span></div>
+          </div>
+          <div class="rg">
+            <div class="opt on">
+              <span class="rd"></span
+              ><span
+                ><span class="ol">Report (HTML)<span class="rec">Recommended</span></span
+                ><span class="xs"
+                  >Opens in a browser on your phone or computer. Print it to save a PDF.</span
+                ></span
+              >
             </div>
-            <div
-              aria-hidden="true"
-              style="
-                display: flex;
-                height: 8px;
-                overflow: hidden;
-                border-radius: 999px;
-                background: var(--muted);
-              "
-            >
-              <div style="width: 41%; background: var(--primary)"></div>
-            </div>
-            <p class="xs" style="font-variant-numeric: tabular-nums">531 of 1,284 accounts</p>
+            <div class="opt"><span class="rd"></span><span class="ol">Spreadsheet (CSV)</span></div>
+            <div class="opt"><span class="rd"></span><span class="ol">JSON</span></div>
           </div>
           <div class="ft">
-            <button class="fmt pri dis">
-              <span class="l"
-                ><svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-                  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-                  <path d="M10 9H8M16 13H8M16 17H8" /></svg
-                >Download report</span
-              ><span class="h"
-                >Opens in a browser on your phone or computer. Print it to save a PDF.</span
-              ></button
-            ><button class="fmt dis" aria-busy="true">
-              <span class="l"
-                ><svg
-                  class="spin"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg
-                >Download CSV</span
-              ><span class="h">Opens in Excel, Google Sheets and Numbers</span></button
-            ><button class="fmt dis">
-              <span class="l"
-                ><svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-                  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-                  <path
-                    d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"
-                  /></svg
-                >Download JSON</span
-              ><span class="h">For scripts and your own tools</span>
-            </button>
-            <p class="xs">A blank date means we found no date for that account in your file.</p>
+            <span class="btn pri"
+              ><svg
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <use href="#i-dl" /></svg
+              >Download</span
+            >
           </div>
         </div>
       </div>
     </figure>
+
     <figure>
-      <figcaption>Saved</figcaption>
+      <figcaption>Free, view of 30 rows or fewer · the whole list, no bar, no Pro</figcaption>
       <div class="sc">
-        <div class="sh" role="dialog">
+        <div class="sh" role="dialog" aria-labelledby="t3">
           <div class="gr"></div>
-          <button class="x" aria-label="Close">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
-          </button>
-          <div style="display: flex; flex-direction: column; gap: 12px" role="status">
-            <div class="hd pe">
-              <h2 class="ti">
-                <svg
-                  class="em"
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M20 6 9 17l-5-5" /></svg
-                >Saved to your device
-              </h2>
-              <p class="ds">safeunfollow-2026-11-17.csv — all 1,284 accounts.</p>
+          <div class="hd">
+            <h2 id="t3">Choose a format</h2>
+            <p class="ds">24 accounts will be exported</p>
+          </div>
+          <div class="rg">
+            <div class="opt on">
+              <span class="rd"></span
+              ><span class="ol">Report (HTML)<span class="rec">Recommended</span></span>
             </div>
-            <p class="xs">Check your Downloads folder. On iPhone, look in Files › Downloads.</p>
+            <div class="opt"><span class="rd"></span><span class="ol">Spreadsheet (CSV)</span></div>
+            <div class="opt"><span class="rd"></span><span class="ol">JSON</span></div>
+          </div>
+          <div class="ft"><span class="btn pri">Download</span></div>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption>Building (free) · the scope bar gives way to progress</figcaption>
+      <div class="sc">
+        <div class="sh" role="dialog" aria-labelledby="t4">
+          <div class="gr"></div>
+          <div class="hd">
+            <h2 id="t4">Building your file</h2>
+            <p class="ds">Your export is built here, in this browser.</p>
+          </div>
+          <div class="prog" aria-hidden="true"><i></i></div>
+          <p class="xs" style="font-variant-numeric: tabular-nums">4 of 10 accounts</p>
+          <div class="rg">
+            <div class="opt on dim">
+              <span class="rd"></span><span class="ol">Report (HTML)</span>
+            </div>
+            <div class="opt dim">
+              <span class="rd"></span><span class="ol">Spreadsheet (CSV)</span>
+            </div>
+            <div class="opt dim"><span class="rd"></span><span class="ol">JSON</span></div>
           </div>
           <div class="ft">
-            <button class="btn pri">Export again</button
-            ><button class="btn fmt" style="justify-content: center; flex-direction: row">
-              Done
-            </button>
+            <span class="btn pri dis" aria-busy="true">Download the first 10 free</span>
+            <span class="btn out dis">Get the full export with Pro</span>
           </div>
         </div>
       </div>
     </figure>
+
     <figure>
-      <figcaption>Failed</figcaption>
+      <figcaption>
+        Saved, free sample · the receipt; ProSheet (source export) opens over it once a session
+      </figcaption>
       <div class="sc">
-        <div class="sh" role="dialog">
+        <div class="sh" role="status" aria-live="polite">
           <div class="gr"></div>
-          <button class="x" aria-label="Close">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
-          </button>
-          <div class="hd pe">
-            <h2>Export accounts</h2>
-            <p class="ds">1,284 accounts will be exported</p>
+          <div class="hd">
+            <h2>
+              <svg
+                class="ok"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <use href="#i-check" /></svg
+              >Saved to your device
+            </h2>
+            <p class="ds">safeunfollow-2026-12-14-sample.html — the first 10 of 1,284 accounts.</p>
+          </div>
+          <p class="xs">Check your Downloads folder. On iPhone, look in Files › Downloads.</p>
+          <div class="sb">
+            <div class="top">10 of 1,284 in the file</div>
+            <div class="bar" aria-hidden="true">
+              <span class="fr" style="width: 0.8%"></span><span class="lk"></span>
+            </div>
+            <p class="pl">
+              <svg
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <use href="#i-spark" /></svg
+              >1,274 more with Pro
+            </p>
+          </div>
+          <div class="ft">
+            <span class="btn pri">Get the full export with Pro</span>
+            <span class="btn out">Done</span>
+          </div>
+          <p class="note">
+            Not drawn: ProSheet, unchanged, opens over this receipt right after the save, once per
+            session. Its “Not now” lands back here; the button above reopens it.
+          </p>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption>Saved in full (Pro, or a view of 30 rows or fewer)</figcaption>
+      <div class="sc">
+        <div class="sh" role="status" aria-live="polite">
+          <div class="gr"></div>
+          <div class="hd">
+            <h2>
+              <svg
+                class="ok"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <use href="#i-check" /></svg
+              >Saved to your device
+            </h2>
+            <p class="ds">safeunfollow-2026-12-14.csv — all 1,284 accounts.</p>
+          </div>
+          <p class="xs">Check your Downloads folder. On iPhone, look in Files › Downloads.</p>
+          <div class="ft">
+            <span class="btn pri">Export again</span>
+            <span class="btn out">Done</span>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption>Failed · the chooser stays for a retry</figcaption>
+      <div class="sc">
+        <div class="sh" role="dialog" aria-labelledby="t7">
+          <div class="gr"></div>
+          <div class="hd"><h2 id="t7">Choose a format</h2></div>
+          <div class="sb">
+            <div class="top">10 of 1,284 in the file<span>Free</span></div>
+            <div class="bar" aria-hidden="true">
+              <span class="fr" style="width: 0.8%"></span><span class="lk"></span>
+            </div>
           </div>
           <p class="al" role="alert">
             <svg
               width="16"
               height="16"
-              viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
               aria-hidden="true"
+              style="margin-top: 2px; flex: none"
             >
-              <circle cx="12" cy="12" r="10" />
-              <path d="M12 8v4M12 16h.01" /></svg
-            ><span>Export failed. Please try again.</span>
+              <use href="#i-alert" /></svg
+            >Export failed. Please try again.
           </p>
           <div class="ft">
-            <button class="fmt pri">
-              <span class="l"
-                ><svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-                  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-                  <path d="M10 9H8M16 13H8M16 17H8" /></svg
-                >Download report</span
-              ><span class="h"
-                >Opens in a browser on your phone or computer. Print it to save a PDF.</span
-              ></button
-            ><button class="fmt">
-              <span class="l"
-                ><svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-                  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-                  <path d="M8 13h2M14 13h2M8 17h2M14 17h2" /></svg
-                >Download CSV</span
-              ><span class="h">Opens in Excel, Google Sheets and Numbers</span></button
-            ><button class="fmt">
-              <span class="l"
-                ><svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-                  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-                  <path
-                    d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"
-                  /></svg
-                >Download JSON</span
-              ><span class="h">For scripts and your own tools</span>
-            </button>
-            <p class="xs">A blank date means we found no date for that account in your file.</p>
+            <span class="btn pri">Download the first 10 free</span>
+            <span class="btn out">Get the full export with Pro</span>
           </div>
         </div>
       </div>
