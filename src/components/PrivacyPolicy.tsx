@@ -184,6 +184,12 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               with&rdquo; question, cleared by Clear Data and never sent anywhere.
             </li>
             <li>
+              Open cleanup question (<code>su-cleanup-return-resume</code>, session storage) — the
+              account a &ldquo;What did you do with&rdquo; question was about while you open Pro, so
+              the question is still there when you come back from the payment page. Kept only for
+              that browser tab, removed once you answer or close it, and never sent anywhere.
+            </li>
+            <li>
               Pro license (<code>su-pro-export</code>) — the license key from your purchase, the
               activation id Dodo Payments issued for this browser, your pass type and when it was
               last checked, stored so Pro stays active here. Treat it like a password.

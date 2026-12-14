@@ -377,16 +377,25 @@
       "goneCount": "{{count}} hesap yok"
     },
     "listHeader": {
-      "markedHidden": "{{count}} işaretli gizli",
       "markedShown": "{{count}} işaretli",
-      "show": "Göster",
-      "hide": "Gizle",
-      "askPaused": "Sorular duraklatıldı",
-      "askResume": "Aç"
+      "askPausedShort": "Duraklatıldı",
+      "askPausedLabel": "Duraklatıldı: «Ne yaptın» sorularını yeniden aç",
+      "showInList": "listede göster"
     },
     "filters": {
       "title": "İşaretlerin",
       "hint": "İşaretli hesaplar listede gizlenir. Göstermek için bir işaret seç."
+    },
+    "invite": {
+      "lead": "Seni geri takip etmeyen hesapları güvenli bir günlük tempoyla tek tek gözden geçir.",
+      "progress": "{{total}} hesaptan {{processed}} tanesi incelendi",
+      "open": "Sırayı aç",
+      "continue": "Sıraya devam et"
+    },
+    "page": {
+      "intro": "Her seferinde bir hesap, en eski takiplerden başlayarak. Profili Instagram’da aç, işlemi orada yap, sonra burada ne yaptığını söyle.",
+      "back": "Sonuçlara dön",
+      "empty": "Takip ettiğin herkes seni geri takip ediyor: incelenecek kimse yok."
     }
   }
 }

@@ -91,6 +91,7 @@ describe('useCleanupQueue', () => {
     vi.clearAllMocks();
     mocks.isUnlocked = false;
     localStorage.clear();
+    sessionStorage.clear();
     marksDB.close();
     await deleteMarksDatabase();
     setVisibilityState('visible');
@@ -824,6 +825,67 @@ describe('useCleanupQueue', () => {
     act(() => result.current.resumeAsk());
     expect(result.current.askPaused).toBe('none');
     expect(localStorage.getItem('su-cleanup-ask-paused')).toBeNull();
+  });
+
+  it('keeps the open return question across the checkout round trip and asks it again after any open dialog', async () => {
+    await seedTracked('resume-hash', [
+      { username: 'dana', badges: { following: OLD_FOLLOW_BASE, notFollowingBack: true } },
+    ]);
+    const options = {
+      fileHash: 'resume-hash',
+      enabled: true,
+      truncatedRelationshipFile: 'no-skew' as const,
+      dateZones: { following: 'utc' as const },
+    };
+    const first = renderHook(() => useCleanupQueue(options));
+    await waitFor(() => expect(first.result.current.isReady).toBe(true));
+
+    act(() => {
+      first.result.current.notifyProfileOpened('dana', 'list', {
+        following: true,
+        followers: true,
+      });
+      setVisibilityState('hidden');
+      setVisibilityState('visible');
+    });
+    expect(first.result.current.pendingReturn?.username).toBe('dana');
+
+    // Pro opened from the question: the note is written; the question stays open meanwhile.
+    act(() => first.result.current.keepReturnAcrossCheckout());
+    expect(JSON.parse(sessionStorage.getItem('su-cleanup-return-resume') ?? 'null')).toEqual({
+      username: 'dana',
+      source: 'list',
+      relation: { following: true, followers: true },
+      fileHash: 'resume-hash',
+    });
+    expect(first.result.current.pendingReturn?.username).toBe('dana');
+    first.unmount();
+
+    // The page comes back from the payment page with the activation dialog open.
+    const activation = document.createElement('div');
+    activation.setAttribute('role', 'dialog');
+    activation.setAttribute('data-state', 'open');
+    document.body.appendChild(activation);
+
+    const second = renderHook(() => useCleanupQueue(options));
+    await waitFor(() => expect(second.result.current.isReady).toBe(true));
+    expect(second.result.current.pendingReturn).toBeNull();
+
+    act(() => activation.remove());
+    await waitFor(() =>
+      expect(second.result.current.pendingReturn).toEqual({
+        username: 'dana',
+        source: 'list',
+        relation: { following: true, followers: true },
+      })
+    );
+
+    // Answering it forgets the note.
+    await act(async () => {
+      await second.result.current.applyAction('dana', 'kept', 'list');
+    });
+    expect(sessionStorage.getItem('su-cleanup-return-resume')).toBeNull();
+    second.unmount();
   });
 
   it('degrades gracefully to an inert no-op when enabled is false or indexedDB is undefined', async () => {

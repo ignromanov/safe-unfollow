@@ -46,7 +46,8 @@ export interface CleanupQueueCardProps {
   lastMarked?: LastMarked | null;
   notices: CleanupPlatformNotices;
   onExpand: () => void;
-  onCollapse: () => void;
+  /** Absent on the queue's own page, where there is nothing to collapse into. */
+  onCollapse?: () => void;
   onOpenProfile: (username: string) => void;
   onAction: (username: string, action: CleanupAction) => void;
   onUndo: (username: string) => void;
@@ -54,6 +55,8 @@ export interface CleanupQueueCardProps {
   onStopForToday: () => void;
   onResumeToday: () => void;
   onConfirmAbovePace?: () => void;
+  /** On the queue's own page the page heading names it; the card shows only the position. */
+  hideHeading?: boolean;
 }
 
 const MAIN_ACTIONS = ['unfollowed', 'kept', 'later'] as const;
@@ -151,29 +154,33 @@ function ActiveQueueCard(props: CleanupQueueCardProps & { currentCandidate: Queu
   };
 
   return (
-    <CleanupCard labelledBy={headingId}>
+    <CleanupCard labelledBy={props.hideHeading ? undefined : headingId}>
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h2
-            id={headingId}
-            className="font-display text-lg leading-snug font-bold text-foreground"
-          >
-            {t('cleanup.queue.heading')}
-          </h2>
+          {!props.hideHeading && (
+            <h2
+              id={headingId}
+              className="font-display text-lg leading-snug font-bold text-foreground"
+            >
+              {t('cleanup.queue.heading')}
+            </h2>
+          )}
           <p className="text-sm tabular-nums text-muted-foreground">
             {t('cleanup.queue.position', { position, total: props.queueTotal })}
           </p>
         </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={props.onCollapse}
-          className="text-muted-foreground"
-        >
-          {t('cleanup.queue.collapse')}
-          <ChevronUp aria-hidden="true" />
-        </Button>
+        {props.onCollapse && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={props.onCollapse}
+            className="text-muted-foreground"
+          >
+            {t('cleanup.queue.collapse')}
+            <ChevronUp aria-hidden="true" />
+          </Button>
+        )}
       </div>
 
       {notices.showInAppBrowser && (

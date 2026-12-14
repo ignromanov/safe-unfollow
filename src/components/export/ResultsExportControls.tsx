@@ -148,8 +148,9 @@ export function ResultsExportControls({
 
   // "Full file — with Pro". The format the reader chose is counted by the dialog
   // (`export_format_select`) and goes no further: the sheet sells every format.
+  // The format dialog stays open under the sheet: closing Pro lands the reader back on it,
+  // and a purchase in this tab unlocks it in place (`ExportSheet` hands focus back).
   const handleUpgrade = (): void => {
-    setIsExportDialogOpen(false);
     // The sheet counts its own view when it draws (ProSheet), so a chunk that fails
     // to load counts none and the resumed one counts once.
     rememberExportModal({ modal: 'pro', fileHash, rowCount });

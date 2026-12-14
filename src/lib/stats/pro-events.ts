@@ -4,7 +4,8 @@ import type { PassPlan, ProPlan } from '@/lib/export/pro-plans';
 import type { ExportFormat as ExportFileFormat } from '@/lib/export/types';
 
 /** The page the header's Pro button was pressed on. */
-export type ProPage = 'home' | 'upload' | 'results' | 'sample' | 'privacy' | 'terms' | 'other';
+export type ProPage =
+  'home' | 'upload' | 'results' | 'cleanup' | 'sample' | 'privacy' | 'terms' | 'other';
 
 /** The grey "soon" rows on the Pro sheet. */
 export type SoonFeature = 'suggestions' | 'smart_lists' | 'date_sort';

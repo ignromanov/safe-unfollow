@@ -130,11 +130,10 @@ describe('AccountListSection cleanup queue integration', () => {
     indexedDBService.clearCaches();
   });
 
-  it('wires CleanupQueueCard, inline return-triage from queue and AccountList, CleanupListBar hide/show toggle, and sibling row Undo', async () => {
+  it('invites to the queue page under the list, asks after a list profile, fades the marked row out, and shows it again from the list header', async () => {
     const user = userEvent.setup();
     const fileHash = 'cleanup-e2e-hash';
 
-    // 1. Seed real IndexedDB dataset with timestamps (out-of-order so oldest-first sorting is proven)
     await seedTracked(fileHash, [
       {
         username: 'mutual_friend',
@@ -165,142 +164,73 @@ describe('AccountListSection cleanup queue integration', () => {
       </MemoryRouter>
     );
 
-    // Wait for CleanupQueueCard compact view and real AccountList rows to render
-    await screen.findByText('Cleanup queue', undefined, { timeout: 5000 });
-    const startButton = screen.getByRole('button', { name: 'Start one by one' });
-    expect(screen.getByText('0 of 40 today')).toBeInTheDocument();
-    expect(screen.getByText('Showing 4 accounts')).toBeInTheDocument();
-
+    // 1. The queue is its own page: under the list there is only the way in.
+    const invite = await screen.findByRole('region', { name: 'Cleanup queue' }, { timeout: 5000 });
     const feed = screen.getByRole('feed');
-    // Single column (no desktop match): the queue comes after the list, not above it.
-    expect(
-      feed.compareDocumentPosition(screen.getByText('Cleanup queue')) &
-        Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy();
+    expect(feed.compareDocumentPosition(invite) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(invite).getByText('0 of 3 reviewed')).toBeInTheDocument();
+    expect(within(invite).getByRole('link', { name: 'Open the queue' })).toHaveAttribute(
+      'href',
+      '/cleanup'
+    );
+    expect(screen.queryByRole('link', { name: /Open in Instagram/i })).not.toBeInTheDocument();
+    expect(screen.getByText('Showing 4 accounts')).toBeInTheDocument();
     await waitFor(() => {
       expect(within(feed).getByText('@oldest_unfollower')).toBeInTheDocument();
-      expect(within(feed).getByText('@newer_unfollower')).toBeInTheDocument();
-      expect(within(feed).getByText('@mutual_friend')).toBeInTheDocument();
     });
 
-    // 2. Expand Cleanup Queue -> verifies @oldest_unfollower appears first
-    await user.click(startButton);
-
-    const openInInstagram = screen.getByRole('link', { name: /Open in Instagram/i });
-    expect(openInInstagram).toHaveAttribute('href', 'https://instagram.com/oldest_unfollower');
-
-    // Click "Open in Instagram" -> simulate visibilitychange (hidden -> visible) -> CleanupReturnSheet opens
-    await user.click(openInInstagram);
+    // 2. Open a profile from the list, come back: the return question.
+    await user.click(within(feed).getByRole('link', { name: /@oldest_unfollower/i }));
     act(() => {
       setVisibilityState('hidden');
       setVisibilityState('visible');
     });
-
     const returnDialog = await screen.findByRole('dialog');
     expect(returnDialog).toHaveTextContent('What did you do with @oldest_unfollower?');
-
-    // Click "Unfollowed" inside the return sheet
     await user.click(within(returnDialog).getByRole('button', { name: 'Unfollowed' }));
 
-    // The row stays for a moment, dimmed, so the reader sees it go…
+    // 3. The row stays for a moment, dimmed, then leaves; the list header gets the marked pill.
     await waitFor(() => {
       expect(
         within(feed).getByText('@oldest_unfollower').closest('[role="article"]')
       ).toHaveAttribute('data-fading', 'true');
     });
-
-    // …then @oldest_unfollower leaves AccountList, queue advances to @newer_unfollower, quota reads "1 of 40 today"
     await waitFor(
       () => {
         expect(within(feed).queryByText('@oldest_unfollower')).not.toBeInTheDocument();
         expect(screen.getByText('Showing 3 of 4 accounts')).toBeInTheDocument();
         expect(screen.getByText('Accounts (3)')).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /Open in Instagram/i })).toHaveAttribute(
-          'href',
-          'https://instagram.com/newer_unfollower'
-        );
-        expect(screen.getByText('1 of 40 today')).toBeInTheDocument();
       },
       { timeout: 4000 }
     );
+    expect(within(invite).getByText('1 of 3 reviewed')).toBeInTheDocument();
+    expect(within(invite).getByText('1 of 40 today')).toBeInTheDocument();
+    expect((await marksDB.getAllMarks()).get('oldest_unfollower')?.state).toBe('unfollowed');
 
-    // 3. Click @newer_unfollower directly in AccountList -> visibilitychange -> CleanupReturnSheet asks about @newer_unfollower
-    const newerRowLink = within(feed).getByRole('link', { name: /@newer_unfollower/i });
-    await user.click(newerRowLink);
-    act(() => {
-      setVisibilityState('hidden');
-      setVisibilityState('visible');
-    });
+    const pill = screen.getByRole('button', { name: '1 marked — show them in the list' });
+    expect(pill).toHaveAttribute('aria-pressed', 'false');
 
-    const listReturnDialog = await screen.findByRole('dialog');
-    expect(listReturnDialog).toHaveTextContent('What did you do with @newer_unfollower?');
-
-    // Click "Keep" -> disappears from list without incrementing daily quota ("1 of 40 today")
-    await user.click(within(listReturnDialog).getByRole('button', { name: 'Keep' }));
-
-    await waitFor(
-      () => {
-        expect(within(feed).queryByText('@newer_unfollower')).not.toBeInTheDocument();
-        expect(screen.getByText('Showing 2 of 4 accounts')).toBeInTheDocument();
-        expect(screen.getByText('Accounts (2)')).toBeInTheDocument();
-        expect(within(feed).getByText('@mutual_friend')).toBeInTheDocument();
-        expect(within(feed).getByText('@third_unfollower')).toBeInTheDocument();
-      },
-      { timeout: 4000 }
-    );
-    expect(screen.getByText('1 of 40 today')).toBeInTheDocument();
-    // The list's own count line says what is hidden, with the control beside it.
-    expect(screen.getByText('2 marked hidden')).toBeInTheDocument();
-    // Quota did not increment on Keep (remains 1 unfollowed today in marksDB)
-    const marksAfterKeep = await marksDB.getAllMarks();
-    expect(marksAfterKeep.get('oldest_unfollower')?.state).toBe('unfollowed');
-    expect(marksAfterKeep.get('newer_unfollower')?.state).toBe('kept');
-
-    // 4. "Show" in the count line -> both marked rows reappear with their mark chips and a sibling Undo
-    await user.click(screen.getByRole('button', { name: 'Show' }));
-
+    // 4. Show marked rows from the header: the row comes back with its chip and a sibling Undo.
+    await user.click(pill);
     await waitFor(() => {
       expect(screen.getByText('Showing 4 accounts')).toBeInTheDocument();
-      expect(within(feed).getByRole('link', { name: /@oldest_unfollower/i })).toBeInTheDocument();
-      expect(within(feed).getByRole('link', { name: /@newer_unfollower/i })).toBeInTheDocument();
     });
+    const article = within(feed)
+      .getAllByRole('article')
+      .find(el => within(el).queryByRole('link', { name: /@oldest_unfollower/i }));
+    expect(article).toBeDefined();
+    expect(article!.querySelector('[data-mark="unfollowed"]')).toHaveTextContent('Unfollowed');
+    const undo = within(article!).getByRole('button', { name: 'Undo @oldest_unfollower' });
+    expect(undo.closest('a')).toBeNull();
 
-    const articles = within(feed).getAllByRole('article');
-    const oldestArticle = articles.find(el =>
-      within(el).queryByRole('link', { name: /@oldest_unfollower/i })
-    );
-    const newerArticle = articles.find(el =>
-      within(el).queryByRole('link', { name: /@newer_unfollower/i })
-    );
-    expect(oldestArticle).toBeDefined();
-    expect(newerArticle).toBeDefined();
-
-    expect(within(oldestArticle!).getByText('Unfollowed')).toBeInTheDocument();
-    expect(within(newerArticle!).getByText('Keep')).toBeInTheDocument();
-
-    const oldestUndoButton = within(oldestArticle!).getByRole('button', {
-      name: /Undo @oldest_unfollower/i,
-    });
-    const newerUndoButton = within(newerArticle!).getByRole('button', {
-      name: /Undo @newer_unfollower/i,
-    });
-
-    // Valid HTML semantics: neither Undo button may be nested inside an <a>!
-    expect(oldestUndoButton.closest('a')).toBeNull();
-    expect(newerUndoButton.closest('a')).toBeNull();
-
-    // Click Undo on @oldest_unfollower -> mark deleted, quota returns to "0 of 40 today"
-    await user.click(oldestUndoButton);
-
+    await user.click(undo);
     await waitFor(() => {
-      expect(screen.getByText('0 of 40 today')).toBeInTheDocument();
-      expect(screen.getByText('1 marked')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Hide' })).toHaveAttribute('aria-pressed', 'true');
+      expect(within(invite).getByText('0 of 40 today')).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: /show them in the list/ })
+      ).not.toBeInTheDocument();
     });
     expect((await marksDB.getAllMarks()).has('oldest_unfollower')).toBe(false);
-    expect(
-      within(oldestArticle!).queryByRole('button', { name: /Undo @oldest_unfollower/i })
-    ).not.toBeInTheDocument();
   });
 
   it('renders neither CleanupQueueCard nor CleanupReturnSheet when isSample is true', async () => {
@@ -329,7 +259,7 @@ describe('AccountListSection cleanup queue integration', () => {
     expect(screen.getByRole('feed').contains(demoLink)).toBe(true);
 
     expect(screen.queryByText('Cleanup queue')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Start one by one' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /queue/ })).not.toBeInTheDocument();
 
     // Clicking a row on /sample + returning from background must never open CleanupReturnSheet
     await user.click(demoLink);
@@ -382,7 +312,9 @@ describe('AccountListSection cleanup queue integration', () => {
 
     // Wait for hidden-marked overlay to take effect: 2 of 4 visible in the list
     await screen.findByText('Showing 2 of 4 accounts', undefined, { timeout: 5000 });
-    expect(screen.getByText('2 marked hidden')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: '2 marked — show them in the list' })
+    ).toHaveAttribute('aria-pressed', 'false');
 
     // Export still covers all 4 accounts in the selection, not just the 2 unmarked ones
     await user.click(screen.getByRole('button', { name: 'Export' }));

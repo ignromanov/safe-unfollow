@@ -377,16 +377,25 @@
       "goneCount": "{{count}} eliminadas"
     },
     "listHeader": {
-      "markedHidden": "{{count}} marcadas ocultas",
       "markedShown": "{{count}} marcadas",
-      "show": "Mostrar",
-      "hide": "Ocultar",
-      "askPaused": "Preguntas en pausa",
-      "askResume": "Activar"
+      "askPausedShort": "En pausa",
+      "askPausedLabel": "En pausa: volver a preguntar «¿Qué hiciste?»",
+      "showInList": "mostrarlas en la lista"
     },
     "filters": {
       "title": "Tus marcas",
       "hint": "Las cuentas marcadas se ocultan de la lista. Elige una marca para mostrarlas."
+    },
+    "invite": {
+      "lead": "Revisa una a una las cuentas que no te siguen, a un ritmo diario seguro.",
+      "progress": "{{processed}} de {{total}} revisadas",
+      "open": "Abrir la cola",
+      "continue": "Seguir con la cola"
+    },
+    "page": {
+      "intro": "Una cuenta a la vez, empezando por los seguimientos más antiguos. Abre el perfil en Instagram, hazlo allí y cuéntanos aquí qué hiciste.",
+      "back": "Volver a los resultados",
+      "empty": "Todas las cuentas que sigues te siguen: no hay nada que revisar."
     }
   }
 }

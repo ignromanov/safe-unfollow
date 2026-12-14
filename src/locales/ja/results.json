@@ -377,16 +377,25 @@
       "goneCount": "アカウントなし {{count}}"
     },
     "listHeader": {
-      "markedHidden": "記録済み {{count}} 件を非表示",
       "markedShown": "記録済み {{count}} 件",
-      "show": "表示",
-      "hide": "隠す",
-      "askPaused": "質問を一時停止中",
-      "askResume": "オンにする"
+      "askPausedShort": "一時停止中",
+      "askPausedLabel": "一時停止中: 「どうしましたか」の質問をオンに戻す",
+      "showInList": "リストに表示"
     },
     "filters": {
       "title": "自分の記録",
       "hint": "記録済みのアカウントはリストに表示されません。記録を選ぶと表示されます。"
+    },
+    "invite": {
+      "lead": "フォローバックしていないアカウントを、安全な1日のペースで1件ずつ確認します。",
+      "progress": "{{total}} 件中 {{processed}} 件確認済み",
+      "open": "キューを開く",
+      "continue": "キューを続ける"
+    },
+    "page": {
+      "intro": "1件ずつ、古いフォローから順に表示します。Instagram でプロフィールを開いて操作し、ここで何をしたか記録してください。",
+      "back": "結果に戻る",
+      "empty": "フォローしている全員がフォローバックしています。確認するアカウントはありません。"
     }
   }
 }

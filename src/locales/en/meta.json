@@ -43,6 +43,11 @@
       "title": "Your Mutual Followers on Instagram — Free, No Login",
       "description": "Which accounts follow you back? Your own Instagram data export answers it exactly. No login, no username lookups, and the file never leaves your browser.",
       "ogTitle": "Your Mutual Followers on Instagram"
+    },
+    "/cleanup": {
+      "title": "Cleanup queue: unfollow one by one",
+      "description": "Review the accounts that don’t follow you back one at a time, at a safe daily pace. Your marks stay in this browser.",
+      "ogTitle": "Cleanup queue: unfollow one by one"
     }
   }
 }

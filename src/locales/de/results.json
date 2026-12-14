@@ -377,16 +377,25 @@
       "goneCount": "{{count}} weg"
     },
     "listHeader": {
-      "markedHidden": "{{count}} markierte ausgeblendet",
       "markedShown": "{{count}} markiert",
-      "show": "Einblenden",
-      "hide": "Ausblenden",
-      "askPaused": "Fragen pausiert",
-      "askResume": "Einschalten"
+      "askPausedShort": "Pausiert",
+      "askPausedLabel": "Pausiert: „Was hast du gemacht“-Fragen wieder einschalten",
+      "showInList": "in der Liste zeigen"
     },
     "filters": {
       "title": "Deine Markierungen",
       "hint": "Markierte Konten sind aus der Liste ausgeblendet. Wähle eine Markierung, um sie anzuzeigen."
+    },
+    "invite": {
+      "lead": "Geh die Konten, die dir nicht zurückfolgen, einzeln durch – in einem sicheren Tagestempo.",
+      "progress": "{{processed}} von {{total}} geprüft",
+      "open": "Warteschlange öffnen",
+      "continue": "Warteschlange fortsetzen"
+    },
+    "page": {
+      "intro": "Ein Konto nach dem anderen, die ältesten Follows zuerst. Öffne das Profil in Instagram, erledige es dort und sag hier, was du getan hast.",
+      "back": "Zurück zu den Ergebnissen",
+      "empty": "Alle, denen du folgst, folgen dir zurück: Es gibt niemanden zu prüfen."
     }
   }
 }

@@ -18,6 +18,11 @@
       "title": "Instagram'da takipten çıkanlar: sonuçların",
       "description": "Instagram takipten çıkanlar analizinin sonuçlarını incele. Rozetlere göre filtrele, hesaplarda ara ve seni kimin takipten çıkardığını gör.",
       "ogTitle": "Instagram'da takipten çıkanlar: sonuçların"
+    },
+    "/cleanup": {
+      "title": "Temizlik sırası: tek tek takipten çık",
+      "description": "Seni geri takip etmeyen hesapları güvenli bir tempoyla tek tek gözden geçir. İşaretlerin bu tarayıcıda kalır.",
+      "ogTitle": "Temizlik sırası: tek tek takipten çık"
     }
   }
 }

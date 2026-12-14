@@ -377,16 +377,25 @@
       "goneCount": "{{count}} disparus"
     },
     "listHeader": {
-      "markedHidden": "{{count}} marqués masqués",
       "markedShown": "{{count}} marqués",
-      "show": "Afficher",
-      "hide": "Masquer",
-      "askPaused": "Questions en pause",
-      "askResume": "Réactiver"
+      "askPausedShort": "En pause",
+      "askPausedLabel": "En pause : réactiver les questions « Qu’avez-vous fait »",
+      "showInList": "les afficher dans la liste"
     },
     "filters": {
       "title": "Vos marques",
       "hint": "Les comptes marqués sont masqués de la liste. Choisissez une marque pour les afficher."
+    },
+    "invite": {
+      "lead": "Passez en revue un par un les comptes qui ne vous suivent pas en retour, à un rythme quotidien sûr.",
+      "progress": "{{processed}} sur {{total}} vus",
+      "open": "Ouvrir la file",
+      "continue": "Reprendre la file"
+    },
+    "page": {
+      "intro": "Un compte à la fois, les abonnements les plus anciens d’abord. Ouvrez le profil dans Instagram, agissez-y, puis dites-nous ici ce que vous avez fait.",
+      "back": "Retour aux résultats",
+      "empty": "Tous les comptes que vous suivez vous suivent en retour : personne à passer en revue."
     }
   }
 }

@@ -12,6 +12,7 @@ export async function clearIndexedDBCache(): Promise<void> {
     localStorage.removeItem('su-cleanup-stopped-day');
     localStorage.removeItem('su-cleanup-above-pace-day');
     localStorage.removeItem('su-cleanup-ask-paused');
+    sessionStorage.removeItem('su-cleanup-return-resume');
   } catch {
     // localStorage may be unavailable (private browsing / restricted storage)
   }

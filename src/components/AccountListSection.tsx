@@ -15,10 +15,10 @@ import { AdSlot } from './ads/AdSlot';
 import { RemoveAdsLink } from '@/components/pro/RemoveAdsLink';
 import { ResultsRescueBanner } from './results/ResultsRescueBanner';
 import {
-  ResultsCleanupCard,
+  ResultsCleanupInvite,
   ResultsCleanupModals,
   ResultsMarkFilterChips,
-  ResultsMarkedCountLine,
+  ResultsMarkedListControls,
 } from './results/ResultsCleanupOverlay';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { ResultsExportControls } from './export/ResultsExportControls';
@@ -609,12 +609,6 @@ export function AccountListSection({
               </SheetContent>
             </Sheet>
           </div>
-          <ResultsCleanupCard
-            enabled={cleanupEnabled}
-            cleanup={cleanup}
-            dateZones={dateZones}
-            slot="sidebar"
-          />
         </div>
 
         {/* The only promo above the list. On desktop it takes the full-width
@@ -654,14 +648,11 @@ export function AccountListSection({
               a screen reader; one visible element that also announces is both
               cheaper and honest about what sighted users can see. */}
           <div className="flex items-center justify-between gap-3 mb-3 md:mb-4">
-            <div className="flex min-w-0 flex-wrap items-center gap-x-1.5">
-              <ResultsCountLine
-                stateLine={stateLine}
-                listStatus={listStatus}
-                initialReady={initialReady}
-              />
-              <ResultsMarkedCountLine enabled={cleanupEnabled} cleanup={cleanup} />
-            </div>
+            <ResultsCountLine
+              stateLine={stateLine}
+              listStatus={listStatus}
+              initialReady={initialReady}
+            />
             {/* Sample data is demo content — never worth paying to export.
                 Export uses sortedIndices (filtered + searched) rather than visibleIndices so
                 the non-destructive Hide Marked visual overlay never silently drops marked rows. */}
@@ -693,14 +684,10 @@ export function AccountListSection({
             marksByUsername={marksByUsername}
             onUndoMark={cleanup.undoMark}
             fadingUsernames={cleanup.fadingUsernames}
+            headerActions={<ResultsMarkedListControls enabled={cleanupEnabled} cleanup={cleanup} />}
             dateZones={dateZones}
           />
-          <ResultsCleanupCard
-            enabled={cleanupEnabled}
-            cleanup={cleanup}
-            dateZones={dateZones}
-            slot="afterList"
-          />
+          <ResultsCleanupInvite enabled={cleanupEnabled} cleanup={cleanup} />
         </div>
       </div>
 

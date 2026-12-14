@@ -8,7 +8,8 @@ import { useLanguagePrefix } from '@/hooks/useLanguagePrefix';
  * Map pathname to AppState for header highlighting
  */
 function getActiveScreen(pathname: string): AppState {
-  if (pathname.endsWith('/results')) return AppState.RESULTS;
+  // The cleanup queue is part of the results: same data, the results control stays lit.
+  if (pathname.endsWith('/results') || pathname.endsWith('/cleanup')) return AppState.RESULTS;
   if (pathname.endsWith('/upload')) return AppState.UPLOAD;
   if (pathname.endsWith('/sample')) return AppState.SAMPLE;
   if (pathname.endsWith('/privacy')) return AppState.PRIVACY;

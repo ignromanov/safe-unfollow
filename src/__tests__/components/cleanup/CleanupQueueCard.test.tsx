@@ -13,7 +13,9 @@ vi.mock('@/lib/stats/cleanup-events', () => ({
   cleanupTelemetry: { markedToggle: telemetry.markedToggle },
 }));
 
-import { MarkFilterChips, MarkedCountLine } from '@/components/cleanup/MarkedControls';
+import { CleanupInvite } from '@/components/cleanup/CleanupInvite';
+import { MarkFilterChips, MarkedListControls } from '@/components/cleanup/MarkedControls';
+import { MemoryRouter } from 'react-router-dom';
 import {
   CleanupQueueCard,
   type CleanupQueueCardProps,
@@ -332,13 +334,13 @@ describe('CleanupQueueCard', () => {
     expect(screen.queryByText(/unlock with Pro/i)).not.toBeInTheDocument();
   });
 
-  it('puts the marked count into the list count line, flashes it on change, and reports the header press', async () => {
+  it('puts the marked toggle in the list card header: one stable label, pressed when shown, count flashing', async () => {
     const user = userEvent.setup();
     const onToggle = vi.fn();
     const onResume = vi.fn();
 
     const { container, rerender } = render(
-      <MarkedCountLine
+      <MarkedListControls
         countsByState={counts()}
         hideProcessed={true}
         onToggleHideProcessed={onToggle}
@@ -350,7 +352,7 @@ describe('CleanupQueueCard', () => {
 
     const four = counts({ unfollowed: 2, kept: 1, gone: 1 });
     rerender(
-      <MarkedCountLine
+      <MarkedListControls
         countsByState={four}
         hideProcessed={true}
         onToggleHideProcessed={onToggle}
@@ -358,19 +360,20 @@ describe('CleanupQueueCard', () => {
         onResumeAsk={onResume}
       />
     );
-    const count = screen.getByText('4 marked hidden');
+    const toggle = screen.getByRole('button', { name: '4 marked — show them in the list' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(toggle).toHaveTextContent('4 marked');
+    const count = screen.getByText('4 marked');
     expect(count).toHaveAttribute('data-flash');
     expect(count.className).toContain('motion-safe:animate-[su-flash');
 
-    const show = screen.getByRole('button', { name: 'Show' });
-    expect(show).toHaveAttribute('aria-pressed', 'false');
-    await user.click(show);
+    await user.click(toggle);
     expect(onToggle).toHaveBeenLastCalledWith(false);
     expect(telemetry.markedToggle).toHaveBeenLastCalledWith('header', 'all', true);
 
-    // A new mark remounts the count, which replays the flash.
+    // Shown, and a new mark: same name, pressed, and the count remounts to replay the flash.
     rerender(
-      <MarkedCountLine
+      <MarkedListControls
         countsByState={counts({ unfollowed: 3, kept: 1, gone: 1 })}
         hideProcessed={false}
         onToggleHideProcessed={onToggle}
@@ -378,16 +381,85 @@ describe('CleanupQueueCard', () => {
         onResumeAsk={onResume}
       />
     );
+    const pressed = screen.getByRole('button', { name: '5 marked — show them in the list' });
+    expect(pressed).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('5 marked')).not.toBe(count);
-    const hide = screen.getByRole('button', { name: 'Hide' });
-    expect(hide).toHaveAttribute('aria-pressed', 'true');
-    await user.click(hide);
+    await user.click(pressed);
+    expect(onToggle).toHaveBeenLastCalledWith(true);
     expect(telemetry.markedToggle).toHaveBeenLastCalledWith('header', 'all', false);
 
-    // Paused questions come back from the same line.
-    expect(screen.getByText('Questions paused')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Turn on' }));
+    // Paused questions: a pill in the same header, a press turns them back on.
+    const paused = screen.getByRole('button', {
+      name: 'Paused: turn the “What did you do” questions back on',
+    });
+    expect(paused).toHaveTextContent('Paused');
+    await user.click(paused);
     expect(onResume).toHaveBeenCalledTimes(1);
+  });
+
+  it("invites to the queue page with progress and today's limit, or says everything is reviewed", () => {
+    const { rerender } = render(
+      <MemoryRouter>
+        <CleanupInvite
+          queueTotal={218}
+          queueProcessedCount={37}
+          allReviewed={false}
+          quota={makeQuota()}
+        />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole('region', { name: 'Cleanup queue' })).toBeInTheDocument();
+    expect(screen.getByText('37 of 218 reviewed')).toBeInTheDocument();
+    expect(screen.getByText('4 of 40 today')).toBeInTheDocument();
+    expect(screen.getByText('6 free left')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Continue the queue' })).toHaveAttribute(
+      'href',
+      '/cleanup'
+    );
+
+    rerender(
+      <MemoryRouter>
+        <CleanupInvite
+          queueTotal={218}
+          queueProcessedCount={0}
+          allReviewed={false}
+          quota={makeQuota({ isPro: true })}
+        />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole('link', { name: 'Open the queue' })).toBeInTheDocument();
+    expect(screen.getByText('No daily cap with Pro')).toBeInTheDocument();
+
+    rerender(
+      <MemoryRouter>
+        <CleanupInvite
+          queueTotal={218}
+          queueProcessedCount={218}
+          allReviewed={true}
+          quota={makeQuota()}
+        />
+      </MemoryRouter>
+    );
+    expect(screen.getByText('All 218 accounts reviewed')).toBeInTheDocument();
+
+    rerender(
+      <MemoryRouter>
+        <CleanupInvite
+          queueTotal={0}
+          queueProcessedCount={0}
+          allReviewed={false}
+          quota={makeQuota()}
+        />
+      </MemoryRouter>
+    );
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+  });
+
+  it('drops the card heading on the queue page, where the page heading names it', () => {
+    render(<CleanupQueueCard {...makeCardProps({ hideHeading: true, onCollapse: undefined })} />);
+    expect(screen.queryByText('Cleanup queue')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Collapse/ })).not.toBeInTheDocument();
+    expect(screen.getByText('37 of 218')).toBeInTheDocument();
   });
 
   it('lists one filter chip per mark that has rows, pressed when shown, and reports the filters press', async () => {

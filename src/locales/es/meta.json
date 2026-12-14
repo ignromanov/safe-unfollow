@@ -18,6 +18,11 @@
       "title": "Tus resultados: quién dejó de seguirte en Instagram",
       "description": "Consulta el resultado de tu análisis: quién dejó de seguirte, quién no te sigue y quiénes son mutuos. Filtra por insignias y busca cuentas dentro de la lista.",
       "ogTitle": "Tus resultados: quién dejó de seguirte en Instagram"
+    },
+    "/cleanup": {
+      "title": "Cola de limpieza: dejar de seguir una a una",
+      "description": "Revisa una a una las cuentas que no te siguen, a un ritmo diario seguro. Tus marcas se quedan en este navegador.",
+      "ogTitle": "Cola de limpieza: dejar de seguir una a una"
     }
   }
 }

@@ -32,41 +32,61 @@ https://:name.:subdomain.workers.dev/*
 
 /results
   X-Robots-Tag: noindex
+/cleanup
+  X-Robots-Tag: noindex
 /sample
   X-Robots-Tag: noindex
 /ar/results
+  X-Robots-Tag: noindex
+/ar/cleanup
   X-Robots-Tag: noindex
 /ar/sample
   X-Robots-Tag: noindex
 /de/results
   X-Robots-Tag: noindex
+/de/cleanup
+  X-Robots-Tag: noindex
 /de/sample
   X-Robots-Tag: noindex
 /es/results
+  X-Robots-Tag: noindex
+/es/cleanup
   X-Robots-Tag: noindex
 /es/sample
   X-Robots-Tag: noindex
 /fr/results
   X-Robots-Tag: noindex
+/fr/cleanup
+  X-Robots-Tag: noindex
 /fr/sample
   X-Robots-Tag: noindex
 /id/results
+  X-Robots-Tag: noindex
+/id/cleanup
   X-Robots-Tag: noindex
 /id/sample
   X-Robots-Tag: noindex
 /ja/results
   X-Robots-Tag: noindex
+/ja/cleanup
+  X-Robots-Tag: noindex
 /ja/sample
   X-Robots-Tag: noindex
 /pt/results
+  X-Robots-Tag: noindex
+/pt/cleanup
   X-Robots-Tag: noindex
 /pt/sample
   X-Robots-Tag: noindex
 /ru/results
   X-Robots-Tag: noindex
+/ru/cleanup
+  X-Robots-Tag: noindex
 /ru/sample
   X-Robots-Tag: noindex
 /tr/results
+  X-Robots-Tag: noindex
+/tr/cleanup
   X-Robots-Tag: noindex
 /tr/sample
   X-Robots-Tag: noindex

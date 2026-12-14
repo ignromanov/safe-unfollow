@@ -13,6 +13,9 @@ import type { TFunction } from 'i18next';
 import type { CleanupAction, CleanupCountsByState } from '@/hooks/useCleanupQueue';
 import { CLEANUP_MARK_STATES, type CleanupMarkState } from '@/lib/cleanup/marks-db';
 
+/** The cleanup queue's own page, without the language prefix. */
+export const CLEANUP_PATH = '/cleanup';
+
 /** One label and one icon per answer, shared by the queue card, return sheet and marked rows. */
 export const ACTION_LABEL_KEYS = {
   unfollowed: 'cleanup.actions.unfollowed',

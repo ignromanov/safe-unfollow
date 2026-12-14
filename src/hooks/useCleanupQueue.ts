@@ -11,6 +11,7 @@ import {
   type CleanupMarkState,
 } from '@/lib/cleanup/marks-db';
 import { QUEUE_RELATION, type CleanupRelation } from '@/lib/cleanup/actions';
+import { whenNoDialogOpen } from '@/lib/cleanup/dialog-wait';
 import { isEmbeddedInAppBrowser, isIOSDevice } from '@/lib/cleanup/platform-notices';
 import {
   computeDailyQuotaSnapshot,
@@ -84,6 +85,11 @@ export interface UseCleanupQueueResult {
   askPaused: AskPause;
   pauseAsk: (pause: Exclude<AskPause, 'none'>) => void;
   resumeAsk: () => void;
+  /**
+   * Pro was opened from the return question. Keeps the question for this tab, so it comes back
+   * after the checkout's full-page round trip; cleared once it is answered or dismissed.
+   */
+  keepReturnAcrossCheckout: () => void;
   quota: DailyQuotaSnapshot;
   queueTotal: number;
   queueProcessedCount: number;
@@ -146,6 +152,8 @@ const STOPPED_DAY_KEY = 'su-cleanup-stopped-day';
 const ABOVE_PACE_DAY_KEY = 'su-cleanup-above-pace-day';
 const ASK_PAUSED_KEY = 'su-cleanup-ask-paused';
 const ASK_PAUSED_ALWAYS = 'always';
+/** sessionStorage: the open return question, kept across the checkout redirect. */
+const RETURN_RESUME_KEY = 'su-cleanup-return-resume';
 /** How long a freshly marked row stays visible, dimmed, before the list drops it. */
 export const MARK_FADE_MS = 1600;
 const NO_STATES: ReadonlySet<CleanupMarkState> = new Set();
@@ -264,6 +272,36 @@ function deriveHiddenIndices(
     if (idx !== undefined) hidden.add(idx);
   }
   return hidden;
+}
+
+function readReturnResume(fileHash: string): PendingReturnTarget | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = sessionStorage.getItem(RETURN_RESUME_KEY);
+    if (raw === null) return null;
+    const value = JSON.parse(raw) as Partial<PendingReturnTarget> & { fileHash?: unknown };
+    if (
+      value.fileHash !== fileHash ||
+      typeof value.username !== 'string' ||
+      (value.source !== 'queue' && value.source !== 'list') ||
+      typeof value.relation?.following !== 'boolean' ||
+      typeof value.relation?.followers !== 'boolean'
+    ) {
+      return null;
+    }
+    return { username: value.username, source: value.source, relation: value.relation };
+  } catch {
+    return null;
+  }
+}
+
+function forgetReturnResume(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    sessionStorage.removeItem(RETURN_RESUME_KEY);
+  } catch {
+    // Nothing stored if storage refuses.
+  }
 }
 
 function readAskPause(todayKey: string): AskPause {
@@ -509,6 +547,28 @@ export function useCleanupQueue({
     removeStorageItem(ASK_PAUSED_KEY);
     setAskPaused('none');
   }, []);
+
+  const pendingReturnRef = useRef<PendingReturnTarget | null>(null);
+  pendingReturnRef.current = pendingReturn;
+
+  const keepReturnAcrossCheckout = useCallback(() => {
+    const target = pendingReturnRef.current;
+    if (!target || typeof window === 'undefined') return;
+    try {
+      sessionStorage.setItem(RETURN_RESUME_KEY, JSON.stringify({ ...target, fileHash }));
+    } catch {
+      // Storage refused: the question is still open in this page; only a reload loses it.
+    }
+  }, [fileHash]);
+
+  // Back from checkout (a full page load): ask the same question again, after any dialog the
+  // load opened itself — the activation dialog — has closed.
+  useEffect(() => {
+    if (!isActive || !isReady) return;
+    const resumed = readReturnResume(fileHash);
+    if (!resumed) return;
+    return whenNoDialogOpen(() => setPendingReturn(resumed));
+  }, [isActive, isReady, fileHash]);
 
   const queueTotal = orderedCandidates.length;
   const queueProcessedCount = useMemo(
@@ -810,6 +870,7 @@ export function useCleanupQueue({
 
   const dismissReturn = useCallback(() => {
     armedReturnRef.current = null;
+    forgetReturnResume();
     setPendingReturn(null);
   }, []);
 
@@ -835,6 +896,7 @@ export function useCleanupQueue({
       if (armedReturnRef.current?.username === normalized) {
         armedReturnRef.current = null;
       }
+      forgetReturnResume();
       setPendingReturn(null);
 
       if (action === 'later') {
@@ -911,6 +973,7 @@ export function useCleanupQueue({
   const stopForToday = useCallback(() => {
     writeStorageItem(STOPPED_DAY_KEY, formatLocalDayKey(Date.now()));
     armedReturnRef.current = null;
+    forgetReturnResume();
     setPendingReturn(null);
     setStoppedForToday(true);
   }, []);
@@ -955,6 +1018,7 @@ export function useCleanupQueue({
     askPaused,
     pauseAsk,
     resumeAsk,
+    keepReturnAcrossCheckout,
     quota,
     queueTotal,
     queueProcessedCount,

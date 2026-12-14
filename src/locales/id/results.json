@@ -377,16 +377,25 @@
       "goneCount": "{{count}} hilang"
     },
     "listHeader": {
-      "markedHidden": "{{count}} ditandai disembunyikan",
       "markedShown": "{{count}} ditandai",
-      "show": "Tampilkan",
-      "hide": "Sembunyikan",
-      "askPaused": "Pertanyaan dijeda",
-      "askResume": "Aktifkan"
+      "askPausedShort": "Dijeda",
+      "askPausedLabel": "Dijeda: aktifkan lagi pertanyaan «Apa yang Anda lakukan»",
+      "showInList": "tampilkan di daftar"
     },
     "filters": {
       "title": "Tanda Anda",
       "hint": "Akun bertanda disembunyikan dari daftar. Pilih tanda untuk menampilkannya."
+    },
+    "invite": {
+      "lead": "Periksa satu per satu akun yang tidak mengikuti balik, dengan kecepatan harian yang aman.",
+      "progress": "{{processed}} dari {{total}} diperiksa",
+      "open": "Buka antrean",
+      "continue": "Lanjutkan antrean"
+    },
+    "page": {
+      "intro": "Satu akun setiap kali, mulai dari yang paling lama diikuti. Buka profilnya di Instagram, lakukan di sana, lalu beri tahu kami di sini apa yang Anda lakukan.",
+      "back": "Kembali ke hasil",
+      "empty": "Semua akun yang Anda ikuti mengikuti balik: tidak ada yang perlu diperiksa."
     }
   }
 }

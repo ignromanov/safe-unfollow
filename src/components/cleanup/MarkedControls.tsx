@@ -1,3 +1,4 @@
+import { BellOff, Eye, EyeOff } from 'lucide-react';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -9,15 +10,17 @@ import { cn } from '@/lib/utils';
 
 import { ACTION_ICONS, ACTION_LABEL_KEYS } from './cleanup-copy';
 
-const LINK_BUTTON =
-  'inline-flex min-h-11 cursor-pointer items-center rounded-lg px-1 text-sm font-semibold text-primary-strong underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/80 touch-manipulation sm:min-h-0';
+const PILL =
+  'inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/80 touch-manipulation sm:min-h-8';
 
 /**
- * Sits in the list's own count line ("Showing 203 of 218 · 15 marked hidden · Show"), so showing
- * marked rows is part of the line that already says what the list contains. The count flashes
- * when it changes — the cue that a row just left the list. Also where paused questions come back.
+ * The list card's own header ("Accounts (897)") carries the two list-view controls, so the line
+ * above the card keeps only what the list is and how to export it:
+ * - marked rows: one pill with the count, pressed while those rows are in the list. The label
+ *   never flips; the count flashes when it changes, the cue that a row just left the list;
+ * - paused questions: shown only while paused, a press turns them back on.
  */
-export function MarkedCountLine({
+export function MarkedListControls({
   countsByState,
   hideProcessed,
   onToggleHideProcessed,
@@ -33,49 +36,53 @@ export function MarkedCountLine({
   const { t } = useTranslation('results');
   const total = countsByState.total;
   if (total === 0 && askPaused === 'none') return null;
-
-  const toggle = () => {
-    onToggleHideProcessed(!hideProcessed);
-    cleanupTelemetry.markedToggle('header', 'all', hideProcessed);
-  };
+  const shown = !hideProcessed;
 
   return (
-    <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+    <div className="flex shrink-0 items-center gap-1.5">
+      {askPaused !== 'none' && (
+        <button
+          type="button"
+          onClick={onResumeAsk}
+          aria-label={t('cleanup.listHeader.askPausedLabel')}
+          title={t('cleanup.listHeader.askPausedLabel')}
+          className={cn(PILL, 'border-border bg-card text-muted-foreground hover:bg-accent')}
+        >
+          <BellOff className="size-3.5 shrink-0" aria-hidden="true" />
+          {t('cleanup.listHeader.askPausedShort')}
+        </button>
+      )}
       {total > 0 && (
-        <>
-          <span aria-hidden="true">·</span>
+        <button
+          type="button"
+          aria-pressed={shown}
+          aria-label={`${t('cleanup.listHeader.markedShown', { count: total })} — ${t('cleanup.listHeader.showInList')}`}
+          onClick={() => {
+            onToggleHideProcessed(shown);
+            cleanupTelemetry.markedToggle('header', 'all', !shown);
+          }}
+          className={cn(
+            PILL,
+            shown
+              ? 'border-primary/40 bg-primary/10 text-primary-strong hover:bg-primary/15'
+              : 'border-border bg-card text-foreground hover:border-primary/40 hover:bg-accent'
+          )}
+        >
+          {shown ? (
+            <Eye className="size-3.5 shrink-0" aria-hidden="true" />
+          ) : (
+            <EyeOff className="size-3.5 shrink-0" aria-hidden="true" />
+          )}
           <span
             key={total}
             data-flash=""
-            className="rounded-md px-0.5 font-semibold tabular-nums motion-safe:animate-[su-flash_1.2s_ease-out]"
+            className="rounded px-0.5 tabular-nums motion-safe:animate-[su-flash_1.2s_ease-out]"
           >
-            {t(
-              hideProcessed ? 'cleanup.listHeader.markedHidden' : 'cleanup.listHeader.markedShown',
-              {
-                count: total,
-              }
-            )}
+            {t('cleanup.listHeader.markedShown', { count: total })}
           </span>
-          <button
-            type="button"
-            onClick={toggle}
-            aria-pressed={!hideProcessed}
-            className={LINK_BUTTON}
-          >
-            {t(hideProcessed ? 'cleanup.listHeader.show' : 'cleanup.listHeader.hide')}
-          </button>
-        </>
+        </button>
       )}
-      {askPaused !== 'none' && (
-        <>
-          <span aria-hidden="true">·</span>
-          <span>{t('cleanup.listHeader.askPaused')}</span>
-          <button type="button" onClick={onResumeAsk} className={LINK_BUTTON}>
-            {t('cleanup.listHeader.askResume')}
-          </button>
-        </>
-      )}
-    </p>
+    </div>
   );
 }
 

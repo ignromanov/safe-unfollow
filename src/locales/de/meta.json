@@ -18,6 +18,11 @@
       "title": "Deine Instagram-Entfolger-Ergebnisse",
       "description": "Sieh dir deine Instagram-Entfolger-Analyse an: filtere nach Abzeichen, durchsuche Konten und sieh, wer dir entfolgt hat.",
       "ogTitle": "Deine Instagram-Entfolger-Ergebnisse"
+    },
+    "/cleanup": {
+      "title": "Aufräum-Warteschlange: einzeln entfolgen",
+      "description": "Prüfe die Konten, die dir nicht zurückfolgen, einzeln und in sicherem Tagestempo. Deine Markierungen bleiben in diesem Browser.",
+      "ogTitle": "Aufräum-Warteschlange: einzeln entfolgen"
     }
   }
 }

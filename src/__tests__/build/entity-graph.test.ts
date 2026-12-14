@@ -106,10 +106,10 @@ describeDist('prerendered entity graph', built, () => {
     expect(wrong).toEqual([]);
   });
 
-  it('/results and /sample prerendered pages carry no Organization node', () => {
+  it('/results, /cleanup and /sample prerendered pages carry no Organization node', () => {
     const noindexed = prerenderedPages().filter(rel => NOINDEX.matches(basePathOf(urlPathOf(rel))));
-    // Every locale's results and sample page, not just the English pair.
-    expect(noindexed.length).toBe(SUPPORTED_LANGUAGES.length * 2);
+    // Every locale's results, cleanup-queue and sample page, not just the English ones.
+    expect(noindexed.length).toBe(SUPPORTED_LANGUAGES.length * 3);
     const wrong = noindexed
       .map(rel => [rel, countOf(rel, 'Organization') + countOf(rel, 'Person')] as const)
       .filter(([, n]) => n !== 0)

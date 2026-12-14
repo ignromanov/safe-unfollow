@@ -377,16 +377,25 @@
       "goneCount": "{{count}} gone"
     },
     "listHeader": {
-      "markedHidden": "{{count}} marked hidden",
       "markedShown": "{{count}} marked",
-      "show": "Show",
-      "hide": "Hide",
-      "askPaused": "Questions paused",
-      "askResume": "Turn on"
+      "askPausedShort": "Paused",
+      "askPausedLabel": "Paused: turn the “What did you do” questions back on",
+      "showInList": "show them in the list"
     },
     "filters": {
       "title": "Your marks",
       "hint": "Marked accounts are hidden from the list. Pick a mark to show them."
+    },
+    "invite": {
+      "lead": "Go through the accounts that don’t follow you back one at a time, at a safe daily pace.",
+      "progress": "{{processed}} of {{total}} reviewed",
+      "open": "Open the queue",
+      "continue": "Continue the queue"
+    },
+    "page": {
+      "intro": "One account at a time, oldest follow first. Open the profile in Instagram, do it there, then tell us here what you did.",
+      "back": "Back to results",
+      "empty": "Everyone you follow follows you back: there is no one to review."
     }
   }
 }

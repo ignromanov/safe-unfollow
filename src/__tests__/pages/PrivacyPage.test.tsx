@@ -114,6 +114,7 @@ describe('PrivacyPage', () => {
         /use the "Clear Data" button in the app, which removes both your loaded Instagram export and your saved cleanup marks/i
       );
       expect(text).toContain('su-cleanup-ask-paused');
+      expect(text).toContain('su-cleanup-return-resume');
     });
   });
 });
