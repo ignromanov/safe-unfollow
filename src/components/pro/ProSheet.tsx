@@ -21,6 +21,7 @@ import {
 import { HANDOFF_KEY, proPurposeOf } from '@/lib/pro/pro-purpose';
 import { SUPPORT_EMAIL } from '@/lib/export/support-email';
 import { analytics } from '@/lib/stats';
+import type { ProSheetTrigger } from '@/lib/pro/pro-sheet-opener';
 import { cn } from '@/lib/utils';
 import { proTelemetry, type SoonFeature } from '@/lib/stats/pro-events';
 
@@ -61,6 +62,8 @@ export interface ProSheetProps {
   rowCount?: number;
   /** Free daily unfollow mark limit for this account (5 young, 10 standard) — quota path. */
   dailyLimit?: number;
+  /** `auto`: opened over the free export's receipt with nobody pressing. Absent: a tap. */
+  trigger?: ProSheetTrigger;
   /** "Already purchased?" — a purchase path, so it never counts as a dismissal. */
   onManualEntry: () => void;
   /** Key entry's chunk: `loading` keeps this sheet up with the link busy. */
@@ -84,6 +87,7 @@ export function ProSheet({
   source,
   rowCount,
   dailyLimit,
+  trigger,
   onManualEntry,
   manualEntry = 'idle',
 }: ProSheetProps) {
@@ -99,14 +103,14 @@ export function ProSheet({
   useEffect(() => {
     if (!open || viewedRef.current) return;
     viewedRef.current = true;
-    analytics.paywallView(i18n.language, source, rowCount);
-  }, [open, i18n.language, source, rowCount]);
+    analytics.paywallView(i18n.language, source, rowCount, trigger);
+  }, [open, i18n.language, source, rowCount, trigger]);
 
   // Radix calls this for the close button, Escape and the overlay only; paying
   // navigates away and key entry calls onManualEntry, so neither is a dismissal.
   const handleOpenChange = (next: boolean): void => {
     if (!next) {
-      analytics.paywallDismiss(i18n.language, source, rowCount);
+      analytics.paywallDismiss(i18n.language, source, rowCount, trigger);
       resetCheckout();
     }
     onOpenChange(next);

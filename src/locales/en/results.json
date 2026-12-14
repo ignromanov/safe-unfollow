@@ -190,7 +190,12 @@
   },
   "export": {
     "trigger": "Export",
-    "freeHint": "Free: the first {{rows}} accounts, in any format",
+    "scope": {
+      "inFile": "{{rows}} of {{total}} in the file",
+      "free": "Free",
+      "pro": "Pro",
+      "more": "{{rest}} more with Pro"
+    },
     "license": {
       "title": "Turn on Pro in this browser",
       "activating": "Turning on…",
@@ -267,7 +272,6 @@
       "download": "Download",
       "downloadSample": "Download the first {{rows}} free",
       "upgrade": "Get the full export with Pro",
-      "sampleNote": "Free: the first {{rows}} of {{count}} accounts. With Pro: all {{count}}.",
       "savedSampleBody": "{{filename}} — the first {{rows}} of {{total}} accounts."
     },
     "report": {

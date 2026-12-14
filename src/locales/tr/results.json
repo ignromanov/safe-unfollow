@@ -190,7 +190,12 @@
   },
   "export": {
     "trigger": "Dışa aktar",
-    "freeHint": "Ücretsiz: ilk {{rows}} hesap, istediğin biçimde",
+    "scope": {
+      "inFile": "Dosyada: {{rows}} / {{total}}",
+      "free": "Ücretsiz",
+      "pro": "Pro",
+      "more": "Pro ile {{rest}} hesap daha"
+    },
     "license": {
       "title": "Pro’yu bu tarayıcıda etkinleştir",
       "activating": "Etkinleştiriliyor…",
@@ -267,7 +272,6 @@
       "download": "İndir",
       "downloadSample": "İlk {{rows}} hesabı ücretsiz indir",
       "upgrade": "Pro ile tam dışa aktarmayı al",
-      "sampleNote": "Ücretsiz: {{count}} hesabın ilk {{rows}} hesabı. Pro ile: {{count}} hesabın tamamı.",
       "savedSampleBody": "{{filename}} — {{total}} hesabın ilk {{rows}} hesabı."
     },
     "report": {

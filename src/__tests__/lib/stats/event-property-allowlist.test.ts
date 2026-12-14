@@ -137,8 +137,8 @@ const ALLOWED_EVENT_PROPERTIES: Record<AnalyticsEventName, readonly string[]> = 
   [AnalyticsEvents.EXPORT_TRIGGER_VIEWABLE]: ['is_unlocked'],
   [AnalyticsEvents.EXPORT_CLICK]: ['is_unlocked'],
   [AnalyticsEvents.FREE_EXPORT_DOWNLOAD]: ['capped', 'export_format'],
-  [AnalyticsEvents.PAYWALL_VIEW]: ['locale', 'source', 'row_count'],
-  [AnalyticsEvents.PAYWALL_DISMISS]: ['locale', 'source', 'row_count'],
+  [AnalyticsEvents.PAYWALL_VIEW]: ['locale', 'source', 'row_count', 'trigger'],
+  [AnalyticsEvents.PAYWALL_DISMISS]: ['locale', 'source', 'row_count', 'trigger'],
   [AnalyticsEvents.CHECKOUT_START]: ['locale', 'source', 'plan', 'row_count'],
 
   // v1.8 Pro (design §6.6; velum-cdpo В2)

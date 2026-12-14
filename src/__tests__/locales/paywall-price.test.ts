@@ -64,13 +64,11 @@ describe('paywall price copy', () => {
 describe('paywall sample-size copy', () => {
   it('interpolates the row cap rather than hardcoding it', () => {
     for (const language of SUPPORTED_LANGUAGES) {
-      // The format dialog states the cap three times since v1.8 · 11: on the free
-      // button, in the note under the title, and on the receipt naming the file the
-      // free download just wrote. All three interpolate FREE_EXPORT_ROWS.
+      // The format dialog states the cap on the free button and on the receipt naming the
+      // file the free download just wrote; both interpolate FREE_EXPORT_ROWS. The scope
+      // bar between them takes its numbers whole (export.scope, export-scope.test.ts).
       const dialog = bundleFor(language).export.dialog;
       expect(String(dialog.downloadSample), `${language} downloadSample`).toContain('{{rows}}');
-      expect(String(dialog.sampleNote), `${language} sampleNote`).toContain('{{rows}}');
-      expect(String(dialog.sampleNote), `${language} sampleNote`).toContain('{{count}}');
       const savedCapped = String(dialog.savedSampleBody);
       expect(savedCapped, `${language} savedSampleBody`).toContain('{{rows}}');
       expect(savedCapped, `${language} savedSampleBody`).toContain('{{total}}');

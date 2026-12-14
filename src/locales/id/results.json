@@ -190,7 +190,12 @@
   },
   "export": {
     "trigger": "Ekspor",
-    "freeHint": "Gratis: {{rows}} akun pertama, dalam format apa pun",
+    "scope": {
+      "inFile": "{{rows}} dari {{total}} di file",
+      "free": "Gratis",
+      "pro": "Pro",
+      "more": "{{rest}} lagi dengan Pro"
+    },
     "license": {
       "title": "Aktifkan Pro di browser ini",
       "activating": "Mengaktifkan…",
@@ -267,7 +272,6 @@
       "download": "Unduh",
       "downloadSample": "Unduh {{rows}} pertama gratis",
       "upgrade": "Dapatkan ekspor lengkap dengan Pro",
-      "sampleNote": "Gratis: {{rows}} akun pertama dari {{count}}. Dengan Pro: semua {{count}}.",
       "savedSampleBody": "{{filename}} — {{rows}} akun pertama dari {{total}}."
     },
     "report": {
