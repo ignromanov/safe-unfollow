@@ -313,7 +313,7 @@
       "freeLeft": "無料あと{{remaining}}件",
       "proNoCap": "Pro なら1日の上限なし",
       "unlockWithPro": "Pro であと{{extra}}件利用可能",
-      "paceDisclaimer": "{{pace}}件は1日の推奨ペースであり、Instagram の公式上限ではありません。カウントされるのはフォロー解除だけです。",
+      "paceDisclaimer": "{{pace}}件は1日の推奨ペースであり、Instagram の公式上限ではありません。フォロー解除・フォロー・削除・ブロックがカウントされ、「残す」「アカウントなし」はカウントされません。",
       "youngAccountNotice": "新しいアカウントのようです。このファイルで最も古いフォローが6か月未満のため、推奨ペースは1日{{pace}}件（無料枠{{freeLimit}}件）になります。"
     },
     "queue": {
@@ -351,11 +351,15 @@
     "returnSheet": {
       "title": "<handle>@{{username}}</handle> をどうしましたか？",
       "quotaFree": "今日 {{used}} / {{pace}}件 · 無料あと{{remaining}}件",
-      "quotaReached": "本日の無料フォロー解除は {{used}} / {{limit}} 件です。記録はこれまでどおり保存されます。キューは明日、または Pro で続けられます。"
+      "limitReached": "本日の無料アクションは {{used}} / {{limit}} 件です。フォロー解除・削除・フォロー・ブロックは Pro で使えます。「残す」「あとで」は引き続き使えます。",
+      "lockedHint": "Pro で使えます",
+      "pauseLabel": "リストから開いたプロフィールのあとで聞かない:",
+      "pauseToday": "明日まで",
+      "pauseAlways": "オンに戻すまで"
     },
     "paceDialog": {
       "title": "推奨ペースを超えています",
-      "description": "1日{{pace}}件を超えてフォロー解除すると、Instagram から一時的に制限される場合があります。Pro なら続けられますが、ご自身の判断で進めてください。",
+      "description": "1日 {{pace}} 件を超えるアクションは、Instagram がアカウントを一時的に制限することがあります。Pro なら続けられます。判断はあなた次第です。",
       "stopForToday": "今日はここまでにする",
       "continueAnyway": "このまま続ける"
     },
@@ -365,13 +369,24 @@
       "dismiss": "お知らせを閉じる"
     },
     "listBar": {
-      "showMarked": "記録済みを表示（{{count}}）",
       "unfollowedCount": "解除済み {{count}}",
       "removedCount": "フォロワー削除 {{count}}",
       "followedCount": "フォロー {{count}}",
       "blockedCount": "ブロック {{count}}",
       "keptCount": "残す {{count}}",
       "goneCount": "アカウントなし {{count}}"
+    },
+    "listHeader": {
+      "markedHidden": "記録済み {{count}} 件を非表示",
+      "markedShown": "記録済み {{count}} 件",
+      "show": "表示",
+      "hide": "隠す",
+      "askPaused": "質問を一時停止中",
+      "askResume": "オンにする"
+    },
+    "filters": {
+      "title": "自分の記録",
+      "hint": "記録済みのアカウントはリストに表示されません。記録を選ぶと表示されます。"
     }
   }
 }

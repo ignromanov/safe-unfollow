@@ -62,6 +62,8 @@ export interface AccountListProps {
   marksByUsername?: ReadonlyMap<string, CleanupMarkState>;
   /** Callback to undo a cleanup mark on a marked account row */
   onUndoMark?: (username: string) => void;
+  /** Normalized usernames just marked into a hidden state, dimmed before they leave the list */
+  fadingUsernames?: ReadonlySet<string>;
   /** The file's date zones; null when dates cannot be shown. Read by the row renderer. */
   dateZones: DateZones | null;
 }
@@ -81,6 +83,7 @@ export const AccountList = memo(function AccountList({
   onProfileOpen,
   marksByUsername,
   onUndoMark,
+  fadingUsernames,
   dateZones,
 }: AccountListProps) {
   const { t, i18n } = useTranslation('results');
@@ -268,9 +271,9 @@ export const AccountList = memo(function AccountList({
               );
             }
 
-            const markState = marksByUsername
-              ? marksByUsername.get(normalizeHandle(account.username))
-              : undefined;
+            const handle = normalizeHandle(account.username);
+            const markState = marksByUsername?.get(handle);
+            const fading = fadingUsernames?.has(handle) ?? false;
 
             return (
               <div
@@ -286,6 +289,7 @@ export const AccountList = memo(function AccountList({
                   onAccountClick={onAccountClick}
                   onProfileOpen={onProfileOpen}
                   markState={markState}
+                  fading={fading}
                   onUndoMark={onUndoMark}
                   dateZones={dateZones}
                   formatDate={formatDate}

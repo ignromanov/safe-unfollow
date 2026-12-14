@@ -18,6 +18,8 @@ export interface AccountItemProps {
   /** Arms the return question; the badges decide which Instagram actions it offers. */
   onProfileOpen?: (username: string, badges: BadgeMap) => void;
   markState?: CleanupMarkState;
+  /** Just marked into a hidden state: dimmed for a moment before the list drops it. */
+  fading?: boolean;
   onUndoMark?: (username: string) => void;
   dateZones: DateZones | null;
   formatDate: FollowDateFormatter;
@@ -32,6 +34,7 @@ export const AccountItem = memo(function AccountItem({
   onAccountClick,
   onProfileOpen,
   markState,
+  fading = false,
   onUndoMark,
   dateZones,
   formatDate,
@@ -57,22 +60,22 @@ export const AccountItem = memo(function AccountItem({
       role="article"
       aria-posinset={index + 1}
       aria-setsize={totalCount}
-      className={
-        markState
-          ? 'flex flex-col items-stretch border-b border-border last:border-0 sm:flex-row sm:items-center'
-          : 'border-b border-border last:border-0'
-      }
+      data-fading={fading || undefined}
+      className={cn(
+        'border-b border-border last:border-0 motion-safe:transition-opacity motion-safe:duration-700',
+        markState && 'flex items-center',
+        fading && 'opacity-40'
+      )}
     >
       <a
         href={profileUrl}
         target="_blank"
         rel="noopener noreferrer"
         onClick={handleClick}
-        className={
-          markState
-            ? 'group flex w-full min-w-0 items-center justify-between ps-5 pe-5 pt-4 pb-2 sm:w-auto sm:flex-grow sm:pe-3 sm:py-4 md:ps-8 md:pe-4 md:py-6 hover:bg-accent active:bg-accent transition-colors no-underline text-inherit'
-            : 'group flex items-center justify-between px-5 md:px-8 py-4 md:py-6 hover:bg-accent active:bg-accent transition-colors no-underline text-inherit'
-        }
+        className={cn(
+          'group flex items-center justify-between py-4 md:py-6 hover:bg-accent active:bg-accent transition-colors no-underline text-inherit',
+          markState ? 'min-w-0 flex-1 ps-5 pe-2 md:ps-8 md:pe-4' : 'px-5 md:px-8'
+        )}
       >
         {/* Avatar + Info */}
         <div className="flex items-center gap-4 md:gap-6 min-w-0 flex-grow">
@@ -91,6 +94,7 @@ export const AccountItem = memo(function AccountItem({
             </span>
             {/* Horizontal Badge Scroll on Mobile */}
             <div className="flex gap-1.5 md:gap-2 overflow-x-auto pb-1 no-scrollbar -mx-1 px-1">
+              {markState && <MarkChip state={markState} />}
               {Object.entries(account.badges)
                 .filter(([, hasBadge]) => hasBadge)
                 .map(([badgeKey]) => (
@@ -115,24 +119,19 @@ export const AccountItem = memo(function AccountItem({
         </div>
         <NewTabHint />
       </a>
-      {markState && (
-        <div className="flex shrink-0 items-center justify-between gap-2 px-5 pb-3 sm:justify-end sm:py-0 sm:ps-0 sm:pe-6 md:pe-8">
-          <MarkChip state={markState} />
-          {onUndoMark && (
-            <button
-              type="button"
-              onClick={() => onUndoMark(account.username)}
-              aria-label={t('cleanup.queue.undo', { username: account.username })}
-              className={cn(
-                buttonVariants({ variant: 'ghost', size: 'sm' }),
-                'font-semibold text-primary-strong'
-              )}
-            >
-              <RotateCcw aria-hidden="true" />
-              {t('cleanup.queue.undoShort')}
-            </button>
+      {markState && onUndoMark && (
+        <button
+          type="button"
+          onClick={() => onUndoMark(account.username)}
+          aria-label={t('cleanup.queue.undo', { username: account.username })}
+          title={t('cleanup.queue.undoShort')}
+          className={cn(
+            buttonVariants({ variant: 'ghost', size: 'icon' }),
+            'me-3 shrink-0 text-primary-strong md:me-6'
           )}
-        </div>
+        >
+          <RotateCcw aria-hidden="true" />
+        </button>
       )}
     </div>
   );

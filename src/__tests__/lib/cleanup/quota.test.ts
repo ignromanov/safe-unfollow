@@ -8,7 +8,8 @@ import {
   YOUNG_FREE_LIMIT,
   YOUNG_PACE,
   computeDailyQuotaSnapshot,
-  countUnfollowedToday,
+  countActionsToday,
+  isQuotaAction,
   isYoungAccountFromEarliestFollow,
 } from '@/lib/cleanup/quota';
 
@@ -104,8 +105,8 @@ describe('quota', () => {
     });
   });
 
-  describe('countUnfollowedToday', () => {
-    it('counts only today unfollowed marks and ignores kept, gone, and previous-day unfollowed marks', () => {
+  describe('countActionsToday', () => {
+    it("counts today's Instagram actions (unfollowed, removed, followed, blocked) and ignores kept, gone and earlier days", () => {
       const marks = new Map<string, CleanupMarkRecord>([
         makeMark('u1', 'unfollowed', todayNoon),
         makeMark('u2', 'unfollowed', todayNoon - 60_000),
@@ -118,21 +119,24 @@ describe('quota', () => {
         makeMark('old2', 'unfollowed', yesterdayNoon - 86_400_000),
       ]);
 
-      expect(countUnfollowedToday(marks, todayNoon)).toBe(2);
+      expect(countActionsToday(marks, todayNoon)).toBe(5);
+    });
+
+    it('names the four Instagram actions as the ones that spend the limit', () => {
+      expect(['unfollowed', 'removed', 'followed', 'blocked'].every(isQuotaAction)).toBe(true);
+      expect(['kept', 'gone', 'later'].some(isQuotaAction)).toBe(false);
     });
   });
 
   describe('computeDailyQuotaSnapshot', () => {
     it('computes 10/40 standard free snapshot (usedToday = 4 -> freeRemaining = 6, proExtraCount = 30)', () => {
       const marks = new Map<string, CleanupMarkRecord>([
+        // Four Instagram actions of three kinds; Keep and yesterday's unfollow do not count.
         makeMark('u1', 'unfollowed', todayNoon),
         makeMark('u2', 'unfollowed', todayNoon),
-        makeMark('u3', 'unfollowed', todayNoon),
-        makeMark('u4', 'unfollowed', todayNoon),
-        makeMark('k1', 'kept', todayNoon),
         makeMark('r1', 'removed', todayNoon),
         makeMark('f1', 'followed', todayNoon),
-        makeMark('b1', 'blocked', todayNoon),
+        makeMark('k1', 'kept', todayNoon),
         makeMark('old', 'unfollowed', yesterdayNoon),
       ]);
 

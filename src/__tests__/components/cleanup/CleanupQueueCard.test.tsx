@@ -8,7 +8,12 @@ import { createI18nMock } from '@/__tests__/utils/mockI18n';
 
 vi.mock('react-i18next', () => createI18nMock({ ...resultsEN, ...commonEN }));
 
-import { CleanupListBar } from '@/components/cleanup/CleanupListBar';
+const telemetry = vi.hoisted(() => ({ markedToggle: vi.fn() }));
+vi.mock('@/lib/stats/cleanup-events', () => ({
+  cleanupTelemetry: { markedToggle: telemetry.markedToggle },
+}));
+
+import { MarkFilterChips, MarkedCountLine } from '@/components/cleanup/MarkedControls';
 import {
   CleanupQueueCard,
   type CleanupQueueCardProps,
@@ -293,7 +298,7 @@ describe('CleanupQueueCard', () => {
     expect(screen.getByText('30 more unlock with Pro')).toBeInTheDocument();
     expect(
       screen.getByText(
-        '40 is the recommended daily pace, not an Instagram limit. Only unfollows count.'
+        '40 is the recommended daily pace, not an Instagram limit. Unfollows, follows, removals and blocks count; Keep and Gone don\u2019t.'
       )
     ).toBeInTheDocument();
 
@@ -327,38 +332,86 @@ describe('CleanupQueueCard', () => {
     expect(screen.queryByText(/unlock with Pro/i)).not.toBeInTheDocument();
   });
 
-  it('renders CleanupListBar only when marks exist, with one label whose pressed state means shown', async () => {
+  it('puts the marked count into the list count line, flashes it on change, and reports the header press', async () => {
     const user = userEvent.setup();
     const onToggle = vi.fn();
+    const onResume = vi.fn();
 
     const { container, rerender } = render(
-      <CleanupListBar
+      <MarkedCountLine
         countsByState={counts()}
         hideProcessed={true}
         onToggleHideProcessed={onToggle}
+        askPaused="none"
+        onResumeAsk={onResume}
       />
     );
     expect(container.firstChild).toBeNull();
 
     const four = counts({ unfollowed: 2, kept: 1, gone: 1 });
     rerender(
-      <CleanupListBar countsByState={four} hideProcessed={true} onToggleHideProcessed={onToggle} />
+      <MarkedCountLine
+        countsByState={four}
+        hideProcessed={true}
+        onToggleHideProcessed={onToggle}
+        askPaused="none"
+        onResumeAsk={onResume}
+      />
     );
+    const count = screen.getByText('4 marked hidden');
+    expect(count).toHaveAttribute('data-flash');
+    expect(count.className).toContain('motion-safe:animate-[su-flash');
 
-    const toggle = screen.getByRole('button', { name: 'Show marked (4)' });
-    expect(toggle).toHaveAttribute('aria-pressed', 'false');
-    expect(toggle.className).toContain('min-h-11');
-    expect(screen.getByText('2 unfollowed · 1 kept · 1 gone')).toBeInTheDocument();
-
-    await user.click(toggle);
+    const show = screen.getByRole('button', { name: 'Show' });
+    expect(show).toHaveAttribute('aria-pressed', 'false');
+    await user.click(show);
     expect(onToggle).toHaveBeenLastCalledWith(false);
+    expect(telemetry.markedToggle).toHaveBeenLastCalledWith('header', 'all', true);
 
+    // A new mark remounts the count, which replays the flash.
     rerender(
-      <CleanupListBar countsByState={four} hideProcessed={false} onToggleHideProcessed={onToggle} />
+      <MarkedCountLine
+        countsByState={counts({ unfollowed: 3, kept: 1, gone: 1 })}
+        hideProcessed={false}
+        onToggleHideProcessed={onToggle}
+        askPaused="today"
+        onResumeAsk={onResume}
+      />
     );
-    const pressed = screen.getByRole('button', { name: 'Show marked (4)' });
-    expect(pressed).toHaveAttribute('aria-pressed', 'true');
-    await user.click(pressed);
-    expect(onToggle).toHaveBeenLastCalledWith(true);
+    expect(screen.getByText('5 marked')).not.toBe(count);
+    const hide = screen.getByRole('button', { name: 'Hide' });
+    expect(hide).toHaveAttribute('aria-pressed', 'true');
+    await user.click(hide);
+    expect(telemetry.markedToggle).toHaveBeenLastCalledWith('header', 'all', false);
+
+    // Paused questions come back from the same line.
+    expect(screen.getByText('Questions paused')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Turn on' }));
+    expect(onResume).toHaveBeenCalledTimes(1);
+  });
+
+  it('lists one filter chip per mark that has rows, pressed when shown, and reports the filters press', async () => {
+    const user = userEvent.setup();
+    const onToggle = vi.fn();
+    render(
+      <MarkFilterChips
+        countsByState={counts({ unfollowed: 11, kept: 3 })}
+        shownMarkStates={new Set(['kept'] as const)}
+        onToggleMarkState={onToggle}
+      />
+    );
+
+    expect(screen.getByRole('heading', { name: 'Your marks' })).toBeInTheDocument();
+    const chips = screen.getAllByRole('button');
+    expect(chips.map(chip => chip.dataset.markFilter)).toEqual(['unfollowed', 'kept']);
+
+    const unfollowed = screen.getByRole('button', { name: /Unfollowed/ });
+    expect(unfollowed).toHaveAttribute('aria-pressed', 'false');
+    expect(unfollowed).toHaveTextContent('11');
+    expect(screen.getByRole('button', { name: /Keep/ })).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(unfollowed);
+    expect(onToggle).toHaveBeenCalledWith('unfollowed');
+    expect(telemetry.markedToggle).toHaveBeenLastCalledWith('filters', 'unfollowed', true);
   });
 });

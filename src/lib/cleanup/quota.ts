@@ -1,5 +1,20 @@
 import type { RelationshipSkew } from '@/core/types';
-import { formatLocalDayKey, type CleanupMarkRecord } from './marks-db';
+import { formatLocalDayKey, type CleanupMarkRecord, type CleanupMarkState } from './marks-db';
+
+/**
+ * Marks for actions the reader took in Instagram. Instagram rate-limits all four, so all four
+ * spend the daily pace; Keep and Account gone are decisions about a row and spend nothing.
+ */
+export const QUOTA_ACTIONS: readonly CleanupMarkState[] = [
+  'unfollowed',
+  'removed',
+  'followed',
+  'blocked',
+];
+
+export function isQuotaAction(state: string): state is CleanupMarkState {
+  return (QUOTA_ACTIONS as readonly string[]).includes(state);
+}
 
 export const STANDARD_PACE = 40;
 export const STANDARD_FREE_LIMIT = 10;
@@ -35,7 +50,8 @@ export function isYoungAccountFromEarliestFollow(params: {
   return nowSeconds - earliestFollowSeconds < YOUNG_ACCOUNT_WINDOW_SECONDS;
 }
 
-export function countUnfollowedToday(
+/** Instagram actions recorded today (local calendar day). */
+export function countActionsToday(
   marks: ReadonlyMap<string, CleanupMarkRecord>,
   nowMs?: number,
   todayKeyOverride?: string
@@ -43,7 +59,7 @@ export function countUnfollowedToday(
   const todayKey = todayKeyOverride ?? formatLocalDayKey(nowMs ?? Date.now());
   let count = 0;
   for (const record of marks.values()) {
-    if (record.state === 'unfollowed' && record.dayKey === todayKey) {
+    if (isQuotaAction(record.state) && record.dayKey === todayKey) {
       count++;
     }
   }
@@ -58,7 +74,7 @@ export function computeDailyQuotaSnapshot(params: {
   todayKey?: string;
 }): DailyQuotaSnapshot {
   const { marks, isPro, isYoungAccount, nowMs, todayKey } = params;
-  const usedToday = countUnfollowedToday(marks, nowMs, todayKey);
+  const usedToday = countActionsToday(marks, nowMs, todayKey);
   const freeLimit = isYoungAccount ? YOUNG_FREE_LIMIT : STANDARD_FREE_LIMIT;
   const recommendedPace = isYoungAccount ? YOUNG_PACE : STANDARD_PACE;
   const freeRemaining = Math.max(0, freeLimit - usedToday);

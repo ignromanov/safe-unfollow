@@ -313,7 +313,7 @@
       "freeLeft": "tersisa {{remaining}} gratis",
       "proNoCap": "Tanpa batas harian dengan Pro",
       "unlockWithPro": "{{extra}} lagi terbuka dengan Pro",
-      "paceDisclaimer": "{{pace}} adalah kecepatan harian yang disarankan, bukan batas dari Instagram. Hanya berhenti mengikuti yang dihitung.",
+      "paceDisclaimer": "{{pace}} adalah kecepatan harian yang disarankan, bukan batas dari Instagram. Berhenti mengikuti, mengikuti, menghapus, dan memblokir dihitung; Simpan dan Akun hilang tidak.",
       "youngAccountNotice": "Akun Anda terlihat baru: tanggal mengikuti paling awal di file ini kurang dari 6 bulan, jadi kecepatan yang disarankan adalah {{pace}} per hari, dengan {{freeLimit}} gratis."
     },
     "queue": {
@@ -351,11 +351,15 @@
     "returnSheet": {
       "title": "Apa yang Anda lakukan pada <handle>@{{username}}</handle>?",
       "quotaFree": "{{used}} dari {{pace}} hari ini · tersisa {{remaining}} gratis",
-      "quotaReached": "Hari ini {{used}} dari {{limit}} berhenti mengikuti gratis. Tanda Anda tetap tersimpan; antrean berlanjut besok atau dengan Pro."
+      "limitReached": "Hari ini {{used}} dari {{limit}} aksi gratis. Berhenti mengikuti, hapus, ikuti, dan blokir terbuka dengan Pro; Simpan dan Nanti tetap bisa dipakai.",
+      "lockedHint": "terbuka dengan Pro",
+      "pauseLabel": "Berhenti bertanya setelah profil dari daftar:",
+      "pauseToday": "Sampai besok",
+      "pauseAlways": "Sampai saya aktifkan lagi"
     },
     "paceDialog": {
       "title": "Itu melebihi kecepatan yang disarankan",
-      "description": "Di atas {{pace}} berhenti mengikuti per hari, Instagram dapat membatasi akun sementara. Pro memungkinkan Anda melanjutkan; keputusan ada di tangan Anda.",
+      "description": "Lebih dari {{pace}} aksi sehari, Instagram bisa membatasi akun untuk sementara. Pro membiarkan Anda lanjut; keputusan ada di tangan Anda.",
       "stopForToday": "Berhenti untuk hari ini",
       "continueAnyway": "Tetap lanjutkan"
     },
@@ -365,13 +369,24 @@
       "dismiss": "Tutup pemberitahuan"
     },
     "listBar": {
-      "showMarked": "Tampilkan yang ditandai ({{count}})",
       "unfollowedCount": "{{count}} berhenti ikuti",
       "removedCount": "{{count}} pengikut dihapus",
       "followedCount": "{{count}} diikuti",
       "blockedCount": "{{count}} diblokir",
       "keptCount": "{{count}} disimpan",
       "goneCount": "{{count}} hilang"
+    },
+    "listHeader": {
+      "markedHidden": "{{count}} ditandai disembunyikan",
+      "markedShown": "{{count}} ditandai",
+      "show": "Tampilkan",
+      "hide": "Sembunyikan",
+      "askPaused": "Pertanyaan dijeda",
+      "askResume": "Aktifkan"
+    },
+    "filters": {
+      "title": "Tanda Anda",
+      "hint": "Akun bertanda disembunyikan dari daftar. Pilih tanda untuk menampilkannya."
     }
   }
 }

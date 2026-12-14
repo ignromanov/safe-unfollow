@@ -9,6 +9,7 @@ import { createI18nMock } from '@/__tests__/utils/mockI18n';
 vi.mock('react-i18next', () => createI18nMock({ ...resultsEN, ...commonEN }));
 
 import { CleanupReturnSheet } from '@/components/cleanup/CleanupReturnSheet';
+import { MARK_STYLES } from '@/constants/mark-styles';
 import type { CleanupRelation } from '@/lib/cleanup/actions';
 import type { DailyQuotaSnapshot } from '@/lib/cleanup/quota';
 
@@ -41,6 +42,8 @@ describe('CleanupReturnSheet', () => {
         quota={makeQuota()}
         onAction={vi.fn()}
         onDismiss={vi.fn()}
+        onUpgrade={vi.fn()}
+        onPause={vi.fn()}
       />
     );
 
@@ -58,6 +61,8 @@ describe('CleanupReturnSheet', () => {
         quota={makeQuota()}
         onAction={onAction}
         onDismiss={onDismiss}
+        onUpgrade={vi.fn()}
+        onPause={vi.fn()}
       />
     );
 
@@ -103,6 +108,8 @@ describe('CleanupReturnSheet', () => {
         quota={makeQuota()}
         onAction={vi.fn()}
         onDismiss={vi.fn()}
+        onUpgrade={vi.fn()}
+        onPause={vi.fn()}
       />
     );
 
@@ -116,6 +123,8 @@ describe('CleanupReturnSheet', () => {
         quota={makeQuota()}
         onAction={vi.fn()}
         onDismiss={vi.fn()}
+        onUpgrade={vi.fn()}
+        onPause={vi.fn()}
       />
     );
 
@@ -124,7 +133,7 @@ describe('CleanupReturnSheet', () => {
     expect(screen.queryByRole('button', { name: 'Followed' })).not.toBeInTheDocument();
   });
 
-  it('offers Removed follower and Followed for someone who follows you, without the pace caption', async () => {
+  it('offers Removed follower and Followed for someone who follows you, with the limit caption', async () => {
     const user = userEvent.setup();
     const onAction = vi.fn();
     render(
@@ -133,11 +142,14 @@ describe('CleanupReturnSheet', () => {
         quota={makeQuota()}
         onAction={onAction}
         onDismiss={vi.fn()}
+        onUpgrade={vi.fn()}
+        onPause={vi.fn()}
       />
     );
 
     expect(screen.queryByRole('button', { name: 'Unfollowed' })).not.toBeInTheDocument();
-    expect(screen.queryByText('4 of 40 today · 6 free left')).not.toBeInTheDocument();
+    // Removing and following spend the same daily limit as unfollowing.
+    expect(screen.getByText('4 of 40 today · 6 free left')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Removed follower' }));
     expect(onAction).toHaveBeenLastCalledWith('julia_fitness', 'removed', 'list');
@@ -145,25 +157,106 @@ describe('CleanupReturnSheet', () => {
     expect(onAction).toHaveBeenLastCalledWith('julia_fitness', 'followed', 'list');
   });
 
-  it('still records Unfollowed when a free reader is at the daily cap', async () => {
+  it('locks the Instagram actions behind Pro at the free limit; Keep, Later and Gone still answer', async () => {
     const user = userEvent.setup();
     const onAction = vi.fn();
+    const onUpgrade = vi.fn();
     render(
       <CleanupReturnSheet
-        pendingReturn={{ username: 'julia_fitness', source: 'list', relation: YOU_FOLLOW }}
+        pendingReturn={{ username: 'julia_fitness', source: 'list', relation: MUTUAL }}
         quota={makeQuota({ usedToday: 10, freeRemaining: 0, isFreeQuotaReached: true })}
         onAction={onAction}
         onDismiss={vi.fn()}
+        onUpgrade={onUpgrade}
+        onPause={vi.fn()}
       />
     );
 
     expect(
       screen.getByText(
-        '10 of 10 free unfollows today. Your marks still save; the queue continues tomorrow or with Pro.'
+        '10 of 10 free actions today. Unfollow, remove, follow and block unlock with Pro; Keep and Later still work.'
       )
     ).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Unfollowed' }));
-    expect(onAction).toHaveBeenCalledWith('julia_fitness', 'unfollowed', 'list');
+
+    for (const name of ['Unfollowed', 'Removed follower', 'Blocked']) {
+      const locked = screen.getByRole('button', { name: `${name} — unlocks with Pro` });
+      expect(locked).toHaveAttribute('data-locked', 'true');
+      expect(locked.className).toContain('pro-outline');
+      expect(locked.className).toContain('pro-run-twice');
+      await user.click(locked);
+    }
+    expect(onUpgrade).toHaveBeenCalledTimes(3);
+    expect(onAction).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Continue today' }));
+    expect(onUpgrade).toHaveBeenCalledTimes(4);
+
+    await user.click(screen.getByRole('button', { name: 'Keep' }));
+    expect(onAction).toHaveBeenLastCalledWith('julia_fitness', 'kept', 'list');
+    await user.click(screen.getByRole('button', { name: 'Account gone' }));
+    expect(onAction).toHaveBeenLastCalledWith('julia_fitness', 'gone', 'list');
+  });
+
+  it('colours each mark answer like the chip it leaves; Later sets no mark and stays neutral', () => {
+    render(
+      <CleanupReturnSheet
+        pendingReturn={{ username: 'emilyski.ig', source: 'list', relation: MUTUAL }}
+        quota={makeQuota()}
+        onAction={vi.fn()}
+        onDismiss={vi.fn()}
+        onUpgrade={vi.fn()}
+        onPause={vi.fn()}
+      />
+    );
+
+    for (const [name, state] of [
+      ['Unfollowed', 'unfollowed'],
+      ['Removed follower', 'removed'],
+      ['Keep', 'kept'],
+      ['Blocked', 'blocked'],
+      ['Account gone', 'gone'],
+    ] as const) {
+      const button = screen.getByRole('button', { name });
+      expect(button.className).toContain(MARK_STYLES[state].button.split(' ')[0]);
+      expect(button.querySelector('svg')?.getAttribute('class')).toContain(
+        MARK_STYLES[state].icon.split(' ')[0]
+      );
+    }
+    expect(screen.getByRole('button', { name: 'Later' }).className).toContain('bg-card');
+  });
+
+  it('offers to stop asking after list profiles, until tomorrow or until turned back on', async () => {
+    const user = userEvent.setup();
+    const onPause = vi.fn();
+    const { rerender } = render(
+      <CleanupReturnSheet
+        pendingReturn={{ username: 'emilyski.ig', source: 'list', relation: YOU_FOLLOW }}
+        quota={makeQuota()}
+        onAction={vi.fn()}
+        onDismiss={vi.fn()}
+        onUpgrade={vi.fn()}
+        onPause={onPause}
+      />
+    );
+
+    expect(screen.getByText('Stop asking after profiles from the list:')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Until tomorrow' }));
+    expect(onPause).toHaveBeenLastCalledWith('today');
+    await user.click(screen.getByRole('button', { name: 'Until I turn it back on' }));
+    expect(onPause).toHaveBeenLastCalledWith('always');
+
+    // The queue always asks.
+    rerender(
+      <CleanupReturnSheet
+        pendingReturn={{ username: 'emilyski.ig', source: 'queue', relation: YOU_FOLLOW }}
+        quota={makeQuota()}
+        onAction={vi.fn()}
+        onDismiss={vi.fn()}
+        onUpgrade={vi.fn()}
+        onPause={onPause}
+      />
+    );
+    expect(screen.queryByRole('button', { name: 'Until tomorrow' })).not.toBeInTheDocument();
   });
 
   it('shows the Pro caption for Pro users', () => {
@@ -173,6 +266,8 @@ describe('CleanupReturnSheet', () => {
         quota={makeQuota({ usedToday: 27, isPro: true })}
         onAction={vi.fn()}
         onDismiss={vi.fn()}
+        onUpgrade={vi.fn()}
+        onPause={vi.fn()}
       />
     );
 

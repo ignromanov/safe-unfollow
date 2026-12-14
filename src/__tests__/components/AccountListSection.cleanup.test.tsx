@@ -172,6 +172,11 @@ describe('AccountListSection cleanup queue integration', () => {
     expect(screen.getByText('Showing 4 accounts')).toBeInTheDocument();
 
     const feed = screen.getByRole('feed');
+    // Single column (no desktop match): the queue comes after the list, not above it.
+    expect(
+      feed.compareDocumentPosition(screen.getByText('Cleanup queue')) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
     await waitFor(() => {
       expect(within(feed).getByText('@oldest_unfollower')).toBeInTheDocument();
       expect(within(feed).getByText('@newer_unfollower')).toBeInTheDocument();
@@ -197,17 +202,27 @@ describe('AccountListSection cleanup queue integration', () => {
     // Click "Unfollowed" inside the return sheet
     await user.click(within(returnDialog).getByRole('button', { name: 'Unfollowed' }));
 
-    // @oldest_unfollower disappears from AccountList, queue advances to @newer_unfollower, quota reads "1 of 40 today"
+    // The row stays for a moment, dimmed, so the reader sees it go…
     await waitFor(() => {
-      expect(within(feed).queryByText('@oldest_unfollower')).not.toBeInTheDocument();
-      expect(screen.getByText('Showing 3 of 4 accounts')).toBeInTheDocument();
-      expect(screen.getByText('Accounts (3)')).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: /Open in Instagram/i })).toHaveAttribute(
-        'href',
-        'https://instagram.com/newer_unfollower'
-      );
-      expect(screen.getByText('1 of 40 today')).toBeInTheDocument();
+      expect(
+        within(feed).getByText('@oldest_unfollower').closest('[role="article"]')
+      ).toHaveAttribute('data-fading', 'true');
     });
+
+    // …then @oldest_unfollower leaves AccountList, queue advances to @newer_unfollower, quota reads "1 of 40 today"
+    await waitFor(
+      () => {
+        expect(within(feed).queryByText('@oldest_unfollower')).not.toBeInTheDocument();
+        expect(screen.getByText('Showing 3 of 4 accounts')).toBeInTheDocument();
+        expect(screen.getByText('Accounts (3)')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /Open in Instagram/i })).toHaveAttribute(
+          'href',
+          'https://instagram.com/newer_unfollower'
+        );
+        expect(screen.getByText('1 of 40 today')).toBeInTheDocument();
+      },
+      { timeout: 4000 }
+    );
 
     // 3. Click @newer_unfollower directly in AccountList -> visibilitychange -> CleanupReturnSheet asks about @newer_unfollower
     const newerRowLink = within(feed).getByRole('link', { name: /@newer_unfollower/i });
@@ -223,22 +238,26 @@ describe('AccountListSection cleanup queue integration', () => {
     // Click "Keep" -> disappears from list without incrementing daily quota ("1 of 40 today")
     await user.click(within(listReturnDialog).getByRole('button', { name: 'Keep' }));
 
-    await waitFor(() => {
-      expect(within(feed).queryByText('@newer_unfollower')).not.toBeInTheDocument();
-      expect(screen.getByText('Showing 2 of 4 accounts')).toBeInTheDocument();
-      expect(screen.getByText('Accounts (2)')).toBeInTheDocument();
-      expect(within(feed).getByText('@mutual_friend')).toBeInTheDocument();
-      expect(within(feed).getByText('@third_unfollower')).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(within(feed).queryByText('@newer_unfollower')).not.toBeInTheDocument();
+        expect(screen.getByText('Showing 2 of 4 accounts')).toBeInTheDocument();
+        expect(screen.getByText('Accounts (2)')).toBeInTheDocument();
+        expect(within(feed).getByText('@mutual_friend')).toBeInTheDocument();
+        expect(within(feed).getByText('@third_unfollower')).toBeInTheDocument();
+      },
+      { timeout: 4000 }
+    );
     expect(screen.getByText('1 of 40 today')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Show marked (2)' })).toBeInTheDocument();
+    // The list's own count line says what is hidden, with the control beside it.
+    expect(screen.getByText('2 marked hidden')).toBeInTheDocument();
     // Quota did not increment on Keep (remains 1 unfollowed today in marksDB)
     const marksAfterKeep = await marksDB.getAllMarks();
     expect(marksAfterKeep.get('oldest_unfollower')?.state).toBe('unfollowed');
     expect(marksAfterKeep.get('newer_unfollower')?.state).toBe('kept');
 
-    // 4. Toggle "Show marked (2)" in CleanupListBar -> both marked rows reappear with mark labels and valid sibling Undo button
-    await user.click(screen.getByRole('button', { name: 'Show marked (2)' }));
+    // 4. "Show" in the count line -> both marked rows reappear with their mark chips and a sibling Undo
+    await user.click(screen.getByRole('button', { name: 'Show' }));
 
     await waitFor(() => {
       expect(screen.getByText('Showing 4 accounts')).toBeInTheDocument();
@@ -275,10 +294,8 @@ describe('AccountListSection cleanup queue integration', () => {
 
     await waitFor(() => {
       expect(screen.getByText('0 of 40 today')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Show marked (1)' })).toHaveAttribute(
-        'aria-pressed',
-        'true'
-      );
+      expect(screen.getByText('1 marked')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Hide' })).toHaveAttribute('aria-pressed', 'true');
     });
     expect((await marksDB.getAllMarks()).has('oldest_unfollower')).toBe(false);
     expect(
@@ -365,7 +382,7 @@ describe('AccountListSection cleanup queue integration', () => {
 
     // Wait for hidden-marked overlay to take effect: 2 of 4 visible in the list
     await screen.findByText('Showing 2 of 4 accounts', undefined, { timeout: 5000 });
-    expect(screen.getByRole('button', { name: 'Show marked (2)' })).toBeInTheDocument();
+    expect(screen.getByText('2 marked hidden')).toBeInTheDocument();
 
     // Export still covers all 4 accounts in the selection, not just the 2 unmarked ones
     await user.click(screen.getByRole('button', { name: 'Export' }));

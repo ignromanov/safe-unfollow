@@ -16,8 +16,9 @@ import { RemoveAdsLink } from '@/components/pro/RemoveAdsLink';
 import { ResultsRescueBanner } from './results/ResultsRescueBanner';
 import {
   ResultsCleanupCard,
-  ResultsCleanupListBar,
   ResultsCleanupModals,
+  ResultsMarkFilterChips,
+  ResultsMarkedCountLine,
 } from './results/ResultsCleanupOverlay';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { ResultsExportControls } from './export/ResultsExportControls';
@@ -139,14 +140,12 @@ function readiness(countsStatus: CountsStatus, caveats: UploadCaveatsState, isSa
 function deriveListView({
   filteredIndices,
   totalCount,
-  markedIndices,
-  hideProcessed,
+  hiddenIndices,
   sortOrder,
 }: {
   filteredIndices: number[] | null;
   totalCount: number;
-  markedIndices: ReadonlySet<number>;
-  hideProcessed: boolean;
+  hiddenIndices: ReadonlySet<number>;
   sortOrder: 'asc' | 'desc';
 }) {
   const sortedIndices =
@@ -158,8 +157,8 @@ function deriveListView({
   const visibleIndices = applyHiddenIndicesOverlay(
     sortedIndices,
     totalCount,
-    markedIndices,
-    hideProcessed,
+    hiddenIndices,
+    hiddenIndices.size > 0,
     sortOrder
   );
   const rawDisplayCount = sortedIndices === null ? totalCount : sortedIndices.length;
@@ -167,12 +166,12 @@ function deriveListView({
   return { sortedIndices, visibleIndices, rawDisplayCount, displayCount };
 }
 
-function buildVisibleMarksMap(
+/** Every mark, so a shown or fading row carries its chip; hidden rows are not rendered at all. */
+function buildMarksMap(
   enabled: boolean,
-  hideProcessed: boolean,
   marks: ReadonlyMap<string, CleanupMarkRecord>
 ): ReadonlyMap<string, CleanupMarkState> | undefined {
-  if (!enabled || hideProcessed || marks.size === 0) return undefined;
+  if (!enabled || marks.size === 0) return undefined;
   const map = new Map<string, CleanupMarkState>();
   for (const [username, record] of marks) {
     map.set(username, record.state);
@@ -375,16 +374,15 @@ export function AccountListSection({
       deriveListView({
         filteredIndices,
         totalCount,
-        markedIndices: cleanup.markedIndices,
-        hideProcessed: cleanup.hideProcessed,
+        hiddenIndices: cleanup.hiddenIndices,
         sortOrder,
       }),
-    [filteredIndices, totalCount, cleanup.markedIndices, cleanup.hideProcessed, sortOrder]
+    [filteredIndices, totalCount, cleanup.hiddenIndices, sortOrder]
   );
 
   const marksByUsername = useMemo(
-    () => buildVisibleMarksMap(cleanupEnabled, cleanup.hideProcessed, cleanup.marks),
-    [cleanupEnabled, cleanup.hideProcessed, cleanup.marks]
+    () => buildMarksMap(cleanupEnabled, cleanup.marks),
+    [cleanupEnabled, cleanup.marks]
   );
 
   const { notifyProfileOpened } = cleanup;
@@ -607,9 +605,16 @@ export function AccountListSection({
                   countsUnavailable={countsStatus === 'error'}
                   truncatedRelationshipFile={truncatedRelationshipFile}
                 />
+                <ResultsMarkFilterChips enabled={cleanupEnabled} cleanup={cleanup} />
               </SheetContent>
             </Sheet>
           </div>
+          <ResultsCleanupCard
+            enabled={cleanupEnabled}
+            cleanup={cleanup}
+            dateZones={dateZones}
+            slot="sidebar"
+          />
         </div>
 
         {/* The only promo above the list. On desktop it takes the full-width
@@ -638,8 +643,6 @@ export function AccountListSection({
 
         {/* Account List */}
         <div className="min-w-0">
-          <ResultsCleanupCard enabled={cleanupEnabled} cleanup={cleanup} dateZones={dateZones} />
-
           {/* Content header for the list: what you are looking at on the left,
               what it costs to take it with you on the right. Deliberately
               outside the list card — the card is the virtualiser's measured
@@ -651,11 +654,14 @@ export function AccountListSection({
               a screen reader; one visible element that also announces is both
               cheaper and honest about what sighted users can see. */}
           <div className="flex items-center justify-between gap-3 mb-3 md:mb-4">
-            <ResultsCountLine
-              stateLine={stateLine}
-              listStatus={listStatus}
-              initialReady={initialReady}
-            />
+            <div className="flex min-w-0 flex-wrap items-center gap-x-1.5">
+              <ResultsCountLine
+                stateLine={stateLine}
+                listStatus={listStatus}
+                initialReady={initialReady}
+              />
+              <ResultsMarkedCountLine enabled={cleanupEnabled} cleanup={cleanup} />
+            </div>
             {/* Sample data is demo content — never worth paying to export.
                 Export uses sortedIndices (filtered + searched) rather than visibleIndices so
                 the non-destructive Hide Marked visual overlay never silently drops marked rows. */}
@@ -670,8 +676,6 @@ export function AccountListSection({
               />
             )}
           </div>
-
-          <ResultsCleanupListBar enabled={cleanupEnabled} cleanup={cleanup} />
 
           <AccountList
             fileHash={fileHash}
@@ -688,7 +692,14 @@ export function AccountListSection({
             onProfileOpen={handleListProfileOpen}
             marksByUsername={marksByUsername}
             onUndoMark={cleanup.undoMark}
+            fadingUsernames={cleanup.fadingUsernames}
             dateZones={dateZones}
+          />
+          <ResultsCleanupCard
+            enabled={cleanupEnabled}
+            cleanup={cleanup}
+            dateZones={dateZones}
+            slot="afterList"
           />
         </div>
       </div>

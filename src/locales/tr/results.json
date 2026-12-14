@@ -313,7 +313,7 @@
       "freeLeft": "{{remaining}} ücretsiz kaldı",
       "proNoCap": "Pro ile günlük sınır yok",
       "unlockWithPro": "Pro ile {{extra}} tane daha açılır",
-      "paceDisclaimer": "{{pace}} önerilen günlük tempodur, Instagram sınırı değildir. Yalnızca takipten çıkmalar sayılır.",
+      "paceDisclaimer": "{{pace}} önerilen günlük tempodur, Instagram sınırı değildir. Takipten çıkma, takip etme, çıkarma ve engelleme sayılır; «Kalsın» ve «Hesap yok» sayılmaz.",
       "youngAccountNotice": "Hesabın yeni görünüyor: bu dosyadaki en eski takip 6 aydan yeni olduğu için önerilen tempo günde {{pace}}, bunun {{freeLimit}} tanesi ücretsiz."
     },
     "queue": {
@@ -351,11 +351,15 @@
     "returnSheet": {
       "title": "<handle>@{{username}}</handle> için ne yaptın?",
       "quotaFree": "Bugün {{used}} / {{pace}} · {{remaining}} ücretsiz kaldı",
-      "quotaReached": "Bugün {{used}} / {{limit}} ücretsiz takipten çıkma. İşaretlerin yine kaydedilir; sıra yarın ya da Pro ile devam eder."
+      "limitReached": "Bugün {{used}} / {{limit}} ücretsiz işlem. Takipten çıkma, çıkarma, takip etme ve engelleme Pro ile açılır; «Kalsın» ve «Sonra» çalışmaya devam eder.",
+      "lockedHint": "Pro ile açılır",
+      "pauseLabel": "Listeden açılan profillerden sonra sorma:",
+      "pauseToday": "Yarına kadar",
+      "pauseAlways": "Tekrar açana kadar"
     },
     "paceDialog": {
       "title": "Bu önerilen temponun üzerinde",
-      "description": "Günde {{pace}} takipten çıkmanın üzerinde Instagram bir hesabı geçici olarak kısıtlayabilir. Pro devam etmene izin verir; karar senin.",
+      "description": "Günde {{pace}} işlemin üzerinde Instagram bir hesabı geçici olarak kısıtlayabilir. Pro devam etmene izin verir; karar senin.",
       "stopForToday": "Bugünlük dur",
       "continueAnyway": "Yine de devam et"
     },
@@ -365,13 +369,24 @@
       "dismiss": "Uyarıyı kapat"
     },
     "listBar": {
-      "showMarked": "İşaretlileri göster ({{count}})",
       "unfollowedCount": "{{count}} takipten çıkıldı",
       "removedCount": "{{count}} takipçi çıkarıldı",
       "followedCount": "{{count}} takip edildi",
       "blockedCount": "{{count}} engellendi",
       "keptCount": "{{count}} kalsın",
       "goneCount": "{{count}} hesap yok"
+    },
+    "listHeader": {
+      "markedHidden": "{{count}} işaretli gizli",
+      "markedShown": "{{count}} işaretli",
+      "show": "Göster",
+      "hide": "Gizle",
+      "askPaused": "Sorular duraklatıldı",
+      "askResume": "Aç"
+    },
+    "filters": {
+      "title": "İşaretlerin",
+      "hint": "İşaretli hesaplar listede gizlenir. Göstermek için bir işaret seç."
     }
   }
 }

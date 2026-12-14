@@ -169,6 +169,7 @@ const ALLOWED_EVENT_PROPERTIES: Record<AnalyticsEventName, readonly string[]> = 
     'from_list',
   ],
   [AnalyticsEvents.CLEANUP_QUOTA_REACHED]: ['is_young_account'],
+  [AnalyticsEvents.CLEANUP_MARKED_TOGGLE]: ['surface', 'state', 'shown'],
 
   // Diagnostic Errors
   [AnalyticsEvents.DIAGNOSTIC_ERROR_VIEW]: ['error_code', 'source'],

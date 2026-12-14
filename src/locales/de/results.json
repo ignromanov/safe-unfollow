@@ -313,7 +313,7 @@
       "freeLeft": "noch {{remaining}} kostenlos",
       "proNoCap": "Mit Pro ohne Tageslimit",
       "unlockWithPro": "{{extra}} weitere mit Pro freischalten",
-      "paceDisclaimer": "{{pace}} ist das empfohlene Tagestempo, kein Instagram-Limit. Nur Entfolgen zählt.",
+      "paceDisclaimer": "{{pace}} ist das empfohlene Tagestempo, kein Instagram-Limit. Entfolgen, Folgen, Entfernen und Blockieren zählen; „Behalten“ und „Konto weg“ nicht.",
       "youngAccountNotice": "Dein Konto wirkt neu: Der früheste Follow in dieser Datei ist weniger als 6 Monate alt. Daher liegt das empfohlene Tempo bei {{pace}} pro Tag, davon {{freeLimit}} kostenlos."
     },
     "queue": {
@@ -351,11 +351,15 @@
     "returnSheet": {
       "title": "Was hast du mit <handle>@{{username}}</handle> gemacht?",
       "quotaFree": "{{used}} von {{pace}} heute · noch {{remaining}} kostenlos",
-      "quotaReached": "Heute {{used}} von {{limit}} kostenlosen Entfolgen. Markierungen werden trotzdem gespeichert; die Warteschlange geht morgen oder mit Pro weiter."
+      "limitReached": "Heute {{used}} von {{limit}} kostenlosen Aktionen. Entfolgen, Entfernen, Folgen und Blockieren gibt es mit Pro; „Behalten“ und „Später“ funktionieren weiter.",
+      "lockedHint": "mit Pro verfügbar",
+      "pauseLabel": "Nach Profilen aus der Liste nicht mehr fragen:",
+      "pauseToday": "Bis morgen",
+      "pauseAlways": "Bis ich es wieder einschalte"
     },
     "paceDialog": {
       "title": "Das liegt über dem empfohlenen Tempo",
-      "description": "Ab mehr als {{pace}} Entfolgen-Aktionen pro Tag kann Instagram ein Konto vorübergehend einschränken. Mit Pro kannst du weitermachen – es ist deine Entscheidung.",
+      "description": "Ab {{pace}} Aktionen am Tag kann Instagram ein Konto vorübergehend einschränken. Mit Pro kannst du weitermachen – deine Entscheidung.",
       "stopForToday": "Für heute aufhören",
       "continueAnyway": "Trotzdem weitermachen"
     },
@@ -365,13 +369,24 @@
       "dismiss": "Hinweis schließen"
     },
     "listBar": {
-      "showMarked": "Markierte einblenden ({{count}})",
       "unfollowedCount": "{{count}} entfolgt",
       "removedCount": "{{count}} entfernt",
       "followedCount": "{{count}} gefolgt",
       "blockedCount": "{{count}} blockiert",
       "keptCount": "{{count}} behalten",
       "goneCount": "{{count}} weg"
+    },
+    "listHeader": {
+      "markedHidden": "{{count}} markierte ausgeblendet",
+      "markedShown": "{{count}} markiert",
+      "show": "Einblenden",
+      "hide": "Ausblenden",
+      "askPaused": "Fragen pausiert",
+      "askResume": "Einschalten"
+    },
+    "filters": {
+      "title": "Deine Markierungen",
+      "hint": "Markierte Konten sind aus der Liste ausgeblendet. Wähle eine Markierung, um sie anzuzeigen."
     }
   }
 }

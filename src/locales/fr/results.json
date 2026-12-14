@@ -313,7 +313,7 @@
       "freeLeft": "{{remaining}} gratuits restants",
       "proNoCap": "Sans plafond quotidien avec Pro",
       "unlockWithPro": "{{extra}} de plus débloqués avec Pro",
-      "paceDisclaimer": "{{pace}} est le rythme quotidien recommandé, pas une limite d’Instagram. Seuls les désabonnements comptent.",
+      "paceDisclaimer": "{{pace}} est le rythme quotidien recommandé, pas une limite d’Instagram. Désabonnements, abonnements, retraits et blocages comptent ; « Garder » et « Compte disparu », non.",
       "youngAccountNotice": "Votre compte semble récent : le plus ancien abonnement de ce fichier date de moins de 6 mois, le rythme recommandé est donc de {{pace}} par jour, dont {{freeLimit}} gratuits."
     },
     "queue": {
@@ -351,11 +351,15 @@
     "returnSheet": {
       "title": "Qu’avez-vous fait avec <handle>@{{username}}</handle> ?",
       "quotaFree": "{{used}} sur {{pace}} aujourd’hui · {{remaining}} gratuits restants",
-      "quotaReached": "{{used}} sur {{limit}} désabonnements gratuits aujourd’hui. Vos marques sont toujours enregistrées ; la file reprend demain ou avec Pro."
+      "limitReached": "{{used}} sur {{limit}} actions gratuites aujourd’hui. Se désabonner, retirer, suivre et bloquer se débloquent avec Pro ; « Garder » et « Plus tard » fonctionnent toujours.",
+      "lockedHint": "se débloque avec Pro",
+      "pauseLabel": "Ne plus demander après un profil de la liste :",
+      "pauseToday": "Jusqu’à demain",
+      "pauseAlways": "Jusqu’à ce que je le réactive"
     },
     "paceDialog": {
       "title": "C’est au-dessus du rythme recommandé",
-      "description": "Au-delà de {{pace}} désabonnements par jour, Instagram peut restreindre temporairement un compte. Pro vous laisse continuer ; c’est vous qui décidez.",
+      "description": "Au-delà de {{pace}} actions par jour, Instagram peut restreindre temporairement un compte. Pro vous laisse continuer ; c’est votre choix.",
       "stopForToday": "Arrêter pour aujourd’hui",
       "continueAnyway": "Continuer quand même"
     },
@@ -365,13 +369,24 @@
       "dismiss": "Fermer l’avis"
     },
     "listBar": {
-      "showMarked": "Afficher les marqués ({{count}})",
       "unfollowedCount": "{{count}} désabonnés",
       "removedCount": "{{count}} retirés",
       "followedCount": "{{count}} suivis",
       "blockedCount": "{{count}} bloqués",
       "keptCount": "{{count}} gardés",
       "goneCount": "{{count}} disparus"
+    },
+    "listHeader": {
+      "markedHidden": "{{count}} marqués masqués",
+      "markedShown": "{{count}} marqués",
+      "show": "Afficher",
+      "hide": "Masquer",
+      "askPaused": "Questions en pause",
+      "askResume": "Réactiver"
+    },
+    "filters": {
+      "title": "Vos marques",
+      "hint": "Les comptes marqués sont masqués de la liste. Choisissez une marque pour les afficher."
     }
   }
 }

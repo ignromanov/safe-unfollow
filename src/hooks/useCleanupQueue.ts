@@ -14,7 +14,8 @@ import { QUEUE_RELATION, type CleanupRelation } from '@/lib/cleanup/actions';
 import { isEmbeddedInAppBrowser, isIOSDevice } from '@/lib/cleanup/platform-notices';
 import {
   computeDailyQuotaSnapshot,
-  countUnfollowedToday,
+  countActionsToday,
+  isQuotaAction,
   isYoungAccountFromEarliestFollow,
   type DailyQuotaSnapshot,
 } from '@/lib/cleanup/quota';
@@ -29,6 +30,9 @@ import { cleanupTelemetry, type CleanupSessionCounts } from '@/lib/stats/cleanup
 import { currentFilterSessionId } from '@/lib/stats/filter-session';
 
 export type CleanupAction = CleanupMarkState | 'later';
+
+/** 'today' lasts until local midnight; 'always' until the reader turns questions back on. */
+export type AskPause = 'none' | 'today' | 'always';
 export type CleanupTriggerSource = 'queue' | 'list';
 
 export interface QueueCandidateItem {
@@ -65,8 +69,21 @@ export interface UseCleanupQueueResult {
   marks: ReadonlyMap<string, CleanupMarkRecord>;
   markedIndices: ReadonlySet<number>;
   countsByState: CleanupCountsByState;
+  /** True when no marked state is shown in the list (the default). */
   hideProcessed: boolean;
+  /** Show (false) or hide (true) every marked state at once. */
   setHideProcessed: (next: boolean) => void;
+  /** Mark states whose rows stay in the list; the rest are hidden. */
+  shownMarkStates: ReadonlySet<CleanupMarkState>;
+  toggleMarkState: (state: CleanupMarkState) => void;
+  /** Rows to leave out of the list: marked, in a hidden state, and not fading out. */
+  hiddenIndices: ReadonlySet<number>;
+  /** Normalized usernames just marked into a hidden state: shown briefly, dimmed, then hidden. */
+  fadingUsernames: ReadonlySet<string>;
+  /** "What did you do with…" for profiles opened from the list is paused. */
+  askPaused: AskPause;
+  pauseAsk: (pause: Exclude<AskPause, 'none'>) => void;
+  resumeAsk: () => void;
   quota: DailyQuotaSnapshot;
   queueTotal: number;
   queueProcessedCount: number;
@@ -89,15 +106,15 @@ export interface UseCleanupQueueResult {
     relation?: CleanupRelation
   ) => void;
   /**
-   * Records what the reader did. Never refused: the account was already acted on in Instagram,
-   * and a list that forgets it would be wrong. The daily pace gates opening the next profile in
-   * the queue instead (`CleanupQueueCard`).
+   * Records what the reader did. An Instagram action past the free daily limit is refused
+   * ('blocked') — the return sheet shows those answers locked behind Pro before they can be
+   * chosen; this is the guard behind it. The queue gates the next profile at the same limit.
    */
   applyAction: (
     username: string,
     action: CleanupAction,
     source: CleanupTriggerSource
-  ) => Promise<void>;
+  ) => Promise<'applied' | 'blocked'>;
   undoMark: (username: string) => Promise<void>;
   notices: CleanupPlatformNotices;
 }
@@ -127,6 +144,12 @@ const INAPP_NOTICE_DISMISSED_KEY = 'su-cleanup-notice-inapp-dismissed';
 const IOS_NOTICE_DISMISSED_KEY = 'su-cleanup-notice-ios-dismissed';
 const STOPPED_DAY_KEY = 'su-cleanup-stopped-day';
 const ABOVE_PACE_DAY_KEY = 'su-cleanup-above-pace-day';
+const ASK_PAUSED_KEY = 'su-cleanup-ask-paused';
+const ASK_PAUSED_ALWAYS = 'always';
+/** How long a freshly marked row stays visible, dimmed, before the list drops it. */
+export const MARK_FADE_MS = 1600;
+const NO_STATES: ReadonlySet<CleanupMarkState> = new Set();
+const NO_USERNAMES: ReadonlySet<string> = new Set();
 const HIDDEN_CHECKPOINT_MS = 60_000;
 
 const EMPTY_MARKS: ReadonlyMap<string, CleanupMarkRecord> = new Map();
@@ -228,6 +251,27 @@ function deriveMarkedSummary(
   };
 }
 
+function deriveHiddenIndices(
+  marks: ReadonlyMap<string, CleanupMarkRecord>,
+  knownIndices: ReadonlyMap<string, number>,
+  shown: ReadonlySet<CleanupMarkState>,
+  fading: ReadonlySet<string>
+): ReadonlySet<number> {
+  const hidden = new Set<number>();
+  for (const [username, record] of marks) {
+    if (shown.has(record.state) || fading.has(username)) continue;
+    const idx = knownIndices.get(username);
+    if (idx !== undefined) hidden.add(idx);
+  }
+  return hidden;
+}
+
+function readAskPause(todayKey: string): AskPause {
+  const stored = readStorageItem(ASK_PAUSED_KEY);
+  if (stored === ASK_PAUSED_ALWAYS) return 'always';
+  return stored === todayKey ? 'today' : 'none';
+}
+
 function countProcessedInQueue(
   orderedCandidates: readonly OrderedCandidate[],
   markedIndices: ReadonlySet<number>
@@ -327,7 +371,9 @@ export function useCleanupQueue({
   const [reader, setReader] = useState<StringColumnReader | null>(null);
   const [earliestFollowSeconds, setEarliestFollowSeconds] = useState<number | null>(null);
   const [laterWeights, setLaterWeights] = useState<ReadonlyMap<number, number>>(new Map());
-  const [hideProcessed, setHideProcessed] = useState(true);
+  const [shownMarkStates, setShownMarkStates] = useState<ReadonlySet<CleanupMarkState>>(NO_STATES);
+  const [fadingUsernames, setFadingUsernames] = useState<ReadonlySet<string>>(NO_USERNAMES);
+  const [askPaused, setAskPaused] = useState<AskPause>('none');
   const [isExpanded, setIsExpanded] = useState(false);
   const [stoppedForToday, setStoppedForToday] = useState(false);
   const [paceConfirmedToday, setPaceConfirmedToday] = useState(false);
@@ -348,6 +394,11 @@ export function useCleanupQueue({
   const quotaReachedEmittedRef = useRef(false);
   const laterSeqRef = useRef(0);
   const armedReturnRef = useRef<ArmedReturnState | null>(null);
+  const shownRef = useRef(shownMarkStates);
+  shownRef.current = shownMarkStates;
+  const askPausedRef = useRef(askPaused);
+  askPausedRef.current = askPaused;
+  const fadeTimersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const currentCandidateRef = useRef<QueueCandidateItem | null>(null);
 
   // Telemetry accumulator refs (cumulative per visit, zero usernames).
@@ -387,6 +438,77 @@ export function useCleanupQueue({
     () => deriveMarkedSummary(marks, knownIndices),
     [marks, knownIndices]
   );
+  const hiddenIndices = useMemo(
+    () => deriveHiddenIndices(marks, knownIndices, shownMarkStates, fadingUsernames),
+    [marks, knownIndices, shownMarkStates, fadingUsernames]
+  );
+  const hideProcessed = shownMarkStates.size === 0;
+
+  const setHideProcessed = useCallback((next: boolean) => {
+    setShownMarkStates(next ? NO_STATES : new Set(CLEANUP_MARK_STATES));
+  }, []);
+
+  const toggleMarkState = useCallback((state: CleanupMarkState) => {
+    setShownMarkStates(prev => {
+      const next = new Set(prev);
+      if (next.has(state)) next.delete(state);
+      else next.add(state);
+      return next;
+    });
+  }, []);
+
+  const stopFading = useCallback((username: string) => {
+    const timer = fadeTimersRef.current.get(username);
+    if (timer !== undefined) clearTimeout(timer);
+    fadeTimersRef.current.delete(username);
+    setFadingUsernames(prev => {
+      if (!prev.has(username)) return prev;
+      const next = new Set(prev);
+      next.delete(username);
+      return next;
+    });
+  }, []);
+
+  // A row marked into a hidden state stays on screen, dimmed, long enough to be seen leaving.
+  const startFading = useCallback(
+    (username: string) => {
+      const existing = fadeTimersRef.current.get(username);
+      if (existing !== undefined) clearTimeout(existing);
+      fadeTimersRef.current.set(
+        username,
+        setTimeout(() => stopFading(username), MARK_FADE_MS)
+      );
+      setFadingUsernames(prev => new Set(prev).add(username));
+    },
+    [stopFading]
+  );
+
+  useEffect(() => {
+    const timers = fadeTimersRef.current;
+    return () => {
+      for (const timer of timers.values()) clearTimeout(timer);
+      timers.clear();
+    };
+  }, []);
+
+  useEffect(() => {
+    setAskPaused(isActive ? readAskPause(dayKey) : 'none');
+  }, [isActive, dayKey]);
+
+  const pauseAsk = useCallback(
+    (pause: Exclude<AskPause, 'none'>) => {
+      writeStorageItem(ASK_PAUSED_KEY, pause === 'always' ? ASK_PAUSED_ALWAYS : dayKey);
+      setAskPaused(pause);
+      armedReturnRef.current = null;
+      setPendingReturn(null);
+    },
+    [dayKey]
+  );
+
+  const resumeAsk = useCallback(() => {
+    removeStorageItem(ASK_PAUSED_KEY);
+    setAskPaused('none');
+  }, []);
 
   const queueTotal = orderedCandidates.length;
   const queueProcessedCount = useMemo(
@@ -497,7 +619,7 @@ export function useCleanupQueue({
         const hasMarks = loaded.marks.size > 0;
         const currentDay = formatLocalDayKey(Date.now());
         setDayKey(prev => (prev === currentDay ? prev : currentDay));
-        const hasTodayUnfollows = countUnfollowedToday(loaded.marks, undefined, currentDay) > 0;
+        const hasTodayUnfollows = countActionsToday(loaded.marks, undefined, currentDay) > 0;
         confirmedAbovePaceDayRef.current =
           hasTodayUnfollows && readStorageItem(ABOVE_PACE_DAY_KEY) === currentDay
             ? currentDay
@@ -653,6 +775,7 @@ export function useCleanupQueue({
 
       setLastMarkedUsername(normalized);
       recordSessionAction(sessionCountsRef.current, state, source);
+      if (!shownRef.current.has(state)) startFading(normalized);
 
       return computeDailyQuotaSnapshot({
         marks: nextMarks,
@@ -660,7 +783,7 @@ export function useCleanupQueue({
         isYoungAccount: isYoungAccountRef.current,
       });
     },
-    []
+    [startFading]
   );
 
   const notifyProfileOpened = useCallback(
@@ -670,6 +793,8 @@ export function useCleanupQueue({
       relation: CleanupRelation = QUEUE_RELATION
     ) => {
       if (!isActiveRef.current) return;
+      // The queue always asks; a pause covers profiles opened from the list.
+      if (source === 'list' && askPausedRef.current !== 'none') return;
       const normalized = normalizeHandle(username);
       if (!normalized) return;
       armedReturnRef.current = {
@@ -693,10 +818,19 @@ export function useCleanupQueue({
       username: string,
       action: CleanupAction,
       source: CleanupTriggerSource
-    ): Promise<void> => {
-      if (!isActiveRef.current) return;
+    ): Promise<'applied' | 'blocked'> => {
+      if (!isActiveRef.current) return 'applied';
       const normalized = normalizeHandle(username);
-      if (!normalized) return;
+      if (!normalized) return 'applied';
+
+      if (isQuotaAction(action) && !isProRef.current) {
+        const current = computeDailyQuotaSnapshot({
+          marks: marksRef.current,
+          isPro: false,
+          isYoungAccount: isYoungAccountRef.current,
+        });
+        if (current.isFreeQuotaReached) return 'blocked';
+      }
 
       if (armedReturnRef.current?.username === normalized) {
         armedReturnRef.current = null;
@@ -725,19 +859,20 @@ export function useCleanupQueue({
           });
         }
         recordSessionAction(sessionCountsRef.current, 'later', source);
-        return;
+        return 'applied';
       }
 
       const nextSnapshot = await persistMark(normalized, action, source);
       if (
         nextSnapshot &&
-        action === 'unfollowed' &&
+        isQuotaAction(action) &&
         nextSnapshot.isFreeQuotaReached &&
         !quotaReachedEmittedRef.current
       ) {
         quotaReachedEmittedRef.current = true;
         cleanupTelemetry.quotaReached(nextSnapshot.isYoungAccount);
       }
+      return 'applied';
     },
     [persistMark]
   );
@@ -749,25 +884,29 @@ export function useCleanupQueue({
     setPaceConfirmedToday(true);
   }, []);
 
-  const undoMark = useCallback(async (username: string) => {
-    if (!isActiveRef.current) return;
-    const normalized = normalizeHandle(username);
-    if (!normalized) return;
+  const undoMark = useCallback(
+    async (username: string) => {
+      if (!isActiveRef.current) return;
+      const normalized = normalizeHandle(username);
+      if (!normalized) return;
 
-    try {
-      await marksDB.deleteMark(normalized);
-    } catch (error) {
-      console.error('[CleanupQueue] Failed to remove mark:', error);
-      return;
-    }
+      try {
+        await marksDB.deleteMark(normalized);
+      } catch (error) {
+        console.error('[CleanupQueue] Failed to remove mark:', error);
+        return;
+      }
 
-    const nextMarks = new Map(marksRef.current);
-    nextMarks.delete(normalized);
-    marksRef.current = nextMarks;
-    setMarks(nextMarks);
+      const nextMarks = new Map(marksRef.current);
+      nextMarks.delete(normalized);
+      marksRef.current = nextMarks;
+      setMarks(nextMarks);
 
-    setLastMarkedUsername(prev => (prev === normalized ? null : prev));
-  }, []);
+      setLastMarkedUsername(prev => (prev === normalized ? null : prev));
+      stopFading(normalized);
+    },
+    [stopFading]
+  );
 
   const stopForToday = useCallback(() => {
     writeStorageItem(STOPPED_DAY_KEY, formatLocalDayKey(Date.now()));
@@ -809,6 +948,13 @@ export function useCleanupQueue({
     countsByState,
     hideProcessed,
     setHideProcessed,
+    shownMarkStates,
+    toggleMarkState,
+    hiddenIndices,
+    fadingUsernames,
+    askPaused,
+    pauseAsk,
+    resumeAsk,
     quota,
     queueTotal,
     queueProcessedCount,

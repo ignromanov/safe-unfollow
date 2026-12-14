@@ -18,6 +18,9 @@ describe('cleanupTelemetry', () => {
     cleanupTelemetry.markSummary(
       {
         unfollowed: 7,
+        removed: 2,
+        followed: 1,
+        blocked: 1,
         kept: 3,
         gone: 1,
         later: 2,
@@ -33,6 +36,9 @@ describe('cleanupTelemetry', () => {
       filter_session_id: 'visit-42',
       seq: 2,
       unfollowed: 7,
+      removed: 2,
+      followed: 1,
+      blocked: 1,
       kept: 3,
       gone: 1,
       later: 2,
@@ -51,6 +57,22 @@ describe('cleanupTelemetry', () => {
     });
     expect(enqueueEvent).toHaveBeenNthCalledWith(2, AnalyticsEvents.CLEANUP_QUOTA_REACHED, {
       is_young_account: false,
+    });
+  });
+
+  it('queues cleanup_marked_toggle with the surface, the state and whether rows are now shown', () => {
+    cleanupTelemetry.markedToggle('header', 'all', true);
+    cleanupTelemetry.markedToggle('filters', 'kept', false);
+
+    expect(enqueueEvent).toHaveBeenNthCalledWith(1, AnalyticsEvents.CLEANUP_MARKED_TOGGLE, {
+      surface: 'header',
+      state: 'all',
+      shown: true,
+    });
+    expect(enqueueEvent).toHaveBeenNthCalledWith(2, AnalyticsEvents.CLEANUP_MARKED_TOGGLE, {
+      surface: 'filters',
+      state: 'kept',
+      shown: false,
     });
   });
 

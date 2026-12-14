@@ -37,6 +37,18 @@ export const cleanupTelemetry = {
     });
   },
 
+  /**
+   * One row per press. `surface` answers which of the two controls people use; `state` is the
+   * chip's mark state, or `all` for the header link. No usernames, no counts.
+   */
+  markedToggle: (
+    surface: 'header' | 'filters',
+    state: CleanupMarkState | 'all',
+    shown: boolean
+  ): void => {
+    enqueueEvent(AnalyticsEvents.CLEANUP_MARKED_TOGGLE, { surface, state, shown });
+  },
+
   quotaReached: (isYoungAccount: boolean): void => {
     enqueueEvent(AnalyticsEvents.CLEANUP_QUOTA_REACHED, {
       is_young_account: isYoungAccount,

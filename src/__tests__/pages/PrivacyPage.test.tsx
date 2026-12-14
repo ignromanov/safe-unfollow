@@ -105,14 +105,15 @@ describe('PrivacyPage', () => {
       const text = (container.textContent ?? '').replace(/\s+/g, ' ');
 
       expect(text).toMatch(
-        /Cleanup marks you set on accounts \(unfollowed, keep, or gone\), saved in a local IndexedDB store in your browser/i
+        /Cleanup marks you set on accounts \(unfollowed, removed follower, followed, blocked, keep, or gone\), saved in a local IndexedDB store in your browser/i
       );
       expect(text).toMatch(
-        /When you use the cleanup queue, how many accounts you mark in a visit by mark type — never which accounts you marked\./i
+        /When you use the cleanup queue, how many accounts you mark in a visit by mark type, and whether you showed marked accounts from the list header or the filters — never which accounts you marked\./i
       );
       expect(text).toMatch(
         /use the "Clear Data" button in the app, which removes both your loaded Instagram export and your saved cleanup marks/i
       );
+      expect(text).toContain('su-cleanup-ask-paused');
     });
   });
 });

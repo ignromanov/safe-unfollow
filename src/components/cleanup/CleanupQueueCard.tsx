@@ -17,8 +17,7 @@ import type { DailyQuotaSnapshot } from '@/lib/cleanup/quota';
 import { createFollowDateFormatter } from '@/lib/follow-dates';
 import { cn } from '@/lib/utils';
 
-import { ACTION_ICONS, ACTION_LABEL_KEYS } from './cleanup-copy';
-import { CleanupCard, CleanupNotice, Handle, MarkChip } from './cleanup-ui';
+import { AnswerButton, CleanupCard, CleanupNotice, Handle, MarkChip } from './cleanup-ui';
 import {
   AllCompleteCard,
   CompactQueueCard,
@@ -77,7 +76,7 @@ function LastMarkedStatus({
             <span className="min-w-0 truncate font-medium">
               <Handle username={lastMarked.username} />
             </span>
-            <MarkChip state={lastMarked.state} className="bg-card" />
+            <MarkChip state={lastMarked.state} />
           </p>
           <Button
             type="button"
@@ -208,35 +207,19 @@ function ActiveQueueCard(props: CleanupQueueCardProps & { currentCandidate: Queu
 
       <div className="grid grid-cols-3 gap-2">
         {MAIN_ACTIONS.map(action => (
-          <Button
+          <AnswerButton
             key={action}
-            type="button"
-            variant="outline"
+            action={action}
             onClick={() => act(action)}
-            className="h-auto min-h-11 px-2 py-2 text-xs leading-tight whitespace-normal sm:text-sm"
-          >
-            {t(ACTION_LABEL_KEYS[action])}
-          </Button>
+            className="h-auto min-h-11 flex-col gap-1 px-1.5 py-2 text-xs leading-tight whitespace-normal sm:h-auto"
+          />
         ))}
       </div>
 
-      <div className="-mt-2 flex flex-wrap gap-1">
-        {QUIET_ACTIONS.map(action => {
-          const Icon = ACTION_ICONS[action];
-          return (
-            <Button
-              key={action}
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => act(action)}
-              className="font-medium text-muted-foreground"
-            >
-              <Icon aria-hidden="true" />
-              {t(ACTION_LABEL_KEYS[action])}
-            </Button>
-          );
-        })}
+      <div className="-mt-1 grid grid-cols-2 gap-2">
+        {QUIET_ACTIONS.map(action => (
+          <AnswerButton key={action} action={action} size="sm" onClick={() => act(action)} />
+        ))}
       </div>
 
       <div className="space-y-3 border-t border-border pt-4">

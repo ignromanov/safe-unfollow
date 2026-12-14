@@ -89,8 +89,8 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             <li>Account relationships (mutual, non-mutual, etc.)</li>
             <li>Timestamps from Instagram's export</li>
             <li>
-              Cleanup marks you set on accounts (unfollowed, keep, or gone), saved in a local
-              IndexedDB store in your browser
+              Cleanup marks you set on accounts (unfollowed, removed follower, followed, blocked,
+              keep, or gone), saved in a local IndexedDB store in your browser
             </li>
           </ul>
           <div className="mt-4 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
@@ -129,7 +129,8 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               buttons, filters and badges you use, and how long you stay on the results. For a
               search, how many characters it has and how many accounts it found — never the text you
               type. When you use the cleanup queue, how many accounts you mark in a visit by mark
-              type — never which accounts you marked.
+              type, and whether you showed marked accounts from the list header or the filters —
+              never which accounts you marked.
             </li>
             <li>
               <strong className="text-foreground">Your export, as numbers only:</strong> its account
@@ -176,10 +177,11 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             <li>Analytics opt-out preference</li>
             <li>Display choices: the filters you selected, and hints or notices you have hidden</li>
             <li>
-              Cleanup queue day flags (<code>su-cleanup-stopped-day</code>,{' '}
-              <code>su-cleanup-above-pace-day</code>) — local calendar dates remembering if you
-              paused cleanup or confirmed going above the recommended daily pace today, cleared by
-              Clear Data and never sent anywhere.
+              Cleanup queue flags (<code>su-cleanup-stopped-day</code>,{' '}
+              <code>su-cleanup-above-pace-day</code>, <code>su-cleanup-ask-paused</code>) — local
+              calendar dates remembering if you paused cleanup or confirmed going above the
+              recommended daily pace today, and whether you paused the &ldquo;What did you do
+              with&rdquo; question, cleared by Clear Data and never sent anywhere.
             </li>
             <li>
               Pro license (<code>su-pro-export</code>) — the license key from your purchase, the

@@ -41,34 +41,44 @@ The paid flow is one `bg-card` sheet family (`ExportSheet`): `ProHeaderButton` /
 
 ## Cleanup Queue and Daily Quota (v1.9 — shipped)
 
-The cleanup flow layers non-destructive local progress onto `/results` without altering the eleven relationship badges or filter counts. One family, one set of parts (`src/components/cleanup/cleanup-ui.tsx`, `cleanup-copy.ts`): every surface uses them, none restyles them.
+The cleanup flow layers non-destructive local progress onto `/results` without altering the eleven relationship badges or filter counts. One family, one set of parts (`src/components/cleanup/cleanup-ui.tsx`, `cleanup-copy.ts`, `MarkedControls.tsx`, colours in `src/constants/mark-styles.ts`): every surface uses them, none restyles them.
 
-- **Shell.** `CleanupCard` is the `/results` card the filter card and the account list already use (`bg-card`, 1px `border`, `rounded-4xl`, `p-5 md:p-6`). The return question is an `ExportSheet`, like every other sheet in the product; no drawn grabber (the sheet is not draggable). Sheet titles use the family's `font-display text-xl leading-7 font-extrabold`.
-- **Controls are `Button`.** Primary `size="lg"` (48px), outline answers at default size (44px), quiet answers `variant="ghost" size="sm"` with an icon. No hand-rolled link-styled buttons, no underlined text buttons. The **Open in Instagram** `<a>` takes `buttonVariants({ size: 'lg' })`.
-- **Handles.** `Handle` prints `@name` in `<bdi translate="no" dir="ltr">`, so the `@` stays left of the name inside Arabic. Inside a translated sentence the key carries `<handle>@{{username}}</handle>` and `HandleText` renders it (built on `renderInlineTag`, no invisible-separator tricks).
-- **Marks.** `MarkChip`: neutral chip (`bg-muted`, `border`, `rounded-lg`, `text-xs` semibold) with an icon and the word. A mark is the reader's note, not a fact from the export, so it never borrows a relationship badge colour. Icons: Unfollowed `UserMinus`, Removed follower `UserX`, Followed `UserPlus`, Blocked `Ban`, Keep `UserCheck`, Account gone `Ghost`, Later `Clock`.
-- **Notices.** `CleanupNotice` is the system `Alert` with `role="note"` and an optional 44px dismiss. In the queue the platform notices sit **above** **Open in Instagram**, where they are needed.
+- **Place.** The queue card is not above the list. In the single (mobile) column it comes after the list; from `lg` it sits in the sidebar under the filter card. **Start one by one** scrolls it into view.
+- **Shell.** `CleanupCard` is the `/results` card the filter card and the account list already use (`bg-card`, 1px `border`, `rounded-4xl`, `p-5 md:p-6`). The return question is an `ExportSheet`; sheet titles use the family's `font-display text-xl leading-7 font-extrabold`.
+- **Handles.** `Handle` prints `@name` in `<bdi translate="no" dir="ltr">`; inside a translated sentence the key carries `<handle>@{{username}}</handle>` and `HandleText` renders it.
+- **Notices.** `CleanupNotice` is the system `Alert` with `role="note"`; in the queue the platform notices sit above **Open in Instagram**.
 
-### What the reader can record
+### Marks have colours
 
-Answers depend on the relationship (`instagramActionsFor` in `src/lib/cleanup/actions.ts`): **Unfollowed** if you follow them, **Removed follower** if they follow you, **Followed** if you don't follow them; **Blocked**, **Keep**, **Later** and **Account gone** for anyone. With one Instagram action it is the filled primary; with two they are equal outlines. Only **Unfollowed** spends the daily pace.
+Each mark has one colour (`MARK_STYLES`), used on the button that sets it, on the chip it leaves in the list and on its filter chip, so the three read as one thing. Marks keep their own shape — round, sentence case, icon + word — so they never pass for one of the eleven relationship badges. Contrast is recomputed from the file by `a11y/mark-chip-contrast.test.ts` (label ≥ 4.5:1 over its tint, icon ≥ 3:1 on `--card`, both themes).
 
-### The gate comes before the action, never after it
+| Mark             | Colour                      | Icon        |
+| ---------------- | --------------------------- | ----------- |
+| Unfollowed       | rose                        | `UserMinus` |
+| Removed follower | orange                      | `UserX`     |
+| Followed         | blue                        | `UserPlus`  |
+| Blocked          | solid `foreground`          | `Ban`       |
+| Keep             | green                       | `UserCheck` |
+| Account gone     | `card` with a dashed border | `Ghost`     |
+| Later            | no mark, neutral            | `Clock`     |
 
-What a reader already did in Instagram is always recorded. The daily pace gates **opening the next profile** in the queue:
+`AnswerButton` is the one answer control: `outline` geometry, the mark's tint and border, the label in `foreground`, the icon in the mark colour.
 
-- Free at `10 of 10` (`5` for young accounts): the queue card becomes `FreeQuotaReachedCard` (**Continue today** → `ProSheet` with `source="quota"`, **Come back tomorrow**). **Open queue** from "Done for today" does not lift it.
-- Pro at the recommended pace (`40`, or `20`): the queue card becomes `PaceGateCard` once a day (**Stop for today** primary, **Continue anyway** outline). There is no pace dialog after a mark.
-- The return sheet still records **Unfollowed** past the cap and says so: "Your marks still save; the queue continues tomorrow or with Pro."
+### What the reader can record, and the daily limit
+
+Answers follow the relationship (`instagramActionsFor`): **Unfollowed** if you follow them, **Removed follower** if they follow you, **Followed** if you don't follow them; **Blocked**, **Keep**, **Later**, **Account gone** for anyone. The four Instagram actions — unfollowed, removed, followed, blocked — spend one shared daily limit, from the queue and from the list alike (`QUOTA_ACTIONS`); Keep, Gone and Later spend nothing.
+
+- **Queue at the free limit:** `FreeQuotaReachedCard` replaces the next profile (**Continue today** → `ProSheet` `source="quota"`, **Come back tomorrow**). Pro at the recommended pace: `PaceGateCard` once a day.
+- **Return sheet at the free limit:** the Instagram-action answers are locked — dimmed, `pro-outline` with the Pro light running twice (`pro-run-twice`), the ProMark beside the label, `aria-label` "… — unlocks with Pro". A press opens Pro and saves nothing. A **Continue today** primary sits above them; Keep, Later and Account gone still answer.
 
 ### Surfaces
 
-- **`CleanupQueueCard`** — compact entry (`37 of 218`, full `DailyQuotaBar`, **Start one by one**); active card: heading + position, notices, a polite live status with the last mark and **Undo**, the account (avatar, `Handle`, the list's own _Not following back_ chip, "Following since …"), **Open in Instagram**, three outline answers (**Unfollowed**, **Keep**, **Later**), two quiet ones (**Blocked**, **Account gone**), then the inline `DailyQuotaBar` and the disclosure. After an answer focus moves to the next account, so a double tap cannot mark it. States: `FreeQuotaReachedCard`, `PaceGateCard`, `StoppedForTodayCard`, `AllCompleteCard` (`CleanupQueueStates.tsx`).
-- **`DailyQuotaBar`** — always both numbers (`4 of 40 today`), the free part, and a hatched segment in `pro-fg` for what Pro opens, with the Pro sparkle beside "30 more unlock with Pro". `variant="full"` adds the "recommended daily pace, not an Instagram limit" line and the young-account notice; `variant="inline"` is the working view inside the active card. Pro reads "No daily cap with Pro".
-- **`CleanupReturnSheet`** — "What did you do with @handle?", opens with focus on the sheet (not on an answer), pace caption only when **Unfollowed** is possible.
-- **`CleanupListBar`** — one toggle, one label: **Show marked (N)**, `aria-pressed="true"` when marked rows are in the list. The label never flips with the state. Breakdown of non-zero marks beside it.
-- **Marked `AccountItem` rows** — `MarkChip` plus a ghost **Undo** (`aria-label` "Undo @handle"), both siblings of the profile `<a>`.
-- **Local-only honesty.** Marks live in `safeunfollow-marks-v1`, survive a new export, are removed by **Clear Data**, never enter Zustand; telemetry carries per-state counts only, never usernames. Copy always states that **SafeUnfollow.app** never unfollows for you.
+- **`CleanupQueueCard`** — compact entry (`37 of 218`, full `DailyQuotaBar`, **Start one by one**); active card: heading + position, notices, a polite live status with the last mark (`MarkChip`) and **Undo**, the account (avatar, `Handle`, the list's _Not following back_ chip, "Following since …"), **Open in Instagram**, three coloured answers (**Unfollowed**, **Keep**, **Later**), two more (**Blocked**, **Account gone**), the inline `DailyQuotaBar`, the disclosure. After an answer focus moves to the next account.
+- **`DailyQuotaBar`** — both numbers (`4 of 40 today`), the free part, a hatched `pro-fg` segment for what Pro opens with the Pro sparkle. `full` adds the "recommended daily pace, not an Instagram limit" line (it names the four actions that count) and the young-account notice; `inline` is the working view.
+- **`CleanupReturnSheet`** — "What did you do with @handle?", focus on the sheet when it opens, the limit caption, coloured answers, the disclosure. After a profile opened from the list it offers **Stop asking after profiles from the list: Until tomorrow · Until I turn it back on**; the queue always asks.
+- **Marked rows** — `MarkChip` is the first chip of the badge row, inside the profile link; an icon-only ghost **Undo** (44px, `aria-label` "Undo @handle") is the row's sibling at the end. One line, no extra height. A row just marked into a hidden state stays for 1.6 s at 40% opacity, then leaves.
+- **Showing marked rows** is part of the existing UI, in two places, each reported with `cleanup_marked_toggle { surface, state, shown }` so we learn which is used: the list's count line ("Showing 203 of 218 · 19 marked hidden · **Show**", the count flashing `su-flash` when it changes, plus "Questions paused · **Turn on**"), and **Your marks** in the filter sheet — one chip per mark with rows, pressed when shown.
+- **Local-only honesty.** Marks live in `safeunfollow-marks-v1`; day and pause flags in `localStorage` (`su-cleanup-stopped-day`, `su-cleanup-above-pace-day`, `su-cleanup-ask-paused`), all removed by **Clear Data** and disclosed in the privacy policy. Telemetry carries counts, the surface and the state, never usernames.
 
 ## Upcoming Pro concepts (not in `src/` yet)
 

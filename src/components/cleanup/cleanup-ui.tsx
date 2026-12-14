@@ -3,6 +3,9 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { buttonVariants } from '@/components/ui/button';
+import { MARK_STYLES } from '@/constants/mark-styles';
+import type { CleanupAction } from '@/hooks/useCleanupQueue';
 import type { CleanupMarkState } from '@/lib/cleanup/marks-db';
 import { renderInlineTag } from '@/lib/i18n-tag';
 import { cn } from '@/lib/utils';
@@ -63,20 +66,22 @@ export function HandleText({ text }: { text: string }) {
 }
 
 /**
- * A mark is the reader's own note, not a fact from the export, so it does not borrow the
- * relationship badges' colours: neutral chip, icon plus word, never colour alone.
+ * A mark is the reader's own note, not a fact from the export: round, sentence case, an icon and
+ * the word, in the mark's own colour (`MARK_STYLES`) — the same colour as the button that set it.
  */
 export function MarkChip({ state, className }: { state: CleanupMarkState; className?: string }) {
   const { t } = useTranslation('results');
   const Icon = ACTION_ICONS[state];
   return (
     <span
+      data-mark={state}
       className={cn(
-        'inline-flex shrink-0 items-center gap-1 rounded-lg border border-border bg-muted px-2 py-1 text-xs leading-none font-semibold text-foreground',
+        'inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-xs leading-4 font-semibold',
+        MARK_STYLES[state].chip,
         className
       )}
     >
-      <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <Icon className="size-3 shrink-0" aria-hidden="true" />
       {t(ACTION_LABEL_KEYS[state])}
     </span>
   );
@@ -106,5 +111,55 @@ export function CleanupNotice({
         </button>
       )}
     </Alert>
+  );
+}
+
+/**
+ * One answer to "what did you do". A mark answer wears its mark's colour (`MARK_STYLES.button`
+ * and the coloured icon), so the button and the chip it leaves in the list read as one thing.
+ * `later` sets no mark and stays neutral. `locked`: an Instagram action past today's free
+ * limit — dimmed, with the Pro outline running its light, and a press opens Pro instead.
+ */
+export function AnswerButton({
+  action,
+  onClick,
+  locked = false,
+  size = 'default',
+  className,
+}: {
+  action: CleanupAction;
+  onClick: () => void;
+  locked?: boolean;
+  size?: 'default' | 'lg' | 'sm';
+  className?: string;
+}) {
+  const { t } = useTranslation('results');
+  const Icon = ACTION_ICONS[action];
+  const style = action === 'later' ? null : MARK_STYLES[action];
+  const label = t(ACTION_LABEL_KEYS[action]);
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      data-answer={action}
+      data-locked={locked || undefined}
+      aria-label={locked ? `${label} — ${t('cleanup.returnSheet.lockedHint')}` : undefined}
+      className={cn(
+        buttonVariants({ variant: 'outline', size }),
+        'text-foreground',
+        locked
+          ? 'pro-outline pro-run-twice border-[1.5px] text-muted-foreground shadow-none'
+          : (style?.button ?? 'bg-card'),
+        className
+      )}
+    >
+      <Icon
+        aria-hidden="true"
+        className={cn(locked ? 'opacity-60' : (style?.icon ?? 'text-muted-foreground'))}
+      />
+      {label}
+      {locked && <span className="pro-mark size-4" aria-hidden="true" />}
+    </button>
   );
 }

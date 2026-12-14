@@ -313,7 +313,7 @@
       "freeLeft": "{{remaining}} grátis restantes",
       "proNoCap": "Sem limite diário com Pro",
       "unlockWithPro": "mais {{extra}} liberados com o Pro",
-      "paceDisclaimer": "{{pace}} é o ritmo diário recomendado, não um limite do Instagram. Só contam os deixar de seguir.",
+      "paceDisclaimer": "{{pace}} é o ritmo diário recomendado, não um limite do Instagram. Contam deixar de seguir, seguir, remover e bloquear; «Manter» e «Conta sumiu», não.",
       "youngAccountNotice": "Sua conta parece nova: o follow mais antigo neste arquivo tem menos de 6 meses, então o ritmo recomendado é de {{pace}} por dia, com {{freeLimit}} grátis."
     },
     "queue": {
@@ -351,11 +351,15 @@
     "returnSheet": {
       "title": "O que você fez com <handle>@{{username}}</handle>?",
       "quotaFree": "{{used}} de {{pace}} hoje · {{remaining}} grátis restantes",
-      "quotaReached": "Hoje {{used}} de {{limit}} deixar de seguir grátis. Suas marcações continuam sendo salvas; a fila continua amanhã ou com Pro."
+      "limitReached": "Hoje {{used}} de {{limit}} ações grátis. Deixar de seguir, remover, seguir e bloquear liberam com Pro; «Manter» e «Depois» continuam funcionando.",
+      "lockedHint": "libera com Pro",
+      "pauseLabel": "Parar de perguntar após perfis da lista:",
+      "pauseToday": "Até amanhã",
+      "pauseAlways": "Até eu ativar de novo"
     },
     "paceDialog": {
       "title": "Isso está acima do ritmo recomendado",
-      "description": "Acima de {{pace}} contas deixadas de seguir por dia, o Instagram pode restringir a conta temporariamente. O Pro permite continuar; a decisão é sua.",
+      "description": "Acima de {{pace}} ações por dia, o Instagram pode restringir uma conta temporariamente. Pro deixa você continuar; a decisão é sua.",
       "stopForToday": "Parar por hoje",
       "continueAnyway": "Continuar mesmo assim"
     },
@@ -365,13 +369,24 @@
       "dismiss": "Fechar aviso"
     },
     "listBar": {
-      "showMarked": "Mostrar marcados ({{count}})",
       "unfollowedCount": "{{count}} deixados de seguir",
       "removedCount": "{{count}} removidos",
       "followedCount": "{{count}} seguidos",
       "blockedCount": "{{count}} bloqueados",
       "keptCount": "{{count}} mantidos",
       "goneCount": "{{count}} sumiram"
+    },
+    "listHeader": {
+      "markedHidden": "{{count}} marcados ocultos",
+      "markedShown": "{{count}} marcados",
+      "show": "Mostrar",
+      "hide": "Ocultar",
+      "askPaused": "Perguntas pausadas",
+      "askResume": "Ativar"
+    },
+    "filters": {
+      "title": "Suas marcações",
+      "hint": "Contas marcadas ficam ocultas na lista. Escolha uma marcação para mostrá-las."
     }
   }
 }

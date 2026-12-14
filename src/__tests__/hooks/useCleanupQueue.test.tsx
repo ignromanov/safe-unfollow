@@ -34,7 +34,7 @@ vi.mock('@/lib/stats/cleanup-events', () => ({
   },
 }));
 
-import { useCleanupQueue } from '@/hooks/useCleanupQueue';
+import { MARK_FADE_MS, useCleanupQueue } from '@/hooks/useCleanupQueue';
 
 function deleteMarksDatabase(): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -202,7 +202,7 @@ describe('useCleanupQueue', () => {
     expect(result.current.currentCandidate?.username).toBe('mid_nfb');
   });
 
-  it('records every unfollow past the 10-free cap, emits quotaReached once, and never opens Pro from a mark', async () => {
+  it('counts every Instagram action toward the 10-free cap and refuses them past it, while Keep/Gone/Later still save', async () => {
     const accounts: AccountBadges[] = Array.from({ length: 15 }, (_, i) => ({
       username: `nfb_${String(i).padStart(2, '0')}`,
       badges: { following: OLD_FOLLOW_BASE + i * 60, notFollowingBack: true },
@@ -220,12 +220,14 @@ describe('useCleanupQueue', () => {
 
     await waitFor(() => expect(result.current.isReady).toBe(true));
 
+    // Unfollows from the queue and removals, follows and blocks from the list share one limit.
+    const actions = ['unfollowed', 'removed', 'followed', 'blocked'] as const;
     await act(async () => {
       for (let i = 0; i < 9; i++) {
         await result.current.applyAction(
           `nfb_${String(i).padStart(2, '0')}`,
-          'unfollowed',
-          'queue'
+          actions[i % actions.length]!,
+          i % 2 === 0 ? 'queue' : 'list'
         );
       }
     });
@@ -246,32 +248,35 @@ describe('useCleanupQueue', () => {
     expect(mocks.quotaReached).toHaveBeenCalledWith(false);
     expect(mocks.openProSheet).not.toHaveBeenCalled();
 
-    // The 11th was already done in Instagram: it is recorded, and Pro is not pushed on top of it.
-    // The free cap gates opening the next profile in the queue (CleanupQueueCard), not the record.
+    // Past the free limit an Instagram action is refused: the sheet shows it locked behind Pro.
+    let outcome: string | undefined;
     await act(async () => {
-      await result.current.applyAction('nfb_10', 'unfollowed', 'list');
+      outcome = await result.current.applyAction('nfb_10', 'unfollowed', 'list');
     });
-
-    expect(mocks.openProSheet).not.toHaveBeenCalled();
+    expect(outcome).toBe('blocked');
     expect(mocks.quotaReached).toHaveBeenCalledTimes(1);
-    expect(result.current.quota.usedToday).toBe(11);
-    const marksAfterCap = await marksDB.getAllMarks();
-    expect(marksAfterCap.get('nfb_10')?.state).toBe('unfollowed');
+    expect(result.current.quota.usedToday).toBe(10);
+    expect((await marksDB.getAllMarks()).has('nfb_10')).toBe(false);
 
-    // Every other answer is recorded too, and none of them spends the pace.
+    for (const action of ['removed', 'followed', 'blocked'] as const) {
+      await act(async () => {
+        outcome = await result.current.applyAction('nfb_11', action, 'list');
+      });
+      expect(outcome).toBe('blocked');
+    }
+
+    // Keep, Gone and Later still save, and none of them spends the limit.
     await act(async () => {
       await result.current.applyAction('nfb_11', 'kept', 'list');
       await result.current.applyAction('nfb_12', 'gone', 'list');
-      await result.current.applyAction('nfb_13', 'blocked', 'list');
       await result.current.applyAction('nfb_14', 'later', 'queue');
     });
 
     expect(mocks.openProSheet).not.toHaveBeenCalled();
-    expect(result.current.quota.usedToday).toBe(11);
+    expect(result.current.quota.usedToday).toBe(10);
     const marksAfterNonQuota = await marksDB.getAllMarks();
     expect(marksAfterNonQuota.get('nfb_11')?.state).toBe('kept');
     expect(marksAfterNonQuota.get('nfb_12')?.state).toBe('gone');
-    expect(marksAfterNonQuota.get('nfb_13')?.state).toBe('blocked');
   });
 
   it('uses young-account 5/20 limits and emits quotaReached(true) when earliest follow is under 180 days old', async () => {
@@ -308,10 +313,9 @@ describe('useCleanupQueue', () => {
     expect(mocks.quotaReached).toHaveBeenCalledWith(true);
 
     await act(async () => {
-      await result.current.applyAction('young_5', 'unfollowed', 'queue');
+      expect(await result.current.applyAction('young_5', 'unfollowed', 'queue')).toBe('blocked');
     });
-    expect(result.current.quota.usedToday).toBe(6);
-    expect(mocks.openProSheet).not.toHaveBeenCalled();
+    expect(result.current.quota.usedToday).toBe(5);
   });
 
   it('lets Pro record past 10 and 40, and remembers a confirmation to go past the pace for today', async () => {
@@ -732,6 +736,94 @@ describe('useCleanupQueue', () => {
     expect(serialized).not.toContain('secret_alice');
     expect(serialized).not.toContain('secret_bob');
     expect(serialized).not.toContain('secret_carol');
+  });
+
+  it('hides marked rows by default, shows them per state, and keeps a fresh mark visible while it fades', async () => {
+    await seedTracked('shown-states-hash', [
+      { username: 'aa', badges: { following: OLD_FOLLOW_BASE, notFollowingBack: true } },
+      { username: 'bb', badges: { following: OLD_FOLLOW_BASE + 60, notFollowingBack: true } },
+    ]);
+    const { result } = renderHook(() =>
+      useCleanupQueue({
+        fileHash: 'shown-states-hash',
+        enabled: true,
+        truncatedRelationshipFile: 'no-skew',
+        dateZones: { following: 'utc' },
+      })
+    );
+    await waitFor(() => expect(result.current.isReady).toBe(true));
+    expect(result.current.hideProcessed).toBe(true);
+
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      await act(async () => {
+        await result.current.applyAction('aa', 'kept', 'list');
+        await result.current.applyAction('bb', 'unfollowed', 'list');
+      });
+
+      // Just marked: still in the list, dimmed.
+      expect([...result.current.fadingUsernames].sort()).toEqual(['aa', 'bb']);
+      expect(result.current.hiddenIndices.size).toBe(0);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(MARK_FADE_MS);
+      });
+      expect(result.current.fadingUsernames.size).toBe(0);
+      expect(result.current.hiddenIndices.size).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
+
+    act(() => result.current.toggleMarkState('kept'));
+    expect(result.current.shownMarkStates.has('kept')).toBe(true);
+    expect(result.current.hiddenIndices.size).toBe(1);
+    expect(result.current.hideProcessed).toBe(false);
+
+    act(() => result.current.setHideProcessed(false));
+    expect(result.current.hiddenIndices.size).toBe(0);
+    act(() => result.current.setHideProcessed(true));
+    expect(result.current.hiddenIndices.size).toBe(2);
+  });
+
+  it('pauses the return question for list profiles until tomorrow or until resumed; the queue still asks', async () => {
+    await seedTracked('pause-hash', [
+      { username: 'carl', badges: { following: OLD_FOLLOW_BASE, notFollowingBack: true } },
+    ]);
+    const { result } = renderHook(() =>
+      useCleanupQueue({
+        fileHash: 'pause-hash',
+        enabled: true,
+        truncatedRelationshipFile: 'no-skew',
+        dateZones: { following: 'utc' },
+      })
+    );
+    await waitFor(() => expect(result.current.isReady).toBe(true));
+    expect(result.current.askPaused).toBe('none');
+
+    act(() => result.current.pauseAsk('today'));
+    expect(result.current.askPaused).toBe('today');
+    expect(localStorage.getItem('su-cleanup-ask-paused')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+
+    act(() => {
+      result.current.notifyProfileOpened('carl', 'list', { following: true, followers: false });
+      setVisibilityState('hidden');
+      setVisibilityState('visible');
+    });
+    expect(result.current.pendingReturn).toBeNull();
+
+    act(() => {
+      result.current.notifyProfileOpened('carl', 'queue');
+      setVisibilityState('hidden');
+      setVisibilityState('visible');
+    });
+    expect(result.current.pendingReturn?.username).toBe('carl');
+    act(() => result.current.dismissReturn());
+
+    act(() => result.current.pauseAsk('always'));
+    expect(localStorage.getItem('su-cleanup-ask-paused')).toBe('always');
+    act(() => result.current.resumeAsk());
+    expect(result.current.askPaused).toBe('none');
+    expect(localStorage.getItem('su-cleanup-ask-paused')).toBeNull();
   });
 
   it('degrades gracefully to an inert no-op when enabled is false or indexedDB is undefined', async () => {

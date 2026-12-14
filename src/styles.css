@@ -485,6 +485,16 @@
   initial-value: transparent;
   inherits: false;
 }
+/* The marked count in the list's count line flashes when it changes: the cue that a row
+   just left the list. Motion-safe at the call site. */
+@keyframes su-flash {
+  from {
+    background-color: color-mix(in oklch, var(--primary) 28%, transparent);
+  }
+  to {
+    background-color: transparent;
+  }
+}
 @keyframes su-run {
   0% {
     --su-a: 0deg;

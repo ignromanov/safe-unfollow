@@ -118,6 +118,8 @@ export const AnalyticsEvents = {
   // v1.9 Cleanup Queue (aggregated counts / boolean only; never usernames, hashes, or dates)
   CLEANUP_MARK: 'cleanup_mark',
   CLEANUP_QUOTA_REACHED: 'cleanup_quota_reached',
+  /** Which surface showed or hid marked rows: the list header link or the filter chips. */
+  CLEANUP_MARKED_TOGGLE: 'cleanup_marked_toggle',
 
   // Diagnostic Errors
   DIAGNOSTIC_ERROR_VIEW: 'diagnostic_error_view',
