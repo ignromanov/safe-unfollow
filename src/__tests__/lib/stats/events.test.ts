@@ -16,6 +16,7 @@ vi.mock('@/lib/stats/core', () => ({
 }));
 
 import { analytics } from '@/lib/stats/events';
+import { proTelemetry } from '@/lib/stats/pro-events';
 
 /**
  * `uploadErrorByCode` had no test of its own until the file size was added to
@@ -425,13 +426,13 @@ describe('Pro sheet funnel sources', () => {
   });
 
   it('sends paywall_view from the header with no row count', () => {
-    analytics.paywallView('en', 'header');
+    proTelemetry.paywallView('en', 'header');
 
     expect(enqueueEvent).toHaveBeenCalledWith('paywall_view', { locale: 'en', source: 'header' });
   });
 
   it('carries the row count on the export path', () => {
-    analytics.paywallView('en', 'export', 42);
+    proTelemetry.paywallView('en', 'export', 42);
 
     expect(enqueueEvent).toHaveBeenCalledWith('paywall_view', {
       locale: 'en',
@@ -441,8 +442,8 @@ describe('Pro sheet funnel sources', () => {
   });
 
   it('drops a row count handed to a non-export source', () => {
-    analytics.paywallView('en', 'header', 42);
-    analytics.checkoutStart('en', 'header', 'year', 42);
+    proTelemetry.paywallView('en', 'header', 42);
+    proTelemetry.checkoutStart('en', 'header', 'year', 42);
     expect(enqueueEvent).toHaveBeenCalledWith('paywall_view', { locale: 'en', source: 'header' });
     expect(trackNavigating).toHaveBeenCalledWith('checkout_start', {
       locale: 'en',
@@ -450,8 +451,8 @@ describe('Pro sheet funnel sources', () => {
       plan: 'year',
     });
 
-    analytics.paywallView('en', 'ads', 42);
-    analytics.paywallDismiss('en', 'expired', 42);
+    proTelemetry.paywallView('en', 'ads', 42);
+    proTelemetry.paywallDismiss('en', 'expired', 42);
 
     expect(enqueueEvent).toHaveBeenCalledWith('paywall_view', { locale: 'en', source: 'ads' });
     expect(enqueueEvent).toHaveBeenCalledWith('paywall_dismiss', {
@@ -462,9 +463,9 @@ describe('Pro sheet funnel sources', () => {
 
   // Absent on every other way in, so the source = export series stays comparable.
   it('marks only the opening from the free receipt, on the view and the dismissal', () => {
-    analytics.paywallView('en', 'export', 42, true);
-    analytics.paywallDismiss('en', 'export', 42, true);
-    analytics.paywallView('en', 'export', 42);
+    proTelemetry.paywallView('en', 'export', 42, true);
+    proTelemetry.paywallDismiss('en', 'export', 42, true);
+    proTelemetry.paywallView('en', 'export', 42);
 
     expect(enqueueEvent).toHaveBeenNthCalledWith(1, 'paywall_view', {
       locale: 'en',
@@ -487,12 +488,12 @@ describe('Pro sheet funnel sources', () => {
 
   // Only the literal true marks the receipt; false and undefined add no key at all.
   it('never sends after_save unless it is true', () => {
-    analytics.paywallView('en', 'export', 42, false as never);
-    analytics.paywallDismiss('en', 'export', 42, false as never);
-    analytics.checkoutStart('en', 'export', 'month', 42, false as never);
-    analytics.paywallView('en', 'export', 42, undefined);
-    analytics.paywallDismiss('en', 'export', 42, undefined);
-    analytics.checkoutStart('en', 'export', 'month', 42, undefined);
+    proTelemetry.paywallView('en', 'export', 42, false as never);
+    proTelemetry.paywallDismiss('en', 'export', 42, false as never);
+    proTelemetry.checkoutStart('en', 'export', 'month', 42, false as never);
+    proTelemetry.paywallView('en', 'export', 42, undefined);
+    proTelemetry.paywallDismiss('en', 'export', 42, undefined);
+    proTelemetry.checkoutStart('en', 'export', 'month', 42, undefined);
 
     for (const call of [...enqueueEvent.mock.calls, ...trackNavigating.mock.calls]) {
       expect(call[1]).not.toHaveProperty('after_save');
@@ -502,7 +503,7 @@ describe('Pro sheet funnel sources', () => {
   });
 
   it('sends paywall_dismiss with the same dimensions as the view', () => {
-    analytics.paywallDismiss('id', 'export', 8930);
+    proTelemetry.paywallDismiss('id', 'export', 8930);
 
     expect(enqueueEvent).toHaveBeenCalledWith('paywall_dismiss', {
       locale: 'id',
@@ -512,8 +513,8 @@ describe('Pro sheet funnel sources', () => {
   });
 
   it('sends checkout_start with the source and the pass', () => {
-    analytics.checkoutStart('en', 'export', 'year', 42);
-    analytics.checkoutStart('en', 'header', 'month');
+    proTelemetry.checkoutStart('en', 'export', 'year', 42);
+    proTelemetry.checkoutStart('en', 'header', 'month');
 
     expect(trackNavigating).toHaveBeenCalledWith('checkout_start', {
       locale: 'en',
@@ -530,8 +531,8 @@ describe('Pro sheet funnel sources', () => {
 
   // A checkout begun in the sheet opened from the receipt, so its payments can be counted.
   it('marks checkout_start from the receipt opening, and only that one', () => {
-    analytics.checkoutStart('en', 'export', 'month', 42, true);
-    analytics.checkoutStart('en', 'export', 'month', 42);
+    proTelemetry.checkoutStart('en', 'export', 'month', 42, true);
+    proTelemetry.checkoutStart('en', 'export', 'month', 42);
 
     expect(trackNavigating).toHaveBeenNthCalledWith(1, 'checkout_start', {
       locale: 'en',

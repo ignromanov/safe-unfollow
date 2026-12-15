@@ -21,16 +21,19 @@ vi.mock('@/hooks/useProExport', () => ({
     resetCheckout: hook.resetCheckout,
   }),
 }));
-vi.mock('@/lib/stats', () => ({ analytics: { paywallView: vi.fn(), paywallDismiss: vi.fn() } }));
 vi.mock('@/lib/stats/pro-events', () => ({
   SOON_FEATURES: ['suggestions', 'smart_lists', 'date_sort'],
-  proTelemetry: { featureInterest: vi.fn(), planSelect: vi.fn() },
+  proTelemetry: {
+    featureInterest: vi.fn(),
+    planSelect: vi.fn(),
+    paywallView: vi.fn(),
+    paywallDismiss: vi.fn(),
+  },
 }));
 
 import { ProSheet, type ProSheetProps } from '@/components/pro/ProSheet';
 import { formatPassPrice } from '@/lib/export/pro-plans';
 import { SUPPORT_EMAIL } from '@/lib/export/support-email';
-import { analytics } from '@/lib/stats';
 import { proTelemetry } from '@/lib/stats/pro-events';
 
 const S = commonEN.pro.sheet;
@@ -171,7 +174,7 @@ describe('ProSheet', () => {
     await user.click(screen.getByRole('button', { name: PAY }));
 
     expect(hook.startCheckout).toHaveBeenCalledWith('en', 'year', 'header', undefined, undefined);
-    expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledWith(
+    expect(vi.mocked(proTelemetry.paywallView)).toHaveBeenCalledWith(
       'en',
       'header',
       undefined,
@@ -183,8 +186,8 @@ describe('ProSheet', () => {
     const { rerender, props } = renderSheet({ source: 'ads' });
     rerender(<ProSheet {...props} />);
 
-    expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledWith(
+    expect(vi.mocked(proTelemetry.paywallView)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(proTelemetry.paywallView)).toHaveBeenCalledWith(
       'en',
       'ads',
       undefined,
@@ -233,7 +236,12 @@ describe('ProSheet', () => {
 
     await user.click(screen.getByRole('button', { name: S.close }));
 
-    expect(vi.mocked(analytics.paywallDismiss)).toHaveBeenCalledWith('en', 'export', 42, undefined);
+    expect(vi.mocked(proTelemetry.paywallDismiss)).toHaveBeenCalledWith(
+      'en',
+      'export',
+      42,
+      undefined
+    );
     expect(hook.resetCheckout).toHaveBeenCalled();
     expect(props.onOpenChange).toHaveBeenCalledWith(false);
   });
@@ -245,8 +253,8 @@ describe('ProSheet', () => {
 
     await user.click(screen.getByRole('button', { name: S.close }));
 
-    expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledWith('en', 'export', 42, true);
-    expect(vi.mocked(analytics.paywallDismiss)).toHaveBeenCalledWith('en', 'export', 42, true);
+    expect(vi.mocked(proTelemetry.paywallView)).toHaveBeenCalledWith('en', 'export', 42, true);
+    expect(vi.mocked(proTelemetry.paywallDismiss)).toHaveBeenCalledWith('en', 'export', 42, true);
   });
 
   // Without it the receipt button's views could be counted and its payments could not.
@@ -267,7 +275,7 @@ describe('ProSheet', () => {
     await user.click(screen.getByRole('button', { name: S.havePurchase }));
 
     expect(props.onManualEntry).toHaveBeenCalled();
-    expect(vi.mocked(analytics.paywallDismiss)).not.toHaveBeenCalled();
+    expect(vi.mocked(proTelemetry.paywallDismiss)).not.toHaveBeenCalled();
   });
 
   it('shows no date, countdown or struck-through price', () => {

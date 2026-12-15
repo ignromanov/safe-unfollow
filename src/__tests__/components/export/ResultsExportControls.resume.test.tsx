@@ -14,6 +14,13 @@ vi.mock('react-i18next', () => createI18nMock(resultsEN));
 vi.mock('@/hooks/useProExport');
 vi.mock('@/lib/export/download', () => ({ downloadBlob: vi.fn() }));
 const buildExport = vi.fn();
+vi.mock('@/lib/stats/pro-events', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/lib/stats/pro-events')>();
+  return {
+    ...actual,
+    proTelemetry: { ...actual.proTelemetry, paywallView: vi.fn() },
+  };
+});
 vi.mock('@/hooks/useExportWorker', () => ({ useExportWorker: () => ({ buildExport }) }));
 vi.mock('@/lib/stats', async importOriginal => {
   const actual = await importOriginal<typeof import('@/lib/stats')>();
@@ -21,7 +28,6 @@ vi.mock('@/lib/stats', async importOriginal => {
     ...actual,
     analytics: {
       ...actual.analytics,
-      paywallView: vi.fn(),
       exportTriggerViewable: vi.fn(),
       freeExportDownload: vi.fn(),
     },
@@ -44,7 +50,7 @@ import { resetProSheetOpener } from '@/lib/pro/pro-sheet-opener';
 import { useProExport } from '@/hooks/useProExport';
 import { downloadBlob } from '@/lib/export/download';
 import { rememberExportModal, takeExportResume } from '@/lib/export/export-resume';
-import { analytics } from '@/lib/stats';
+import { proTelemetry } from '@/lib/stats/pro-events';
 
 const props = {
   fileHash: 'hash1',
@@ -91,7 +97,7 @@ describe('ResultsExportControls after a chunk-failure reload', () => {
     expect(buildExport).not.toHaveBeenCalled();
     expect(downloadBlob).not.toHaveBeenCalled();
     // The sheet counts its own view when it draws; this control counts none.
-    expect(analytics.paywallView).not.toHaveBeenCalled();
+    expect(proTelemetry.paywallView).not.toHaveBeenCalled();
     // Mounted, so consumed: a later reload of this tab does not reopen it.
     expect(takeExportResume('hash1')).toBeNull();
   });

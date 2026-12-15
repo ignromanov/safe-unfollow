@@ -23,12 +23,18 @@ vi.mock('@/lib/stats', async importOriginal => {
     analytics: {
       ...actual.analytics,
       exportClick: vi.fn(),
-      paywallView: vi.fn(),
-      paywallDismiss: vi.fn(),
       exportTriggerViewable: vi.fn(),
       freeExportDownload: vi.fn(),
       exportError: vi.fn(),
     },
+  };
+});
+
+vi.mock('@/lib/stats/pro-events', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/lib/stats/pro-events')>();
+  return {
+    ...actual,
+    proTelemetry: { ...actual.proTelemetry, paywallView: vi.fn(), paywallDismiss: vi.fn() },
   };
 });
 

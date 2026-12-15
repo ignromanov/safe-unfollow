@@ -20,7 +20,6 @@ import {
 } from '@/lib/export/pro-plans';
 import { HANDOFF_KEY, proPurposeOf } from '@/lib/pro/pro-purpose';
 import { SUPPORT_EMAIL } from '@/lib/export/support-email';
-import { analytics } from '@/lib/stats';
 import { cn } from '@/lib/utils';
 import { proTelemetry, type SoonFeature } from '@/lib/stats/pro-events';
 
@@ -102,14 +101,14 @@ export function ProSheet({
   useEffect(() => {
     if (!open || viewedRef.current) return;
     viewedRef.current = true;
-    analytics.paywallView(i18n.language, source, rowCount, afterSave);
+    proTelemetry.paywallView(i18n.language, source, rowCount, afterSave);
   }, [open, i18n.language, source, rowCount, afterSave]);
 
   // Radix calls this for the close button, Escape and the overlay only; paying
   // navigates away and key entry calls onManualEntry, so neither is a dismissal.
   const handleOpenChange = (next: boolean): void => {
     if (!next) {
-      analytics.paywallDismiss(i18n.language, source, rowCount, afterSave);
+      proTelemetry.paywallDismiss(i18n.language, source, rowCount, afterSave);
       resetCheckout();
     }
     onOpenChange(next);

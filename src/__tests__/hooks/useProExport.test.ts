@@ -10,13 +10,13 @@ import {
   storeLicense,
   VALIDATION_INTERVAL_MS,
 } from '@/lib/export/unlock';
-import { analytics } from '@/lib/stats';
+import { proTelemetry } from '@/lib/stats/pro-events';
 
-vi.mock('@/lib/stats', async importOriginal => {
-  const actual = await importOriginal<typeof import('@/lib/stats')>();
+vi.mock('@/lib/stats/pro-events', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/lib/stats/pro-events')>();
   return {
     ...actual,
-    analytics: { ...actual.analytics, checkoutStart: vi.fn() },
+    proTelemetry: { ...actual.proTelemetry, checkoutStart: vi.fn() },
   };
 });
 
@@ -126,7 +126,7 @@ describe('useProExport', () => {
       result.current.startCheckout('id', 'month', 'export', 8930);
     });
 
-    expect(vi.mocked(analytics.checkoutStart)).toHaveBeenCalledWith(
+    expect(vi.mocked(proTelemetry.checkoutStart)).toHaveBeenCalledWith(
       'id',
       'export',
       'month',
@@ -145,7 +145,7 @@ describe('useProExport', () => {
 
     expect(vi.mocked(buildCheckoutUrl)).toHaveBeenCalledWith('en', 'year');
     // From the header there is no list, so no row count reaches the event.
-    expect(vi.mocked(analytics.checkoutStart)).toHaveBeenCalledWith(
+    expect(vi.mocked(proTelemetry.checkoutStart)).toHaveBeenCalledWith(
       'en',
       'header',
       'year',
@@ -184,7 +184,7 @@ describe('useProExport', () => {
         result.current.startCheckout('id', 'month', 'export', 8930);
       });
 
-      expect(vi.mocked(analytics.checkoutStart)).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(proTelemetry.checkoutStart)).toHaveBeenCalledTimes(1);
     });
 
     it('should return the control after 8 seconds rather than staying busy forever', () => {
@@ -221,7 +221,7 @@ describe('useProExport', () => {
         });
 
         expect(result.current.checkoutState).toBe('opening');
-        expect(vi.mocked(analytics.checkoutStart)).toHaveBeenCalledTimes(2);
+        expect(vi.mocked(proTelemetry.checkoutStart)).toHaveBeenCalledTimes(2);
       } finally {
         vi.useRealTimers();
       }
@@ -312,7 +312,7 @@ describe('useProExport', () => {
         });
 
         expect(result.current.checkoutState).toBe('opening');
-        expect(vi.mocked(analytics.checkoutStart)).toHaveBeenCalledTimes(2);
+        expect(vi.mocked(proTelemetry.checkoutStart)).toHaveBeenCalledTimes(2);
       });
 
       // `pageshow` also fires on an ordinary load, where `persisted` is false —
@@ -348,7 +348,7 @@ describe('useProExport', () => {
       });
 
       expect(result.current.checkoutState).toBe('failed');
-      expect(vi.mocked(analytics.checkoutStart)).not.toHaveBeenCalled();
+      expect(vi.mocked(proTelemetry.checkoutStart)).not.toHaveBeenCalled();
     });
 
     it('should report failure instead of doing nothing when no checkout URL is configured', () => {
@@ -360,7 +360,7 @@ describe('useProExport', () => {
       });
 
       expect(result.current.checkoutState).toBe('failed');
-      expect(vi.mocked(analytics.checkoutStart)).not.toHaveBeenCalled();
+      expect(vi.mocked(proTelemetry.checkoutStart)).not.toHaveBeenCalled();
     });
   });
 });

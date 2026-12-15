@@ -14,6 +14,7 @@ vi.mock('@/lib/stats/core', () => ({
 }));
 
 import { analytics } from '@/lib/stats/events';
+import { proTelemetry } from '@/lib/stats/pro-events';
 import { recordCTA } from '@/lib/stats/cta-capture';
 
 describe('promo impression batching', () => {
@@ -75,7 +76,7 @@ describe('promo impression batching', () => {
 
   describe('same-tab navigations', () => {
     it('sends checkout_start over the keepalive path — the redirect would cancel it', () => {
-      analytics.checkoutStart('en', 'export', 'month', 42);
+      proTelemetry.checkoutStart('en', 'export', 'month', 42);
 
       expect(trackNavigating).toHaveBeenCalledWith('checkout_start', {
         locale: 'en',
@@ -96,8 +97,8 @@ describe('promo impression batching', () => {
 
   describe('paywall funnel dimensions', () => {
     it('carries locale and row_count on every step of the funnel', () => {
-      analytics.paywallView('id', 'export', 8930);
-      analytics.checkoutStart('id', 'export', 'month', 8930);
+      proTelemetry.paywallView('id', 'export', 8930);
+      proTelemetry.checkoutStart('id', 'export', 'month', 8930);
 
       expect(enqueueEvent).toHaveBeenCalledWith('paywall_view', {
         locale: 'id',
@@ -117,7 +118,7 @@ describe('promo impression batching', () => {
     // checkout_start is gated on, and the ratio between them divides one
     // population rather than two.
     it('puts the dismiss on the same path as the view it is divided by', () => {
-      analytics.paywallDismiss('en', 'export', 42);
+      proTelemetry.paywallDismiss('en', 'export', 42);
 
       expect(enqueueEvent).toHaveBeenCalledWith('paywall_dismiss', {
         locale: 'en',
