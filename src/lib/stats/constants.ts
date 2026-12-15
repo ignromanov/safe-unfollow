@@ -105,6 +105,7 @@ export const AnalyticsEvents = {
   // v1.8 Pro (design §6.6). Closed vocabularies; nothing from the export.
   PRO_HEADER_CLICK: 'pro_header_click',
   PRO_FEATURE_INTEREST: 'pro_feature_interest',
+  PRO_SOON_EXPAND: 'pro_soon_expand',
   PRO_PLAN_SELECT: 'pro_plan_select',
   EXPORT_FORMAT_SELECT: 'export_format_select',
   PRO_VISIT: 'pro_visit',

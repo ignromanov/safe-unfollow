@@ -19,6 +19,13 @@ describe('proTelemetry', () => {
     expect(enqueueEvent).toHaveBeenCalledWith('pro_feature_interest', { feature: 'smart_lists' });
   });
 
+  it('queues the opening of the "soon" list with the way in only', () => {
+    proTelemetry.soonExpand('quota');
+
+    expect(enqueueEvent).toHaveBeenCalledTimes(1);
+    expect(enqueueEvent).toHaveBeenCalledWith('pro_soon_expand', { source: 'quota' });
+  });
+
   it('queues a pass choice', () => {
     proTelemetry.planSelect('year');
 
