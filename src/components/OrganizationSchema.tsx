@@ -203,6 +203,7 @@ export function OrganizationSchema() {
       featureList: [
         'Find who unfollowed you on Instagram',
         'Shows when you followed each account and when each follower followed you',
+        'Cleanup queue: go through accounts that do not follow you back one at a time, and unfollow in Instagram yourself',
         'Reads both HTML and JSON Instagram exports',
         'Tested on a synthetic export of 1,000,000 accounts',
         'Reads the export in your browser and never sends the file to a server',
