@@ -102,7 +102,7 @@ describe('CleanupPage', () => {
     );
     expect(screen.getAllByText('Cleanup queue')).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1, name: 'Cleanup queue' })).toBeInTheDocument();
-    expect(screen.getByText('4 of 40')).toBeInTheDocument();
+    expect(screen.getByText('Account 4 of 40')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Open in Instagram/i })).toHaveAttribute(
       'href',
       'https://instagram.com/build.jason23'

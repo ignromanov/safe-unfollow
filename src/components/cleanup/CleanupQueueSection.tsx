@@ -48,7 +48,7 @@ export function CleanupQueueSection({ fileHash }: { fileHash: string }) {
       : null;
 
   return (
-    <div className="mx-auto w-full max-w-xl space-y-6 px-4 py-6 md:py-10">
+    <div className="mx-auto w-full max-w-xl space-y-6 py-6 md:py-10">
       <PrefixedLink
         to="/results"
         className={cn(

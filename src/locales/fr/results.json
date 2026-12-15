@@ -312,9 +312,10 @@
     "marksUnavailable": "Vos marques ne peuvent pas être lues dans ce navigateur, la progression ne sera donc pas conservée.",
     "quota": {
       "usedOfPace": "{{used}} sur {{pace}} aujourd’hui",
+      "usedToday": "{{used}} aujourd’hui",
       "freeLeft": "{{remaining}} gratuits restants",
-      "proNoCap": "Sans plafond quotidien avec Pro",
       "unlockWithPro": "{{extra}} de plus débloqués avec Pro",
+      "paceHint": "Rythme recommandé : {{pace}} par jour",
       "paceDisclaimer": "{{pace}} est le rythme quotidien recommandé, pas une limite d’Instagram. Désabonnements, abonnements, retraits et blocages comptent ; « Garder » et « Compte disparu », non.",
       "youngAccountNotice": "Votre compte semble récent : le plus ancien abonnement de ce fichier date de moins de 6 mois, le rythme recommandé est donc de {{pace}} par jour, dont {{freeLimit}} gratuits."
     },
@@ -323,6 +324,7 @@
       "startButton": "Commencer un par un",
       "collapse": "Réduire",
       "position": "{{position}} sur {{total}}",
+      "accountPosition": "Compte {{current}} sur {{total}}",
       "undo": "Annuler @{{username}}",
       "undoShort": "Annuler"
     },
@@ -355,6 +357,7 @@
       "titleMarked": "Du nouveau avec <handle>@{{username}}</handle> ?",
       "markedNow": "Marqué actuellement :",
       "noChange": "Rien n’a changé",
+      "removeMark": "Retirer la marque",
       "quotaFree": "{{used}} sur {{pace}} aujourd’hui · {{remaining}} gratuits restants",
       "limitReached": "{{used}} sur {{limit}} actions gratuites aujourd’hui. Se désabonner, retirer, suivre et bloquer se débloquent avec Pro ; « Garder » et « Plus tard » fonctionnent toujours.",
       "lockedHint": "se débloque avec Pro",

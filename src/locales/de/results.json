@@ -312,9 +312,10 @@
     "marksUnavailable": "Deine Markierungen können in diesem Browser nicht gelesen werden, daher wird dein Fortschritt nicht gespeichert.",
     "quota": {
       "usedOfPace": "{{used}} von {{pace}} heute",
+      "usedToday": "{{used}} heute",
       "freeLeft": "noch {{remaining}} kostenlos",
-      "proNoCap": "Mit Pro ohne Tageslimit",
       "unlockWithPro": "{{extra}} weitere mit Pro freischalten",
+      "paceHint": "Empfohlenes Tempo: {{pace}} pro Tag",
       "paceDisclaimer": "{{pace}} ist das empfohlene Tagestempo, kein Instagram-Limit. Entfolgen, Folgen, Entfernen und Blockieren zählen; „Behalten“ und „Konto weg“ nicht.",
       "youngAccountNotice": "Dein Konto wirkt neu: Der früheste Follow in dieser Datei ist weniger als 6 Monate alt. Daher liegt das empfohlene Tempo bei {{pace}} pro Tag, davon {{freeLimit}} kostenlos."
     },
@@ -323,6 +324,7 @@
       "startButton": "Einzeln durchgehen",
       "collapse": "Einklappen",
       "position": "{{position}} von {{total}}",
+      "accountPosition": "Konto {{current}} von {{total}}",
       "undo": "@{{username}} rückgängig",
       "undoShort": "Rückgängig"
     },
@@ -355,6 +357,7 @@
       "titleMarked": "Gibt es Neues bei <handle>@{{username}}</handle>?",
       "markedNow": "Aktuell markiert:",
       "noChange": "Nichts geändert",
+      "removeMark": "Markierung entfernen",
       "quotaFree": "{{used}} von {{pace}} heute · noch {{remaining}} kostenlos",
       "limitReached": "Heute {{used}} von {{limit}} kostenlosen Aktionen. Entfolgen, Entfernen, Folgen und Blockieren gibt es mit Pro; „Behalten“ und „Später“ funktionieren weiter.",
       "lockedHint": "mit Pro verfügbar",

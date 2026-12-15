@@ -135,7 +135,7 @@ describe('CleanupQueueCard', () => {
     // Relationship as the same chip the list uses, the date as its own line
     expect(screen.getByText('Not following back')).toBeInTheDocument();
     expect(screen.getByText(/^Following since /)).toBeInTheDocument();
-    expect(screen.getByText('37 of 218')).toBeInTheDocument();
+    expect(screen.getByText('Account 37 of 218')).toBeInTheDocument();
 
     const answers = [
       ['Unfollowed', 'unfollowed'],
@@ -294,7 +294,7 @@ describe('CleanupQueueCard', () => {
   });
 
   it('renders DailyQuotaBar for free, Pro, and young accounts', () => {
-    const { rerender } = render(<DailyQuotaBar quota={makeQuota()} />);
+    const { rerender, container } = render(<DailyQuotaBar quota={makeQuota()} />);
     expect(screen.getByText('4 of 40 today')).toBeInTheDocument();
     expect(screen.getByText('6 free left')).toBeInTheDocument();
     expect(screen.getByText('30 more unlock with Pro')).toBeInTheDocument();
@@ -329,9 +329,22 @@ describe('CleanupQueueCard', () => {
     );
 
     rerender(<DailyQuotaBar quota={makeQuota({ usedToday: 27, isPro: true })} />);
-    expect(screen.getByText('27 of 40 today')).toBeInTheDocument();
-    expect(screen.getByText('No daily cap with Pro')).toBeInTheDocument();
+    expect(screen.getByText('27 today')).toBeInTheDocument();
+    expect(screen.queryByText(/of 40/)).not.toBeInTheDocument();
+    expect(screen.getByText('Recommended pace: 40 a day')).toBeInTheDocument();
+    expect(screen.queryByText('No daily cap with Pro')).not.toBeInTheDocument();
     expect(screen.queryByText(/unlock with Pro/i)).not.toBeInTheDocument();
+    expect(container.querySelector('[data-over-pace]')).toBeNull();
+
+    rerender(<DailyQuotaBar quota={makeQuota({ usedToday: 470, isPro: true })} />);
+    expect(screen.getByText('470 today')).toBeInTheDocument();
+    expect(screen.queryByText(/of 40/)).not.toBeInTheDocument();
+    expect(container.querySelector('[data-over-pace]')).not.toBeNull();
+  });
+
+  it('labels the position as an account in the queue, not a count', () => {
+    render(<CleanupQueueCard {...makeCardProps({ queueTotal: 900, queueProcessedCount: 898 })} />);
+    expect(screen.getByText('Account 899 of 900')).toBeInTheDocument();
   });
 
   it('puts the marked toggle in the list card header: one stable label, pressed when shown, count flashing', async () => {
@@ -452,7 +465,8 @@ describe('CleanupQueueCard', () => {
       </MemoryRouter>
     );
     expect(screen.getByRole('link', { name: 'Open the queue' })).toBeInTheDocument();
-    expect(screen.getByText('No daily cap with Pro')).toBeInTheDocument();
+    expect(screen.queryByText('No daily cap with Pro')).not.toBeInTheDocument();
+    expect(screen.getByText('Recommended pace: 40 a day')).toBeInTheDocument();
 
     rerender(
       <MemoryRouter>
@@ -483,7 +497,7 @@ describe('CleanupQueueCard', () => {
     render(<CleanupQueueCard {...makeCardProps({ hideHeading: true, onCollapse: undefined })} />);
     expect(screen.queryByText('Cleanup queue')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Collapse/ })).not.toBeInTheDocument();
-    expect(screen.getByText('37 of 218')).toBeInTheDocument();
+    expect(screen.getByText('Account 37 of 218')).toBeInTheDocument();
   });
 
   it('lists one filter chip per mark that has rows, pressed when shown, and reports the filters press', async () => {

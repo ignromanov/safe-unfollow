@@ -312,9 +312,10 @@
     "marksUnavailable": "このブラウザでは記録を読み込めないため、進捗は保存されません。",
     "quota": {
       "usedOfPace": "今日 {{used}} / {{pace}}件",
+      "usedToday": "今日 {{used}} 件",
       "freeLeft": "無料あと{{remaining}}件",
-      "proNoCap": "Pro なら1日の上限なし",
       "unlockWithPro": "Pro であと{{extra}}件利用可能",
+      "paceHint": "推奨ペース：1日 {{pace}} 件",
       "paceDisclaimer": "{{pace}}件は1日の推奨ペースであり、Instagram の公式上限ではありません。フォロー解除・フォロー・削除・ブロックがカウントされ、「残す」「アカウントなし」はカウントされません。",
       "youngAccountNotice": "新しいアカウントのようです。このファイルで最も古いフォローが6か月未満のため、推奨ペースは1日{{pace}}件（無料枠{{freeLimit}}件）になります。"
     },
@@ -323,6 +324,7 @@
       "startButton": "1件ずつ始める",
       "collapse": "閉じる",
       "position": "{{position}} / {{total}}件",
+      "accountPosition": "アカウント {{current}} / {{total}}",
       "undo": "@{{username}} を元に戻す",
       "undoShort": "元に戻す"
     },
@@ -355,6 +357,7 @@
       "titleMarked": "<handle>@{{username}}</handle> に変化はありましたか？",
       "markedNow": "現在の記録：",
       "noChange": "変更なし",
+      "removeMark": "記録を外す",
       "quotaFree": "今日 {{used}} / {{pace}}件 · 無料あと{{remaining}}件",
       "limitReached": "本日の無料アクションは {{used}} / {{limit}} 件です。フォロー解除・削除・フォロー・ブロックは Pro で使えます。「残す」「あとで」は引き続き使えます。",
       "lockedHint": "Pro で使えます",

@@ -1,4 +1,4 @@
-import { BellOff, Check, Sparkles } from 'lucide-react';
+import { BellOff, Check, Eraser, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { ExportSheet } from '@/components/export/ExportSheet';
@@ -29,15 +29,15 @@ export interface CleanupReturnSheetProps {
   onUpgrade: () => void;
   /** Stop asking after profiles opened from the list, until tomorrow. */
   onPause: () => void;
+  /** Deletes the mark this account carries, as the list row's Undo does. */
+  onRemoveMark?: (username: string) => void;
 }
 
 function useQuotaCaption(quota: DailyQuotaSnapshot, locked: boolean): string {
   const { t } = useTranslation('results');
-  const used = t('cleanup.quota.usedOfPace', {
-    used: quota.usedToday,
-    pace: quota.recommendedPace,
-  });
-  if (quota.isPro) return `${used} · ${t('cleanup.quota.proNoCap')}`;
+  if (quota.isPro) {
+    return `${t('cleanup.quota.usedToday', { used: quota.usedToday })} · ${t('cleanup.quota.paceHint', { pace: quota.recommendedPace })}`;
+  }
   if (locked) {
     return t('cleanup.returnSheet.limitReached', {
       used: quota.freeLimit,
@@ -89,6 +89,7 @@ export function CleanupReturnSheet({
   onDismiss,
   onUpgrade,
   onPause,
+  onRemoveMark,
 }: CleanupReturnSheetProps) {
   const { t } = useTranslation('results');
   const locked = !quota.isPro && quota.isFreeQuotaReached;
@@ -195,6 +196,20 @@ export function CleanupReturnSheet({
         <p className="text-center text-xs leading-relaxed text-muted-foreground">
           {t('cleanup.disclosure')}
         </p>
+
+        {marked && onRemoveMark && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => onRemoveMark(username)}
+            data-answer="remove-mark"
+            className="-mt-2 self-center text-xs font-medium text-muted-foreground hover:text-foreground"
+          >
+            <Eraser aria-hidden="true" />
+            {t('cleanup.returnSheet.removeMark')}
+          </Button>
+        )}
 
         {source === 'list' && <PauseLink onPause={onPause} />}
       </div>

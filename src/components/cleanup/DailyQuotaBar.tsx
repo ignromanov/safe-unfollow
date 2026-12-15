@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 
 import type { DailyQuotaSnapshot } from '@/lib/cleanup/quota';
 
+import { cn } from '@/lib/utils';
+
 import { CleanupNotice } from './cleanup-ui';
 
 export interface DailyQuotaBarProps {
@@ -30,22 +32,29 @@ function barSegments(quota: DailyQuotaSnapshot) {
 export function DailyQuotaBar({ quota, variant = 'full' }: DailyQuotaBarProps) {
   const { t } = useTranslation('results');
   const segments = barSegments(quota);
+  const overPace = quota.isPro && quota.usedToday > quota.recommendedPace;
 
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-sm">
         <span className="font-semibold tabular-nums text-foreground">
-          {t('cleanup.quota.usedOfPace', { used: quota.usedToday, pace: quota.recommendedPace })}
+          {quota.isPro
+            ? t('cleanup.quota.usedToday', { used: quota.usedToday })
+            : t('cleanup.quota.usedOfPace', { used: quota.usedToday, pace: quota.recommendedPace })}
         </span>
         <span className="text-xs tabular-nums text-muted-foreground">
           {quota.isPro
-            ? t('cleanup.quota.proNoCap')
+            ? t('cleanup.quota.paceHint', { pace: quota.recommendedPace })
             : t('cleanup.quota.freeLeft', { remaining: quota.freeRemaining })}
         </span>
       </div>
 
       <div className="flex h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-        <span className="block h-full bg-primary" style={{ width: `${segments.used}%` }} />
+        <span
+          className={cn('block h-full', overPace ? 'bg-amber-500' : 'bg-primary')}
+          data-over-pace={overPace ? '' : undefined}
+          style={{ width: `${segments.used}%` }}
+        />
         {segments.free > 0 && (
           <span className="block h-full" style={{ width: `${segments.free}%` }} />
         )}

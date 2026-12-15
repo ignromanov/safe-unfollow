@@ -312,9 +312,10 @@
     "marksUnavailable": "No se pueden leer tus marcas en este navegador, así que el progreso no se guardará.",
     "quota": {
       "usedOfPace": "{{used}} de {{pace}} hoy",
+      "usedToday": "{{used}} hoy",
       "freeLeft": "quedan {{remaining}} gratis",
-      "proNoCap": "Sin límite diario con Pro",
       "unlockWithPro": "{{extra}} más se desbloquean con Pro",
+      "paceHint": "Ritmo recomendado: {{pace}} al día",
       "paceDisclaimer": "{{pace}} es el ritmo diario recomendado, no un límite de Instagram. Cuentan dejar de seguir, seguir, quitar y bloquear; «Mantener» y «Cuenta eliminada», no.",
       "youngAccountNotice": "Tu cuenta parece nueva: el seguimiento más antiguo en este archivo tiene menos de 6 meses, así que el ritmo recomendado es de {{pace}} al día, con {{freeLimit}} gratis."
     },
@@ -323,6 +324,7 @@
       "startButton": "Empezar uno por uno",
       "collapse": "Contraer",
       "position": "{{position}} de {{total}}",
+      "accountPosition": "Cuenta {{current}} de {{total}}",
       "undo": "Deshacer @{{username}}",
       "undoShort": "Deshacer"
     },
@@ -355,6 +357,7 @@
       "titleMarked": "¿Algo nuevo con <handle>@{{username}}</handle>?",
       "markedNow": "Marcado ahora:",
       "noChange": "Nada cambió",
+      "removeMark": "Quitar marca",
       "quotaFree": "{{used}} de {{pace}} hoy · quedan {{remaining}} gratis",
       "limitReached": "Hoy {{used}} de {{limit}} acciones gratis. Dejar de seguir, quitar, seguir y bloquear se desbloquean con Pro; «Mantener» y «Luego» siguen disponibles.",
       "lockedHint": "se desbloquea con Pro",

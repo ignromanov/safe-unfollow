@@ -99,6 +99,9 @@ export function ResultsCleanupModals({
         openProSheet('quota', undefined, cleanup.quota.freeLimit);
       }}
       onPause={cleanup.pauseAsk}
+      onRemoveMark={username => {
+        void cleanup.undoMark(username).then(cleanup.dismissReturn);
+      }}
     />
   );
 }

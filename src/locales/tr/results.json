@@ -312,9 +312,10 @@
     "marksUnavailable": "İşaretlerin bu tarayıcıda okunamıyor, bu yüzden ilerleme korunmayacak.",
     "quota": {
       "usedOfPace": "Bugün {{used}} / {{pace}}",
+      "usedToday": "Bugün {{used}}",
       "freeLeft": "{{remaining}} ücretsiz kaldı",
-      "proNoCap": "Pro ile günlük sınır yok",
       "unlockWithPro": "Pro ile {{extra}} tane daha açılır",
+      "paceHint": "Önerilen tempo: günde {{pace}}",
       "paceDisclaimer": "{{pace}} önerilen günlük tempodur, Instagram sınırı değildir. Takipten çıkma, takip etme, çıkarma ve engelleme sayılır; «Kalsın» ve «Hesap yok» sayılmaz.",
       "youngAccountNotice": "Hesabın yeni görünüyor: bu dosyadaki en eski takip 6 aydan yeni olduğu için önerilen tempo günde {{pace}}, bunun {{freeLimit}} tanesi ücretsiz."
     },
@@ -323,6 +324,7 @@
       "startButton": "Tek tek başla",
       "collapse": "Daralt",
       "position": "{{position}} / {{total}}",
+      "accountPosition": "Hesap {{current}} / {{total}}",
       "undo": "@{{username}} geri al",
       "undoShort": "Geri al"
     },
@@ -355,6 +357,7 @@
       "titleMarked": "<handle>@{{username}}</handle> ile ilgili yeni bir şey var mı?",
       "markedNow": "Şu anki işaret:",
       "noChange": "Değişiklik yok",
+      "removeMark": "İşareti kaldır",
       "quotaFree": "Bugün {{used}} / {{pace}} · {{remaining}} ücretsiz kaldı",
       "limitReached": "Bugün {{used}} / {{limit}} ücretsiz işlem. Takipten çıkma, çıkarma, takip etme ve engelleme Pro ile açılır; «Kalsın» ve «Sonra» çalışmaya devam eder.",
       "lockedHint": "Pro ile açılır",

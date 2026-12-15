@@ -35,6 +35,42 @@ const FOLLOWS_YOU: CleanupRelation = { following: false, followers: true };
 const TOUCH_HEIGHT = /\b(?:min-)?h-(?:11|12)\b/;
 
 describe('CleanupReturnSheet', () => {
+  it('lets a marked account lose its mark, and offers nothing of the sort for an unmarked one', async () => {
+    const user = userEvent.setup();
+    const onRemoveMark = vi.fn();
+    const props = {
+      pendingReturn: { username: 'build.jason23', source: 'list' as const, relation: YOU_FOLLOW },
+      quota: makeQuota(),
+      onAction: vi.fn(),
+      onDismiss: vi.fn(),
+      onUpgrade: vi.fn(),
+      onPause: vi.fn(),
+      onRemoveMark,
+    };
+    const { rerender } = render(<CleanupReturnSheet {...props} currentMark="kept" />);
+    await user.click(screen.getByRole('button', { name: 'Remove mark' }));
+    expect(onRemoveMark).toHaveBeenCalledWith('build.jason23');
+
+    rerender(<CleanupReturnSheet {...props} currentMark={null} />);
+    expect(screen.queryByRole('button', { name: 'Remove mark' })).not.toBeInTheDocument();
+  });
+
+  it('shows a Pro reader no limit, lock or upgrade, and no "of pace" total', () => {
+    render(
+      <CleanupReturnSheet
+        pendingReturn={{ username: 'build.jason23', source: 'list', relation: YOU_FOLLOW }}
+        quota={makeQuota({ isPro: true, usedToday: 470, isFreeQuotaReached: true })}
+        onAction={vi.fn()}
+        onDismiss={vi.fn()}
+        onUpgrade={vi.fn()}
+        onPause={vi.fn()}
+      />
+    );
+    expect(screen.getByText('470 today · Recommended pace: 40 a day')).toBeInTheDocument();
+    expect(screen.queryByText('Continue today')).not.toBeInTheDocument();
+    expect(screen.queryByText(/with Pro/)).not.toBeInTheDocument();
+  });
+
   it('says the answer was not saved, in a live region, and keeps the question open', () => {
     render(
       <CleanupReturnSheet
@@ -317,6 +353,6 @@ describe('CleanupReturnSheet', () => {
       />
     );
 
-    expect(screen.getByText('27 of 40 today · No daily cap with Pro')).toBeInTheDocument();
+    expect(screen.getByText('27 today · Recommended pace: 40 a day')).toBeInTheDocument();
   });
 });

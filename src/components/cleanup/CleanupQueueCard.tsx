@@ -178,7 +178,7 @@ function ActiveQueueCard(props: CleanupQueueCardProps & { currentCandidate: Queu
             </h2>
           )}
           <p className="text-sm tabular-nums text-muted-foreground">
-            {t('cleanup.queue.position', { position, total: props.queueTotal })}
+            {t('cleanup.queue.accountPosition', { current: position, total: props.queueTotal })}
           </p>
         </div>
         {props.onCollapse && (

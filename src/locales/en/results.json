@@ -312,9 +312,10 @@
     "marksUnavailable": "Your marks can’t be read in this browser, so progress won’t be kept.",
     "quota": {
       "usedOfPace": "{{used}} of {{pace}} today",
+      "usedToday": "{{used}} today",
       "freeLeft": "{{remaining}} free left",
-      "proNoCap": "No daily cap with Pro",
       "unlockWithPro": "{{extra}} more unlock with Pro",
+      "paceHint": "Recommended pace: {{pace}} a day",
       "paceDisclaimer": "{{pace}} is the recommended daily pace, not an Instagram limit. Unfollows, follows, removals and blocks count; Keep and Gone don’t.",
       "youngAccountNotice": "Your account looks new: the earliest follow in this file is under 6 months old, so the recommended pace is {{pace}} a day, with {{freeLimit}} free."
     },
@@ -323,6 +324,7 @@
       "startButton": "Start one by one",
       "collapse": "Collapse",
       "position": "{{position}} of {{total}}",
+      "accountPosition": "Account {{current}} of {{total}}",
       "undo": "Undo @{{username}}",
       "undoShort": "Undo"
     },
@@ -355,6 +357,7 @@
       "titleMarked": "Anything new with <handle>@{{username}}</handle>?",
       "markedNow": "Marked now:",
       "noChange": "Nothing changed",
+      "removeMark": "Remove mark",
       "quotaFree": "{{used}} of {{pace}} today · {{remaining}} free left",
       "limitReached": "{{used}} of {{limit}} free actions today. Unfollow, remove, follow and block unlock with Pro; Keep and Later still work.",
       "lockedHint": "unlocks with Pro",

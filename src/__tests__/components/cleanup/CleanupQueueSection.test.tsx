@@ -129,7 +129,7 @@ describe('CleanupQueueSection with the real queue hook', () => {
     const message = await screen.findByText(resultsEN.cleanup.saveFailed);
     expect(message.closest('[role="status"]')).toHaveAttribute('aria-live', 'polite');
     expect(screen.getByText('@nfb_00')).toBeInTheDocument();
-    expect(screen.getByText('1 of 15')).toBeInTheDocument();
+    expect(screen.getByText('Account 1 of 15')).toBeInTheDocument();
     expect(screen.queryByText('Unfollowed', { selector: '[data-mark]' })).not.toBeInTheDocument();
     expect((await marksDB.getAllMarks()).size).toBe(0);
   });

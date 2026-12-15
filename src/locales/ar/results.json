@@ -312,9 +312,10 @@
     "marksUnavailable": "تتعذّر قراءة علاماتك في هذا المتصفح، لذلك لن يُحفظ تقدّمك.",
     "quota": {
       "usedOfPace": "{{used}} من {{pace}} اليوم",
+      "usedToday": "{{used}} اليوم",
       "freeLeft": "يتبقى {{remaining}} مجانًا",
-      "proNoCap": "بلا حد يومي مع Pro",
       "unlockWithPro": "يفتح Pro {{extra}} أخرى",
+      "paceHint": "الوتيرة الموصى بها: {{pace}} في اليوم",
       "paceDisclaimer": "{{pace}} هي الوتيرة اليومية الموصى بها وليست حدًا من Instagram. تُحتسب إلغاءات المتابعة والمتابعات والإزالات والحظر؛ ولا يُحتسب «إبقاء» و«الحساب غير موجود».",
       "youngAccountNotice": "يبدو حسابك جديدًا: أقدم متابعة في هذا الملف عمرها أقل من 6 أشهر، لذا الوتيرة الموصى بها هي {{pace}} يوميًا، منها {{freeLimit}} مجانًا."
     },
@@ -323,6 +324,7 @@
       "startButton": "ابدأ واحدًا تلو الآخر",
       "collapse": "طيّ",
       "position": "{{position}} من {{total}}",
+      "accountPosition": "الحساب {{current}} من {{total}}",
       "undo": "تراجع عن @{{username}}",
       "undoShort": "تراجع"
     },
@@ -355,6 +357,7 @@
       "titleMarked": "هل من جديد مع <handle>@{{username}}</handle>؟",
       "markedNow": "العلامة الحالية:",
       "noChange": "لم يتغير شيء",
+      "removeMark": "إزالة العلامة",
       "quotaFree": "{{used}} من {{pace}} اليوم · يتبقى {{remaining}} مجانًا",
       "limitReached": "اليوم {{used}} من {{limit}} إجراءات مجانية. إلغاء المتابعة والإزالة والمتابعة والحظر تُفتح مع Pro؛ وما زال «إبقاء» و«لاحقًا» يعملان.",
       "lockedHint": "يُفتح مع Pro",

@@ -312,9 +312,10 @@
     "marksUnavailable": "Tanda Anda tidak dapat dibaca di browser ini, jadi progres tidak akan disimpan.",
     "quota": {
       "usedOfPace": "{{used}} dari {{pace}} hari ini",
+      "usedToday": "{{used}} hari ini",
       "freeLeft": "tersisa {{remaining}} gratis",
-      "proNoCap": "Tanpa batas harian dengan Pro",
       "unlockWithPro": "{{extra}} lagi terbuka dengan Pro",
+      "paceHint": "Kecepatan yang disarankan: {{pace}} per hari",
       "paceDisclaimer": "{{pace}} adalah kecepatan harian yang disarankan, bukan batas dari Instagram. Berhenti mengikuti, mengikuti, menghapus, dan memblokir dihitung; Pertahankan dan Akun hilang tidak.",
       "youngAccountNotice": "Akun Anda terlihat baru: tanggal mengikuti paling awal di file ini kurang dari 6 bulan, jadi kecepatan yang disarankan adalah {{pace}} per hari, dengan {{freeLimit}} gratis."
     },
@@ -323,6 +324,7 @@
       "startButton": "Mulai satu per satu",
       "collapse": "Ciutkan",
       "position": "{{position}} dari {{total}}",
+      "accountPosition": "Akun {{current}} dari {{total}}",
       "undo": "Batalkan @{{username}}",
       "undoShort": "Batalkan"
     },
@@ -355,6 +357,7 @@
       "titleMarked": "Ada yang baru dengan <handle>@{{username}}</handle>?",
       "markedNow": "Tanda saat ini:",
       "noChange": "Tidak ada perubahan",
+      "removeMark": "Hapus tanda",
       "quotaFree": "{{used}} dari {{pace}} hari ini · tersisa {{remaining}} gratis",
       "limitReached": "Hari ini {{used}} dari {{limit}} aksi gratis. Berhenti mengikuti, hapus, ikuti, dan blokir terbuka dengan Pro; Pertahankan dan Nanti tetap bisa dipakai.",
       "lockedHint": "terbuka dengan Pro",

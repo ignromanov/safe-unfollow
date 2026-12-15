@@ -41,7 +41,7 @@ export function CleanupInvite({
   if (queueTotal === 0) return null;
 
   const status = quota.isPro
-    ? t('cleanup.quota.proNoCap')
+    ? t('cleanup.quota.paceHint', { pace: quota.recommendedPace })
     : t('cleanup.quota.freeLeft', { remaining: quota.freeRemaining });
 
   return (
@@ -67,10 +67,12 @@ export function CleanupInvite({
           </span>
           <span>
             <span>
-              {t('cleanup.quota.usedOfPace', {
-                used: quota.usedToday,
-                pace: quota.recommendedPace,
-              })}
+              {quota.isPro
+                ? t('cleanup.quota.usedToday', { used: quota.usedToday })
+                : t('cleanup.quota.usedOfPace', {
+                    used: quota.usedToday,
+                    pace: quota.recommendedPace,
+                  })}
             </span>
             <span aria-hidden="true"> · </span>
             <span>{status}</span>
