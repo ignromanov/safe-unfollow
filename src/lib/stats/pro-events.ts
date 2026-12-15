@@ -20,7 +20,8 @@ export type DaysBucket = '0' | '1' | '2-3' | '4-7' | '8-14' | '15-30' | '30+';
  * that object is in the entry chunk, held to `perf:budget` — the same reason
  * `filterTelemetry` lives apart. An object so a test can spy on it.
  *
- * All batched: none of them precedes a navigation.
+ * All batched except checkoutStart, which precedes a navigation and goes through
+ * trackNavigating.
  */
 export const proTelemetry = {
   /** A tap on a grey "soon" row — interest in a feature that is not built yet. */
