@@ -614,7 +614,7 @@ export const analytics = {
       // the sheet with no list in hand. Absent, never zero. Inline, because
       // the allowlist gate reads each payload where it is built.
       ...(source === 'export' && rowCount !== undefined && { row_count: rowCount }),
-      ...(afterSave === true && { after_save: true }),
+      ...(afterSave && { after_save: true }),
     });
   },
 
@@ -634,7 +634,7 @@ export const analytics = {
       // the sheet with no list in hand. Absent, never zero. Inline, because
       // the allowlist gate reads each payload where it is built.
       ...(source === 'export' && rowCount !== undefined && { row_count: rowCount }),
-      ...(afterSave === true && { after_save: true }),
+      ...(afterSave && { after_save: true }),
     });
   },
 
@@ -658,7 +658,7 @@ export const analytics = {
       // the sheet with no list in hand. Absent, never zero. Inline, because
       // the allowlist gate reads each payload where it is built.
       ...(source === 'export' && rowCount !== undefined && { row_count: rowCount }),
-      ...(afterSave === true && { after_save: true }),
+      ...(afterSave && { after_save: true }),
     });
   },
 
