@@ -13,6 +13,15 @@ describe('cleanup layout', () => {
     expect(screen.getByRole('button').className).toContain('flex-col');
   });
 
+  it('an unstacked answer keeps its icon inside the label, so a wrapped label carries it along', () => {
+    render(<AnswerButton action="gone" size="sm" onClick={() => {}} />);
+    const button = screen.getByRole('button');
+    expect(button.className).not.toContain('flex-col');
+    const icon = button.querySelector('svg');
+    expect(icon?.parentElement).not.toBe(button);
+    expect(icon?.parentElement).toHaveTextContent('cleanup.actions.accountGone');
+  });
+
   it.each(['default', 'sm', 'lg'] as const)(
     'an answer button of size %s wraps a long label instead of overflowing',
     size => {

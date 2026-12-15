@@ -14,7 +14,13 @@ import type { CleanupMarkState } from '@/lib/cleanup/marks-db';
 import { isQuotaAction, type DailyQuotaSnapshot } from '@/lib/cleanup/quota';
 import { cn } from '@/lib/utils';
 
-import { AnswerButton, HandleText, MarkChip, SaveFailedMessage } from './cleanup-ui';
+import {
+  AnswerButton,
+  HandleText,
+  InlineIconLabel,
+  MarkChip,
+  SaveFailedMessage,
+} from './cleanup-ui';
 
 export interface CleanupReturnSheetProps {
   pendingReturn: PendingReturnTarget | null;
@@ -170,8 +176,11 @@ export function CleanupReturnSheet({
                 data-answer="unchanged"
                 className={cn('bg-card', !other('kept') && 'col-span-2')}
               >
-                <Check aria-hidden="true" className="text-muted-foreground" />
-                {t('cleanup.returnSheet.noChange')}
+                <InlineIconLabel
+                  icon={<Check aria-hidden="true" className="text-muted-foreground" />}
+                >
+                  {t('cleanup.returnSheet.noChange')}
+                </InlineIconLabel>
               </WrapButton>
             ) : (
               <AnswerButton action="later" size="lg" onClick={() => answer('later')} />
@@ -186,7 +195,6 @@ export function CleanupReturnSheet({
                 key={action}
                 action={action}
                 size="sm"
-                stacked
                 locked={locked && isQuotaAction(action)}
                 onClick={limited(action)}
               />

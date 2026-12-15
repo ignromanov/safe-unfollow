@@ -157,6 +157,19 @@ export function CleanupNotice({
 }
 
 /**
+ * Icon and label as one run of text. Beside a label that wraps, a flex sibling icon
+ * stays at the edge of the full-width text box; inline, it travels with the first line.
+ */
+export function InlineIconLabel({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <span className="min-w-0 [&_svg]:me-2 [&_svg]:inline-block [&_svg]:align-[-0.1875em]">
+      {icon}
+      {children}
+    </span>
+  );
+}
+
+/**
  * One answer to "what did you do". A mark answer wears its mark's colour (`MARK_STYLES.button`
  * and the coloured icon), so the button and the chip it leaves in the list read as one thing.
  * `later` sets no mark and stays neutral. `locked`: an Instagram action past today's free
@@ -183,6 +196,7 @@ export function AnswerButton({
   const Icon = ACTION_ICONS[action];
   const style = action === 'later' ? null : MARK_STYLES[action];
   const label = t(ACTION_LABEL_KEYS[action]);
+  const iconClass = cn(locked ? 'opacity-60' : (style?.icon ?? 'text-muted-foreground'));
 
   return (
     <WrapButton
@@ -202,11 +216,16 @@ export function AnswerButton({
         className
       )}
     >
-      <Icon
-        aria-hidden="true"
-        className={cn(locked ? 'opacity-60' : (style?.icon ?? 'text-muted-foreground'))}
-      />
-      {label}
+      {stacked ? (
+        <>
+          <Icon aria-hidden="true" className={iconClass} />
+          {label}
+        </>
+      ) : (
+        <InlineIconLabel icon={<Icon aria-hidden="true" className={iconClass} />}>
+          {label}
+        </InlineIconLabel>
+      )}
       {locked && <span className="pro-mark size-4" aria-hidden="true" />}
     </WrapButton>
   );
