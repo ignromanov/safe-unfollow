@@ -23,6 +23,7 @@ import {
   storeLicense,
 } from '@/lib/export/unlock';
 import { applyProNow } from '@/lib/pro/apply-pro-now';
+import { takeCheckoutSource } from '@/lib/pro/checkout-source';
 import { playProActivation, setProChecking } from '@/lib/pro/pro-motion';
 import { analytics } from '@/lib/stats';
 
@@ -252,9 +253,13 @@ export function LicenseDialog({
   onOpenChange,
   initialKey,
   source,
-  onContinue,
+  onContinue: offeredContinue,
 }: LicenseDialogProps) {
   const { t } = useTranslation('results');
+  // A purchase that did not start from an export has nowhere to continue to: the redirect
+  // lost the sheet's source, so it is read back from where checkout left it.
+  const [fromExport] = useState(() => source !== 'redirect' || takeCheckoutSource() === 'export');
+  const onContinue = fromExport ? offeredContinue : undefined;
   // A redirect URL can carry `?license_key=` with nothing after it — treat that
   // the same as "no key" (show the manual form) rather than activating an
   // empty string and paying for a network round-trip to learn what a regex

@@ -217,6 +217,13 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               page reload does not lose it, and deleted as soon as activation finishes, whether or
               not it succeeded.
             </li>
+            <li>
+              Where a payment was started (<code>su-pro-checkout-source</code>, session storage) —
+              the name of the place you opened Pro from, such as the export or the cleanup queue, so
+              the site can show the right next step after you pay. It holds nothing from your
+              export. It is deleted when you return from a completed payment, or when you close the
+              tab.
+            </li>
           </ul>
           <p className="text-muted-foreground mt-4">
             Google Analytics 4 sets <code>_ga</code> cookies when active (section 5.7), and Google's

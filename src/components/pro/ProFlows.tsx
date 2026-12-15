@@ -74,9 +74,9 @@ export function ProFlows({ request, onDone }: ProFlowsProps) {
           initialKey={null}
           source="manual"
           onContinue={
-            // From the cleanup quota, the panel to continue in is the return question still
-            // open underneath, not the format dialog: plain "Done" closes onto it.
-            canContinue && !(request.kind === 'sheet' && request.source === 'quota')
+            // Only an export purchase continues into the format dialog; from anywhere else,
+            // e.g. the cleanup quota, plain "Done" closes onto what is open underneath.
+            canContinue && request.kind === 'sheet' && request.source === 'export'
               ? () => {
                   onDone();
                   openExportDialog();

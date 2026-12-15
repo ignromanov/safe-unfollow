@@ -105,6 +105,10 @@ describe('PrivacyPage', () => {
       const text = (container.textContent ?? '').replace(/\s+/g, ' ');
 
       expect(text).toMatch(
+        /Where a payment was started \(su-pro-checkout-source, session storage\) — the name of the place you opened Pro from, such as the export or the cleanup queue, so the site can show the right next step after you pay\. It holds nothing from your export\. It is deleted when you return from a completed payment, or when you close the tab\./i
+      );
+
+      expect(text).toMatch(
         /Cleanup marks you set on accounts \(unfollowed, removed follower, followed, blocked, keep, or gone\), saved in a local IndexedDB store in your browser/i
       );
       expect(text).toMatch(
