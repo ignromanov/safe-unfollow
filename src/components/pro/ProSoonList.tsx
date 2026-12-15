@@ -7,6 +7,8 @@ import { SOON_FEATURES, type SoonFeature } from '@/lib/stats/pro-events';
 export interface ProSoonListProps {
   expanded: SoonFeature | null;
   onToggle: (feature: SoonFeature) => void;
+  /** The folded list was opened. Called every time; the sheet counts the first. */
+  onOpen: () => void;
 }
 
 /**
@@ -15,7 +17,7 @@ export interface ProSoonListProps {
  * phones. Each row opens its
  * own hint, and that is what counts as interest.
  */
-export function ProSoonList({ expanded, onToggle }: ProSoonListProps) {
+export function ProSoonList({ expanded, onToggle, onOpen }: ProSoonListProps) {
   const { t } = useTranslation('common');
   const [open, setOpen] = useState(false);
   const listId = useId();
@@ -26,7 +28,10 @@ export function ProSoonList({ expanded, onToggle }: ProSoonListProps) {
         type="button"
         aria-expanded={open}
         aria-controls={listId}
-        onClick={() => setOpen(value => !value)}
+        onClick={() => {
+          if (!open) onOpen();
+          setOpen(!open);
+        }}
         className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md text-start text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
       >
         {/* Not available yet: the Ended look of the mark, muted, no gradient. */}

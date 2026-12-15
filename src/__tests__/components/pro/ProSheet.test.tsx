@@ -25,6 +25,7 @@ vi.mock('@/lib/stats/pro-events', () => ({
   SOON_FEATURES: ['suggestions', 'smart_lists', 'date_sort'],
   proTelemetry: {
     featureInterest: vi.fn(),
+    soonExpand: vi.fn(),
     planSelect: vi.fn(),
     paywallView: vi.fn(),
     paywallDismiss: vi.fn(),
@@ -217,6 +218,28 @@ describe('ProSheet', () => {
     renderSheet({ source });
 
     expect(screen.getByRole('status')).toHaveTextContent(line);
+  });
+
+  // The denominator of `pro_feature_interest`: a folded list nobody opened is not "no interest".
+  it('counts the first opening of the soon list once per sheet, even across a failed checkout', async () => {
+    const user = userEvent.setup();
+    const { rerender, props } = renderSheet({ source: 'ads' });
+    const summary = () => screen.getByRole('button', { name: S.soonSummary });
+    expect(vi.mocked(proTelemetry.soonExpand)).not.toHaveBeenCalled();
+
+    await user.click(summary());
+    await user.click(summary());
+    await user.click(summary());
+    expect(vi.mocked(proTelemetry.soonExpand)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(proTelemetry.soonExpand)).toHaveBeenCalledWith('ads');
+
+    // The list leaves while checkout opens and is drawn folded again when it fails.
+    hook.checkoutState = 'opening';
+    rerender(<ProSheet {...props} />);
+    hook.checkoutState = 'failed';
+    rerender(<ProSheet {...props} />);
+    await user.click(summary());
+    expect(vi.mocked(proTelemetry.soonExpand)).toHaveBeenCalledTimes(1);
   });
 
   it('names a cause when checkout did not open', () => {

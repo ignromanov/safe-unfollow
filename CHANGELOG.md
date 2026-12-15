@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Analytics
+
+- `pro_soon_expand`, sent once when you open the list of upcoming features on the Pro
+  screen, with where the Pro screen was opened from.
+
 ## [1.9.0] - 2026-12-15
 
 ### Added

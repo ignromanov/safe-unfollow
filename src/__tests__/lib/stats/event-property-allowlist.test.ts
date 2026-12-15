@@ -144,6 +144,7 @@ const ALLOWED_EVENT_PROPERTIES: Record<AnalyticsEventName, readonly string[]> = 
   // v1.8 Pro (design §6.6; velum-cdpo В2)
   [AnalyticsEvents.PRO_HEADER_CLICK]: ['page'],
   [AnalyticsEvents.PRO_FEATURE_INTEREST]: ['feature'],
+  [AnalyticsEvents.PRO_SOON_EXPAND]: ['source'],
   [AnalyticsEvents.PRO_PLAN_SELECT]: ['plan'],
   [AnalyticsEvents.EXPORT_FORMAT_SELECT]: ['export_format', 'unlocked'],
   [AnalyticsEvents.PRO_VISIT]: ['plan', 'days_since_last'],

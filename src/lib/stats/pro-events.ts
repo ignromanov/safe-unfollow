@@ -29,6 +29,14 @@ export const proTelemetry = {
     enqueueEvent(AnalyticsEvents.PRO_FEATURE_INTEREST, { feature });
   },
 
+  /**
+   * The folded "soon" list was opened, once per Pro sheet. Without it, zero
+   * `pro_feature_interest` cannot be told from rows nobody saw.
+   */
+  soonExpand: (source: ProSheetSource) => {
+    enqueueEvent(AnalyticsEvents.PRO_SOON_EXPAND, { source });
+  },
+
   planSelect: (plan: PassPlan) => {
     enqueueEvent(AnalyticsEvents.PRO_PLAN_SELECT, { plan });
   },
