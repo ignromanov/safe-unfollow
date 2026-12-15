@@ -199,7 +199,7 @@ export function ProSheet({
         <div className="sticky -bottom-[calc(1.75rem+env(safe-area-inset-bottom))] -mx-5 -mb-[calc(1.75rem+env(safe-area-inset-bottom))] flex flex-col gap-1 border-t border-border bg-card px-5 pt-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-2">
           <Button
             size="lg"
-            onClick={() => startCheckout(i18n.language, plan, source, rowCount)}
+            onClick={() => startCheckout(i18n.language, plan, source, rowCount, trigger)}
             disabled={isOpening}
             aria-busy={isOpening}
             className="min-h-13 touch-manipulation gap-2 rounded-2xl px-5 text-base font-bold shadow-[0_8px_24px_color-mix(in_oklch,var(--primary)_35%,transparent)] disabled:shadow-none"

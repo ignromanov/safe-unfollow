@@ -191,7 +191,7 @@
   "export": {
     "trigger": "Dışa aktar",
     "scope": {
-      "inFile": "Dosyada: {{rows}} / {{total}}",
+      "inFile": "Bu listeden: {{rows}} / {{total}}",
       "free": "Ücretsiz",
       "pro": "Pro",
       "more": "Pro ile {{rest}} hesap daha"

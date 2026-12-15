@@ -2,7 +2,7 @@ The Export button on `/results` and the line under it, from `src/components/expo
 
 The label is "Export" with a 18px download icon: `primary` fill, 44px minimum height, 16px corners, bold. It is filled primary only because the click never bills: it opens the format chooser (ExportDialog), whose first button is a free file. If a click on it ever leads straight to payment, the button goes back to `outline` in the same change.
 
-**No caption under the button**, free or Pro. It used to say "Free: the first 10 accounts, in any format" in a 176px column that wrapped to three lines and crowded "Showing <n> accounts" at 360px. That information now lives where the decision is made: the ExportScopeBar at the top of the chooser ("10 of 1,284 in the file · Free", hatched rest, "1,274 more with Pro"). Do not put a price or a row count back here.
+**No caption under the button**, free or Pro. It used to say "Free: the first 10 accounts, in any format" in a 176px column that wrapped to three lines and crowded "Showing <n> accounts" at 360px. That information now lives where the decision is made: the ExportScopeBar at the top of the chooser ("10 of 1,284 in this list · Free", hatched rest, "1,274 more with Pro"). Do not put a price or a row count back here.
 
 States:
 

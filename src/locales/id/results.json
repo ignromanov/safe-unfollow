@@ -191,7 +191,7 @@
   "export": {
     "trigger": "Ekspor",
     "scope": {
-      "inFile": "{{rows}} dari {{total}} di file",
+      "inFile": "{{rows}} dari {{total}} di daftar ini",
       "free": "Gratis",
       "pro": "Pro",
       "more": "{{rest}} lagi dengan Pro"

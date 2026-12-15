@@ -191,7 +191,7 @@
   "export": {
     "trigger": "Export",
     "scope": {
-      "inFile": "{{rows}} of {{total}} in the file",
+      "inFile": "{{rows}} of {{total}} in this list",
       "free": "Free",
       "pro": "Pro",
       "more": "{{rest}} more with Pro"
