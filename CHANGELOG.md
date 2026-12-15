@@ -57,12 +57,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Analytics
 
-- New anonymous events, counts only, with no usernames, dates or file contents:
-  `cleanup_mark` (marks in the last 7 days as a range, whether any were made yesterday,
-  and whether the return question was shown and answered) and `cleanup_quota_reached`
-  (#409); `filter_hints_toggle`, sent when you press the hints button (#392). Opening
-  the Pro screen from a free sample's receipt adds `after_save` to the Pro screen
-  events (#413). All are listed in the Privacy Policy.
+- New events, with no usernames, no dates and no file contents:
+  `cleanup_mark` (how many accounts you mark in a visit by mark type, marks in the last
+  7 days as a range, whether any were made yesterday, how often the queue's questions are
+  shown and answered, and whether the earliest follow date in the export is less than
+  180 days old), `cleanup_quota_reached` and `cleanup_marked_toggle` (#409);
+  `filter_hints_toggle`, sent when you press the hints button (#392). Opening the Pro
+  screen from a free sample's receipt adds `after_save` to the Pro screen and checkout
+  events (#413). Section 2.1 of the Privacy Policy describes what is collected by kind.
 - The tab-hidden summary of profile clicks is now sent at most once a minute, not on
   every click (#403).
 
