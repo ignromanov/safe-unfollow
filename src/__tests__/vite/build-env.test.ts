@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import {
   AD_SLOT_VARS,
+  assertPassIds,
   buildVersion,
   citationReleaseDate,
   previewAdPlaceholders,
@@ -33,6 +34,49 @@ describe('sourceUrl', () => {
 
   it('falls back to the repository when no commit is known', () => {
     expect(sourceUrl({})).toBe('https://github.com/ignromanov/safe-unfollow');
+  });
+});
+
+// A pass without its product id draws a pay button that can only fail: "check your connection",
+// when the connection is fine. Found on the v1.9.0 preview, 2026-12-15.
+describe('assertPassIds', () => {
+  const LIVE = 'https://checkout.dodopayments.com/buy/pdt_old';
+  const TEST = 'https://test.checkout.dodopayments.com/buy/pdt_old';
+  const IDS = { VITE_DODO_PRODUCT_MONTH: 'pdt_m', VITE_DODO_PRODUCT_YEAR: 'pdt_y' };
+
+  it('passes when both passes have an id', () => {
+    const warn = vi.fn();
+    assertPassIds({ VITE_DODO_CHECKOUT_URL: LIVE, ...IDS }, warn);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('passes with no checkout at all: a build with no keys sells nothing', () => {
+    const warn = vi.fn();
+    assertPassIds({}, warn);
+    assertPassIds({ VITE_DODO_CHECKOUT_URL: '' }, warn);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['unset', undefined],
+    ['blank', ' \n'],
+  ])('stops a live build whose year id is %s, naming the variable', (_case, year) => {
+    expect(() =>
+      assertPassIds({ VITE_DODO_CHECKOUT_URL: LIVE, ...IDS, VITE_DODO_PRODUCT_YEAR: year }, vi.fn())
+    ).toThrow(/VITE_DODO_PRODUCT_YEAR/);
+  });
+
+  it('names every missing id at once', () => {
+    expect(() => assertPassIds({ VITE_DODO_CHECKOUT_URL: LIVE }, vi.fn())).toThrow(
+      /VITE_DODO_PRODUCT_MONTH, VITE_DODO_PRODUCT_YEAR/
+    );
+  });
+
+  it('only warns in test mode, where the failed checkout is kept on purpose', () => {
+    const warn = vi.fn();
+    assertPassIds({ VITE_DODO_CHECKOUT_URL: TEST, VITE_DODO_PRODUCT_MONTH: 'pdt_m' }, warn);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain('VITE_DODO_PRODUCT_YEAR');
   });
 });
 

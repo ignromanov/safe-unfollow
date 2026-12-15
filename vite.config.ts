@@ -6,6 +6,7 @@ import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vite";
 import { buildConfig } from "./vite/build-config";
 import {
+  assertPassIds,
   buildVersion,
   citationReleaseDate,
   previewAdPlaceholders,
@@ -46,6 +47,14 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA(pwaConfig),
+    {
+      // `config.env`, not process.env: it also holds what a fork keeps in `.env` files.
+      name: "assert-pass-ids",
+      apply: "build",
+      configResolved(config) {
+        assertPassIds(config.env, message => config.logger.warn(message));
+      },
+    },
     // A viteStaticCopy() of the @fontsource woff2 files into dist/files/ stood here until
     // 2026-08-20. It existed to satisfy the packages' relative `url(./files/…)`, but the
     // stylesheet that carries those urls is emitted at /assets/, so they resolved to
