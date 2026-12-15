@@ -165,7 +165,7 @@
         "export": "いつでも",
         "cleanup": "1日の上限なし",
         "adFree": "読み込まない",
-        "adFreeNextLoad": "再読み込み後"
+        "adFreeNextLoad": "再読み込み後にオフ"
       },
       "keyLabel": "あなたのキー",
       "checking": "キーを確認しています…"

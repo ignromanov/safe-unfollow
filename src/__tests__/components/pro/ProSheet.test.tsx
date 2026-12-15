@@ -223,7 +223,12 @@ describe('ProSheet', () => {
     hook.checkoutState = 'failed';
     renderSheet();
 
-    expect(screen.getByRole('button', { name: S.failed })).toBeEnabled();
+    const pay = screen.getByRole('button', { name: S.failed });
+    expect(pay).toBeEnabled();
+    // The longest label in the sheet: unwrapped, it pushed every row past the phone's edge.
+    expect(pay.className).toContain('whitespace-normal');
+    expect(pay.className).not.toContain('whitespace-nowrap');
+    expect(screen.getByRole('dialog').className).toContain('grid-cols-[minmax(0,1fr)]');
     expect(screen.getByRole('alert')).toHaveTextContent(S.failedCause);
     // Error TEXT uses destructive-text: destructive is 3.7:1 on the dark background.
     expect(screen.getByRole('alert').className).toContain('text-destructive-text');

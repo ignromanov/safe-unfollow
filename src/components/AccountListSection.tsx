@@ -607,6 +607,7 @@ export function AccountListSection({
           <ResultsCleanupInvite
             enabled={cleanupEnabled}
             cleanup={cleanup}
+            surface="filters"
             className="hidden lg:block"
           />
         </div>
@@ -690,6 +691,7 @@ export function AccountListSection({
           <ResultsCleanupInvite
             enabled={cleanupEnabled}
             cleanup={cleanup}
+            surface="list_end"
             className="mt-4 md:mt-6 lg:hidden"
           />
         </div>

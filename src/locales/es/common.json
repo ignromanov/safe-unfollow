@@ -165,7 +165,7 @@
         "export": "cuando quieras",
         "cleanup": "sin límite diario",
         "adFree": "no se cargan",
-        "adFreeNextLoad": "tras recargar"
+        "adFreeNextLoad": "desactivados tras recargar"
       },
       "keyLabel": "Tu clave",
       "checking": "Comprobando tu clave…"

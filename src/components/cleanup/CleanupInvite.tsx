@@ -7,6 +7,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import type { AskPause } from '@/hooks/useCleanupQueue';
 import type { DailyQuotaSnapshot } from '@/lib/cleanup/quota';
+import { cleanupTelemetry, type CleanupInviteSurface } from '@/lib/stats/cleanup-events';
 import { cn } from '@/lib/utils';
 
 import { CLEANUP_PATH } from './cleanup-copy';
@@ -25,9 +26,12 @@ export function CleanupInvite({
   askPaused = 'none',
   onPauseAsk,
   onResumeAsk,
+  surface,
   className,
 }: {
   className?: string;
+  /** Which of the two placements this card is, for `cleanup_open`. */
+  surface: CleanupInviteSurface;
   /** The "What did you do" question after list profiles: a switch here, off until tomorrow. */
   askPaused?: AskPause;
   onPauseAsk?: () => void;
@@ -85,6 +89,8 @@ export function CleanupInvite({
 
       <PrefixedLink
         to={CLEANUP_PATH}
+        // Safe on `onClick`: this card never ships in prerendered HTML, so no press predates React.
+        onClick={() => cleanupTelemetry.queueOpen(surface)}
         className={cn(
           buttonVariants({ size: 'lg', variant: allReviewed ? 'outline' : 'default' }),
           'w-full no-underline'

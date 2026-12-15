@@ -68,6 +68,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   7 days as a range, whether any were made yesterday, how often the queue's questions are
   shown and answered, and whether the earliest follow date in the export is less than
   180 days old), `cleanup_quota_reached` and `cleanup_marked_toggle` (#409);
+  `cleanup_open`, sent when you open the queue from its card on `/results`, with which of
+  the two cards it was;
   `filter_hints_toggle`, sent when you press the hints button (#392). Opening the Pro
   screen from a free sample's receipt adds `after_save` to the Pro screen and checkout
   events (#413). Section 2.1 of the Privacy Policy describes what is collected by kind.

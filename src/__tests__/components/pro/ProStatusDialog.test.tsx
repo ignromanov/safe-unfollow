@@ -177,7 +177,7 @@ describe('ProStatusDialog', () => {
       expect(adFreeValue()).toHaveTextContent(S.state.adFree);
     });
 
-    it('reads "after a reload" once Pro was turned on in this page', () => {
+    it('reads "off after a reload" once Pro was turned on in this page', () => {
       applyProNow();
 
       render(<ProStatusDialog open onOpenChange={vi.fn()} onEnterKey={vi.fn()} />);

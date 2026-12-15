@@ -2,7 +2,7 @@ import { CircleAlert, Download, FileJson, FileSpreadsheet, FileText, Loader2 } f
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BadgeKey } from '@/core/types';
-import { Button } from '@/components/ui/button';
+import { WrapButton } from '@/components/ui/wrap-button';
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   EXPORT_ACTION_CLASS,
@@ -237,7 +237,7 @@ function DownloadButton({
 }) {
   const { t } = useTranslation('results');
   return (
-    <Button
+    <WrapButton
       size="lg"
       className={`${EXPORT_ACTION_CLASS} gap-2`}
       disabled={pending}
@@ -256,7 +256,7 @@ function DownloadButton({
       {sample
         ? t('export.dialog.downloadSample', { rows: FREE_EXPORT_ROWS })
         : t('export.dialog.download')}
-    </Button>
+    </WrapButton>
   );
 }
 

@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ExportSheet } from '@/components/export/ExportSheet';
-import { Button } from '@/components/ui/button';
 import {
   DIALOG_CLOSE_CONTROL_CLASS,
   DialogClose,
@@ -11,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { WrapButton } from '@/components/ui/wrap-button';
 import { useProExport } from '@/hooks/useProExport';
 import {
   DEFAULT_PASS,
@@ -195,7 +195,7 @@ export function ProSheet({
             the sheet's bottom padding: stuck, it reaches the edge and nothing shows
             under it. Its own padding is smaller: the 44px key link carries the air. */}
         <div className="sticky -bottom-[calc(1.75rem+env(safe-area-inset-bottom))] -mx-5 -mb-[calc(1.75rem+env(safe-area-inset-bottom))] flex flex-col gap-1 border-t border-border bg-card px-5 pt-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-2">
-          <Button
+          <WrapButton
             size="lg"
             onClick={() => startCheckout(i18n.language, plan, source, rowCount, afterSave)}
             disabled={isOpening}
@@ -210,7 +210,7 @@ export function ProSheet({
               <Sparkles className="size-4.5" aria-hidden="true" />
             )}
             {t(PAY_KEY[checkoutState], { pass: t(`pro.sheet.plan.${plan}`), price })}
-          </Button>
+          </WrapButton>
           {checkoutState === 'failed' ? (
             <p role="alert" className="text-center text-sm leading-5 text-destructive-text">
               {t('pro.sheet.failedCause')}

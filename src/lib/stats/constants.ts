@@ -120,6 +120,8 @@ export const AnalyticsEvents = {
   CLEANUP_QUOTA_REACHED: 'cleanup_quota_reached',
   /** Which surface showed or hid marked rows: the list header link or the filter chips. */
   CLEANUP_MARKED_TOGGLE: 'cleanup_marked_toggle',
+  /** The invitation card on /results was followed to the queue; `surface` says which card. */
+  CLEANUP_OPEN: 'cleanup_open',
 
   // Diagnostic Errors
   DIAGNOSTIC_ERROR_VIEW: 'diagnostic_error_view',
