@@ -122,9 +122,7 @@
       "failedCause": "La page de paiement ne s’est pas chargée. Vérifiez votre connexion et réessayez.",
       "handoff": {
         "export": "Votre export Instagram reste dans ce navigateur. La page de paiement ne le voit jamais.",
-        "cleanup": "Vos données Instagram et vos marques de nettoyage restent dans ce navigateur. La page de paiement ne les voit jamais.",
-        "ads": "Vos données Instagram restent dans ce navigateur. La page de paiement ne les voit jamais.",
-        "general": "Vos données Instagram restent dans ce navigateur. La page de paiement ne les voit jamais."
+        "cleanup": "Votre export Instagram et vos marques de nettoyage restent dans ce navigateur. La page de paiement ne les voit jamais."
       },
       "havePurchase": "Déjà acheté ? Saisissez votre clé",
       "close": "Fermer",

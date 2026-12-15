@@ -189,14 +189,16 @@ describe('ProSheet', () => {
     const pay = screen.getByRole('button', { name: S.opening });
     expect(pay).toBeDisabled();
     expect(pay).toHaveAttribute('aria-busy', 'true');
-    expect(screen.getByRole('status')).toHaveTextContent(S.handoff.general);
+    expect(screen.getByRole('status')).toHaveTextContent(S.handoff.export);
   });
 
   // The card after pressing pay words what stays in the browser by what is being bought.
   it.each([
     ['quota', S.handoff.cleanup],
     ['export', S.handoff.export],
-    ['ads', S.handoff.ads],
+    // ads and the general way in share the export line (velum-cdpo, 2026-12-15).
+    ['ads', S.handoff.export],
+    ['header', S.handoff.export],
   ] as const)('words the checkout-opening card by its purpose (%s)', (source, line) => {
     hook.checkoutState = 'opening';
     renderSheet({ source });
@@ -269,7 +271,7 @@ describe('ProSheet', () => {
     expect(bar).toContainElement(screen.getByRole('button', { name: S.havePurchase }));
     for (const node of [
       screen.getByText(`${S.terms} ${S.currencyNote}`),
-      screen.getByText(S.handoff.general),
+      screen.getByText(S.handoff.export),
     ]) {
       expect(bar).not.toContainElement(node);
       expect(node.compareDocumentPosition(pay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -309,7 +311,7 @@ describe('ProSheet', () => {
   it('keeps the trust line on screen before checkout opens', () => {
     renderSheet();
 
-    expect(screen.getByText(S.handoff.general)).toBeVisible();
+    expect(screen.getByText(S.handoff.export)).toBeVisible();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 

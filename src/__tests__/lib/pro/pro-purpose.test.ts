@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { SUPPORTED_LANGUAGES } from '@/config/languages';
 import { PRO_SHEET_SOURCES } from '@/lib/export/pro-plans';
-import { proPurposeOf, type ProPurpose } from '@/lib/pro/pro-purpose';
+import { HANDOFF_KEY, proPurposeOf, type ProPurpose } from '@/lib/pro/pro-purpose';
 
 const PURPOSES = ['export', 'ads', 'cleanup', 'general'] as const satisfies readonly ProPurpose[];
 
@@ -45,8 +45,10 @@ describe('purpose copy in every locale', () => {
       const handoff = bundle(COMMON, language).pro.sheet.handoff;
       const successBody = bundle(RESULTS, language).export.license.successBody;
       for (const purpose of PURPOSES) {
-        expect(handoff[purpose], `pro.sheet.handoff.${purpose}`).toEqual(expect.any(String));
-        expect(handoff[purpose].trim()).not.toBe('');
+        // Read through HANDOFF_KEY: ads and general share the export line by design.
+        const handoffLeaf = HANDOFF_KEY[purpose].split('.').pop() as string;
+        expect(handoff[handoffLeaf], HANDOFF_KEY[purpose]).toEqual(expect.any(String));
+        expect(handoff[handoffLeaf].trim()).not.toBe('');
         expect(successBody[purpose], `export.license.successBody.${purpose}`).toEqual(
           expect.any(String)
         );

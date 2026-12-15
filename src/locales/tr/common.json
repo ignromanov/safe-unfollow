@@ -122,9 +122,7 @@
       "failedCause": "Ödeme sayfası yüklenmedi. Bağlantını kontrol et ve tekrar dene.",
       "handoff": {
         "export": "Instagram dışa aktarman bu tarayıcıda kalır. Ödeme sayfası onu asla görmez.",
-        "cleanup": "Instagram verilerin ve temizlik işaretlerin bu tarayıcıda kalır. Ödeme sayfası onları asla görmez.",
-        "ads": "Instagram verilerin bu tarayıcıda kalır. Ödeme sayfası onları asla görmez.",
-        "general": "Instagram verilerin bu tarayıcıda kalır. Ödeme sayfası onları asla görmez."
+        "cleanup": "Instagram dışa aktarman ve temizlik işaretlerin bu tarayıcıda kalır. Ödeme sayfası onları asla görmez."
       },
       "havePurchase": "Zaten satın aldın mı? Anahtarını gir",
       "close": "Kapat",

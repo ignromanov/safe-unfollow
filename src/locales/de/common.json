@@ -122,9 +122,7 @@
       "failedCause": "Die Bezahlseite wurde nicht geladen. Prüfe deine Verbindung und versuche es erneut.",
       "handoff": {
         "export": "Dein Instagram-Export bleibt in diesem Browser. Die Bezahlseite sieht ihn nie.",
-        "cleanup": "Deine Instagram-Daten und deine Aufräum-Markierungen bleiben in diesem Browser. Die Bezahlseite sieht sie nie.",
-        "ads": "Deine Instagram-Daten bleiben in diesem Browser. Die Bezahlseite sieht sie nie.",
-        "general": "Deine Instagram-Daten bleiben in diesem Browser. Die Bezahlseite sieht sie nie."
+        "cleanup": "Dein Instagram-Export und deine Aufräum-Markierungen bleiben in diesem Browser. Die Bezahlseite sieht sie nie."
       },
       "havePurchase": "Bereits gekauft? Gib deinen Schlüssel ein",
       "close": "Schließen",

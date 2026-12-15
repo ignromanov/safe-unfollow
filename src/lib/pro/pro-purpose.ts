@@ -15,12 +15,17 @@ const SOURCE_PURPOSE = {
   quota: 'cleanup',
 } as const satisfies Record<ProSheetSource, ProPurpose>;
 
-/** The shield line names what stays in the browser, by what the purchase is for. */
+/**
+ * The shield line names what stays in the browser, by what the purchase is for. It
+ * says "export", never "data": list sizes from the export do reach our analytics
+ * (privacy §2.1), the export itself never leaves (velum-cdpo, 2026-12-15). So ads and
+ * the general way in share the export line, and only cleanup adds its marks.
+ */
 export const HANDOFF_KEY = {
   export: 'pro.sheet.handoff.export',
   cleanup: 'pro.sheet.handoff.cleanup',
-  ads: 'pro.sheet.handoff.ads',
-  general: 'pro.sheet.handoff.general',
+  ads: 'pro.sheet.handoff.export',
+  general: 'pro.sheet.handoff.export',
 } as const satisfies Record<ProPurpose, string>;
 
 export function proPurposeOf(source: ProSheetSource | null | undefined): ProPurpose {

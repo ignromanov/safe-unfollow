@@ -122,9 +122,7 @@
       "failedCause": "The payment page did not load. Check your connection and try again.",
       "handoff": {
         "export": "Your Instagram export stays in this browser. The payment page never sees it.",
-        "cleanup": "Your Instagram data and your cleanup marks stay in this browser. The payment page never sees them.",
-        "ads": "Your Instagram data stays in this browser. The payment page never sees it.",
-        "general": "Your Instagram data stays in this browser. The payment page never sees it."
+        "cleanup": "Your Instagram export and your cleanup marks stay in this browser. The payment page never sees them."
       },
       "havePurchase": "Already purchased? Enter your key",
       "close": "Close",

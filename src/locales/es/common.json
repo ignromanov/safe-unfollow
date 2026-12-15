@@ -122,9 +122,7 @@
       "failedCause": "La página de pago no se cargó. Revisa tu conexión e inténtalo de nuevo.",
       "handoff": {
         "export": "Tu exportación de Instagram se queda en este navegador. La página de pago nunca la ve.",
-        "cleanup": "Tus datos de Instagram y tus marcas de limpieza se quedan en este navegador. La página de pago nunca los ve.",
-        "ads": "Tus datos de Instagram se quedan en este navegador. La página de pago nunca los ve.",
-        "general": "Tus datos de Instagram se quedan en este navegador. La página de pago nunca los ve."
+        "cleanup": "Tu exportación de Instagram y tus marcas de limpieza se quedan en este navegador. La página de pago nunca las ve."
       },
       "havePurchase": "¿Ya compraste? Introduce tu clave",
       "close": "Cerrar",

@@ -122,9 +122,7 @@
       "failedCause": "Halaman pembayaran tidak termuat. Periksa koneksi Anda dan coba lagi.",
       "handoff": {
         "export": "Ekspor Instagram Anda tetap di browser ini. Halaman pembayaran tidak pernah melihatnya.",
-        "cleanup": "Data Instagram dan tanda pembersihan Anda tetap di browser ini. Halaman pembayaran tidak pernah melihatnya.",
-        "ads": "Data Instagram Anda tetap di browser ini. Halaman pembayaran tidak pernah melihatnya.",
-        "general": "Data Instagram Anda tetap di browser ini. Halaman pembayaran tidak pernah melihatnya."
+        "cleanup": "Ekspor Instagram dan tanda pembersihan Anda tetap di browser ini. Halaman pembayaran tidak pernah melihatnya."
       },
       "havePurchase": "Sudah membeli? Masukkan kunci Anda",
       "close": "Tutup",
