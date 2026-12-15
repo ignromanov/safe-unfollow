@@ -1,4 +1,5 @@
 import type { CleanupMarkState } from '@/lib/cleanup/marks-db';
+import type { Marks7dBucket } from '@/lib/cleanup/telemetry-window';
 
 import { AnalyticsEvents } from './constants';
 import { trackBeacon } from './core';
@@ -7,7 +8,25 @@ import { enqueueEvent } from './queue';
 export type CleanupSessionCounts = Record<CleanupMarkState | 'later', number> & {
   fromQueue: number;
   fromList: number;
+  returnShown: number;
+  returnAnswered: number;
+  returnNoChange: number;
+  pacePrompt: number;
+  paceContinue: number;
 };
+
+/**
+ * What the visit knows beyond its counters. `undefined` means not measured and the property is
+ * left out, never sent as `0` or `false`: marks the browser could not read, an export that
+ * cannot tell the account's age.
+ */
+export interface CleanupVisitContext {
+  marks7d?: Marks7dBucket;
+  markedYesterday?: boolean;
+  isYoungAccount?: boolean;
+  inAppBrowser: boolean;
+  marksUnavailable: boolean;
+}
 
 /**
  * v1.9 Cleanup Queue emitters called only from lazy `/results` chunks.
@@ -21,7 +40,12 @@ export type CleanupSessionCounts = Record<CleanupMarkState | 'later', number> & 
  * ever enter either payload.
  */
 export const cleanupTelemetry = {
-  markSummary: (counts: CleanupSessionCounts, visitId: string, seq: number): void => {
+  markSummary: (
+    counts: CleanupSessionCounts,
+    visitId: string,
+    seq: number,
+    context: CleanupVisitContext
+  ): void => {
     trackBeacon(AnalyticsEvents.CLEANUP_MARK, {
       filter_session_id: visitId,
       seq,
@@ -34,6 +58,18 @@ export const cleanupTelemetry = {
       later: counts.later,
       from_queue: counts.fromQueue,
       from_list: counts.fromList,
+      return_shown: counts.returnShown,
+      return_answered: counts.returnAnswered,
+      return_no_change: counts.returnNoChange,
+      pace_prompt: counts.pacePrompt,
+      pace_continue: counts.paceContinue,
+      ...(context.marks7d === undefined ? {} : { marks_7d: context.marks7d }),
+      ...(context.markedYesterday === undefined
+        ? {}
+        : { marked_yesterday: context.markedYesterday }),
+      ...(context.isYoungAccount === undefined ? {} : { is_young_account: context.isYoungAccount }),
+      in_app_browser: context.inAppBrowser,
+      marks_unavailable: context.marksUnavailable,
     });
   },
 

@@ -705,6 +705,11 @@ describe('useCleanupQueue', () => {
       later: 1,
       fromQueue: 2,
       fromList: 1,
+      returnShown: 0,
+      returnAnswered: 0,
+      returnNoChange: 0,
+      pacePrompt: 0,
+      paceContinue: 0,
     });
     expect(typeof firstVisitId).toBe('string');
     expect(firstVisitId.length).toBeGreaterThan(0);
@@ -729,6 +734,11 @@ describe('useCleanupQueue', () => {
       later: 1,
       fromQueue: 2,
       fromList: 2,
+      returnShown: 0,
+      returnAnswered: 0,
+      returnNoChange: 0,
+      pacePrompt: 0,
+      paceContinue: 0,
     });
     expect(secondVisitId).toBe(firstVisitId);
     expect(secondSeq).toBe(1);
@@ -941,5 +951,195 @@ describe('useCleanupQueue', () => {
         writable: true,
       });
     }
+  });
+
+  describe('visit telemetry context', () => {
+    const NFB: AccountBadges[] = [
+      { username: 'tel_a', badges: { following: OLD_FOLLOW_BASE, notFollowingBack: true } },
+      { username: 'tel_b', badges: { following: OLD_FOLLOW_BASE + 100, notFollowingBack: true } },
+    ];
+
+    async function markDaysAgo(daysAgo: number, count = 1): Promise<void> {
+      const at = new Date();
+      at.setDate(at.getDate() - daysAgo);
+      at.setHours(12, 0, 0, 0);
+      vi.useFakeTimers({ toFake: ['Date'], now: at });
+      try {
+        for (let i = 0; i < count; i++) await marksDB.putMark(`old_${daysAgo}_${i}`, 'unfollowed');
+      } finally {
+        vi.useRealTimers();
+      }
+    }
+
+    function mount(
+      fileHash: string,
+      truncatedRelationshipFile: 'no-skew' | 'following' = 'no-skew'
+    ) {
+      return renderHook(() =>
+        useCleanupQueue({
+          fileHash,
+          enabled: true,
+          truncatedRelationshipFile,
+          dateZones: { following: 'utc' },
+        })
+      );
+    }
+
+    const pagehide = (): void => {
+      act(() => {
+        window.dispatchEvent(new Event('pagehide'));
+      });
+    };
+
+    it('sends nothing for a bare visit with no recent mark', async () => {
+      await seedTracked('tel-bare', NFB);
+      const { result, unmount } = mount('tel-bare');
+      await waitFor(() => expect(result.current.isReady).toBe(true));
+
+      pagehide();
+      unmount();
+
+      expect(mocks.markSummary).not.toHaveBeenCalled();
+    });
+
+    it('sends once, without activity, when a mark from 3 days ago is held', async () => {
+      await seedTracked('tel-recent', NFB);
+      await markDaysAgo(3);
+      const { result, unmount } = mount('tel-recent');
+      await waitFor(() => expect(result.current.isReady).toBe(true));
+
+      pagehide();
+      pagehide();
+      unmount();
+
+      expect(mocks.markSummary).toHaveBeenCalledTimes(1);
+      const [counts, , seq, context] = mocks.markSummary.mock.calls[0]!;
+      expect(seq).toBe(0);
+      expect(counts.unfollowed).toBe(0);
+      expect(context).toMatchObject({
+        marks7d: '1-4',
+        markedYesterday: false,
+        marksUnavailable: false,
+        inAppBrowser: false,
+      });
+    });
+
+    it('reports marked_yesterday, fixed when the visit starts, and buckets the window', async () => {
+      await seedTracked('tel-yesterday', NFB);
+      await markDaysAgo(1, 5);
+      await markDaysAgo(6, 1);
+      await markDaysAgo(7, 40);
+      const { result } = mount('tel-yesterday');
+      await waitFor(() => expect(result.current.isReady).toBe(true));
+
+      pagehide();
+
+      const context = mocks.markSummary.mock.calls[0]![3];
+      expect(context.markedYesterday).toBe(true);
+      expect(context.marks7d).toBe('5-19');
+    });
+
+    it('does not count a mark from the eighth day back, and sends nothing for it alone', async () => {
+      await seedTracked('tel-eighth', NFB);
+      await markDaysAgo(7, 3);
+      const { result, unmount } = mount('tel-eighth');
+      await waitFor(() => expect(result.current.isReady).toBe(true));
+
+      pagehide();
+      unmount();
+
+      expect(mocks.markSummary).not.toHaveBeenCalled();
+    });
+
+    it('leaves marks_7d and marked_yesterday out when the marks cannot be read', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      vi.spyOn(marksDB, 'getAllMarks').mockRejectedValue(new Error('storage refused'));
+      await seedTracked('tel-unavailable', NFB);
+      const { result } = mount('tel-unavailable');
+      await waitFor(() => expect(result.current.isReady).toBe(true));
+
+      await act(async () => {
+        await result.current.applyAction('tel_a', 'later', 'queue');
+      });
+      pagehide();
+
+      const context = mocks.markSummary.mock.calls[0]![3];
+      expect(context.marksUnavailable).toBe(true);
+      expect(context.marks7d).toBeUndefined();
+      expect(context.markedYesterday).toBeUndefined();
+    });
+
+    it('sends is_young_account only when the export can tell the age', async () => {
+      await seedTracked('tel-age-known', NFB);
+      const known = mount('tel-age-known');
+      await waitFor(() => expect(known.result.current.isReady).toBe(true));
+      await act(async () => {
+        await known.result.current.applyAction('tel_a', 'later', 'queue');
+      });
+      pagehide();
+      expect(mocks.markSummary.mock.calls[0]![3].isYoungAccount).toBe(false);
+      known.unmount();
+      mocks.markSummary.mockClear();
+
+      await seedTracked('tel-age-unknown', NFB);
+      const unknown = mount('tel-age-unknown', 'following');
+      await waitFor(() => expect(unknown.result.current.isReady).toBe(true));
+      await act(async () => {
+        await unknown.result.current.applyAction('tel_a', 'later', 'queue');
+      });
+      pagehide();
+      expect(mocks.markSummary.mock.calls[0]![3].isYoungAccount).toBeUndefined();
+    });
+
+    it('counts the return sheet: shown, answered, and nothing changed', async () => {
+      await seedTracked('tel-return', NFB);
+      const { result } = mount('tel-return');
+      await waitFor(() => expect(result.current.isReady).toBe(true));
+
+      act(() => {
+        result.current.notifyProfileOpened('tel_a', 'queue');
+        window.dispatchEvent(new Event('blur'));
+        window.dispatchEvent(new Event('focus'));
+      });
+      expect(result.current.pendingReturn).not.toBeNull();
+      await act(async () => {
+        await result.current.applyAction('tel_a', 'kept', 'queue');
+      });
+
+      act(() => {
+        result.current.notifyProfileOpened('tel_b', 'queue');
+        window.dispatchEvent(new Event('blur'));
+        window.dispatchEvent(new Event('focus'));
+      });
+      expect(result.current.pendingReturn).not.toBeNull();
+      act(() => {
+        result.current.dismissReturn();
+      });
+      // Dismissing with no sheet open is not an answer.
+      act(() => {
+        result.current.dismissReturn();
+      });
+      pagehide();
+
+      const counts = mocks.markSummary.mock.calls[0]![0];
+      expect(counts).toMatchObject({ returnShown: 2, returnAnswered: 1, returnNoChange: 1 });
+    });
+
+    it('counts the pace dialog shown once and continue pressed', async () => {
+      mocks.isUnlocked = true;
+      await seedTracked('tel-pace', NFB);
+      await markDaysAgo(0, 40);
+      const { result } = mount('tel-pace');
+      await waitFor(() => expect(result.current.isReady).toBe(true));
+      await waitFor(() => expect(result.current.quota.isAtOrAbovePace).toBe(true));
+
+      act(() => {
+        result.current.confirmAbovePace();
+      });
+      pagehide();
+
+      const counts = mocks.markSummary.mock.calls[0]![0];
+      expect(counts).toMatchObject({ pacePrompt: 1, paceContinue: 1 });
+    });
   });
 });

@@ -14,6 +14,11 @@ import { QUEUE_RELATION, type CleanupRelation } from '@/lib/cleanup/actions';
 import { whenNoDialogOpen } from '@/lib/cleanup/dialog-wait';
 import { isEmbeddedInAppBrowser, isIOSDevice } from '@/lib/cleanup/platform-notices';
 import {
+  bucketMarks7d,
+  countMarksInLastDays,
+  hasMarkOnPreviousDay,
+} from '@/lib/cleanup/telemetry-window';
+import {
   computeDailyQuotaSnapshot,
   countActionsToday,
   isQuotaAction,
@@ -184,6 +189,11 @@ function freshSessionCounts(): CleanupSessionCounts {
     later: 0,
     fromQueue: 0,
     fromList: 0,
+    returnShown: 0,
+    returnAnswered: 0,
+    returnNoChange: 0,
+    pacePrompt: 0,
+    paceContinue: 0,
   };
 }
 
@@ -400,10 +410,33 @@ function recordSessionAction(
   else counts.fromList += 1;
 }
 
-function flushSignature(counts: CleanupSessionCounts): string {
-  return [...CLEANUP_MARK_STATES, 'later', 'fromQueue', 'fromList']
-    .map(key => counts[key as keyof CleanupSessionCounts])
+function flushSignature(counts: CleanupSessionCounts, marks7d: string | undefined): string {
+  return [
+    ...CLEANUP_MARK_STATES,
+    'later',
+    'fromQueue',
+    'fromList',
+    'returnShown',
+    'returnAnswered',
+    'returnNoChange',
+    'pacePrompt',
+    'paceContinue',
+  ]
+    .map(key => String(counts[key as keyof CleanupSessionCounts]))
+    .concat(marks7d ?? '-')
     .join(':');
+}
+
+function hasVisitActivity(counts: CleanupSessionCounts): boolean {
+  return (
+    CLEANUP_MARK_STATES.reduce((sum, state) => sum + counts[state], counts.later) +
+      counts.returnShown +
+      counts.returnAnswered +
+      counts.returnNoChange +
+      counts.pacePrompt +
+      counts.paceContinue >
+    0
+  );
 }
 
 export function useCleanupQueue({
@@ -464,6 +497,11 @@ export function useCleanupQueue({
   const lastFlushSigRef = useRef<string | null>(null);
   const startedAtRef = useRef<number>(Date.now());
   const lastHiddenFlushAtRef = useRef<number | null>(null);
+  const marksLoadedRef = useRef(false);
+  const marksUnavailableRef = useRef(false);
+  // Read once when the marks load; a mark made later in the visit does not move it.
+  const markedYesterdayRef = useRef<boolean | undefined>(undefined);
+  const paceShownRef = useRef(false);
 
   const hasFollowingZone = dateZones?.following !== undefined;
   const effectiveEarliestFollow = hasFollowingZone ? earliestFollowSeconds : null;
@@ -685,6 +723,7 @@ export function useCleanupQueue({
     }
 
     let cancelled = false;
+    marksLoadedRef.current = false;
     setIsReady(false);
     setLaterWeights(new Map());
     setLastMarkedUsername(null);
@@ -696,6 +735,11 @@ export function useCleanupQueue({
       .then(loaded => {
         if (cancelled) return;
         marksRef.current = loaded.marks;
+        marksUnavailableRef.current = loaded.marksUnavailable;
+        markedYesterdayRef.current = loaded.marksUnavailable
+          ? undefined
+          : hasMarkOnPreviousDay(loaded.marks, Date.now());
+        marksLoadedRef.current = true;
         knownIndicesRef.current = loaded.knownIndices;
         readerRef.current = loaded.reader;
 
@@ -732,10 +776,14 @@ export function useCleanupQueue({
 
   const flushMarkSummary = useCallback((checkpoint: boolean) => {
     const counts = sessionCountsRef.current;
-    const total = CLEANUP_MARK_STATES.reduce((sum, state) => sum + counts[state], counts.later);
-    if (total === 0) return;
-
     const now = Date.now();
+    const marks7d =
+      marksLoadedRef.current && !marksUnavailableRef.current
+        ? bucketMarks7d(countMarksInLastDays(marksRef.current, now, 7))
+        : undefined;
+    // Activity, or a mark held from the last seven days; a bare visit sends nothing.
+    if (!hasVisitActivity(counts) && (marks7d === undefined || marks7d === '0')) return;
+
     if (checkpoint) {
       const sinceStart = now - startedAtRef.current;
       const sinceLast =
@@ -746,14 +794,22 @@ export function useCleanupQueue({
       lastHiddenFlushAtRef.current = now;
     }
 
-    const sig = flushSignature(counts);
+    const sig = flushSignature(counts, marks7d);
     if (sig === lastFlushSigRef.current) return;
     lastFlushSigRef.current = sig;
 
     cleanupTelemetry.markSummary(
       { ...counts },
       visitIdRef.current || currentFilterSessionId(),
-      flushSeqRef.current++
+      flushSeqRef.current++,
+      {
+        marks7d,
+        markedYesterday: marks7d === undefined ? undefined : markedYesterdayRef.current,
+        isYoungAccount: isAgeKnownRef.current ? isYoungAccountRef.current : undefined,
+        inAppBrowser:
+          typeof navigator !== 'undefined' && isEmbeddedInAppBrowser(navigator.userAgent ?? ''),
+        marksUnavailable: marksUnavailableRef.current,
+      }
     );
   }, []);
 
@@ -769,6 +825,7 @@ export function useCleanupQueue({
     lastFlushSigRef.current = null;
     startedAtRef.current = Date.now();
     lastHiddenFlushAtRef.current = null;
+    paceShownRef.current = false;
 
     const triggerPendingReturn = (): void => {
       const armed = armedReturnRef.current;
@@ -901,7 +958,28 @@ export function useCleanupQueue({
     []
   );
 
+  // Counted once per question: the return sheet opening, and the pace dialog appearing (the
+  // same conditions CleanupQueueCard uses to render it).
+  useEffect(() => {
+    if (pendingReturn !== null) sessionCountsRef.current.returnShown += 1;
+  }, [pendingReturn]);
+
+  const paceDialogShown =
+    isActive &&
+    isReady &&
+    queueTotal > 0 &&
+    currentCandidate !== null &&
+    !stoppedForToday &&
+    quota.isPro &&
+    quota.isAtOrAbovePace &&
+    !paceConfirmedToday;
+  useEffect(() => {
+    if (paceDialogShown && !paceShownRef.current) sessionCountsRef.current.pacePrompt += 1;
+    paceShownRef.current = paceDialogShown;
+  }, [paceDialogShown]);
+
   const dismissReturn = useCallback(() => {
+    if (pendingReturnRef.current !== null) sessionCountsRef.current.returnNoChange += 1;
     armedReturnRef.current = null;
     cancelReturnWaitRef.current?.();
     cancelReturnWaitRef.current = null;
@@ -930,7 +1008,9 @@ export function useCleanupQueue({
       }
 
       setSaveFailed(false);
+      const answersReturn = pendingReturnRef.current !== null;
       const settleReturn = (): void => {
+        if (answersReturn) sessionCountsRef.current.returnAnswered += 1;
         if (armedReturnRef.current?.username === normalized) {
           armedReturnRef.current = null;
         }
@@ -988,6 +1068,7 @@ export function useCleanupQueue({
     confirmedAbovePaceDayRef.current = todayKey;
     writeStorageItem(ABOVE_PACE_DAY_KEY, todayKey);
     setPaceConfirmedToday(true);
+    sessionCountsRef.current.paceContinue += 1;
   }, []);
 
   const undoMark = useCallback(

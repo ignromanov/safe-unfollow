@@ -9,6 +9,23 @@ import { analytics } from '@/lib/stats/events';
 import { enqueueEvent } from '@/lib/stats/queue';
 import { cleanupTelemetry } from '@/lib/stats/cleanup-events';
 
+const ZERO_COUNTS = {
+  unfollowed: 0,
+  removed: 0,
+  followed: 0,
+  blocked: 0,
+  kept: 0,
+  gone: 0,
+  later: 0,
+  fromQueue: 0,
+  fromList: 0,
+  returnShown: 0,
+  returnAnswered: 0,
+  returnNoChange: 0,
+  pacePrompt: 0,
+  paceContinue: 0,
+};
+
 describe('cleanupTelemetry', () => {
   afterEach(() => {
     vi.clearAllMocks();
@@ -26,9 +43,21 @@ describe('cleanupTelemetry', () => {
         later: 2,
         fromQueue: 9,
         fromList: 4,
+        returnShown: 3,
+        returnAnswered: 2,
+        returnNoChange: 1,
+        pacePrompt: 1,
+        paceContinue: 1,
       },
       'visit-42',
-      2
+      2,
+      {
+        marks7d: '20-49',
+        markedYesterday: true,
+        isYoungAccount: false,
+        inAppBrowser: true,
+        marksUnavailable: false,
+      }
     );
 
     expect(trackBeacon).toHaveBeenCalledTimes(1);
@@ -44,7 +73,44 @@ describe('cleanupTelemetry', () => {
       later: 2,
       from_queue: 9,
       from_list: 4,
+      return_shown: 3,
+      return_answered: 2,
+      return_no_change: 1,
+      pace_prompt: 1,
+      pace_continue: 1,
+      marks_7d: '20-49',
+      marked_yesterday: true,
+      is_young_account: false,
+      in_app_browser: true,
+      marks_unavailable: false,
     });
+  });
+
+  it('leaves out marks_7d, marked_yesterday and is_young_account when they are unknown', () => {
+    cleanupTelemetry.markSummary(ZERO_COUNTS, 'visit-1', 0, {
+      inAppBrowser: false,
+      marksUnavailable: true,
+    });
+
+    const payload = vi.mocked(trackBeacon).mock.calls[0]![1] as Record<string, unknown>;
+    expect(payload).not.toHaveProperty('marks_7d');
+    expect(payload).not.toHaveProperty('marked_yesterday');
+    expect(payload).not.toHaveProperty('is_young_account');
+    expect(payload.marks_unavailable).toBe(true);
+    expect(payload.in_app_browser).toBe(false);
+  });
+
+  it('keeps marked_yesterday false when it was measured and no mark carries yesterday', () => {
+    cleanupTelemetry.markSummary(ZERO_COUNTS, 'visit-1', 0, {
+      marks7d: '0',
+      markedYesterday: false,
+      inAppBrowser: false,
+      marksUnavailable: false,
+    });
+
+    const payload = vi.mocked(trackBeacon).mock.calls[0]![1] as Record<string, unknown>;
+    expect(payload.marks_7d).toBe('0');
+    expect(payload.marked_yesterday).toBe(false);
   });
 
   it('queues cleanup_quota_reached via enqueueEvent with is_young_account boolean', () => {
