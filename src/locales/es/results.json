@@ -190,7 +190,12 @@
   },
   "export": {
     "trigger": "Exportar",
-    "freeHint": "Gratis: las primeras {{rows}} cuentas, en cualquier formato",
+    "scope": {
+      "inFile": "{{rows}} de {{total}} de esta lista",
+      "free": "Gratis",
+      "pro": "Pro",
+      "more": "{{rest}} más con Pro"
+    },
     "license": {
       "title": "Activar Pro en este navegador",
       "activating": "Activando…",
@@ -267,7 +272,6 @@
       "download": "Descargar",
       "downloadSample": "Descargar las primeras {{rows}} gratis",
       "upgrade": "Obtener la exportación completa con Pro",
-      "sampleNote": "Gratis: las primeras {{rows}} de {{count}} cuentas. Con Pro: las {{count}} cuentas.",
       "savedSampleBody": "{{filename}}: las primeras {{rows}} de {{total}} cuentas."
     },
     "report": {

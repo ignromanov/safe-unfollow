@@ -190,7 +190,12 @@
   },
   "export": {
     "trigger": "エクスポート",
-    "freeHint": "無料：どの形式でも最初の{{rows}}件",
+    "scope": {
+      "inFile": "このリストの{{total}}件中{{rows}}件",
+      "free": "無料",
+      "pro": "Pro",
+      "more": "Proならさらに{{rest}}件"
+    },
     "license": {
       "title": "このブラウザで Pro を有効にする",
       "activating": "有効にしています…",
@@ -267,7 +272,6 @@
       "download": "ダウンロード",
       "downloadSample": "最初の{{rows}}件を無料でダウンロード",
       "upgrade": "Proで完全版のエクスポートを入手",
-      "sampleNote": "無料：{{count}}件のうち最初の{{rows}}件。Proなら全{{count}}件。",
       "savedSampleBody": "{{filename}} — {{total}}件のうち最初の{{rows}}件。"
     },
     "report": {

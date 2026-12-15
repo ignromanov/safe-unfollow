@@ -69,6 +69,12 @@ const sampleLabel = d.downloadSample.replace('{{rows}}', String(FREE_EXPORT_ROWS
 const downloadButton = () => screen.getByRole('button', { name: d.download });
 const sampleButton = () => screen.getByRole('button', { name: sampleLabel });
 const upgradeButton = () => screen.getByRole('button', { name: d.upgrade });
+const scope = resultsEN.export.scope;
+const scopeLine = (rows: number, total: number) =>
+  scope.inFile
+    .replace('{{rows}}', rows.toLocaleString('en'))
+    .replace('{{total}}', total.toLocaleString('en'));
+const moreLine = (rest: number) => scope.more.replace('{{rest}}', rest.toLocaleString('en'));
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -90,6 +96,7 @@ const defaultProps = {
   searchApplied: false,
   mode: 'pro' as const,
   onUpgrade: vi.fn(),
+  onUpgradeFromReceipt: vi.fn(),
 };
 
 describe('ExportDialog', () => {
@@ -103,6 +110,35 @@ describe('ExportDialog', () => {
   // DialogTitles — ambiguous \`aria-labelledby\` (GH#140), and visibly a stale
   // headline over the screen that replaced it. The header is the state now, and
   // this is the assertion that keeps it that way.
+  // The close button's clearance (`pe-8`) sat on the whole header, so the scope bar
+  // stopped 32px short of the format cards under it (owner device check, 2026-12-15).
+  it('should reserve the close-button clearance on the title only, not on the scope bar', () => {
+    render(<ExportDialog {...defaultProps} />);
+
+    const title = screen.getByRole('heading');
+    expect(title.className).toMatch(/\bpe-8\b/);
+    expect(title.parentElement?.className ?? '').not.toMatch(/\bpe-\d/);
+  });
+
+  it('should reserve it on the title only in the small-view header', () => {
+    render(<ExportDialog {...defaultProps} mode="small" />);
+
+    const title = screen.getByRole('heading');
+    expect(title.className).toMatch(/\bpe-8\b/);
+    expect(title.parentElement?.className ?? '').not.toMatch(/\bpe-\d/);
+  });
+
+  it('should reserve it on the title only in the receipt header', async () => {
+    const user = userEvent.setup();
+    render(<ExportDialog {...defaultProps} />);
+
+    await choose(user, csv);
+
+    const title = await screen.findByRole('heading', { name: d.savedTitle });
+    expect(title.className).toMatch(/\bpe-8\b/);
+    expect(title.parentElement?.className ?? '').not.toMatch(/\bpe-\d/);
+  });
+
   describe('one title per state', () => {
     it('should show only the format question while idle', () => {
       render(<ExportDialog {...defaultProps} />);
@@ -231,11 +267,13 @@ describe('ExportDialog', () => {
       expect(proTelemetry.exportFormatSelect).toHaveBeenCalledWith('json', true);
     });
 
-    it('should describe the list it exports', () => {
+    it('should describe the list it exports, whole', () => {
       render(<ExportDialog {...defaultProps} rowCount={1500} />);
 
       // Formatted for the locale: "1500 accounts" read raw on the one dialog a buyer opens.
-      expect(screen.getByText(d.rowCount.replace('{{count}}', '1,500'))).toBeInTheDocument();
+      expect(screen.getByText(scopeLine(1500, 1500))).toBeInTheDocument();
+      expect(screen.getByText(resultsEN.export.scope.pro)).toBeInTheDocument();
+      expect(screen.queryByText(/more with Pro/)).not.toBeInTheDocument();
     });
   });
 
@@ -254,13 +292,15 @@ describe('ExportDialog', () => {
     });
 
     it('should say what the free file holds before the click', () => {
-      render(<ExportDialog {...free} />);
+      render(<ExportDialog {...free} rowCount={1284} />);
 
-      expect(
-        screen.getByText(
-          d.sampleNote.replace('{{rows}}', String(FREE_EXPORT_ROWS)).replace('{{count}}', '42')
-        )
-      ).toBeInTheDocument();
+      expect(screen.getByText(scopeLine(FREE_EXPORT_ROWS, 1284))).toBeInTheDocument();
+      expect(screen.getByText(resultsEN.export.scope.free)).toBeInTheDocument();
+      expect(screen.getByText(moreLine(1274))).toBeInTheDocument();
+      // The scope is the dialog's description: a screen reader hears it with the title.
+      expect(screen.getByRole('dialog')).toHaveAccessibleDescription(
+        expect.stringContaining(scopeLine(FREE_EXPORT_ROWS, 1284))
+      );
     });
 
     it.each([
@@ -295,7 +335,7 @@ describe('ExportDialog', () => {
       expect(vi.mocked(downloadBlob).mock.calls[0][1]).toMatch(/-sample\.html$/);
     });
 
-    it('should name the sample on its receipt and never open the Pro sheet by itself', async () => {
+    it('should name the sample on its receipt and open nothing by itself', async () => {
       const user = userEvent.setup();
       render(<ExportDialog {...free} />);
 
@@ -303,9 +343,42 @@ describe('ExportDialog', () => {
 
       expect(await screen.findByText(d.savedTitle)).toBeInTheDocument();
       expect(screen.getByText(/the first 10 of 42 accounts/)).toBeInTheDocument();
+      expect(screen.getByText(scopeLine(FREE_EXPORT_ROWS, 42))).toBeInTheDocument();
+      // v1.8 design §5.2: the Pro sheet never opens by itself after a free download.
       expect(free.onUpgrade).not.toHaveBeenCalled();
-      // Offered, not opened: the reader can still ask for the whole file from here.
-      expect(upgradeButton()).toBeInTheDocument();
+      expect(free.onUpgradeFromReceipt).not.toHaveBeenCalled();
+    });
+
+    it('should lead a sample receipt with the whole list, and not offer the same ten again', async () => {
+      const user = userEvent.setup();
+      render(<ExportDialog {...free} />);
+
+      await choose(user, csv);
+      await screen.findByText(d.savedTitle);
+
+      const buttons = screen.getAllByRole('button');
+      expect(screen.queryByRole('button', { name: d.again })).not.toBeInTheDocument();
+      expect(buttons.indexOf(upgradeButton())).toBeLessThan(
+        buttons.indexOf(screen.getByRole('button', { name: d.done }))
+      );
+      expect(upgradeButton().className).toMatch(/(^|\s)bg-primary(\s|$)/);
+
+      // The receipt's button is told apart from the chooser's (E01, `after_save`).
+      await user.click(upgradeButton());
+      expect(free.onUpgradeFromReceipt).toHaveBeenCalledTimes(1);
+      expect(free.onUpgrade).not.toHaveBeenCalled();
+    });
+
+    it('should go back to the choice when a purchase unlocks it under the receipt', async () => {
+      const user = userEvent.setup();
+      const { rerender } = render(<ExportDialog {...free} />);
+
+      await choose(user, csv);
+      await screen.findByText(d.savedTitle);
+      rerender(<ExportDialog {...free} mode="pro" />);
+
+      expect(await screen.findByRole('button', { name: d.download })).toBeInTheDocument();
+      expect(screen.getByText(scopeLine(42, 42))).toBeInTheDocument();
     });
 
     it('should hand the chosen format to the Pro sheet, and build nothing', async () => {

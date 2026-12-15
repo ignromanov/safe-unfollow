@@ -21,16 +21,19 @@ vi.mock('@/hooks/useProExport', () => ({
     resetCheckout: hook.resetCheckout,
   }),
 }));
-vi.mock('@/lib/stats', () => ({ analytics: { paywallView: vi.fn(), paywallDismiss: vi.fn() } }));
 vi.mock('@/lib/stats/pro-events', () => ({
   SOON_FEATURES: ['suggestions', 'smart_lists', 'date_sort'],
-  proTelemetry: { featureInterest: vi.fn(), planSelect: vi.fn() },
+  proTelemetry: {
+    featureInterest: vi.fn(),
+    planSelect: vi.fn(),
+    paywallView: vi.fn(),
+    paywallDismiss: vi.fn(),
+  },
 }));
 
 import { ProSheet, type ProSheetProps } from '@/components/pro/ProSheet';
 import { formatPassPrice } from '@/lib/export/pro-plans';
 import { SUPPORT_EMAIL } from '@/lib/export/support-email';
-import { analytics } from '@/lib/stats';
 import { proTelemetry } from '@/lib/stats/pro-events';
 
 const S = commonEN.pro.sheet;
@@ -160,7 +163,7 @@ describe('ProSheet', () => {
     expect(vi.mocked(proTelemetry.planSelect)).toHaveBeenCalledWith('month');
 
     await user.click(screen.getByRole('button', { name: PAY }));
-    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'month', 'export', 8930);
+    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'month', 'export', 8930, undefined);
   });
 
   // Review Focus 1: from the header there is no list, so no row count anywhere.
@@ -170,16 +173,26 @@ describe('ProSheet', () => {
 
     await user.click(screen.getByRole('button', { name: PAY }));
 
-    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'year', 'header', undefined);
-    expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledWith('en', 'header', undefined);
+    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'year', 'header', undefined, undefined);
+    expect(vi.mocked(proTelemetry.paywallView)).toHaveBeenCalledWith(
+      'en',
+      'header',
+      undefined,
+      undefined
+    );
   });
 
   it('counts one view per opening', () => {
     const { rerender, props } = renderSheet({ source: 'ads' });
     rerender(<ProSheet {...props} />);
 
-    expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledWith('en', 'ads', undefined);
+    expect(vi.mocked(proTelemetry.paywallView)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(proTelemetry.paywallView)).toHaveBeenCalledWith(
+      'en',
+      'ads',
+      undefined,
+      undefined
+    );
   });
 
   it('acknowledges the press while checkout opens, and says the export stays here', () => {
@@ -223,9 +236,35 @@ describe('ProSheet', () => {
 
     await user.click(screen.getByRole('button', { name: S.close }));
 
-    expect(vi.mocked(analytics.paywallDismiss)).toHaveBeenCalledWith('en', 'export', 42);
+    expect(vi.mocked(proTelemetry.paywallDismiss)).toHaveBeenCalledWith(
+      'en',
+      'export',
+      42,
+      undefined
+    );
     expect(hook.resetCheckout).toHaveBeenCalled();
     expect(props.onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  // Opened from the free receipt (E01): counted apart, and only then.
+  it('marks a view and a dismissal opened from the receipt', async () => {
+    const user = userEvent.setup();
+    renderSheet({ source: 'export', rowCount: 42, afterSave: true });
+
+    await user.click(screen.getByRole('button', { name: S.close }));
+
+    expect(vi.mocked(proTelemetry.paywallView)).toHaveBeenCalledWith('en', 'export', 42, true);
+    expect(vi.mocked(proTelemetry.paywallDismiss)).toHaveBeenCalledWith('en', 'export', 42, true);
+  });
+
+  // Without it the receipt button's views could be counted and its payments could not.
+  it('hands the same mark to a checkout begun in that sheet', async () => {
+    const user = userEvent.setup();
+    renderSheet({ source: 'export', rowCount: 42, afterSave: true });
+
+    await user.click(screen.getByRole('button', { name: PAY }));
+
+    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'year', 'export', 42, true);
   });
 
   // Review Focus 3: entering a key is a purchase path, not a refusal.
@@ -236,7 +275,7 @@ describe('ProSheet', () => {
     await user.click(screen.getByRole('button', { name: S.havePurchase }));
 
     expect(props.onManualEntry).toHaveBeenCalled();
-    expect(vi.mocked(analytics.paywallDismiss)).not.toHaveBeenCalled();
+    expect(vi.mocked(proTelemetry.paywallDismiss)).not.toHaveBeenCalled();
   });
 
   it('shows no date, countdown or struck-through price', () => {

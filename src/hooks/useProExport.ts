@@ -16,7 +16,7 @@ import {
 } from '@/lib/export/unlock';
 import type { PassPlan, ProSheetSource } from '@/lib/export/pro-plans';
 import { rememberCheckoutSource } from '@/lib/pro/checkout-source';
-import { analytics } from '@/lib/stats';
+import { proTelemetry } from '@/lib/stats/pro-events';
 
 /**
  * What the checkout control is doing, as something it can be asked.
@@ -44,7 +44,8 @@ export interface UseProExportResult {
     locale: string,
     plan: PassPlan,
     source: ProSheetSource,
-    rowCount?: number
+    rowCount?: number,
+    afterSave?: true
   ) => void;
   /** Returns the control to `idle` — for a modal that closed and may reopen. */
   resetCheckout: () => void;
@@ -124,7 +125,8 @@ export function useProExport(): UseProExportResult {
     locale: string,
     plan: PassPlan,
     source: ProSheetSource,
-    rowCount?: number
+    rowCount?: number,
+    afterSave?: true
   ): void => {
     if (isOpeningRef.current) return;
 
@@ -147,7 +149,7 @@ export function useProExport(): UseProExportResult {
 
     // After the guard, never before: an event reporting a checkout that never
     // started would inflate the only funnel step we can act on.
-    analytics.checkoutStart(locale, source, plan, rowCount);
+    proTelemetry.checkoutStart(locale, source, plan, rowCount, afterSave);
     rememberCheckoutSource(source);
 
     timeoutRef.current = window.setTimeout(() => {

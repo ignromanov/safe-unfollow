@@ -10,7 +10,13 @@ import type { ProSheetSource } from '@/lib/export/pro-plans';
  * its parent's, so a page that asks on mount would otherwise ask nobody.
  */
 export type ProSheetRequest =
-  | { kind: 'sheet'; source: ProSheetSource; rowCount?: number; dailyLimit?: number }
+  | {
+      kind: 'sheet';
+      source: ProSheetSource;
+      rowCount?: number;
+      dailyLimit?: number;
+      afterSave?: true;
+    }
   | { kind: 'status' };
 
 let opener: ((request: ProSheetRequest) => void) | null = null;
@@ -29,7 +35,8 @@ export function registerProSheetOpener(open: (request: ProSheetRequest) => void)
   };
 }
 
-function request(next: ProSheetRequest): void {
+/** Hands a request to the mount, or parks it until one registers. */
+export function requestProSheet(next: ProSheetRequest): void {
   if (opener === null) pending = next;
   else opener(next);
 }
@@ -39,12 +46,12 @@ export function openProSheet(source: ProSheetSource, rowCount?: number, dailyLim
   const next: ProSheetRequest = { kind: 'sheet', source };
   if (rowCount !== undefined) next.rowCount = rowCount;
   if (dailyLimit !== undefined) next.dailyLimit = dailyLimit;
-  request(next);
+  requestProSheet(next);
 }
 
 /** Opens the status dialog a Pro owner meets instead of the sheet. */
 export function openProStatus(): void {
-  request({ kind: 'status' });
+  requestProSheet({ kind: 'status' });
 }
 
 const failureListeners = new Set<(request: ProSheetRequest) => void>();

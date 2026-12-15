@@ -190,7 +190,12 @@
   },
   "export": {
     "trigger": "Экспорт",
-    "freeHint": "Бесплатно — первые {{rows}} аккаунтов в любом формате",
+    "scope": {
+      "inFile": "{{rows}} из {{total}} в этом списке",
+      "free": "Бесплатно",
+      "pro": "Pro",
+      "more": "Ещё {{rest}} — с Pro"
+    },
     "license": {
       "title": "Включить Pro в этом браузере",
       "activating": "Включаем…",
@@ -267,7 +272,6 @@
       "download": "Скачать",
       "downloadSample": "Скачать первые {{rows}} бесплатно",
       "upgrade": "Получить полный экспорт с Pro",
-      "sampleNote": "Бесплатно — первые {{rows}} аккаунтов из {{count}}. С Pro — все {{count}}.",
       "savedSampleBody": "{{filename}} — первые {{rows}} аккаунтов из {{total}}."
     },
     "report": {

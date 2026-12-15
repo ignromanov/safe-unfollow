@@ -6,6 +6,7 @@ import {
   registerProSheetOpener,
   resetProSheetOpener,
 } from '@/lib/pro/pro-sheet-opener';
+import { openProSheetFromReceipt } from '@/lib/pro/pro-sheet-receipt';
 
 describe('pro-sheet-opener', () => {
   afterEach(() => {
@@ -37,6 +38,20 @@ describe('pro-sheet-opener', () => {
     openProSheet('quota', undefined, 5);
 
     expect(open).toHaveBeenCalledWith({ kind: 'sheet', source: 'quota', dailyLimit: 5 });
+  });
+
+  it('marks the opening from a free receipt, keeping the export source', () => {
+    const open = vi.fn();
+    registerProSheetOpener(open);
+
+    openProSheetFromReceipt(1284);
+
+    expect(open).toHaveBeenCalledWith({
+      kind: 'sheet',
+      source: 'export',
+      rowCount: 1284,
+      afterSave: true,
+    });
   });
 
   it('asks for the status dialog', () => {

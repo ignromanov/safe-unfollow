@@ -1,17 +1,16 @@
-import {
-  Check,
-  CircleAlert,
-  Download,
-  FileJson,
-  FileSpreadsheet,
-  FileText,
-  Loader2,
-} from 'lucide-react';
+import { CircleAlert, Download, FileJson, FileSpreadsheet, FileText, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BadgeKey } from '@/core/types';
 import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  EXPORT_ACTION_CLASS,
+  ExportReceiptActions,
+  SavedScreen,
+  UpgradeButton,
+} from '@/components/export/ExportReceipt';
+import { ExportScopeBar } from '@/components/export/ExportScopeBar';
 import { ExportSheet } from '@/components/export/ExportSheet';
 import { RevokedLicenseNotice, SupportMailtoLink } from '@/components/export/RevokedLicenseNotice';
 import { useExportWorker } from '@/hooks/useExportWorker';
@@ -59,6 +58,8 @@ export interface ExportDialogProps {
   mode: ExportDialogMode;
   /** "Full file — with Pro", carrying the format the reader had chosen. `free` only. */
   onUpgrade: (format: ExportFormat) => void;
+  /** The same, pressed on a free sample's receipt (E01): the caller marks it `afterSave`. */
+  onUpgradeFromReceipt: () => void;
 }
 
 /** Listed in this order, report first: only it carries the way back (`?from=report`). */
@@ -113,43 +114,6 @@ function BuildingScreen({ progress, total }: { progress: ExportProgress | null; 
 
       <p role="status" aria-live="polite" className="sr-only">
         {t('export.dialog.generating', { percent: toMilestonePercent(progress) })}
-      </p>
-    </div>
-  );
-}
-
-function SavedScreen({
-  filename,
-  sample,
-  total,
-}: {
-  filename: string;
-  sample: boolean;
-  total: number;
-}) {
-  const { t, i18n } = useTranslation('results');
-  return (
-    <div role="status" aria-live="polite" className="flex flex-col gap-3">
-      <DialogHeader className="text-start pe-8">
-        <DialogTitle className="flex items-center gap-2">
-          <Check className="h-5 w-5 shrink-0 text-success" aria-hidden="true" />
-          {t('export.dialog.savedTitle')}
-        </DialogTitle>
-        <DialogDescription className="break-words">
-          {sample
-            ? t('export.dialog.savedSampleBody', {
-                filename,
-                rows: FREE_EXPORT_ROWS,
-                total: total.toLocaleString(i18n.language),
-              })
-            : t('export.dialog.savedBody', {
-                filename,
-                total: total.toLocaleString(i18n.language),
-              })}
-        </DialogDescription>
-      </DialogHeader>
-      <p className="text-xs leading-normal text-muted-foreground">
-        {t('export.dialog.savedWhere')}
       </p>
     </div>
   );
@@ -219,17 +183,45 @@ function FormatChoice({ format, onChange, disabled, showCeiling, rowCount }: For
   );
 }
 
+/**
+ * A purchase made from the Pro sheet laid over a sample's receipt unlocks this dialog in
+ * place. The receipt of ten rows is then about a file the reader has outgrown: back to
+ * the choice, which now offers the whole list.
+ */
+function visibleReceipt<T extends { sample: boolean }>(
+  saved: T | null,
+  mode: ExportDialogMode
+): T | null {
+  if (!saved) return null;
+  return saved.sample && mode === 'pro' ? null : saved;
+}
+
 function ChoiceHeader({ mode, rowCount }: { mode: ExportDialogMode; rowCount: number }) {
   const { t, i18n } = useTranslation('results');
-  const count = rowCount.toLocaleString(i18n.language);
+  // Only the title clears the close button; the scope bar spans the full width,
+  // flush with the format cards below it.
   return (
-    <DialogHeader className="text-start pe-8">
-      <DialogTitle>{t('export.dialog.title')}</DialogTitle>
-      <DialogDescription>
-        {mode === 'free'
-          ? t('export.dialog.sampleNote', { rows: FREE_EXPORT_ROWS, count })
-          : t('export.dialog.rowCount', { count })}
-      </DialogDescription>
+    <DialogHeader className="text-start gap-4">
+      <DialogTitle className="pe-8">{t('export.dialog.title')}</DialogTitle>
+      {mode === 'small' ? (
+        // A short view is handed over whole: no rest to show, so no bar, only the count.
+        <DialogDescription>
+          {t('export.dialog.rowCount', { count: rowCount.toLocaleString(i18n.language) })}
+        </DialogDescription>
+      ) : (
+        // How much the file holds is said before the press, where the choice is made —
+        // not in a caption under the Export button (design-system/components/ExportTrigger).
+        // The bar is the description, so a screen reader hears it with the title.
+        <DialogDescription asChild>
+          <div>
+            <ExportScopeBar
+              rows={mode === 'free' ? FREE_EXPORT_ROWS : rowCount}
+              total={rowCount}
+              isPro={mode === 'pro'}
+            />
+          </div>
+        </DialogDescription>
+      )}
     </DialogHeader>
   );
 }
@@ -247,7 +239,7 @@ function DownloadButton({
   return (
     <Button
       size="lg"
-      className="min-h-12 gap-2 rounded-2xl font-bold"
+      className={`${EXPORT_ACTION_CLASS} gap-2`}
       disabled={pending}
       aria-busy={pending}
       onClick={onClick}
@@ -279,6 +271,7 @@ export function ExportDialog({
   searchApplied,
   mode,
   onUpgrade,
+  onUpgradeFromReceipt,
 }: ExportDialogProps) {
   const { t, i18n } = useTranslation('results');
   const { buildExport } = useExportWorker();
@@ -289,8 +282,9 @@ export function ExportDialog({
   const [progress, setProgress] = useState<ExportProgress | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
   const [isRevoked, setIsRevoked] = useState(false);
-  const [saved, setSaved] = useState<{ filename: string; sample: boolean } | null>(null);
+  const [savedFile, setSaved] = useState<{ filename: string; sample: boolean } | null>(null);
   const sampleLimit = mode === 'free' ? FREE_EXPORT_ROWS : null;
+  const saved = visibleReceipt(savedFile, mode);
 
   // The export stays usable while this runs: validate is bounded at 4s, and
   // blocking both buttons on it would leave a paying user staring at two
@@ -389,8 +383,8 @@ export function ExportDialog({
       else analytics.freeExportDownload(isSample, chosen);
       // Not onOpenChange(false). A blob download on iOS Safari can be silent, and 85%
       // of sessions are mobile — closing the dialog leaves the reader with no statement
-      // that a file exists at all. The Pro sheet does not follow a free file either
-      // (design §5.2): the offer stays one button away on the receipt.
+      // that a file exists at all. The Pro sheet never opens by itself here (v1.8 design
+      // §5.2): a sample's receipt leads with a button to it, and nothing more.
       setSaved({ filename: outputName, sample: isSample });
     } catch {
       // A failing export must not be silent — surface it and keep the dialog for a retry.
@@ -418,18 +412,6 @@ export function ExportDialog({
   const fileRows = sampleLimit ?? rowCount;
 
   const choosing = view === 'idle' || view === 'building';
-  const upgradeButton =
-    mode !== 'free' ? null : (
-      <Button
-        size="lg"
-        variant="outline"
-        className="min-h-12 rounded-2xl font-bold"
-        disabled={isPending}
-        onClick={handleUpgrade}
-      >
-        {t('export.dialog.upgrade')}
-      </Button>
-    );
 
   return (
     <ExportSheet open={open} onOpenChange={onOpenChange}>
@@ -477,33 +459,21 @@ export function ExportDialog({
               sample={mode === 'free'}
               onClick={() => void handleExport()}
             />
-            {upgradeButton}
+            {mode === 'free' ? (
+              <UpgradeButton variant="outline" disabled={isPending} onClick={handleUpgrade} />
+            ) : null}
           </>
         ) : null}
 
         {view === 'revoked' ? <SupportMailtoLink /> : null}
 
-        {view === 'saved' ? (
-          <>
-            {/* "Export again" is the whole point of having paid (design.md §4.4), so it is
-                the primary action and comes first. */}
-            <Button
-              size="lg"
-              className="min-h-12 rounded-2xl font-bold"
-              onClick={() => setSaved(null)}
-            >
-              {t('export.dialog.again')}
-            </Button>
-            {upgradeButton}
-            <Button
-              size="lg"
-              variant="outline"
-              className="min-h-12 rounded-2xl font-bold"
-              onClick={() => onOpenChange(false)}
-            >
-              {t('export.dialog.done')}
-            </Button>
-          </>
+        {saved !== null ? (
+          <ExportReceiptActions
+            sample={saved.sample}
+            onAgain={() => setSaved(null)}
+            onUpgrade={onUpgradeFromReceipt}
+            onDone={() => onOpenChange(false)}
+          />
         ) : null}
       </DialogFooter>
     </ExportSheet>
