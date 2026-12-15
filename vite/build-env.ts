@@ -43,6 +43,28 @@ export function scrubPreviewEnv(env: Env): void {
   }
 }
 
+/** The product id of each pass. Empty, that pass's pay button cannot open a checkout. */
+const PASS_ID_VARS = ['VITE_DODO_PRODUCT_MONTH', 'VITE_DODO_PRODUCT_YEAR'] as const;
+
+/**
+ * Stops a build that would sell passes it cannot open.
+ *
+ * With a checkout URL and no product id, `buildCheckoutUrl` returns null and the reader is told
+ * to check their connection. A live build throws. A test-mode build only warns: the `develop`
+ * preview leaves the year id out on purpose, so the failed state can be seen (operator,
+ * 2026-12-15). No checkout URL is not an error: such a build sells nothing.
+ */
+export function assertPassIds(env: Env, warn: (message: string) => void): void {
+  const checkout = env.VITE_DODO_CHECKOUT_URL?.trim();
+  if (!checkout) return;
+  const missing = PASS_ID_VARS.filter(name => !env[name]?.trim());
+  if (missing.length === 0) return;
+
+  const message = `VITE_DODO_CHECKOUT_URL is set, but these are empty: ${missing.join(', ')}. The pay button for those passes cannot work.`;
+  if (!checkout.startsWith('https://test.')) throw new Error(message);
+  warn(message);
+}
+
 /** Every ad unit's slot variable. A preview fills each one, or that unit renders nothing. */
 export const AD_SLOT_VARS = [
   'VITE_ADSENSE_SLOT_HOME',
