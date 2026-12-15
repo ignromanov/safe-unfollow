@@ -157,6 +157,10 @@ export function AnswerButton({
       aria-label={locked ? `${label} — ${t('cleanup.returnSheet.lockedHint')}` : undefined}
       className={cn(
         buttonVariants({ variant: 'outline', size }),
+        // A translated label may be longer than the button is wide: let it wrap inside the box
+        // (the base button is `whitespace-nowrap`) and grow the button rather than spill out.
+        'h-auto min-w-0 py-1.5 text-center leading-tight whitespace-normal text-balance sm:h-auto',
+        size === 'sm' ? 'min-h-11 sm:min-h-9' : size === 'lg' ? 'min-h-12' : 'min-h-11 sm:min-h-10',
         'text-foreground',
         locked
           ? 'pro-outline pro-run-twice border-[1.5px] text-muted-foreground shadow-none'

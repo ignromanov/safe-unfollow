@@ -1,0 +1,34 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+
+import { AnswerButton } from '@/components/cleanup/cleanup-ui';
+
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+
+describe('cleanup layout', () => {
+  it.each(['default', 'sm', 'lg'] as const)(
+    'an answer button of size %s wraps a long label instead of overflowing',
+    size => {
+      render(<AnswerButton action="gone" size={size} onClick={() => {}} />);
+      const button = screen.getByRole('button');
+      expect(button.className).toContain('whitespace-normal');
+      expect(button.className).toContain('h-auto');
+      expect(button.className).toContain('min-w-0');
+      expect(button.className).not.toContain('whitespace-nowrap');
+    }
+  );
+
+  it('the page wrappers add no horizontal padding of their own (Layout main already has px-4)', async () => {
+    const { readFileSync } = await import('node:fs');
+    for (const file of [
+      'src/pages/CleanupPage.tsx',
+      'src/components/cleanup/CleanupQueueSection.tsx',
+    ]) {
+      const src = readFileSync(file, 'utf8');
+      expect(src).toMatch(/mx-auto w-full max-w-xl[^"]*"/);
+      expect(src).not.toMatch(/max-w-xl[^"]*\bpx-4\b/);
+    }
+  });
+});

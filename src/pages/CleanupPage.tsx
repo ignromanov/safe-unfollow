@@ -16,7 +16,7 @@ export function Component() {
 
   if (!isClient) {
     return (
-      <div className="mx-auto w-full max-w-xl px-4 py-6 md:py-10">
+      <div className="mx-auto w-full max-w-xl py-6 md:py-10">
         <div aria-busy="true" className="h-[30rem] rounded-4xl border border-border bg-card" />
       </div>
     );
