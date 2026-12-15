@@ -308,6 +308,8 @@
   },
   "cleanup": {
     "disclosure": "SafeUnfollow.app entfolgt niemals für dich. Deine Markierungen bleiben in diesem Browser.",
+    "saveFailed": "Das konnte nicht in deinem Browser gespeichert werden. Versuch es noch einmal.",
+    "marksUnavailable": "Deine Markierungen können in diesem Browser nicht gelesen werden, daher wird dein Fortschritt nicht gespeichert.",
     "quota": {
       "usedOfPace": "{{used}} von {{pace}} heute",
       "freeLeft": "noch {{remaining}} kostenlos",
@@ -366,7 +368,7 @@
     },
     "notices": {
       "inAppBrowser": "Öffne diese Seite in Safari oder Chrome, damit Profillinks die Instagram-App öffnen. In diesem Fenster bleiben sie hier.",
-      "iosStorage": "Auf dem iPhone kann Safari von Websites gespeicherte Daten nach etwa 4 Wochen löschen. Passiert das, geht deine „Behalten“-Liste verloren.",
+      "iosStorage": "Auf dem iPhone kann Safari löschen, was diese Website gespeichert hat, wenn du sie 7 Tage lang nicht öffnest. Deine „Behalten“-Liste ginge dabei verloren.",
       "dismiss": "Hinweis schließen"
     },
     "listBar": {
@@ -386,10 +388,10 @@
       "hint": "Markierte Konten sind aus der Liste ausgeblendet. Wähle eine Markierung, um sie anzuzeigen."
     },
     "invite": {
-      "lead": "Geh die Konten, die dir nicht zurückfolgen, einzeln durch – in einem sicheren Tagestempo.",
+      "lead": "Geh die Konten, die dir nicht zurückfolgen, einzeln durch – im empfohlenen Tagestempo.",
       "progress": "{{processed}} von {{total}} geprüft",
-      "open": "Warteschlange öffnen",
-      "continue": "Warteschlange fortsetzen",
+      "open": "Aufräumliste öffnen",
+      "continue": "Aufräumliste fortsetzen",
       "askLabel": "Nach dem Öffnen eines Profils aus der Liste fragen, was ich getan habe",
       "askOffUntil": "Aus bis morgen"
     },

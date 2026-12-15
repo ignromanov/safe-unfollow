@@ -307,13 +307,15 @@
     "staleHint": "Unggah ZIP Instagram Anda lagi untuk melihat tanggal mengikuti. File yang sama juga bisa."
   },
   "cleanup": {
-    "disclosure": "SafeUnfollow.app tidak pernah berhenti mengikuti atas nama Anda. Tanda Anda tetap tersimpan di browser ini.",
+    "disclosure": "SafeUnfollow.app tidak pernah berhenti mengikuti akun mana pun atas nama Anda. Tanda Anda tetap tersimpan di browser ini.",
+    "saveFailed": "Tidak dapat menyimpan ini di browser Anda. Coba lagi.",
+    "marksUnavailable": "Tanda Anda tidak dapat dibaca di browser ini, jadi progres tidak akan disimpan.",
     "quota": {
       "usedOfPace": "{{used}} dari {{pace}} hari ini",
       "freeLeft": "tersisa {{remaining}} gratis",
       "proNoCap": "Tanpa batas harian dengan Pro",
       "unlockWithPro": "{{extra}} lagi terbuka dengan Pro",
-      "paceDisclaimer": "{{pace}} adalah kecepatan harian yang disarankan, bukan batas dari Instagram. Berhenti mengikuti, mengikuti, menghapus, dan memblokir dihitung; Simpan dan Akun hilang tidak.",
+      "paceDisclaimer": "{{pace}} adalah kecepatan harian yang disarankan, bukan batas dari Instagram. Berhenti mengikuti, mengikuti, menghapus, dan memblokir dihitung; Pertahankan dan Akun hilang tidak.",
       "youngAccountNotice": "Akun Anda terlihat baru: tanggal mengikuti paling awal di file ini kurang dari 6 bulan, jadi kecepatan yang disarankan adalah {{pace}} per hari, dengan {{freeLimit}} gratis."
     },
     "queue": {
@@ -326,11 +328,11 @@
     },
     "actions": {
       "openInInstagram": "Buka di Instagram",
-      "unfollowed": "Berhenti ikuti",
+      "unfollowed": "Berhenti mengikuti",
       "removed": "Pengikut dihapus",
       "followed": "Diikuti",
       "blocked": "Diblokir",
-      "keep": "Simpan",
+      "keep": "Pertahankan",
       "later": "Nanti",
       "accountGone": "Akun hilang"
     },
@@ -354,27 +356,27 @@
       "markedNow": "Tanda saat ini:",
       "noChange": "Tidak ada perubahan",
       "quotaFree": "{{used}} dari {{pace}} hari ini · tersisa {{remaining}} gratis",
-      "limitReached": "Hari ini {{used}} dari {{limit}} aksi gratis. Berhenti mengikuti, hapus, ikuti, dan blokir terbuka dengan Pro; Simpan dan Nanti tetap bisa dipakai.",
+      "limitReached": "Hari ini {{used}} dari {{limit}} aksi gratis. Berhenti mengikuti, hapus, ikuti, dan blokir terbuka dengan Pro; Pertahankan dan Nanti tetap bisa dipakai.",
       "lockedHint": "terbuka dengan Pro",
       "pauseToday": "Jangan tanya lagi hari ini"
     },
     "paceDialog": {
       "title": "Itu melebihi kecepatan yang disarankan",
-      "description": "Lebih dari {{pace}} aksi sehari, Instagram bisa membatasi akun untuk sementara. Pro membiarkan Anda lanjut; keputusan ada di tangan Anda.",
+      "description": "Lebih dari {{pace}} aksi sehari, Instagram bisa membatasi akun untuk sementara. Pro memungkinkan Anda melanjutkan; keputusan ada di tangan Anda.",
       "stopForToday": "Berhenti untuk hari ini",
       "continueAnyway": "Tetap lanjutkan"
     },
     "notices": {
       "inAppBrowser": "Buka halaman ini di Safari atau Chrome agar tautan profil membuka aplikasi Instagram. Di jendela ini tautan tetap terbuka di sini.",
-      "iosStorage": "Di iPhone, Safari dapat menghapus data yang disimpan situs setelah sekitar 4 minggu. Jika itu terjadi, daftar Simpan Anda akan hilang.",
+      "iosStorage": "Di iPhone, Safari dapat menghapus data yang disimpan situs ini jika Anda tidak membukanya selama 7 hari. Daftar Pertahankan Anda akan ikut hilang.",
       "dismiss": "Tutup pemberitahuan"
     },
     "listBar": {
-      "unfollowedCount": "{{count}} berhenti ikuti",
+      "unfollowedCount": "{{count}} berhenti mengikuti",
       "removedCount": "{{count}} pengikut dihapus",
       "followedCount": "{{count}} diikuti",
       "blockedCount": "{{count}} diblokir",
-      "keptCount": "{{count}} disimpan",
+      "keptCount": "{{count}} dipertahankan",
       "goneCount": "{{count}} hilang"
     },
     "listHeader": {
@@ -386,7 +388,7 @@
       "hint": "Akun bertanda disembunyikan dari daftar. Pilih tanda untuk menampilkannya."
     },
     "invite": {
-      "lead": "Periksa satu per satu akun yang tidak mengikuti balik, dengan kecepatan harian yang aman.",
+      "lead": "Periksa satu per satu akun yang tidak mengikuti balik, dengan kecepatan harian yang disarankan.",
       "progress": "{{processed}} dari {{total}} diperiksa",
       "open": "Buka antrean",
       "continue": "Lanjutkan antrean",

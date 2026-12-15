@@ -125,6 +125,21 @@ describe('useDataManagement', () => {
     expect(mockClearData).toHaveBeenCalledTimes(1);
   });
 
+  it('also removes every su-cleanup-* flag when the clear chunk does not load', async () => {
+    const { CLEANUP_LOCAL_STORAGE_KEYS, CLEANUP_SESSION_STORAGE_KEYS } =
+      await import('@/lib/cleanup/storage-keys');
+    for (const key of CLEANUP_LOCAL_STORAGE_KEYS) localStorage.setItem(key, '1');
+    for (const key of CLEANUP_SESSION_STORAGE_KEYS) sessionStorage.setItem(key, '1');
+    const result = await loadHook('chunk-fails');
+
+    await act(async () => {
+      await result.current.handleClearData();
+    });
+
+    for (const key of CLEANUP_LOCAL_STORAGE_KEYS) expect(localStorage.getItem(key)).toBeNull();
+    for (const key of CLEANUP_SESSION_STORAGE_KEYS) expect(sessionStorage.getItem(key)).toBeNull();
+  });
+
   // The failure Velum names: nothing may look cleared while IndexedDB still holds the export.
   it('reports failure and clears nothing when USER_DATABASE cannot be deleted', async () => {
     held = await seed(DB, 'files'); // an open connection that never yields blocks deleteDatabase

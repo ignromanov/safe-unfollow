@@ -17,7 +17,14 @@ import type { DailyQuotaSnapshot } from '@/lib/cleanup/quota';
 import { createFollowDateFormatter } from '@/lib/follow-dates';
 import { cn } from '@/lib/utils';
 
-import { AnswerButton, CleanupCard, CleanupNotice, Handle, MarkChip } from './cleanup-ui';
+import {
+  AnswerButton,
+  CleanupCard,
+  CleanupNotice,
+  Handle,
+  MarkChip,
+  SaveFailedMessage,
+} from './cleanup-ui';
 import {
   AllCompleteCard,
   CompactQueueCard,
@@ -42,6 +49,8 @@ export interface CleanupQueueCardProps {
   quota: DailyQuotaSnapshot;
   isExpanded: boolean;
   stoppedForToday: boolean;
+  /** The last answer could not be saved: it stays unmarked and the same account stays up. */
+  saveFailed?: boolean;
   paceConfirmedToday?: boolean;
   lastMarked?: LastMarked | null;
   notices: CleanupPlatformNotices;
@@ -65,15 +74,18 @@ const QUIET_ACTIONS = ['blocked', 'gone'] as const;
 /** Confirms the last mark and offers to take it back. Polite live region: always mounted. */
 function LastMarkedStatus({
   lastMarked,
+  saveFailed,
   onUndo,
 }: {
   lastMarked: LastMarked | null;
+  saveFailed: boolean;
   onUndo: (username: string) => void;
 }) {
   const { t } = useTranslation('results');
   return (
     <div role="status" aria-live="polite" aria-atomic="true">
-      {lastMarked && (
+      {saveFailed && <SaveFailedMessage />}
+      {!saveFailed && lastMarked && (
         <div className="flex items-center justify-between gap-2 rounded-2xl bg-muted py-1 ps-3 pe-1">
           <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-foreground">
             <span className="min-w-0 truncate font-medium">
@@ -194,7 +206,11 @@ function ActiveQueueCard(props: CleanupQueueCardProps & { currentCandidate: Queu
         </CleanupNotice>
       )}
 
-      <LastMarkedStatus lastMarked={props.lastMarked ?? null} onUndo={props.onUndo} />
+      <LastMarkedStatus
+        lastMarked={props.lastMarked ?? null}
+        saveFailed={props.saveFailed ?? false}
+        onUndo={props.onUndo}
+      />
 
       <div ref={identityRef} tabIndex={-1} className="rounded-2xl outline-none">
         <CandidateIdentity candidate={candidate} dateZones={props.dateZones} />

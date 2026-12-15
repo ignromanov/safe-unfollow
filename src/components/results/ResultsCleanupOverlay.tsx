@@ -89,6 +89,7 @@ export function ResultsCleanupModals({
           : null
       }
       quota={cleanup.quota}
+      saveFailed={cleanup.saveFailed}
       onAction={(username, action, source) => {
         void cleanup.applyAction(username, action, source);
       }}

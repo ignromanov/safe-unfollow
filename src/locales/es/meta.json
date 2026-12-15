@@ -21,7 +21,7 @@
     },
     "/cleanup": {
       "title": "Cola de limpieza: dejar de seguir una a una",
-      "description": "Revisa una a una las cuentas que no te siguen, a un ritmo diario seguro. Tus marcas se quedan en este navegador.",
+      "description": "Revisa una a una las cuentas que no te siguen, a un ritmo diario recomendado. Tus marcas se quedan en este navegador.",
       "ogTitle": "Cola de limpieza: dejar de seguir una a una"
     }
   }

@@ -1,3 +1,4 @@
+import { clearCleanupStorageFlags } from '@/lib/cleanup/storage-keys';
 import { marksDB } from '@/lib/cleanup/marks-db';
 import { dbCache } from './indexeddb-cache';
 
@@ -8,12 +9,5 @@ import { dbCache } from './indexeddb-cache';
  */
 export async function clearIndexedDBCache(): Promise<void> {
   await Promise.all([dbCache.clear(), marksDB.clearAllMarks()]);
-  try {
-    localStorage.removeItem('su-cleanup-stopped-day');
-    localStorage.removeItem('su-cleanup-above-pace-day');
-    localStorage.removeItem('su-cleanup-ask-paused');
-    sessionStorage.removeItem('su-cleanup-return-resume');
-  } catch {
-    // localStorage may be unavailable (private browsing / restricted storage)
-  }
+  clearCleanupStorageFlags();
 }

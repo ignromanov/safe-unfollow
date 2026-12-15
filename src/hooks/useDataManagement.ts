@@ -36,6 +36,23 @@ async function deleteUserDatabases(): Promise<boolean> {
 }
 
 /** Empties IndexedDB; true only when both the export and cleanup marks are gone from it. */
+/**
+ * Offline fallback for the cleanup queue's storage flags. Matches by prefix so the entry chunk
+ * carries no copy of the key list (`lib/cleanup/storage-keys.ts`, which stays lazy).
+ */
+function clearCleanupFlagsByPrefix(): void {
+  try {
+    for (const storage of [localStorage, sessionStorage]) {
+      for (let i = storage.length - 1; i >= 0; i--) {
+        const key = storage.key(i);
+        if (key?.startsWith('su-cleanup-')) storage.removeItem(key);
+      }
+    }
+  } catch {
+    // storage may be unavailable (private browsing / restricted storage)
+  }
+}
+
 async function clearUserDatabase(): Promise<boolean> {
   try {
     // Lazy so pages that never touch user data do not pull indexeddb-service,
@@ -46,6 +63,7 @@ async function clearUserDatabase(): Promise<boolean> {
   } catch (error) {
     // Offline, or a hash rotated by a deploy: the chunk is gone, the data is not.
     console.error('[IndexedDB] Failed to clear cache, deleting the database instead:', error);
+    clearCleanupFlagsByPrefix();
     return deleteUserDatabases();
   }
 }

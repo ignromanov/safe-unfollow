@@ -308,6 +308,8 @@
   },
   "cleanup": {
     "disclosure": "SafeUnfollow.app が代わりにフォロー解除することはありません。記録はこのブラウザ内にのみ保存されます。",
+    "saveFailed": "ブラウザに保存できませんでした。もう一度お試しください。",
+    "marksUnavailable": "このブラウザでは記録を読み込めないため、進捗は保存されません。",
     "quota": {
       "usedOfPace": "今日 {{used}} / {{pace}}件",
       "freeLeft": "無料あと{{remaining}}件",
@@ -338,7 +340,7 @@
       "title": "本日の無料枠（{{used}} / {{limit}}件）に達しました",
       "body": "Pro でこのまま続けるか、明日また再開できます。キューは止まったところから続きます。",
       "continueToday": "今日このまま続ける",
-      "comeBackTomorrow": "明日また続ける"
+      "comeBackTomorrow": "明日にする"
     },
     "doneForToday": {
       "title": "今日はここまで",
@@ -351,7 +353,7 @@
     "returnSheet": {
       "title": "<handle>@{{username}}</handle> をどうしましたか？",
       "titleMarked": "<handle>@{{username}}</handle> に変化はありましたか？",
-      "markedNow": "現在のマーク：",
+      "markedNow": "現在の記録：",
       "noChange": "変更なし",
       "quotaFree": "今日 {{used}} / {{pace}}件 · 無料あと{{remaining}}件",
       "limitReached": "本日の無料アクションは {{used}} / {{limit}} 件です。フォロー解除・削除・フォロー・ブロックは Pro で使えます。「残す」「あとで」は引き続き使えます。",
@@ -366,15 +368,15 @@
     },
     "notices": {
       "inAppBrowser": "プロフィールリンクを Instagram アプリで開くには、このページを Safari または Chrome で開いてください。アプリ内ブラウザではこの画面内で開きます。",
-      "iosStorage": "iPhone では、Safari がサイト保存データを約4週間後に削除することがあります。削除されると「残す」リストも消えます。",
+      "iosStorage": "iPhone では、このサイトを7日間開かないと、Safari が保存データを削除することがあります。その場合「残す」リストも消えます。",
       "dismiss": "お知らせを閉じる"
     },
     "listBar": {
       "unfollowedCount": "解除済み {{count}}",
       "removedCount": "フォロワー削除 {{count}}",
-      "followedCount": "フォロー {{count}}",
-      "blockedCount": "ブロック {{count}}",
-      "keptCount": "残す {{count}}",
+      "followedCount": "フォロー済み {{count}}",
+      "blockedCount": "ブロック済み {{count}}",
+      "keptCount": "残した {{count}}",
       "goneCount": "アカウントなし {{count}}"
     },
     "listHeader": {
@@ -386,7 +388,7 @@
       "hint": "記録済みのアカウントはリストに表示されません。記録を選ぶと表示されます。"
     },
     "invite": {
-      "lead": "フォローバックしていないアカウントを、安全な1日のペースで1件ずつ確認します。",
+      "lead": "フォローバックしていないアカウントを、推奨の1日のペースで1件ずつ確認します。",
       "progress": "{{total}} 件中 {{processed}} 件確認済み",
       "open": "キューを開く",
       "continue": "キューを続ける",

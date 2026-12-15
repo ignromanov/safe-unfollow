@@ -14,13 +14,15 @@ import type { CleanupMarkState } from '@/lib/cleanup/marks-db';
 import { isQuotaAction, type DailyQuotaSnapshot } from '@/lib/cleanup/quota';
 import { cn } from '@/lib/utils';
 
-import { AnswerButton, HandleText, MarkChip } from './cleanup-ui';
+import { AnswerButton, HandleText, MarkChip, SaveFailedMessage } from './cleanup-ui';
 
 export interface CleanupReturnSheetProps {
   pendingReturn: PendingReturnTarget | null;
   /** The mark this account already carries; changes the question to "anything new?". */
   currentMark?: CleanupMarkState | null;
   quota: DailyQuotaSnapshot;
+  /** The last answer could not be saved: the question stays open. */
+  saveFailed?: boolean;
   onAction: (username: string, action: CleanupAction, source: CleanupTriggerSource) => void;
   onDismiss: () => void;
   /** Opens Pro: the free daily limit is reached and an Instagram action was chosen. */
@@ -82,6 +84,7 @@ export function CleanupReturnSheet({
   pendingReturn,
   currentMark = null,
   quota,
+  saveFailed = false,
   onAction,
   onDismiss,
   onUpgrade,
@@ -129,6 +132,10 @@ export function CleanupReturnSheet({
             {caption}
           </DialogDescription>
         </DialogHeader>
+
+        <div role="status" aria-live="polite" aria-atomic="true">
+          {saveFailed && <SaveFailedMessage />}
+        </div>
 
         {locked && (
           <Button type="button" size="lg" onClick={onUpgrade} className="w-full">

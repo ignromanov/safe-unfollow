@@ -308,6 +308,8 @@
   },
   "cleanup": {
     "disclosure": "SafeUnfollow.app never unfollows for you. Your marks stay in this browser.",
+    "saveFailed": "Couldn’t save this in your browser. Try again.",
+    "marksUnavailable": "Your marks can’t be read in this browser, so progress won’t be kept.",
     "quota": {
       "usedOfPace": "{{used}} of {{pace}} today",
       "freeLeft": "{{remaining}} free left",
@@ -366,7 +368,7 @@
     },
     "notices": {
       "inAppBrowser": "Open this page in Safari or Chrome so profile links open the Instagram app. Inside this window they stay here.",
-      "iosStorage": "On iPhone, Safari can delete data saved by sites after about 4 weeks. If that happens, your Keep list is lost.",
+      "iosStorage": "On iPhone, Safari can delete what this site saved if you don’t open it for 7 days. Your Keep list would be lost with it.",
       "dismiss": "Dismiss notice"
     },
     "listBar": {
@@ -386,7 +388,7 @@
       "hint": "Marked accounts are hidden from the list. Pick a mark to show them."
     },
     "invite": {
-      "lead": "Go through the accounts that don’t follow you back one at a time, at a safe daily pace.",
+      "lead": "Go through the accounts that don’t follow you back one at a time, at the recommended daily pace.",
       "progress": "{{processed}} of {{total}} reviewed",
       "open": "Open the queue",
       "continue": "Continue the queue",

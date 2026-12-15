@@ -190,6 +190,12 @@ export const AccountList = memo(function AccountList({
   if (displayCount === 0) {
     return (
       <div className={LIST_CARD}>
+        {/* Marked rows can be the whole filter: the toggle that shows them must outlive the empty state. */}
+        {headerActions && (
+          <div className="flex items-center justify-end gap-3 border-b border-border bg-muted/50 px-5 py-3 empty:hidden md:px-8">
+            {headerActions}
+          </div>
+        )}
         {/* No h-full here: the card above is capped, not sized, so its height is
             auto and a percentage height has nothing to resolve against. It used
             to resolve against h-[85dvh] and stretch this box to centre the

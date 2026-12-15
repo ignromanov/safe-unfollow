@@ -121,7 +121,11 @@ export interface UseCleanupQueueResult {
     username: string,
     action: CleanupAction,
     source: CleanupTriggerSource
-  ) => Promise<'applied' | 'blocked'>;
+  ) => Promise<'applied' | 'blocked' | 'failed'>;
+  /** The last answer could not be written to this browser: nothing was recorded. */
+  saveFailed: boolean;
+  /** The saved marks could not be read: the queue runs without them and keeps nothing. */
+  marksUnavailable: boolean;
   undoMark: (username: string) => Promise<void>;
   notices: CleanupPlatformNotices;
 }
@@ -137,6 +141,7 @@ interface ArmedReturnState {
   relation: CleanupRelation;
   sawHidden: boolean;
   sawBlur: boolean;
+  armedAt: number;
 }
 
 interface LoadedCleanupState {
@@ -145,6 +150,7 @@ interface LoadedCleanupState {
   orderedCandidates: OrderedCandidate[];
   reader: StringColumnReader | null;
   earliestFollowSeconds: number | null;
+  marksUnavailable: boolean;
 }
 
 const INAPP_NOTICE_DISMISSED_KEY = 'su-cleanup-notice-inapp-dismissed';
@@ -159,6 +165,8 @@ export const MARK_FADE_MS = 1600;
 const NO_STATES: ReadonlySet<CleanupMarkState> = new Set();
 const NO_USERNAMES: ReadonlySet<string> = new Set();
 const HIDDEN_CHECKPOINT_MS = 60_000;
+/** A profile opened and left unanswered this long ago no longer earns a return question. */
+export const RETURN_ARM_TTL_MS = 10 * 60 * 1000;
 
 const EMPTY_MARKS: ReadonlyMap<string, CleanupMarkRecord> = new Map();
 const EMPTY_INDICES: ReadonlyMap<string, number> = new Map();
@@ -212,11 +220,18 @@ function msUntilNextLocalMidnight(nowMs: number): number {
 }
 
 async function loadCleanupData(fileHash: string): Promise<LoadedCleanupState> {
-  const [loadedMarks, nfbBitset, reader, followingDates] = await Promise.all([
-    marksDB.getAllMarks(),
-    indexedDBService.getBadgeBitset(fileHash, 'notFollowingBack'),
-    indexedDBService.getUsernameReader(fileHash),
-    indexedDBService.getDateColumn(fileHash, 'following'),
+  let marksUnavailable = false;
+  const [loadedMarks, [nfbBitset, reader, followingDates]] = await Promise.all([
+    marksDB.getAllMarks().catch(error => {
+      console.error('[CleanupQueue] Failed to read marks:', error);
+      marksUnavailable = true;
+      return new Map<string, CleanupMarkRecord>();
+    }),
+    Promise.all([
+      indexedDBService.getBadgeBitset(fileHash, 'notFollowingBack'),
+      indexedDBService.getUsernameReader(fileHash),
+      indexedDBService.getDateColumn(fileHash, 'following'),
+    ]),
   ]);
 
   const nfbIndices = nfbBitset ? nfbBitset.toIndices() : [];
@@ -233,6 +248,7 @@ async function loadCleanupData(fileHash: string): Promise<LoadedCleanupState> {
     orderedCandidates,
     reader,
     earliestFollowSeconds,
+    marksUnavailable,
   };
 }
 
@@ -399,6 +415,8 @@ export function useCleanupQueue({
   const isActive = enabled && Boolean(fileHash) && typeof indexedDB !== 'undefined';
 
   const [isReady, setIsReady] = useState(false);
+  const [marksUnavailable, setMarksUnavailable] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [dayKey, setDayKey] = useState<string>(() => formatLocalDayKey(Date.now()));
   const [marks, setMarks] = useState<ReadonlyMap<string, CleanupMarkRecord>>(EMPTY_MARKS);
   const [knownIndices, setKnownIndices] = useState<ReadonlyMap<string, number>>(EMPTY_INDICES);
@@ -430,6 +448,7 @@ export function useCleanupQueue({
   const quotaReachedEmittedRef = useRef(false);
   const laterSeqRef = useRef(0);
   const armedReturnRef = useRef<ArmedReturnState | null>(null);
+  const cancelReturnWaitRef = useRef<(() => void) | null>(null);
   const shownRef = useRef(shownMarkStates);
   shownRef.current = shownMarkStates;
   const askPausedRef = useRef(askPaused);
@@ -643,6 +662,8 @@ export function useCleanupQueue({
       readerRef.current = null;
       armedReturnRef.current = null;
       setIsReady(false);
+      setMarksUnavailable(false);
+      setSaveFailed(false);
       setMarks(EMPTY_MARKS);
       setKnownIndices(EMPTY_INDICES);
       setOrderedCandidates(EMPTY_CANDIDATES);
@@ -690,9 +711,11 @@ export function useCleanupQueue({
         setEarliestFollowSeconds(loaded.earliestFollowSeconds);
         setIsExpanded(hasMarks);
         setStoppedForToday(hasMarks && readStorageItem(STOPPED_DAY_KEY) === currentDay);
+        setMarksUnavailable(loaded.marksUnavailable);
         setIsReady(true);
       })
-      .catch(() => {
+      .catch(error => {
+        console.error('[CleanupQueue] Failed to read the export:', error);
         if (!cancelled) setIsReady(false);
       });
 
@@ -745,10 +768,15 @@ export function useCleanupQueue({
       const armed = armedReturnRef.current;
       if (!armed) return;
       armedReturnRef.current = null;
-      setPendingReturn({
-        username: armed.username,
-        source: armed.source,
-        relation: armed.relation,
+      if (Date.now() - armed.armedAt > RETURN_ARM_TTL_MS) return;
+      cancelReturnWaitRef.current?.();
+      cancelReturnWaitRef.current = whenNoDialogOpen(() => {
+        cancelReturnWaitRef.current = null;
+        setPendingReturn({
+          username: armed.username,
+          source: armed.source,
+          relation: armed.relation,
+        });
       });
     };
 
@@ -792,6 +820,8 @@ export function useCleanupQueue({
       window.removeEventListener('blur', handleWindowBlur);
       window.removeEventListener('focus', handleWindowFocus);
       window.removeEventListener('pagehide', handlePageHide);
+      cancelReturnWaitRef.current?.();
+      cancelReturnWaitRef.current = null;
       flushMarkSummary(false);
     };
   }, [isActive, flushMarkSummary]);
@@ -859,6 +889,7 @@ export function useCleanupQueue({
         relation,
         sawHidden: false,
         sawBlur: false,
+        armedAt: Date.now(),
       };
     },
     []
@@ -866,6 +897,9 @@ export function useCleanupQueue({
 
   const dismissReturn = useCallback(() => {
     armedReturnRef.current = null;
+    cancelReturnWaitRef.current?.();
+    cancelReturnWaitRef.current = null;
+    setSaveFailed(false);
     forgetReturnResume();
     setPendingReturn(null);
   }, []);
@@ -875,7 +909,7 @@ export function useCleanupQueue({
       username: string,
       action: CleanupAction,
       source: CleanupTriggerSource
-    ): Promise<'applied' | 'blocked'> => {
+    ): Promise<'applied' | 'blocked' | 'failed'> => {
       if (!isActiveRef.current) return 'applied';
       const normalized = normalizeHandle(username);
       if (!normalized) return 'applied';
@@ -889,13 +923,17 @@ export function useCleanupQueue({
         if (current.isFreeQuotaReached) return 'blocked';
       }
 
-      if (armedReturnRef.current?.username === normalized) {
-        armedReturnRef.current = null;
-      }
-      forgetReturnResume();
-      setPendingReturn(null);
+      setSaveFailed(false);
+      const settleReturn = (): void => {
+        if (armedReturnRef.current?.username === normalized) {
+          armedReturnRef.current = null;
+        }
+        forgetReturnResume();
+        setPendingReturn(null);
+      };
 
       if (action === 'later') {
+        settleReturn();
         const idx = resolveUsernameIndex(
           normalized,
           knownIndicesRef.current,
@@ -921,8 +959,12 @@ export function useCleanupQueue({
       }
 
       const nextSnapshot = await persistMark(normalized, action, source);
+      if (!nextSnapshot) {
+        setSaveFailed(true);
+        return 'failed';
+      }
+      settleReturn();
       if (
-        nextSnapshot &&
         isQuotaAction(action) &&
         nextSnapshot.isFreeQuotaReached &&
         !quotaReachedEmittedRef.current
@@ -1031,6 +1073,8 @@ export function useCleanupQueue({
     confirmAbovePace,
     notifyProfileOpened,
     applyAction,
+    saveFailed,
+    marksUnavailable,
     undoMark,
     notices,
   };

@@ -87,6 +87,16 @@ export function MarkChip({ state, className }: { state: CleanupMarkState; classN
   );
 }
 
+/** The answer did not reach this browser's storage. Rendered inside a live region the caller keeps mounted. */
+export function SaveFailedMessage() {
+  const { t } = useTranslation('results');
+  return (
+    <p className="rounded-2xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
+      {t('cleanup.saveFailed')}
+    </p>
+  );
+}
+
 /** Built on the system Alert. `role="note"`: these are standing advice, not interruptions. */
 export function CleanupNotice({
   children,

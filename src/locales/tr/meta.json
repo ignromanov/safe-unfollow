@@ -21,7 +21,7 @@
     },
     "/cleanup": {
       "title": "Temizlik sırası: tek tek takipten çık",
-      "description": "Seni geri takip etmeyen hesapları güvenli bir tempoyla tek tek gözden geçir. İşaretlerin bu tarayıcıda kalır.",
+      "description": "Seni geri takip etmeyen hesapları önerilen bir tempoyla tek tek gözden geçir. İşaretlerin bu tarayıcıda kalır.",
       "ogTitle": "Temizlik sırası: tek tek takipten çık"
     }
   }

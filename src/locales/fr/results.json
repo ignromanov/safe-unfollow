@@ -308,6 +308,8 @@
   },
   "cleanup": {
     "disclosure": "SafeUnfollow.app ne se désabonne jamais à votre place. Vos marques restent dans ce navigateur.",
+    "saveFailed": "Impossible d’enregistrer cela dans votre navigateur. Réessayez.",
+    "marksUnavailable": "Vos marques ne peuvent pas être lues dans ce navigateur, la progression ne sera donc pas conservée.",
     "quota": {
       "usedOfPace": "{{used}} sur {{pace}} aujourd’hui",
       "freeLeft": "{{remaining}} gratuits restants",
@@ -325,14 +327,14 @@
       "undoShort": "Annuler"
     },
     "actions": {
-      "openInInstagram": "Ouvrir dans Instagram",
+      "openInInstagram": "Ouvrir sur Instagram",
       "unfollowed": "Désabonné",
       "removed": "Abonné retiré",
       "followed": "Suivi",
       "blocked": "Bloqué",
       "keep": "Garder",
       "later": "Plus tard",
-      "accountGone": "Compte disparu"
+      "accountGone": "Compte introuvable"
     },
     "quotaReached": {
       "title": "C’est {{used}} sur {{limit}} pour aujourd’hui",
@@ -366,7 +368,7 @@
     },
     "notices": {
       "inAppBrowser": "Ouvrez cette page dans Safari ou Chrome pour que les liens de profil ouvrent l’app Instagram. Dans cette fenêtre, ils restent ici.",
-      "iosStorage": "Sur iPhone, Safari peut effacer les données enregistrées par les sites après environ 4 semaines. Si cela arrive, votre liste « Garder » est perdue.",
+      "iosStorage": "Sur iPhone, Safari peut effacer ce que ce site a enregistré si vous ne l’ouvrez pas pendant 7 jours. Votre liste « Garder » serait alors perdue.",
       "dismiss": "Fermer l’avis"
     },
     "listBar": {
@@ -375,7 +377,7 @@
       "followedCount": "{{count}} suivis",
       "blockedCount": "{{count}} bloqués",
       "keptCount": "{{count}} gardés",
-      "goneCount": "{{count}} disparus"
+      "goneCount": "{{count}} introuvables"
     },
     "listHeader": {
       "markedShown": "{{count}} marqués",
@@ -386,8 +388,8 @@
       "hint": "Les comptes marqués sont masqués de la liste. Choisissez une marque pour les afficher."
     },
     "invite": {
-      "lead": "Passez en revue un par un les comptes qui ne vous suivent pas en retour, à un rythme quotidien sûr.",
-      "progress": "{{processed}} sur {{total}} vus",
+      "lead": "Passez en revue un par un les comptes qui ne vous suivent pas en retour, au rythme quotidien recommandé.",
+      "progress": "{{processed}} sur {{total}} examinés",
       "open": "Ouvrir la file",
       "continue": "Reprendre la file",
       "askLabel": "Demander ce que j’ai fait après avoir ouvert un profil de la liste",

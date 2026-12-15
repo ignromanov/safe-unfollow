@@ -129,8 +129,11 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               buttons, filters and badges you use, and how long you stay on the results. For a
               search, how many characters it has and how many accounts it found — never the text you
               type. When you use the cleanup queue, how many accounts you mark in a visit by mark
-              type, and whether you showed marked accounts from the list header or the filters —
-              never which accounts you marked.
+              type and by where you marked them (the queue, the list, or set aside for later),
+              whether you reached the daily cleanup limit with an account the app judged young (a
+              yes or no worked out on your device from the earliest follow date in your export; the
+              date itself is never sent), and whether you showed marked accounts from the list
+              header or the filters — never which accounts you marked.
             </li>
             <li>
               <strong className="text-foreground">Your export, as numbers only:</strong> its account

@@ -21,7 +21,7 @@
     },
     "/cleanup": {
       "title": "File de nettoyage : se désabonner un par un",
-      "description": "Passez en revue un par un les comptes qui ne vous suivent pas en retour, à un rythme sûr. Vos marques restent dans ce navigateur.",
+      "description": "Passez en revue un par un les comptes qui ne vous suivent pas en retour, à un rythme recommandé. Vos marques restent dans ce navigateur.",
       "ogTitle": "File de nettoyage : se désabonner un par un"
     }
   }

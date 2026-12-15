@@ -108,7 +108,7 @@ describe('PrivacyPage', () => {
         /Cleanup marks you set on accounts \(unfollowed, removed follower, followed, blocked, keep, or gone\), saved in a local IndexedDB store in your browser/i
       );
       expect(text).toMatch(
-        /When you use the cleanup queue, how many accounts you mark in a visit by mark type, and whether you showed marked accounts from the list header or the filters — never which accounts you marked\./i
+        /When you use the cleanup queue, how many accounts you mark in a visit by mark type and by where you marked them \(the queue, the list, or set aside for later\), whether you reached the daily cleanup limit with an account the app judged young \(a yes or no worked out on your device from the earliest follow date in your export; the date itself is never sent\), and whether you showed marked accounts from the list header or the filters — never which accounts you marked\./i
       );
       expect(text).toMatch(
         /use the "Clear Data" button in the app, which removes both your loaded Instagram export and your saved cleanup marks/i

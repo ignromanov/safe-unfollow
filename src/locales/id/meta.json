@@ -21,7 +21,7 @@
     },
     "/cleanup": {
       "title": "Antrean pembersihan: berhenti mengikuti satu per satu",
-      "description": "Periksa satu per satu akun yang tidak mengikuti balik, dengan kecepatan harian yang aman. Tanda Anda tetap di browser ini.",
+      "description": "Periksa satu per satu akun yang tidak mengikuti balik, dengan kecepatan harian yang disarankan. Tanda Anda tetap di browser ini.",
       "ogTitle": "Antrean pembersihan: berhenti mengikuti satu per satu"
     }
   }

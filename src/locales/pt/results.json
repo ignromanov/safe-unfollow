@@ -307,7 +307,9 @@
     "staleHint": "Envie seu ZIP do Instagram de novo para ver as datas. O mesmo arquivo serve."
   },
   "cleanup": {
-    "disclosure": "O SafeUnfollow.app nunca deixa de seguir por você. Suas marcações ficam neste navegador.",
+    "disclosure": "O SafeUnfollow.app nunca deixa de seguir ninguém por você. Suas marcações ficam neste navegador.",
+    "saveFailed": "Não foi possível salvar isso no seu navegador. Tente novamente.",
+    "marksUnavailable": "Não é possível ler suas marcações neste navegador, então o progresso não será mantido.",
     "quota": {
       "usedOfPace": "{{used}} de {{pace}} hoje",
       "freeLeft": "{{remaining}} grátis restantes",
@@ -332,7 +334,7 @@
       "blocked": "Bloqueei",
       "keep": "Manter",
       "later": "Depois",
-      "accountGone": "Conta sumiu"
+      "accountGone": "Conta indisponível"
     },
     "quotaReached": {
       "title": "Foram {{used}} de {{limit}} por hoje",
@@ -366,7 +368,7 @@
     },
     "notices": {
       "inAppBrowser": "Abra esta página no Safari ou Chrome para que os links de perfil abram no app do Instagram. Nesta janela eles continuam aqui.",
-      "iosStorage": "No iPhone, o Safari pode apagar dados salvos por sites após cerca de 4 semanas. Se isso acontecer, sua lista de «Manter» será perdida.",
+      "iosStorage": "No iPhone, o Safari pode apagar o que este site salvou se você não abri-lo por 7 dias. Sua lista de «Manter» seria perdida junto.",
       "dismiss": "Fechar aviso"
     },
     "listBar": {
@@ -375,7 +377,7 @@
       "followedCount": "{{count}} seguidos",
       "blockedCount": "{{count}} bloqueados",
       "keptCount": "{{count}} mantidos",
-      "goneCount": "{{count}} sumiram"
+      "goneCount": "{{count}} indisponíveis"
     },
     "listHeader": {
       "markedShown": "{{count}} marcados",
@@ -386,7 +388,7 @@
       "hint": "Contas marcadas ficam ocultas na lista. Escolha uma marcação para mostrá-las."
     },
     "invite": {
-      "lead": "Revise uma a uma as contas que não te seguem de volta, num ritmo diário seguro.",
+      "lead": "Revise uma a uma as contas que não te seguem de volta, no ritmo diário recomendado.",
       "progress": "{{processed}} de {{total}} revisadas",
       "open": "Abrir a fila",
       "continue": "Continuar a fila",

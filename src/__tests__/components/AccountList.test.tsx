@@ -278,6 +278,40 @@ describe('list states', () => {
   });
 });
 
+describe('empty state with hidden marked rows', () => {
+  it('keeps the marked toggle reachable when every account in the filter is marked and hidden', async () => {
+    const { useState } = await import('react');
+    function Harness() {
+      const [shown, setShown] = useState(false);
+      return (
+        <AccountList
+          fileHash="h"
+          accountCount={100}
+          accountIndices={shown ? [0] : []}
+          hasLoadedData
+          listStatus="ready"
+          dateZones={null}
+          headerActions={
+            <button type="button" onClick={() => setShown(true)}>
+              3 marked
+            </button>
+          }
+        />
+      );
+    }
+    const { useAccountDataSource } = await import('@/hooks/useAccountDataSource');
+    vi.mocked(useAccountDataSource).mockReturnValue({
+      getAccount: vi.fn(() => ({ username: 'hidden.one', badges: { notFollowingBack: true } })),
+    } as unknown as ReturnType<typeof useAccountDataSource>);
+
+    render(<Harness />);
+    expect(screen.getByText(resultsEN.empty.noUsers)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: '3 marked' }));
+    expect(screen.getByRole('link', { name: /@hidden\.one/i })).toBeInTheDocument();
+  });
+});
+
 describe('cleanup mark overlay wiring', () => {
   it('normalizes mixed-case usernames when looking up marksByUsername and threads profile/undo callbacks', async () => {
     const { useAccountDataSource } = await import('@/hooks/useAccountDataSource');

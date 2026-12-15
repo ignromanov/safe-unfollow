@@ -35,6 +35,24 @@ const FOLLOWS_YOU: CleanupRelation = { following: false, followers: true };
 const TOUCH_HEIGHT = /\b(?:min-)?h-(?:11|12)\b/;
 
 describe('CleanupReturnSheet', () => {
+  it('says the answer was not saved, in a live region, and keeps the question open', () => {
+    render(
+      <CleanupReturnSheet
+        pendingReturn={{ username: 'build.jason23', source: 'list', relation: YOU_FOLLOW }}
+        quota={makeQuota()}
+        saveFailed
+        onAction={vi.fn()}
+        onDismiss={vi.fn()}
+        onUpgrade={vi.fn()}
+        onPause={vi.fn()}
+      />
+    );
+
+    const message = screen.getByText(resultsEN.cleanup.saveFailed);
+    expect(message.closest('[role="status"]')).toHaveAttribute('aria-live', 'polite');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
   it('does not render a dialog when pendingReturn is null', () => {
     render(
       <CleanupReturnSheet

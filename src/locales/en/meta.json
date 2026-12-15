@@ -46,7 +46,7 @@
     },
     "/cleanup": {
       "title": "Cleanup queue: unfollow one by one",
-      "description": "Review the accounts that don’t follow you back one at a time, at a safe daily pace. Your marks stay in this browser.",
+      "description": "Review the accounts that don’t follow you back one at a time, at a recommended daily pace. Your marks stay in this browser.",
       "ogTitle": "Cleanup queue: unfollow one by one"
     }
   }

@@ -9,7 +9,7 @@ import { useUploadCaveats } from '@/hooks/useUploadCaveats';
 import { openProSheet } from '@/lib/pro/pro-sheet-opener';
 import { cn } from '@/lib/utils';
 
-import { CleanupCard } from './cleanup-ui';
+import { CleanupCard, CleanupNotice } from './cleanup-ui';
 import { CleanupQueueCard, type LastMarked } from './CleanupQueueCard';
 
 function QueuePlaceholder() {
@@ -69,6 +69,8 @@ export function CleanupQueueSection({ fileHash }: { fileHash: string }) {
         </p>
       </header>
 
+      {cleanup.marksUnavailable && <CleanupNotice>{t('cleanup.marksUnavailable')}</CleanupNotice>}
+
       {!cleanup.isReady ? (
         <QueuePlaceholder />
       ) : cleanup.queueTotal === 0 ? (
@@ -87,6 +89,7 @@ export function CleanupQueueSection({ fileHash }: { fileHash: string }) {
           isExpanded={true}
           hideHeading
           stoppedForToday={cleanup.stoppedForToday}
+          saveFailed={cleanup.saveFailed}
           paceConfirmedToday={cleanup.paceConfirmedToday}
           lastMarked={lastMarked}
           notices={cleanup.notices}
