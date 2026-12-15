@@ -191,7 +191,7 @@
   "export": {
     "trigger": "エクスポート",
     "scope": {
-      "inFile": "ファイルには{{total}}件中{{rows}}件",
+      "inFile": "このリストの{{total}}件中{{rows}}件",
       "free": "無料",
       "pro": "Pro",
       "more": "Proならさらに{{rest}}件"

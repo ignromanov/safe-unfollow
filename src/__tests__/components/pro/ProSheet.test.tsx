@@ -160,7 +160,7 @@ describe('ProSheet', () => {
     expect(vi.mocked(proTelemetry.planSelect)).toHaveBeenCalledWith('month');
 
     await user.click(screen.getByRole('button', { name: PAY }));
-    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'month', 'export', 8930);
+    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'month', 'export', 8930, undefined);
   });
 
   // Review Focus 1: from the header there is no list, so no row count anywhere.
@@ -170,7 +170,7 @@ describe('ProSheet', () => {
 
     await user.click(screen.getByRole('button', { name: PAY }));
 
-    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'year', 'header', undefined);
+    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'year', 'header', undefined, undefined);
     expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledWith(
       'en',
       'header',
@@ -247,6 +247,16 @@ describe('ProSheet', () => {
 
     expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledWith('en', 'export', 42, 'auto');
     expect(vi.mocked(analytics.paywallDismiss)).toHaveBeenCalledWith('en', 'export', 42, 'auto');
+  });
+
+  // Without it the offer's views could be counted and its payments could not.
+  it('hands the same mark to a checkout begun in that sheet', async () => {
+    const user = userEvent.setup();
+    renderSheet({ source: 'export', rowCount: 42, trigger: 'auto' });
+
+    await user.click(screen.getByRole('button', { name: PAY }));
+
+    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'month', 'export', 42, 'auto');
   });
 
   // Review Focus 3: entering a key is a purchase path, not a refusal.

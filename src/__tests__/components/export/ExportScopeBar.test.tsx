@@ -15,7 +15,7 @@ describe('ExportScopeBar', () => {
     it('should say both numbers and what Pro opens, in words', () => {
       render(<ExportScopeBar rows={10} total={1284} isPro={false} />);
 
-      expect(screen.getByText('10 of 1,284 in the file')).toBeInTheDocument();
+      expect(screen.getByText('10 of 1,284 in this list')).toBeInTheDocument();
       expect(screen.getByText(scope.free)).toBeInTheDocument();
       expect(screen.getByText('1,274 more with Pro')).toBeInTheDocument();
     });
@@ -44,7 +44,7 @@ describe('ExportScopeBar', () => {
     it('should draw the whole list, with no hatch and no Pro line', () => {
       const { container } = render(<ExportScopeBar rows={1284} total={1284} isPro />);
 
-      expect(screen.getByText('1,284 of 1,284 in the file')).toBeInTheDocument();
+      expect(screen.getByText('1,284 of 1,284 in this list')).toBeInTheDocument();
       expect(screen.getByText(scope.pro)).toBeInTheDocument();
       expect(screen.queryByText(/more with Pro/)).not.toBeInTheDocument();
       expect(container.innerHTML).not.toContain('repeating-linear-gradient');

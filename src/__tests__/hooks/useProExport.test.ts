@@ -126,7 +126,13 @@ describe('useProExport', () => {
       result.current.startCheckout('id', 'month', 'export', 8930);
     });
 
-    expect(vi.mocked(analytics.checkoutStart)).toHaveBeenCalledWith('id', 'export', 'month', 8930);
+    expect(vi.mocked(analytics.checkoutStart)).toHaveBeenCalledWith(
+      'id',
+      'export',
+      'month',
+      8930,
+      undefined
+    );
   });
 
   // The pass the reader picked is the product they are sent to buy.
@@ -143,6 +149,7 @@ describe('useProExport', () => {
       'en',
       'header',
       'year',
+      undefined,
       undefined
     );
   });

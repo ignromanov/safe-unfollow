@@ -36,7 +36,7 @@ The paid flow is one `bg-card` sheet family (`ExportSheet`): `ProHeaderButton` /
 The export path for a free reader, since 2026-12-14 (cards: ExportTrigger, ExportDialog, ExportScopeBar; `ResultsExportControls.tsx`, `ExportDialog.tsx`, `ExportScopeBar.tsx`, `ExportReceipt.tsx`):
 
 1. **Export** — the button alone, no caption under it.
-2. **Choose a format** — the ExportScopeBar first ("10 of 1,284 in the file · Free", a `primary` free part with a 5px floor, a hatched `pro-fg` rest, "1,274 more with Pro"), then the three formats, then "Download the first 10 free" and "Get the full export with Pro".
+2. **Choose a format** — the ExportScopeBar first ("10 of 1,284 in this list · Free", a `primary` free part with a 5px floor, a hatched `pro-fg` rest, "1,274 more with Pro"), then the three formats, then "Download the first 10 free" and "Get the full export with Pro".
 3. **Saved** — a receipt that repeats the scope bar, with "Get the full export with Pro" as the primary action and no "Export again".
 4. **ProSheet** (`source="export"`) opens over the receipt by itself, once per page load. "Not now" returns to the receipt.
 

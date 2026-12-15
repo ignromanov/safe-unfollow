@@ -512,6 +512,26 @@ describe('Pro sheet funnel sources', () => {
     });
   });
 
+  // A checkout begun in the sheet that opened by itself, so its payments can be counted.
+  it('marks checkout_start from the opening nobody pressed for, and only that one', () => {
+    analytics.checkoutStart('en', 'export', 'month', 42, 'auto');
+    analytics.checkoutStart('en', 'export', 'month', 42);
+
+    expect(trackNavigating).toHaveBeenNthCalledWith(1, 'checkout_start', {
+      locale: 'en',
+      source: 'export',
+      plan: 'month',
+      row_count: 42,
+      trigger: 'auto',
+    });
+    expect(trackNavigating).toHaveBeenNthCalledWith(2, 'checkout_start', {
+      locale: 'en',
+      source: 'export',
+      plan: 'month',
+      row_count: 42,
+    });
+  });
+
   it('queues the header click with its page', () => {
     analytics.proHeaderClick('home');
 

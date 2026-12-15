@@ -651,7 +651,15 @@ export const analytics = {
 
   // Same-tab navigation: useProExport sets location.href in the next statement,
   // and window.umami.track() has no keepalive. See queue.ts.
-  checkoutStart: (locale: string, source: ProSheetSource, plan: PassPlan, rowCount?: number) => {
+  // `trigger` as on paywall_view: a checkout begun in a sheet nobody pressed for. Without
+  // it the after-save offer's views could be counted but its payments could not.
+  checkoutStart: (
+    locale: string,
+    source: ProSheetSource,
+    plan: PassPlan,
+    rowCount?: number,
+    trigger?: ProSheetTrigger
+  ) => {
     trackNavigating(AnalyticsEvents.CHECKOUT_START, {
       locale,
       source,
@@ -660,6 +668,7 @@ export const analytics = {
       // the sheet with no list in hand. Absent, never zero. Inline, because
       // the allowlist gate reads each payload where it is built.
       ...(source === 'export' && rowCount !== undefined && { row_count: rowCount }),
+      ...(trigger === 'auto' && { trigger: 'auto' }),
     });
   },
 
