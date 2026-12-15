@@ -2,7 +2,7 @@ import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { ExportScopeBar } from '@/components/export/ExportScopeBar';
-import { Button } from '@/components/ui/button';
+import { WrapButton } from '@/components/ui/wrap-button';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FREE_EXPORT_ROWS } from '@/lib/export/free-tier';
 
@@ -63,7 +63,7 @@ export function UpgradeButton({
 }) {
   const { t } = useTranslation('results');
   return (
-    <Button
+    <WrapButton
       size="lg"
       variant={variant}
       className={EXPORT_ACTION_CLASS}
@@ -71,7 +71,7 @@ export function UpgradeButton({
       onClick={onClick}
     >
       {t('export.dialog.upgrade')}
-    </Button>
+    </WrapButton>
   );
 }
 
@@ -99,13 +99,13 @@ export function ExportReceiptActions({
       {sample ? (
         <UpgradeButton onClick={onUpgrade} />
       ) : (
-        <Button size="lg" className={EXPORT_ACTION_CLASS} onClick={onAgain}>
+        <WrapButton size="lg" className={EXPORT_ACTION_CLASS} onClick={onAgain}>
           {t('export.dialog.again')}
-        </Button>
+        </WrapButton>
       )}
-      <Button size="lg" variant="outline" className={EXPORT_ACTION_CLASS} onClick={onDone}>
+      <WrapButton size="lg" variant="outline" className={EXPORT_ACTION_CLASS} onClick={onDone}>
         {t('export.dialog.done')}
-      </Button>
+      </WrapButton>
     </>
   );
 }

@@ -2,7 +2,7 @@ import { Loader2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/ui/button';
+import { WrapButton } from '@/components/ui/wrap-button';
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ExportSheet } from '@/components/export/ExportSheet';
 import {
@@ -103,20 +103,20 @@ function RedirectErrorAction({ retryable, onRetry, onEnterManually }: RedirectEr
 
   if (retryable) {
     return (
-      <Button size="lg" className={PRIMARY} onClick={onRetry}>
+      <WrapButton size="lg" className={PRIMARY} onClick={onRetry}>
         {t('export.license.retry')}
-      </Button>
+      </WrapButton>
     );
   }
   return (
-    <Button
+    <WrapButton
       size="lg"
       variant="outline"
       className="min-h-12 rounded-2xl border-border bg-card text-[15px] font-semibold"
       onClick={onEnterManually}
     >
       {t('export.license.enterManually')}
-    </Button>
+    </WrapButton>
   );
 }
 
@@ -159,19 +159,19 @@ function LicenseFooterActions({
   return (
     <>
       {isActivating ? (
-        <Button size="lg" className={PRIMARY} disabled aria-busy>
+        <WrapButton size="lg" className={PRIMARY} disabled aria-busy>
           <span className="animate-spin motion-reduce:animate-none">
             <Loader2 className="h-4 w-4" aria-hidden="true" />
           </span>
           {t('export.license.activating')}
-        </Button>
+        </WrapButton>
       ) : null}
 
       {!isActivating && showManualForm && !isTerminal && state.kind !== 'activated' ? (
         <>
-          <Button size="lg" className={PRIMARY} onClick={onSubmit}>
+          <WrapButton size="lg" className={PRIMARY} onClick={onSubmit}>
             {t(submitKey)}
-          </Button>
+          </WrapButton>
           <KeyFormFooterNotes />
         </>
       ) : null}
@@ -185,9 +185,9 @@ function LicenseFooterActions({
       ) : null}
 
       {state.kind === 'activated' ? (
-        <Button size="lg" className={PRIMARY} onClick={onContinue ?? onDone}>
+        <WrapButton size="lg" className={PRIMARY} onClick={onContinue ?? onDone}>
           {onContinue ? t('export.license.continue') : t('export.license.done')}
-        </Button>
+        </WrapButton>
       ) : null}
 
       {isTerminal ? <TerminalActions limit={state.reason === 'limit_reached'} /> : null}

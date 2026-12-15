@@ -165,7 +165,7 @@
         "export": "any time",
         "cleanup": "no daily cap",
         "adFree": "not loaded",
-        "adFreeNextLoad": "after a reload"
+        "adFreeNextLoad": "off after a reload"
       },
       "keyLabel": "Your key",
       "checking": "Checking your key…"

@@ -8,9 +8,9 @@ import { createI18nMock } from '@/__tests__/utils/mockI18n';
 
 vi.mock('react-i18next', () => createI18nMock({ ...resultsEN, ...commonEN }));
 
-const telemetry = vi.hoisted(() => ({ markedToggle: vi.fn() }));
+const telemetry = vi.hoisted(() => ({ markedToggle: vi.fn(), queueOpen: vi.fn() }));
 vi.mock('@/lib/stats/cleanup-events', () => ({
-  cleanupTelemetry: { markedToggle: telemetry.markedToggle },
+  cleanupTelemetry: { markedToggle: telemetry.markedToggle, queueOpen: telemetry.queueOpen },
 }));
 
 import { CleanupInvite } from '@/components/cleanup/CleanupInvite';
@@ -432,6 +432,28 @@ describe('CleanupQueueCard', () => {
     expect(screen.getByText('Off until tomorrow')).toBeInTheDocument();
     await user.click(screen.getByRole('switch'));
     expect(onResume).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports which invitation card opened the queue', async () => {
+    const user = userEvent.setup();
+    telemetry.queueOpen.mockClear();
+    render(
+      <MemoryRouter>
+        <CleanupInvite
+          surface="list_end"
+          queueTotal={218}
+          queueProcessedCount={0}
+          allReviewed={false}
+          quota={makeQuota()}
+        />
+      </MemoryRouter>
+    );
+    expect(telemetry.queueOpen).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('link', { name: 'Open the queue' }));
+
+    expect(telemetry.queueOpen).toHaveBeenCalledTimes(1);
+    expect(telemetry.queueOpen).toHaveBeenCalledWith('list_end');
   });
 
   it("invites to the queue page with progress and today's limit, or says everything is reviewed", () => {

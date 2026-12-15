@@ -165,7 +165,7 @@
         "export": "kapan saja",
         "cleanup": "tanpa batas harian",
         "adFree": "tidak dimuat",
-        "adFreeNextLoad": "setelah dimuat ulang"
+        "adFreeNextLoad": "nonaktif setelah dimuat ulang"
       },
       "keyLabel": "Kunci Anda",
       "checking": "Memeriksa kunci Anda…"

@@ -3,6 +3,7 @@ import { CleanupReturnSheet } from '@/components/cleanup/CleanupReturnSheet';
 import { MarkFilterChips, MarkedListControls } from '@/components/cleanup/MarkedControls';
 import type { UseCleanupQueueResult } from '@/hooks/useCleanupQueue';
 import { openProSheet } from '@/lib/pro/pro-sheet-opener';
+import type { CleanupInviteSurface } from '@/lib/stats/cleanup-events';
 
 /**
  * The way into the cleanup queue's own page: under the filters in the desktop sidebar, under the
@@ -11,16 +12,19 @@ import { openProSheet } from '@/lib/pro/pro-sheet-opener';
 export function ResultsCleanupInvite({
   enabled,
   cleanup,
+  surface,
   className,
 }: {
   enabled: boolean;
   cleanup: UseCleanupQueueResult;
+  surface: CleanupInviteSurface;
   className?: string;
 }) {
   if (!enabled || !cleanup.isReady) return null;
   return (
     <CleanupInvite
       className={className}
+      surface={surface}
       queueTotal={cleanup.queueTotal}
       queueProcessedCount={cleanup.queueProcessedCount}
       allReviewed={cleanup.currentCandidate === null}

@@ -165,7 +165,7 @@
         "export": "istediğin zaman",
         "cleanup": "günlük sınır yok",
         "adFree": "yüklenmiyor",
-        "adFreeNextLoad": "yeniledikten sonra"
+        "adFreeNextLoad": "yeniledikten sonra kapalı"
       },
       "keyLabel": "Anahtarın",
       "checking": "Anahtarın kontrol ediliyor…"

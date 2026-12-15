@@ -148,6 +148,14 @@ describe('cleanupTelemetry', () => {
     });
   });
 
+  it('queues cleanup_open with the surface only', () => {
+    cleanupTelemetry.queueOpen('list_end');
+
+    expect(enqueueEvent).toHaveBeenCalledWith(AnalyticsEvents.CLEANUP_OPEN, {
+      surface: 'list_end',
+    });
+  });
+
   it('keeps cleanup emitters off the entry-chunk analytics object', () => {
     expect('cleanupMark' in analytics).toBe(false);
     expect('cleanupQuotaReached' in analytics).toBe(false);

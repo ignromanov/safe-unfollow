@@ -5,6 +5,9 @@ import { AnalyticsEvents } from './constants';
 import { trackBeacon } from './core';
 import { enqueueEvent } from './queue';
 
+/** Where the invitation stands: beside the filters on desktop, after the list in one column. */
+export type CleanupInviteSurface = 'filters' | 'list_end';
+
 export type CleanupSessionCounts = Record<CleanupMarkState | 'later', number> & {
   fromQueue: number;
   fromList: number;
@@ -83,6 +86,11 @@ export const cleanupTelemetry = {
     shown: boolean
   ): void => {
     enqueueEvent(AnalyticsEvents.CLEANUP_MARKED_TOGGLE, { surface, state, shown });
+  },
+
+  /** One row per press on the invitation card. Nothing about the list or the marks. */
+  queueOpen: (surface: CleanupInviteSurface): void => {
+    enqueueEvent(AnalyticsEvents.CLEANUP_OPEN, { surface });
   },
 
   /** `null`: the export cannot tell the account's age, so the property is left out. */

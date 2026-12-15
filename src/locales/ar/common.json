@@ -165,7 +165,7 @@
         "export": "في أي وقت",
         "cleanup": "بلا حد يومي",
         "adFree": "لا تُحمَّل",
-        "adFreeNextLoad": "بعد إعادة التحميل"
+        "adFreeNextLoad": "تتوقف بعد إعادة التحميل"
       },
       "keyLabel": "مفتاحك",
       "checking": "جارٍ التحقق من مفتاحك…"
