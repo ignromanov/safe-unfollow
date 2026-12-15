@@ -2,11 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   openProSheet,
-  openProSheetFromReceipt,
   openProStatus,
   registerProSheetOpener,
   resetProSheetOpener,
 } from '@/lib/pro/pro-sheet-opener';
+import { openProSheetFromReceipt } from '@/lib/pro/pro-sheet-receipt';
 
 describe('pro-sheet-opener', () => {
   afterEach(() => {

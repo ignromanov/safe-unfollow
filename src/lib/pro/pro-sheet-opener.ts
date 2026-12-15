@@ -35,7 +35,8 @@ export function registerProSheetOpener(open: (request: ProSheetRequest) => void)
   };
 }
 
-function request(next: ProSheetRequest): void {
+/** Hands a request to the mount, or parks it until one registers. */
+export function requestProSheet(next: ProSheetRequest): void {
   if (opener === null) pending = next;
   else opener(next);
 }
@@ -45,21 +46,12 @@ export function openProSheet(source: ProSheetSource, rowCount?: number, dailyLim
   const next: ProSheetRequest = { kind: 'sheet', source };
   if (rowCount !== undefined) next.rowCount = rowCount;
   if (dailyLimit !== undefined) next.dailyLimit = dailyLimit;
-  request(next);
-}
-
-/**
- * Opens the sheet from the free export's receipt, on the reader's press (E01). Marked
- * `afterSave` so its views and checkouts can be told from the format dialog's button;
- * absent on every other way in, so the `source = export` series stays comparable.
- */
-export function openProSheetFromReceipt(rowCount: number): void {
-  request({ kind: 'sheet', source: 'export', rowCount, afterSave: true });
+  requestProSheet(next);
 }
 
 /** Opens the status dialog a Pro owner meets instead of the sheet. */
 export function openProStatus(): void {
-  request({ kind: 'status' });
+  requestProSheet({ kind: 'status' });
 }
 
 const failureListeners = new Set<(request: ProSheetRequest) => void>();

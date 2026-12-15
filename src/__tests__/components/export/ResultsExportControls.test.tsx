@@ -8,8 +8,10 @@ import { createI18nMock } from '@/__tests__/utils/mockI18n';
 vi.mock('react-i18next', () => createI18nMock(resultsEN));
 vi.mock('@/lib/pro/pro-sheet-opener', () => ({
   openProSheet: vi.fn(),
-  openProSheetFromReceipt: vi.fn(),
   onProSheetFailed: vi.fn(() => () => {}),
+}));
+vi.mock('@/lib/pro/pro-sheet-receipt', () => ({
+  openProSheetFromReceipt: vi.fn(),
 }));
 
 vi.mock('@/hooks/useProExport');
@@ -37,11 +39,8 @@ vi.mock('@/hooks/useExportWorker', () => ({
 }));
 
 import { ResultsExportControls } from '@/components/export/ResultsExportControls';
-import {
-  onProSheetFailed,
-  openProSheet,
-  openProSheetFromReceipt,
-} from '@/lib/pro/pro-sheet-opener';
+import { onProSheetFailed, openProSheet } from '@/lib/pro/pro-sheet-opener';
+import { openProSheetFromReceipt } from '@/lib/pro/pro-sheet-receipt';
 import { useProExport } from '@/hooks/useProExport';
 import { downloadBlob } from '@/lib/export/download';
 import { FREE_EXPORT_ROWS } from '@/lib/export/free-tier';

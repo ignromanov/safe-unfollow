@@ -15,11 +15,8 @@ import {
 } from '@/lib/export/export-resume';
 import { freeSampleLimit } from '@/lib/export/free-tier';
 import { isStaleChunkReloadPending } from '@/lib/stale-chunk-recovery';
-import {
-  onProSheetFailed,
-  openProSheet,
-  openProSheetFromReceipt,
-} from '@/lib/pro/pro-sheet-opener';
+import { onProSheetFailed, openProSheet } from '@/lib/pro/pro-sheet-opener';
+import { openProSheetFromReceipt } from '@/lib/pro/pro-sheet-receipt';
 import { analytics } from '@/lib/stats';
 
 // Lazy: the export dialog and everything it pulls in (export builders, the
