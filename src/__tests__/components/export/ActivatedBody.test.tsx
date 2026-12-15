@@ -34,7 +34,7 @@ describe('ActivatedBody key button', () => {
     render(
       <Dialog open>
         <DialogContent>
-          <ActivatedBody activatedKey={KEY} plan="month" />
+          <ActivatedBody activatedKey={KEY} plan="month" purpose="export" />
         </DialogContent>
       </Dialog>
     );
@@ -47,5 +47,13 @@ describe('ActivatedBody key button', () => {
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(KEY));
     expect(share).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'export.license.keyCopied' })).toBeInTheDocument();
+  });
+
+  it('lists export, cleanup queue, and ad-free benefits', () => {
+    renderBody();
+
+    expect(screen.getByText('export.license.itemExport')).toBeInTheDocument();
+    expect(screen.getByText('export.license.itemCleanup')).toBeInTheDocument();
+    expect(screen.getByText('export.license.itemAds')).toBeInTheDocument();
   });
 });

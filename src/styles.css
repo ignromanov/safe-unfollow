@@ -67,6 +67,8 @@
   --pro-fg: oklch(0.48 0.2 285);
   /* Confirmations and the privacy shield: 5.4:1 on background (emerald-500 was 2.5:1). */
   --success: oklch(0.5 0.13 160);
+  /* Pace exceeded: a fill, not text. */
+  --warning: oklch(0.77 0.17 75);
   /* Error TEXT on background or card; --destructive stays for fills. */
   --destructive-text: oklch(0.52 0.21 25);
 }
@@ -120,6 +122,7 @@
   --pro-bg: oklch(0.65 0.22 285 / 0.16);
   --pro-fg: oklch(0.8 0.13 285);
   --success: oklch(0.75 0.15 160);
+  --warning: oklch(0.8 0.16 80);
   /* --destructive as text is 3.7:1 on this background; this is 7.0:1. */
   --destructive-text: oklch(0.7 0.19 25);
 }
@@ -156,6 +159,7 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-text: var(--destructive-text);
   --color-success: var(--success);
+  --color-warning: var(--warning);
   --color-pro-bg: var(--pro-bg);
   --color-pro-fg: var(--pro-fg);
   --color-brand-mid: var(--brand-mid);
@@ -484,6 +488,16 @@
   syntax: '<color>';
   initial-value: transparent;
   inherits: false;
+}
+/* The marked count in the list's count line flashes when it changes: the cue that a row
+   just left the list. Motion-safe at the call site. */
+@keyframes su-flash {
+  from {
+    background-color: color-mix(in oklch, var(--primary) 28%, transparent);
+  }
+  to {
+    background-color: transparent;
+  }
 }
 @keyframes su-run {
   0% {

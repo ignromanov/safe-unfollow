@@ -23,6 +23,7 @@ vi.mock('@/hooks/useProExport', () => ({
 }));
 vi.mock('@/lib/stats', () => ({ analytics: { paywallView: vi.fn(), paywallDismiss: vi.fn() } }));
 vi.mock('@/lib/stats/pro-events', () => ({
+  SOON_FEATURES: ['suggestions', 'smart_lists', 'date_sort'],
   proTelemetry: { featureInterest: vi.fn(), planSelect: vi.fn() },
 }));
 
@@ -60,6 +61,7 @@ describe('ProSheet', () => {
     ['expired', S.title.expired, S.subtitle.expired],
     ['export', S.title.export, S.subtitle.export],
     ['ads', S.title.ads, S.subtitle.ads],
+    ['quota', S.title.quota, S.subtitle.quota.replace('{{limit}}', '10')],
   ] as const)('titles the sheet by where it was opened from (%s)', (source, title, subtitle) => {
     renderSheet({ source });
 
@@ -68,9 +70,9 @@ describe('ProSheet', () => {
   });
 
   // The header entry is a tap on the Pro chip, so a title that reads "Pro" says
-  // nothing the reader did not already see: the four ways in get four headlines.
+  // nothing the reader did not already see: the five ways in get five headlines.
   it('gives every way in its own headline, none of them the chip', () => {
-    const titles = (['header', 'expired', 'export', 'ads'] as const).map(source => {
+    const titles = (['header', 'expired', 'export', 'ads', 'quota'] as const).map(source => {
       const { unmount } = renderSheet({ source });
       const name = screen.getByRole('dialog').getAttribute('aria-labelledby');
       const title = name ? document.getElementById(name)?.textContent : null;
@@ -78,7 +80,7 @@ describe('ProSheet', () => {
       return title;
     });
 
-    expect(new Set(titles).size).toBe(4);
+    expect(new Set(titles).size).toBe(5);
     expect(titles).not.toContain('Pro');
   });
 
@@ -100,10 +102,11 @@ describe('ProSheet', () => {
     renderSheet();
 
     expect(screen.getByText(S.included.export)).toBeInTheDocument();
+    expect(screen.getByText(S.included.cleanup)).toBeInTheDocument();
     expect(screen.getByText(S.included.adFree)).toBeInTheDocument();
   });
 
-  it('lists the five soon features in order, each expandable with one interest event', async () => {
+  it('lists the three soon features in order, each expandable with one interest event', async () => {
     const user = userEvent.setup();
     renderSheet();
     // Folded into one row so the passes and pay fit a phone; opening it is not interest.
@@ -112,7 +115,11 @@ describe('ProSheet', () => {
     await user.click(summary);
     expect(summary).toHaveAttribute('aria-expanded', 'true');
     expect(vi.mocked(proTelemetry.featureInterest)).not.toHaveBeenCalled();
-    const order = ['queue', 'no_daily_limit', 'suggestions', 'smart_lists', 'date_sort'] as const;
+    const order = ['suggestions', 'smart_lists', 'date_sort'] as const;
+    const soonListId = summary.getAttribute('aria-controls');
+    const soonList = soonListId ? document.getElementById(soonListId) : null;
+    expect(soonList).not.toBeNull();
+    expect(within(soonList as HTMLElement).getAllByRole('listitem')).toHaveLength(3);
     const rows = order.map(feature =>
       screen.getByRole('button', { name: new RegExp(S.soon[feature].title.replace(/[“”]/g, '.')) })
     );
@@ -123,23 +130,23 @@ describe('ProSheet', () => {
       ).toBeTruthy();
     }
 
-    await user.click(rows[3]);
-    expect(rows[3]).toHaveAttribute('aria-expanded', 'true');
+    await user.click(rows[1]);
+    expect(rows[1]).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText(S.soon.smart_lists.hint)).toBeInTheDocument();
     expect(vi.mocked(proTelemetry.featureInterest)).toHaveBeenCalledWith('smart_lists');
 
-    await user.click(rows[3]);
-    expect(rows[3]).toHaveAttribute('aria-expanded', 'false');
+    await user.click(rows[1]);
+    expect(rows[1]).toHaveAttribute('aria-expanded', 'false');
     expect(vi.mocked(proTelemetry.featureInterest)).toHaveBeenCalledTimes(1);
   });
 
-  it('preselects the 30-day pass and prices both from formatPassPrice', () => {
+  it('preselects the 1-year pass and prices both from formatPassPrice', () => {
     renderSheet();
 
     const month = screen.getByRole('radio', { name: new RegExp(S.plan.month) });
     const year = screen.getByRole('radio', { name: new RegExp(S.plan.year) });
-    expect(month).toBeChecked();
-    expect(year).not.toBeChecked();
+    expect(year).toBeChecked();
+    expect(month).not.toBeChecked();
     expect(screen.getByText(formatPassPrice('month', 'en'))).toBeInTheDocument();
     expect(screen.getByText(formatPassPrice('year', 'en'))).toBeInTheDocument();
     expect(screen.getByText(`${S.terms} ${S.currencyNote}`)).toBeInTheDocument();
@@ -149,11 +156,11 @@ describe('ProSheet', () => {
     const user = userEvent.setup();
     renderSheet({ source: 'export', rowCount: 8930 });
 
-    await user.click(screen.getByRole('radio', { name: new RegExp(S.plan.year) }));
-    expect(vi.mocked(proTelemetry.planSelect)).toHaveBeenCalledWith('year');
+    await user.click(screen.getByRole('radio', { name: new RegExp(S.plan.month) }));
+    expect(vi.mocked(proTelemetry.planSelect)).toHaveBeenCalledWith('month');
 
     await user.click(screen.getByRole('button', { name: PAY }));
-    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'year', 'export', 8930);
+    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'month', 'export', 8930);
   });
 
   // Review Focus 1: from the header there is no list, so no row count anywhere.
@@ -163,7 +170,7 @@ describe('ProSheet', () => {
 
     await user.click(screen.getByRole('button', { name: PAY }));
 
-    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'month', 'header', undefined);
+    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'year', 'header', undefined);
     expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledWith('en', 'header', undefined);
   });
 
@@ -182,7 +189,21 @@ describe('ProSheet', () => {
     const pay = screen.getByRole('button', { name: S.opening });
     expect(pay).toBeDisabled();
     expect(pay).toHaveAttribute('aria-busy', 'true');
-    expect(screen.getByRole('status')).toHaveTextContent(S.handoff);
+    expect(screen.getByRole('status')).toHaveTextContent(S.handoff.export);
+  });
+
+  // The card after pressing pay words what stays in the browser by what is being bought.
+  it.each([
+    ['quota', S.handoff.cleanup],
+    ['export', S.handoff.export],
+    // ads and the general way in share the export line (velum-cdpo, 2026-12-15).
+    ['ads', S.handoff.export],
+    ['header', S.handoff.export],
+  ] as const)('words the checkout-opening card by its purpose (%s)', (source, line) => {
+    hook.checkoutState = 'opening';
+    renderSheet({ source });
+
+    expect(screen.getByRole('status')).toHaveTextContent(line);
   });
 
   it('names a cause when checkout did not open', () => {
@@ -232,9 +253,9 @@ describe('ProSheet', () => {
     const user = userEvent.setup();
     renderSheet();
 
-    expect(screen.getByRole('button', { name: payLabel('month') })).toBeInTheDocument();
-    await user.click(screen.getByRole('radio', { name: new RegExp(S.plan.year) }));
     expect(screen.getByRole('button', { name: payLabel('year') })).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: new RegExp(S.plan.month) }));
+    expect(screen.getByRole('button', { name: payLabel('month') })).toBeInTheDocument();
   });
 
   // PR #344 order: passes, then the pay button, then the fine print and the key link.
@@ -250,7 +271,7 @@ describe('ProSheet', () => {
     expect(bar).toContainElement(screen.getByRole('button', { name: S.havePurchase }));
     for (const node of [
       screen.getByText(`${S.terms} ${S.currencyNote}`),
-      screen.getByText(S.handoff),
+      screen.getByText(S.handoff.export),
     ]) {
       expect(bar).not.toContainElement(node);
       expect(node.compareDocumentPosition(pay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -269,6 +290,7 @@ describe('ProSheet', () => {
     ['header', S.included.export],
     ['export', S.included.export],
     ['ads', S.included.adFree],
+    ['quota', S.included.cleanup],
   ] as const)('leads with the benefit the %s entry came for', (source, lead) => {
     renderSheet({ source });
 
@@ -277,10 +299,19 @@ describe('ProSheet', () => {
     expect(first.className).toContain('bg-pro-bg');
   });
 
+  it('reflects the young-account daily limit (5) in quota subtitle and cleanup benefit row', () => {
+    renderSheet({ source: 'quota', dailyLimit: 5 });
+
+    expect(screen.getByText(S.subtitle.quota.replace('{{limit}}', '5'))).toBeInTheDocument();
+    const first = screen.getAllByRole('listitem')[0];
+    expect(first).toHaveTextContent(S.value.cleanupNow.replace('{{limit}}', '5'));
+    expect(first).toHaveTextContent(S.value.cleanupPro);
+  });
+
   it('keeps the trust line on screen before checkout opens', () => {
     renderSheet();
 
-    expect(screen.getByText(S.handoff)).toBeVisible();
+    expect(screen.getByText(S.handoff.export)).toBeVisible();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 

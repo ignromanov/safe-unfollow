@@ -203,7 +203,12 @@
       "errorNotFound": "Bu lisans anahtarını bulamadık. Satın alma e-postandaki anahtarı kontrol et.",
       "errorGeneric": "Anahtar kontrolüne ulaşılamadı. Bağlantını kontrol et ve tekrar dene.",
       "successTitle": "Pro etkin",
-      "successBody": "Tam dışa aktarma bu tarayıcıda açık; Pro etkin olduğu sürece reklamlar gizli kalır.",
+      "successBody": {
+        "export": "Tam dışa aktarma bu tarayıcıda açık; Pro etkin olduğu sürece reklamlar gizli kalır.",
+        "cleanup": "Temizlik sırasının bu tarayıcıda artık günlük sınırı yok; Pro etkin olduğu sürece reklamlar gizli kalır.",
+        "ads": "Pro etkin olduğu sürece bu tarayıcıda reklamlar gizli kalır; tam dışa aktarma da açık.",
+        "general": "Pro’nun her şeyi bu tarayıcıda açık: tam dışa aktarma, günlük sınırı olmayan temizlik sırası ve reklamların gizlenmesi."
+      },
       "successMeta": "Tek seferlik ödeme · abonelik yok",
       "keyLabel": "Anahtarın",
       "keyNote": "Bu tarayıcıya kaydedildi. Satın alma e-postandaki bağlantı Pro’yu başka bir tarayıcıda etkinleştirir. Anahtarını kimseyle paylaşma — şifre gibi çalışır.",
@@ -232,6 +237,7 @@
       "planYear": "1 yıl",
       "planLifetime": "Bitiş tarihi yok",
       "itemExport": "Tam dışa aktarma: rapor, CSV veya JSON, istediğin kadar",
+      "itemCleanup": "Temizlik sırası: kayıtlı işaretler ve günlük sınır yok",
       "itemAds": "Bu sayfadaki reklamlar şimdi gizlendi. Sayfayı yeniledikten sonra reklam betikleri ve Google Analytics hiç yüklenmez.",
       "openPortal": "Satın alma sayfasını aç",
       "planMeta": "{{plan}} · bu tarayıcıda"
@@ -304,5 +310,103 @@
     "mutual": "Karşılıklı takip: {{date}}",
     "requested": "İstek gönderildi: {{date}}",
     "staleHint": "Takip tarihlerini görmek için Instagram ZIP dosyanı yeniden yükle. Aynı dosya da olur."
+  },
+  "cleanup": {
+    "disclosure": "SafeUnfollow.app senin yerine asla takipten çıkmaz. İşaretlerin bu tarayıcıda kalır.",
+    "saveFailed": "Tarayıcında kaydedilemedi. Tekrar dene.",
+    "marksUnavailable": "İşaretlerin bu tarayıcıda okunamıyor, bu yüzden ilerleme korunmayacak.",
+    "quota": {
+      "usedOfPace": "Bugün {{used}} / {{pace}}",
+      "usedToday": "Bugün {{used}}",
+      "freeLeft": "{{remaining}} ücretsiz kaldı",
+      "unlockWithPro": "Pro ile {{extra}} tane daha açılır",
+      "paceHint": "Önerilen tempo: günde {{pace}}",
+      "paceDisclaimer": "{{pace}} önerilen günlük tempodur, Instagram sınırı değildir. Takipten çıkma, takip etme, çıkarma ve engelleme sayılır; «Kalsın» ve «Hesap yok» sayılmaz.",
+      "youngAccountNotice": "Hesabın yeni görünüyor: bu dosyadaki en eski takip 6 aydan yeni olduğu için önerilen tempo günde {{pace}}, bunun {{freeLimit}} tanesi ücretsiz."
+    },
+    "queue": {
+      "heading": "Temizlik sırası",
+      "startButton": "Tek tek başla",
+      "collapse": "Daralt",
+      "position": "{{position}} / {{total}}",
+      "accountPosition": "Hesap {{current}} / {{total}}",
+      "undo": "@{{username}} geri al",
+      "undoShort": "Geri al"
+    },
+    "actions": {
+      "openInInstagram": "Instagram'da aç",
+      "unfollowed": "Takipten çıktım",
+      "removed": "Takipçiyi çıkardım",
+      "followed": "Takip ettim",
+      "blocked": "Engelledim",
+      "keep": "Kalsın",
+      "later": "Sonra",
+      "accountGone": "Hesap bulunamadı"
+    },
+    "quotaReached": {
+      "title": "Bugün için {{used}} / {{limit}} tamamlandı",
+      "body": "Pro ile şimdi devam et veya yarın geri gel: sıra kaldığın yerden devam eder.",
+      "continueToday": "Bugün devam et",
+      "comeBackTomorrow": "Yarın geri gel"
+    },
+    "doneForToday": {
+      "title": "Bugünlük bu kadar",
+      "body": "{{processed}} hesap işaretlendi. Sıra yarın kaldığın yerden devam eder.",
+      "openQueue": "Sırayı aç"
+    },
+    "allDone": {
+      "title": "Tüm {{total}} hesap incelendi"
+    },
+    "returnSheet": {
+      "title": "<handle>@{{username}}</handle> için ne yaptın?",
+      "titleMarked": "<handle>@{{username}}</handle> ile ilgili yeni bir şey var mı?",
+      "markedNow": "Şu anki işaret:",
+      "noChange": "Değişiklik yok",
+      "removeMark": "İşareti kaldır",
+      "quotaFree": "Bugün {{used}} / {{pace}} · {{remaining}} ücretsiz kaldı",
+      "limitReached": "Bugün {{used}} / {{limit}} ücretsiz işlem. Takipten çıkma, çıkarma, takip etme ve engelleme Pro ile açılır; «Kalsın» ve «Sonra» çalışmaya devam eder.",
+      "lockedHint": "Pro ile açılır",
+      "pauseToday": "Bugün bir daha sorma"
+    },
+    "paceDialog": {
+      "title": "Bu önerilen temponun üzerinde",
+      "description": "Günde {{pace}} işlemin üzerinde Instagram bir hesabı geçici olarak kısıtlayabilir. Pro devam etmene izin verir; karar senin.",
+      "stopForToday": "Bugünlük dur",
+      "continueAnyway": "Yine de devam et"
+    },
+    "notices": {
+      "inAppBrowser": "Profil bağlantılarının Instagram uygulamasında açılması için bu sayfayı Safari veya Chrome'da aç. Bu pencerede bağlantılar burada kalır.",
+      "iosStorage": "iPhone'da Safari, bu siteyi 7 gün açmazsan sitenin kaydettiklerini silebilir. Bu durumda «Kalsın» listen de kaybolur.",
+      "dismiss": "Uyarıyı kapat"
+    },
+    "listBar": {
+      "unfollowedCount": "{{count}} takipten çıkıldı",
+      "removedCount": "{{count}} takipçi çıkarıldı",
+      "followedCount": "{{count}} takip edildi",
+      "blockedCount": "{{count}} engellendi",
+      "keptCount": "{{count}} kalıyor",
+      "goneCount": "{{count}} bulunamadı"
+    },
+    "listHeader": {
+      "markedShown": "{{count}} işaretli",
+      "showInList": "listede göster"
+    },
+    "filters": {
+      "title": "İşaretlerin",
+      "hint": "İşaretli hesaplar listede gizlenir. Göstermek için bir işaret seç."
+    },
+    "invite": {
+      "lead": "Seni geri takip etmeyen hesapları önerilen günlük tempoyla tek tek gözden geçir.",
+      "progress": "{{total}} hesaptan {{processed}} tanesi incelendi",
+      "open": "Sırayı aç",
+      "continue": "Sıraya devam et",
+      "askLabel": "Listeden bir profil açtıktan sonra ne yaptığımı sor",
+      "askOffUntil": "Yarına kadar kapalı"
+    },
+    "page": {
+      "intro": "Her seferinde bir hesap, en eski takiplerden başlayarak. Profili Instagram’da aç, işlemi orada yap, sonra burada ne yaptığını söyle.",
+      "back": "Sonuçlara dön",
+      "empty": "Takip ettiğin herkes seni geri takip ediyor: incelenecek kimse yok."
+    }
   }
 }

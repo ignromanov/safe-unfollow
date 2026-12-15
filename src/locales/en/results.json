@@ -203,7 +203,12 @@
       "errorNotFound": "We could not find this license key. Check the key in your purchase email.",
       "errorGeneric": "Could not reach the key check. Check your connection and try again.",
       "successTitle": "Pro is on",
-      "successBody": "Full export is open in this browser, and ads stay hidden while Pro is on.",
+      "successBody": {
+        "export": "Full export is open in this browser, and ads stay hidden while Pro is on.",
+        "cleanup": "The daily cap on the cleanup queue is lifted in this browser, and ads stay hidden while Pro is on.",
+        "ads": "Ads stay hidden in this browser while Pro is on, and the full export is open.",
+        "general": "Everything in Pro is on in this browser: the full export, the cleanup queue with the daily cap lifted, and ads hidden."
+      },
       "successMeta": "One-time purchase · no subscription",
       "keyLabel": "Your key",
       "keyNote": "Saved in this browser. The link in your purchase email turns Pro on in another browser. Keep your key private — it works like a password.",
@@ -232,6 +237,7 @@
       "planYear": "1 year",
       "planLifetime": "No end date",
       "itemExport": "Full export: report, CSV or JSON, as often as you like",
+      "itemCleanup": "Cleanup queue with saved marks and no daily cap",
       "itemAds": "Ads on this page are hidden now. After you reload the page, ad scripts and Google Analytics don't load at all.",
       "openPortal": "Open purchase page",
       "planMeta": "{{plan}} · in this browser"
@@ -304,5 +310,103 @@
     "mutual": "Mutual since {{date}}",
     "requested": "Request sent {{date}}",
     "staleHint": "Upload your Instagram ZIP again to see follow dates. The same file works."
+  },
+  "cleanup": {
+    "disclosure": "SafeUnfollow.app never unfollows for you. Your marks stay in this browser.",
+    "saveFailed": "Couldn’t save this in your browser. Try again.",
+    "marksUnavailable": "Your marks can’t be read in this browser, so progress won’t be kept.",
+    "quota": {
+      "usedOfPace": "{{used}} of {{pace}} today",
+      "usedToday": "{{used}} today",
+      "freeLeft": "{{remaining}} free left",
+      "unlockWithPro": "{{extra}} more unlock with Pro",
+      "paceHint": "Recommended pace: {{pace}} a day",
+      "paceDisclaimer": "{{pace}} is the recommended daily pace, not an Instagram limit. Unfollows, follows, removals and blocks count; Keep and Gone don’t.",
+      "youngAccountNotice": "Your account looks new: the earliest follow in this file is under 6 months old, so the recommended pace is {{pace}} a day, with {{freeLimit}} free."
+    },
+    "queue": {
+      "heading": "Cleanup queue",
+      "startButton": "Start one by one",
+      "collapse": "Collapse",
+      "position": "{{position}} of {{total}}",
+      "accountPosition": "Account {{current}} of {{total}}",
+      "undo": "Undo @{{username}}",
+      "undoShort": "Undo"
+    },
+    "actions": {
+      "openInInstagram": "Open in Instagram",
+      "unfollowed": "Unfollowed",
+      "removed": "Removed follower",
+      "followed": "Followed",
+      "blocked": "Blocked",
+      "keep": "Keep",
+      "later": "Later",
+      "accountGone": "Account gone"
+    },
+    "quotaReached": {
+      "title": "That is {{used}} of {{limit}} for today",
+      "body": "Continue now with Pro, or come back tomorrow: the queue continues where you stopped.",
+      "continueToday": "Continue today",
+      "comeBackTomorrow": "Come back tomorrow"
+    },
+    "doneForToday": {
+      "title": "Done for today",
+      "body": "{{processed}} marked. The queue continues tomorrow where you stopped.",
+      "openQueue": "Open queue"
+    },
+    "allDone": {
+      "title": "All {{total}} accounts reviewed"
+    },
+    "returnSheet": {
+      "title": "What did you do with <handle>@{{username}}</handle>?",
+      "titleMarked": "Anything new with <handle>@{{username}}</handle>?",
+      "markedNow": "Marked now:",
+      "noChange": "Nothing changed",
+      "removeMark": "Remove mark",
+      "quotaFree": "{{used}} of {{pace}} today · {{remaining}} free left",
+      "limitReached": "{{used}} of {{limit}} free actions today. Unfollow, remove, follow and block unlock with Pro; Keep and Later still work.",
+      "lockedHint": "unlocks with Pro",
+      "pauseToday": "Don’t ask again today"
+    },
+    "paceDialog": {
+      "title": "That is above the recommended pace",
+      "description": "Past {{pace}} actions a day, Instagram may temporarily restrict an account. Pro lets you continue; it is your call.",
+      "stopForToday": "Stop for today",
+      "continueAnyway": "Continue anyway"
+    },
+    "notices": {
+      "inAppBrowser": "Open this page in Safari or Chrome so profile links open the Instagram app. Inside this window they stay here.",
+      "iosStorage": "On iPhone, Safari can delete what this site saved if you don’t open it for 7 days. Your Keep list would be lost with it.",
+      "dismiss": "Dismiss notice"
+    },
+    "listBar": {
+      "unfollowedCount": "{{count}} unfollowed",
+      "removedCount": "{{count}} removed",
+      "followedCount": "{{count}} followed",
+      "blockedCount": "{{count}} blocked",
+      "keptCount": "{{count}} kept",
+      "goneCount": "{{count}} gone"
+    },
+    "listHeader": {
+      "markedShown": "{{count}} marked",
+      "showInList": "show them in the list"
+    },
+    "filters": {
+      "title": "Your marks",
+      "hint": "Marked accounts are hidden from the list. Pick a mark to show them."
+    },
+    "invite": {
+      "lead": "Go through the accounts that don’t follow you back one at a time, at the recommended daily pace.",
+      "progress": "{{processed}} of {{total}} reviewed",
+      "open": "Open the queue",
+      "continue": "Continue the queue",
+      "askLabel": "Ask what I did after opening a profile from the list",
+      "askOffUntil": "Off until tomorrow"
+    },
+    "page": {
+      "intro": "One account at a time, oldest follow first. Open the profile in Instagram, do it there, then tell us here what you did.",
+      "back": "Back to results",
+      "empty": "Everyone you follow follows you back: there is no one to review."
+    }
   }
 }

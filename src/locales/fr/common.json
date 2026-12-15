@@ -82,23 +82,17 @@
         "header": "Export complet, sans publicité",
         "export": "Export complet",
         "ads": "Sans publicité",
-        "expired": "Votre pass Pro a pris fin"
+        "expired": "Votre pass Pro a pris fin",
+        "quota": "Continuez votre nettoyage aujourd’hui"
       },
       "included": {
         "export": "Export complet",
+        "cleanup": "File de nettoyage",
         "adFree": "Scripts publicitaires et Google Analytics"
       },
       "soonHeading": "Bientôt",
       "soonTag": "bientôt",
       "soon": {
-        "queue": {
-          "title": "File de nettoyage, un par un",
-          "hint": "Passez en revue, un par un, les comptes que vous voulez ne plus suivre, sans perdre le fil."
-        },
-        "no_daily_limit": {
-          "title": "Pas de limite quotidienne sur la file",
-          "hint": "La file gratuite aura un plafond quotidien. Pro n’en a pas."
-        },
         "suggestions": {
           "title": "« Qui ne plus suivre en premier »",
           "hint": "Une courte liste classée à partir de votre propre export, calculée dans ce navigateur."
@@ -126,7 +120,10 @@
       "opening": "Ouverture du paiement…",
       "failed": "Le paiement ne s’est pas ouvert — réessayez",
       "failedCause": "La page de paiement ne s’est pas chargée. Vérifiez votre connexion et réessayez.",
-      "handoff": "Votre export Instagram reste dans ce navigateur. La page de paiement ne le voit jamais.",
+      "handoff": {
+        "export": "Votre export Instagram reste dans ce navigateur. La page de paiement ne le voit jamais.",
+        "cleanup": "Votre export Instagram et vos marques de nettoyage restent dans ce navigateur. La page de paiement ne les voit jamais."
+      },
       "havePurchase": "Déjà acheté ? Saisissez votre clé",
       "close": "Fermer",
       "forApp": "pour SafeUnfollow.app",
@@ -134,17 +131,21 @@
         "header": "Tous les comptes de votre export, pas seulement les 10 premiers. Sans publicité dans ce navigateur.",
         "export": "Votre rapport gratuit donne tous les totaux, mais ne liste que les 10 premiers comptes.",
         "ads": "Tant que Pro est actif, les scripts publicitaires et Google Analytics ne se chargent pas dans ce navigateur.",
-        "expired": "Choisissez un pass pour débloquer à nouveau l’export complet et masquer la publicité dans ce navigateur."
+        "expired": "Choisissez un pass pour débloquer à nouveau l’export complet et masquer la publicité dans ce navigateur.",
+        "quota": "La version gratuite inclut {{limit}} actions Instagram par jour. Pro supprime le plafond quotidien et ouvre l’export complet."
       },
       "givesHeading": "Ce que Pro vous apporte",
       "nowWithPro": "maintenant · avec Pro",
       "includedDetail": {
         "export": "Rapport, CSV ou JSON",
+        "cleanup": "Marques enregistrées, des plus anciennes aux plus récentes",
         "adFree": "Non chargés tant que Pro est actif"
       },
       "value": {
         "exportNow": "10",
         "exportPro": "Tous",
+        "cleanupNow": "{{limit}} / jour",
+        "cleanupPro": "Sans limite",
         "adsNow": "Oui",
         "adsPro": "Non"
       },
@@ -162,6 +163,7 @@
       "planLifetime": "Sans date de fin",
       "state": {
         "export": "à tout moment",
+        "cleanup": "sans plafond quotidien",
         "adFree": "non chargés",
         "adFreeNextLoad": "après rechargement"
       },

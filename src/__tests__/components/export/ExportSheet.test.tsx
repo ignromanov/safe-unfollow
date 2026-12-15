@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ExportSheet } from '@/components/export/ExportSheet';
@@ -50,5 +51,37 @@ describe('ExportSheet', () => {
     );
     expect(document.querySelector('[data-slot="dialog-close"]')).toBeNull();
     expect(container).toBeTruthy();
+  });
+
+  it('opens over another sheet and, closed, hands focus back to what opened it', async () => {
+    // Pro opens over the return question or the format dialog, both state-driven: no Radix
+    // trigger, so without this the focus would drop to <body> on close.
+    function Stack() {
+      const [top, setTop] = useState(false);
+      return (
+        <>
+          <ExportSheet open onOpenChange={vi.fn()}>
+            <button type="button" onClick={() => setTop(true)}>
+              open over
+            </button>
+          </ExportSheet>
+          <ExportSheet open={top} onOpenChange={setTop}>
+            <p>over</p>
+          </ExportSheet>
+        </>
+      );
+    }
+    render(<Stack />);
+    const opener = screen.getByRole('button', { name: 'open over' });
+    opener.focus();
+    fireEvent.click(opener);
+    expect(await screen.findByText('over')).toBeInTheDocument();
+    expect(screen.getAllByRole('dialog', { hidden: true })).toHaveLength(2);
+
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+    await vi.waitFor(() => expect(screen.queryByText('over')).not.toBeInTheDocument());
+    // The sheet underneath is still open, and focus is back on the button that asked.
+    expect(screen.getByRole('button', { name: 'open over' })).toBeInTheDocument();
+    await vi.waitFor(() => expect(opener).toHaveFocus());
   });
 });

@@ -18,6 +18,7 @@ import {
   type PassPlan,
   type ProSheetSource,
 } from '@/lib/export/pro-plans';
+import { HANDOFF_KEY, proPurposeOf } from '@/lib/pro/pro-purpose';
 import { SUPPORT_EMAIL } from '@/lib/export/support-email';
 import { analytics } from '@/lib/stats';
 import { cn } from '@/lib/utils';
@@ -35,6 +36,7 @@ const TITLE_KEY = {
   expired: 'pro.sheet.title.expired',
   export: 'pro.sheet.title.export',
   ads: 'pro.sheet.title.ads',
+  quota: 'pro.sheet.title.quota',
 } as const satisfies Record<ProSheetSource, string>;
 
 const SUBTITLE_KEY = {
@@ -42,6 +44,7 @@ const SUBTITLE_KEY = {
   expired: 'pro.sheet.subtitle.expired',
   export: 'pro.sheet.subtitle.export',
   ads: 'pro.sheet.subtitle.ads',
+  quota: 'pro.sheet.subtitle.quota',
 } as const satisfies Record<ProSheetSource, string>;
 
 const PAY_KEY = {
@@ -56,6 +59,8 @@ export interface ProSheetProps {
   source: ProSheetSource;
   /** Rows in the view the free sample was cut from — export path only. */
   rowCount?: number;
+  /** Free daily unfollow mark limit for this account (5 young, 10 standard) — quota path. */
+  dailyLimit?: number;
   /** "Already purchased?" — a purchase path, so it never counts as a dismissal. */
   onManualEntry: () => void;
   /** Key entry's chunk: `loading` keeps this sheet up with the link busy. */
@@ -63,11 +68,12 @@ export interface ProSheetProps {
 }
 
 /**
- * The one Pro screen (v1.8 · 06). Layout from the design system's ProPaywallSheet
- * and, while the payment page opens, ProCheckout step 1; content from design §5.3:
- * two things Pro includes now, five greyed "soon" rows, two passes with the 30 days
- * preselected. No dates, timers, struck-through prices or rival comparison (the
- * card's rival line waits for lumen-cro). Only `openProSheet` mounts it.
+ * The one Pro screen (v1.8 · 06, extended in v1.9). Layout from the design
+ * system's ProPaywallSheet and, while the payment page opens, ProCheckout step 1:
+ * three things Pro includes now, three greyed "soon" rows, two passes with the
+ * 1-year pass preselected. No dates, timers, struck-through prices or rival
+ * comparison (the card's rival line waits for lumen-cro). Only `openProSheet`
+ * mounts it.
  */
 /** Where "Already purchased?" / "Enter another key" stands while its dialog loads. */
 export type ManualEntryState = 'idle' | 'loading' | 'failed';
@@ -77,11 +83,13 @@ export function ProSheet({
   onOpenChange,
   source,
   rowCount,
+  dailyLimit,
   onManualEntry,
   manualEntry = 'idle',
 }: ProSheetProps) {
   const { t, i18n } = useTranslation('common');
   const { checkoutState, startCheckout, resetCheckout } = useProExport();
+  const effectiveDailyLimit = dailyLimit ?? 10;
   const [plan, setPlan] = useState<PassPlan>(DEFAULT_PASS);
   const [expanded, setExpanded] = useState<SoonFeature | null>(null);
   // One view per opening: ProSheetMount keys each request, so a new opening is
@@ -148,15 +156,17 @@ export function ProSheet({
             {t(TITLE_KEY[source])}
           </DialogTitle>
           <DialogDescription className="text-sm leading-relaxed">
-            {t(SUBTITLE_KEY[source])}
+            {source === 'quota'
+              ? t(SUBTITLE_KEY.quota, { limit: effectiveDailyLimit })
+              : t(SUBTITLE_KEY[source])}
           </DialogDescription>
         </DialogHeader>
 
         {isOpening ? (
-          <ProCheckoutOpening plan={plan} />
+          <ProCheckoutOpening plan={plan} source={source} />
         ) : (
           <>
-            <ProBenefitRows source={source} rowCount={rowCount} />
+            <ProBenefitRows source={source} rowCount={rowCount} dailyLimit={effectiveDailyLimit} />
             <ProSoonList expanded={expanded} onToggle={toggleSoon} />
             <ProPassPicker plan={plan} onChange={choosePlan} />
             {/* Terms and currency as one caption under the passes they qualify. */}
@@ -168,7 +178,7 @@ export function ProSheet({
                 by scrolling; on a 390x844 phone nothing scrolls at all. */}
             <p className="flex gap-2 text-xs leading-snug">
               <ShieldCheck className="mt-px size-4.5 shrink-0 text-success" aria-hidden="true" />
-              <span>{t('pro.sheet.handoff')}</span>
+              <span>{t(HANDOFF_KEY[proPurposeOf(source)])}</span>
             </p>
           </>
         )}

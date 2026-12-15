@@ -334,7 +334,7 @@ describe('ResultsExportControls', () => {
       expect(request.report.strings.searchNarrowed).toBe(resultsEN.export.report.searchNarrowed);
     });
 
-    it('should hand "Full file" to the Pro sheet with the list size, and close itself', async () => {
+    it('should hand "Full file" to the Pro sheet with the list size, and stay open under it', async () => {
       unlocked(false);
       const user = userEvent.setup();
 
@@ -343,9 +343,8 @@ describe('ResultsExportControls', () => {
       await user.click(screen.getByRole('button', { name: d.upgrade }));
 
       expect(vi.mocked(openProSheet)).toHaveBeenCalledWith('export', defaultProps.totalCount);
-      await waitFor(() =>
-        expect(screen.queryByRole('heading', { name: d.title })).not.toBeInTheDocument()
-      );
+      // Pro opens over the format dialog; closing Pro lands the reader back on it.
+      expect(screen.getByRole('heading', { name: d.title })).toBeInTheDocument();
       expect(buildExport).not.toHaveBeenCalled();
       // Written before asking: if the sheet's chunk fails, the reload reopens it.
       expect(JSON.parse(sessionStorage.getItem('export-resume') ?? 'null')).toEqual({

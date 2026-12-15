@@ -43,7 +43,7 @@ export function ResultsSkeleton() {
       role="status"
       aria-busy="true"
       data-testid="results-skeleton"
-      className="max-w-7xl mx-auto py-6 md:py-16 space-y-6 md:space-y-12 mb-12 px-4"
+      className="max-w-7xl mx-auto py-6 md:py-16 space-y-6 md:space-y-12 mb-12"
     >
       {/* Heading: title, then the file-info line under it */}
       <div className="space-y-2">

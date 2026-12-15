@@ -154,6 +154,33 @@ const ALLOWED_EVENT_PROPERTIES: Record<AnalyticsEventName, readonly string[]> = 
   [AnalyticsEvents.LICENSE_ERROR]: ['reason'],
   [AnalyticsEvents.LICENSE_REVOKED]: [],
 
+  // v1.9 Cleanup Queue
+  [AnalyticsEvents.CLEANUP_MARK]: [
+    'filter_session_id',
+    'seq',
+    'unfollowed',
+    'removed',
+    'followed',
+    'blocked',
+    'kept',
+    'gone',
+    'later',
+    'from_queue',
+    'from_list',
+    'return_shown',
+    'return_answered',
+    'return_no_change',
+    'pace_prompt',
+    'pace_continue',
+    'marks_7d',
+    'marked_yesterday',
+    'is_young_account',
+    'in_app_browser',
+    'marks_unavailable',
+  ],
+  [AnalyticsEvents.CLEANUP_QUOTA_REACHED]: ['is_young_account'],
+  [AnalyticsEvents.CLEANUP_MARKED_TOGGLE]: ['surface', 'state', 'shown'],
+
   // Diagnostic Errors
   [AnalyticsEvents.DIAGNOSTIC_ERROR_VIEW]: ['error_code', 'source'],
   [AnalyticsEvents.DIAGNOSTIC_ERROR_RETRY]: ['error_code'],
@@ -408,6 +435,7 @@ describe('Umami event property allowlist (T5 / v1.8 task 09)', () => {
     expect(calls.length).toBeGreaterThan(30);
     expect([...files].sort()).toEqual([
       'src/hooks/useTimeOnResults.ts',
+      'src/lib/stats/cleanup-events.ts',
       'src/lib/stats/cta-capture.ts',
       'src/lib/stats/events.ts',
       'src/lib/stats/filter-step-events.ts',

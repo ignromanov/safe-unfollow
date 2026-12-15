@@ -68,7 +68,7 @@ describe('routes the site serves as noindex', () => {
     }
 
     // Guards the guard: zero rules found would make the set-equality assertion below vacuous.
-    expect([...byBase.keys()].sort()).toEqual(['/results', '/sample']);
+    expect([...byBase.keys()].sort()).toEqual(['/cleanup', '/results', '/sample']);
 
     for (const [base, langs] of byBase) {
       expect([...langs].sort(), base).toEqual([...localized].sort());

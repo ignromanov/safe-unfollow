@@ -82,23 +82,17 @@
         "header": "Vollständiger Export, werbefrei",
         "export": "Vollständiger Export",
         "ads": "Werbefrei",
-        "expired": "Dein Pro-Pass ist abgelaufen"
+        "expired": "Dein Pro-Pass ist abgelaufen",
+        "quota": "Mach heute mit dem Aufräumen weiter"
       },
       "included": {
         "export": "Vollständiger Export",
+        "cleanup": "Aufräumliste",
         "adFree": "Werbeskripte und Google Analytics"
       },
       "soonHeading": "Demnächst",
       "soonTag": "bald",
       "soon": {
-        "queue": {
-          "title": "Aufräumliste, Konto für Konto",
-          "hint": "Geh die Konten, denen du nicht mehr folgen willst, einzeln durch, ohne die Stelle zu verlieren."
-        },
-        "no_daily_limit": {
-          "title": "Kein Tageslimit für die Liste",
-          "hint": "Die kostenlose Liste bekommt ein Tageslimit. Pro hat keins."
-        },
         "suggestions": {
           "title": "„Wem zuerst entfolgen“",
           "hint": "Eine kurze Liste, sortiert aus deinem eigenen Export, berechnet in diesem Browser."
@@ -126,7 +120,10 @@
       "opening": "Bezahlseite wird geöffnet…",
       "failed": "Die Bezahlseite hat sich nicht geöffnet — erneut versuchen",
       "failedCause": "Die Bezahlseite wurde nicht geladen. Prüfe deine Verbindung und versuche es erneut.",
-      "handoff": "Dein Instagram-Export bleibt in diesem Browser. Die Bezahlseite sieht ihn nie.",
+      "handoff": {
+        "export": "Dein Instagram-Export bleibt in diesem Browser. Die Bezahlseite sieht ihn nie.",
+        "cleanup": "Dein Instagram-Export und deine Aufräum-Markierungen bleiben in diesem Browser. Die Bezahlseite sieht sie nie."
+      },
       "havePurchase": "Bereits gekauft? Gib deinen Schlüssel ein",
       "close": "Schließen",
       "forApp": "für SafeUnfollow.app",
@@ -134,17 +131,21 @@
         "header": "Alle Konten aus deinem Export, nicht nur die ersten 10. Werbefrei in diesem Browser.",
         "export": "Dein kostenloser Bericht zeigt alle Zahlen, listet aber nur die ersten 10 Konten.",
         "ads": "Solange Pro aktiv ist, laden Werbeskripte und Google Analytics in diesem Browser nicht.",
-        "expired": "Wähle einen Pass, um den vollständigen Export wieder freizuschalten und Werbung in diesem Browser auszublenden."
+        "expired": "Wähle einen Pass, um den vollständigen Export wieder freizuschalten und Werbung in diesem Browser auszublenden.",
+        "quota": "Kostenlos sind {{limit}} Instagram-Aktionen pro Tag enthalten. Pro hebt das Tageslimit auf und schaltet den vollständigen Export frei."
       },
       "givesHeading": "Was Pro dir bringt",
       "nowWithPro": "jetzt · mit Pro",
       "includedDetail": {
         "export": "Bericht, CSV oder JSON",
+        "cleanup": "Gespeicherte Markierungen, älteste zuerst",
         "adFree": "Nicht geladen, solange Pro aktiv ist"
       },
       "value": {
         "exportNow": "10",
         "exportPro": "Alle",
+        "cleanupNow": "{{limit}} / Tag",
+        "cleanupPro": "Ohne Limit",
         "adsNow": "An",
         "adsPro": "Aus"
       },
@@ -162,6 +163,7 @@
       "planLifetime": "Ohne Enddatum",
       "state": {
         "export": "jederzeit",
+        "cleanup": "kein Tageslimit",
         "adFree": "nicht geladen",
         "adFreeNextLoad": "nach dem Neuladen"
       },

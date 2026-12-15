@@ -30,6 +30,15 @@ describe('pro-sheet-opener', () => {
     expect(open).toHaveBeenCalledWith({ kind: 'sheet', source: 'export', rowCount: 8930 });
   });
 
+  it('passes the daily limit along on the quota path', () => {
+    const open = vi.fn();
+    registerProSheetOpener(open);
+
+    openProSheet('quota', undefined, 5);
+
+    expect(open).toHaveBeenCalledWith({ kind: 'sheet', source: 'quota', dailyLimit: 5 });
+  });
+
   it('asks for the status dialog', () => {
     const open = vi.fn();
     registerProSheetOpener(open);

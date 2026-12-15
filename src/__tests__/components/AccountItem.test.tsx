@@ -110,3 +110,120 @@ describe('AccountItem under a page translator', () => {
     expect(screen.getByText('@some.friend')).toHaveAttribute('translate', 'no');
   });
 });
+
+describe('AccountItem cleanup queue integration', () => {
+  it('calls both onAccountClick and onProfileOpen when clicking the profile link', () => {
+    const onAccountClick = vi.fn();
+    const onProfileOpen = vi.fn();
+    row({ notFollowingBack: true }, { onAccountClick, onProfileOpen });
+
+    fireEvent.click(screen.getByRole('link'));
+
+    expect(onAccountClick).toHaveBeenCalledWith(['notFollowingBack']);
+    // The badges travel with the username: they decide which answers the return sheet offers.
+    expect(onProfileOpen).toHaveBeenCalledWith('a', { notFollowingBack: true }, undefined);
+  });
+
+  it('calls onProfileOpen even when onAccountClick is omitted', () => {
+    const onProfileOpen = vi.fn();
+    row({ notFollowingBack: true }, { onProfileOpen });
+
+    fireEvent.click(screen.getByRole('link'));
+
+    expect(onProfileOpen).toHaveBeenCalledWith('a', { notFollowingBack: true }, undefined);
+  });
+
+  it('puts the mark chip first in the badge row and a sibling icon Undo outside the anchor, on one line', () => {
+    const onUndoMark = vi.fn();
+    const { container } = row(
+      { notFollowingBack: true },
+      {
+        account: { username: 'marked.user', badges: { notFollowingBack: true } },
+        markState: 'unfollowed',
+        onUndoMark,
+        dateZones: null,
+        reserveDateLine: false,
+      }
+    );
+
+    const article = screen.getByRole('article');
+    expect(article).toHaveClass('flex', 'items-center');
+    expect(article).not.toHaveClass('flex-col');
+
+    const link = screen.getByRole('link');
+    const chip = container.querySelector('[data-mark="unfollowed"]');
+    expect(chip).toHaveTextContent('Unfollowed');
+    expect(link).toContainElement(chip as HTMLElement);
+    // First chip of the badge row, before the relationship badges.
+    expect(chip?.parentElement?.firstElementChild).toBe(chip);
+
+    const undoBtn = screen.getByRole('button', { name: 'Undo @marked.user' });
+    expect(undoBtn).toHaveTextContent('');
+    expect(undoBtn).toHaveAttribute('type', 'button');
+    expect(undoBtn.className).toMatch(/\bsize-11\b/);
+    expect(undoBtn.closest('a')).toBeNull();
+    expect(container.querySelector('p')).toBeNull();
+
+    fireEvent.click(undoBtn);
+    expect(onUndoMark).toHaveBeenCalledWith('marked.user');
+  });
+
+  it('dims a row that was just marked into a hidden state', () => {
+    row(
+      { notFollowingBack: true },
+      {
+        account: { username: 'fading.user', badges: { notFollowingBack: true } },
+        markState: 'kept',
+        fading: true,
+      }
+    );
+    const article = screen.getByRole('article');
+    expect(article).toHaveAttribute('data-fading', 'true');
+    expect(article).toHaveClass('opacity-40');
+  });
+
+  it('keeps unmarked rows on their original block geometry without flex-col stacking', () => {
+    row({ notFollowingBack: true });
+
+    const article = screen.getByRole('article');
+    expect(article).not.toHaveClass('flex-col');
+    expect(article).not.toHaveClass('sm:flex-row');
+  });
+
+  it('renders localized status labels for kept and gone states', () => {
+    const keptView = row(
+      { notFollowingBack: true },
+      {
+        account: { username: 'kept.user', badges: { notFollowingBack: true } },
+        markState: 'kept',
+      }
+    );
+    expect(screen.getByText('Keep')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    keptView.unmount();
+
+    row(
+      { notFollowingBack: true },
+      {
+        account: { username: 'gone.user', badges: { notFollowingBack: true } },
+        markState: 'gone',
+      }
+    );
+    expect(screen.getByText('Account gone')).toBeInTheDocument();
+  });
+
+  it('renders the Instagram-action marks a reader can record from the list', () => {
+    for (const [state, label] of [
+      ['removed', 'Removed follower'],
+      ['followed', 'Followed'],
+      ['blocked', 'Blocked'],
+    ] as const) {
+      const view = row(
+        { followers: true },
+        { account: { username: `${state}.user`, badges: { followers: true } }, markState: state }
+      );
+      expect(screen.getByText(label)).toBeInTheDocument();
+      view.unmount();
+    }
+  });
+});

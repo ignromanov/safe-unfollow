@@ -1,22 +1,30 @@
-import { ArrowRight, Ban, Download, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Ban, Download, ListChecks, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import type { ProSheetSource } from '@/lib/export/pro-plans';
 import { cn } from '@/lib/utils';
 
-type Included = 'export' | 'adFree';
+type Included = 'export' | 'cleanup' | 'adFree';
 
-const ICON: Record<Included, LucideIcon> = { export: Download, adFree: Ban };
+const ICON: Record<Included, LucideIcon> = {
+  export: Download,
+  cleanup: ListChecks,
+  adFree: Ban,
+};
 
 /** The reason you came goes first (design system: ProPaywallSheet). */
 function orderFor(source: ProSheetSource): readonly Included[] {
-  return source === 'ads' ? ['adFree', 'export'] : ['export', 'adFree'];
+  if (source === 'ads') return ['adFree', 'cleanup', 'export'];
+  if (source === 'quota') return ['cleanup', 'export', 'adFree'];
+  return ['export', 'cleanup', 'adFree'];
 }
 
 export interface ProBenefitRowsProps {
   source: ProSheetSource;
   /** Rows in the view the free sample was cut from: the export's "with Pro" value. */
   rowCount?: number;
+  /** Free daily unfollow limit for this account (5 young, 10 standard). */
+  dailyLimit?: number;
 }
 
 /**
@@ -26,7 +34,7 @@ export interface ProBenefitRowsProps {
  * the others get a `muted` tile with a `pro-fg` icon. Values come from the reader's
  * own view, in the browser; nothing here reaches checkout or analytics.
  */
-export function ProBenefitRows({ source, rowCount }: ProBenefitRowsProps) {
+export function ProBenefitRows({ source, rowCount, dailyLimit = 10 }: ProBenefitRowsProps) {
   const { t, i18n } = useTranslation('common');
   const values: Record<Included, readonly [string, string]> = {
     export: [
@@ -34,6 +42,10 @@ export function ProBenefitRows({ source, rowCount }: ProBenefitRowsProps) {
       rowCount
         ? new Intl.NumberFormat(i18n.language).format(rowCount)
         : t('pro.sheet.value.exportPro'),
+    ],
+    cleanup: [
+      t('pro.sheet.value.cleanupNow', { limit: dailyLimit }),
+      t('pro.sheet.value.cleanupPro'),
     ],
     adFree: [t('pro.sheet.value.adsNow'), t('pro.sheet.value.adsPro')],
   };

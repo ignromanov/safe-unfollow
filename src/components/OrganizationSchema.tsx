@@ -104,12 +104,12 @@ const DISAMBIGUATING_DESCRIPTION =
   `choose and never acts inside your Instagram account. ${NON_AFFILIATION}`;
 
 /**
- * Base paths that carry no entity node: the two routes `public/_headers` serves with
+ * Base paths that carry no entity node: the routes `public/_headers` serves with
  * `X-Robots-Tag: noindex`. Restated here because the component runs in the browser and cannot
  * read `_headers`; `src/__tests__/build/entity-graph.test.ts` derives the set from `_headers` and
  * fails when a prerendered page disagrees with it.
  */
-const NO_ENTITY_PATHS = new Set(['/results', '/sample']);
+const NO_ENTITY_PATHS = new Set(['/results', '/cleanup', '/sample']);
 
 const LANGUAGE_PREFIX = createLanguagePrefixRegex();
 

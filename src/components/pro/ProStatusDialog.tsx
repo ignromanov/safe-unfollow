@@ -30,7 +30,7 @@ const PLAN_KEY = {
   lifetime: 'pro.status.planLifetime',
 } as const satisfies Record<ProPlan, string>;
 
-const WORKS = ['export', 'adFree'] as const;
+const WORKS = ['export', 'cleanup', 'adFree'] as const;
 
 /**
  * "Your Pro" (design system: ProStatus): what a Pro owner meets from the header

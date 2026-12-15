@@ -82,23 +82,17 @@
         "header": "Full export, ad-free",
         "export": "Full export",
         "ads": "Ad-free",
-        "expired": "Your Pro pass has ended"
+        "expired": "Your Pro pass has ended",
+        "quota": "Keep your cleanup going today"
       },
       "included": {
         "export": "Full export",
+        "cleanup": "Cleanup queue",
         "adFree": "Ad scripts and Google Analytics"
       },
       "soonHeading": "Soon",
       "soonTag": "soon",
       "soon": {
-        "queue": {
-          "title": "Cleanup queue, one by one",
-          "hint": "Go through the accounts to unfollow one at a time, without losing your place."
-        },
-        "no_daily_limit": {
-          "title": "No daily limit on the queue",
-          "hint": "The free queue will have a daily cap. Pro has none."
-        },
         "suggestions": {
           "title": "“Who to unfollow first”",
           "hint": "A short list ranked from your own export, worked out in this browser."
@@ -126,7 +120,10 @@
       "opening": "Opening checkout…",
       "failed": "Checkout didn't open — try again",
       "failedCause": "The payment page did not load. Check your connection and try again.",
-      "handoff": "Your Instagram export stays in this browser. The payment page never sees it.",
+      "handoff": {
+        "export": "Your Instagram export stays in this browser. The payment page never sees it.",
+        "cleanup": "Your Instagram export and your cleanup marks stay in this browser. The payment page never sees them."
+      },
       "havePurchase": "Already purchased? Enter your key",
       "close": "Close",
       "forApp": "for SafeUnfollow.app",
@@ -134,17 +131,21 @@
         "header": "Every account in your export, not just the first 10. Ad-free in this browser.",
         "export": "Your free report has every count but lists only the first 10 accounts.",
         "ads": "While Pro is on, ad scripts and Google Analytics do not load in this browser.",
-        "expired": "Pick a pass to open the full export and hide ads in this browser again."
+        "expired": "Pick a pass to open the full export and hide ads in this browser again.",
+        "quota": "Free includes {{limit}} Instagram actions a day. Pro removes the daily cap and opens full exports."
       },
       "givesHeading": "What Pro gives you",
       "nowWithPro": "now · with Pro",
       "includedDetail": {
         "export": "Report, CSV or JSON",
+        "cleanup": "Saved marks, oldest first",
         "adFree": "Not loaded while Pro is on"
       },
       "value": {
         "exportNow": "10",
         "exportPro": "All",
+        "cleanupNow": "{{limit}} / day",
+        "cleanupPro": "No cap",
         "adsNow": "On",
         "adsPro": "Off"
       },
@@ -162,6 +163,7 @@
       "planLifetime": "No end date",
       "state": {
         "export": "any time",
+        "cleanup": "no daily cap",
         "adFree": "not loaded",
         "adFreeNextLoad": "after a reload"
       },

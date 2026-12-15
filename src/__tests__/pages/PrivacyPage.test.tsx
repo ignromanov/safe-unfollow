@@ -94,4 +94,34 @@ describe('PrivacyPage', () => {
       expect(backButton).toBeInTheDocument();
     });
   });
+
+  describe('PrivacyPolicy cleanup marks disclosures (v1.9)', () => {
+    it('discloses local IndexedDB cleanup marks, count-only cleanup analytics, and Clear Data removal', async () => {
+      const { PrivacyPolicy: RealPrivacyPolicy } = await vi.importActual<
+        typeof import('@/components/PrivacyPolicy')
+      >('@/components/PrivacyPolicy');
+
+      const { container } = render(<RealPrivacyPolicy onBack={vi.fn()} />);
+      const text = (container.textContent ?? '').replace(/\s+/g, ' ');
+
+      expect(text).toMatch(
+        /Where a payment was started \(su-pro-checkout-source, session storage\) — the name of the place you opened Pro from, such as the export or the cleanup queue, so the site can show the right next step after you pay\. It holds nothing from your export\. It is deleted when you return from a completed payment, or when you close the tab\./i
+      );
+
+      expect(text).toMatch(
+        /Cleanup marks you set on accounts \(unfollowed, removed follower, followed, blocked, keep, or gone\), saved in a local IndexedDB store in your browser/i
+      );
+      expect(text).toMatch(
+        /When you use the cleanup queue, or come back within seven days of marking accounts: how many accounts you mark in a visit by mark type, how many of them from the queue and how many from the list, how many you set aside for later, whether you reached the daily limit, a range for the last seven days \(such as “20–49”\), whether you marked any the day before, how often the queue's questions are shown and answered, whether your browser could read your saved marks, whether the site is open inside another app, and whether you showed marked accounts from the list header or the filters\. Your browser works out the range from marks that stay on your device\. Never which accounts you marked\./i
+      );
+      expect(text).toMatch(
+        /With the cleanup numbers above, also whether the earliest follow date in your export is less than 180 days old, never the date itself\. Never a username/i
+      );
+      expect(text).toMatch(
+        /use the "Clear Data" button in the app, which removes both your loaded Instagram export and your saved cleanup marks/i
+      );
+      expect(text).toContain('su-cleanup-ask-paused');
+      expect(text).toContain('su-cleanup-return-resume');
+    });
+  });
 });
