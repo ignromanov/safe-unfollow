@@ -6,6 +6,9 @@ import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FREE_EXPORT_ROWS } from '@/lib/export/free-tier';
 
+/** Shared by every action button in the export flow. */
+export const EXPORT_ACTION_CLASS = 'min-h-12 rounded-2xl font-bold';
+
 export interface SavedScreenProps {
   filename: string;
   /** The file is the free sample, cut from a longer view. */
@@ -22,8 +25,8 @@ export function SavedScreen({ filename, sample, total }: SavedScreenProps) {
   const { t, i18n } = useTranslation('results');
   return (
     <div role="status" aria-live="polite" className="flex flex-col gap-3">
-      <DialogHeader className="text-start pe-8">
-        <DialogTitle className="flex items-center gap-2">
+      <DialogHeader className="text-start">
+        <DialogTitle className="flex items-center gap-2 pe-8">
           <Check className="h-5 w-5 shrink-0 text-success" aria-hidden="true" />
           {t('export.dialog.savedTitle')}
         </DialogTitle>
@@ -45,6 +48,30 @@ export function SavedScreen({ filename, sample, total }: SavedScreenProps) {
       </p>
       {sample ? <ExportScopeBar rows={FREE_EXPORT_ROWS} total={total} isPro={false} /> : null}
     </div>
+  );
+}
+
+/** "Get the full export with Pro": primary on the receipt, outline beside the Download button. */
+export function UpgradeButton({
+  variant,
+  disabled,
+  onClick,
+}: {
+  variant?: 'outline';
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  const { t } = useTranslation('results');
+  return (
+    <Button
+      size="lg"
+      variant={variant}
+      className={EXPORT_ACTION_CLASS}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {t('export.dialog.upgrade')}
+    </Button>
   );
 }
 
@@ -70,20 +97,13 @@ export function ExportReceiptActions({
   return (
     <>
       {sample ? (
-        <Button size="lg" className="min-h-12 rounded-2xl font-bold" onClick={onUpgrade}>
-          {t('export.dialog.upgrade')}
-        </Button>
+        <UpgradeButton onClick={onUpgrade} />
       ) : (
-        <Button size="lg" className="min-h-12 rounded-2xl font-bold" onClick={onAgain}>
+        <Button size="lg" className={EXPORT_ACTION_CLASS} onClick={onAgain}>
           {t('export.dialog.again')}
         </Button>
       )}
-      <Button
-        size="lg"
-        variant="outline"
-        className="min-h-12 rounded-2xl font-bold"
-        onClick={onDone}
-      >
+      <Button size="lg" variant="outline" className={EXPORT_ACTION_CLASS} onClick={onDone}>
         {t('export.dialog.done')}
       </Button>
     </>

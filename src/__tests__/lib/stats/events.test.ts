@@ -485,6 +485,22 @@ describe('Pro sheet funnel sources', () => {
     });
   });
 
+  // Only the literal true marks the receipt; false and undefined add no key at all.
+  it('never sends after_save unless it is true', () => {
+    analytics.paywallView('en', 'export', 42, false as never);
+    analytics.paywallDismiss('en', 'export', 42, false as never);
+    analytics.checkoutStart('en', 'export', 'month', 42, false as never);
+    analytics.paywallView('en', 'export', 42, undefined);
+    analytics.paywallDismiss('en', 'export', 42, undefined);
+    analytics.checkoutStart('en', 'export', 'month', 42, undefined);
+
+    for (const call of [...enqueueEvent.mock.calls, ...trackNavigating.mock.calls]) {
+      expect(call[1]).not.toHaveProperty('after_save');
+    }
+    expect(enqueueEvent).toHaveBeenCalledTimes(4);
+    expect(trackNavigating).toHaveBeenCalledTimes(2);
+  });
+
   it('sends paywall_dismiss with the same dimensions as the view', () => {
     analytics.paywallDismiss('id', 'export', 8930);
 

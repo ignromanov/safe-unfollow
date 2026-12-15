@@ -10,7 +10,8 @@ States, one view at a time:
 - **Report ceiling**: above 50,000 accounts and in Pro, a line under the radios: "The report lists up to 50,000 accounts. The CSV has all <n>." (`HTML_REPORT_MAX_ROWS`).
 - **Building**: "Building your file", "Your export is built here, in this browser.", an 8px `primary` progress bar and "<done> of <total> accounts" in tabular figures, where total is the rows actually written (10 for a free sample). The scope bar gives way to the progress bar; radios and buttons stay, disabled. A hidden live region announces progress in 10% steps.
 - **Saved — free sample**: the receipt. Green check, "Saved to your device", "<filename> — the first 10 of 1,284 accounts.", "Check your Downloads folder. On iPhone, look in Files › Downloads.", then the scope bar again ("10 of 1,284 in this list", hatched rest, "1,274 more with Pro"). Buttons: "Get the full export with Pro" (primary) and "Done" (outline). **No "Export again"**: it would only download the same ten rows. **ProSheet never opens by itself here** (v1.8 design §5.2); the primary button opens it, and its "Not now" returns to the receipt.
-- **Saved — whole file** (Pro, or a small view): the same receipt without the bar: "<filename> — all <n> accounts.", then "Export again" (primary) and "Done" (outline).- **Failed**: "Export failed. Please try again." in `destructive-text` with an alert icon, above the chooser and its buttons.
+- **Saved — whole file** (Pro, or a small view): the same receipt without the bar: "<filename> — all <n> accounts.", then "Export again" (primary) and "Done" (outline).
+- **Failed**: "Export failed. Please try again." in `destructive-text` with an alert icon, above the chooser and its buttons.
 - **Revoked key**: see RevokedLicenseNotice.
 
 Rules:
@@ -21,7 +22,7 @@ Rules:
 - Files are named `safeunfollow-<date>.<ext>`, with `-sample` before the extension for a free sample (`exportFilename`).
 - The file is built in the browser and never uploaded; say so in the building state, not in marketing words.
 
-In `src/`: `ExportDialog.tsx` (chooser, building, failed), `ExportReceipt.tsx` (`SavedScreen`, `ExportReceiptActions`), `ExportScopeBar.tsx`. The dialog never opens ProSheet itself: it calls `onSampleSaved`, and `ResultsExportControls` decides — `takeAfterSaveOffer()` (`src/lib/export/after-save-offer.ts`, in memory, so nothing is stored for the privacy policy to name; a reload offers once more), then `openProSheetAfterSave(rowCount)` after 700ms, cancelled if the receipt was closed first. A purchase made in the sheet unlocks the dialog in place and sends a sample's receipt back to the choice.
+In `src/`: `ExportDialog.tsx` (chooser, building, failed), `ExportReceipt.tsx` (`SavedScreen`, `ExportReceiptActions`), `ExportScopeBar.tsx`. The dialog never opens ProSheet itself: a sample receipt's primary button calls `onUpgradeFromReceipt`, and `ResultsExportControls` answers with `openProSheetFromReceipt` (the opening is marked `afterSave` for telemetry). Nothing opens by itself, and closing the sheet returns to the receipt. A purchase made in the sheet unlocks the dialog in place and sends a sample's receipt back to the choice.
 
 Telemetry: the receipt's "Get the full export with Pro" opens the sheet with `after_save: true` on `paywall_view`, `paywall_dismiss` and `checkout_start` (E01); every other way in sends no `after_save`, as every view did before, so `source = export` stays one comparable series. Never `false`, never in the checkout link or the processor's metadata.
 
