@@ -256,7 +256,7 @@ describe('ProSheet', () => {
 
     await user.click(screen.getByRole('button', { name: PAY }));
 
-    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'month', 'export', 42, true);
+    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'year', 'export', 42, true);
   });
 
   // Review Focus 3: entering a key is a purchase path, not a refusal.

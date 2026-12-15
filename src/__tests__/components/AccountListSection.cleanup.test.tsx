@@ -337,6 +337,6 @@ describe('AccountListSection cleanup queue integration', () => {
       { name: 'Choose a format' },
       { timeout: 5000 }
     );
-    expect(exportDialog).toHaveTextContent('4 accounts will be exported');
+    expect(exportDialog).toHaveTextContent('4 of 4 in this list');
   });
 });
