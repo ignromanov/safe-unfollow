@@ -161,18 +161,22 @@ export function CleanupNotice({
  * and the coloured icon), so the button and the chip it leaves in the list read as one thing.
  * `later` sets no mark and stays neutral. `locked`: an Instagram action past today's free
  * limit — dimmed, with the Pro outline running its light, and a press opens Pro instead.
+ * `stacked`: icon above the label. Use it in grid cells: a wrapped label fills the cell's
+ * width, so an icon beside it drifts to the edge while a one-line neighbour's stays centred.
  */
 export function AnswerButton({
   action,
   onClick,
   locked = false,
   size = 'default',
+  stacked = false,
   className,
 }: {
   action: CleanupAction;
   onClick: () => void;
   locked?: boolean;
   size?: 'default' | 'lg' | 'sm';
+  stacked?: boolean;
   className?: string;
 }) {
   const { t } = useTranslation('results');
@@ -191,6 +195,7 @@ export function AnswerButton({
       aria-label={locked ? `${label} — ${t('cleanup.returnSheet.lockedHint')}` : undefined}
       className={cn(
         'text-foreground',
+        stacked && 'flex-col gap-1 py-2',
         locked
           ? 'pro-outline pro-run-twice border-[1.5px] text-muted-foreground shadow-none'
           : (style?.button ?? 'bg-card'),

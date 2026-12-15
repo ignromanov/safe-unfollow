@@ -8,6 +8,11 @@ vi.mock('react-i18next', () => ({
 }));
 
 describe('cleanup layout', () => {
+  it('a stacked answer puts its icon above the label, so a wrapped neighbour cannot push it aside', () => {
+    render(<AnswerButton action="gone" size="sm" stacked onClick={() => {}} />);
+    expect(screen.getByRole('button').className).toContain('flex-col');
+  });
+
   it.each(['default', 'sm', 'lg'] as const)(
     'an answer button of size %s wraps a long label instead of overflowing',
     size => {

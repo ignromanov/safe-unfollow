@@ -186,6 +186,7 @@ export function CleanupReturnSheet({
                 key={action}
                 action={action}
                 size="sm"
+                stacked
                 locked={locked && isQuotaAction(action)}
                 onClick={limited(action)}
               />

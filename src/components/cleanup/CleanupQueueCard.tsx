@@ -230,14 +230,21 @@ function ActiveQueueCard(props: CleanupQueueCardProps & { currentCandidate: Queu
             key={action}
             action={action}
             onClick={() => act(action)}
-            className="flex-col gap-1 px-1.5 py-2 text-xs"
+            stacked
+            className="px-1.5 text-xs"
           />
         ))}
       </div>
 
       <div className="-mt-1 grid grid-cols-2 gap-2">
         {QUIET_ACTIONS.map(action => (
-          <AnswerButton key={action} action={action} size="sm" onClick={() => act(action)} />
+          <AnswerButton
+            key={action}
+            action={action}
+            size="sm"
+            stacked
+            onClick={() => act(action)}
+          />
         ))}
       </div>
 
