@@ -50,6 +50,23 @@ export function isYoungAccountFromEarliestFollow(params: {
   return nowSeconds - earliestFollowSeconds < YOUNG_ACCOUNT_WINDOW_SECONDS;
 }
 
+/**
+ * Whether the export can tell the account's age at all. A following file cut by a date range, or
+ * one without follow dates, cannot. The limit then falls back to the standard one, but telemetry
+ * sends no `is_young_account` rather than a `false` nobody measured.
+ */
+export function isAccountAgeKnown(params: {
+  earliestFollowSeconds: number | null;
+  truncatedRelationshipFile: RelationshipSkew;
+}): boolean {
+  const { earliestFollowSeconds, truncatedRelationshipFile } = params;
+  return (
+    truncatedRelationshipFile !== 'following' &&
+    earliestFollowSeconds !== null &&
+    earliestFollowSeconds > 0
+  );
+}
+
 /** Instagram actions recorded today (local calendar day). */
 export function countActionsToday(
   marks: ReadonlyMap<string, CleanupMarkRecord>,

@@ -49,9 +49,11 @@ export const cleanupTelemetry = {
     enqueueEvent(AnalyticsEvents.CLEANUP_MARKED_TOGGLE, { surface, state, shown });
   },
 
-  quotaReached: (isYoungAccount: boolean): void => {
-    enqueueEvent(AnalyticsEvents.CLEANUP_QUOTA_REACHED, {
-      is_young_account: isYoungAccount,
-    });
+  /** `null`: the export cannot tell the account's age, so the property is left out. */
+  quotaReached: (isYoungAccount: boolean | null): void => {
+    enqueueEvent(
+      AnalyticsEvents.CLEANUP_QUOTA_REACHED,
+      isYoungAccount === null ? {} : { is_young_account: isYoungAccount }
+    );
   },
 };

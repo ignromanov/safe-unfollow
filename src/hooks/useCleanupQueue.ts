@@ -17,6 +17,7 @@ import {
   computeDailyQuotaSnapshot,
   countActionsToday,
   isQuotaAction,
+  isAccountAgeKnown,
   isYoungAccountFromEarliestFollow,
   type DailyQuotaSnapshot,
 } from '@/lib/cleanup/quota';
@@ -477,6 +478,11 @@ export function useCleanupQueue({
   );
   const isYoungAccountRef = useRef(isYoungAccount);
   isYoungAccountRef.current = isYoungAccount;
+  const isAgeKnownRef = useRef(false);
+  isAgeKnownRef.current = isAccountAgeKnown({
+    earliestFollowSeconds: effectiveEarliestFollow,
+    truncatedRelationshipFile,
+  });
 
   const quota = useMemo(
     () =>
@@ -970,7 +976,7 @@ export function useCleanupQueue({
         !quotaReachedEmittedRef.current
       ) {
         quotaReachedEmittedRef.current = true;
-        cleanupTelemetry.quotaReached(nextSnapshot.isYoungAccount);
+        cleanupTelemetry.quotaReached(isAgeKnownRef.current ? nextSnapshot.isYoungAccount : null);
       }
       return 'applied';
     },

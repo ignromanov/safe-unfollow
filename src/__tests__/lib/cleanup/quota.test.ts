@@ -9,6 +9,7 @@ import {
   YOUNG_PACE,
   computeDailyQuotaSnapshot,
   countActionsToday,
+  isAccountAgeKnown,
   isQuotaAction,
   isYoungAccountFromEarliestFollow,
 } from '@/lib/cleanup/quota';
@@ -242,5 +243,34 @@ describe('quota', () => {
       });
       expect(youngProAt20.isAtOrAbovePace).toBe(true);
     });
+  });
+});
+
+describe('isAccountAgeKnown', () => {
+  it('is known when the following file is whole and carries a follow date', () => {
+    expect(
+      isAccountAgeKnown({
+        earliestFollowSeconds: 1_700_000_000,
+        truncatedRelationshipFile: 'no-skew',
+      })
+    ).toBe(true);
+  });
+
+  it('is unknown without a follow date', () => {
+    expect(
+      isAccountAgeKnown({ earliestFollowSeconds: null, truncatedRelationshipFile: 'no-skew' })
+    ).toBe(false);
+    expect(
+      isAccountAgeKnown({ earliestFollowSeconds: 0, truncatedRelationshipFile: 'no-skew' })
+    ).toBe(false);
+  });
+
+  it('is unknown when a date range cut the following file', () => {
+    expect(
+      isAccountAgeKnown({
+        earliestFollowSeconds: 1_700_000_000,
+        truncatedRelationshipFile: 'following',
+      })
+    ).toBe(false);
   });
 });

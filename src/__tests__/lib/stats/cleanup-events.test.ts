@@ -60,6 +60,12 @@ describe('cleanupTelemetry', () => {
     });
   });
 
+  it('omits is_young_account when the export cannot tell the account age', () => {
+    cleanupTelemetry.quotaReached(null);
+
+    expect(enqueueEvent).toHaveBeenCalledWith(AnalyticsEvents.CLEANUP_QUOTA_REACHED, {});
+  });
+
   it('queues cleanup_marked_toggle with the surface, the state and whether rows are now shown', () => {
     cleanupTelemetry.markedToggle('header', 'all', true);
     cleanupTelemetry.markedToggle('filters', 'kept', false);
