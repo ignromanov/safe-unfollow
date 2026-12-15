@@ -6,6 +6,7 @@ import { analytics } from '@/lib/analytics';
 import { useAdViewability } from '@/hooks/useAdViewability';
 import { useIsClient } from '@/hooks/useIsClient';
 import { openFeedbackForm } from '@/lib/feedback/tally';
+import { isKeyless } from '@/lib/pro/edition';
 
 export interface FeedbackPromptProps {
   isSample?: boolean;
@@ -38,7 +39,8 @@ export function FeedbackPrompt({ isSample = false }: FeedbackPromptProps) {
   // nothing is mounted, so the hook no-ops rather than skipping a render.
   useAdViewability(triggerRef, !isSample, () => analytics.feedbackPromptViewable());
 
-  if (isSample) return null;
+  // The form is ours: the readers of someone else's copy do not write to it.
+  if (isSample || isKeyless()) return null;
 
   const handleClick = (): void => {
     // Fired before the script injection this click triggers, so a click

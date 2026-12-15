@@ -19,7 +19,7 @@ export const NON_AFFILIATION =
  * a consumer joins the separate `<script>` blocks into one graph instead of reading islands.
  * `docs/_config.yml` builds the same ids; `jekyll-structured-data.test.ts` keeps them equal.
  */
-const SITE_URL = 'https://safeunfollow.app';
+export const SITE_URL = 'https://safeunfollow.app';
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 // The founder is the one Person node shared by every site of Ignat Romanov's; its home is lasipan.cc
 // (vault `Careers/Positioning/entity-pack.md` §1, approved 2026-11-18). Not a safeunfollow.app id.

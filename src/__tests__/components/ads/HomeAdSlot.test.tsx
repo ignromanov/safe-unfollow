@@ -55,6 +55,7 @@ describe('HomeAdSlot', () => {
   // nothing there, so without the reservation the unit would arrive after
   // hydration and push the HowTo section down by its full height.
   it('carries the reserved height into the prerendered HTML, with no ad in it', () => {
+    vi.stubEnv('VITE_DODO_CHECKOUT_URL', '');
     vi.stubEnv('VITE_ADSENSE_CLIENT', 'ca-pub-test');
     vi.stubEnv('VITE_ADSENSE_SLOT_HOME', '444');
 
