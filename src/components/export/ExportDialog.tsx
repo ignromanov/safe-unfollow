@@ -195,8 +195,10 @@ function ChoiceHeader({ mode, rowCount }: { mode: ExportDialogMode; rowCount: nu
   // a caption under the Export button (design-system/components/ExportTrigger). The bar
   // is the description, so a screen reader hears it with the title.
   return (
-    <DialogHeader className="text-start gap-4 pe-8">
-      <DialogTitle>{t('export.dialog.title')}</DialogTitle>
+    <DialogHeader className="text-start gap-4">
+      {/* Only the title clears the close button; the scope bar spans the full width,
+          flush with the format cards below it. */}
+      <DialogTitle className="pe-8">{t('export.dialog.title')}</DialogTitle>
       <DialogDescription asChild>
         <div>
           <ExportScopeBar

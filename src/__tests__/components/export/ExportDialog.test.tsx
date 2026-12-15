@@ -110,6 +110,16 @@ describe('ExportDialog', () => {
   // DialogTitles — ambiguous \`aria-labelledby\` (GH#140), and visibly a stale
   // headline over the screen that replaced it. The header is the state now, and
   // this is the assertion that keeps it that way.
+  // The close button's clearance (`pe-8`) sat on the whole header, so the scope bar
+  // stopped 32px short of the format cards under it (owner device check, 2026-12-15).
+  it('should reserve the close-button clearance on the title only, not on the scope bar', () => {
+    render(<ExportDialog {...defaultProps} />);
+
+    const title = screen.getByRole('heading');
+    expect(title.className).toMatch(/\bpe-8\b/);
+    expect(title.parentElement?.className ?? '').not.toMatch(/\bpe-\d/);
+  });
+
   describe('one title per state', () => {
     it('should show only the format question while idle', () => {
       render(<ExportDialog {...defaultProps} />);
