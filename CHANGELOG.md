@@ -13,12 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Cleanup queue** (#409). Under the filters on `/results`, a card opens `/cleanup`, which
   shows the accounts in "Not following back" one at a time, oldest follow first. Each one
-  gets Unfollowed, Keep, Gone or Later. Your marks are saved in this browser, stay after you
+  gets Unfollowed, Keep or Later, with Blocked and Gone below them. You unfollow in Instagram
+  yourself; the page only records what you did. Your marks are saved in this browser, stay after you
   upload a newer export, and are removed by Clear Data. The page is not offered on the
   sample.
-- **Daily pace** (#409). The free analysis lets you mark 10 unfollows a day against a
-  recommended pace of 40 a day, or 5 against 20 for an account that started following
-  fewer than 180 days ago. Keep, Gone and Later never count. Past the free amount the Pro
+- **Daily pace** (#409). Free lets you mark 10 Instagram actions a day (unfollows, blocks,
+  follows and removed followers) against a recommended pace of 40 a day, or 5 against 20
+  when the earliest follow date in your export is less than 180 days old. Keep, Gone and
+  Later never count. Past the free amount the Pro
   screen opens; Pro removes the daily limit and asks once a day before going past the
   recommended pace.
 - **Return question** (#409). After you open a profile from the queue or the list and come
