@@ -26,7 +26,6 @@ import { analytics } from '@/lib/stats';
 // worker) are needed only after a click. Keeping it out of the main bundle
 // spares the ~99% of visitors who never open it. The Pro sheet is drawn by
 // ProSheetMount in Layout (v1.8 · 06); the dialog's "Full file" button asks for it.
-
 const ExportDialog = lazy(() =>
   import('./ExportDialog').then(module => ({ default: module.ExportDialog }))
 );

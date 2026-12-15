@@ -120,6 +120,25 @@ describe('ExportDialog', () => {
     expect(title.parentElement?.className ?? '').not.toMatch(/\bpe-\d/);
   });
 
+  it('should reserve it on the title only in the small-view header', () => {
+    render(<ExportDialog {...defaultProps} mode="small" />);
+
+    const title = screen.getByRole('heading');
+    expect(title.className).toMatch(/\bpe-8\b/);
+    expect(title.parentElement?.className ?? '').not.toMatch(/\bpe-\d/);
+  });
+
+  it('should reserve it on the title only in the receipt header', async () => {
+    const user = userEvent.setup();
+    render(<ExportDialog {...defaultProps} />);
+
+    await choose(user, csv);
+
+    const title = await screen.findByRole('heading', { name: d.savedTitle });
+    expect(title.className).toMatch(/\bpe-8\b/);
+    expect(title.parentElement?.className ?? '').not.toMatch(/\bpe-\d/);
+  });
+
   describe('one title per state', () => {
     it('should show only the format question while idle', () => {
       render(<ExportDialog {...defaultProps} />);

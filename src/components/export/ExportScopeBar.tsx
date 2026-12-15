@@ -26,6 +26,7 @@ export function ExportScopeBar({ rows, total, isPro }: ExportScopeBarProps) {
   const { t, i18n } = useTranslation('results');
   const format = (value: number): string => value.toLocaleString(i18n.language);
   const rest = Math.max(0, total - rows);
+  const showRest = !isPro && rest > 0;
   const freeShare = total > 0 ? Math.min(100, (rows / total) * 100) : 100;
 
   return (
@@ -44,12 +45,12 @@ export function ExportScopeBar({ rows, total, isPro }: ExportScopeBarProps) {
           className="block h-full shrink-0 bg-primary"
           style={{ width: `${freeShare}%`, minWidth: FREE_PART_MIN_PX }}
         />
-        {!isPro && rest > 0 && (
+        {showRest && (
           <span className="block h-full flex-1 bg-[repeating-linear-gradient(135deg,var(--pro-fg)_0_2px,transparent_2px_6px)] opacity-40" />
         )}
       </div>
 
-      {!isPro && rest > 0 && (
+      {showRest && (
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Sparkles className="size-3.5 shrink-0 text-pro-fg" aria-hidden="true" />
           <span>{t('export.scope.more', { rest: format(rest) })}</span>

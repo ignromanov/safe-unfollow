@@ -40,12 +40,22 @@ describe('export.scope', () => {
   });
 
   // The price lives in the Pro sheet only; the bar names Pro and says how much it opens.
+  const PRICE = /[$€£]|\d+[.,]\d{2}|\d\s*(?:USD|EUR|GBP|dollars?|euros?)\b|\b(?:USD|EUR|GBP)\s*\d/i;
+
   it('never states a price', () => {
     for (const language of SUPPORTED_LANGUAGES) {
       for (const value of Object.values(bundleFor(language).export.scope)) {
-        expect(String(value), language).not.toMatch(/[$€£]|\d+[.,]\d{2}/);
+        expect(String(value), language).not.toMatch(PRICE);
       }
     }
+  });
+
+  // Control: the gate must go red on the spellings the symbol test used to miss.
+  it('recognises a price written with a currency word', () => {
+    for (const planted of ['7 USD', 'USD 7', '7USD', '7 dollars', '$7', '7.99']) {
+      expect(`1,274 more with Pro, ${planted}`, planted).toMatch(PRICE);
+    }
+    expect(bundleFor('en').export.scope.more).not.toMatch(PRICE);
   });
 
   it('retired the caption and the note it replaced', () => {

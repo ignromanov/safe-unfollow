@@ -4,7 +4,12 @@ import { useTranslation } from 'react-i18next';
 import type { BadgeKey } from '@/core/types';
 import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ExportReceiptActions, SavedScreen } from '@/components/export/ExportReceipt';
+import {
+  EXPORT_ACTION_CLASS,
+  ExportReceiptActions,
+  SavedScreen,
+  UpgradeButton,
+} from '@/components/export/ExportReceipt';
 import { ExportScopeBar } from '@/components/export/ExportScopeBar';
 import { ExportSheet } from '@/components/export/ExportSheet';
 import { RevokedLicenseNotice, SupportMailtoLink } from '@/components/export/RevokedLicenseNotice';
@@ -178,36 +183,45 @@ function FormatChoice({ format, onChange, disabled, showCeiling, rowCount }: For
   );
 }
 
+/**
+ * A purchase made from the Pro sheet laid over a sample's receipt unlocks this dialog in
+ * place. The receipt of ten rows is then about a file the reader has outgrown: back to
+ * the choice, which now offers the whole list.
+ */
+function visibleReceipt<T extends { sample: boolean }>(
+  saved: T | null,
+  mode: ExportDialogMode
+): T | null {
+  if (!saved) return null;
+  return saved.sample && mode === 'pro' ? null : saved;
+}
+
 function ChoiceHeader({ mode, rowCount }: { mode: ExportDialogMode; rowCount: number }) {
   const { t, i18n } = useTranslation('results');
-  // A short view is handed over whole: no rest to show, so no bar, only the count.
-  if (mode === 'small') {
-    return (
-      <DialogHeader className="text-start pe-8">
-        <DialogTitle>{t('export.dialog.title')}</DialogTitle>
+  // Only the title clears the close button; the scope bar spans the full width,
+  // flush with the format cards below it.
+  return (
+    <DialogHeader className="text-start gap-4">
+      <DialogTitle className="pe-8">{t('export.dialog.title')}</DialogTitle>
+      {mode === 'small' ? (
+        // A short view is handed over whole: no rest to show, so no bar, only the count.
         <DialogDescription>
           {t('export.dialog.rowCount', { count: rowCount.toLocaleString(i18n.language) })}
         </DialogDescription>
-      </DialogHeader>
-    );
-  }
-  // How much the file holds is said before the press, where the choice is made — not in
-  // a caption under the Export button (design-system/components/ExportTrigger). The bar
-  // is the description, so a screen reader hears it with the title.
-  return (
-    <DialogHeader className="text-start gap-4">
-      {/* Only the title clears the close button; the scope bar spans the full width,
-          flush with the format cards below it. */}
-      <DialogTitle className="pe-8">{t('export.dialog.title')}</DialogTitle>
-      <DialogDescription asChild>
-        <div>
-          <ExportScopeBar
-            rows={mode === 'free' ? FREE_EXPORT_ROWS : rowCount}
-            total={rowCount}
-            isPro={mode === 'pro'}
-          />
-        </div>
-      </DialogDescription>
+      ) : (
+        // How much the file holds is said before the press, where the choice is made —
+        // not in a caption under the Export button (design-system/components/ExportTrigger).
+        // The bar is the description, so a screen reader hears it with the title.
+        <DialogDescription asChild>
+          <div>
+            <ExportScopeBar
+              rows={mode === 'free' ? FREE_EXPORT_ROWS : rowCount}
+              total={rowCount}
+              isPro={mode === 'pro'}
+            />
+          </div>
+        </DialogDescription>
+      )}
     </DialogHeader>
   );
 }
@@ -225,7 +239,7 @@ function DownloadButton({
   return (
     <Button
       size="lg"
-      className="min-h-12 gap-2 rounded-2xl font-bold"
+      className={`${EXPORT_ACTION_CLASS} gap-2`}
       disabled={pending}
       aria-busy={pending}
       onClick={onClick}
@@ -268,8 +282,9 @@ export function ExportDialog({
   const [progress, setProgress] = useState<ExportProgress | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
   const [isRevoked, setIsRevoked] = useState(false);
-  const [saved, setSaved] = useState<{ filename: string; sample: boolean } | null>(null);
+  const [savedFile, setSaved] = useState<{ filename: string; sample: boolean } | null>(null);
   const sampleLimit = mode === 'free' ? FREE_EXPORT_ROWS : null;
+  const saved = visibleReceipt(savedFile, mode);
 
   // The export stays usable while this runs: validate is bounded at 4s, and
   // blocking both buttons on it would leave a paying user staring at two
@@ -321,13 +336,6 @@ export function ExportDialog({
     return () => {
       isCurrent = false;
     };
-  }, [mode]);
-
-  // A purchase made from the Pro sheet laid over a sample's receipt unlocks this dialog
-  // in place. The receipt of ten rows is then about a file the reader has outgrown: back
-  // to the choice, which now offers the whole list.
-  useEffect(() => {
-    if (mode === 'pro') setSaved(previous => (previous?.sample ? null : previous));
   }, [mode]);
 
   const buildRequest = (chosen: ExportFormat): ExportRequest => {
@@ -452,15 +460,7 @@ export function ExportDialog({
               onClick={() => void handleExport()}
             />
             {mode === 'free' ? (
-              <Button
-                size="lg"
-                variant="outline"
-                className="min-h-12 rounded-2xl font-bold"
-                disabled={isPending}
-                onClick={handleUpgrade}
-              >
-                {t('export.dialog.upgrade')}
-              </Button>
+              <UpgradeButton variant="outline" disabled={isPending} onClick={handleUpgrade} />
             ) : null}
           </>
         ) : null}
