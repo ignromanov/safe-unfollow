@@ -47,6 +47,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   now shows in the format dialog (#413).
 - The Privacy Policy lists the saved marks and the hidden-hints choice among what the
   browser stores (#409, #392).
+- The Privacy Policy now says that on desktop Google's consent tool checks whether an ad
+  blocker is stopping the ads, lists more of what the browser stores, and corrects two
+  sentences about what is sent (#415).
 
 ### Fixed
 
@@ -56,6 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   now gets the explanation instead of being ignored (#403).
 - The filter sheet header no longer covers the first row (#392).
 - Guide poster images are kept out of image search (#405).
+- `/policy` now leads to the Privacy Policy instead of a 404 (#415).
 
 ### Analytics
 
