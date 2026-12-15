@@ -83,7 +83,7 @@
         "export": "Export complet",
         "ads": "Sans publicité",
         "expired": "Votre pass Pro a pris fin",
-        "quota": "Terminez votre nettoyage en une semaine"
+        "quota": "Continuez votre nettoyage aujourd’hui"
       },
       "included": {
         "export": "Export complet",
@@ -129,7 +129,7 @@
         "export": "Votre rapport gratuit donne tous les totaux, mais ne liste que les 10 premiers comptes.",
         "ads": "Tant que Pro est actif, les scripts publicitaires et Google Analytics ne se chargent pas dans ce navigateur.",
         "expired": "Choisissez un pass pour débloquer à nouveau l’export complet et masquer la publicité dans ce navigateur.",
-        "quota": "La version gratuite inclut {{limit}} marques de désabonnement par jour. Pro supprime le plafond quotidien et ouvre l’export complet."
+        "quota": "La version gratuite inclut {{limit}} actions Instagram par jour. Pro supprime le plafond quotidien et ouvre l’export complet."
       },
       "givesHeading": "Ce que Pro vous apporte",
       "nowWithPro": "maintenant · avec Pro",

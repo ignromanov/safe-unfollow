@@ -83,7 +83,7 @@
         "export": "Tam dışa aktarma",
         "ads": "Reklamsız",
         "expired": "Pro paketin sona erdi",
-        "quota": "Temizliğini bir haftada bitir"
+        "quota": "Temizliğe bugün devam et"
       },
       "included": {
         "export": "Tam dışa aktarma",
@@ -129,7 +129,7 @@
         "export": "Ücretsiz raporunda tüm sayılar var ama yalnızca ilk 10 hesap listeleniyor.",
         "ads": "Pro etkinken reklam betikleri ve Google Analytics bu tarayıcıda yüklenmez.",
         "expired": "Tam dışa aktarmayı yeniden açmak ve bu tarayıcıda reklamları gizlemek için bir paket seç.",
-        "quota": "Ücretsiz sürüm günde {{limit}} takipten çıkma işareti içerir. Pro günlük sınırı kaldırır ve tam dışa aktarmayı açar."
+        "quota": "Ücretsiz sürüm günde {{limit}} Instagram işlemi içerir. Pro günlük sınırı kaldırır ve tam dışa aktarmayı açar."
       },
       "givesHeading": "Pro sana ne verir",
       "nowWithPro": "şimdi · Pro ile",

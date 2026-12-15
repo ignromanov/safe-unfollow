@@ -83,7 +83,7 @@
         "export": "Full export",
         "ads": "Ad-free",
         "expired": "Your Pro pass has ended",
-        "quota": "Finish your cleanup in a week"
+        "quota": "Keep your cleanup going today"
       },
       "included": {
         "export": "Full export",
@@ -129,7 +129,7 @@
         "export": "Your free report has every count but lists only the first 10 accounts.",
         "ads": "While Pro is on, ad scripts and Google Analytics do not load in this browser.",
         "expired": "Pick a pass to open the full export and hide ads in this browser again.",
-        "quota": "Free includes {{limit}} unfollow marks a day. Pro removes the daily cap and opens full exports."
+        "quota": "Free includes {{limit}} Instagram actions a day. Pro removes the daily cap and opens full exports."
       },
       "givesHeading": "What Pro gives you",
       "nowWithPro": "now · with Pro",

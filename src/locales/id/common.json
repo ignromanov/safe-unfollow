@@ -83,7 +83,7 @@
         "export": "Ekspor lengkap",
         "ads": "Bebas iklan",
         "expired": "Paket Pro Anda sudah berakhir",
-        "quota": "Selesaikan pembersihan Anda dalam seminggu"
+        "quota": "Lanjutkan pembersihan hari ini"
       },
       "included": {
         "export": "Ekspor lengkap",
@@ -129,7 +129,7 @@
         "export": "Laporan gratis Anda memuat semua jumlah, tetapi hanya mencantumkan 10 akun pertama.",
         "ads": "Selama Pro aktif, skrip iklan dan Google Analytics tidak dimuat di browser ini.",
         "expired": "Pilih paket untuk membuka ekspor lengkap dan menyembunyikan iklan di browser ini lagi.",
-        "quota": "Versi gratis mencakup {{limit}} tanda berhenti mengikuti per hari. Pro menghapus batas harian dan membuka ekspor lengkap."
+        "quota": "Versi gratis mencakup {{limit}} tindakan Instagram per hari. Pro menghapus batas harian dan membuka ekspor lengkap."
       },
       "givesHeading": "Yang Anda dapat dari Pro",
       "nowWithPro": "sekarang · dengan Pro",

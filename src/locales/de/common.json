@@ -83,7 +83,7 @@
         "export": "Vollständiger Export",
         "ads": "Werbefrei",
         "expired": "Dein Pro-Pass ist abgelaufen",
-        "quota": "Schließ dein Aufräumen in einer Woche ab"
+        "quota": "Mach heute mit dem Aufräumen weiter"
       },
       "included": {
         "export": "Vollständiger Export",
@@ -129,7 +129,7 @@
         "export": "Dein kostenloser Bericht zeigt alle Zahlen, listet aber nur die ersten 10 Konten.",
         "ads": "Solange Pro aktiv ist, laden Werbeskripte und Google Analytics in diesem Browser nicht.",
         "expired": "Wähle einen Pass, um den vollständigen Export wieder freizuschalten und Werbung in diesem Browser auszublenden.",
-        "quota": "Kostenlos sind {{limit}} Entfolgen-Markierungen pro Tag enthalten. Pro hebt das Tageslimit auf und schaltet den vollständigen Export frei."
+        "quota": "Kostenlos sind {{limit}} Instagram-Aktionen pro Tag enthalten. Pro hebt das Tageslimit auf und schaltet den vollständigen Export frei."
       },
       "givesHeading": "Was Pro dir bringt",
       "nowWithPro": "jetzt · mit Pro",

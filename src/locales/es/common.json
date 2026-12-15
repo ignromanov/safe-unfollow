@@ -83,7 +83,7 @@
         "export": "Exportación completa",
         "ads": "Sin anuncios",
         "expired": "Tu pase Pro ha terminado",
-        "quota": "Termina tu limpieza en una semana"
+        "quota": "Sigue con tu limpieza hoy"
       },
       "included": {
         "export": "Exportación completa",
@@ -129,7 +129,7 @@
         "export": "Tu informe gratuito tiene todos los totales, pero solo lista las primeras 10 cuentas.",
         "ads": "Mientras Pro está activo, los scripts de anuncios y Google Analytics no se cargan en este navegador.",
         "expired": "Elige un pase para volver a abrir la exportación completa y ocultar los anuncios en este navegador.",
-        "quota": "La versión gratuita incluye {{limit}} marcas de dejar de seguir al día. Pro quita el tope diario y abre la exportación completa."
+        "quota": "La versión gratuita incluye {{limit}} acciones en Instagram al día. Pro quita el límite diario y abre la exportación completa."
       },
       "givesHeading": "Lo que te da Pro",
       "nowWithPro": "ahora · con Pro",
@@ -142,7 +142,7 @@
         "exportNow": "10",
         "exportPro": "Todas",
         "cleanupNow": "{{limit}} / día",
-        "cleanupPro": "Sin tope",
+        "cleanupPro": "Sin límite",
         "adsNow": "Sí",
         "adsPro": "No"
       },
