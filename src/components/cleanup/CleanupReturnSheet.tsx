@@ -2,7 +2,7 @@ import { BellOff, Check, Eraser, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { ExportSheet } from '@/components/export/ExportSheet';
-import { Button } from '@/components/ui/button';
+import { WrapButton } from '@/components/ui/wrap-button';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import type {
   CleanupAction,
@@ -55,7 +55,7 @@ function useQuotaCaption(quota: DailyQuotaSnapshot, locked: boolean): string {
 function PauseLink({ onPause }: { onPause: () => void }) {
   const { t } = useTranslation('results');
   return (
-    <Button
+    <WrapButton
       type="button"
       variant="ghost"
       size="sm"
@@ -64,7 +64,7 @@ function PauseLink({ onPause }: { onPause: () => void }) {
     >
       <BellOff aria-hidden="true" />
       {t('cleanup.returnSheet.pauseToday')}
-    </Button>
+    </WrapButton>
   );
 }
 
@@ -139,10 +139,10 @@ export function CleanupReturnSheet({
         </div>
 
         {locked && (
-          <Button type="button" size="lg" onClick={onUpgrade} className="w-full">
+          <WrapButton type="button" size="lg" onClick={onUpgrade} className="w-full">
             <Sparkles aria-hidden="true" />
             {t('cleanup.quotaReached.continueToday')}
-          </Button>
+          </WrapButton>
         )}
 
         <div className="flex flex-col gap-2">
@@ -162,7 +162,7 @@ export function CleanupReturnSheet({
               <AnswerButton action="kept" size="lg" onClick={() => answer('kept')} />
             )}
             {marked ? (
-              <Button
+              <WrapButton
                 type="button"
                 variant="outline"
                 size="lg"
@@ -172,7 +172,7 @@ export function CleanupReturnSheet({
               >
                 <Check aria-hidden="true" className="text-muted-foreground" />
                 {t('cleanup.returnSheet.noChange')}
-              </Button>
+              </WrapButton>
             ) : (
               <AnswerButton action="later" size="lg" onClick={() => answer('later')} />
             )}
@@ -198,7 +198,7 @@ export function CleanupReturnSheet({
         </p>
 
         {marked && onRemoveMark && (
-          <Button
+          <WrapButton
             type="button"
             variant="ghost"
             size="sm"
@@ -208,7 +208,7 @@ export function CleanupReturnSheet({
           >
             <Eraser aria-hidden="true" />
             {t('cleanup.returnSheet.removeMark')}
-          </Button>
+          </WrapButton>
         )}
 
         {source === 'list' && <PauseLink onPause={onPause} />}

@@ -3,6 +3,7 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
+import { WrapButton } from '@/components/ui/wrap-button';
 import { MARK_STYLES } from '@/constants/mark-styles';
 import type { CleanupCountsByState } from '@/hooks/useCleanupQueue';
 import { CLEANUP_MARK_STATES, type CleanupMarkState } from '@/lib/cleanup/marks-db';
@@ -101,7 +102,7 @@ export function MarkFilterChips({
           const shown = shownMarkStates.has(state);
           const Icon = ACTION_ICONS[state];
           return (
-            <Button
+            <WrapButton
               key={state}
               type="button"
               variant="outline"
@@ -113,7 +114,7 @@ export function MarkFilterChips({
                 cleanupTelemetry.markedToggle('filters', state, !shown);
               }}
               className={cn(
-                'h-auto min-h-11 justify-between gap-2 rounded-2xl px-3 py-2.5 text-start text-xs sm:h-auto',
+                'justify-between gap-2 rounded-2xl px-3 py-2.5 text-start text-xs sm:min-h-11',
                 shown
                   ? cn(MARK_STYLES[state].button, 'text-foreground')
                   : 'border-border bg-muted/40 text-muted-foreground hover:border-primary/40 hover:bg-accent'
@@ -129,7 +130,7 @@ export function MarkFilterChips({
               <span className="rounded-lg bg-muted px-2 py-0.5 tabular-nums text-foreground/70">
                 {format.format(countsByState[state])}
               </span>
-            </Button>
+            </WrapButton>
           );
         })}
       </div>

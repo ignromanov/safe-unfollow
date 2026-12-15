@@ -35,6 +35,27 @@ const FOLLOWS_YOU: CleanupRelation = { following: false, followers: true };
 const TOUCH_HEIGHT = /\b(?:min-)?h-(?:11|12)\b/;
 
 describe('CleanupReturnSheet', () => {
+  it('lets every answer wrap a long label, "Nothing changed" and the locked upgrade included', () => {
+    render(
+      <CleanupReturnSheet
+        pendingReturn={{ username: 'build.jason23', source: 'list', relation: YOU_FOLLOW }}
+        quota={makeQuota({ isFreeQuotaReached: true, freeRemaining: 0, usedToday: 10 })}
+        currentMark="kept"
+        onAction={vi.fn()}
+        onDismiss={vi.fn()}
+        onUpgrade={vi.fn()}
+        onPause={vi.fn()}
+        onRemoveMark={vi.fn()}
+      />
+    );
+    const answers = Array.from(document.querySelectorAll<HTMLElement>('[data-answer]'));
+    expect(answers.map(button => button.dataset.answer)).toContain('unchanged');
+    for (const button of [...answers, screen.getByRole('button', { name: /Continue today/ })]) {
+      expect(button.className, button.dataset.answer).toContain('whitespace-normal');
+      expect(button.className, button.dataset.answer).not.toContain('whitespace-nowrap');
+    }
+  });
+
   it('lets a marked account lose its mark, and offers nothing of the sort for an unmarked one', async () => {
     const user = userEvent.setup();
     const onRemoveMark = vi.fn();

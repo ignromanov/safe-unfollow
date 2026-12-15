@@ -2,7 +2,7 @@ import { CheckCircle2, Sparkles } from 'lucide-react';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/ui/button';
+import { WrapButton } from '@/components/ui/wrap-button';
 import type { CleanupCountsByState } from '@/hooks/useCleanupQueue';
 import type { DailyQuotaSnapshot } from '@/lib/cleanup/quota';
 
@@ -37,9 +37,9 @@ export function CompactQueueCard({
         </p>
       </div>
       <DailyQuotaBar quota={quota} />
-      <Button type="button" size="lg" onClick={onExpand} className="w-full">
+      <WrapButton type="button" size="lg" onClick={onExpand} className="w-full">
         {t('cleanup.queue.startButton')}
-      </Button>
+      </WrapButton>
     </CleanupCard>
   );
 }
@@ -64,11 +64,11 @@ export function FreeQuotaReachedCard({
       />
       <DailyQuotaBar quota={quota} />
       <div className="flex flex-col gap-2">
-        <Button type="button" size="lg" onClick={onUpgrade} className="w-full">
+        <WrapButton type="button" size="lg" onClick={onUpgrade} className="w-full">
           <Sparkles aria-hidden="true" />
           {t('cleanup.quotaReached.continueToday')}
-        </Button>
-        <Button
+        </WrapButton>
+        <WrapButton
           type="button"
           variant="ghost"
           size="lg"
@@ -76,7 +76,7 @@ export function FreeQuotaReachedCard({
           className="w-full text-muted-foreground"
         >
           {t('cleanup.quotaReached.comeBackTomorrow')}
-        </Button>
+        </WrapButton>
       </div>
     </CleanupCard>
   );
@@ -103,10 +103,10 @@ export function PaceGateCard({
       />
       <DailyQuotaBar quota={quota} variant="inline" />
       <div className="flex flex-col gap-2">
-        <Button type="button" size="lg" onClick={onStopForToday} className="w-full">
+        <WrapButton type="button" size="lg" onClick={onStopForToday} className="w-full">
           {t('cleanup.paceDialog.stopForToday')}
-        </Button>
-        <Button
+        </WrapButton>
+        <WrapButton
           type="button"
           variant="outline"
           size="lg"
@@ -114,7 +114,7 @@ export function PaceGateCard({
           className="w-full"
         >
           {t('cleanup.paceDialog.continueAnyway')}
-        </Button>
+        </WrapButton>
       </div>
     </CleanupCard>
   );
@@ -137,9 +137,9 @@ export function StoppedForTodayCard({
         body={t('cleanup.doneForToday.body', { processed: queueProcessedCount })}
         bodyClassName="text-sm tabular-nums text-muted-foreground"
       />
-      <Button type="button" variant="outline" onClick={onResumeToday}>
+      <WrapButton type="button" variant="outline" onClick={onResumeToday}>
         {t('cleanup.doneForToday.openQueue')}
-      </Button>
+      </WrapButton>
     </CleanupCard>
   );
 }

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { WrapButton } from '@/components/ui/wrap-button';
 import { MARK_STYLES } from '@/constants/mark-styles';
 import type { CleanupAction } from '@/hooks/useCleanupQueue';
 import type { CleanupMarkState } from '@/lib/cleanup/marks-db';
@@ -155,17 +156,6 @@ export function CleanupNotice({
   );
 }
 
-// A translated label may be longer than the button is wide: let it wrap inside the box (the base
-// button is `whitespace-nowrap`) and grow the button rather than spill out.
-const ANSWER_WRAP =
-  'h-auto min-w-0 py-1.5 text-center leading-tight whitespace-normal text-balance sm:h-auto';
-
-const ANSWER_MIN_HEIGHT = {
-  sm: 'min-h-11 sm:min-h-9',
-  default: 'min-h-11 sm:min-h-10',
-  lg: 'min-h-12',
-} as const;
-
 /**
  * One answer to "what did you do". A mark answer wears its mark's colour (`MARK_STYLES.button`
  * and the coloured icon), so the button and the chip it leaves in the list read as one thing.
@@ -191,7 +181,7 @@ export function AnswerButton({
   const label = t(ACTION_LABEL_KEYS[action]);
 
   return (
-    <Button
+    <WrapButton
       type="button"
       variant="outline"
       size={size}
@@ -200,8 +190,6 @@ export function AnswerButton({
       data-locked={locked || undefined}
       aria-label={locked ? `${label} — ${t('cleanup.returnSheet.lockedHint')}` : undefined}
       className={cn(
-        ANSWER_WRAP,
-        ANSWER_MIN_HEIGHT[size],
         'text-foreground',
         locked
           ? 'pro-outline pro-run-twice border-[1.5px] text-muted-foreground shadow-none'
@@ -215,6 +203,6 @@ export function AnswerButton({
       />
       {label}
       {locked && <span className="pro-mark size-4" aria-hidden="true" />}
-    </Button>
+    </WrapButton>
   );
 }
