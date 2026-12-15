@@ -11,7 +11,8 @@ export type PassPlan = 'month' | 'year';
 export type ProPlan = PassPlan | 'lifetime';
 
 /** Where the Pro sheet was opened from. Shared by tasks 07a, 09, 06, 11, and v1.9 quota. */
-export type ProSheetSource = 'header' | 'export' | 'ads' | 'expired' | 'quota';
+export const PRO_SHEET_SOURCES = ['header', 'export', 'ads', 'expired', 'quota'] as const;
+export type ProSheetSource = (typeof PRO_SHEET_SOURCES)[number];
 
 /**
  * What each pass costs, in US dollars, everywhere. One price, no local grid:

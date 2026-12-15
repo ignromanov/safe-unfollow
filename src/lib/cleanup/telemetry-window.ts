@@ -16,13 +16,15 @@ export function bucketMarks7d(count: number): Marks7dBucket {
  * Local calendar day keys, today first. Each key is built from the calendar date at noon, so a
  * 23- or 25-hour day cannot skip or repeat one.
  */
-export function lastLocalDayKeys(nowMs: number, days: number): string[] {
+function localDayKeyBack(nowMs: number, back: number): string {
   const now = new Date(nowMs);
-  return Array.from({ length: days }, (_, back) =>
-    formatLocalDayKey(
-      new Date(now.getFullYear(), now.getMonth(), now.getDate() - back, 12).getTime()
-    )
+  return formatLocalDayKey(
+    new Date(now.getFullYear(), now.getMonth(), now.getDate() - back, 12).getTime()
   );
+}
+
+export function lastLocalDayKeys(nowMs: number, days: number): string[] {
+  return Array.from({ length: days }, (_, back) => localDayKeyBack(nowMs, back));
 }
 
 export function countMarksInLastDays(
@@ -42,7 +44,7 @@ export function hasMarkOnPreviousDay(
   marks: ReadonlyMap<string, CleanupMarkRecord>,
   nowMs: number
 ): boolean {
-  const yesterday = lastLocalDayKeys(nowMs, 2)[1];
+  const yesterday = localDayKeyBack(nowMs, 1);
   for (const record of marks.values()) {
     if (record.dayKey === yesterday) return true;
   }

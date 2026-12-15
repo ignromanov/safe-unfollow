@@ -35,17 +35,21 @@ export function ResultsCleanupInvite({
 /** The list card header's control: show marked rows. */
 export function ResultsMarkedListControls({
   enabled,
-  cleanup,
+  countsByState,
+  hideProcessed,
+  onToggleHideProcessed,
 }: {
   enabled: boolean;
-  cleanup: UseCleanupQueueResult;
+  countsByState: UseCleanupQueueResult['countsByState'];
+  hideProcessed: UseCleanupQueueResult['hideProcessed'];
+  onToggleHideProcessed: UseCleanupQueueResult['setHideProcessed'];
 }) {
   if (!enabled) return null;
   return (
     <MarkedListControls
-      countsByState={cleanup.countsByState}
-      hideProcessed={cleanup.hideProcessed}
-      onToggleHideProcessed={cleanup.setHideProcessed}
+      countsByState={countsByState}
+      hideProcessed={hideProcessed}
+      onToggleHideProcessed={onToggleHideProcessed}
     />
   );
 }

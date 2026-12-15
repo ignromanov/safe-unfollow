@@ -13,10 +13,12 @@ import { cn } from '@/lib/utils';
 export interface AccountItemProps {
   account: AccountBadges;
   index: number;
+  /** Position of the account in the file's columns (not in the filtered list). */
+  accountIndex?: number;
   totalCount: number;
   onAccountClick?: (badges: string[]) => void;
   /** Arms the return question; the badges decide which Instagram actions it offers. */
-  onProfileOpen?: (username: string, badges: BadgeMap) => void;
+  onProfileOpen?: (username: string, badges: BadgeMap, accountIndex?: number) => void;
   markState?: CleanupMarkState;
   /** Just marked into a hidden state: dimmed for a moment before the list drops it. */
   fading?: boolean;
@@ -30,6 +32,7 @@ export interface AccountItemProps {
 export const AccountItem = memo(function AccountItem({
   account,
   index,
+  accountIndex,
   totalCount,
   onAccountClick,
   onProfileOpen,
@@ -43,7 +46,7 @@ export const AccountItem = memo(function AccountItem({
   const { t } = useTranslation('results');
 
   const handleClick = () => {
-    onProfileOpen?.(account.username, account.badges);
+    onProfileOpen?.(account.username, account.badges, accountIndex);
     if (!onAccountClick) return;
     const activeBadges = (Object.entries(account.badges) as [BadgeKey, boolean][])
       .filter(([, active]) => active)

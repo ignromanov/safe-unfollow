@@ -34,6 +34,12 @@ vi.mock('@/lib/stats/cleanup-events', () => ({
   },
 }));
 
+vi.mock('@/lib/cleanup/username-index', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/lib/cleanup/username-index')>();
+  return { ...actual, findIndicesForUsernames: vi.fn(actual.findIndicesForUsernames) };
+});
+
+import { findIndicesForUsernames } from '@/lib/cleanup/username-index';
 import { MARK_FADE_MS, useCleanupQueue } from '@/hooks/useCleanupQueue';
 
 function deleteMarksDatabase(): Promise<void> {
@@ -575,6 +581,38 @@ describe('useCleanupQueue', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('skips the username-column scan when the opened row supplied its index', async () => {
+    await seedTracked('hint-index-hash', [
+      { username: 'alice', badges: { following: OLD_FOLLOW_BASE, notFollowingBack: true } },
+      { username: 'carol', badges: { followers: true } },
+    ]);
+    const { result } = renderHook(() =>
+      useCleanupQueue({
+        fileHash: 'hint-index-hash',
+        enabled: true,
+        truncatedRelationshipFile: 'no-skew',
+        dateZones: { following: 'utc' },
+      })
+    );
+    await waitFor(() => expect(result.current.isReady).toBe(true));
+    const scan = vi.mocked(findIndicesForUsernames);
+
+    act(() => {
+      result.current.notifyProfileOpened('alice', 'list', { following: false, followers: true }, 0);
+    });
+    scan.mockClear();
+    await act(async () => {
+      await result.current.applyAction('alice', 'kept', 'list');
+    });
+    expect(scan).not.toHaveBeenCalled();
+
+    scan.mockClear();
+    await act(async () => {
+      await result.current.applyAction('carol', 'kept', 'list');
+    });
+    expect(scan).toHaveBeenCalledTimes(1);
   });
 
   it('fires return-triage only when armed by notifyProfileOpened and cleared on answer or dismiss', async () => {

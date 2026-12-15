@@ -121,7 +121,7 @@ describe('AccountItem cleanup queue integration', () => {
 
     expect(onAccountClick).toHaveBeenCalledWith(['notFollowingBack']);
     // The badges travel with the username: they decide which answers the return sheet offers.
-    expect(onProfileOpen).toHaveBeenCalledWith('a', { notFollowingBack: true });
+    expect(onProfileOpen).toHaveBeenCalledWith('a', { notFollowingBack: true }, undefined);
   });
 
   it('calls onProfileOpen even when onAccountClick is omitted', () => {
@@ -130,7 +130,7 @@ describe('AccountItem cleanup queue integration', () => {
 
     fireEvent.click(screen.getByRole('link'));
 
-    expect(onProfileOpen).toHaveBeenCalledWith('a', { notFollowingBack: true });
+    expect(onProfileOpen).toHaveBeenCalledWith('a', { notFollowingBack: true }, undefined);
   });
 
   it('puts the mark chip first in the badge row and a sibling icon Undo outside the anchor, on one line', () => {

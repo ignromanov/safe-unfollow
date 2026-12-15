@@ -28,9 +28,10 @@ describe('clearIndexedDBCache', () => {
     expect(localStorage.getItem('su-unrelated')).toBe('keep');
   });
 
-  it('lists exactly the su-cleanup-* keys the queue hook writes', () => {
+  it('keeps every su-cleanup-* literal in storage-keys, so the queue hook cannot write an unlisted key', () => {
     const source = readFileSync('src/hooks/useCleanupQueue.ts', 'utf8');
-    const written = [...source.matchAll(/'(su-cleanup-[a-z-]+)'/g)].map(m => m[1]);
-    expect([...new Set(written)].sort()).toEqual([...ALL_KEYS].sort());
+    expect(source.match(/'su-cleanup-[a-z-]+'/g)).toBeNull();
+    expect(new Set(ALL_KEYS).size).toBe(6);
+    expect(ALL_KEYS.every(key => key.startsWith('su-cleanup-'))).toBe(true);
   });
 });

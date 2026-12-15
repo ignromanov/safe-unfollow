@@ -4,12 +4,13 @@ import { useTranslation } from 'react-i18next';
 
 import { PrefixedLink } from '@/components/PrefixedLink';
 import { buttonVariants } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import type { AskPause } from '@/hooks/useCleanupQueue';
 import type { DailyQuotaSnapshot } from '@/lib/cleanup/quota';
 import { cn } from '@/lib/utils';
 
 import { CLEANUP_PATH } from './cleanup-copy';
-import { CleanupCard } from './cleanup-ui';
+import { CardHead, CleanupCard } from './cleanup-ui';
 
 /**
  * The invitation to the queue: under the filters on desktop, under the list on phones. The queue itself is its own page (`/cleanup`): working
@@ -46,12 +47,7 @@ export function CleanupInvite({
 
   return (
     <CleanupCard labelledBy={headingId} className={className}>
-      <div className="space-y-1.5">
-        <h2 id={headingId} className="font-display text-lg leading-snug font-bold text-foreground">
-          {t('cleanup.queue.heading')}
-        </h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">{t('cleanup.invite.lead')}</p>
-      </div>
+      <CardHead id={headingId} title={t('cleanup.queue.heading')} body={t('cleanup.invite.lead')} />
 
       {allReviewed ? (
         <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
@@ -118,25 +114,7 @@ function AskSwitch({ on, onChange }: { on: boolean; onChange: (next: boolean) =>
         </p>
         {!on && <p className="text-muted-foreground">{t('cleanup.invite.askOffUntil')}</p>}
       </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={on}
-        aria-labelledby={labelId}
-        onClick={() => onChange(!on)}
-        className={cn(
-          "relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full border border-transparent p-0.5 transition-colors outline-none after:absolute after:-inset-2.5 after:content-[''] focus-visible:ring-[3px] focus-visible:ring-ring/80 touch-manipulation",
-          on ? 'bg-primary' : 'bg-muted-foreground/60'
-        )}
-      >
-        <span
-          aria-hidden="true"
-          className={cn(
-            'block size-5 rounded-full bg-white shadow-sm transition-transform motion-reduce:transition-none',
-            on ? 'translate-x-4 rtl:-translate-x-4' : 'translate-x-0'
-          )}
-        />
-      </button>
+      <Switch checked={on} onCheckedChange={onChange} aria-labelledby={labelId} />
     </div>
   );
 }

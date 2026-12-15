@@ -23,6 +23,7 @@ vi.mock('@/hooks/useProExport', () => ({
 }));
 vi.mock('@/lib/stats', () => ({ analytics: { paywallView: vi.fn(), paywallDismiss: vi.fn() } }));
 vi.mock('@/lib/stats/pro-events', () => ({
+  SOON_FEATURES: ['suggestions', 'smart_lists', 'date_sort'],
   proTelemetry: { featureInterest: vi.fn(), planSelect: vi.fn() },
 }));
 
@@ -188,7 +189,19 @@ describe('ProSheet', () => {
     const pay = screen.getByRole('button', { name: S.opening });
     expect(pay).toBeDisabled();
     expect(pay).toHaveAttribute('aria-busy', 'true');
-    expect(screen.getByRole('status')).toHaveTextContent(S.handoff);
+    expect(screen.getByRole('status')).toHaveTextContent(S.handoff.general);
+  });
+
+  // The card after pressing pay words what stays in the browser by what is being bought.
+  it.each([
+    ['quota', S.handoff.cleanup],
+    ['export', S.handoff.export],
+    ['ads', S.handoff.ads],
+  ] as const)('words the checkout-opening card by its purpose (%s)', (source, line) => {
+    hook.checkoutState = 'opening';
+    renderSheet({ source });
+
+    expect(screen.getByRole('status')).toHaveTextContent(line);
   });
 
   it('names a cause when checkout did not open', () => {
@@ -256,7 +269,7 @@ describe('ProSheet', () => {
     expect(bar).toContainElement(screen.getByRole('button', { name: S.havePurchase }));
     for (const node of [
       screen.getByText(`${S.terms} ${S.currencyNote}`),
-      screen.getByText(S.handoff),
+      screen.getByText(S.handoff.general),
     ]) {
       expect(bar).not.toContainElement(node);
       expect(node.compareDocumentPosition(pay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -296,7 +309,7 @@ describe('ProSheet', () => {
   it('keeps the trust line on screen before checkout opens', () => {
     renderSheet();
 
-    expect(screen.getByText(S.handoff)).toBeVisible();
+    expect(screen.getByText(S.handoff.general)).toBeVisible();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 

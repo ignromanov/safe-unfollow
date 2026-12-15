@@ -57,9 +57,9 @@ export interface AccountListProps {
   /** V7: Callback to track account click with badges for aggregation */
   onAccountClick?: (badges: string[]) => void;
   /** Callback when a user opens an Instagram profile from the list (arms return-triage) */
-  onProfileOpen?: (username: string, badges: BadgeMap) => void;
+  onProfileOpen?: (username: string, badges: BadgeMap, accountIndex?: number) => void;
   /** Optional map of normalized lowercase username -> cleanup mark state when showing marked rows */
-  marksByUsername?: ReadonlyMap<string, CleanupMarkState>;
+  marksByUsername?: ReadonlyMap<string, { readonly state: CleanupMarkState }>;
   /** Callback to undo a cleanup mark on a marked account row */
   onUndoMark?: (username: string) => void;
   /** Normalized usernames just marked into a hidden state, dimmed before they leave the list */
@@ -282,7 +282,9 @@ export const AccountList = memo(function AccountList({
             }
 
             const handle = normalizeHandle(account.username);
-            const markState = marksByUsername?.get(handle);
+            const markState = marksByUsername?.get(handle)?.state;
+            const accountIndex =
+              accountIndices === null ? virtualItem.index : accountIndices[virtualItem.index];
             const fading = fadingUsernames?.has(handle) ?? false;
 
             return (
@@ -295,6 +297,7 @@ export const AccountList = memo(function AccountList({
                 <AccountItem
                   account={account}
                   index={virtualItem.index}
+                  accountIndex={accountIndex}
                   totalCount={displayCount}
                   onAccountClick={onAccountClick}
                   onProfileOpen={onProfileOpen}

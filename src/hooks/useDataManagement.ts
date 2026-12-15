@@ -35,7 +35,6 @@ async function deleteUserDatabases(): Promise<boolean> {
   return userDeleted && marksDeleted;
 }
 
-/** Empties IndexedDB; true only when both the export and cleanup marks are gone from it. */
 /**
  * Offline fallback for the cleanup queue's storage flags. Matches by prefix so the entry chunk
  * carries no copy of the key list (`lib/cleanup/storage-keys.ts`, which stays lazy).
@@ -53,6 +52,7 @@ function clearCleanupFlagsByPrefix(): void {
   }
 }
 
+/** Empties IndexedDB; true only when both the export and cleanup marks are gone from it. */
 async function clearUserDatabase(): Promise<boolean> {
   try {
     // Lazy so pages that never touch user data do not pull indexeddb-service,

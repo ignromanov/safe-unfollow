@@ -1,3 +1,5 @@
+import { waitForTransaction } from '@/lib/indexeddb/transaction-helpers';
+
 export const MARKS_DATABASE = 'safeunfollow-marks-v1';
 export const MARKS_STORE = 'marks';
 const MARKS_DB_VERSION = 1;
@@ -44,14 +46,6 @@ export function formatLocalDayKey(epochMs: number): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
-}
-
-function waitTransactionComplete(tx: IDBTransaction): Promise<void> {
-  return new Promise((resolve, reject) => {
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error ?? new Error('Marks transaction aborted'));
-  });
 }
 
 export class MarksDatabase {
@@ -116,18 +110,18 @@ export class MarksDatabase {
     const db = await this.open();
     if (!db) return new Map();
 
-    const records = await new Promise<CleanupMarkRecord[]>((resolve, reject) => {
+    return new Promise<Map<string, CleanupMarkRecord>>((resolve, reject) => {
       const tx = db.transaction(MARKS_STORE, 'readonly');
       const req = tx.objectStore(MARKS_STORE).getAll();
-      req.onsuccess = () => resolve((req.result as CleanupMarkRecord[] | undefined) ?? []);
+      req.onsuccess = () => {
+        const map = new Map<string, CleanupMarkRecord>();
+        for (const record of (req.result as CleanupMarkRecord[] | undefined) ?? []) {
+          map.set(record.username, record);
+        }
+        resolve(map);
+      };
       req.onerror = () => reject(req.error);
     });
-
-    const map = new Map<string, CleanupMarkRecord>();
-    for (const record of records) {
-      map.set(record.username, record);
-    }
-    return map;
   }
 
   async putMark(
@@ -149,7 +143,7 @@ export class MarksDatabase {
 
     const tx = db.transaction(MARKS_STORE, 'readwrite');
     tx.objectStore(MARKS_STORE).put(record);
-    await waitTransactionComplete(tx);
+    await waitForTransaction(tx);
     return record;
   }
 
@@ -162,7 +156,7 @@ export class MarksDatabase {
 
     const tx = db.transaction(MARKS_STORE, 'readwrite');
     tx.objectStore(MARKS_STORE).delete(normalized);
-    await waitTransactionComplete(tx);
+    await waitForTransaction(tx);
   }
 
   async clearAllMarks(): Promise<void> {
@@ -171,7 +165,7 @@ export class MarksDatabase {
 
     const tx = db.transaction(MARKS_STORE, 'readwrite');
     tx.objectStore(MARKS_STORE).clear();
-    await waitTransactionComplete(tx);
+    await waitForTransaction(tx);
   }
 
   close(): void {

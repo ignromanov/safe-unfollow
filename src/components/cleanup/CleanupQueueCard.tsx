@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils';
 
 import {
   AnswerButton,
+  CardHeading,
   CleanupCard,
   CleanupNotice,
   Handle,
@@ -170,12 +171,7 @@ function ActiveQueueCard(props: CleanupQueueCardProps & { currentCandidate: Queu
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           {!props.hideHeading && (
-            <h2
-              id={headingId}
-              className="font-display text-lg leading-snug font-bold text-foreground"
-            >
-              {t('cleanup.queue.heading')}
-            </h2>
+            <CardHeading id={headingId}>{t('cleanup.queue.heading')}</CardHeading>
           )}
           <p className="text-sm tabular-nums text-muted-foreground">
             {t('cleanup.queue.accountPosition', { current: position, total: props.queueTotal })}
@@ -234,7 +230,7 @@ function ActiveQueueCard(props: CleanupQueueCardProps & { currentCandidate: Queu
             key={action}
             action={action}
             onClick={() => act(action)}
-            className="h-auto min-h-11 flex-col gap-1 px-1.5 py-2 text-xs leading-tight whitespace-normal sm:h-auto"
+            className="flex-col gap-1 px-1.5 py-2 text-xs"
           />
         ))}
       </div>

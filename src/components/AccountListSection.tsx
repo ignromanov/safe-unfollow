@@ -35,7 +35,6 @@ import { useFilterSteps } from '@/hooks/useFilterSteps';
 import { analytics } from '@/lib/analytics';
 import { relationFromBadges } from '@/lib/cleanup/actions';
 import { applyHiddenIndicesOverlay } from '@/lib/cleanup/filter-overlay';
-import type { CleanupMarkRecord, CleanupMarkState } from '@/lib/cleanup/marks-db';
 import { claimProIntro } from '@/lib/pro/pro-intro';
 import {
   combinationOf,
@@ -158,25 +157,11 @@ function deriveListView({
     sortedIndices,
     totalCount,
     hiddenIndices,
-    hiddenIndices.size > 0,
     sortOrder
   );
   const rawDisplayCount = sortedIndices === null ? totalCount : sortedIndices.length;
   const displayCount = visibleIndices === null ? totalCount : visibleIndices.length;
   return { sortedIndices, visibleIndices, rawDisplayCount, displayCount };
-}
-
-/** Every mark, so a shown or fading row carries its chip; hidden rows are not rendered at all. */
-function buildMarksMap(
-  enabled: boolean,
-  marks: ReadonlyMap<string, CleanupMarkRecord>
-): ReadonlyMap<string, CleanupMarkState> | undefined {
-  if (!enabled || marks.size === 0) return undefined;
-  const map = new Map<string, CleanupMarkState>();
-  for (const [username, record] of marks) {
-    map.set(username, record.state);
-  }
-  return map;
 }
 
 /**
@@ -380,17 +365,24 @@ export function AccountListSection({
     [filteredIndices, totalCount, cleanup.hiddenIndices, sortOrder]
   );
 
-  const marksByUsername = useMemo(
-    () => buildMarksMap(cleanupEnabled, cleanup.marks),
-    [cleanupEnabled, cleanup.marks]
-  );
-
-  const { notifyProfileOpened } = cleanup;
+  const { notifyProfileOpened, countsByState, hideProcessed, setHideProcessed } = cleanup;
   const handleListProfileOpen = useCallback(
-    (username: string, badges: BadgeMap) => {
-      notifyProfileOpened(username, 'list', relationFromBadges(badges));
+    (username: string, badges: BadgeMap, accountIndex?: number) => {
+      notifyProfileOpened(username, 'list', relationFromBadges(badges), accountIndex);
     },
     [notifyProfileOpened]
+  );
+
+  const headerActions = useMemo(
+    () => (
+      <ResultsMarkedListControls
+        enabled={cleanupEnabled}
+        countsByState={countsByState}
+        hideProcessed={hideProcessed}
+        onToggleHideProcessed={setHideProcessed}
+      />
+    ),
+    [cleanupEnabled, countsByState, hideProcessed, setHideProcessed]
   );
 
   // The only clear-all in the shipped surface after the filter card lost its
@@ -689,10 +681,10 @@ export function AccountListSection({
             onClearFilters={handleClearFilters}
             onAccountClick={trackClick}
             onProfileOpen={handleListProfileOpen}
-            marksByUsername={marksByUsername}
+            marksByUsername={cleanupEnabled ? cleanup.marks : undefined}
             onUndoMark={cleanup.undoMark}
             fadingUsernames={cleanup.fadingUsernames}
-            headerActions={<ResultsMarkedListControls enabled={cleanupEnabled} cleanup={cleanup} />}
+            headerActions={headerActions}
             dateZones={dateZones}
           />
           <ResultsCleanupInvite

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { MARK_STYLES } from '@/constants/mark-styles';
 import type { CleanupAction } from '@/hooks/useCleanupQueue';
 import type { CleanupMarkState } from '@/lib/cleanup/marks-db';
@@ -17,6 +17,35 @@ import { ACTION_ICONS, ACTION_LABEL_KEYS } from './cleanup-copy';
  * four surfaces cannot drift apart again: one card shell, one way to print a handle inside a
  * translated sentence, one chip per mark, one notice.
  */
+
+/** The card's title; `id` is what `CleanupCard`'s `labelledBy` points at. */
+export function CardHeading({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <h2 id={id} className="font-display text-lg leading-snug font-bold text-foreground">
+      {children}
+    </h2>
+  );
+}
+
+/** Title with the line of explanation under it, the head of every resting card. */
+export function CardHead({
+  id,
+  title,
+  body,
+  bodyClassName = 'text-sm leading-relaxed text-muted-foreground',
+}: {
+  id: string;
+  title: ReactNode;
+  body: ReactNode;
+  bodyClassName?: string;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <CardHeading id={id}>{title}</CardHeading>
+      <p className={bodyClassName}>{body}</p>
+    </div>
+  );
+}
 
 /** Same shell as the filter card and the account list beside it on /results. */
 export function CleanupCard({
@@ -91,7 +120,7 @@ export function MarkChip({ state, className }: { state: CleanupMarkState; classN
 export function SaveFailedMessage() {
   const { t } = useTranslation('results');
   return (
-    <p className="rounded-2xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
+    <p className="rounded-2xl bg-destructive/10 px-3 py-2 text-sm text-destructive-text">
       {t('cleanup.saveFailed')}
     </p>
   );
@@ -111,18 +140,31 @@ export function CleanupNotice({
       <Info aria-hidden="true" />
       <AlertDescription className="text-xs text-foreground">{children}</AlertDescription>
       {onDismiss && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={onDismiss}
           aria-label={t('cleanup.notices.dismiss')}
-          className="absolute end-0.5 top-0.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-xl text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/80 touch-manipulation"
+          className="absolute end-0.5 top-0.5 rounded-xl text-muted-foreground sm:size-11"
         >
           <X className="size-4" aria-hidden="true" />
-        </button>
+        </Button>
       )}
     </Alert>
   );
 }
+
+// A translated label may be longer than the button is wide: let it wrap inside the box (the base
+// button is `whitespace-nowrap`) and grow the button rather than spill out.
+const ANSWER_WRAP =
+  'h-auto min-w-0 py-1.5 text-center leading-tight whitespace-normal text-balance sm:h-auto';
+
+const ANSWER_MIN_HEIGHT = {
+  sm: 'min-h-11 sm:min-h-9',
+  default: 'min-h-11 sm:min-h-10',
+  lg: 'min-h-12',
+} as const;
 
 /**
  * One answer to "what did you do". A mark answer wears its mark's colour (`MARK_STYLES.button`
@@ -149,18 +191,17 @@ export function AnswerButton({
   const label = t(ACTION_LABEL_KEYS[action]);
 
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
+      size={size}
       onClick={onClick}
       data-answer={action}
       data-locked={locked || undefined}
       aria-label={locked ? `${label} — ${t('cleanup.returnSheet.lockedHint')}` : undefined}
       className={cn(
-        buttonVariants({ variant: 'outline', size }),
-        // A translated label may be longer than the button is wide: let it wrap inside the box
-        // (the base button is `whitespace-nowrap`) and grow the button rather than spill out.
-        'h-auto min-w-0 py-1.5 text-center leading-tight whitespace-normal text-balance sm:h-auto',
-        size === 'sm' ? 'min-h-11 sm:min-h-9' : size === 'lg' ? 'min-h-12' : 'min-h-11 sm:min-h-10',
+        ANSWER_WRAP,
+        ANSWER_MIN_HEIGHT[size],
         'text-foreground',
         locked
           ? 'pro-outline pro-run-twice border-[1.5px] text-muted-foreground shadow-none'
@@ -174,6 +215,6 @@ export function AnswerButton({
       />
       {label}
       {locked && <span className="pro-mark size-4" aria-hidden="true" />}
-    </button>
+    </Button>
   );
 }

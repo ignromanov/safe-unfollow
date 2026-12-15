@@ -1,4 +1,4 @@
-import type { ProSheetSource } from '@/lib/export/pro-plans';
+import { PRO_SHEET_SOURCES, type ProSheetSource } from '@/lib/export/pro-plans';
 
 /**
  * Which surface a checkout was started from, kept across the full-page redirect to the
@@ -8,8 +8,6 @@ import type { ProSheetSource } from '@/lib/export/pro-plans';
  * tab or another day is a different visit.
  */
 const STORE_KEY = 'su-pro-checkout-source';
-
-const SOURCES: readonly ProSheetSource[] = ['header', 'export', 'ads', 'expired', 'quota'];
 
 export function rememberCheckoutSource(source: ProSheetSource): void {
   try {
@@ -24,7 +22,7 @@ export function takeCheckoutSource(): ProSheetSource | null {
   try {
     const raw = sessionStorage.getItem(STORE_KEY);
     sessionStorage.removeItem(STORE_KEY);
-    return SOURCES.find(source => source === raw) ?? null;
+    return PRO_SHEET_SOURCES.find(source => source === raw) ?? null;
   } catch {
     return null;
   }

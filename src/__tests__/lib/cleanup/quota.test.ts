@@ -9,9 +9,8 @@ import {
   YOUNG_PACE,
   computeDailyQuotaSnapshot,
   countActionsToday,
-  isAccountAgeKnown,
+  accountAge,
   isQuotaAction,
-  isYoungAccountFromEarliestFollow,
 } from '@/lib/cleanup/quota';
 
 function makeMark(
@@ -43,37 +42,37 @@ describe('quota', () => {
     expect(YOUNG_ACCOUNT_WINDOW_SECONDS).toBe(180 * 86_400);
   });
 
-  describe('isYoungAccountFromEarliestFollow', () => {
+  describe('accountAge young/established', () => {
     it('returns true when earliest follow is < 180 days old and following is not truncated', () => {
       const recentFollow = todayNowSeconds - 90 * 86_400;
 
       expect(
-        isYoungAccountFromEarliestFollow({
+        accountAge({
           earliestFollowSeconds: recentFollow,
           truncatedRelationshipFile: 'no-skew',
           nowMs: todayNoon,
         })
-      ).toBe(true);
+      ).toBe('young');
 
       expect(
-        isYoungAccountFromEarliestFollow({
+        accountAge({
           earliestFollowSeconds: recentFollow,
           truncatedRelationshipFile: 'followers',
           nowMs: todayNoon,
         })
-      ).toBe(true);
+      ).toBe('young');
     });
 
     it('returns false when truncatedRelationshipFile === "following" even if earliest follow is recent', () => {
       const recentFollow = todayNowSeconds - 10 * 86_400;
 
       expect(
-        isYoungAccountFromEarliestFollow({
+        accountAge({
           earliestFollowSeconds: recentFollow,
           truncatedRelationshipFile: 'following',
           nowMs: todayNoon,
         })
-      ).toBe(false);
+      ).toBe('unknown');
     });
 
     it('returns false when earliest follow is >= 180 days old or null', () => {
@@ -81,28 +80,28 @@ describe('quota', () => {
       const olderFollow = todayNowSeconds - 400 * 86_400;
 
       expect(
-        isYoungAccountFromEarliestFollow({
+        accountAge({
           earliestFollowSeconds: exactBoundary,
           truncatedRelationshipFile: 'no-skew',
           nowMs: todayNoon,
         })
-      ).toBe(false);
+      ).toBe('established');
 
       expect(
-        isYoungAccountFromEarliestFollow({
+        accountAge({
           earliestFollowSeconds: olderFollow,
           truncatedRelationshipFile: 'no-skew',
           nowMs: todayNoon,
         })
-      ).toBe(false);
+      ).toBe('established');
 
       expect(
-        isYoungAccountFromEarliestFollow({
+        accountAge({
           earliestFollowSeconds: null,
           truncatedRelationshipFile: 'no-skew',
           nowMs: todayNoon,
         })
-      ).toBe(false);
+      ).toBe('unknown');
     });
   });
 
@@ -120,7 +119,7 @@ describe('quota', () => {
         makeMark('old2', 'unfollowed', yesterdayNoon - 86_400_000),
       ]);
 
-      expect(countActionsToday(marks, todayNoon)).toBe(5);
+      expect(countActionsToday(marks, formatLocalDayKey(todayNoon))).toBe(5);
     });
 
     it('names the four Instagram actions as the ones that spend the limit', () => {
@@ -145,7 +144,7 @@ describe('quota', () => {
         marks,
         isPro: false,
         isYoungAccount: false,
-        nowMs: todayNoon,
+        todayKey: formatLocalDayKey(todayNoon),
       });
 
       expect(snapshot).toEqual({
@@ -170,7 +169,7 @@ describe('quota', () => {
         marks,
         isPro: false,
         isYoungAccount: false,
-        nowMs: todayNoon,
+        todayKey: formatLocalDayKey(todayNoon),
       });
 
       expect(snapshot.usedToday).toBe(10);
@@ -188,7 +187,7 @@ describe('quota', () => {
         marks: marksUnder,
         isPro: false,
         isYoungAccount: true,
-        nowMs: todayNoon,
+        todayKey: formatLocalDayKey(todayNoon),
       });
       expect(under.freeLimit).toBe(5);
       expect(under.recommendedPace).toBe(20);
@@ -202,7 +201,7 @@ describe('quota', () => {
         marks: marksReached,
         isPro: false,
         isYoungAccount: true,
-        nowMs: todayNoon,
+        todayKey: formatLocalDayKey(todayNoon),
       });
       expect(reached.isFreeQuotaReached).toBe(true);
     });
@@ -215,7 +214,7 @@ describe('quota', () => {
         marks: below40Marks,
         isPro: true,
         isYoungAccount: false,
-        nowMs: todayNoon,
+        todayKey: formatLocalDayKey(todayNoon),
       });
       expect(below40.isFreeQuotaReached).toBe(false);
       expect(below40.isAtOrAbovePace).toBe(false);
@@ -227,7 +226,7 @@ describe('quota', () => {
         marks: at40Marks,
         isPro: true,
         isYoungAccount: false,
-        nowMs: todayNoon,
+        todayKey: formatLocalDayKey(todayNoon),
       });
       expect(at40.isFreeQuotaReached).toBe(false);
       expect(at40.isAtOrAbovePace).toBe(true);
@@ -239,38 +238,38 @@ describe('quota', () => {
         marks: youngProAt20Marks,
         isPro: true,
         isYoungAccount: true,
-        nowMs: todayNoon,
+        todayKey: formatLocalDayKey(todayNoon),
       });
       expect(youngProAt20.isAtOrAbovePace).toBe(true);
     });
   });
 });
 
-describe('isAccountAgeKnown', () => {
+describe('accountAge unknown', () => {
   it('is known when the following file is whole and carries a follow date', () => {
     expect(
-      isAccountAgeKnown({
+      accountAge({
         earliestFollowSeconds: 1_700_000_000,
         truncatedRelationshipFile: 'no-skew',
       })
-    ).toBe(true);
+    ).not.toBe('unknown');
   });
 
   it('is unknown without a follow date', () => {
-    expect(
-      isAccountAgeKnown({ earliestFollowSeconds: null, truncatedRelationshipFile: 'no-skew' })
-    ).toBe(false);
-    expect(
-      isAccountAgeKnown({ earliestFollowSeconds: 0, truncatedRelationshipFile: 'no-skew' })
-    ).toBe(false);
+    expect(accountAge({ earliestFollowSeconds: null, truncatedRelationshipFile: 'no-skew' })).toBe(
+      'unknown'
+    );
+    expect(accountAge({ earliestFollowSeconds: 0, truncatedRelationshipFile: 'no-skew' })).toBe(
+      'unknown'
+    );
   });
 
   it('is unknown when a date range cut the following file', () => {
     expect(
-      isAccountAgeKnown({
+      accountAge({
         earliestFollowSeconds: 1_700_000_000,
         truncatedRelationshipFile: 'following',
       })
-    ).toBe(false);
+    ).toBe('unknown');
   });
 });

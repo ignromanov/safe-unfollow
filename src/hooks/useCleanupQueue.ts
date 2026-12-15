@@ -19,13 +19,23 @@ import {
   hasMarkOnPreviousDay,
 } from '@/lib/cleanup/telemetry-window';
 import {
+  accountAge,
   computeDailyQuotaSnapshot,
   countActionsToday,
   isQuotaAction,
-  isAccountAgeKnown,
-  isYoungAccountFromEarliestFollow,
   type DailyQuotaSnapshot,
 } from '@/lib/cleanup/quota';
+import {
+  ABOVE_PACE_DAY_KEY,
+  ASK_PAUSED_KEY,
+  INAPP_NOTICE_DISMISSED_KEY,
+  IOS_NOTICE_DISMISSED_KEY,
+  RETURN_RESUME_KEY,
+  STOPPED_DAY_KEY,
+  readStorageItem,
+  removeStorageItem,
+  writeStorageItem,
+} from '@/lib/cleanup/storage-keys';
 import {
   buildOrderedQueueCandidates,
   findEarliestTimestamp,
@@ -116,7 +126,9 @@ export interface UseCleanupQueueResult {
   notifyProfileOpened: (
     username: string,
     source: CleanupTriggerSource,
-    relation?: CleanupRelation
+    relation?: CleanupRelation,
+    /** Account's column index when the caller already knows it; saves a username-column scan. */
+    accountIndex?: number
   ) => void;
   /**
    * Records what the reader did. An Instagram action past the free daily limit is refused
@@ -159,13 +171,6 @@ interface LoadedCleanupState {
   marksUnavailable: boolean;
 }
 
-const INAPP_NOTICE_DISMISSED_KEY = 'su-cleanup-notice-inapp-dismissed';
-const IOS_NOTICE_DISMISSED_KEY = 'su-cleanup-notice-ios-dismissed';
-const STOPPED_DAY_KEY = 'su-cleanup-stopped-day';
-const ABOVE_PACE_DAY_KEY = 'su-cleanup-above-pace-day';
-const ASK_PAUSED_KEY = 'su-cleanup-ask-paused';
-/** sessionStorage: the open return question, kept across the checkout redirect. */
-const RETURN_RESUME_KEY = 'su-cleanup-return-resume';
 /** How long a freshly marked row stays visible, dimmed, before the list drops it. */
 export const MARK_FADE_MS = 1600;
 const NO_STATES: ReadonlySet<CleanupMarkState> = new Set();
@@ -195,33 +200,6 @@ function freshSessionCounts(): CleanupSessionCounts {
     pacePrompt: 0,
     paceContinue: 0,
   };
-}
-
-function readStorageItem(key: string): string | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function writeStorageItem(key: string, value: string): void {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // Storage refused: keep state in memory for this tab session.
-  }
-}
-
-function removeStorageItem(key: string): void {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.removeItem(key);
-  } catch {
-    // Storage refused: ignore.
-  }
 }
 
 function msUntilNextLocalMidnight(nowMs: number): number {
@@ -302,10 +280,9 @@ function deriveHiddenIndices(
 }
 
 function readReturnResume(fileHash: string): PendingReturnTarget | null {
-  if (typeof window === 'undefined') return null;
+  const raw = readStorageItem(RETURN_RESUME_KEY, 'sessionStorage');
+  if (raw === null) return null;
   try {
-    const raw = sessionStorage.getItem(RETURN_RESUME_KEY);
-    if (raw === null) return null;
     const value = JSON.parse(raw) as Partial<PendingReturnTarget> & { fileHash?: unknown };
     if (
       value.fileHash !== fileHash ||
@@ -323,12 +300,7 @@ function readReturnResume(fileHash: string): PendingReturnTarget | null {
 }
 
 function forgetReturnResume(): void {
-  if (typeof window === 'undefined') return;
-  try {
-    sessionStorage.removeItem(RETURN_RESUME_KEY);
-  } catch {
-    // Nothing stored if storage refuses.
-  }
+  removeStorageItem(RETURN_RESUME_KEY, 'sessionStorage');
 }
 
 function readAskPause(todayKey: string): AskPause {
@@ -388,8 +360,10 @@ function resolveUsernameIndex(
   normalized: string,
   knownIndices: ReadonlyMap<string, number>,
   reader: StringColumnReader | null,
-  currentCandidate: QueueCandidateItem | null
+  currentCandidate: QueueCandidateItem | null,
+  hintIndex?: number
 ): number | undefined {
+  if (hintIndex !== undefined) return hintIndex;
   if (currentCandidate && normalizeHandle(currentCandidate.username) === normalized) {
     return currentCandidate.index;
   }
@@ -482,6 +456,7 @@ export function useCleanupQueue({
   const quotaReachedEmittedRef = useRef(false);
   const laterSeqRef = useRef(0);
   const armedReturnRef = useRef<ArmedReturnState | null>(null);
+  const openedIndexRef = useRef<{ username: string; index: number } | null>(null);
   const cancelReturnWaitRef = useRef<(() => void) | null>(null);
   const shownRef = useRef(shownMarkStates);
   shownRef.current = shownMarkStates;
@@ -506,21 +481,13 @@ export function useCleanupQueue({
   const hasFollowingZone = dateZones?.following !== undefined;
   const effectiveEarliestFollow = hasFollowingZone ? earliestFollowSeconds : null;
 
-  const isYoungAccount = useMemo(
-    () =>
-      isYoungAccountFromEarliestFollow({
-        earliestFollowSeconds: effectiveEarliestFollow,
-        truncatedRelationshipFile,
-      }),
+  const age = useMemo(
+    () => accountAge({ earliestFollowSeconds: effectiveEarliestFollow, truncatedRelationshipFile }),
     [effectiveEarliestFollow, truncatedRelationshipFile]
   );
-  const isYoungAccountRef = useRef(isYoungAccount);
-  isYoungAccountRef.current = isYoungAccount;
-  const isAgeKnownRef = useRef(false);
-  isAgeKnownRef.current = isAccountAgeKnown({
-    earliestFollowSeconds: effectiveEarliestFollow,
-    truncatedRelationshipFile,
-  });
+  const isYoungAccount = age === 'young';
+  const accountAgeRef = useRef(age);
+  accountAgeRef.current = age;
 
   const quota = useMemo(
     () =>
@@ -612,12 +579,8 @@ export function useCleanupQueue({
 
   const keepReturnAcrossCheckout = useCallback(() => {
     const target = pendingReturnRef.current;
-    if (!target || typeof window === 'undefined') return;
-    try {
-      sessionStorage.setItem(RETURN_RESUME_KEY, JSON.stringify({ ...target, fileHash }));
-    } catch {
-      // Storage refused: the question is still open in this page; only a reload loses it.
-    }
+    if (!target) return;
+    writeStorageItem(RETURN_RESUME_KEY, JSON.stringify({ ...target, fileHash }), 'sessionStorage');
   }, [fileHash]);
 
   // Back from checkout (a full page load): ask the same question again, after any dialog the
@@ -746,7 +709,7 @@ export function useCleanupQueue({
         const hasMarks = loaded.marks.size > 0;
         const currentDay = formatLocalDayKey(Date.now());
         setDayKey(prev => (prev === currentDay ? prev : currentDay));
-        const hasTodayUnfollows = countActionsToday(loaded.marks, undefined, currentDay) > 0;
+        const hasTodayUnfollows = countActionsToday(loaded.marks, currentDay) > 0;
         confirmedAbovePaceDayRef.current =
           hasTodayUnfollows && readStorageItem(ABOVE_PACE_DAY_KEY) === currentDay
             ? currentDay
@@ -805,7 +768,8 @@ export function useCleanupQueue({
       {
         marks7d,
         markedYesterday: marks7d === undefined ? undefined : markedYesterdayRef.current,
-        isYoungAccount: isAgeKnownRef.current ? isYoungAccountRef.current : undefined,
+        isYoungAccount:
+          accountAgeRef.current === 'unknown' ? undefined : accountAgeRef.current === 'young',
         inAppBrowser:
           typeof navigator !== 'undefined' && isEmbeddedInAppBrowser(navigator.userAgent ?? ''),
         marksUnavailable: marksUnavailableRef.current,
@@ -893,7 +857,8 @@ export function useCleanupQueue({
     async (
       normalized: string,
       state: CleanupMarkState,
-      source: CleanupTriggerSource
+      source: CleanupTriggerSource,
+      hintIndex?: number
     ): Promise<DailyQuotaSnapshot | null> => {
       let record: CleanupMarkRecord;
       try {
@@ -913,7 +878,8 @@ export function useCleanupQueue({
         normalized,
         knownIndicesRef.current,
         readerRef.current,
-        currentCandidateRef.current
+        currentCandidateRef.current,
+        hintIndex
       );
       if (resolvedIdx !== undefined && !knownIndicesRef.current.has(normalized)) {
         const nextKnown = new Map(knownIndicesRef.current);
@@ -929,7 +895,7 @@ export function useCleanupQueue({
       return computeDailyQuotaSnapshot({
         marks: nextMarks,
         isPro: isProRef.current,
-        isYoungAccount: isYoungAccountRef.current,
+        isYoungAccount: accountAgeRef.current === 'young',
       });
     },
     [startFading]
@@ -939,13 +905,16 @@ export function useCleanupQueue({
     (
       username: string,
       source: CleanupTriggerSource,
-      relation: CleanupRelation = QUEUE_RELATION
+      relation: CleanupRelation = QUEUE_RELATION,
+      accountIndex?: number
     ) => {
       if (!isActiveRef.current) return;
       // The queue always asks; a pause covers profiles opened from the list.
       if (source === 'list' && askPausedRef.current !== 'none') return;
       const normalized = normalizeHandle(username);
       if (!normalized) return;
+      openedIndexRef.current =
+        accountIndex === undefined ? null : { username: normalized, index: accountIndex };
       armedReturnRef.current = {
         username: normalized,
         source,
@@ -1002,13 +971,15 @@ export function useCleanupQueue({
         const current = computeDailyQuotaSnapshot({
           marks: marksRef.current,
           isPro: false,
-          isYoungAccount: isYoungAccountRef.current,
+          isYoungAccount: accountAgeRef.current === 'young',
         });
         if (current.isFreeQuotaReached) return 'blocked';
       }
 
       setSaveFailed(false);
       const answersReturn = pendingReturnRef.current !== null;
+      const opened = openedIndexRef.current;
+      const hintIndex = opened?.username === normalized ? opened.index : undefined;
       const settleReturn = (): void => {
         if (answersReturn) sessionCountsRef.current.returnAnswered += 1;
         if (armedReturnRef.current?.username === normalized) {
@@ -1024,7 +995,8 @@ export function useCleanupQueue({
           normalized,
           knownIndicesRef.current,
           readerRef.current,
-          currentCandidateRef.current
+          currentCandidateRef.current,
+          hintIndex
         );
         if (idx !== undefined) {
           if (!knownIndicesRef.current.has(normalized)) {
@@ -1044,7 +1016,7 @@ export function useCleanupQueue({
         return 'applied';
       }
 
-      const nextSnapshot = await persistMark(normalized, action, source);
+      const nextSnapshot = await persistMark(normalized, action, source, hintIndex);
       if (!nextSnapshot) {
         setSaveFailed(true);
         return 'failed';
@@ -1056,7 +1028,9 @@ export function useCleanupQueue({
         !quotaReachedEmittedRef.current
       ) {
         quotaReachedEmittedRef.current = true;
-        cleanupTelemetry.quotaReached(isAgeKnownRef.current ? nextSnapshot.isYoungAccount : null);
+        cleanupTelemetry.quotaReached(
+          accountAgeRef.current === 'unknown' ? null : nextSnapshot.isYoungAccount
+        );
       }
       return 'applied';
     },

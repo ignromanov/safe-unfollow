@@ -1,8 +1,8 @@
 /**
  * Applies the non-destructive "Hide marked" cleanup overlay on top of the
- * filtered/sorted account index list.
+ * filtered account index list (already in `sortOrder`; `null` means all accounts).
  *
- * Fast path: when hiding is disabled or no accounts in this file are marked,
+ * Fast path: when no accounts in this file are marked,
  * returns `indices` unchanged so the `null` ("show all") sentinel is preserved
  * without allocating an array for 1M-account datasets.
  */
@@ -10,10 +10,9 @@ export function applyHiddenIndicesOverlay(
   indices: number[] | null,
   totalCount: number,
   hiddenIndices: ReadonlySet<number>,
-  hideProcessed: boolean,
   sortOrder: 'asc' | 'desc'
 ): number[] | null {
-  if (!hideProcessed || hiddenIndices.size === 0) {
+  if (hiddenIndices.size === 0) {
     return indices;
   }
 

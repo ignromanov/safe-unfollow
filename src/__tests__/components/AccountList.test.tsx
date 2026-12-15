@@ -324,7 +324,7 @@ describe('cleanup mark overlay wiring', () => {
 
     const onProfileOpen = vi.fn();
     const onUndoMark = vi.fn();
-    const marksByUsername = new Map([['mixedcase.user', 'kept' as const]]);
+    const marksByUsername = new Map([['mixedcase.user', { state: 'kept' as const }]]);
 
     render(
       <AccountList
@@ -343,7 +343,7 @@ describe('cleanup mark overlay wiring', () => {
     expect(screen.getByText('Keep')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('link', { name: /@MixedCase\.User/i }));
-    expect(onProfileOpen).toHaveBeenCalledWith('MixedCase.User', { notFollowingBack: true });
+    expect(onProfileOpen).toHaveBeenCalledWith('MixedCase.User', { notFollowingBack: true }, 0);
 
     const undoBtn = screen.getByRole('button', { name: /Undo @MixedCase\.User/i });
     expect(undoBtn.closest('a')).toBeNull();

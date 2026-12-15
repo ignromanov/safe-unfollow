@@ -51,7 +51,7 @@ export function DailyQuotaBar({ quota, variant = 'full' }: DailyQuotaBarProps) {
 
       <div className="flex h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
         <span
-          className={cn('block h-full', overPace ? 'bg-amber-500' : 'bg-primary')}
+          className={cn('block h-full', overPace ? 'bg-warning' : 'bg-primary')}
           data-over-pace={overPace ? '' : undefined}
           style={{ width: `${segments.used}%` }}
         />

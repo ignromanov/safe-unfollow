@@ -2,6 +2,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Button } from '@/components/ui/button';
 import { MARK_STYLES } from '@/constants/mark-styles';
 import type { CleanupCountsByState } from '@/hooks/useCleanupQueue';
 import { CLEANUP_MARK_STATES, type CleanupMarkState } from '@/lib/cleanup/marks-db';
@@ -9,11 +10,6 @@ import { cleanupTelemetry } from '@/lib/stats/cleanup-events';
 import { cn } from '@/lib/utils';
 
 import { ACTION_ICONS, ACTION_LABEL_KEYS } from './cleanup-copy';
-
-// 32px to the eye on every viewport, so the header row stays a header; the ::after strip
-// widens the press area to 44px top to bottom without growing the pill.
-const PILL =
-  "relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold whitespace-nowrap transition-colors outline-none after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] focus-visible:ring-[3px] focus-visible:ring-ring/80 touch-manipulation";
 
 /**
  * The list card's own header ("Accounts (897)") carries the marked-rows control, so the line above
@@ -37,8 +33,10 @@ export function MarkedListControls({
   const shown = !hideProcessed;
 
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
+      size="sm"
       aria-pressed={shown}
       aria-label={`${t('cleanup.listHeader.markedShown', { count: total })} — ${t('cleanup.listHeader.showInList')}`}
       onClick={() => {
@@ -46,8 +44,9 @@ export function MarkedListControls({
         cleanupTelemetry.markedToggle('header', 'all', !shown);
       }}
       className={cn(
-        PILL,
-        'shrink-0',
+        // 32px to the eye on every viewport, so the header row stays a header; the ::after strip
+        // widens the press area to 44px top to bottom without growing the pill.
+        "relative h-8 shrink-0 rounded-lg px-2.5 text-xs after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] sm:h-8",
         shown
           ? 'border-primary/40 bg-primary/10 text-primary-strong hover:bg-primary/15'
           : 'border-border bg-card text-foreground hover:border-primary/40 hover:bg-accent'
@@ -65,7 +64,7 @@ export function MarkedListControls({
       >
         {t('cleanup.listHeader.markedShown', { count: total })}
       </span>
-    </button>
+    </Button>
   );
 }
 
@@ -102,9 +101,11 @@ export function MarkFilterChips({
           const shown = shownMarkStates.has(state);
           const Icon = ACTION_ICONS[state];
           return (
-            <button
+            <Button
               key={state}
               type="button"
+              variant="outline"
+              size="sm"
               aria-pressed={shown}
               data-mark-filter={state}
               onClick={() => {
@@ -112,7 +113,7 @@ export function MarkFilterChips({
                 cleanupTelemetry.markedToggle('filters', state, !shown);
               }}
               className={cn(
-                'flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-2xl border px-3 py-2.5 text-start text-xs font-bold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/80 touch-manipulation',
+                'h-auto min-h-11 justify-between gap-2 rounded-2xl px-3 py-2.5 text-start text-xs sm:h-auto',
                 shown
                   ? cn(MARK_STYLES[state].button, 'text-foreground')
                   : 'border-border bg-muted/40 text-muted-foreground hover:border-primary/40 hover:bg-accent'
@@ -128,7 +129,7 @@ export function MarkFilterChips({
               <span className="rounded-lg bg-muted px-2 py-0.5 tabular-nums text-foreground/70">
                 {format.format(countsByState[state])}
               </span>
-            </button>
+            </Button>
           );
         })}
       </div>

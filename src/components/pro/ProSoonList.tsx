@@ -2,9 +2,7 @@ import { ChevronDown, Sparkles } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { SoonFeature } from '@/lib/stats/pro-events';
-
-const SOON: readonly SoonFeature[] = ['suggestions', 'smart_lists', 'date_sort'];
+import { SOON_FEATURES, type SoonFeature } from '@/lib/stats/pro-events';
 
 export interface ProSoonListProps {
   expanded: SoonFeature | null;
@@ -12,8 +10,9 @@ export interface ProSoonListProps {
 }
 
 /**
- * The three greyed "soon" rows, folded into one row that opens them so the
- * passes and pay button stay above the fold on small phones. Each row opens its
+ * The three greyed "soon" rows, folded into one row that opens them. Folded
+ * because open rows push the passes and pay button below the fold on small
+ * phones. Each row opens its
  * own hint, and that is what counts as interest.
  */
 export function ProSoonList({ expanded, onToggle }: ProSoonListProps) {
@@ -42,7 +41,7 @@ export function ProSoonList({ expanded, onToggle }: ProSoonListProps) {
       </button>
       {open ? (
         <ul id={listId} className="flex flex-col ps-12">
-          {SOON.map(feature => {
+          {SOON_FEATURES.map(feature => {
             const isExpanded = expanded === feature;
             return (
               <li key={feature}>

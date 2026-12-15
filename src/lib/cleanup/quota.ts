@@ -34,46 +34,37 @@ export interface DailyQuotaSnapshot {
   isAtOrAbovePace: boolean;
 }
 
-export function isYoungAccountFromEarliestFollow(params: {
+/**
+ * `unknown` when the export cannot tell the account's age: a following file cut by a date range,
+ * or one without follow dates. The limit then falls back to the standard one, but telemetry sends
+ * no `is_young_account` rather than a `false` nobody measured.
+ */
+export type AccountAge = 'unknown' | 'young' | 'established';
+
+export function accountAge(params: {
   earliestFollowSeconds: number | null;
   truncatedRelationshipFile: RelationshipSkew;
   nowMs?: number;
-}): boolean {
+}): AccountAge {
   const { earliestFollowSeconds, truncatedRelationshipFile, nowMs } = params;
-  if (truncatedRelationshipFile === 'following') {
-    return false;
-  }
-  if (earliestFollowSeconds === null || earliestFollowSeconds <= 0) {
-    return false;
+  if (
+    truncatedRelationshipFile === 'following' ||
+    earliestFollowSeconds === null ||
+    earliestFollowSeconds <= 0
+  ) {
+    return 'unknown';
   }
   const nowSeconds = Math.floor((nowMs ?? Date.now()) / 1000);
-  return nowSeconds - earliestFollowSeconds < YOUNG_ACCOUNT_WINDOW_SECONDS;
-}
-
-/**
- * Whether the export can tell the account's age at all. A following file cut by a date range, or
- * one without follow dates, cannot. The limit then falls back to the standard one, but telemetry
- * sends no `is_young_account` rather than a `false` nobody measured.
- */
-export function isAccountAgeKnown(params: {
-  earliestFollowSeconds: number | null;
-  truncatedRelationshipFile: RelationshipSkew;
-}): boolean {
-  const { earliestFollowSeconds, truncatedRelationshipFile } = params;
-  return (
-    truncatedRelationshipFile !== 'following' &&
-    earliestFollowSeconds !== null &&
-    earliestFollowSeconds > 0
-  );
+  return nowSeconds - earliestFollowSeconds < YOUNG_ACCOUNT_WINDOW_SECONDS
+    ? 'young'
+    : 'established';
 }
 
 /** Instagram actions recorded today (local calendar day). */
 export function countActionsToday(
   marks: ReadonlyMap<string, CleanupMarkRecord>,
-  nowMs?: number,
-  todayKeyOverride?: string
+  todayKey: string = formatLocalDayKey(Date.now())
 ): number {
-  const todayKey = todayKeyOverride ?? formatLocalDayKey(nowMs ?? Date.now());
   let count = 0;
   for (const record of marks.values()) {
     if (isQuotaAction(record.state) && record.dayKey === todayKey) {
@@ -87,11 +78,10 @@ export function computeDailyQuotaSnapshot(params: {
   marks: ReadonlyMap<string, CleanupMarkRecord>;
   isPro: boolean;
   isYoungAccount: boolean;
-  nowMs?: number;
   todayKey?: string;
 }): DailyQuotaSnapshot {
-  const { marks, isPro, isYoungAccount, nowMs, todayKey } = params;
-  const usedToday = countActionsToday(marks, nowMs, todayKey);
+  const { marks, isPro, isYoungAccount, todayKey } = params;
+  const usedToday = countActionsToday(marks, todayKey);
   const freeLimit = isYoungAccount ? YOUNG_FREE_LIMIT : STANDARD_FREE_LIMIT;
   const recommendedPace = isYoungAccount ? YOUNG_PACE : STANDARD_PACE;
   const freeRemaining = Math.max(0, freeLimit - usedToday);

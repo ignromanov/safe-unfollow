@@ -1,5 +1,5 @@
 import { CheckCircle2, Sparkles } from 'lucide-react';
-import { useId, type ReactNode } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
@@ -7,21 +7,13 @@ import type { CleanupCountsByState } from '@/hooks/useCleanupQueue';
 import type { DailyQuotaSnapshot } from '@/lib/cleanup/quota';
 
 import { markBreakdown } from './cleanup-copy';
-import { CleanupCard } from './cleanup-ui';
+import { CardHead, CardHeading, CleanupCard } from './cleanup-ui';
 import { DailyQuotaBar } from './DailyQuotaBar';
 
 /**
  * The resting states of the cleanup queue card. Each gate sits BEFORE the next profile is
  * opened, never after: what a reader already did in Instagram is always recorded.
  */
-
-function CardHeading({ id, children }: { id: string; children: ReactNode }) {
-  return (
-    <h2 id={id} className="font-display text-lg leading-snug font-bold text-foreground">
-      {children}
-    </h2>
-  );
-}
 
 export function CompactQueueCard({
   queueTotal,
@@ -65,14 +57,11 @@ export function FreeQuotaReachedCard({
   const headingId = useId();
   return (
     <CleanupCard labelledBy={headingId}>
-      <div className="space-y-1.5">
-        <CardHeading id={headingId}>
-          {t('cleanup.quotaReached.title', { used: quota.freeLimit, limit: quota.freeLimit })}
-        </CardHeading>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          {t('cleanup.quotaReached.body')}
-        </p>
-      </div>
+      <CardHead
+        id={headingId}
+        title={t('cleanup.quotaReached.title', { used: quota.freeLimit, limit: quota.freeLimit })}
+        body={t('cleanup.quotaReached.body')}
+      />
       <DailyQuotaBar quota={quota} />
       <div className="flex flex-col gap-2">
         <Button type="button" size="lg" onClick={onUpgrade} className="w-full">
@@ -107,12 +96,11 @@ export function PaceGateCard({
   const headingId = useId();
   return (
     <CleanupCard labelledBy={headingId}>
-      <div className="space-y-1.5">
-        <CardHeading id={headingId}>{t('cleanup.paceDialog.title')}</CardHeading>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          {t('cleanup.paceDialog.description', { pace: quota.recommendedPace })}
-        </p>
-      </div>
+      <CardHead
+        id={headingId}
+        title={t('cleanup.paceDialog.title')}
+        body={t('cleanup.paceDialog.description', { pace: quota.recommendedPace })}
+      />
       <DailyQuotaBar quota={quota} variant="inline" />
       <div className="flex flex-col gap-2">
         <Button type="button" size="lg" onClick={onStopForToday} className="w-full">
@@ -143,12 +131,12 @@ export function StoppedForTodayCard({
   const headingId = useId();
   return (
     <CleanupCard labelledBy={headingId}>
-      <div className="space-y-1.5">
-        <CardHeading id={headingId}>{t('cleanup.doneForToday.title')}</CardHeading>
-        <p className="text-sm tabular-nums text-muted-foreground">
-          {t('cleanup.doneForToday.body', { processed: queueProcessedCount })}
-        </p>
-      </div>
+      <CardHead
+        id={headingId}
+        title={t('cleanup.doneForToday.title')}
+        body={t('cleanup.doneForToday.body', { processed: queueProcessedCount })}
+        bodyClassName="text-sm tabular-nums text-muted-foreground"
+      />
       <Button type="button" variant="outline" onClick={onResumeToday}>
         {t('cleanup.doneForToday.openQueue')}
       </Button>
