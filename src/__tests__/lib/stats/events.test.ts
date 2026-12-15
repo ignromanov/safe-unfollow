@@ -460,23 +460,23 @@ describe('Pro sheet funnel sources', () => {
     });
   });
 
-  // Absent means a tap, which is every view sent before the after-save offer existed.
-  it('marks only the opening nobody pressed for, on the view and the dismissal', () => {
-    analytics.paywallView('en', 'export', 42, 'auto');
-    analytics.paywallDismiss('en', 'export', 42, 'auto');
+  // Absent on every other way in, so the source = export series stays comparable.
+  it('marks only the opening from the free receipt, on the view and the dismissal', () => {
+    analytics.paywallView('en', 'export', 42, true);
+    analytics.paywallDismiss('en', 'export', 42, true);
     analytics.paywallView('en', 'export', 42);
 
     expect(enqueueEvent).toHaveBeenNthCalledWith(1, 'paywall_view', {
       locale: 'en',
       source: 'export',
       row_count: 42,
-      trigger: 'auto',
+      after_save: true,
     });
     expect(enqueueEvent).toHaveBeenNthCalledWith(2, 'paywall_dismiss', {
       locale: 'en',
       source: 'export',
       row_count: 42,
-      trigger: 'auto',
+      after_save: true,
     });
     expect(enqueueEvent).toHaveBeenNthCalledWith(3, 'paywall_view', {
       locale: 'en',
@@ -512,9 +512,9 @@ describe('Pro sheet funnel sources', () => {
     });
   });
 
-  // A checkout begun in the sheet that opened by itself, so its payments can be counted.
-  it('marks checkout_start from the opening nobody pressed for, and only that one', () => {
-    analytics.checkoutStart('en', 'export', 'month', 42, 'auto');
+  // A checkout begun in the sheet opened from the receipt, so its payments can be counted.
+  it('marks checkout_start from the receipt opening, and only that one', () => {
+    analytics.checkoutStart('en', 'export', 'month', 42, true);
     analytics.checkoutStart('en', 'export', 'month', 42);
 
     expect(trackNavigating).toHaveBeenNthCalledWith(1, 'checkout_start', {
@@ -522,7 +522,7 @@ describe('Pro sheet funnel sources', () => {
       source: 'export',
       plan: 'month',
       row_count: 42,
-      trigger: 'auto',
+      after_save: true,
     });
     expect(trackNavigating).toHaveBeenNthCalledWith(2, 'checkout_start', {
       locale: 'en',

@@ -96,6 +96,7 @@ const defaultProps = {
   searchApplied: false,
   mode: 'pro' as const,
   onUpgrade: vi.fn(),
+  onUpgradeFromReceipt: vi.fn(),
 };
 
 describe('ExportDialog', () => {
@@ -305,19 +306,18 @@ describe('ExportDialog', () => {
       expect(vi.mocked(downloadBlob).mock.calls[0][1]).toMatch(/-sample\.html$/);
     });
 
-    it('should name the sample on its receipt and hand the moment to its caller', async () => {
+    it('should name the sample on its receipt and open nothing by itself', async () => {
       const user = userEvent.setup();
-      const onSampleSaved = vi.fn();
-      render(<ExportDialog {...free} onSampleSaved={onSampleSaved} />);
+      render(<ExportDialog {...free} />);
 
       await choose(user, csv);
 
       expect(await screen.findByText(d.savedTitle)).toBeInTheDocument();
       expect(screen.getByText(/the first 10 of 42 accounts/)).toBeInTheDocument();
       expect(screen.getByText(scopeLine(FREE_EXPORT_ROWS, 42))).toBeInTheDocument();
-      // The dialog never opens the sheet itself: the caller decides, once per page load.
-      expect(onSampleSaved).toHaveBeenCalledTimes(1);
+      // v1.8 design §5.2: the Pro sheet never opens by itself after a free download.
       expect(free.onUpgrade).not.toHaveBeenCalled();
+      expect(free.onUpgradeFromReceipt).not.toHaveBeenCalled();
     });
 
     it('should lead a sample receipt with the whole list, and not offer the same ten again', async () => {
@@ -334,8 +334,10 @@ describe('ExportDialog', () => {
       );
       expect(upgradeButton().className).toMatch(/(^|\s)bg-primary(\s|$)/);
 
+      // The receipt's button is told apart from the chooser's (E01, `after_save`).
       await user.click(upgradeButton());
-      expect(free.onUpgrade).toHaveBeenCalledWith('csv');
+      expect(free.onUpgradeFromReceipt).toHaveBeenCalledTimes(1);
+      expect(free.onUpgrade).not.toHaveBeenCalled();
     });
 
     it('should go back to the choice when a purchase unlocks it under the receipt', async () => {

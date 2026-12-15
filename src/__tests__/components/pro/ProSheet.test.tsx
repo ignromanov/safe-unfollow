@@ -238,25 +238,25 @@ describe('ProSheet', () => {
     expect(props.onOpenChange).toHaveBeenCalledWith(false);
   });
 
-  // The after-save offer: the one opening nobody pressed for is counted apart.
-  it('marks a view and a dismissal it was not asked for', async () => {
+  // Opened from the free receipt (E01): counted apart, and only then.
+  it('marks a view and a dismissal opened from the receipt', async () => {
     const user = userEvent.setup();
-    renderSheet({ source: 'export', rowCount: 42, trigger: 'auto' });
+    renderSheet({ source: 'export', rowCount: 42, afterSave: true });
 
     await user.click(screen.getByRole('button', { name: S.close }));
 
-    expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledWith('en', 'export', 42, 'auto');
-    expect(vi.mocked(analytics.paywallDismiss)).toHaveBeenCalledWith('en', 'export', 42, 'auto');
+    expect(vi.mocked(analytics.paywallView)).toHaveBeenCalledWith('en', 'export', 42, true);
+    expect(vi.mocked(analytics.paywallDismiss)).toHaveBeenCalledWith('en', 'export', 42, true);
   });
 
-  // Without it the offer's views could be counted and its payments could not.
+  // Without it the receipt button's views could be counted and its payments could not.
   it('hands the same mark to a checkout begun in that sheet', async () => {
     const user = userEvent.setup();
-    renderSheet({ source: 'export', rowCount: 42, trigger: 'auto' });
+    renderSheet({ source: 'export', rowCount: 42, afterSave: true });
 
     await user.click(screen.getByRole('button', { name: PAY }));
 
-    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'month', 'export', 42, 'auto');
+    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'month', 'export', 42, true);
   });
 
   // Review Focus 3: entering a key is a purchase path, not a refusal.

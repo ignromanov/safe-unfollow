@@ -104,7 +104,7 @@ export function ProFlows({ request, onDone }: ProFlowsProps) {
       source={request.source}
       rowCount={request.rowCount}
       dailyLimit={request.dailyLimit}
-      trigger={request.trigger}
+      afterSave={request.afterSave}
       onManualEntry={enterKey}
       manualEntry={manualEntry}
     />
