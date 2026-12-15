@@ -29,7 +29,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
           </div>
           <h1 className="text-4xl md:text-5xl font-display font-bold">Privacy Policy</h1>
         </div>
-        <p className="text-muted-foreground text-lg">Last updated: December 12, 2026</p>
+        <p className="text-muted-foreground text-lg">Last updated: December 15, 2026</p>
       </header>
 
       {/* Content */}
@@ -167,7 +167,12 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             We store the following in your browser's local and session storage:
           </p>
           <ul className="list-disc list-inside space-y-2 text-muted-foreground ms-4 mt-2">
-            <li>Theme preference (dark/light mode)</li>
+            <li>Theme preference (dark/light mode) and language</li>
+            <li>
+              The export you loaded: its file name, size and account count, when you loaded it, and
+              a fingerprint of the file, so the site can find it again when you come back. "Clear
+              Data" removes them.
+            </li>
             <li>Analytics opt-out preference</li>
             <li>Display choices: the filters you selected, and hints or notices you have hidden</li>
             <li>
@@ -183,6 +188,12 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             <li>
               A note that Pro is no longer active (<code>su-pro-lapsed</code>), so the site can tell
               you once.
+            </li>
+            <li>
+              Until you close the tab (session storage): the campaign that brought you here and the
+              first button you pressed, used for the analytics in section 2.1; an export window to
+              reopen if the page has to reload; and markers that keep an animation or an automatic
+              reload from repeating.
             </li>
             <li>
               A license key on its way to activation (<code>su-pro-pending-key</code>, session
@@ -320,8 +331,9 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
           <p className="text-muted-foreground">
             If you choose to unlock Pro Export, clicking the purchase button redirects you to Dodo
             Payments, our payment provider (merchant of record), where any payment details you enter
-            are handled entirely by them — we never see or store them. Your Instagram data is not
-            sent anywhere during this: the export file is still generated inside your browser. See{' '}
+            are handled entirely by them — we never see or store them. Your Instagram export is not
+            sent anywhere during this: the file you download is still generated inside your browser.
+            See{' '}
             <a
               href="https://dodopayments.com/privacy-policy"
               target="_blank"
@@ -334,11 +346,12 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             .
           </p>
           <p className="text-muted-foreground mt-4">
-            The link that takes you there carries three things about the visit, so that a completed
-            payment can be matched to the page it started from: whether you are on a phone or a big
-            screen, the language you are reading in, and your country. The country is worked out
-            from your device's own time zone setting — we never ask anyone else where you are. The
-            number of accounts in your export is not among them.
+            The link that takes you there names the pass you chose and the page to bring you back
+            to. It also carries three things about the visit, so that a completed payment can be
+            matched to the page it started from: whether you are on a phone or a big screen, the
+            language you are reading in, and your country. The country is worked out from your
+            device's own time zone setting — we never ask anyone else where you are. The number of
+            accounts in your export is not among them.
           </p>
           <p className="text-muted-foreground mt-4">
             After a successful payment, Dodo Payments sends you back to this site with your license
@@ -424,6 +437,13 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               <span className="sr-only"> (opens in new tab)</span>
             </a>
             .
+          </p>
+          <p className="text-muted-foreground mt-4">
+            On desktop computers, Google's consent tool also checks whether an ad blocker is
+            stopping the ads on this site. If it finds one, it can show a message asking you to
+            allow ads here. According to Google, in the EEA, UK and Switzerland this check runs only
+            if you have given consent. We see the results only as totals in our AdSense account. You
+            can keep your blocker on: the analysis works the same without ads.
           </p>
 
           {/* Holds only while RescuePlanBanner is hidden for Pro (velum-cdpo В5 §3). */}
