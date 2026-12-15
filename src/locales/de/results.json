@@ -203,7 +203,12 @@
       "errorNotFound": "Wir konnten diesen Lizenzschlüssel nicht finden. Überprüfe den Schlüssel in deiner Kauf-E-Mail.",
       "errorGeneric": "Die Schlüsselprüfung war nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
       "successTitle": "Pro ist aktiv",
-      "successBody": "Der vollständige Export ist in diesem Browser freigeschaltet, und Werbung bleibt ausgeblendet, solange Pro aktiv ist.",
+      "successBody": {
+        "export": "Der vollständige Export ist in diesem Browser freigeschaltet, und Werbung bleibt ausgeblendet, solange Pro aktiv ist.",
+        "cleanup": "Die Aufräumliste hat in diesem Browser jetzt kein Tageslimit mehr, und Werbung bleibt ausgeblendet, solange Pro aktiv ist.",
+        "ads": "Werbung bleibt in diesem Browser ausgeblendet, solange Pro aktiv ist, und der vollständige Export ist freigeschaltet.",
+        "general": "Alles aus Pro ist in diesem Browser aktiv: der vollständige Export, die Aufräumliste ohne Tageslimit und keine Werbung."
+      },
       "successMeta": "Einmaliger Kauf · kein Abo",
       "keyLabel": "Dein Schlüssel",
       "keyNote": "In diesem Browser gespeichert. Der Link in deiner Kauf-E-Mail aktiviert Pro in einem anderen Browser. Gib deinen Schlüssel nicht weiter — er funktioniert wie ein Passwort.",

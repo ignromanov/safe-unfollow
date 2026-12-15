@@ -18,6 +18,7 @@ import {
   type PassPlan,
   type ProSheetSource,
 } from '@/lib/export/pro-plans';
+import { HANDOFF_KEY, proPurposeOf } from '@/lib/pro/pro-purpose';
 import { SUPPORT_EMAIL } from '@/lib/export/support-email';
 import { analytics } from '@/lib/stats';
 import { cn } from '@/lib/utils';
@@ -162,7 +163,7 @@ export function ProSheet({
         </DialogHeader>
 
         {isOpening ? (
-          <ProCheckoutOpening plan={plan} />
+          <ProCheckoutOpening plan={plan} source={source} />
         ) : (
           <>
             <ProBenefitRows source={source} rowCount={rowCount} dailyLimit={effectiveDailyLimit} />
@@ -177,7 +178,7 @@ export function ProSheet({
                 by scrolling; on a 390x844 phone nothing scrolls at all. */}
             <p className="flex gap-2 text-xs leading-snug">
               <ShieldCheck className="mt-px size-4.5 shrink-0 text-success" aria-hidden="true" />
-              <span>{t('pro.sheet.handoff')}</span>
+              <span>{t(HANDOFF_KEY[proPurposeOf(source)])}</span>
             </p>
           </>
         )}

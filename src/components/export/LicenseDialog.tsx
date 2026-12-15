@@ -15,7 +15,7 @@ import {
 } from '@/components/export/LicenseDialogBodies';
 import type { LicenseFailureReason } from '@/lib/export/license';
 import { activateLicense, isLicenseKeyFormat } from '@/lib/export/license';
-import { resolvePlan } from '@/lib/export/pro-plans';
+import { resolvePlan, type ProSheetSource } from '@/lib/export/pro-plans';
 import {
   clearPendingLicenseKey,
   getProPlan,
@@ -24,6 +24,7 @@ import {
 } from '@/lib/export/unlock';
 import { applyProNow } from '@/lib/pro/apply-pro-now';
 import { takeCheckoutSource } from '@/lib/pro/checkout-source';
+import { proPurposeOf, type ProPurpose } from '@/lib/pro/pro-purpose';
 import { playProActivation, setProChecking } from '@/lib/pro/pro-motion';
 import { analytics } from '@/lib/stats';
 
@@ -40,6 +41,8 @@ export interface LicenseDialogProps {
    * view is not mounted (no list, so no format to choose one for).
    */
   onContinue?: () => void;
+  /** Manual path only: the surface the purchase started from, when it has one. */
+  purchaseSource?: ProSheetSource;
 }
 
 type DialogState =
@@ -194,6 +197,7 @@ function LicenseFooterActions({
 
 interface LicenseBodyProps {
   state: DialogState;
+  purpose: ProPurpose;
   source: 'redirect' | 'manual';
   activatedKey: string;
   showManualForm: boolean;
@@ -204,6 +208,7 @@ interface LicenseBodyProps {
 /** Everything between the header and the footer, by state (ProKeyDialog, ProCheckout 3–4). */
 function LicenseBody({
   state,
+  purpose,
   source,
   activatedKey,
   showManualForm,
@@ -222,7 +227,11 @@ function LicenseBody({
       {isActivating ? <ActivatingBody source={source} /> : null}
 
       {state.kind === 'activated' ? (
-        <ActivatedBody activatedKey={activatedKey} plan={getProPlan() ?? 'lifetime'} />
+        <ActivatedBody
+          activatedKey={activatedKey}
+          plan={getProPlan() ?? 'lifetime'}
+          purpose={purpose}
+        />
       ) : null}
 
       {terminal && state.kind === 'error' ? <TerminalErrorBody reason={state.reason} /> : null}
@@ -254,12 +263,16 @@ export function LicenseDialog({
   initialKey,
   source,
   onContinue: offeredContinue,
+  purchaseSource,
 }: LicenseDialogProps) {
   const { t } = useTranslation('results');
-  // A purchase that did not start from an export has nowhere to continue to: the redirect
-  // lost the sheet's source, so it is read back from where checkout left it.
-  const [fromExport] = useState(() => source !== 'redirect' || takeCheckoutSource() === 'export');
-  const onContinue = fromExport ? offeredContinue : undefined;
+  // What the purchase is for words the success card. The redirect lost the sheet's source,
+  // so it is read back from where checkout left it; the manual path is told by its caller.
+  // Only an export purchase has somewhere to continue to.
+  const [purpose] = useState(() =>
+    proPurposeOf(source === 'redirect' ? takeCheckoutSource() : purchaseSource)
+  );
+  const onContinue = purpose === 'export' ? offeredContinue : undefined;
   // A redirect URL can carry `?license_key=` with nothing after it — treat that
   // the same as "no key" (show the manual form) rather than activating an
   // empty string and paying for a network round-trip to learn what a regex
@@ -416,6 +429,7 @@ export function LicenseDialog({
 
       <LicenseBody
         state={state}
+        purpose={purpose}
         source={source}
         activatedKey={activatedKey}
         showManualForm={showManualForm}

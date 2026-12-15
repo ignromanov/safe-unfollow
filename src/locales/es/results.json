@@ -203,7 +203,12 @@
       "errorNotFound": "No pudimos encontrar esta clave de licencia. Revisa la clave en tu correo de compra.",
       "errorGeneric": "No se pudo contactar con la verificación de la clave. Revisa tu conexión e inténtalo de nuevo.",
       "successTitle": "Pro está activo",
-      "successBody": "La exportación completa está abierta en este navegador, y los anuncios siguen ocultos mientras Pro esté activo.",
+      "successBody": {
+        "export": "La exportación completa está abierta en este navegador, y los anuncios siguen ocultos mientras Pro esté activo.",
+        "cleanup": "La cola de limpieza ya no tiene límite diario en este navegador, y los anuncios siguen ocultos mientras Pro esté activo.",
+        "ads": "Los anuncios siguen ocultos en este navegador mientras Pro esté activo, y la exportación completa está abierta.",
+        "general": "Todo Pro está activo en este navegador: la exportación completa, la cola de limpieza sin límite diario y sin anuncios."
+      },
       "successMeta": "Pago único · sin suscripción",
       "keyLabel": "Tu clave",
       "keyNote": "Guardada en este navegador. El enlace de tu correo de compra activa Pro en otro navegador. No compartas tu clave: funciona como una contraseña.",

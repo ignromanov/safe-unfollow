@@ -8,6 +8,7 @@ import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/di
 import { Input } from '@/components/ui/input';
 import type { LicenseFailureReason } from '@/lib/export/license';
 import type { ProPlan } from '@/lib/export/pro-plans';
+import type { ProPurpose } from '@/lib/pro/pro-purpose';
 import { SUPPORT_EMAIL } from '@/lib/export/support-email';
 import { getCustomerPortalUrl } from '@/lib/export/unlock';
 import { cn } from '@/lib/utils';
@@ -32,6 +33,23 @@ const PLAN_KEY = {
   year: 'export.license.planYear',
   lifetime: 'export.license.planLifetime',
 } as const satisfies Record<ProPlan, string>;
+
+const SUCCESS_BODY_KEY = {
+  export: 'export.license.successBody.export',
+  cleanup: 'export.license.successBody.cleanup',
+  ads: 'export.license.successBody.ads',
+  general: 'export.license.successBody.general',
+} as const satisfies Record<ProPurpose, string>;
+
+type ProItem = 'itemExport' | 'itemCleanup' | 'itemAds';
+
+/** What the purchase was for is listed first; the rest keep the usual order. */
+const ITEM_ORDER = {
+  export: ['itemExport', 'itemCleanup', 'itemAds'],
+  cleanup: ['itemCleanup', 'itemExport', 'itemAds'],
+  ads: ['itemAds', 'itemExport', 'itemCleanup'],
+  general: ['itemExport', 'itemCleanup', 'itemAds'],
+} as const satisfies Record<ProPurpose, readonly ProItem[]>;
 
 /** ProCheckout step 3: an outline spark tile, what is happening, and a checklist. */
 export function ActivatingBody({ source }: { source: 'redirect' | 'manual' }) {
@@ -90,7 +108,15 @@ function OnTitle() {
 }
 
 /** ProCheckout step 4: the filled spark pops once; what is open now; the key, masked. */
-export function ActivatedBody({ activatedKey, plan }: { activatedKey: string; plan: ProPlan }) {
+export function ActivatedBody({
+  activatedKey,
+  plan,
+  purpose,
+}: {
+  activatedKey: string;
+  plan: ProPlan;
+  purpose: ProPurpose;
+}) {
   const { t } = useTranslation('results');
   const [copied, setCopied] = useState(false);
 
@@ -120,10 +146,10 @@ export function ActivatedBody({ activatedKey, plan }: { activatedKey: string; pl
         <p className="text-sm leading-5 text-muted-foreground">
           {t('export.license.planMeta', { plan: t(PLAN_KEY[plan]) })}
         </p>
-        <DialogDescription>{t('export.license.successBody')}</DialogDescription>
+        <DialogDescription>{t(SUCCESS_BODY_KEY[purpose])}</DialogDescription>
       </DialogHeader>
       <ul className="flex flex-col gap-2 text-sm">
-        {(['itemExport', 'itemCleanup', 'itemAds'] as const).map(item => (
+        {ITEM_ORDER[purpose].map(item => (
           <li key={item} className="flex items-start gap-3">
             <span aria-hidden="true" className="pro-mark pro-mark-filled mt-0.5 size-4" />
             <span>{t(`export.license.${item}`)}</span>

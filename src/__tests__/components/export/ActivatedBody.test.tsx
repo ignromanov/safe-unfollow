@@ -34,7 +34,7 @@ describe('ActivatedBody key button', () => {
     render(
       <Dialog open>
         <DialogContent>
-          <ActivatedBody activatedKey={KEY} plan="month" />
+          <ActivatedBody activatedKey={KEY} plan="month" purpose="export" />
         </DialogContent>
       </Dialog>
     );

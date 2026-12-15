@@ -523,6 +523,7 @@ describe('LicenseDialog', () => {
         open
         initialKey={KEY}
         source="manual"
+        purchaseSource="export"
         onOpenChange={vi.fn()}
         onContinue={onContinue}
       />
@@ -564,6 +565,29 @@ describe('LicenseDialog', () => {
       }
     );
 
+    it('words the success card by the stored source, the purpose item first', async () => {
+      rememberCheckoutSource('quota');
+
+      render(
+        <LicenseDialog
+          open
+          initialKey={KEY}
+          source="redirect"
+          onOpenChange={vi.fn()}
+          onContinue={vi.fn()}
+        />
+      );
+
+      expect(
+        await screen.findByText(resultsEN.export.license.successBody.cleanup)
+      ).toBeInTheDocument();
+      const first = screen.getAllByRole('listitem')[0];
+      expect(first).toHaveTextContent(resultsEN.export.license.itemCleanup);
+      expect(
+        screen.queryByRole('button', { name: resultsEN.export.license.continue })
+      ).not.toBeInTheDocument();
+    });
+
     it('still offers the format choice after a purchase started from the export', async () => {
       rememberCheckoutSource('export');
 
@@ -580,6 +604,24 @@ describe('LicenseDialog', () => {
       expect(
         await screen.findByRole('button', { name: resultsEN.export.license.continue })
       ).toBeInTheDocument();
+      expect(screen.getByText(resultsEN.export.license.successBody.export)).toBeInTheDocument();
+    });
+
+    it('words a manual entry by the source the request carried', async () => {
+      render(
+        <LicenseDialog
+          open
+          initialKey={KEY}
+          source="manual"
+          purchaseSource="ads"
+          onOpenChange={vi.fn()}
+        />
+      );
+
+      expect(await screen.findByText(resultsEN.export.license.successBody.ads)).toBeInTheDocument();
+      expect(screen.getAllByRole('listitem')[0]).toHaveTextContent(
+        resultsEN.export.license.itemAds
+      );
     });
   });
 });

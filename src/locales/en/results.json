@@ -203,7 +203,12 @@
       "errorNotFound": "We could not find this license key. Check the key in your purchase email.",
       "errorGeneric": "Could not reach the key check. Check your connection and try again.",
       "successTitle": "Pro is on",
-      "successBody": "Full export is open in this browser, and ads stay hidden while Pro is on.",
+      "successBody": {
+        "export": "Full export is open in this browser, and ads stay hidden while Pro is on.",
+        "cleanup": "The daily cap on the cleanup queue is lifted in this browser, and ads stay hidden while Pro is on.",
+        "ads": "Ads stay hidden in this browser while Pro is on, and the full export is open.",
+        "general": "Everything in Pro is on in this browser: the full export, the cleanup queue with the daily cap lifted, and ads hidden."
+      },
       "successMeta": "One-time purchase · no subscription",
       "keyLabel": "Your key",
       "keyNote": "Saved in this browser. The link in your purchase email turns Pro on in another browser. Keep your key private — it works like a password.",

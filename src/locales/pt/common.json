@@ -120,7 +120,12 @@
       "opening": "Abrindo o pagamento…",
       "failed": "O pagamento não abriu — tente de novo",
       "failedCause": "A página de pagamento não carregou. Verifique sua conexão e tente de novo.",
-      "handoff": "Sua exportação do Instagram fica neste navegador. A página de pagamento nunca a vê.",
+      "handoff": {
+        "export": "Sua exportação do Instagram fica neste navegador. A página de pagamento nunca a vê.",
+        "cleanup": "Seus dados do Instagram e suas marcações de limpeza ficam neste navegador. A página de pagamento nunca os vê.",
+        "ads": "Seus dados do Instagram ficam neste navegador. A página de pagamento nunca os vê.",
+        "general": "Seus dados do Instagram ficam neste navegador. A página de pagamento nunca os vê."
+      },
       "havePurchase": "Já comprou? Digite sua chave",
       "close": "Fechar",
       "forApp": "para SafeUnfollow.app",

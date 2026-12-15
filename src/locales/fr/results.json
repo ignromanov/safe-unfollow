@@ -203,7 +203,12 @@
       "errorNotFound": "Nous n’avons pas trouvé cette clé de licence. Vérifiez la clé dans votre e-mail d’achat.",
       "errorGeneric": "Impossible de joindre la vérification de la clé. Vérifiez votre connexion et réessayez.",
       "successTitle": "Pro est activé",
-      "successBody": "L’export complet est débloqué dans ce navigateur, et la publicité reste masquée tant que Pro est actif.",
+      "successBody": {
+        "export": "L’export complet est débloqué dans ce navigateur, et la publicité reste masquée tant que Pro est actif.",
+        "cleanup": "La file de nettoyage n’a plus de plafond quotidien dans ce navigateur, et la publicité reste masquée tant que Pro est actif.",
+        "ads": "La publicité reste masquée dans ce navigateur tant que Pro est actif, et l’export complet est débloqué.",
+        "general": "Tout Pro est actif dans ce navigateur : l’export complet, la file de nettoyage sans plafond quotidien et aucune publicité."
+      },
       "successMeta": "Paiement unique · sans abonnement",
       "keyLabel": "Votre clé",
       "keyNote": "Enregistrée dans ce navigateur. Le lien de votre e-mail d’achat active Pro dans un autre navigateur. Gardez votre clé pour vous — elle fonctionne comme un mot de passe.",
