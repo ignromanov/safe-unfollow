@@ -165,7 +165,7 @@
         "export": "jederzeit",
         "cleanup": "kein Tageslimit",
         "adFree": "nicht geladen",
-        "adFreeNextLoad": "aus nach dem Neuladen"
+        "adFreeNextLoad": "nach dem Neuladen aus"
       },
       "keyLabel": "Dein Schlüssel",
       "checking": "Dein Schlüssel wird geprüft…"
