@@ -3,7 +3,7 @@ layout: default
 title: "SafeUnfollow Roadmap: Planned Features"
 description: 'What SafeUnfollow does today and what is planned next: comparing two exports over time, more parsed lists, and export options.'
 permalink: /roadmap/
-last_updated: 2026-12-02
+last_updated: 2026-12-15
 ---
 
 # Roadmap
@@ -19,6 +19,7 @@ Release notes for each version are in the [CHANGELOG](https://github.com/ignroma
 - ✅ **Smart badges** — Following, Followers, Mutuals, Not following back, Not followed back, Pending, Restricted, Close friends, Unfollowed, Dismissed
 - ✅ **Lightning search** — Trigram/prefix indexes, designed for sub-2ms search even at 1M+ accounts
 - ✅ **Advanced filtering** — BitSet-based filtering designed to stay interactive for any badge combination
+- ✅ **Cleanup queue** — Go through "Not following back" one account at a time, with 10 free actions a day, marks saved in your browser and a question when you return from a profile; you unfollow in Instagram yourself
 - ✅ **Direct profile links** — Click to open Instagram profiles in new tabs
 
 ### User Experience
@@ -133,6 +134,12 @@ each third party does and does not receive.
 
 Every version since v1.6.0 is also archived on Zenodo, under the concept DOI
 [10.5281/zenodo.22663615](https://doi.org/10.5281/zenodo.22663615).
+
+### v1.9.0 (December 15, 2026)
+- **Cleanup queue** — Work through "Not following back" one account at a time, oldest follow first; your marks stay in your browser, you unfollow in Instagram yourself, and 10 actions a day are free
+- **Filter hints** — Every filter says in plain words who is in it, and you can hide the hints
+- **Export size up front** — The format dialog shows how much of the list the free sample covers before you download
+- **More accurate counts** — "Not following back" now includes accounts that accepted your follow request
 
 ### v1.8.1 (December 2, 2026)
 - **Export guide** — If you already have `followers_1.html` or `followers_1.json`, the guide starts with what to do with it

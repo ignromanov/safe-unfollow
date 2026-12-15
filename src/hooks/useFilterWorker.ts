@@ -154,6 +154,9 @@ export function useFilterWorker(options: UseFilterWorkerOptions): UseFilterWorke
       }
       setIsReady(false);
     };
+    // The count belongs to the file and arrives with its hash, so it is not a reason to
+    // restart the worker. useFilterWorker.test.ts pins that.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fileHash, attempt]);
 
   const retry = useCallback(() => setAttempt(n => n + 1), []);

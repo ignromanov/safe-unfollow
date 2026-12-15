@@ -215,7 +215,7 @@ An HTML export holds the same files with `.html` in place of `.json` (`followers
 SafeUnfollow extracts the usernames and the dates the export recorded, then compares the lists:
 - **Not following back**: accounts you follow that are missing from your followers
 - **Mutuals**: accounts that appear in both lists
-- **Recently unfollowed**: read from `recently_unfollowed_profiles`, never inferred
+- **Unfollowed by you**: read from `recently_unfollowed_profiles`, never inferred
 
 ### If Your Structure Differs
 

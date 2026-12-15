@@ -4,10 +4,10 @@ import type { FilterStep } from './filter-session';
 import { enqueueEvent } from './queue';
 
 /**
- * `filter_step` and `filter_anomaly` emitters.
+ * `filter_step`, `filter_anomaly` and `filter_hints_toggle` emitters.
  *
  * Deliberately NOT on the `analytics` object in `events.ts`: that object is in
- * the entry chunk, which is held to a byte budget (`perf:budget`), and these two
+ * the entry chunk, which is held to a byte budget (`perf:budget`), and these
  * are only ever called from the results route. On `analytics` they cost the
  * entry 100 bytes over budget for code no other route runs.
  *
@@ -57,6 +57,18 @@ export const filterTelemetry = {
       ...(anomaly.expected !== undefined && { expected: anomaly.expected }),
       actual: anomaly.actual,
       total_count: totalCount,
+    });
+  },
+
+  /**
+   * One row per press of the explanations toggle; `visible` is the state it led
+   * to. Not a filter action, so it neither touches the filtering session nor
+   * takes a step number. A choice remembered from an earlier visit sends nothing.
+   */
+  hintsToggle: (sessionId: string, visible: boolean) => {
+    enqueueEvent(AnalyticsEvents.FILTER_HINTS_TOGGLE, {
+      filter_session_id: sessionId,
+      visible,
     });
   },
 };

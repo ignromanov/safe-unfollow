@@ -28,7 +28,7 @@
  * would have moved the app's colour and left this suite green. Five dependabot
  * PRs are open on this repo as this is written, two of them major.
  */
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { contrastRatio, over, paintedContrast, token, WCAG_AA_NORMAL } from '@tests/utils/contrast';
@@ -298,4 +298,59 @@ describe('FilterChips count pill clears WCAG AA on its own fill', () => {
   it('control: text-muted-foreground on bg-muted fails light', () => {
     expect(paintedContrast('bg-muted text-muted-foreground', 'light')).toBeLessThan(WCAG_AA_NORMAL);
   });
+});
+
+describe('FilterChips inline hints and toggle clear WCAG AA in both themes', () => {
+  // The toggle is remembered, so one theme's press would hide the hints for the next.
+  beforeEach(() => localStorage.clear());
+
+  const counts = Object.fromEntries(BADGE_ORDER.map(b => [b, 7])) as Record<BadgeKey, number>;
+
+  function renderChips(selected = new Set<BadgeKey>()) {
+    const view = render(
+      createElement(FilterChips, {
+        selectedFilters: selected,
+        onFiltersChange: vi.fn(),
+        filterCounts: counts,
+        candidateCounts: counts,
+      })
+    );
+    return view;
+  }
+
+  for (const theme of THEMES) {
+    it(`${theme}: resting chip hint clears WCAG AA on bg-muted/40 over --card`, () => {
+      const { container } = renderChips();
+      const hint = container.querySelector<HTMLElement>('[data-slot="filter-chip-hint"]');
+      if (!hint) throw new Error('no filter chip hint rendered');
+      const chip = hint.closest('button');
+      if (!chip) throw new Error('hint not inside filter button');
+
+      const chipBg = paintedColour(chip.className, 'bg-', theme);
+      const surface = over(chipBg.rgb, chipBg.alpha, token(theme, '--card'));
+      const fg = paintedColour(hint.className, 'text-', theme);
+      const ink = over(fg.rgb, fg.alpha, surface);
+      expect(contrastRatio(ink, surface)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL);
+    });
+
+    it(`${theme}: hints toggle button clears WCAG AA when on and off`, () => {
+      renderChips();
+      const onBtn = screen.getByRole('button', { name: resultsEN.filters.hideHints });
+      const onBg = paintedColour(onBtn.className, 'bg-', theme);
+      const onSurface = over(onBg.rgb, onBg.alpha, token(theme, '--card'));
+      const onFg = paintedColour(onBtn.className, 'text-', theme);
+      expect(
+        contrastRatio(over(onFg.rgb, onFg.alpha, onSurface), onSurface)
+      ).toBeGreaterThanOrEqual(WCAG_AA_NORMAL);
+
+      fireEvent.click(onBtn);
+      const offBtn = screen.getByRole('button', { name: resultsEN.filters.showHints });
+      const offBg = paintedColour(offBtn.className, 'bg-', theme);
+      const offSurface = over(offBg.rgb, offBg.alpha, token(theme, '--card'));
+      const offFg = paintedColour(offBtn.className, 'text-', theme);
+      expect(
+        contrastRatio(over(offFg.rgb, offFg.alpha, offSurface), offSurface)
+      ).toBeGreaterThanOrEqual(WCAG_AA_NORMAL);
+    });
+  }
 });

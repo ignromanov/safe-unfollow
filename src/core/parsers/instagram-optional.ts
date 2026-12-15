@@ -206,17 +206,9 @@ export async function parseOptionalFiles(
   const dismissedResult = optionalResults[4] ?? emptyResult;
   const permanentResult = optionalResults[optionalSpecs.length] ?? emptyResult;
 
-  // GH#41. Some optional files are the ones a *computed* badge is derived from:
-  // `notFollowingBack` subtracts them from `following` (`core/badges/index.ts`).
-  // One failing empties its map, and every account whose request is still
-  // outstanding silently joins the app's most-used filter.
-  //
-  // Taken from `feedsNotFollowingBackExclusion` rather than from `pendingResult`
-  // and `permanentResult` by name: those two are the whole set today, and an OR
-  // of two variables would keep compiling — and keep covering two of three — the
-  // day a third exclusion is added to the badge. `optionalResults` is
-  // index-aligned to `specs`, the same alignment the tiebreak pool above relies
-  // on.
+  // GH#41. A request file that was found and not understood must not read as "you
+  // have no pending requests". `optionalResults` is index-aligned to `specs`, the
+  // same alignment the tiebreak pool above relies on.
   //
   // Both failure shapes count, for the same reason `instagram.ts` gates the
   // required files on both: the wrapper was not recognised (nothing to count,
@@ -229,7 +221,7 @@ export async function parseOptionalFiles(
   // caveat nobody can act on.
   const followRequestsUnreadable = optionalResults.some(
     (result, index) =>
-      specs[index]?.feedsNotFollowingBackExclusion === true &&
+      specs[index]?.holdsFollowRequests === true &&
       (!result.formatValid || result.unresolvedEntries > 0)
   );
 
@@ -239,22 +231,14 @@ export async function parseOptionalFiles(
   // without inverting the core following/followers math, so failing the
   // whole upload is disproportionate (GH#21).
   //
-  // That justification was written as "zeroes one badge", which is true of four
-  // of these six files and FALSE of the two request files (GH#41): zeroing them
-  // does not empty `notFollowingBack`, it INFLATES it, because that badge is
-  // defined by subtracting them. A silently wrong answer, not a missing one.
-  // The severity stays 'warning' — losing the whole free analysis over one
-  // optional file is worse, at a measured 70.5% upload success rate — and
-  // `followRequestsUnreadable` above is what makes the overstatement visible
-  // instead. Each spec carries its own
-  // driftCode and entryDriftCode (instagram-file-specs.ts) so a consumer can
-  // tell which file drifted, and how, without parsing the message text.
+  // Each spec carries its own driftCode and entryDriftCode
+  // (instagram-file-specs.ts) so a consumer can tell which file drifted, and how,
+  // without parsing the message text.
   //
   // `specs` rather than `optionalSpecs`: permanent-requests was parsed and
   // warned about but never appended to fileExpectations, so nothing downstream
-  // could report on one of the two files feeding notFollowingBack. Walking the
-  // same array the read pass walked is what keeps a seventh file from
-  // inheriting that hole.
+  // could report on it. Walking the same array the read pass walked is what keeps
+  // a seventh file from inheriting that hole.
   const fileExpectations: FileExpectation[] = [];
   const warnings: ParseWarning[] = [];
   for (let i = 0; i < specs.length; i++) {

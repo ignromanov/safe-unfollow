@@ -93,7 +93,7 @@ export async function parseInstagramZipFile(file: File): Promise<ParseResult> {
       discovery: { format: 'unknown', isInstagramExport: false, files: [] },
       hasMinimalData: false,
       // No optional file was ever read — nothing to resolve a label from, and
-      // nothing to overstate (GH#41).
+      // no request to lose (GH#41).
       labelResolutionMode: 'not-applicable',
       followRequestsUnreadable: false,
       dateSources: {},

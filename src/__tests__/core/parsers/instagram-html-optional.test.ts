@@ -22,12 +22,10 @@ import { resolveEntries, resolveEntryList } from '@/core/parsers/instagram-utils
  * `instagram-labels.ts` resolves the localised username label for, unchanged.
  *
  * **Why this file exists at all is a correctness stake, not completeness.**
- * `pending_follow_requests` and `recent_follow_requests` are subtracted from
- * `following` to compute `notFollowingBack` (`core/badges/index.ts`). A reader
- * that returned zero records from them would not empty a badge — it would
- * INFLATE the app's most-used one, silently, and `followRequestsUnreadable`
+ * A reader that returned zero records from `pending_follow_requests` would say
+ * "you have no pending requests", silently, and `followRequestsUnreadable`
  * (GH#41) would stay false because an unread file and an empty one are the same
- * empty array. Every one of those files is grammar C.
+ * empty array. Every one of the optional files is grammar C.
  *
  * The pair below is one real `close_friends` in both formats from the same day,
  * redacted through one map across both files: `raw/real/2026-08-11-en-html-x9g96b0A`
@@ -127,11 +125,9 @@ describe('an optional file with nothing in it', () => {
  * Grammar C's two ways of being misread, both of which used to produce a
  * plausible number instead of an error.
  *
- * These files are the GH#41 files. `pending_follow_requests` and
- * `recent_follow_requests` are SUBTRACTED from `following`, so a reader that
- * loses their records inflates `notFollowingBack` by everything it lost —
- * silently, because `followRequestsUnreadable` is raised by an unreadable file
- * and not by an empty one.
+ * These files are the GH#41 files. A reader that loses their records empties
+ * the request badges silently, because `followRequestsUnreadable` is raised by
+ * an unreadable file and not by an empty one.
  */
 describe('grammar C read wrong', () => {
   it('reports a moved wrapper class as unreadable, not as an empty list', () => {

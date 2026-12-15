@@ -13,12 +13,12 @@
   "badges": {
     "followers": "フォロワー",
     "following": "フォロー中",
-    "unfollowed": "最近フォロー解除",
+    "unfollowed": "自分がフォロー解除",
     "notFollowingBack": "フォローバックなし",
     "mutuals": "相互フォロー",
     "notFollowedBack": "フォローし返していません",
     "pending": "リクエスト中",
-    "permanent": "リクエスト中（長期）",
+    "permanent": "最近のリクエスト",
     "restricted": "制限中",
     "close": "親しい友達",
     "dismissed": "非表示にした候補"
@@ -82,23 +82,17 @@
         "header": "完全版エクスポート、広告なし",
         "export": "完全版エクスポート",
         "ads": "広告なし",
-        "expired": "Pro のパスが終了しました"
+        "expired": "Pro のパスが終了しました",
+        "quota": "今日のうちに整理を続ける"
       },
       "included": {
         "export": "完全版エクスポート",
+        "cleanup": "整理キュー",
         "adFree": "広告スクリプトと Google Analytics"
       },
       "soonHeading": "近日公開",
       "soonTag": "近日",
       "soon": {
-        "queue": {
-          "title": "整理キュー（1件ずつ）",
-          "hint": "フォローを解除したいアカウントを1件ずつ確認できます。途中で止めても続きから再開できます。"
-        },
-        "no_daily_limit": {
-          "title": "キューに1日の上限なし",
-          "hint": "無料のキューには1日の上限が設けられます。Pro には上限がありません。"
-        },
         "suggestions": {
           "title": "「先にフォローを解除する相手」",
           "hint": "あなた自身のエクスポートから順位を付けた短いリストです。計算はこのブラウザ内で行います。"
@@ -126,7 +120,10 @@
       "opening": "決済ページを開いています…",
       "failed": "決済ページが開きませんでした — もう一度お試しください",
       "failedCause": "決済ページを読み込めませんでした。接続を確認して、もう一度お試しください。",
-      "handoff": "Instagramのエクスポートはこのブラウザに留まります。決済ページがそれを見ることはありません。",
+      "handoff": {
+        "export": "Instagramのエクスポートはこのブラウザに留まります。決済ページがそれを見ることはありません。",
+        "cleanup": "Instagramのエクスポートと整理の記録はこのブラウザに留まります。決済ページがそれらを見ることはありません。"
+      },
       "havePurchase": "すでに購入済みの方はキーを入力",
       "close": "閉じる",
       "forApp": "SafeUnfollow.app 用",
@@ -134,17 +131,21 @@
         "header": "最初の10件だけでなく、エクスポート内のすべてのアカウント。このブラウザでは広告なし。",
         "export": "無料レポートには件数がすべて載っていますが、アカウントは最初の10件だけです。",
         "ads": "Pro が有効な間は、このブラウザで広告スクリプトと Google Analytics を読み込みません。",
-        "expired": "パスを選ぶと、このブラウザで再び完全版エクスポートが使え、広告も非表示になります。"
+        "expired": "パスを選ぶと、このブラウザで再び完全版エクスポートが使え、広告も非表示になります。",
+        "quota": "無料版ではInstagramでの操作の記録が1日{{limit}}件までです。Pro なら1日の上限がなくなり、完全版エクスポートも使えます。"
       },
       "givesHeading": "Pro でできること",
       "nowWithPro": "現在 · Pro",
       "includedDetail": {
         "export": "レポート、CSV、JSON",
+        "cleanup": "記録を保存、古い順に整理",
         "adFree": "Pro が有効な間は読み込みません"
       },
       "value": {
         "exportNow": "10",
         "exportPro": "すべて",
+        "cleanupNow": "{{limit}}件 / 日",
+        "cleanupPro": "上限なし",
         "adsNow": "オン",
         "adsPro": "オフ"
       },
@@ -162,8 +163,9 @@
       "planLifetime": "期限なし",
       "state": {
         "export": "いつでも",
+        "cleanup": "1日の上限なし",
         "adFree": "読み込まない",
-        "adFreeNextLoad": "再読み込み後"
+        "adFreeNextLoad": "再読み込み後にオフ"
       },
       "keyLabel": "あなたのキー",
       "checking": "キーを確認しています…"

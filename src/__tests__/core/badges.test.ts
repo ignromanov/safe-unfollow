@@ -8,8 +8,6 @@ import {
 } from '@/core/badges';
 import { createTestParsedData, TEST_ACCOUNTS } from '@tests/fixtures/testData';
 import type { BadgeKey, ParsedAll } from '@/core/types';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 
 describe('Badge Logic', () => {
   const testData = createTestParsedData();
@@ -71,7 +69,7 @@ describe('Badge Logic', () => {
     it('should correctly identify not following back accounts', () => {
       const result = buildAccountBadgeIndex(testData);
 
-      // Not following back accounts are in following but not in followers (and not pending/permanent)
+      // Not following back accounts are in following but not in followers
       TEST_ACCOUNTS.notFollowingBack.forEach(username => {
         const account = result.find(acc => acc.username === username);
         expect(account).toBeDefined();
@@ -260,33 +258,32 @@ describe('Badge Logic', () => {
   });
 
   /**
-   * GH#41. `followRequestsUnreadable` is derived from exactly two files —
-   * `pending_follow_requests.json` and the permanent-requests file — because
-   * `notFollowingBack` is defined by subtracting exactly those two sets. The
-   * flag and the badge are two halves of one fact held in two files, and
-   * nothing but this test connects them.
-   *
-   * If this fails you have changed which sets `notFollowingBack` excludes.
-   * Decide whether the caveat still covers the badge:
-   *  - a new exclusion from an OPTIONAL file that can be present-but-unreadable
-   *    must carry `feedsNotFollowingBackExclusion` on its spec
-   *    (`instagram-file-specs.ts`) — that flag is what `parseOptionalFiles`
-   *    folds `followRequestsUnreadable` over — or the badge overstates itself
-   *    again with nothing on screen saying so;
-   *  - `followers` needs nothing: it is required, and an unreadable required
-   *    file already fails the upload loudly (`hasMinimalData`).
-   * Then update the list below.
+   * GH#406. `recent_follow_requests.json` holds requests sent lately, and most of
+   * them were accepted. Subtracting it hid accepted accounts that do not follow
+   * back, with nothing on screen saying so.
    */
-  describe('notFollowingBack exclusions stay in sync with the GH#41 caveat flag', () => {
-    it('excludes exactly followers, pendingSent and permanentRequests', () => {
-      const source = readFileSync(join(process.cwd(), 'src/core/badges/index.ts'), 'utf-8');
+  describe('notFollowingBack is following minus followers, whatever the request files say', () => {
+    it.each([
+      ['permanentRequests', 'permanent'],
+      ['pendingSent', 'pending'],
+    ] as const)('keeps a followed account that is also listed in %s', (source, requestBadge) => {
+      const index = buildAccountBadgeIndex({
+        ...createTestParsedData(),
+        following: new Set(['accepted', 'accepted_mutual']),
+        followers: new Set(['accepted_mutual']),
+        [source]: new Map([
+          ['accepted', 1],
+          ['accepted_mutual', 1],
+          ['unanswered', 1],
+        ]),
+      });
+      const badges = (name: string) => index.find(a => a.username === name)?.badges;
 
-      const filterBody = source.match(/const notFollowingBack = new Set\(([\s\S]*?)\n {2}\);/)?.[1];
-      expect(filterBody, 'could not locate the notFollowingBack filter').toBeDefined();
-
-      const excluded = [...filterBody!.matchAll(/!parsed\.(\w+)\.has\(u\)/g)].map(m => m[1]);
-
-      expect(excluded).toEqual(['followers', 'pendingSent', 'permanentRequests']);
+      expect(badges('accepted')?.notFollowingBack).toBe(true);
+      expect(badges('accepted')?.[requestBadge]).toBeTruthy();
+      expect(badges('accepted_mutual')?.notFollowingBack).toBeUndefined();
+      // Not followed yet, so it was never a candidate: no subtraction needed.
+      expect(badges('unanswered')?.notFollowingBack).toBeUndefined();
     });
   });
 

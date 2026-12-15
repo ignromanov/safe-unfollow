@@ -1,7 +1,8 @@
 import { ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { formatPassPrice, type PassPlan } from '@/lib/export/pro-plans';
+import { formatPassPrice, type PassPlan, type ProSheetSource } from '@/lib/export/pro-plans';
+import { HANDOFF_KEY, proPurposeOf } from '@/lib/pro/pro-purpose';
 
 import { ProMark } from './ProMark';
 
@@ -10,7 +11,7 @@ import { ProMark } from './ProMark';
  * body is replaced by what is being bought and what the payment page gets. The
  * shield line is verbatim from the design and velum-cdpo's to change.
  */
-export function ProCheckoutOpening({ plan }: { plan: PassPlan }) {
+export function ProCheckoutOpening({ plan, source }: { plan: PassPlan; source: ProSheetSource }) {
   const { t, i18n } = useTranslation('common');
 
   return (
@@ -34,7 +35,7 @@ export function ProCheckoutOpening({ plan }: { plan: PassPlan }) {
       <div role="status" className="flex flex-col gap-2">
         <p className="flex gap-2 text-base leading-6 font-semibold">
           <ShieldCheck className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
-          <span>{t('pro.sheet.handoff')}</span>
+          <span>{t(HANDOFF_KEY[proPurposeOf(source)])}</span>
         </p>
         <p className="ps-7 text-xs leading-[17px] text-muted-foreground">
           {t('pro.sheet.handoffNote')}

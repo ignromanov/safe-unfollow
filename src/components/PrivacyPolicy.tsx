@@ -29,7 +29,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
           </div>
           <h1 className="text-4xl md:text-5xl font-display font-bold">Privacy Policy</h1>
         </div>
-        <p className="text-muted-foreground text-lg">Last updated: December 3, 2026</p>
+        <p className="text-muted-foreground text-lg">Last updated: December 15, 2026</p>
       </header>
 
       {/* Content */}
@@ -88,6 +88,10 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             <li>Your followers and following lists</li>
             <li>Account relationships (mutual, non-mutual, etc.)</li>
             <li>Timestamps from Instagram's export</li>
+            <li>
+              Cleanup marks you set on accounts (unfollowed, removed follower, followed, blocked,
+              keep, or gone), saved in a local IndexedDB store in your browser
+            </li>
           </ul>
           <div className="mt-4 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
             <p className="text-sm text-emerald-700 dark:text-emerald-400 font-medium">
@@ -124,12 +128,22 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               <strong className="text-foreground">How you use the app:</strong> which screens,
               buttons, filters and badges you use, and how long you stay on the results. For a
               search, how many characters it has and how many accounts it found — never the text you
-              type.
+              type. When you use the cleanup queue, or come back within seven days of marking
+              accounts: how many accounts you mark in a visit by mark type, how many of them from
+              the queue and how many from the list, how many you set aside for later, whether you
+              reached the daily limit, a range for the last seven days (such as
+              &ldquo;20–49&rdquo;), whether you marked any the day before, how often the queue's
+              questions are shown and answered, whether your browser could read your saved marks,
+              whether the site is open inside another app, and whether you showed marked accounts
+              from the list header or the filters. Your browser works out the range from marks that
+              stay on your device. Never which accounts you marked.
             </li>
             <li>
               <strong className="text-foreground">Your export, as numbers only:</strong> its account
               count, file size and format, how many accounts each badge holds, and how many a filter
-              shows. Never a username, never a profile link, never the file's contents.
+              shows. With the cleanup numbers above, also whether the earliest follow date in your
+              export is less than 180 days old, never the date itself. Never a username, never a
+              profile link, never the file's contents.
             </li>
             <li>
               <strong className="text-foreground">Pro and purchases:</strong> when the Pro screen is
@@ -167,9 +181,27 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             We store the following in your browser's local and session storage:
           </p>
           <ul className="list-disc list-inside space-y-2 text-muted-foreground ms-4 mt-2">
-            <li>Theme preference (dark/light mode)</li>
+            <li>Theme preference (dark/light mode) and language</li>
+            <li>
+              The export you loaded: its file name, size and account count, when you loaded it, and
+              a fingerprint of the file, so the site can find it again when you come back. "Clear
+              Data" removes them.
+            </li>
             <li>Analytics opt-out preference</li>
-            <li>UI state (filter selections)</li>
+            <li>Display choices: the filters you selected, and hints or notices you have hidden</li>
+            <li>
+              Cleanup queue flags (<code>su-cleanup-stopped-day</code>,{' '}
+              <code>su-cleanup-above-pace-day</code>, <code>su-cleanup-ask-paused</code>) — local
+              calendar dates remembering if you paused cleanup or confirmed going above the
+              recommended daily pace today, and whether you paused the &ldquo;What did you do
+              with&rdquo; question, cleared by Clear Data and never sent anywhere.
+            </li>
+            <li>
+              Open cleanup question (<code>su-cleanup-return-resume</code>, session storage) — the
+              account a &ldquo;What did you do with&rdquo; question was about while you open Pro, so
+              the question is still there when you come back from the payment page. Kept only for
+              that browser tab, removed once you answer or close it, and never sent anywhere.
+            </li>
             <li>
               Pro license (<code>su-pro-export</code>) — the license key from your purchase, the
               activation id Dodo Payments issued for this browser, your pass type and when it was
@@ -185,10 +217,23 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               you once.
             </li>
             <li>
+              Until you close the tab (session storage): the campaign that brought you here and the
+              first button you pressed, used for the analytics in section 2.1; an export window to
+              reopen if the page has to reload; and markers that keep an animation or an automatic
+              reload from repeating.
+            </li>
+            <li>
               A license key on its way to activation (<code>su-pro-pending-key</code>, session
               storage) — kept only between your return from checkout and the end of activation, so a
               page reload does not lose it, and deleted as soon as activation finishes, whether or
               not it succeeded.
+            </li>
+            <li>
+              Where a payment was started (<code>su-pro-checkout-source</code>, session storage) —
+              the name of the place you opened Pro from, such as the export or the cleanup queue, so
+              the site can show the right next step after you pay. It holds nothing from your
+              export. It is deleted when you return from a completed payment, or when you close the
+              tab.
             </li>
           </ul>
           <p className="text-muted-foreground mt-4">
@@ -320,8 +365,9 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
           <p className="text-muted-foreground">
             If you choose to unlock Pro Export, clicking the purchase button redirects you to Dodo
             Payments, our payment provider (merchant of record), where any payment details you enter
-            are handled entirely by them — we never see or store them. Your Instagram data is not
-            sent anywhere during this: the export file is still generated inside your browser. See{' '}
+            are handled entirely by them — we never see or store them. Your Instagram export is not
+            sent anywhere during this: the file you download is still generated inside your browser.
+            See{' '}
             <a
               href="https://dodopayments.com/privacy-policy"
               target="_blank"
@@ -334,11 +380,12 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             .
           </p>
           <p className="text-muted-foreground mt-4">
-            The link that takes you there carries three things about the visit, so that a completed
-            payment can be matched to the page it started from: whether you are on a phone or a big
-            screen, the language you are reading in, and your country. The country is worked out
-            from your device's own time zone setting — we never ask anyone else where you are. The
-            number of accounts in your export is not among them.
+            The link that takes you there names the pass you chose and the page to bring you back
+            to. It also carries three things about the visit, so that a completed payment can be
+            matched to the page it started from: whether you are on a phone or a big screen, the
+            language you are reading in, and your country. The country is worked out from your
+            device's own time zone setting — we never ask anyone else where you are. The number of
+            accounts in your export is not among them.
           </p>
           <p className="text-muted-foreground mt-4">
             After a successful payment, Dodo Payments sends you back to this site with your license
@@ -425,6 +472,13 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             </a>
             .
           </p>
+          <p className="text-muted-foreground mt-4">
+            On desktop computers, Google's consent tool also checks whether an ad blocker is
+            stopping the ads on this site. If it finds one, it can show a message asking you to
+            allow ads here. According to Google, in the EEA, UK and Switzerland this check runs only
+            if you have given consent. We see the results only as totals in our AdSense account. You
+            can keep your blocker on: the analysis works the same without ads.
+          </p>
 
           {/* Holds only while RescuePlanBanner is hidden for Pro (velum-cdpo В5 §3). */}
           <p className="text-muted-foreground mt-4">
@@ -495,8 +549,9 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
           <ul className="list-disc list-inside space-y-2 text-muted-foreground ms-4">
             <li>
               <strong className="text-foreground">Delete your data:</strong> Clear your browser's
-              IndexedDB storage or use the "Clear Data" button in the app. Files you have exported
-              stay on your device until you delete them yourself (section 4.4)
+              IndexedDB storage or use the "Clear Data" button in the app, which removes both your
+              loaded Instagram export and your saved cleanup marks. Files you have exported stay on
+              your device until you delete them yourself (section 4.4)
             </li>
             <li>
               <strong className="text-foreground">Opt out of analytics:</strong> Click "Don't Track

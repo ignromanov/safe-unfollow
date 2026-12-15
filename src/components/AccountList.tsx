@@ -1,9 +1,10 @@
 import { useAccountDataSource } from '@/hooks/useAccountDataSource';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Ghost } from 'lucide-react';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { DateZones } from '@/core/types';
+import type { BadgeMap, DateZones } from '@/core/types';
+import { normalizeHandle, type CleanupMarkState } from '@/lib/cleanup/marks-db';
 import { createFollowDateFormatter, reservesDateLine } from '@/lib/follow-dates';
 import { AccountItem } from './AccountItem';
 import { estimateRowHeight } from './account-row-geometry';
@@ -55,6 +56,16 @@ export interface AccountListProps {
   onClearFilters?: () => void;
   /** V7: Callback to track account click with badges for aggregation */
   onAccountClick?: (badges: string[]) => void;
+  /** Callback when a user opens an Instagram profile from the list (arms return-triage) */
+  onProfileOpen?: (username: string, badges: BadgeMap, accountIndex?: number) => void;
+  /** Optional map of normalized lowercase username -> cleanup mark state when showing marked rows */
+  marksByUsername?: ReadonlyMap<string, { readonly state: CleanupMarkState }>;
+  /** Callback to undo a cleanup mark on a marked account row */
+  onUndoMark?: (username: string) => void;
+  /** Normalized usernames just marked into a hidden state, dimmed before they leave the list */
+  fadingUsernames?: ReadonlySet<string>;
+  /** List-view controls drawn at the end of the card's header row (cleanup marks, paused questions) */
+  headerActions?: ReactNode;
   /** The file's date zones; null when dates cannot be shown. Read by the row renderer. */
   dateZones: DateZones | null;
 }
@@ -71,6 +82,11 @@ export const AccountList = memo(function AccountList({
   searchActive,
   onClearFilters,
   onAccountClick,
+  onProfileOpen,
+  marksByUsername,
+  onUndoMark,
+  fadingUsernames,
+  headerActions,
   dateZones,
 }: AccountListProps) {
   const { t, i18n } = useTranslation('results');
@@ -124,7 +140,7 @@ export const AccountList = memo(function AccountList({
   // Zones can resolve after the first paint; sizes cached for the old reserve state are stale.
   useEffect(() => {
     virtualizer.measure();
-  }, [rowEstimate]);
+  }, [rowEstimate, virtualizer]);
 
   const virtualItems = virtualizer.getVirtualItems();
 
@@ -174,6 +190,12 @@ export const AccountList = memo(function AccountList({
   if (displayCount === 0) {
     return (
       <div className={LIST_CARD}>
+        {/* Marked rows can be the whole filter: the toggle that shows them must outlive the empty state. */}
+        {headerActions && (
+          <div className="flex items-center justify-end gap-3 border-b border-border bg-muted/50 px-5 py-3 empty:hidden md:px-8">
+            {headerActions}
+          </div>
+        )}
         {/* No h-full here: the card above is capped, not sized, so its height is
             auto and a percentage height has nothing to resolve against. It used
             to resolve against h-[85dvh] and stretch this box to centre the
@@ -219,10 +241,11 @@ export const AccountList = memo(function AccountList({
   return (
     <div className={LIST_CARD}>
       {/* List Header */}
-      <div className="px-5 md:px-8 py-4 md:py-5 border-b border-border bg-muted/50">
-        <h3 className="text-xs font-black text-muted-foreground uppercase tracking-widest">
+      <div className="flex min-h-14 items-center justify-between gap-3 border-b border-border bg-muted/50 px-5 py-3 md:px-8">
+        <h3 className="min-w-0 truncate text-xs font-black text-muted-foreground uppercase tracking-widest">
           {t('list.header', { count: displayCount })}
         </h3>
+        {headerActions}
       </div>
       {/* Virtual List */}
       <div
@@ -258,6 +281,12 @@ export const AccountList = memo(function AccountList({
               );
             }
 
+            const handle = normalizeHandle(account.username);
+            const markState = marksByUsername?.get(handle)?.state;
+            const accountIndex =
+              accountIndices === null ? virtualItem.index : accountIndices[virtualItem.index];
+            const fading = fadingUsernames?.has(handle) ?? false;
+
             return (
               <div
                 key={virtualItem.key}
@@ -268,8 +297,13 @@ export const AccountList = memo(function AccountList({
                 <AccountItem
                   account={account}
                   index={virtualItem.index}
+                  accountIndex={accountIndex}
                   totalCount={displayCount}
                   onAccountClick={onAccountClick}
+                  onProfileOpen={onProfileOpen}
+                  markState={markState}
+                  fading={fading}
+                  onUndoMark={onUndoMark}
                   dateZones={dateZones}
                   formatDate={formatDate}
                   reserveDateLine={reserveDateLine}

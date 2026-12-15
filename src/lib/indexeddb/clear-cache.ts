@@ -1,10 +1,13 @@
+import { clearCleanupStorageFlags } from '@/lib/cleanup/storage-keys';
+import { marksDB } from '@/lib/cleanup/marks-db';
 import { dbCache } from './indexeddb-cache';
 
 /**
  * Dynamically imported by `useDataManagement` when clearing user data so
- * `indexeddb-cache` (and `fastbitset`) stay out of the entry bundle without
- * marking `indexeddb-cache` itself as an on-demand dynamic entry.
+ * `indexeddb-cache`, `marks-db`, and `fastbitset` stay out of the entry bundle
+ * without marking `indexeddb-cache` itself as an on-demand dynamic entry.
  */
 export async function clearIndexedDBCache(): Promise<void> {
-  await dbCache.clear();
+  await Promise.all([dbCache.clear(), marksDB.clearAllMarks()]);
+  clearCleanupStorageFlags();
 }

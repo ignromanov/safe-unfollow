@@ -62,7 +62,7 @@ SafeUnfollow is a privacy-focused tool that analyzes your Instagram data export 
 - **Close friends**: Marked as close friends in Instagram
 - **Pending**: Follow requests waiting for approval
 - **Restricted**: Accounts you've restricted
-- **Unfollowed**: Recently unfollowed accounts
+- **Unfollowed by you**: Accounts you unfollowed recently
 
 ### Statistics
 - **Total accounts**: Combined followers and following

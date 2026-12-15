@@ -25,7 +25,9 @@ vi.mock('@tanstack/react-virtual', () => ({
 }));
 
 // Mock lucide-react icons
-vi.mock('lucide-react', () => ({
+// Partial: the row's cleanup marks import their own icons from the real module.
+vi.mock('lucide-react', async importOriginal => ({
+  ...(await importOriginal<typeof import('lucide-react')>()),
   ExternalLink: () => <span data-testid="external-link-icon">→</span>,
   User: () => <span data-testid="user-icon">👤</span>,
   Ghost: () => <span data-testid="ghost-icon">👻</span>,

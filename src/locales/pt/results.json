@@ -31,8 +31,8 @@
   "stats": {
     "followers": "Seguidores",
     "following": "Seguindo",
-    "unfollowed": "Deixaram de Seguir",
-    "notFollowing": "Não Segue de Volta"
+    "unfollowed": "Você Deixou de Seguir",
+    "notFollowing": "Não Te Seguem de Volta"
   },
   "filters": {
     "title": "Filtrar Resultados",
@@ -50,29 +50,43 @@
     "openSheet": "Filtrar contas",
     "openSheetWithCount": "Filtrar contas ({{count}} ativos)",
     "applied": "Filtros aplicados",
-    "removeOne": "Remover filtro {{label}}",
+    "removeOne": "Remover filtro “{{label}}”",
     "unavailable": "{{label}} — nenhuma conta com a seleção atual",
     "addFilterPlain": "Adicionar filtro {{label}}",
-    "removeFilterPlain": "Remover filtro {{label}}"
+    "removeFilterPlain": "Remover filtro {{label}}",
+    "showHints": "Mostrar explicações",
+    "hideHints": "Ocultar explicações",
+    "hints": {
+      "followers": "Contas que seguem você",
+      "following": "Contas que você segue",
+      "mutuals": "Vocês se seguem",
+      "notFollowingBack": "Você segue, eles não",
+      "notFollowedBack": "Eles seguem, você não",
+      "unfollowed": "Você deixou de seguir recentemente",
+      "pending": "Enviadas, ainda sem resposta",
+      "permanent": "Enviadas há pouco tempo, aceitas ou não",
+      "restricted": "Contas que você restringiu",
+      "close": "Na sua lista de Amigos próximos",
+      "dismissed": "Sugestões que você ignorou"
+    }
   },
   "badges": {
     "followers": "Seguidores",
     "following": "Seguindo",
-    "unfollowed": "Deixou de seguir recentemente",
+    "unfollowed": "Você deixou de seguir",
     "notFollowingBack": "Não te seguem de volta",
     "mutuals": "Mútuos",
     "notFollowedBack": "Você não segue de volta",
     "pending": "Solicitação pendente",
-    "permanent": "Pendente (permanente)",
+    "permanent": "Solicitação recente",
     "restricted": "Restrito",
     "close": "Amigo próximo",
     "dismissed": "Sugestão ignorada"
   },
   "caveat": {
     "followRequests": {
-      "title": "“Não te seguem de volta” pode estar inflado.",
-      "body": "Não conseguimos ler o seu arquivo de solicitações de seguir, então contas para as quais você enviou uma solicitação podem aparecer nesta lista, e seus contadores de solicitações pendentes aparecem vazios. Seguidores, Seguindo e Mútuos não são afetados.",
-      "chipHint": "Pode estar inflado — não conseguimos ler o seu arquivo de solicitações de seguir."
+      "title": "Algumas solicitações de seguir podem estar faltando.",
+      "body": "Não conseguimos ler um arquivo de solicitações de seguir da sua exportação, então os contadores de solicitações enviadas, pendentes e recentes, podem aparecer vazios ou abaixo do real. Seguidores, Seguindo, Mútuos e “Não te seguem de volta” não são afetados."
     },
     "truncated": {
       "followers": {
@@ -176,7 +190,12 @@
   },
   "export": {
     "trigger": "Exportar",
-    "freeHint": "Grátis: as primeiras {{rows}} contas, em qualquer formato",
+    "scope": {
+      "inFile": "{{rows}} de {{total}} desta lista",
+      "free": "Grátis",
+      "pro": "Pro",
+      "more": "Mais {{rest}} com Pro"
+    },
     "license": {
       "title": "Ativar o Pro neste navegador",
       "activating": "Ativando…",
@@ -189,7 +208,12 @@
       "errorNotFound": "Não encontramos essa chave de licença. Verifique a chave no seu e-mail de compra.",
       "errorGeneric": "Não foi possível acessar a verificação da chave. Verifique sua conexão e tente de novo.",
       "successTitle": "O Pro está ativo",
-      "successBody": "A exportação completa está liberada neste navegador, e os anúncios ficam ocultos enquanto o Pro estiver ativo.",
+      "successBody": {
+        "export": "A exportação completa está liberada neste navegador, e os anúncios ficam ocultos enquanto o Pro estiver ativo.",
+        "cleanup": "A fila de limpeza não tem mais limite diário neste navegador, e os anúncios ficam ocultos enquanto o Pro estiver ativo.",
+        "ads": "Os anúncios ficam ocultos neste navegador enquanto o Pro estiver ativo, e a exportação completa está liberada.",
+        "general": "Tudo do Pro está ativo neste navegador: a exportação completa, a fila de limpeza sem limite diário e os anúncios ocultos."
+      },
       "successMeta": "Pagamento único · sem assinatura",
       "keyLabel": "Sua chave",
       "keyNote": "Salva neste navegador. O link do seu e-mail de compra ativa o Pro em outro navegador. Não compartilhe sua chave — ela funciona como uma senha.",
@@ -218,6 +242,7 @@
       "planYear": "1 ano",
       "planLifetime": "Sem data de término",
       "itemExport": "Exportação completa: relatório, CSV ou JSON, quantas vezes quiser",
+      "itemCleanup": "Fila de limpeza com marcações salvas e sem limite diário",
       "itemAds": "Os anúncios desta página já estão ocultos. Após recarregar a página, os scripts de anúncios e o Google Analytics não carregam de jeito nenhum.",
       "openPortal": "Abrir a página de compra",
       "planMeta": "{{plan}} · neste navegador"
@@ -247,7 +272,6 @@
       "download": "Baixar",
       "downloadSample": "Baixar as primeiras {{rows}} grátis",
       "upgrade": "Obter a exportação completa com Pro",
-      "sampleNote": "Grátis: as primeiras {{rows}} de {{count}} contas. Com Pro: todas as {{count}}.",
       "savedSampleBody": "{{filename}} — as primeiras {{rows}} de {{total}} contas."
     },
     "report": {
@@ -263,7 +287,7 @@
       "ceilingSection": "Na exportação CSV: {{count}} linhas",
       "footer": "Feito com SafeUnfollow",
       "caveat": {
-        "followRequests": "“Não te seguem de volta” pode estar inflado. Não conseguimos ler o seu arquivo de solicitações de seguir, então contas para as quais você enviou uma solicitação podem aparecer ali em vez de em “Outras”. “Você não segue de volta” e “Mútuos” não são afetados.",
+        "followRequests": "Algumas solicitações de seguir podem estar faltando. Não conseguimos ler um arquivo de solicitações de seguir da sua exportação, então contas que só aparecem nas suas solicitações podem faltar em “Outras”. As demais seções não são afetadas.",
         "truncatedFollowers": "A sua lista de seguidores parece incompleta. Ela começa muito depois da sua lista de quem você segue, que é o que acontece quando uma exportação é pedida para um período limitado. Se você escolheu um período, peça os seus dados ao Instagram de novo com o período definido como \"Todo o período\". Algumas contas em “Não te seguem de volta”, “Você não segue de volta” e “Mútuos” podem estar na seção errada ou faltar, então essas contagens podem estar altas ou baixas demais.",
         "truncatedFollowing": "A sua lista de quem você segue parece incompleta. Ela começa muito depois da sua lista de seguidores, que é o que acontece quando uma exportação é pedida para um período limitado. Se você escolheu um período, peça os seus dados ao Instagram de novo com o período definido como \"Todo o período\". Algumas contas em “Não te seguem de volta”, “Você não segue de volta” e “Mútuos” podem estar na seção errada ou faltar, então essas contagens podem estar altas ou baixas demais.",
         "datesStale": "Este relatório não tem datas: a exportação foi aberta antes de o SafeUnfollow guardá-las. Abra o mesmo ZIP do Instagram no SafeUnfollow de novo e exporte um relatório novo."
@@ -290,5 +314,103 @@
     "mutual": "Vocês se seguem desde {{date}}",
     "requested": "Solicitação enviada em {{date}}",
     "staleHint": "Envie seu ZIP do Instagram de novo para ver as datas. O mesmo arquivo serve."
+  },
+  "cleanup": {
+    "disclosure": "O SafeUnfollow.app nunca deixa de seguir ninguém por você. Suas marcações ficam neste navegador.",
+    "saveFailed": "Não foi possível salvar isso no seu navegador. Tente novamente.",
+    "marksUnavailable": "Não é possível ler suas marcações neste navegador, então o progresso não será mantido.",
+    "quota": {
+      "usedOfPace": "{{used}} de {{pace}} hoje",
+      "usedToday": "{{used}} hoje",
+      "freeLeft": "{{remaining}} grátis restantes",
+      "unlockWithPro": "mais {{extra}} liberados com o Pro",
+      "paceHint": "Ritmo recomendado: {{pace}} por dia",
+      "paceDisclaimer": "{{pace}} é o ritmo diário recomendado, não um limite do Instagram. Contam deixar de seguir, seguir, remover e bloquear; «Manter» e «Conta sumiu», não.",
+      "youngAccountNotice": "Sua conta parece nova: o follow mais antigo neste arquivo tem menos de 6 meses, então o ritmo recomendado é de {{pace}} por dia, com {{freeLimit}} grátis."
+    },
+    "queue": {
+      "heading": "Fila de limpeza",
+      "startButton": "Começar um por um",
+      "collapse": "Recolher",
+      "position": "{{position}} de {{total}}",
+      "accountPosition": "Conta {{current}} de {{total}}",
+      "undo": "Desfazer @{{username}}",
+      "undoShort": "Desfazer"
+    },
+    "actions": {
+      "openInInstagram": "Abrir no Instagram",
+      "unfollowed": "Deixei de seguir",
+      "removed": "Removi o seguidor",
+      "followed": "Segui",
+      "blocked": "Bloqueei",
+      "keep": "Manter",
+      "later": "Depois",
+      "accountGone": "Conta indisponível"
+    },
+    "quotaReached": {
+      "title": "Foram {{used}} de {{limit}} por hoje",
+      "body": "Continue agora com o Pro ou volte amanhã: a fila retoma de onde você parou.",
+      "continueToday": "Continuar hoje",
+      "comeBackTomorrow": "Voltar amanhã"
+    },
+    "doneForToday": {
+      "title": "Pronto por hoje",
+      "body": "{{processed}} marcados. A fila continua amanhã de onde você parou.",
+      "openQueue": "Abrir fila"
+    },
+    "allDone": {
+      "title": "Todas as {{total}} contas revisadas"
+    },
+    "returnSheet": {
+      "title": "O que você fez com <handle>@{{username}}</handle>?",
+      "titleMarked": "Algo novo com <handle>@{{username}}</handle>?",
+      "markedNow": "Marcado agora:",
+      "noChange": "Nada mudou",
+      "removeMark": "Remover marcação",
+      "quotaFree": "{{used}} de {{pace}} hoje · {{remaining}} grátis restantes",
+      "limitReached": "Hoje {{used}} de {{limit}} ações grátis. Deixar de seguir, remover, seguir e bloquear liberam com Pro; «Manter» e «Depois» continuam funcionando.",
+      "lockedHint": "libera com Pro",
+      "pauseToday": "Não perguntar mais hoje"
+    },
+    "paceDialog": {
+      "title": "Isso está acima do ritmo recomendado",
+      "description": "Acima de {{pace}} ações por dia, o Instagram pode restringir uma conta temporariamente. Pro deixa você continuar; a decisão é sua.",
+      "stopForToday": "Parar por hoje",
+      "continueAnyway": "Continuar mesmo assim"
+    },
+    "notices": {
+      "inAppBrowser": "Abra esta página no Safari ou Chrome para que os links de perfil abram no app do Instagram. Nesta janela eles continuam aqui.",
+      "iosStorage": "No iPhone, o Safari pode apagar o que este site salvou se você não abri-lo por 7 dias. Sua lista de «Manter» seria perdida junto.",
+      "dismiss": "Fechar aviso"
+    },
+    "listBar": {
+      "unfollowedCount": "{{count}} deixados de seguir",
+      "removedCount": "{{count}} removidos",
+      "followedCount": "{{count}} seguidos",
+      "blockedCount": "{{count}} bloqueados",
+      "keptCount": "{{count}} mantidos",
+      "goneCount": "{{count}} indisponíveis"
+    },
+    "listHeader": {
+      "markedShown": "{{count}} marcados",
+      "showInList": "mostrar na lista"
+    },
+    "filters": {
+      "title": "Suas marcações",
+      "hint": "Contas marcadas ficam ocultas na lista. Escolha uma marcação para mostrá-las."
+    },
+    "invite": {
+      "lead": "Revise uma a uma as contas que não te seguem de volta, no ritmo diário recomendado.",
+      "progress": "{{processed}} de {{total}} revisadas",
+      "open": "Abrir a fila",
+      "continue": "Continuar a fila",
+      "askLabel": "Perguntar o que fiz depois de abrir um perfil da lista",
+      "askOffUntil": "Desligado até amanhã"
+    },
+    "page": {
+      "intro": "Uma conta por vez, dos follows mais antigos primeiro. Abra o perfil no Instagram, faça lá e conte aqui o que você fez.",
+      "back": "Voltar aos resultados",
+      "empty": "Todas as contas que você segue te seguem de volta: não há ninguém para revisar."
+    }
   }
 }

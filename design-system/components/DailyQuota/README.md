@@ -1,9 +1,11 @@
-**Concept for v1.8, not shipped.** Drawn from `plans/2026-11-14-v1.8-pro-revenue/` in the conclave repo; nothing here exists in `src/` yet, and paywall, price and GA4 changes stay frozen until 2026-11-22. Numbers on screen (143 hints, 37 of 218) are illustrative.
+**Shipped in v1.9** (`src/components/cleanup/DailyQuotaBar.tsx`; gates `FreeQuotaReachedCard`, `PaceGateCard` in `CleanupQueueStates.tsx`; locked answers in `CleanupReturnSheet.tsx`).
 
-The daily pace of marks (`04`), always shown as both numbers: "4 of 40 today". **40** is the recommended daily pace and **10** is the free part; the other 30 are Pro. Say "recommended pace", never "Instagram's limit": Meta publishes no number, 40 is the low end of third-party reports.
+- **Both numbers, always:** `4 of 40 today`. **40** is the recommended daily pace (**20** for an export whose earliest follow is under 6 months old), **10** free (**5**). Say "recommended daily pace", never "Instagram limit". Pro: "No daily cap with Pro".
+- **What counts:** the four Instagram actions — **Unfollowed**, **Removed follower**, **Followed**, **Blocked** — from the queue and from the list, on one local-calendar day (`QUOTA_ACTIONS`, `countActionsToday`). Keep, Account gone and Later spend nothing; an undo frees the slot.
+- **Variants:** `full` (entry and gate cards) adds the disclaimer and the young-account notice; `inline` is numbers, bar and the Pro line.
+- **At the free limit:** the queue offers no next profile (`FreeQuotaReachedCard`), and the return sheet shows the Instagram-action answers locked: dimmed, `pro-outline` + `pro-run-twice`, ProMark, a press opens `ProSheet` `source="quota"` and saves nothing; **Continue today** above them. Keep, Later and Account gone still answer.
+- **Pro past the pace:** `PaceGateCard` once a day before the next profile (**Stop for today** / **Continue anyway**), until local midnight.
 
-States: free (filled part, a hatched locked part, "6 free left", "30 more unlock with Pro"); free quota reached (always with "Come back tomorrow"); Pro (no lock, "Recommended pace"); a young account, where the earliest follow in the file is under 6 months old (cap 20, 5 free); Pro past 40, which asks first ("That is above the recommended pace") with "Stop for today" as the primary action and "Continue anyway" secondary. Keep and gone marks do not count.
+The hatched segment plus text keeps the state off colour alone. Clearing storage resets marks and quota; accepted by design.
 
-The quota can be bypassed by clearing storage; that is accepted. Hatch plus the text keep meaning off colour alone.
-
-Static rendition: no behaviour.
+Static rendition: no behaviour. `preview.html` regenerated from `src/` on 2026-12-14.

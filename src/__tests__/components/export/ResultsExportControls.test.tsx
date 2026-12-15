@@ -10,6 +10,9 @@ vi.mock('@/lib/pro/pro-sheet-opener', () => ({
   openProSheet: vi.fn(),
   onProSheetFailed: vi.fn(() => () => {}),
 }));
+vi.mock('@/lib/pro/pro-sheet-receipt', () => ({
+  openProSheetFromReceipt: vi.fn(),
+}));
 
 vi.mock('@/hooks/useProExport');
 
@@ -20,12 +23,18 @@ vi.mock('@/lib/stats', async importOriginal => {
     analytics: {
       ...actual.analytics,
       exportClick: vi.fn(),
-      paywallView: vi.fn(),
-      paywallDismiss: vi.fn(),
       exportTriggerViewable: vi.fn(),
       freeExportDownload: vi.fn(),
       exportError: vi.fn(),
     },
+  };
+});
+
+vi.mock('@/lib/stats/pro-events', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/lib/stats/pro-events')>();
+  return {
+    ...actual,
+    proTelemetry: { ...actual.proTelemetry, paywallView: vi.fn(), paywallDismiss: vi.fn() },
   };
 });
 
@@ -37,6 +46,7 @@ vi.mock('@/hooks/useExportWorker', () => ({
 
 import { ResultsExportControls } from '@/components/export/ResultsExportControls';
 import { onProSheetFailed, openProSheet } from '@/lib/pro/pro-sheet-opener';
+import { openProSheetFromReceipt } from '@/lib/pro/pro-sheet-receipt';
 import { useProExport } from '@/hooks/useProExport';
 import { downloadBlob } from '@/lib/export/download';
 import { FREE_EXPORT_ROWS } from '@/lib/export/free-tier';
@@ -292,21 +302,41 @@ describe('ResultsExportControls', () => {
       expect(vi.mocked(analytics.exportClick)).toHaveBeenCalledWith(true);
     });
 
-    it('should not open the Pro sheet after a free download', async () => {
-      unlocked(false);
-      const user = userEvent.setup();
+    // v1.8 design §5.2: the Pro sheet never opens by itself after a free download. The
+    // receipt leads with a button to it, and that press is marked `afterSave` (E01).
+    describe('after a capped free download', () => {
+      const saveSample = async (user: ReturnType<typeof userEvent.setup>) => {
+        await open(user);
+        await user.click(screen.getByRole('button', { name: sampleLabel }));
+        await screen.findByText(d.savedTitle);
+      };
 
-      render(<ResultsExportControls {...defaultProps} />);
-      await open(user);
-      await user.click(screen.getByRole('button', { name: sampleLabel }));
+      it('should open nothing by itself over the receipt', async () => {
+        unlocked(false);
+        const user = userEvent.setup();
+        render(<ResultsExportControls {...defaultProps} />);
 
-      await waitFor(() =>
-        expect(vi.mocked(downloadBlob)).toHaveBeenCalledWith(
-          expect.any(Blob),
-          expect.stringMatching(/^safeunfollow-\d{4}-\d{2}-\d{2}-sample\.html$/)
-        )
-      );
-      expect(vi.mocked(openProSheet)).not.toHaveBeenCalled();
+        await saveSample(user);
+        await new Promise(resolve => setTimeout(resolve, 900));
+
+        expect(screen.getByText(d.savedTitle)).toBeInTheDocument();
+        expect(vi.mocked(openProSheet)).not.toHaveBeenCalled();
+        expect(vi.mocked(openProSheetFromReceipt)).not.toHaveBeenCalled();
+      });
+
+      it('should open the sheet from the receipt button, marked as from the receipt', async () => {
+        unlocked(false);
+        const user = userEvent.setup();
+        render(<ResultsExportControls {...defaultProps} />);
+
+        await saveSample(user);
+        await user.click(screen.getByRole('button', { name: d.upgrade }));
+
+        expect(vi.mocked(openProSheetFromReceipt)).toHaveBeenCalledWith(defaultProps.totalCount);
+        expect(vi.mocked(openProSheet)).not.toHaveBeenCalled();
+        // The receipt stays under it: closing the sheet lands back on the saved file.
+        expect(screen.getByText(d.savedTitle)).toBeInTheDocument();
+      });
     });
 
     // The paid report over the reader's whole view, told to stop at ten: the builder
@@ -334,7 +364,7 @@ describe('ResultsExportControls', () => {
       expect(request.report.strings.searchNarrowed).toBe(resultsEN.export.report.searchNarrowed);
     });
 
-    it('should hand "Full file" to the Pro sheet with the list size, and close itself', async () => {
+    it('should hand "Full file" to the Pro sheet with the list size, and stay open under it', async () => {
       unlocked(false);
       const user = userEvent.setup();
 
@@ -343,9 +373,8 @@ describe('ResultsExportControls', () => {
       await user.click(screen.getByRole('button', { name: d.upgrade }));
 
       expect(vi.mocked(openProSheet)).toHaveBeenCalledWith('export', defaultProps.totalCount);
-      await waitFor(() =>
-        expect(screen.queryByRole('heading', { name: d.title })).not.toBeInTheDocument()
-      );
+      // Pro opens over the format dialog; closing Pro lands the reader back on it.
+      expect(screen.getByRole('heading', { name: d.title })).toBeInTheDocument();
       expect(buildExport).not.toHaveBeenCalled();
       // Written before asking: if the sheet's chunk fails, the reload reopens it.
       expect(JSON.parse(sessionStorage.getItem('export-resume') ?? 'null')).toEqual({
@@ -370,27 +399,18 @@ describe('ResultsExportControls', () => {
     });
   });
 
-  // Answers the one uncertainty a reader has before the first click — what it
-  // costs — and only to a reader for whom the answer is news.
-  describe('the free hint', () => {
-    const freeHint = resultsEN.export.freeHint.replace('{{rows}}', String(FREE_EXPORT_ROWS));
+  // How much the file holds is said in the format dialog, where the choice is made.
+  // Under the button it wrapped to three lines and crowded the list's count at 360px.
+  describe('no caption under the trigger', () => {
+    it.each([false, true])('should draw the button alone (unlocked: %s)', isUnlocked => {
+      unlocked(isUnlocked);
 
-    it('should show to a reader who has not paid', () => {
-      unlocked(false);
+      const { container } = render(<ResultsExportControls {...defaultProps} />);
 
-      render(<ResultsExportControls {...defaultProps} />);
-
-      expect(screen.getByText(freeHint)).toBeInTheDocument();
-    });
-
-    // The operator's rule: a buyer told their click is free is being told
-    // something irrelevant.
-    it('should not show once unlocked', () => {
-      unlocked(true);
-
-      render(<ResultsExportControls {...defaultProps} />);
-
-      expect(screen.queryByText(freeHint)).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: triggerLabel }).parentElement?.textContent).toBe(
+        triggerLabel
+      );
+      expect(container.textContent).not.toMatch(/first|free/i);
     });
   });
 

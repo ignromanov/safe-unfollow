@@ -31,7 +31,7 @@
   "stats": {
     "followers": "Abonnés",
     "following": "Abonnements",
-    "unfollowed": "Désabonnés",
+    "unfollowed": "Vous ne suivez plus",
     "notFollowing": "Ne vous suivent pas"
   },
   "filters": {
@@ -50,29 +50,43 @@
     "openSheet": "Filtrer les comptes",
     "openSheetWithCount": "Filtrer les comptes ({{count}} actifs)",
     "applied": "Filtres appliqués",
-    "removeOne": "Retirer le filtre {{label}}",
+    "removeOne": "Retirer le filtre « {{label}} »",
     "unavailable": "{{label}} — aucun compte avec la sélection actuelle",
     "addFilterPlain": "Ajouter le filtre {{label}}",
-    "removeFilterPlain": "Retirer le filtre {{label}}"
+    "removeFilterPlain": "Retirer le filtre {{label}}",
+    "showHints": "Afficher les explications",
+    "hideHints": "Masquer les explications",
+    "hints": {
+      "followers": "Comptes qui vous suivent",
+      "following": "Comptes que vous suivez",
+      "mutuals": "Vous vous suivez mutuellement",
+      "notFollowingBack": "Vous les suivez, eux non",
+      "notFollowedBack": "Ils vous suivent, vous non",
+      "unfollowed": "Comptes que vous ne suivez plus depuis peu",
+      "pending": "Envoyées, sans réponse",
+      "permanent": "Envoyées récemment, acceptées ou non",
+      "restricted": "Comptes que vous avez restreints",
+      "close": "Dans vos Amis proches",
+      "dismissed": "Suggestions que vous avez ignorées"
+    }
   },
   "badges": {
     "followers": "Abonnés",
     "following": "Abonnements",
-    "unfollowed": "Récemment désabonnés",
+    "unfollowed": "Vous ne suivez plus",
     "notFollowingBack": "Ne vous suivent pas",
     "mutuals": "Mutuels",
     "notFollowedBack": "Vous ne suivez pas en retour",
     "pending": "Demande en attente",
-    "permanent": "En attente (permanent)",
+    "permanent": "Demande récente",
     "restricted": "Restreint",
     "close": "Ami proche",
     "dismissed": "Suggestion ignorée"
   },
   "caveat": {
     "followRequests": {
-      "title": "« Ne vous suivent pas » est peut-être surestimé.",
-      "body": "Nous n’avons pas pu lire votre fichier de demandes d’abonnement : les comptes à qui vous avez envoyé une demande peuvent apparaître dans cette liste, et vos compteurs de demandes en attente sont vides. Abonnés, Abonnements et Mutuels ne sont pas affectés.",
-      "chipHint": "Peut-être surestimé — nous n’avons pas pu lire votre fichier de demandes d’abonnement."
+      "title": "Des demandes d’abonnement manquent peut-être.",
+      "body": "Nous n’avons pas pu lire un fichier de demandes d’abonnement de votre export : les compteurs de demandes envoyées, en attente ou récentes, peuvent être vides ou trop bas. Abonnés, Abonnements, Mutuels et « Ne vous suivent pas » ne sont pas affectés."
     },
     "truncated": {
       "followers": {
@@ -176,7 +190,12 @@
   },
   "export": {
     "trigger": "Exporter",
-    "freeHint": "Gratuit : les {{rows}} premiers comptes, dans n’importe quel format",
+    "scope": {
+      "inFile": "{{rows}} sur {{total}} de cette liste",
+      "free": "Gratuit",
+      "pro": "Pro",
+      "more": "{{rest}} de plus avec Pro"
+    },
     "license": {
       "title": "Activer Pro dans ce navigateur",
       "activating": "Activation…",
@@ -189,7 +208,12 @@
       "errorNotFound": "Nous n’avons pas trouvé cette clé de licence. Vérifiez la clé dans votre e-mail d’achat.",
       "errorGeneric": "Impossible de joindre la vérification de la clé. Vérifiez votre connexion et réessayez.",
       "successTitle": "Pro est activé",
-      "successBody": "L’export complet est débloqué dans ce navigateur, et la publicité reste masquée tant que Pro est actif.",
+      "successBody": {
+        "export": "L’export complet est débloqué dans ce navigateur, et la publicité reste masquée tant que Pro est actif.",
+        "cleanup": "La file de nettoyage n’a plus de plafond quotidien dans ce navigateur, et la publicité reste masquée tant que Pro est actif.",
+        "ads": "La publicité reste masquée dans ce navigateur tant que Pro est actif, et l’export complet est débloqué.",
+        "general": "Tout ce que comprend Pro est actif dans ce navigateur : l’export complet, la file de nettoyage sans plafond quotidien et la publicité masquée."
+      },
       "successMeta": "Paiement unique · sans abonnement",
       "keyLabel": "Votre clé",
       "keyNote": "Enregistrée dans ce navigateur. Le lien de votre e-mail d’achat active Pro dans un autre navigateur. Gardez votre clé pour vous — elle fonctionne comme un mot de passe.",
@@ -218,6 +242,7 @@
       "planYear": "1 an",
       "planLifetime": "Sans date de fin",
       "itemExport": "Export complet : rapport, CSV ou JSON, autant de fois que vous voulez",
+      "itemCleanup": "File de nettoyage avec marques enregistrées et sans plafond quotidien",
       "itemAds": "Les publicités de cette page sont déjà masquées. Après le rechargement de la page, les scripts publicitaires et Google Analytics ne se chargent plus du tout.",
       "openPortal": "Ouvrir la page d’achat",
       "planMeta": "{{plan}} · dans ce navigateur"
@@ -247,7 +272,6 @@
       "download": "Télécharger",
       "downloadSample": "Télécharger les {{rows}} premiers gratuitement",
       "upgrade": "Obtenir l’export complet avec Pro",
-      "sampleNote": "Gratuit : les {{rows}} premiers comptes sur {{count}}. Avec Pro : les {{count}} comptes.",
       "savedSampleBody": "{{filename}} — les {{rows}} premiers comptes sur {{total}}."
     },
     "report": {
@@ -263,7 +287,7 @@
       "ceilingSection": "Dans l’export CSV : {{count}} lignes",
       "footer": "Réalisé avec SafeUnfollow",
       "caveat": {
-        "followRequests": "« Ne vous suivent pas » est peut-être surestimé. Nous n’avons pas pu lire votre fichier de demandes d’abonnement : les comptes à qui vous avez envoyé une demande peuvent figurer là plutôt que dans « Autres ». « Vous ne suivez pas en retour » et « Mutuels » ne sont pas affectés.",
+        "followRequests": "Des demandes d’abonnement manquent peut-être. Nous n’avons pas pu lire un fichier de demandes d’abonnement de votre export : les comptes qui figurent seulement dans vos demandes peuvent manquer dans « Autres ». Les autres sections ne sont pas affectées.",
         "truncatedFollowers": "Votre liste d’abonnés semble incomplète. Elle commence bien après votre liste d’abonnements, ce qui arrive lorsqu’un export est demandé sur une plage de dates limitée. Si vous en avez choisi une, redemandez vos données à Instagram en réglant la plage de dates sur « Tout ». Certains comptes de « Ne vous suivent pas », « Vous ne suivez pas en retour » et « Mutuels » peuvent se trouver dans la mauvaise section ou manquer : ces compteurs peuvent donc être trop élevés ou trop bas.",
         "truncatedFollowing": "Votre liste d’abonnements semble incomplète. Elle commence bien après votre liste d’abonnés, ce qui arrive lorsqu’un export est demandé sur une plage de dates limitée. Si vous en avez choisi une, redemandez vos données à Instagram en réglant la plage de dates sur « Tout ». Certains comptes de « Ne vous suivent pas », « Vous ne suivez pas en retour » et « Mutuels » peuvent se trouver dans la mauvaise section ou manquer : ces compteurs peuvent donc être trop élevés ou trop bas.",
         "datesStale": "Ce rapport ne contient pas de dates d’abonnement : l’export a été ouvert avant que SafeUnfollow ne les conserve. Rouvrez le même ZIP Instagram dans SafeUnfollow, puis exportez un nouveau rapport."
@@ -290,5 +314,103 @@
     "mutual": "Vous vous suivez depuis le {{date}}",
     "requested": "Demande envoyée le {{date}}",
     "staleHint": "Téléversez à nouveau votre ZIP Instagram pour voir les dates d’abonnement. Le même fichier convient."
+  },
+  "cleanup": {
+    "disclosure": "SafeUnfollow.app ne se désabonne jamais à votre place. Vos marques restent dans ce navigateur.",
+    "saveFailed": "Impossible d’enregistrer cela dans votre navigateur. Réessayez.",
+    "marksUnavailable": "Vos marques ne peuvent pas être lues dans ce navigateur, la progression ne sera donc pas conservée.",
+    "quota": {
+      "usedOfPace": "{{used}} sur {{pace}} aujourd’hui",
+      "usedToday": "{{used}} aujourd’hui",
+      "freeLeft": "{{remaining}} gratuits restants",
+      "unlockWithPro": "{{extra}} de plus débloqués avec Pro",
+      "paceHint": "Rythme recommandé : {{pace}} par jour",
+      "paceDisclaimer": "{{pace}} est le rythme quotidien recommandé, pas une limite d’Instagram. Désabonnements, abonnements, retraits et blocages comptent ; « Garder » et « Compte disparu », non.",
+      "youngAccountNotice": "Votre compte semble récent : le plus ancien abonnement de ce fichier date de moins de 6 mois, le rythme recommandé est donc de {{pace}} par jour, dont {{freeLimit}} gratuits."
+    },
+    "queue": {
+      "heading": "File de nettoyage",
+      "startButton": "Commencer un par un",
+      "collapse": "Réduire",
+      "position": "{{position}} sur {{total}}",
+      "accountPosition": "Compte {{current}} sur {{total}}",
+      "undo": "Annuler @{{username}}",
+      "undoShort": "Annuler"
+    },
+    "actions": {
+      "openInInstagram": "Ouvrir sur Instagram",
+      "unfollowed": "Désabonné",
+      "removed": "Abonné retiré",
+      "followed": "Suivi",
+      "blocked": "Bloqué",
+      "keep": "Garder",
+      "later": "Plus tard",
+      "accountGone": "Compte introuvable"
+    },
+    "quotaReached": {
+      "title": "C’est {{used}} sur {{limit}} pour aujourd’hui",
+      "body": "Continuez maintenant avec Pro, ou revenez demain : la file reprendra là où vous vous êtes arrêté.",
+      "continueToday": "Continuer aujourd’hui",
+      "comeBackTomorrow": "Revenir demain"
+    },
+    "doneForToday": {
+      "title": "Terminé pour aujourd’hui",
+      "body": "{{processed}} marqués. La file reprendra demain là où vous vous êtes arrêté.",
+      "openQueue": "Ouvrir la file"
+    },
+    "allDone": {
+      "title": "Les {{total}} comptes passés en revue"
+    },
+    "returnSheet": {
+      "title": "Qu’avez-vous fait avec <handle>@{{username}}</handle> ?",
+      "titleMarked": "Du nouveau avec <handle>@{{username}}</handle> ?",
+      "markedNow": "Marqué actuellement :",
+      "noChange": "Rien n’a changé",
+      "removeMark": "Retirer la marque",
+      "quotaFree": "{{used}} sur {{pace}} aujourd’hui · {{remaining}} gratuits restants",
+      "limitReached": "{{used}} sur {{limit}} actions gratuites aujourd’hui. Se désabonner, retirer, suivre et bloquer se débloquent avec Pro ; « Garder » et « Plus tard » fonctionnent toujours.",
+      "lockedHint": "se débloque avec Pro",
+      "pauseToday": "Ne plus demander aujourd’hui"
+    },
+    "paceDialog": {
+      "title": "C’est au-dessus du rythme recommandé",
+      "description": "Au-delà de {{pace}} actions par jour, Instagram peut restreindre temporairement un compte. Pro vous laisse continuer ; c’est votre choix.",
+      "stopForToday": "Arrêter pour aujourd’hui",
+      "continueAnyway": "Continuer quand même"
+    },
+    "notices": {
+      "inAppBrowser": "Ouvrez cette page dans Safari ou Chrome pour que les liens de profil ouvrent l’app Instagram. Dans cette fenêtre, ils restent ici.",
+      "iosStorage": "Sur iPhone, Safari peut effacer ce que ce site a enregistré si vous ne l’ouvrez pas pendant 7 jours. Votre liste « Garder » serait alors perdue.",
+      "dismiss": "Fermer l’avis"
+    },
+    "listBar": {
+      "unfollowedCount": "{{count}} désabonnés",
+      "removedCount": "{{count}} retirés",
+      "followedCount": "{{count}} suivis",
+      "blockedCount": "{{count}} bloqués",
+      "keptCount": "{{count}} gardés",
+      "goneCount": "{{count}} introuvables"
+    },
+    "listHeader": {
+      "markedShown": "{{count}} marqués",
+      "showInList": "les afficher dans la liste"
+    },
+    "filters": {
+      "title": "Vos marques",
+      "hint": "Les comptes marqués sont masqués de la liste. Choisissez une marque pour les afficher."
+    },
+    "invite": {
+      "lead": "Passez en revue un par un les comptes qui ne vous suivent pas en retour, au rythme quotidien recommandé.",
+      "progress": "{{processed}} sur {{total}} examinés",
+      "open": "Ouvrir la file",
+      "continue": "Reprendre la file",
+      "askLabel": "Demander ce que j’ai fait après avoir ouvert un profil de la liste",
+      "askOffUntil": "Désactivé jusqu’à demain"
+    },
+    "page": {
+      "intro": "Un compte à la fois, les abonnements les plus anciens d’abord. Ouvrez le profil dans Instagram, agissez-y, puis dites-nous ici ce que vous avez fait.",
+      "back": "Retour aux résultats",
+      "empty": "Tous les comptes que vous suivez vous suivent en retour : personne à passer en revue."
+    }
   }
 }

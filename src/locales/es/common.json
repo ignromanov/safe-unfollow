@@ -13,14 +13,14 @@
   "badges": {
     "followers": "Seguidores",
     "following": "Siguiendo",
-    "unfollowed": "Dejaron de seguirte",
+    "unfollowed": "Dejaste de seguir",
     "notFollowingBack": "No te siguen de vuelta",
     "mutuals": "Mutuos",
     "notFollowedBack": "No sigues de vuelta",
     "pending": "Solicitud pendiente",
-    "permanent": "Pendiente (permanente)",
+    "permanent": "Solicitud reciente",
     "restricted": "Restringido",
-    "close": "Amigo cercano",
+    "close": "Mejores amigos",
     "dismissed": "Sugerencia descartada"
   },
   "theme": {
@@ -82,23 +82,17 @@
         "header": "Exportación completa, sin anuncios",
         "export": "Exportación completa",
         "ads": "Sin anuncios",
-        "expired": "Tu pase Pro ha terminado"
+        "expired": "Tu pase Pro ha terminado",
+        "quota": "Sigue con tu limpieza hoy"
       },
       "included": {
         "export": "Exportación completa",
+        "cleanup": "Cola de limpieza",
         "adFree": "Scripts de anuncios y Google Analytics"
       },
       "soonHeading": "Próximamente",
       "soonTag": "pronto",
       "soon": {
-        "queue": {
-          "title": "Cola de limpieza, una a una",
-          "hint": "Recorre una a una las cuentas que quieres dejar de seguir, sin perder el punto donde ibas."
-        },
-        "no_daily_limit": {
-          "title": "Sin límite diario en la cola",
-          "hint": "La cola gratuita tendrá un tope diario. Pro no lo tiene."
-        },
         "suggestions": {
           "title": "«A quién dejar de seguir primero»",
           "hint": "Una lista corta ordenada a partir de tu propia exportación, calculada en este navegador."
@@ -126,7 +120,10 @@
       "opening": "Abriendo el pago…",
       "failed": "El pago no se abrió: inténtalo de nuevo",
       "failedCause": "La página de pago no se cargó. Revisa tu conexión e inténtalo de nuevo.",
-      "handoff": "Tu exportación de Instagram se queda en este navegador. La página de pago nunca la ve.",
+      "handoff": {
+        "export": "Tu exportación de Instagram se queda en este navegador. La página de pago nunca la ve.",
+        "cleanup": "Tu exportación de Instagram y tus marcas de limpieza se quedan en este navegador. La página de pago nunca las ve."
+      },
       "havePurchase": "¿Ya compraste? Introduce tu clave",
       "close": "Cerrar",
       "forApp": "para SafeUnfollow.app",
@@ -134,17 +131,21 @@
         "header": "Todas las cuentas de tu exportación, no solo las primeras 10. Sin anuncios en este navegador.",
         "export": "Tu informe gratuito tiene todos los totales, pero solo lista las primeras 10 cuentas.",
         "ads": "Mientras Pro está activo, los scripts de anuncios y Google Analytics no se cargan en este navegador.",
-        "expired": "Elige un pase para volver a abrir la exportación completa y ocultar los anuncios en este navegador."
+        "expired": "Elige un pase para volver a abrir la exportación completa y ocultar los anuncios en este navegador.",
+        "quota": "La versión gratuita incluye {{limit}} acciones en Instagram al día. Pro quita el límite diario y abre la exportación completa."
       },
       "givesHeading": "Lo que te da Pro",
       "nowWithPro": "ahora · con Pro",
       "includedDetail": {
         "export": "Informe, CSV o JSON",
+        "cleanup": "Marcas guardadas, las más antiguas primero",
         "adFree": "No se cargan mientras Pro está activo"
       },
       "value": {
         "exportNow": "10",
         "exportPro": "Todas",
+        "cleanupNow": "{{limit}} / día",
+        "cleanupPro": "Sin límite",
         "adsNow": "Sí",
         "adsPro": "No"
       },
@@ -162,8 +163,9 @@
       "planLifetime": "Sin fecha de fin",
       "state": {
         "export": "cuando quieras",
+        "cleanup": "sin límite diario",
         "adFree": "no se cargan",
-        "adFreeNextLoad": "tras recargar"
+        "adFreeNextLoad": "desactivados tras recargar"
       },
       "keyLabel": "Tu clave",
       "checking": "Comprobando tu clave…"

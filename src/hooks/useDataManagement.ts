@@ -2,20 +2,22 @@ import { useAppStore } from '@/lib/store';
 import { useCallback } from 'react';
 
 /**
- * The database the schema opens (`DB_CONFIG.name` in indexeddb-schema.ts), written out:
- * importing the schema here would pull it into the entry chunk. The test binds the two.
+ * The databases the schemas open (`DB_CONFIG.name` in indexeddb-schema.ts and
+ * `MARKS_DATABASE` in marks-db.ts), written out: importing those modules here
+ * would pull them into the entry chunk. The test binds both constants.
  */
 export const USER_DATABASE = 'instagram-tracker-v2';
+export const MARKS_DATABASE = 'safeunfollow-marks-v1';
 
 /**
- * Deletes the whole database with nothing but the browser's API, for when the lazy clear
+ * Deletes one database with nothing but the browser's API, for when the lazy clear
  * chunk did not load. Resolves false when another connection holds the database open
  * (`blocked`) — the delete would wait on it indefinitely — or when the browser refuses.
  */
-function deleteUserDatabase(): Promise<boolean> {
+function deleteDatabaseByName(name: string): Promise<boolean> {
   return new Promise(resolve => {
     try {
-      const request = indexedDB.deleteDatabase(USER_DATABASE);
+      const request = indexedDB.deleteDatabase(name);
       request.onsuccess = () => resolve(true);
       request.onerror = () => resolve(false);
       request.onblocked = () => resolve(false);
@@ -25,18 +27,44 @@ function deleteUserDatabase(): Promise<boolean> {
   });
 }
 
-/** Empties IndexedDB; true only when the export is gone from it. */
+async function deleteUserDatabases(): Promise<boolean> {
+  const [userDeleted, marksDeleted] = await Promise.all([
+    deleteDatabaseByName(USER_DATABASE),
+    deleteDatabaseByName(MARKS_DATABASE),
+  ]);
+  return userDeleted && marksDeleted;
+}
+
+/**
+ * Offline fallback for the cleanup queue's storage flags. Matches by prefix so the entry chunk
+ * carries no copy of the key list (`lib/cleanup/storage-keys.ts`, which stays lazy).
+ */
+function clearCleanupFlagsByPrefix(): void {
+  try {
+    for (const storage of [localStorage, sessionStorage]) {
+      for (let i = storage.length - 1; i >= 0; i--) {
+        const key = storage.key(i);
+        if (key?.startsWith('su-cleanup-')) storage.removeItem(key);
+      }
+    }
+  } catch {
+    // storage may be unavailable (private browsing / restricted storage)
+  }
+}
+
+/** Empties IndexedDB; true only when both the export and cleanup marks are gone from it. */
 async function clearUserDatabase(): Promise<boolean> {
   try {
-    // Lazy so pages that never touch user data do not pull indexeddb-service and
-    // fastbitset into the initial bundle.
+    // Lazy so pages that never touch user data do not pull indexeddb-service,
+    // marks-db, and fastbitset into the initial bundle.
     const { clearIndexedDBCache } = await import('@/lib/indexeddb/clear-cache');
     await clearIndexedDBCache();
     return true;
   } catch (error) {
     // Offline, or a hash rotated by a deploy: the chunk is gone, the data is not.
     console.error('[IndexedDB] Failed to clear cache, deleting the database instead:', error);
-    return deleteUserDatabase();
+    clearCleanupFlagsByPrefix();
+    return deleteUserDatabases();
   }
 }
 

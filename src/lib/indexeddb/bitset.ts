@@ -205,11 +205,14 @@ export class StringColumnReader {
     this.offsets = offsets;
   }
 
-  get(index: number): string {
+  getBytes(index: number): Uint8Array {
     const start = this.offsets[index];
     const end = this.offsets[index + 1];
-    const slice = this.data.subarray(start, end);
-    return this.decoder.decode(slice);
+    return this.data.subarray(start, end);
+  }
+
+  get(index: number): string {
+    return this.decoder.decode(this.getBytes(index));
   }
 
   getRange(start: number, end: number): string[] {

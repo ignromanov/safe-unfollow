@@ -1,7 +1,14 @@
 import { SUPPORTED_LANGUAGES } from '@/config/languages';
 import type { ProPage } from '@/lib/stats/pro-events';
 
-const NAMED_PAGES: readonly ProPage[] = ['upload', 'results', 'sample', 'privacy', 'terms'];
+const NAMED_PAGES: readonly ProPage[] = [
+  'upload',
+  'results',
+  'cleanup',
+  'sample',
+  'privacy',
+  'terms',
+];
 
 /** The page a header press came from, language prefix dropped (closed vocabulary). */
 export function pageOf(pathname: string): ProPage {

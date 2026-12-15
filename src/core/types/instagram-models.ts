@@ -39,7 +39,7 @@ export interface ParsedAll {
 
   // Special relationship categories with timestamps
   pendingSent: Map<string, number>; // Outgoing follow requests that are still pending (not yet accepted/declined)
-  permanentRequests: Map<string, number>; // Follow requests that were declined or blocked (permanently rejected)
+  permanentRequests: Map<string, number>; // Follow requests sent recently, accepted or not (recent_follow_requests.json)
   restricted: Map<string, number>; // Accounts with restricted profiles (private accounts that don't follow back)
   closeFriends: Map<string, number>; // Accounts marked as close friends
   unfollowed: Map<string, number>; // Accounts that were recently unfollowed by the user
@@ -62,7 +62,7 @@ export interface RawLists {
   following: RawItem[]; // Accounts that the user follows
   followers: RawItem[]; // Accounts that follow the user
   pendingSent: RawItem[]; // Outgoing follow requests that are still pending
-  permanentRequests: RawItem[]; // Follow requests that were permanently rejected
+  permanentRequests: RawItem[]; // Follow requests sent recently, accepted or not
   restricted: RawItem[]; // Accounts with restricted profiles
   closeFriends: RawItem[]; // Accounts marked as close friends
   unfollowed: RawItem[]; // Accounts that were recently unfollowed

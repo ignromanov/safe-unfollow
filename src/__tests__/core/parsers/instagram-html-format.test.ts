@@ -172,13 +172,10 @@ describe('an Instagram export downloaded in HTML format', () => {
     expect([...result.data.followingTimestamps.values()].every(t => t > 0)).toBe(true);
   });
 
-  it('reads the optional files too, so notFollowingBack is not inflated', async () => {
-    // The correctness stake, and the one a set of followers cannot show.
-    // `pending_follow_requests` is SUBTRACTED from `following` to compute the
-    // app's most-used badge. Left unread it does not empty that badge, it
-    // inflates it — and it would do so in silence if an unread file and an
-    // empty one were the same empty array. The test below this one is the pair
-    // to this one: it makes sure they are not.
+  it('reads the optional files too, so pending requests are not lost', async () => {
+    // Left unread, `pending_follow_requests` would tell the reader they have no
+    // pending requests, and in silence if an unread file and an empty one were
+    // the same empty array. The test below this one makes sure they are not.
     const result = await parseInstagramZipFile(
       asFile(
         await buildHtmlExport({
@@ -196,8 +193,7 @@ describe('an Instagram export downloaded in HTML format', () => {
 
   it('reports an optional file it cannot read rather than calling it empty', async () => {
     // The other half of the same stake. A grammar this reader does not know
-    // must not come back as "you have no pending requests" — that is the same
-    // wrong badge with none of the warning.
+    // must not come back as "you have no pending requests".
     const result = await parseInstagramZipFile(
       asFile(
         await buildHtmlExport({
@@ -217,9 +213,8 @@ describe('an Instagram export downloaded in HTML format', () => {
     // There the wrapper was found and its contents were not understood, so the
     // record was counted as unresolved. Here the wrapper class itself moves, so
     // the file yields no records at all — and zero records used to be the same
-    // empty array a user with no pending requests produces. GH#41 exactly:
-    // nothing subtracted from `following`, `notFollowingBack` inflated by every
-    // request the file held, `followRequestsUnreadable` false.
+    // empty array a user with no pending requests produces, with
+    // `followRequestsUnreadable` false. GH#41 exactly.
     const drifted = htmlDocument(
       'Pending follow requests',
       tableRecord('Alpha Person', 'alpha', 'Aug 09, 2026 1:15 pm')

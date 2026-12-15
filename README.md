@@ -110,7 +110,7 @@ Available in **10 languages** with full RTL support:
 | 日本語           | ja   | —   |
 | العربية          | ar   | ✅  |
 
-- **55 pre-rendered pages** — SSG for instant load and SEO
+- **65 pre-rendered pages** — SSG for instant load and SEO
 - **Dynamic meta tags** — localized titles/descriptions per language
 - **Browser language detection** — auto-redirects to preferred language
 
@@ -198,7 +198,7 @@ ceiling. The storage and memory columns are targets on the same footing.
 - **TanStack Virtual** — renders only visible items (60 FPS scrolling)
 - **Web Workers + Comlink** — type-safe off-thread filtering
 - **Trigram/Prefix Indexes** — O(1) search instead of O(n) linear scan
-- **vite-react-ssg** — 55 pre-rendered pages for SEO and instant loads
+- **vite-react-ssg** — 65 pre-rendered pages for SEO and instant loads
 - **PWA (Workbox)** — runtime caching; only icons and the manifest are precached (`vite/pwa-config.ts`)
 
 📖 **Deep dive:** [IndexedDB Architecture](INDEXEDDB_ARCHITECTURE.md)
@@ -221,7 +221,7 @@ A: Yes! All processing happens locally in your browser. Your export is never upl
 A: No. You only need the ZIP file from Instagram Data Download.
 
 **Q: What does "Not following back" mean?**  
-A: Accounts you follow who don't follow you back (excluding pending/restricted accounts).
+A: Accounts you follow who don't follow you back.
 
 **Q: Can I use it offline?**  
 A: Partly. Pages and analyses you have already run keep working with the network off; a first visit and the first upload need a connection.

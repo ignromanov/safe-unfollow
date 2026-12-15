@@ -73,8 +73,11 @@ export function ProFlows({ request, onDone }: ProFlowsProps) {
           onOpenChange={close}
           initialKey={null}
           source="manual"
+          purchaseSource={request.kind === 'sheet' ? request.source : undefined}
           onContinue={
-            canContinue
+            // Only an export purchase continues into the format dialog; from anywhere else,
+            // e.g. the cleanup quota, plain "Done" closes onto what is open underneath.
+            canContinue && request.kind === 'sheet' && request.source === 'export'
               ? () => {
                   onDone();
                   openExportDialog();
@@ -100,6 +103,8 @@ export function ProFlows({ request, onDone }: ProFlowsProps) {
       onOpenChange={close}
       source={request.source}
       rowCount={request.rowCount}
+      dailyLimit={request.dailyLimit}
+      afterSave={request.afterSave}
       onManualEntry={enterKey}
       manualEntry={manualEntry}
     />

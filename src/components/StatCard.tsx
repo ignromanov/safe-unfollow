@@ -1,7 +1,7 @@
 import type { BadgeKey } from '@/core/types';
 import type { CountsStatus } from '@/hooks/useAccountFiltering';
 import { RotateCw } from 'lucide-react';
-import { memo } from 'react';
+import { memo, useId } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -10,6 +10,8 @@ import { StatValueSkeleton } from './SkeletonLoader';
 export interface StatCardProps {
   icon: ReactNode;
   label: string;
+  /** Short plain-language description of who is included in this filter. */
+  hint?: string;
   /** null until the count is the answer: a zero here would be read as a real zero. */
   value: number | null;
   /** Whether `value` is the answer yet; drawn as a skeleton, a number, or "—" with a retry. */
@@ -39,6 +41,7 @@ function StatValue({
 export const StatCard = memo(function StatCard({
   icon,
   label,
+  hint,
   value,
   status,
   onRetry,
@@ -48,16 +51,17 @@ export const StatCard = memo(function StatCard({
   onClick,
 }: StatCardProps) {
   const { t, i18n } = useTranslation(['results', 'common']);
+  const hintId = useId();
 
   return (
     // The retry control is a sibling of the toggle, never inside it: a button in a button is
     // invalid HTML and breaks both keyboard and screen-reader semantics. Filtering does not
     // depend on the counts, so the toggle keeps working while they are in error.
-    <div className="relative">
+    <div className="relative h-full">
       <button
         type="button"
         onClick={() => badgeType && onClick(badgeType)}
-        className={`p-5 md:p-6 rounded-3xl border transition-all flex flex-col items-start gap-3 md:gap-4 text-start group w-full ${
+        className={`p-5 md:p-6 rounded-3xl border transition-all flex flex-col items-start gap-3 md:gap-4 text-start group h-full w-full ${
           isActive
             ? 'bg-primary border-primary shadow-lg [@media(hover:hover)]:scale-[1.02]'
             : 'bg-card border-border hover:border-primary/50 shadow-sm'
@@ -67,6 +71,7 @@ export const StatCard = memo(function StatCard({
           label,
           defaultValue: `${isActive ? 'Remove' : 'Add'} ${label} filter`,
         })}
+        aria-describedby={hint ? hintId : undefined}
         aria-pressed={isActive}
         disabled={!badgeType}
       >
@@ -92,6 +97,16 @@ export const StatCard = memo(function StatCard({
           >
             {label}
           </div>
+          {hint && (
+            <div
+              id={hintId}
+              className={`pt-0.5 text-xs font-normal leading-snug ${
+                isActive ? 'text-primary-foreground/90' : 'text-muted-foreground'
+              }`}
+            >
+              {hint}
+            </div>
+          )}
         </div>
       </button>
       {status === 'error' && onRetry && (

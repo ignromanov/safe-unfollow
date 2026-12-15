@@ -63,20 +63,13 @@ export const INTENT_CONTENT: Record<IntentSlug, IntentContent> = {
         body: (
           <>
             <p>
-              An account is counted when you follow it and it does not follow you — with one
-              deliberate exclusion. Follow requests you have sent that were never accepted are{' '}
-              <strong>not</strong> in this list. An account you asked to follow and that never
-              answered has not declined to follow you back; it has not answered you at all. Those
-              live in their own list, and mixing the two is the most common way this number comes
-              out wrong.
+              An account is counted when you follow it and it does not follow you. That is the whole
+              rule: the accounts you follow, minus the accounts that follow you.
             </p>
             <p>
-              Private accounts you requested and were rejected by are excluded for the same reason.
-            </p>
-            <p>
-              Both exclusions depend on those lists being present and readable in your archive.
-              Instagram does not always include them, and when one is missing nothing is subtracted
-              — the count is then a little high rather than wrong in kind.
+              Requests you have sent do not change the number. While a request is waiting, you do
+              not follow that account yet, so it is not in this list. Once it is accepted, you
+              follow the account, and it is counted here if it does not follow you.
             </p>
           </>
         ),
@@ -166,9 +159,10 @@ export const INTENT_CONTENT: Record<IntentSlug, IntentContent> = {
               notify you about them.
             </p>
             <p>
-              A request that was <em>declined</em> is not pending. It is a separate list in the
-              export, and this page does not count it: the two mean opposite things about the other
-              account.
+              A request that was accepted is no longer pending: you follow that account now. We do
+              not know where a <em>declined</em> request ends up in the export, and we have found no
+              Meta documentation that says. This page lists what Instagram's own pending-requests
+              file contains, and nothing else.
             </p>
           </>
         ),

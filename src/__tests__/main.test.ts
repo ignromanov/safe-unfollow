@@ -38,6 +38,8 @@ const seen = vi.hoisted(() => ({
   urlAtRouter: null as string | null,
   urlAtTracker: null as string | null,
   callback: null as BootstrapCallback | null,
+  recoveryReadyAtRouter: null as boolean | null,
+  recoveryInstalled: false,
 }));
 
 vi.mock('vite-react-ssg', () => ({
@@ -46,6 +48,7 @@ vi.mock('vite-react-ssg', () => ({
   // so the URL at this call is the URL the router is built from.
   ViteReactSSG: (_options: unknown, callback: BootstrapCallback) => {
     seen.urlAtRouter = window.location.href;
+    seen.recoveryReadyAtRouter = seen.recoveryInstalled;
     seen.callback = callback;
     return vi.fn();
   },
@@ -62,7 +65,11 @@ vi.mock('@/lib/umami-loader', () => ({
 
 vi.mock('@/routes', () => ({ routes: [] }));
 vi.mock('@/locales', () => ({ initI18n: vi.fn(async () => undefined) }));
-vi.mock('@/lib/stale-chunk-recovery', () => ({ installStaleChunkRecovery: vi.fn() }));
+vi.mock('@/lib/stale-chunk-recovery', () => ({
+  installStaleChunkRecovery: () => {
+    seen.recoveryInstalled = true;
+  },
+}));
 vi.mock('@/lib/web-vitals', () => ({ initWebVitals: vi.fn() }));
 
 function checkoutParamsIn(href: string | null): string[] {
@@ -116,5 +123,25 @@ describe('client bootstrap — checkout return (GH#312)', () => {
     expect(window.location.search).toBe('?utm_source=newsletter');
     expect(consumeLicenseParam()).toBe(FAKE_KEY);
     expect(consumeLicenseParam()).toBeNull();
+  });
+});
+
+describe('client bootstrap — a route chunk the deploy removed', () => {
+  beforeEach(() => {
+    vi.resetModules();
+    seen.callback = null;
+    seen.recoveryInstalled = false;
+    seen.recoveryReadyAtRouter = null;
+  });
+
+  /**
+   * vite-react-ssg imports the matched route's chunk before it awaits the bootstrap
+   * callback. Installed from the callback, the recovery missed a dead `/upload` chunk:
+   * the page looked ready and React never attached.
+   */
+  it('installs the recovery before vite-react-ssg requests the first route chunk', async () => {
+    await bootClient();
+
+    expect(seen.recoveryReadyAtRouter).toBe(true);
   });
 });

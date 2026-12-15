@@ -11,14 +11,15 @@ import { describeDist } from '../utils/dist-gate';
  *
  * The throw is not in this repository. On every page carrying
  * `[data-server-rendered=true]`, vite-react-ssg injects a loader onto EVERY route
- * during hydration (`node_modules/vite-react-ssg/dist/index.mjs:99-140`) which
- * fetches `/static-loader-data-manifest-<hash>.json` and calls `.json()` on the
- * response with no `response.ok` check and no `try`/`catch` (`:117`). The hash
- * comes from `Math.random().toString(36)` (`shared/*.mjs:834`) rather than from
- * content, so each deploy orphans the previous filename. A visitor whose HTML came
- * from the service worker's week-long `pages-cache` requests a file that no longer
- * exists; Vercel answers 404 with an HTML body; `.json()` throws; and a loader
- * rejection lands on `errorElement`, which is the sole emitter of `route_error`.
+ * during hydration (`transformStaticLoaderRoute` in
+ * `node_modules/vite-react-ssg/dist/index.mjs`) which fetches
+ * `/static-loader-data-manifest-<hash>.json`. The hash comes from `Math.random()`
+ * rather than from content, so each deploy orphans the previous filename, and a
+ * visitor whose HTML came from the service worker's week-long `pages-cache`
+ * requests a file that no longer exists. Up to 0.9.2 the 404's HTML body went
+ * straight into `.json()`. 0.9.3 checks the response, but for the document already
+ * on screen `loadDocument()` still throws, and the rejection still lands on
+ * `errorElement`, which is the sole emitter of `route_error`.
  *
  * `index.html` defeats that by defining the manifest before the app loads, which
  * short-circuits the fetch. Declaring `loader` on our own routes does not work
@@ -35,9 +36,9 @@ import { describeDist } from '../utils/dist-gate';
  *
  * These tests hold the two facts that make `{}` the right value rather than a stub:
  *
- *  1. Every route resolves to `null`, because no route declares a loader. Add one
- *     and this fails — which is the point: its data would otherwise be dropped on
- *     the floor with no other symptom.
+ *  1. The manifest the build writes is itself `{}`, because no route declares a
+ *     loader. Add one and this fails — which is the point: its data would otherwise
+ *     be dropped on the floor with no other symptom.
  *  2. The assignment survives SSG into every prerendered page, under the name the
  *     shipped runtime actually gates on. It lives in `index.html`, which the build
  *     rewrites per page, so its presence in the source proves nothing.
@@ -101,39 +102,26 @@ function manifestGateVariable(): string | null {
 }
 
 describeDist('SSG static loader manifest', built, () => {
-  it('resolves to null for every route, so an empty manifest is an exact substitute', () => {
-    // The per-page data live under `static-loader-data/`; the index that points at
-    // them is a *sibling file*, `static-loader-data-manifest-<hash>.json`, whose
-    // values are those filenames. Matching on the directory segment keeps the index
-    // out — a substring match pulls it in and reports every page as carrying data.
-    const dataFiles = distFiles('.json').filter(
-      file => file.split(/[\\/]/)[0] === 'static-loader-data'
+  it('is written empty by the build, so {} in index.html is an exact substitute', () => {
+    // 0.9.3 writes a page's data file, and its manifest entry, only when some
+    // loader returned a value. Reading the manifest keeps this from passing
+    // vacuously: if the mechanism changes shape, the file is what goes missing.
+    const manifests = distFiles('.json').filter(file =>
+      file.startsWith('static-loader-data-manifest-')
     );
 
-    // Guards the guard: no data files at all would satisfy the assertion below
-    // vacuously, and would itself mean the mechanism changed shape.
     expect(
-      dataFiles.length,
-      'no static-loader-data/*.json in dist — vite-react-ssg no longer emits per-page ' +
+      manifests.length,
+      'no static-loader-data-manifest-*.json in dist — vite-react-ssg changed how it ships ' +
         'loader data, so re-derive what index.html has to short-circuit (GH#36).'
-    ).toBeGreaterThan(0);
-
-    const withData = dataFiles.flatMap(file => {
-      const byRouteId = JSON.parse(readFileSync(join(dist, file), 'utf8')) as Record<
-        string,
-        unknown
-      >;
-      return Object.entries(byRouteId)
-        .filter(([, value]) => value !== null)
-        .map(([routeId]) => `${file} -> ${routeId}`);
-    });
+    ).toBe(1);
 
     expect(
-      withData,
+      JSON.parse(readFileSync(join(dist, manifests[0]), 'utf8')),
       'A route now returns real SSG loader data. index.html short-circuits the manifest ' +
         'with {}, so that data would never reach the route. Remove the assignment and ' +
         'solve GH#36 another way.'
-    ).toEqual([]);
+    ).toEqual({});
   });
 
   it('assigns the variable the runtime gates on, before the app loads, on every prerendered page', () => {

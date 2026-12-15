@@ -18,6 +18,11 @@
       "title": "Vos résultats de désabonnements Instagram",
       "description": "Consultez les résultats de votre analyse Instagram : filtrez par badges, recherchez des comptes et voyez qui s'est désabonné de vous.",
       "ogTitle": "Vos résultats de désabonnements Instagram"
+    },
+    "/cleanup": {
+      "title": "File de nettoyage : se désabonner un par un",
+      "description": "Passez en revue un par un les comptes qui ne vous suivent pas en retour, à un rythme recommandé. Vos marques restent dans ce navigateur.",
+      "ogTitle": "File de nettoyage : se désabonner un par un"
     }
   }
 }

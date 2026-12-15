@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { ExportSheet } from '@/components/export/ExportSheet';
-import { Button } from '@/components/ui/button';
+import { WrapButton } from '@/components/ui/wrap-button';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import type { ManualEntryState } from '@/components/pro/ProSheet';
 import type { ProPlan } from '@/lib/export/pro-plans';
@@ -30,7 +30,7 @@ const PLAN_KEY = {
   lifetime: 'pro.status.planLifetime',
 } as const satisfies Record<ProPlan, string>;
 
-const WORKS = ['export', 'adFree'] as const;
+const WORKS = ['export', 'cleanup', 'adFree'] as const;
 
 /**
  * "Your Pro" (design system: ProStatus): what a Pro owner meets from the header
@@ -106,7 +106,7 @@ export function ProStatusDialog({
           >
             <ProMark variant="filled" className="size-4" />
             <span className="grow font-medium">{t(`pro.sheet.included.${item}`)}</span>
-            <span className="shrink-0 text-xs font-bold text-pro-fg">
+            <span className="max-w-1/2 shrink-0 text-end text-xs font-bold text-pro-fg">
               {t(
                 item === 'adFree' && wasProTurnedOnThisPage()
                   ? 'pro.status.state.adFreeNextLoad'
@@ -141,7 +141,7 @@ export function ProStatusDialog({
             <NewTabHint />
           </a>
         ) : null}
-        <Button
+        <WrapButton
           variant="ghost"
           size="lg"
           onClick={onEnterKey}
@@ -154,7 +154,7 @@ export function ProStatusDialog({
             </span>
           ) : null}
           {t('pro.status.otherKey')}
-        </Button>
+        </WrapButton>
         {manualEntry === 'failed' ? (
           <p role="alert" className="text-center text-sm leading-5 text-destructive-text">
             {t('pro.loadFailed')}

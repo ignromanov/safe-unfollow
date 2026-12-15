@@ -60,7 +60,7 @@ SafeUnfollow is a **100% private** tool that analyzes your Instagram data export
 - **Not followed back**: Accounts that follow you but you don't follow them
 - **Mutuals**: Accounts that follow each other
 - **Close friends**: Accounts marked as close friends in Instagram
-- **And more**: Pending requests, restricted accounts, recently unfollowed
+- **And more**: Pending requests, restricted accounts, accounts you recently unfollowed
 
 ---
 

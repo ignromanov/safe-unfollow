@@ -1,16 +1,28 @@
 import { BADGE_STYLES } from '@/constants/badge-styles';
-import type { AccountBadges, BadgeKey, DateZones } from '@/core/types';
+import type { AccountBadges, BadgeKey, BadgeMap, DateZones } from '@/core/types';
+import type { CleanupMarkState } from '@/lib/cleanup/marks-db';
 import { pickDateLine, type FollowDateFormatter } from '@/lib/follow-dates';
-import { User } from 'lucide-react';
+import { RotateCcw, User } from 'lucide-react';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NewTabHint } from '@/components/NewTabHint';
+import { MarkChip } from '@/components/cleanup/cleanup-ui';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 export interface AccountItemProps {
   account: AccountBadges;
   index: number;
+  /** Position of the account in the file's columns (not in the filtered list). */
+  accountIndex?: number;
   totalCount: number;
   onAccountClick?: (badges: string[]) => void;
+  /** Arms the return question; the badges decide which Instagram actions it offers. */
+  onProfileOpen?: (username: string, badges: BadgeMap, accountIndex?: number) => void;
+  markState?: CleanupMarkState;
+  /** Just marked into a hidden state: dimmed for a moment before the list drops it. */
+  fading?: boolean;
+  onUndoMark?: (username: string) => void;
   dateZones: DateZones | null;
   formatDate: FollowDateFormatter;
   /** One empty line is kept on undated rows so a dated file never changes row height mid-scroll. */
@@ -20,8 +32,13 @@ export interface AccountItemProps {
 export const AccountItem = memo(function AccountItem({
   account,
   index,
+  accountIndex,
   totalCount,
   onAccountClick,
+  onProfileOpen,
+  markState,
+  fading = false,
+  onUndoMark,
   dateZones,
   formatDate,
   reserveDateLine,
@@ -29,6 +46,7 @@ export const AccountItem = memo(function AccountItem({
   const { t } = useTranslation('results');
 
   const handleClick = () => {
+    onProfileOpen?.(account.username, account.badges, accountIndex);
     if (!onAccountClick) return;
     const activeBadges = (Object.entries(account.badges) as [BadgeKey, boolean][])
       .filter(([, active]) => active)
@@ -38,21 +56,29 @@ export const AccountItem = memo(function AccountItem({
 
   const line = dateZones ? pickDateLine(account.badges, dateZones) : null;
 
-  const profileUrl = `https://instagram.com/${account.username}`;
+  const profileUrl = `https://instagram.com/${encodeURIComponent(account.username)}`;
 
   return (
     <div
       role="article"
       aria-posinset={index + 1}
       aria-setsize={totalCount}
-      className="border-b border-border last:border-0"
+      data-fading={fading || undefined}
+      className={cn(
+        'border-b border-border last:border-0 motion-safe:transition-opacity motion-safe:duration-700',
+        markState && 'flex items-center',
+        fading && 'opacity-40'
+      )}
     >
       <a
         href={profileUrl}
         target="_blank"
         rel="noopener noreferrer"
         onClick={handleClick}
-        className="group flex items-center justify-between px-5 md:px-8 py-4 md:py-6 hover:bg-accent active:bg-accent transition-colors no-underline text-inherit"
+        className={cn(
+          'group flex items-center justify-between py-4 md:py-6 hover:bg-accent active:bg-accent transition-colors no-underline text-inherit',
+          markState ? 'min-w-0 flex-1 ps-5 pe-2 md:ps-8 md:pe-4' : 'px-5 md:px-8'
+        )}
       >
         {/* Avatar + Info */}
         <div className="flex items-center gap-4 md:gap-6 min-w-0 flex-grow">
@@ -65,10 +91,13 @@ export const AccountItem = memo(function AccountItem({
               translate="no"
               className="font-display font-bold text-base md:text-2xl truncate text-foreground mb-1.5 md:mb-2 leading-tight block group-hover:text-primary-strong transition-colors"
             >
-              @{account.username}
+              <bdi translate="no" dir="ltr">
+                @{account.username}
+              </bdi>
             </span>
             {/* Horizontal Badge Scroll on Mobile */}
             <div className="flex gap-1.5 md:gap-2 overflow-x-auto pb-1 no-scrollbar -mx-1 px-1">
+              {markState && <MarkChip state={markState} />}
               {Object.entries(account.badges)
                 .filter(([, hasBadge]) => hasBadge)
                 .map(([badgeKey]) => (
@@ -93,6 +122,20 @@ export const AccountItem = memo(function AccountItem({
         </div>
         <NewTabHint />
       </a>
+      {markState && onUndoMark && (
+        <button
+          type="button"
+          onClick={() => onUndoMark(account.username)}
+          aria-label={t('cleanup.queue.undo', { username: account.username })}
+          title={t('cleanup.queue.undoShort')}
+          className={cn(
+            buttonVariants({ variant: 'ghost', size: 'icon' }),
+            'me-3 shrink-0 text-primary-strong md:me-6'
+          )}
+        >
+          <RotateCcw aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 });

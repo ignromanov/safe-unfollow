@@ -27,6 +27,7 @@ import HomePage from './pages/HomePage';
 const loadUploadPage = () => import('./pages/UploadPage');
 const loadResultsPage = () => import('./pages/ResultsPage');
 const loadSamplePage = () => import('./pages/SamplePage');
+const loadCleanupPage = () => import('./pages/CleanupPage');
 const loadNotFoundPage = () => import('./pages/NotFoundPage');
 const loadPrivacyPage = () => import('./pages/PrivacyPage');
 const loadTermsPage = () => import('./pages/TermsPage');
@@ -41,6 +42,7 @@ function createPageChildren(): RouteRecord[] {
     { index: true, element: <HomePage /> },
     { path: 'upload', lazy: loadUploadPage },
     { path: 'results', lazy: loadResultsPage },
+    { path: 'cleanup', lazy: loadCleanupPage },
     { path: 'sample', lazy: loadSamplePage },
     { path: '404', lazy: loadNotFoundPage },
     { path: '*', lazy: loadNotFoundPage },

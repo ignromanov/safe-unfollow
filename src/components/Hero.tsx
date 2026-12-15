@@ -128,7 +128,7 @@ export function Hero({ hasData }: HeroProps) {
 
       {/* Feature Cards — static info cards, intentionally no hover lift */}
       <h2 className="sr-only">{t('features.heading', 'Key Features')}</h2>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8 w-full max-w-6xl px-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8 w-full max-w-6xl">
         <div className="p-6 md:p-10 rounded-4xl border border-border bg-card text-start shadow-sm flex flex-col items-start">
           <div className="mb-6 flex justify-center">
             <Shield className="text-success" size={24} aria-hidden="true" />

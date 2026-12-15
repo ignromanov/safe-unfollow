@@ -18,6 +18,11 @@
       "title": "Seus resultados: quem deixou de te seguir no Instagram",
       "description": "Veja o resultado da sua análise: quem deixou de te seguir, quem não te segue de volta e quem é mútuo. Filtre por badges e pesquise contas dentro da lista.",
       "ogTitle": "Seus resultados: quem deixou de te seguir no Instagram"
+    },
+    "/cleanup": {
+      "title": "Fila de limpeza: deixar de seguir uma a uma",
+      "description": "Revise uma a uma as contas que não te seguem de volta, num ritmo diário recomendado. Suas marcações ficam neste navegador.",
+      "ogTitle": "Fila de limpeza: deixar de seguir uma a uma"
     }
   }
 }

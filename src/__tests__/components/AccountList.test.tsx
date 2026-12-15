@@ -277,3 +277,77 @@ describe('list states', () => {
     expect(screen.getAllByTestId('account-row-skeleton').length).toBeGreaterThan(0);
   });
 });
+
+describe('empty state with hidden marked rows', () => {
+  it('keeps the marked toggle reachable when every account in the filter is marked and hidden', async () => {
+    const { useState } = await import('react');
+    function Harness() {
+      const [shown, setShown] = useState(false);
+      return (
+        <AccountList
+          fileHash="h"
+          accountCount={100}
+          accountIndices={shown ? [0] : []}
+          hasLoadedData
+          listStatus="ready"
+          dateZones={null}
+          headerActions={
+            <button type="button" onClick={() => setShown(true)}>
+              3 marked
+            </button>
+          }
+        />
+      );
+    }
+    const { useAccountDataSource } = await import('@/hooks/useAccountDataSource');
+    vi.mocked(useAccountDataSource).mockReturnValue({
+      getAccount: vi.fn(() => ({ username: 'hidden.one', badges: { notFollowingBack: true } })),
+    } as unknown as ReturnType<typeof useAccountDataSource>);
+
+    render(<Harness />);
+    expect(screen.getByText(resultsEN.empty.noUsers)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: '3 marked' }));
+    expect(screen.getByRole('link', { name: /@hidden\.one/i })).toBeInTheDocument();
+  });
+});
+
+describe('cleanup mark overlay wiring', () => {
+  it('normalizes mixed-case usernames when looking up marksByUsername and threads profile/undo callbacks', async () => {
+    const { useAccountDataSource } = await import('@/hooks/useAccountDataSource');
+    vi.mocked(useAccountDataSource).mockReturnValue({
+      getAccount: vi.fn(() => ({
+        username: 'MixedCase.User',
+        badges: { notFollowingBack: true },
+      })),
+    } as unknown as ReturnType<typeof useAccountDataSource>);
+
+    const onProfileOpen = vi.fn();
+    const onUndoMark = vi.fn();
+    const marksByUsername = new Map([['mixedcase.user', { state: 'kept' as const }]]);
+
+    render(
+      <AccountList
+        fileHash="h"
+        accountCount={1}
+        accountIndices={null}
+        hasLoadedData
+        listStatus="ready"
+        dateZones={null}
+        onProfileOpen={onProfileOpen}
+        marksByUsername={marksByUsername}
+        onUndoMark={onUndoMark}
+      />
+    );
+
+    expect(screen.getByText('Keep')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('link', { name: /@MixedCase\.User/i }));
+    expect(onProfileOpen).toHaveBeenCalledWith('MixedCase.User', { notFollowingBack: true }, 0);
+
+    const undoBtn = screen.getByRole('button', { name: /Undo @MixedCase\.User/i });
+    expect(undoBtn.closest('a')).toBeNull();
+    await userEvent.click(undoBtn);
+    expect(onUndoMark).toHaveBeenCalledWith('MixedCase.User');
+  });
+});

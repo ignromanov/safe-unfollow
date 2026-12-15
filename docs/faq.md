@@ -27,7 +27,7 @@ SafeUnfollow is the web app at safeunfollow.app. SafeUnfollow.app is not affilia
 ## Functionality
 
 ### What do "Not following back" and "Not followed back" mean?
-- **Not following back** — accounts you follow who do not follow you back (pending/permanent requests are excluded from this check)
+- **Not following back** — accounts you follow who do not follow you back (requests you sent do not affect this count)
 - **Not followed back** — accounts that follow you, but you do not follow them
 - **Mutuals** — accounts that follow each other
 - **Close friends** — accounts marked as close friends in Instagram

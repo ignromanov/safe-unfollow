@@ -69,6 +69,7 @@ export function ResultsStatCards({
           key={card.badge}
           icon={card.icon}
           label={t(card.labelKey)}
+          hint={t(`filters.hints.${card.badge}`)}
           value={countsStatus === 'ready' ? (filterCounts[card.badge] ?? 0) : null}
           status={countsStatus}
           onRetry={onRetry}

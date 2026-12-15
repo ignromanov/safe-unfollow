@@ -31,8 +31,8 @@
   "stats": {
     "followers": "Follower",
     "following": "Folge ich",
-    "unfollowed": "Entfolgt",
-    "notFollowing": "Folgt nicht"
+    "unfollowed": "Von dir entfolgt",
+    "notFollowing": "Folgt dir nicht"
   },
   "filters": {
     "title": "Ergebnisse filtern",
@@ -50,29 +50,43 @@
     "openSheet": "Accounts filtern",
     "openSheetWithCount": "Accounts filtern ({{count}} aktiv)",
     "applied": "Angewendete Filter",
-    "removeOne": "Filter {{label}} entfernen",
+    "removeOne": "Filter „{{label}}“ entfernen",
     "unavailable": "{{label}} — keine Accounts bei der aktuellen Auswahl",
     "addFilterPlain": "Filter {{label}} hinzufügen",
-    "removeFilterPlain": "Filter {{label}} entfernen"
+    "removeFilterPlain": "Filter {{label}} entfernen",
+    "showHints": "Erklärungen anzeigen",
+    "hideHints": "Erklärungen ausblenden",
+    "hints": {
+      "followers": "Accounts, die dir folgen",
+      "following": "Accounts, denen du folgst",
+      "mutuals": "Ihr folgt einander",
+      "notFollowingBack": "Du folgst, sie nicht",
+      "notFollowedBack": "Sie folgen, du nicht",
+      "unfollowed": "Du folgst ihnen seit Kurzem nicht mehr",
+      "pending": "Gesendet, noch ohne Antwort",
+      "permanent": "Kürzlich gesendet, auch angenommene",
+      "restricted": "Accounts, die du eingeschränkt hast",
+      "close": "Auf deiner Liste Enge Freunde",
+      "dismissed": "Vorschläge, die du abgelehnt hast"
+    }
   },
   "badges": {
     "followers": "Follower",
     "following": "Folge ich",
-    "unfollowed": "Kürzlich entfolgt",
+    "unfollowed": "Von dir entfolgt",
     "notFollowingBack": "Folgt dir nicht zurück",
     "mutuals": "Gegenseitig",
     "notFollowedBack": "Du folgst nicht zurück",
     "pending": "Ausstehende Anfrage",
-    "permanent": "Ausstehend (permanent)",
+    "permanent": "Gesendete Anfrage",
     "restricted": "Eingeschränkt",
     "close": "Enge Freunde",
     "dismissed": "Abgelehnter Vorschlag"
   },
   "caveat": {
     "followRequests": {
-      "title": "„Folgt dir nicht zurück“ ist möglicherweise zu hoch.",
-      "body": "Wir konnten deine Datei mit den Follow-Anfragen nicht lesen. Konten, denen du eine Anfrage geschickt hast, können deshalb in dieser Liste auftauchen, und deine Zähler für ausstehende Anfragen stehen auf null. Follower, „Folge ich“ und „Gegenseitig“ sind davon nicht betroffen.",
-      "chipHint": "Möglicherweise zu hoch — wir konnten deine Datei mit den Follow-Anfragen nicht lesen."
+      "title": "Follow-Anfragen fehlen möglicherweise.",
+      "body": "Wir konnten eine Datei mit Follow-Anfragen in deinem Export nicht lesen. Die Zähler für gesendete Anfragen, ausstehende wie kürzlich gesendete, können deshalb auf null stehen oder zu niedrig sein. Follower, „Folge ich“, „Gegenseitig“ und „Folgt dir nicht zurück“ sind davon nicht betroffen."
     },
     "truncated": {
       "followers": {
@@ -176,7 +190,12 @@
   },
   "export": {
     "trigger": "Exportieren",
-    "freeHint": "Kostenlos: die ersten {{rows}} Konten, in jedem Format",
+    "scope": {
+      "inFile": "{{rows}} von {{total}} aus dieser Liste",
+      "free": "Kostenlos",
+      "pro": "Pro",
+      "more": "{{rest}} weitere mit Pro"
+    },
     "license": {
       "title": "Pro in diesem Browser aktivieren",
       "activating": "Wird aktiviert…",
@@ -189,7 +208,12 @@
       "errorNotFound": "Wir konnten diesen Lizenzschlüssel nicht finden. Überprüfe den Schlüssel in deiner Kauf-E-Mail.",
       "errorGeneric": "Die Schlüsselprüfung war nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
       "successTitle": "Pro ist aktiv",
-      "successBody": "Der vollständige Export ist in diesem Browser freigeschaltet, und Werbung bleibt ausgeblendet, solange Pro aktiv ist.",
+      "successBody": {
+        "export": "Der vollständige Export ist in diesem Browser freigeschaltet, und Werbung bleibt ausgeblendet, solange Pro aktiv ist.",
+        "cleanup": "Die Aufräumliste hat in diesem Browser jetzt kein Tageslimit mehr, und Werbung bleibt ausgeblendet, solange Pro aktiv ist.",
+        "ads": "Werbung bleibt in diesem Browser ausgeblendet, solange Pro aktiv ist, und der vollständige Export ist freigeschaltet.",
+        "general": "Alles aus Pro ist in diesem Browser aktiv: der vollständige Export, die Aufräumliste ohne Tageslimit und ausgeblendete Werbung."
+      },
       "successMeta": "Einmaliger Kauf · kein Abo",
       "keyLabel": "Dein Schlüssel",
       "keyNote": "In diesem Browser gespeichert. Der Link in deiner Kauf-E-Mail aktiviert Pro in einem anderen Browser. Gib deinen Schlüssel nicht weiter — er funktioniert wie ein Passwort.",
@@ -218,6 +242,7 @@
       "planYear": "1 Jahr",
       "planLifetime": "Ohne Enddatum",
       "itemExport": "Vollständiger Export: Bericht, CSV oder JSON, so oft du willst",
+      "itemCleanup": "Aufräumliste mit gespeicherten Markierungen und ohne Tageslimit",
       "itemAds": "Werbung auf dieser Seite ist jetzt ausgeblendet. Nach dem Neuladen der Seite laden Werbeskripte und Google Analytics gar nicht mehr.",
       "openPortal": "Kaufseite öffnen",
       "planMeta": "{{plan}} · in diesem Browser"
@@ -247,7 +272,6 @@
       "download": "Herunterladen",
       "downloadSample": "Die ersten {{rows}} kostenlos herunterladen",
       "upgrade": "Vollständigen Export mit Pro holen",
-      "sampleNote": "Kostenlos: die ersten {{rows}} von {{count}} Konten. Mit Pro: alle {{count}}.",
       "savedSampleBody": "{{filename}} — die ersten {{rows}} von {{total}} Konten."
     },
     "report": {
@@ -263,7 +287,7 @@
       "ceilingSection": "Im CSV-Export: {{count}} Zeilen",
       "footer": "Erstellt mit SafeUnfollow",
       "caveat": {
-        "followRequests": "„Folgt dir nicht zurück“ ist möglicherweise zu hoch. Wir konnten deine Datei mit den Follow-Anfragen nicht lesen. Konten, denen du eine Anfrage geschickt hast, können deshalb dort statt unter „Sonstige“ stehen. „Du folgst nicht zurück“ und „Gegenseitig“ sind davon nicht betroffen.",
+        "followRequests": "Follow-Anfragen fehlen möglicherweise. Wir konnten eine Datei mit Follow-Anfragen in deinem Export nicht lesen. Konten, die nur in deinen Anfragen vorkommen, können deshalb unter „Sonstige“ fehlen. Die anderen Abschnitte sind davon nicht betroffen.",
         "truncatedFollowers": "Deine Follower-Liste wirkt unvollständig. Sie beginnt deutlich später als deine Gefolgt-Liste, und genau das passiert, wenn ein Export für einen begrenzten Zeitraum angefordert wird. Falls du einen Zeitraum gewählt hast, fordere deine Daten bei Instagram erneut an und setze den Zeitraum auf \"Gesamter Zeitraum\". Einige Konten in „Folgt dir nicht zurück“, „Du folgst nicht zurück“ und „Gegenseitig“ stehen womöglich im falschen Abschnitt oder fehlen, deshalb können diese Zahlen zu hoch oder zu niedrig sein.",
         "truncatedFollowing": "Deine Gefolgt-Liste wirkt unvollständig. Sie beginnt deutlich später als deine Follower-Liste, und genau das passiert, wenn ein Export für einen begrenzten Zeitraum angefordert wird. Falls du einen Zeitraum gewählt hast, fordere deine Daten bei Instagram erneut an und setze den Zeitraum auf \"Gesamter Zeitraum\". Einige Konten in „Folgt dir nicht zurück“, „Du folgst nicht zurück“ und „Gegenseitig“ stehen womöglich im falschen Abschnitt oder fehlen, deshalb können diese Zahlen zu hoch oder zu niedrig sein.",
         "datesStale": "Dieser Bericht enthält keine Datumsangaben: Der Export wurde geöffnet, bevor SafeUnfollow sie aufbewahrt hat. Öffne dieselbe Instagram-ZIP-Datei erneut in SafeUnfollow und exportiere einen neuen Bericht."
@@ -290,5 +314,103 @@
     "mutual": "Gegenseitig seit dem {{date}}",
     "requested": "Anfrage gesendet am {{date}}",
     "staleHint": "Lade deine Instagram-ZIP-Datei erneut hoch, um die Datumsangaben zu sehen. Dieselbe Datei reicht."
+  },
+  "cleanup": {
+    "disclosure": "SafeUnfollow.app entfolgt niemals für dich. Deine Markierungen bleiben in diesem Browser.",
+    "saveFailed": "Das konnte nicht in deinem Browser gespeichert werden. Versuch es noch einmal.",
+    "marksUnavailable": "Deine Markierungen können in diesem Browser nicht gelesen werden, daher wird dein Fortschritt nicht gespeichert.",
+    "quota": {
+      "usedOfPace": "{{used}} von {{pace}} heute",
+      "usedToday": "{{used}} heute",
+      "freeLeft": "noch {{remaining}} kostenlos",
+      "unlockWithPro": "{{extra}} weitere mit Pro freischalten",
+      "paceHint": "Empfohlenes Tempo: {{pace}} pro Tag",
+      "paceDisclaimer": "{{pace}} ist das empfohlene Tagestempo, kein Instagram-Limit. Entfolgen, Folgen, Entfernen und Blockieren zählen; „Behalten“ und „Konto weg“ nicht.",
+      "youngAccountNotice": "Dein Konto wirkt neu: Der früheste Follow in dieser Datei ist weniger als 6 Monate alt. Daher liegt das empfohlene Tempo bei {{pace}} pro Tag, davon {{freeLimit}} kostenlos."
+    },
+    "queue": {
+      "heading": "Aufräumliste",
+      "startButton": "Einzeln durchgehen",
+      "collapse": "Einklappen",
+      "position": "{{position}} von {{total}}",
+      "accountPosition": "Konto {{current}} von {{total}}",
+      "undo": "@{{username}} rückgängig",
+      "undoShort": "Rückgängig"
+    },
+    "actions": {
+      "openInInstagram": "In Instagram öffnen",
+      "unfollowed": "Entfolgt",
+      "removed": "Follower entfernt",
+      "followed": "Gefolgt",
+      "blocked": "Blockiert",
+      "keep": "Behalten",
+      "later": "Später",
+      "accountGone": "Konto weg"
+    },
+    "quotaReached": {
+      "title": "Das sind {{used}} von {{limit}} für heute",
+      "body": "Mach jetzt mit Pro weiter oder komm morgen wieder: Die Liste macht dort weiter, wo du aufgehört hast.",
+      "continueToday": "Heute weitermachen",
+      "comeBackTomorrow": "Morgen wiederkommen"
+    },
+    "doneForToday": {
+      "title": "Fertig für heute",
+      "body": "{{processed}} markiert. Morgen geht die Liste dort weiter, wo du aufgehört hast.",
+      "openQueue": "Liste öffnen"
+    },
+    "allDone": {
+      "title": "Alle {{total}} Konten geprüft"
+    },
+    "returnSheet": {
+      "title": "Was hast du mit <handle>@{{username}}</handle> gemacht?",
+      "titleMarked": "Gibt es Neues bei <handle>@{{username}}</handle>?",
+      "markedNow": "Aktuell markiert:",
+      "noChange": "Nichts geändert",
+      "removeMark": "Markierung entfernen",
+      "quotaFree": "{{used}} von {{pace}} heute · noch {{remaining}} kostenlos",
+      "limitReached": "Heute {{used}} von {{limit}} kostenlosen Aktionen. Entfolgen, Entfernen, Folgen und Blockieren gibt es mit Pro; „Behalten“ und „Später“ funktionieren weiter.",
+      "lockedHint": "mit Pro verfügbar",
+      "pauseToday": "Heute nicht mehr fragen"
+    },
+    "paceDialog": {
+      "title": "Das liegt über dem empfohlenen Tempo",
+      "description": "Ab {{pace}} Aktionen am Tag kann Instagram ein Konto vorübergehend einschränken. Mit Pro kannst du weitermachen – deine Entscheidung.",
+      "stopForToday": "Für heute aufhören",
+      "continueAnyway": "Trotzdem weitermachen"
+    },
+    "notices": {
+      "inAppBrowser": "Öffne diese Seite in Safari oder Chrome, damit Profillinks die Instagram-App öffnen. In diesem Fenster bleiben sie hier.",
+      "iosStorage": "Auf dem iPhone kann Safari löschen, was diese Website gespeichert hat, wenn du sie 7 Tage lang nicht öffnest. Deine „Behalten“-Liste ginge dabei verloren.",
+      "dismiss": "Hinweis schließen"
+    },
+    "listBar": {
+      "unfollowedCount": "{{count}} entfolgt",
+      "removedCount": "{{count}} entfernt",
+      "followedCount": "{{count}} gefolgt",
+      "blockedCount": "{{count}} blockiert",
+      "keptCount": "{{count}} behalten",
+      "goneCount": "{{count}} weg"
+    },
+    "listHeader": {
+      "markedShown": "{{count}} markiert",
+      "showInList": "in der Liste zeigen"
+    },
+    "filters": {
+      "title": "Deine Markierungen",
+      "hint": "Markierte Konten sind aus der Liste ausgeblendet. Wähle eine Markierung, um sie anzuzeigen."
+    },
+    "invite": {
+      "lead": "Geh die Konten, die dir nicht zurückfolgen, einzeln durch – im empfohlenen Tagestempo.",
+      "progress": "{{processed}} von {{total}} geprüft",
+      "open": "Aufräumliste öffnen",
+      "continue": "Aufräumliste fortsetzen",
+      "askLabel": "Nach dem Öffnen eines Profils aus der Liste fragen, was ich getan habe",
+      "askOffUntil": "Aus bis morgen"
+    },
+    "page": {
+      "intro": "Ein Konto nach dem anderen, die ältesten Follows zuerst. Öffne das Profil in Instagram, erledige es dort und sag hier, was du getan hast.",
+      "back": "Zurück zu den Ergebnissen",
+      "empty": "Alle, denen du folgst, folgen dir zurück: Es gibt niemanden zu prüfen."
+    }
   }
 }

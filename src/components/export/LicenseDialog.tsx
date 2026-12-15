@@ -2,7 +2,7 @@ import { Loader2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/ui/button';
+import { WrapButton } from '@/components/ui/wrap-button';
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ExportSheet } from '@/components/export/ExportSheet';
 import {
@@ -15,7 +15,7 @@ import {
 } from '@/components/export/LicenseDialogBodies';
 import type { LicenseFailureReason } from '@/lib/export/license';
 import { activateLicense, isLicenseKeyFormat } from '@/lib/export/license';
-import { resolvePlan } from '@/lib/export/pro-plans';
+import { resolvePlan, type ProSheetSource } from '@/lib/export/pro-plans';
 import {
   clearPendingLicenseKey,
   getProPlan,
@@ -23,6 +23,8 @@ import {
   storeLicense,
 } from '@/lib/export/unlock';
 import { applyProNow } from '@/lib/pro/apply-pro-now';
+import { takeCheckoutSource } from '@/lib/pro/checkout-source';
+import { proPurposeOf, type ProPurpose } from '@/lib/pro/pro-purpose';
 import { playProActivation, setProChecking } from '@/lib/pro/pro-motion';
 import { analytics } from '@/lib/stats';
 
@@ -39,6 +41,8 @@ export interface LicenseDialogProps {
    * view is not mounted (no list, so no format to choose one for).
    */
   onContinue?: () => void;
+  /** Manual path only: the surface the purchase started from, when it has one. */
+  purchaseSource?: ProSheetSource;
 }
 
 type DialogState =
@@ -99,20 +103,20 @@ function RedirectErrorAction({ retryable, onRetry, onEnterManually }: RedirectEr
 
   if (retryable) {
     return (
-      <Button size="lg" className={PRIMARY} onClick={onRetry}>
+      <WrapButton size="lg" className={PRIMARY} onClick={onRetry}>
         {t('export.license.retry')}
-      </Button>
+      </WrapButton>
     );
   }
   return (
-    <Button
+    <WrapButton
       size="lg"
       variant="outline"
       className="min-h-12 rounded-2xl border-border bg-card text-[15px] font-semibold"
       onClick={onEnterManually}
     >
       {t('export.license.enterManually')}
-    </Button>
+    </WrapButton>
   );
 }
 
@@ -155,19 +159,19 @@ function LicenseFooterActions({
   return (
     <>
       {isActivating ? (
-        <Button size="lg" className={PRIMARY} disabled aria-busy>
+        <WrapButton size="lg" className={PRIMARY} disabled aria-busy>
           <span className="animate-spin motion-reduce:animate-none">
             <Loader2 className="h-4 w-4" aria-hidden="true" />
           </span>
           {t('export.license.activating')}
-        </Button>
+        </WrapButton>
       ) : null}
 
       {!isActivating && showManualForm && !isTerminal && state.kind !== 'activated' ? (
         <>
-          <Button size="lg" className={PRIMARY} onClick={onSubmit}>
+          <WrapButton size="lg" className={PRIMARY} onClick={onSubmit}>
             {t(submitKey)}
-          </Button>
+          </WrapButton>
           <KeyFormFooterNotes />
         </>
       ) : null}
@@ -181,9 +185,9 @@ function LicenseFooterActions({
       ) : null}
 
       {state.kind === 'activated' ? (
-        <Button size="lg" className={PRIMARY} onClick={onContinue ?? onDone}>
+        <WrapButton size="lg" className={PRIMARY} onClick={onContinue ?? onDone}>
           {onContinue ? t('export.license.continue') : t('export.license.done')}
-        </Button>
+        </WrapButton>
       ) : null}
 
       {isTerminal ? <TerminalActions limit={state.reason === 'limit_reached'} /> : null}
@@ -193,6 +197,7 @@ function LicenseFooterActions({
 
 interface LicenseBodyProps {
   state: DialogState;
+  purpose: ProPurpose;
   source: 'redirect' | 'manual';
   activatedKey: string;
   showManualForm: boolean;
@@ -203,6 +208,7 @@ interface LicenseBodyProps {
 /** Everything between the header and the footer, by state (ProKeyDialog, ProCheckout 3–4). */
 function LicenseBody({
   state,
+  purpose,
   source,
   activatedKey,
   showManualForm,
@@ -221,7 +227,11 @@ function LicenseBody({
       {isActivating ? <ActivatingBody source={source} /> : null}
 
       {state.kind === 'activated' ? (
-        <ActivatedBody activatedKey={activatedKey} plan={getProPlan() ?? 'lifetime'} />
+        <ActivatedBody
+          activatedKey={activatedKey}
+          plan={getProPlan() ?? 'lifetime'}
+          purpose={purpose}
+        />
       ) : null}
 
       {terminal && state.kind === 'error' ? <TerminalErrorBody reason={state.reason} /> : null}
@@ -252,9 +262,17 @@ export function LicenseDialog({
   onOpenChange,
   initialKey,
   source,
-  onContinue,
+  onContinue: offeredContinue,
+  purchaseSource,
 }: LicenseDialogProps) {
   const { t } = useTranslation('results');
+  // What the purchase is for words the success card. The redirect lost the sheet's source,
+  // so it is read back from where checkout left it; the manual path is told by its caller.
+  // Only an export purchase has somewhere to continue to.
+  const [purpose] = useState(() =>
+    proPurposeOf(source === 'redirect' ? takeCheckoutSource() : purchaseSource)
+  );
+  const onContinue = purpose === 'export' ? offeredContinue : undefined;
   // A redirect URL can carry `?license_key=` with nothing after it — treat that
   // the same as "no key" (show the manual form) rather than activating an
   // empty string and paying for a network round-trip to learn what a regex
@@ -322,7 +340,7 @@ export function LicenseDialog({
         clearPendingLicenseKey();
       }
     },
-    [onOpenChange, source]
+    [source]
   );
 
   useEffect(() => {
@@ -411,6 +429,7 @@ export function LicenseDialog({
 
       <LicenseBody
         state={state}
+        purpose={purpose}
         source={source}
         activatedKey={activatedKey}
         showManualForm={showManualForm}

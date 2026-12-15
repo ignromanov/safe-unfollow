@@ -88,6 +88,8 @@ const ALLOWED_EVENT_PROPERTIES: Record<AnalyticsEventName, readonly string[]> = 
     'total_count',
   ],
 
+  [AnalyticsEvents.FILTER_HINTS_TOGGLE]: ['filter_session_id', 'visible'],
+
   // Search
   [AnalyticsEvents.SEARCH_PERFORM]: [
     'query_length',
@@ -135,9 +137,9 @@ const ALLOWED_EVENT_PROPERTIES: Record<AnalyticsEventName, readonly string[]> = 
   [AnalyticsEvents.EXPORT_TRIGGER_VIEWABLE]: ['is_unlocked'],
   [AnalyticsEvents.EXPORT_CLICK]: ['is_unlocked'],
   [AnalyticsEvents.FREE_EXPORT_DOWNLOAD]: ['capped', 'export_format'],
-  [AnalyticsEvents.PAYWALL_VIEW]: ['locale', 'source', 'row_count'],
-  [AnalyticsEvents.PAYWALL_DISMISS]: ['locale', 'source', 'row_count'],
-  [AnalyticsEvents.CHECKOUT_START]: ['locale', 'source', 'plan', 'row_count'],
+  [AnalyticsEvents.PAYWALL_VIEW]: ['locale', 'source', 'row_count', 'after_save'],
+  [AnalyticsEvents.PAYWALL_DISMISS]: ['locale', 'source', 'row_count', 'after_save'],
+  [AnalyticsEvents.CHECKOUT_START]: ['locale', 'source', 'plan', 'row_count', 'after_save'],
 
   // v1.8 Pro (design §6.6; velum-cdpo В2)
   [AnalyticsEvents.PRO_HEADER_CLICK]: ['page'],
@@ -151,6 +153,34 @@ const ALLOWED_EVENT_PROPERTIES: Record<AnalyticsEventName, readonly string[]> = 
   [AnalyticsEvents.LICENSE_RESTORED]: [],
   [AnalyticsEvents.LICENSE_ERROR]: ['reason'],
   [AnalyticsEvents.LICENSE_REVOKED]: [],
+
+  // v1.9 Cleanup Queue
+  [AnalyticsEvents.CLEANUP_MARK]: [
+    'filter_session_id',
+    'seq',
+    'unfollowed',
+    'removed',
+    'followed',
+    'blocked',
+    'kept',
+    'gone',
+    'later',
+    'from_queue',
+    'from_list',
+    'return_shown',
+    'return_answered',
+    'return_no_change',
+    'pace_prompt',
+    'pace_continue',
+    'marks_7d',
+    'marked_yesterday',
+    'is_young_account',
+    'in_app_browser',
+    'marks_unavailable',
+  ],
+  [AnalyticsEvents.CLEANUP_QUOTA_REACHED]: ['is_young_account'],
+  [AnalyticsEvents.CLEANUP_MARKED_TOGGLE]: ['surface', 'state', 'shown'],
+  [AnalyticsEvents.CLEANUP_OPEN]: ['surface'],
 
   // Diagnostic Errors
   [AnalyticsEvents.DIAGNOSTIC_ERROR_VIEW]: ['error_code', 'source'],
@@ -406,6 +436,7 @@ describe('Umami event property allowlist (T5 / v1.8 task 09)', () => {
     expect(calls.length).toBeGreaterThan(30);
     expect([...files].sort()).toEqual([
       'src/hooks/useTimeOnResults.ts',
+      'src/lib/stats/cleanup-events.ts',
       'src/lib/stats/cta-capture.ts',
       'src/lib/stats/events.ts',
       'src/lib/stats/filter-step-events.ts',

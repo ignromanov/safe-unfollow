@@ -19,7 +19,6 @@ import type { LicenseFailureReason } from '@/lib/export/license';
 import type { ExportFormat as ExportFileFormat } from '@/lib/export/types';
 import type { FilterSessionSummary } from './filter-session';
 import type { ProPage } from './pro-events';
-import type { PassPlan, ProSheetSource } from '@/lib/export/pro-plans';
 
 /**
  * Round a file size to two decimal places for the `file_size_mb` analytics
@@ -590,58 +589,6 @@ export const analytics = {
   // choose. Typed by the closed union, never a free string (velum-cdpo, 2026-12-01).
   freeExportDownload: (capped: boolean, exportFormat: ExportFileFormat) => {
     trackEvent(AnalyticsEvents.FREE_EXPORT_DOWNLOAD, { capped, export_format: exportFormat });
-  },
-
-  // locale and row_count are the two dimensions the paywall cannot be tuned
-  // without: GH#25 (PAYWALL_MIN_ROWS against real selection sizes) and the
-  // Indonesian share of the audience. Batched, so this divides the same
-  // population as checkout_start — both gate on the analytics tag being in the
-  // DOM, where trackEvent gates on the script having executed.
-  //
-  // v1.8 · 09: `source` says where the Pro sheet was opened from. One series
-  // across all of them (lumen-cro: no separate pro_sheet_view), comparable
-  // across the release boundary by `source = export`.
-  paywallView: (locale: string, source: ProSheetSource, rowCount?: number) => {
-    enqueueEvent(AnalyticsEvents.PAYWALL_VIEW, {
-      locale,
-      source,
-      // Export path only: the header, the ads link and the lapsed banner open
-      // the sheet with no list in hand. Absent, never zero. Inline, because
-      // the allowlist gate reads each payload where it is built.
-      ...(source === 'export' && rowCount !== undefined && { row_count: rowCount }),
-    });
-  },
-
-  // Fires only for the three Radix-driven closes (X, Escape, overlay click) —
-  // not for checkout (navigates away without touching the dialog's open
-  // state) or manual key entry (closes the paywall by calling setState
-  // directly, bypassing this handler). Both of those already have their own
-  // event, and double-counting them here would corrupt the one ratio this
-  // event exists to produce.
-  // Carries `source` too, or dismissals could not be divided by views per source.
-  paywallDismiss: (locale: string, source: ProSheetSource, rowCount?: number) => {
-    enqueueEvent(AnalyticsEvents.PAYWALL_DISMISS, {
-      locale,
-      source,
-      // Export path only: the header, the ads link and the lapsed banner open
-      // the sheet with no list in hand. Absent, never zero. Inline, because
-      // the allowlist gate reads each payload where it is built.
-      ...(source === 'export' && rowCount !== undefined && { row_count: rowCount }),
-    });
-  },
-
-  // Same-tab navigation: useProExport sets location.href in the next statement,
-  // and window.umami.track() has no keepalive. See queue.ts.
-  checkoutStart: (locale: string, source: ProSheetSource, plan: PassPlan, rowCount?: number) => {
-    trackNavigating(AnalyticsEvents.CHECKOUT_START, {
-      locale,
-      source,
-      plan,
-      // Export path only: the header, the ads link and the lapsed banner open
-      // the sheet with no list in hand. Absent, never zero. Inline, because
-      // the allowlist gate reads each payload where it is built.
-      ...(source === 'export' && rowCount !== undefined && { row_count: rowCount }),
-    });
   },
 
   // The one v1.8 Pro emitter on this entry-chunk object, because the header

@@ -14,7 +14,7 @@ vi.mock('@/lib/stats/results-click-events', () => ({
 
 import { analytics, AnalyticsEvents, trackBeacon } from '@/lib/analytics';
 import { resultsTelemetry } from '@/lib/stats/results-click-events';
-import { useTimeOnResults } from '@/hooks/useTimeOnResults';
+import { CLICKS_CHECKPOINT_MS, useTimeOnResults } from '@/hooks/useTimeOnResults';
 import { recordToggle, resetFilterSession } from '@/lib/stats/filter-session';
 import type { BadgeKey } from '@/core/types';
 
@@ -379,14 +379,77 @@ describe('useTimeOnResults', () => {
       unmount();
 
       const rows = clickRows();
-      expect(rows).toHaveLength(3);
       const last = rows[rows.length - 1];
       expect(last?.[0]).toEqual(
         expect.objectContaining({ totalClicks: 3, badgeClicks: { notFollowingBack: 3 } })
       );
       // One visit, superseding rows: same id, strictly rising seq.
       expect(new Set(rows.map(r => r[1])).size).toBe(1);
-      expect(rows.map(r => r[2])).toEqual([0, 1, 2]);
+      expect(rows.map(r => r[2])).toEqual(rows.map((_, i) => i));
+    });
+
+    // Every profile click hides the tab, so an unthrottled hide trigger sent one
+    // row per click: 1.04M event_data rows in 30 days, 97.5% of them superseded
+    // (operator audit, 2026-12-02). A hide now checkpoints at most once per
+    // interval; the visit's real ends — pagehide and unmount — are never held.
+    it('a burst of returns inside one interval costs one row on hide, and the exit carries the total', () => {
+      vi.spyOn(Date, 'now').mockReturnValue(0);
+      const apiRef: MutableRefObject<TimeOnResultsApi | null> = { current: null };
+      const { unmount } = render(<Harness accountCount={100} isActive apiRef={apiRef} />);
+
+      for (let i = 1; i <= 5; i++) {
+        vi.spyOn(Date, 'now').mockReturnValue(i * 10_000);
+        apiRef.current?.trackClick(['notFollowingBack']);
+        setHidden(true);
+        setHidden(false);
+      }
+      expect(clickRows()).toHaveLength(1);
+
+      unmount();
+
+      const rows = clickRows();
+      expect(rows).toHaveLength(2);
+      expect(rows.map(r => r[2])).toEqual([0, 1]);
+      expect(rows[1]?.[0]).toEqual(expect.objectContaining({ totalClicks: 5 }));
+    });
+
+    it('checkpoints again on hide once the interval has passed', () => {
+      vi.spyOn(Date, 'now').mockReturnValue(0);
+      const apiRef: MutableRefObject<TimeOnResultsApi | null> = { current: null };
+      render(<Harness accountCount={100} isActive apiRef={apiRef} />);
+
+      vi.spyOn(Date, 'now').mockReturnValue(10_000);
+      apiRef.current?.trackClick(['mutuals']);
+      setHidden(true);
+      setHidden(false);
+
+      vi.spyOn(Date, 'now').mockReturnValue(10_000 + CLICKS_CHECKPOINT_MS);
+      apiRef.current?.trackClick(['mutuals']);
+      setHidden(true);
+
+      const rows = clickRows();
+      expect(rows).toHaveLength(2);
+      expect(rows[1]?.[0]).toEqual(expect.objectContaining({ totalClicks: 2 }));
+    });
+
+    it('never holds back the row on pagehide', () => {
+      vi.spyOn(Date, 'now').mockReturnValue(0);
+      const apiRef: MutableRefObject<TimeOnResultsApi | null> = { current: null };
+      render(<Harness accountCount={100} isActive apiRef={apiRef} />);
+
+      vi.spyOn(Date, 'now').mockReturnValue(10_000);
+      apiRef.current?.trackClick(['mutuals']);
+      setHidden(true);
+      setHidden(false);
+
+      vi.spyOn(Date, 'now').mockReturnValue(20_000);
+      apiRef.current?.trackClick(['mutuals']);
+      setHidden(true);
+      window.dispatchEvent(new Event('pagehide'));
+
+      const rows = clickRows();
+      expect(rows).toHaveLength(2);
+      expect(rows[1]?.[0]).toEqual(expect.objectContaining({ totalClicks: 2 }));
     });
 
     it('does not re-send when nothing was clicked since the last row', () => {

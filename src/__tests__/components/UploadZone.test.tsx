@@ -190,14 +190,45 @@ describe('UploadZone', () => {
     expect(mockOnUploadStart).toHaveBeenCalledWith(file);
   });
 
-  it('should not call onUploadStart when non-zip file is dropped', () => {
+  // A drop used to be filtered here by `name.endsWith('.zip')`, and a file that
+  // failed it was discarded with no screen and no event. Safari unzips a
+  // download by default, so the reader holding `followers_1.html` is the likely
+  // one to drop it. The upload flow already answers a non-ZIP with the NOT_ZIP
+  // screen and `upload_error_not_zip` (`isValidZipFile`), so the drop hands
+  // every file over, as the file picker always has.
+  it('hands a dropped non-zip file to the upload flow, which answers NOT_ZIP', () => {
     renderWithRouter(<UploadZone onUploadStart={mockOnUploadStart} />);
 
-    const file = new File(['test'], 'data.txt', { type: 'text/plain' });
+    const file = new File(['<html></html>'], 'followers_1.html', { type: 'text/html' });
     const dropZone = document.querySelector('[class*="border-dashed"]');
 
     fireEvent.drop(dropZone!, {
       dataTransfer: { files: [file] },
+    });
+
+    expect(mockOnUploadStart).toHaveBeenCalledWith(file);
+  });
+
+  it('hands over a zip whose extension is upper case', () => {
+    renderWithRouter(<UploadZone onUploadStart={mockOnUploadStart} />);
+
+    const file = new File(['test'], 'INSTAGRAM.ZIP', { type: 'application/zip' });
+    const dropZone = document.querySelector('[class*="border-dashed"]');
+
+    fireEvent.drop(dropZone!, {
+      dataTransfer: { files: [file] },
+    });
+
+    expect(mockOnUploadStart).toHaveBeenCalledWith(file);
+  });
+
+  it('does nothing for a drop that carries no file', () => {
+    renderWithRouter(<UploadZone onUploadStart={mockOnUploadStart} />);
+
+    const dropZone = document.querySelector('[class*="border-dashed"]');
+
+    fireEvent.drop(dropZone!, {
+      dataTransfer: { files: [] },
     });
 
     expect(mockOnUploadStart).not.toHaveBeenCalled();

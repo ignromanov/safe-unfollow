@@ -337,9 +337,32 @@ export class IndexedDBService {
   }
 
   /**
+   * Read the cached lowercase username `StringColumnReader` for a file.
+   */
+  public async getUsernameReader(fileHash: string): Promise<StringColumnReader | null> {
+    const cacheKey = `${fileHash}:usernames`;
+    const cached = this.cache.columnCache.get(cacheKey);
+    if (cached) return cached;
+
+    const db = await this.init();
+    const tx = db.transaction([STORES.COLUMNS], 'readonly');
+    const store = tx.objectStore(STORES.COLUMNS);
+
+    const column = await executeRead<ColumnRecord>(store, [fileHash, 'usernames']);
+    if (!column) return null;
+
+    if (!column.offsets) {
+      throw new Error(`Column ${cacheKey} missing required offsets array`);
+    }
+    const reader = new StringColumnReader(column.data, column.offsets);
+    this.cache.columnCache.set(cacheKey, reader);
+    return reader;
+  }
+
+  /**
    * Read one badge's sparse date column (cached, absence included).
    */
-  private async getDateColumn(fileHash: string, badge: BadgeKey): Promise<DateColumn | null> {
+  public async getDateColumn(fileHash: string, badge: BadgeKey): Promise<DateColumn | null> {
     const cacheKey = `${fileHash}:dates:${badge}`;
     const cached = this.cache.dateColumnCache.get(cacheKey);
     if (cached !== undefined) return cached;
@@ -384,26 +407,8 @@ export class IndexedDBService {
    * Loads both usernames and badges for the specified range
    */
   async getAccountsByRange(fileHash: string, start: number, end: number): Promise<AccountBadges[]> {
-    // Get username column
-    const cacheKey = `${fileHash}:usernames`;
-    let reader = this.cache.columnCache.get(cacheKey);
-
-    if (!reader) {
-      const db = await this.init();
-      const tx = db.transaction([STORES.COLUMNS], 'readonly');
-      const store = tx.objectStore(STORES.COLUMNS);
-
-      const column = await executeRead<ColumnRecord>(store, [fileHash, 'usernames']);
-
-      if (!column) return [];
-
-      // Validate offsets before creating reader
-      if (!column.offsets) {
-        throw new Error(`Column ${cacheKey} missing required offsets array`);
-      }
-      reader = new StringColumnReader(column.data, column.offsets);
-      this.cache.columnCache.set(cacheKey, reader);
-    }
+    const reader = await this.getUsernameReader(fileHash);
+    if (!reader) return [];
 
     // Get usernames for range
     const actualEnd = Math.min(end, reader.length);

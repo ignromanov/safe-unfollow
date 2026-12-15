@@ -28,6 +28,7 @@ vi.mock('@/lib/stats', async importOriginal => {
 
 import { LicenseDialog } from '@/components/export/LicenseDialog';
 import { activateLicense } from '@/lib/export/license';
+import { rememberCheckoutSource } from '@/lib/pro/checkout-source';
 import { getProPlan, getStoredLicense, resetUnlockCache, storeLicense } from '@/lib/export/unlock';
 import { analytics } from '@/lib/stats';
 
@@ -522,6 +523,7 @@ describe('LicenseDialog', () => {
         open
         initialKey={KEY}
         source="manual"
+        purchaseSource="export"
         onOpenChange={vi.fn()}
         onContinue={onContinue}
       />
@@ -531,5 +533,95 @@ describe('LicenseDialog', () => {
       await screen.findByRole('button', { name: resultsEN.export.license.continue })
     );
     expect(onContinue).toHaveBeenCalledOnce();
+  });
+
+  describe('the checkout source survives the redirect', () => {
+    beforeEach(() => {
+      sessionStorage.clear();
+      vi.mocked(activateLicense).mockResolvedValue({ ok: true, instanceId: 'inst-1' });
+    });
+
+    it.each(['quota', 'header', 'ads', 'expired'] as const)(
+      'offers no format choice after a purchase started from %s',
+      async source => {
+        rememberCheckoutSource(source);
+
+        render(
+          <LicenseDialog
+            open
+            initialKey={KEY}
+            source="redirect"
+            onOpenChange={vi.fn()}
+            onContinue={vi.fn()}
+          />
+        );
+
+        expect(
+          await screen.findByRole('button', { name: resultsEN.export.license.done })
+        ).toBeInTheDocument();
+        expect(
+          screen.queryByRole('button', { name: resultsEN.export.license.continue })
+        ).not.toBeInTheDocument();
+      }
+    );
+
+    it('words the success card by the stored source, the purpose item first', async () => {
+      rememberCheckoutSource('quota');
+
+      render(
+        <LicenseDialog
+          open
+          initialKey={KEY}
+          source="redirect"
+          onOpenChange={vi.fn()}
+          onContinue={vi.fn()}
+        />
+      );
+
+      expect(
+        await screen.findByText(resultsEN.export.license.successBody.cleanup)
+      ).toBeInTheDocument();
+      const first = screen.getAllByRole('listitem')[0];
+      expect(first).toHaveTextContent(resultsEN.export.license.itemCleanup);
+      expect(
+        screen.queryByRole('button', { name: resultsEN.export.license.continue })
+      ).not.toBeInTheDocument();
+    });
+
+    it('still offers the format choice after a purchase started from the export', async () => {
+      rememberCheckoutSource('export');
+
+      render(
+        <LicenseDialog
+          open
+          initialKey={KEY}
+          source="redirect"
+          onOpenChange={vi.fn()}
+          onContinue={vi.fn()}
+        />
+      );
+
+      expect(
+        await screen.findByRole('button', { name: resultsEN.export.license.continue })
+      ).toBeInTheDocument();
+      expect(screen.getByText(resultsEN.export.license.successBody.export)).toBeInTheDocument();
+    });
+
+    it('words a manual entry by the source the request carried', async () => {
+      render(
+        <LicenseDialog
+          open
+          initialKey={KEY}
+          source="manual"
+          purchaseSource="ads"
+          onOpenChange={vi.fn()}
+        />
+      );
+
+      expect(await screen.findByText(resultsEN.export.license.successBody.ads)).toBeInTheDocument();
+      expect(screen.getAllByRole('listitem')[0]).toHaveTextContent(
+        resultsEN.export.license.itemAds
+      );
+    });
   });
 });

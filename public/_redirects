@@ -11,6 +11,9 @@
 # old address are sent to the current file instead of a 404.
 /og-image.png /og-image-v3.png 308
 
+# The privacy address entered in AdSense "Privacy & messaging", which Google's messages link to.
+/policy /privacy 308
+
 # The wizard routes (GH#102): the guide is a dialog on /upload now.
 /wizard /upload 308
 /ar/wizard /ar/upload 308

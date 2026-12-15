@@ -29,6 +29,7 @@ export const AnalyticsEvents = {
   FILTER_SESSION_SUMMARY: 'filter_session_summary',
   FILTER_STEP: 'filter_step',
   FILTER_ANOMALY: 'filter_anomaly',
+  FILTER_HINTS_TOGGLE: 'filter_hints_toggle',
 
   // Search
   SEARCH_PERFORM: 'search_perform',
@@ -113,6 +114,14 @@ export const AnalyticsEvents = {
   LICENSE_RESTORED: 'license_restored',
   LICENSE_ERROR: 'license_error',
   LICENSE_REVOKED: 'license_revoked',
+
+  // v1.9 Cleanup Queue (aggregated counts / boolean only; never usernames, hashes, or dates)
+  CLEANUP_MARK: 'cleanup_mark',
+  CLEANUP_QUOTA_REACHED: 'cleanup_quota_reached',
+  /** Which surface showed or hid marked rows: the list header link or the filter chips. */
+  CLEANUP_MARKED_TOGGLE: 'cleanup_marked_toggle',
+  /** The invitation card on /results was followed to the queue; `surface` says which card. */
+  CLEANUP_OPEN: 'cleanup_open',
 
   // Diagnostic Errors
   DIAGNOSTIC_ERROR_VIEW: 'diagnostic_error_view',

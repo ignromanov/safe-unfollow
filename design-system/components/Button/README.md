@@ -6,4 +6,6 @@ The consumer provides the label (or an `aria-label` for `icon`), an `onClick` an
 
 Colours: `default` is `primary` with `primary-foreground`; `link` uses `primary-strong`. On hover the fill moves (primary at 90%, `accent` for outline and ghost) and the label keeps `foreground`. Do not put two `default` buttons side by side.
 
+**Long labels.** `Button` never wraps (`whitespace-nowrap`, fixed height). Where the width is not the label's own (a grid cell, a side-by-side pair, translated copy), use `WrapButton` from `src/components/ui/wrap-button.tsx`: same variants, `default`/`sm`/`lg` as height floors, label wraps and the button grows. It is a separate module, not a variant, so the entry chunk does not carry it.
+
 Static rendition: markup recreated from the source's class list, no behaviour.

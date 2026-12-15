@@ -71,7 +71,7 @@ export function HomeAdSlot(): ReactElement | null {
   return (
     <div
       data-home-ad-reserve=""
-      className="mx-auto w-full max-w-6xl px-4"
+      className="mx-auto w-full max-w-6xl"
       style={{ minHeight: reserved }}
     >
       {Unit && <Unit slot={slot} />}

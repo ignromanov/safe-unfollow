@@ -8,7 +8,7 @@ last_updated: 2026-12-01
 
 # Technical Specification
 
-**Version:** 1.8.1
+**Version:** 1.9.0
 
 ## 1. Project Overview
 
@@ -306,7 +306,7 @@ connections/followers_and_following/
 ### Core Calculations
 - **Set A**: Usernames you follow (from `following.json`)
 - **Set B**: Usernames who follow you (from `followers_*.json`)
-- **Not following back**: A − B (excluding pending/restricted)
+- **Not following back**: A − B
 - **Not followed back**: B − A
 - **Mutuals**: A ∩ B
 
@@ -380,4 +380,4 @@ npm run code:check   # lint:strict + type-check
 
 ---
 
-*This specification reflects v1.8.1 architecture. See CHANGELOG.md for version history.*
+*This specification reflects v1.9.0 architecture. See CHANGELOG.md for version history.*

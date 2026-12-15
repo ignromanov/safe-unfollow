@@ -39,11 +39,20 @@ describe('PrivacyPolicy Component', () => {
     it('should render the last updated date', () => {
       render(<PrivacyPolicy onBack={mockOnBack} />);
 
-      expect(screen.getByText(/last updated: december 3, 2026/i)).toBeInTheDocument();
+      expect(screen.getByText(/last updated: december 15, 2026/i)).toBeInTheDocument();
     });
   });
 
   describe('privacy policy content', () => {
+    // Covers `filter-hints-hidden` and `locale-hint-dismissed` (velum-cdpo, 2026-12-12).
+    it('should say that hidden hints and notices are stored in the browser', () => {
+      render(<PrivacyPolicy onBack={mockOnBack} />);
+
+      expect(
+        screen.getByText(/the filters you selected, and hints or notices you have hidden/i)
+      ).toBeInTheDocument();
+    });
+
     it('should render the TL;DR summary section', () => {
       render(<PrivacyPolicy onBack={mockOnBack} />);
 
@@ -65,6 +74,36 @@ describe('PrivacyPolicy Component', () => {
         screen.getByText(/Ads are never targeted using your Instagram data/i)
       ).toBeInTheDocument();
       expect(screen.getByText(/consent management platform/i)).toBeInTheDocument();
+    });
+
+    // The ad-blocking recovery message has been live since 2026-12-02 and lives in the AdSense
+    // console, so no code change would ever remind anyone that the page must name it.
+    it('should disclose the ad-blocker check and who it needs consent from', () => {
+      const { container } = render(<PrivacyPolicy onBack={mockOnBack} />);
+      const text = (container.textContent ?? '').replace(/\s+/g, ' ');
+
+      expect(text).toMatch(/also checks whether an ad blocker is stopping the ads on this site/);
+      expect(text).toMatch(
+        /in the EEA, UK and Switzerland this check runs only if you have given consent/
+      );
+    });
+
+    // Export-derived numbers do reach our analytics while a checkout starts (`row_count`), so
+    // the promise is about the export, never about "Instagram data" (velum-cdpo, 2026-12-15).
+    it('should promise that the export, not "data", stays put during a payment', () => {
+      const { container } = render(<PrivacyPolicy onBack={mockOnBack} />);
+      const text = (container.textContent ?? '').replace(/\s+/g, ' ');
+
+      expect(text).toMatch(/Your Instagram export is not sent anywhere during this/);
+      expect(text).not.toMatch(/Your Instagram data is not sent anywhere/);
+    });
+
+    it('should list what the browser keeps about the loaded export and the current tab', () => {
+      const { container } = render(<PrivacyPolicy onBack={mockOnBack} />);
+      const text = (container.textContent ?? '').replace(/\s+/g, ' ');
+
+      expect(text).toMatch(/The export you loaded: its file name, size and account count/);
+      expect(text).toMatch(/Until you close the tab \(session storage\): the campaign/);
     });
 
     // Google's Auto ads have served since 2026-08-18 and follow the reader off

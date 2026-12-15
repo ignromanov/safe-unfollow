@@ -434,7 +434,7 @@ export function useFileUpload() {
         );
       }
     },
-    [setUploadInfo, t]
+    [setUploadInfo, t, workerRef, isWorkerReady]
   );
 
   const abortUpload = useCallback(() => {

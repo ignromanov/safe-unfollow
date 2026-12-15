@@ -31,8 +31,8 @@
   "stats": {
     "followers": "フォロワー",
     "following": "フォロー中",
-    "unfollowed": "フォロー解除",
-    "notFollowing": "フォローなし"
+    "unfollowed": "自分がフォロー解除",
+    "notFollowing": "フォローバックなし"
   },
   "filters": {
     "title": "結果をフィルタ",
@@ -50,29 +50,43 @@
     "openSheet": "アカウントを絞り込む",
     "openSheetWithCount": "アカウントを絞り込む（{{count}}件適用中）",
     "applied": "適用中のフィルタ",
-    "removeOne": "{{label}}フィルタを削除",
+    "removeOne": "「{{label}}」フィルタを削除",
     "unavailable": "{{label}}。現在の選択では該当するアカウントがありません",
     "addFilterPlain": "{{label}}フィルタを追加",
-    "removeFilterPlain": "{{label}}フィルタを削除"
+    "removeFilterPlain": "{{label}}フィルタを削除",
+    "showHints": "説明を表示",
+    "hideHints": "説明を隠す",
+    "hints": {
+      "followers": "あなたをフォロー中",
+      "following": "あなたがフォロー中",
+      "mutuals": "お互いにフォロー中",
+      "notFollowingBack": "フォロー中・相手は未フォロー",
+      "notFollowedBack": "フォロワー・自分は未フォロー",
+      "unfollowed": "最近あなたがフォローをやめた相手",
+      "pending": "送信済み・まだ返答なし",
+      "permanent": "最近の送信分（承認済みも含む）",
+      "restricted": "あなたが制限したアカウント",
+      "close": "親しい友達リストの相手",
+      "dismissed": "非表示にしたおすすめ"
+    }
   },
   "badges": {
     "followers": "フォロワー",
     "following": "フォロー中",
-    "unfollowed": "最近フォロー解除",
+    "unfollowed": "自分がフォロー解除",
     "notFollowingBack": "フォローバックなし",
     "mutuals": "相互フォロー",
     "notFollowedBack": "フォローし返していません",
     "pending": "リクエスト中",
-    "permanent": "リクエスト中（長期）",
+    "permanent": "最近のリクエスト",
     "restricted": "制限中",
     "close": "親しい友達",
     "dismissed": "非表示にした候補"
   },
   "caveat": {
     "followRequests": {
-      "title": "「フォローバックなし」は実際より多く表示されている可能性があります。",
-      "body": "フォローリクエストのファイルを読み取れなかったため、リクエスト済みのアカウントがこの一覧に含まれている可能性があり、リクエスト中の件数は0と表示されます。フォロワー、フォロー中、相互フォローには影響ありません。",
-      "chipHint": "実際より多く表示されている可能性があります。フォローリクエストのファイルを読み取れませんでした。"
+      "title": "一部のフォローリクエストが表示されていない可能性があります。",
+      "body": "エクスポート内のフォローリクエストのファイルを読み取れなかったため、送信したリクエスト（リクエスト中と最近の分）の件数が0、または実際より少なく表示される可能性があります。フォロワー、フォロー中、相互フォロー、「フォローバックなし」には影響ありません。"
     },
     "truncated": {
       "followers": {
@@ -176,7 +190,12 @@
   },
   "export": {
     "trigger": "エクスポート",
-    "freeHint": "無料：どの形式でも最初の{{rows}}件",
+    "scope": {
+      "inFile": "このリストの{{total}}件中{{rows}}件",
+      "free": "無料",
+      "pro": "Pro",
+      "more": "Proならさらに{{rest}}件"
+    },
     "license": {
       "title": "このブラウザで Pro を有効にする",
       "activating": "有効にしています…",
@@ -189,7 +208,12 @@
       "errorNotFound": "このライセンスキーが見つかりませんでした。購入時のメールでキーをご確認ください。",
       "errorGeneric": "キーの確認に接続できませんでした。接続を確認して、もう一度お試しください。",
       "successTitle": "Pro が有効になりました",
-      "successBody": "このブラウザでは完全版エクスポートが使え、Pro が有効な間は広告が非表示のままです。",
+      "successBody": {
+        "export": "このブラウザでは完全版エクスポートが使え、Pro が有効な間は広告が非表示のままです。",
+        "cleanup": "このブラウザでは整理キューの1日の上限がなくなり、Pro が有効な間は広告が非表示のままです。",
+        "ads": "Pro が有効な間、このブラウザでは広告が非表示のままで、完全版エクスポートも使えます。",
+        "general": "このブラウザでは Pro のすべてが有効です。完全版エクスポート、1日の上限なしの整理キュー、広告の非表示。"
+      },
       "successMeta": "買い切り · サブスクなし",
       "keyLabel": "あなたのキー",
       "keyNote": "このブラウザに保存されました。別のブラウザでは、購入メールのリンクから Pro を有効にできます。キーは他人に教えないでください。パスワードと同じ働きをします。",
@@ -218,6 +242,7 @@
       "planYear": "1年間",
       "planLifetime": "期限なし",
       "itemExport": "完全版エクスポート：レポート、CSV、JSON を何度でも",
+      "itemCleanup": "記録が残る整理キュー（1日の上限なし）",
       "itemAds": "このページの広告はすでに非表示です。ページを再読み込みした後は、広告スクリプトと Google Analytics は一切読み込まれません。",
       "openPortal": "購入ページを開く",
       "planMeta": "{{plan}} · このブラウザ"
@@ -247,7 +272,6 @@
       "download": "ダウンロード",
       "downloadSample": "最初の{{rows}}件を無料でダウンロード",
       "upgrade": "Proで完全版のエクスポートを入手",
-      "sampleNote": "無料：{{count}}件のうち最初の{{rows}}件。Proなら全{{count}}件。",
       "savedSampleBody": "{{filename}} — {{total}}件のうち最初の{{rows}}件。"
     },
     "report": {
@@ -263,7 +287,7 @@
       "ceilingSection": "CSV エクスポート：{{count}}行",
       "footer": "SafeUnfollow で作成",
       "caveat": {
-        "followRequests": "「フォローバックなし」は実際より多く表示されている可能性があります。フォローリクエストのファイルを読み取れなかったため、リクエスト済みのアカウントが「その他」ではなくそこに含まれている可能性があります。「フォローし返していません」と「相互フォロー」には影響ありません。",
+        "followRequests": "一部のフォローリクエストが表示されていない可能性があります。エクスポート内のフォローリクエストのファイルを読み取れなかったため、リクエストにしか含まれないアカウントが「その他」に表示されていない可能性があります。ほかのセクションには影響ありません。",
         "truncatedFollowers": "フォロワーのリストが不完全に見えます。フォロー中のリストよりもかなり後から始まっています。これは、期間を限定してエクスポートを申請したときに起こります。期間を選んだ場合は、日付範囲を「全期間」に設定して、Instagram にもう一度データを申請してください。「フォローバックなし」「フォローし返していません」「相互フォロー」の一部のアカウントは、違うセクションに入っているか、抜けている可能性があります。そのため、これらの件数は多すぎる場合も少なすぎる場合もあります。",
         "truncatedFollowing": "フォロー中のリストが不完全に見えます。フォロワーのリストよりもかなり後から始まっています。これは、期間を限定してエクスポートを申請したときに起こります。期間を選んだ場合は、日付範囲を「全期間」に設定して、Instagram にもう一度データを申請してください。「フォローバックなし」「フォローし返していません」「相互フォロー」の一部のアカウントは、違うセクションに入っているか、抜けている可能性があります。そのため、これらの件数は多すぎる場合も少なすぎる場合もあります。",
         "datesStale": "このレポートにはフォローした日付がありません。SafeUnfollow が日付を保存する前に開かれたエクスポートだからです。同じ Instagram ZIP を SafeUnfollow でもう一度開いてから、新しいレポートをエクスポートしてください。"
@@ -290,5 +314,103 @@
     "mutual": "{{date}}から相互フォロー",
     "requested": "{{date}}にリクエスト",
     "staleHint": "フォローした日付を表示するには、Instagram ZIPをもう一度アップロードしてください。同じファイルで大丈夫です。"
+  },
+  "cleanup": {
+    "disclosure": "SafeUnfollow.app が代わりにフォロー解除することはありません。記録はこのブラウザ内にのみ保存されます。",
+    "saveFailed": "ブラウザに保存できませんでした。もう一度お試しください。",
+    "marksUnavailable": "このブラウザでは記録を読み込めないため、進捗は保存されません。",
+    "quota": {
+      "usedOfPace": "今日 {{used}} / {{pace}}件",
+      "usedToday": "今日 {{used}} 件",
+      "freeLeft": "無料あと{{remaining}}件",
+      "unlockWithPro": "Pro であと{{extra}}件利用可能",
+      "paceHint": "推奨ペース：1日 {{pace}} 件",
+      "paceDisclaimer": "{{pace}}件は1日の推奨ペースであり、Instagram の公式上限ではありません。フォロー解除・フォロー・削除・ブロックがカウントされ、「残す」「アカウントなし」はカウントされません。",
+      "youngAccountNotice": "新しいアカウントのようです。このファイルで最も古いフォローが6か月未満のため、推奨ペースは1日{{pace}}件（無料枠{{freeLimit}}件）になります。"
+    },
+    "queue": {
+      "heading": "整理キュー",
+      "startButton": "1件ずつ始める",
+      "collapse": "閉じる",
+      "position": "{{position}} / {{total}}件",
+      "accountPosition": "アカウント {{current}} / {{total}}",
+      "undo": "@{{username}} を元に戻す",
+      "undoShort": "元に戻す"
+    },
+    "actions": {
+      "openInInstagram": "Instagram で開く",
+      "unfollowed": "解除済み",
+      "removed": "フォロワー削除済み",
+      "followed": "フォロー済み",
+      "blocked": "ブロック済み",
+      "keep": "残す",
+      "later": "あとで",
+      "accountGone": "アカウントなし"
+    },
+    "quotaReached": {
+      "title": "本日の無料枠（{{used}} / {{limit}}件）に達しました",
+      "body": "Pro でこのまま続けるか、明日また再開できます。キューは止まったところから続きます。",
+      "continueToday": "今日このまま続ける",
+      "comeBackTomorrow": "明日にする"
+    },
+    "doneForToday": {
+      "title": "今日はここまで",
+      "body": "{{processed}}件を記録しました。明日は止まったところから再開します。",
+      "openQueue": "キューを開く"
+    },
+    "allDone": {
+      "title": "全{{total}}アカウントを確認済み"
+    },
+    "returnSheet": {
+      "title": "<handle>@{{username}}</handle> をどうしましたか？",
+      "titleMarked": "<handle>@{{username}}</handle> に変化はありましたか？",
+      "markedNow": "現在の記録：",
+      "noChange": "変更なし",
+      "removeMark": "記録を外す",
+      "quotaFree": "今日 {{used}} / {{pace}}件 · 無料あと{{remaining}}件",
+      "limitReached": "本日の無料アクションは {{used}} / {{limit}} 件です。フォロー解除・削除・フォロー・ブロックは Pro で使えます。「残す」「あとで」は引き続き使えます。",
+      "lockedHint": "Pro で使えます",
+      "pauseToday": "今日はもう聞かない"
+    },
+    "paceDialog": {
+      "title": "推奨ペースを超えています",
+      "description": "1日 {{pace}} 件を超えるアクションは、Instagram がアカウントを一時的に制限することがあります。Pro なら続けられます。判断はあなた次第です。",
+      "stopForToday": "今日はここまでにする",
+      "continueAnyway": "このまま続ける"
+    },
+    "notices": {
+      "inAppBrowser": "プロフィールリンクを Instagram アプリで開くには、このページを Safari または Chrome で開いてください。アプリ内ブラウザではこの画面内で開きます。",
+      "iosStorage": "iPhone では、このサイトを7日間開かないと、Safari が保存データを削除することがあります。その場合「残す」リストも消えます。",
+      "dismiss": "お知らせを閉じる"
+    },
+    "listBar": {
+      "unfollowedCount": "解除済み {{count}}",
+      "removedCount": "フォロワー削除 {{count}}",
+      "followedCount": "フォロー済み {{count}}",
+      "blockedCount": "ブロック済み {{count}}",
+      "keptCount": "残した {{count}}",
+      "goneCount": "アカウントなし {{count}}"
+    },
+    "listHeader": {
+      "markedShown": "記録済み {{count}} 件",
+      "showInList": "リストに表示"
+    },
+    "filters": {
+      "title": "自分の記録",
+      "hint": "記録済みのアカウントはリストに表示されません。記録を選ぶと表示されます。"
+    },
+    "invite": {
+      "lead": "フォローバックしていないアカウントを、推奨の1日のペースで1件ずつ確認します。",
+      "progress": "{{total}} 件中 {{processed}} 件確認済み",
+      "open": "キューを開く",
+      "continue": "キューを続ける",
+      "askLabel": "リストからプロフィールを開いた後、何をしたか聞く",
+      "askOffUntil": "明日までオフ"
+    },
+    "page": {
+      "intro": "1件ずつ、古いフォローから順に表示します。Instagram でプロフィールを開いて操作し、ここで何をしたか記録してください。",
+      "back": "結果に戻る",
+      "empty": "フォローしている全員がフォローバックしています。確認するアカウントはありません。"
+    }
   }
 }

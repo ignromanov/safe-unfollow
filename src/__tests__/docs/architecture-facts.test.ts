@@ -139,7 +139,8 @@ describe('architecture facts — derived, not copied', () => {
     expect(LANGUAGES).toBeGreaterThan(0);
     expect(STATIC_ROUTES).toBeGreaterThan(0);
 
-    // 10 languages x 5 static routes, plus five English-only pages: the three intent pages and,
+    // 10 languages x 6 static routes (since v1.9 the cleanup queue's own page, /cleanup, is one),
+    // plus five English-only pages: the three intent pages and,
     // since v1.7.0, /privacy and /terms (src/config/legal-pages.ts; their locale copies are
     // 308s). Change a locale or a route and this fails on
     // purpose — update .claude/architecture/*, CLAUDE.md and product.md too.
@@ -154,9 +155,9 @@ describe('architecture facts — derived, not copied', () => {
     // they can never contribute a page here.
     expect({ LANGUAGES, STATIC_ROUTES, ROOT_ONLY, PRERENDERED_ROUTES }).toEqual({
       LANGUAGES: 10,
-      STATIC_ROUTES: 5,
+      STATIC_ROUTES: 6,
       ROOT_ONLY: 5,
-      PRERENDERED_ROUTES: 55,
+      PRERENDERED_ROUTES: 65,
     });
   });
 
