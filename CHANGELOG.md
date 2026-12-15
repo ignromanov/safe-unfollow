@@ -7,6 +7,65 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-15
+
+### Added
+
+- **Cleanup queue** (#409). Under the filters on `/results`, a card opens `/cleanup`, which
+  shows the accounts in "Not following back" one at a time, oldest follow first. Each one
+  gets Unfollowed, Keep, Gone or Later. Your marks are saved in this browser, stay after you
+  upload a newer export, and are removed by Clear Data. The page is not offered on the
+  sample.
+- **Daily pace** (#409). The free analysis lets you mark 10 unfollows a day against a
+  recommended pace of 40 a day, or 5 against 20 for an account that started following
+  fewer than 180 days ago. Keep, Gone and Later never count. Past the free amount the Pro
+  screen opens; Pro removes the daily limit and asks once a day before going past the
+  recommended pace.
+- **Return question** (#409). After you open a profile from the queue or the list and come
+  back, the page asks what you did with that account, for up to 10 minutes after you
+  opened it.
+- **Marked accounts in the list** (#409). Marked rows are hidden by default; "N marked"
+  in the list header shows them with an Undo. Exports always include them.
+- **Hints on the filters** (#392). Stat cards and filter chips say in plain words who is
+  in each filter. One button hides all hints and the choice is remembered in this browser.
+- **Export size before you download** (#413). The format dialog shows "10 of 1,284 in
+  this list" for the free sample, and the receipt of a free sample leads with a button
+  to the full export with Pro.
+
+### Changed
+
+- The "Unfollowed" filter is renamed "Unfollowed by you", "Pending (permanent)" is
+  "Recent request", and the English stat card reads "Not Following Back" (#392).
+- "Not following back" now counts an account that accepted your follow request and does
+  not follow you back. It was left out when the request still sat in your export. It
+  is checked on 14 real exports: before, 6 had the count short by 1 or 2, now none
+  (#407). An export you uploaded earlier keeps its old count until you upload it again.
+- The Pro screen preselects the 1-year pass (#409).
+- The line "Free: the first 10 accounts" under the Export button is gone; the size
+  now shows in the format dialog (#413).
+- The Privacy Policy lists the saved marks and the hidden-hints choice among what the
+  browser stores (#409, #392).
+
+### Fixed
+
+- A page opened directly after a new release no longer stays blank with a dead file
+  drop when its script file has been replaced; the page reloads (#408).
+- A file dropped on the upload area that is not a ZIP, such as `followers_1.html`,
+  now gets the explanation instead of being ignored (#403).
+- The filter sheet header no longer covers the first row (#392).
+- Guide poster images are kept out of image search (#405).
+
+### Analytics
+
+- New anonymous events, counts only, with no usernames, dates or file contents:
+  `cleanup_mark` (marks in the last 7 days as a range, whether any were made yesterday,
+  and whether the return question was shown and answered) and `cleanup_quota_reached`
+  (#409); `filter_hints_toggle`, sent when you press the hints button (#392). Opening
+  the Pro screen from a free sample's receipt adds `after_save` to the Pro screen
+  events (#413). All are listed in the Privacy Policy.
+- The tab-hidden summary of profile clicks is now sent at most once a minute, not on
+  every click (#403).
+
 ## [1.8.1] - 2026-12-02
 
 ### Changed
