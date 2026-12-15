@@ -108,7 +108,7 @@ describe('PrivacyPage', () => {
         /Cleanup marks you set on accounts \(unfollowed, removed follower, followed, blocked, keep, or gone\), saved in a local IndexedDB store in your browser/i
       );
       expect(text).toMatch(
-        /When you use the cleanup queue, or come back within seven days of marking accounts: how many accounts you mark in a visit by mark type, a range for the last seven days \(such as “20–49”\), whether you marked any the day before, how often the queue's questions are shown and answered, whether your browser could save your marks, whether the site is open inside another app, and whether you showed marked accounts from the list header or the filters\. Your browser works out the range from marks that stay on your device\. Never which accounts you marked\./i
+        /When you use the cleanup queue, or come back within seven days of marking accounts: how many accounts you mark in a visit by mark type and by where you marked them \(the queue, the list, or set aside for later\), a range for the last seven days \(such as “20–49”\), whether you marked any the day before, how often the queue's questions are shown and answered, whether your browser could save your marks, whether the site is open inside another app, and whether you showed marked accounts from the list header or the filters\. Your browser works out the range from marks that stay on your device\. Never which accounts you marked\./i
       );
       expect(text).toMatch(
         /When you use the cleanup queue, also whether the earliest follow date in your export is less than 180 days old, never the date itself\. Never a username/i

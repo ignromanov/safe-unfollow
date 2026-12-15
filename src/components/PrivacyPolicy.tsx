@@ -129,12 +129,13 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               buttons, filters and badges you use, and how long you stay on the results. For a
               search, how many characters it has and how many accounts it found — never the text you
               type. When you use the cleanup queue, or come back within seven days of marking
-              accounts: how many accounts you mark in a visit by mark type, a range for the last
-              seven days (such as &ldquo;20–49&rdquo;), whether you marked any the day before, how
-              often the queue's questions are shown and answered, whether your browser could save
-              your marks, whether the site is open inside another app, and whether you showed marked
-              accounts from the list header or the filters. Your browser works out the range from
-              marks that stay on your device. Never which accounts you marked.
+              accounts: how many accounts you mark in a visit by mark type and by where you marked
+              them (the queue, the list, or set aside for later), a range for the last seven days
+              (such as &ldquo;20–49&rdquo;), whether you marked any the day before, how often the
+              queue's questions are shown and answered, whether your browser could save your marks,
+              whether the site is open inside another app, and whether you showed marked accounts
+              from the list header or the filters. Your browser works out the range from marks that
+              stay on your device. Never which accounts you marked.
             </li>
             <li>
               <strong className="text-foreground">Your export, as numbers only:</strong> its account
