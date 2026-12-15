@@ -205,9 +205,9 @@
       "successTitle": "Pro etkin",
       "successBody": {
         "export": "Tam dışa aktarma bu tarayıcıda açık; Pro etkin olduğu sürece reklamlar gizli kalır.",
-        "cleanup": "Temizlik sırasında bu tarayıcıda artık günlük sınır yok; Pro etkin olduğu sürece reklamlar gizli kalır.",
+        "cleanup": "Temizlik sırasının bu tarayıcıda artık günlük sınırı yok; Pro etkin olduğu sürece reklamlar gizli kalır.",
         "ads": "Pro etkin olduğu sürece bu tarayıcıda reklamlar gizli kalır; tam dışa aktarma da açık.",
-        "general": "Pro’nun her şeyi bu tarayıcıda açık: tam dışa aktarma, günlük sınırsız temizlik sırası ve reklamsız deneyim."
+        "general": "Pro’nun her şeyi bu tarayıcıda açık: tam dışa aktarma, günlük sınırı olmayan temizlik sırası ve reklamların gizlenmesi."
       },
       "successMeta": "Tek seferlik ödeme · abonelik yok",
       "keyLabel": "Anahtarın",

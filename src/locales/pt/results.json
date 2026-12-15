@@ -207,7 +207,7 @@
         "export": "A exportação completa está liberada neste navegador, e os anúncios ficam ocultos enquanto o Pro estiver ativo.",
         "cleanup": "A fila de limpeza não tem mais limite diário neste navegador, e os anúncios ficam ocultos enquanto o Pro estiver ativo.",
         "ads": "Os anúncios ficam ocultos neste navegador enquanto o Pro estiver ativo, e a exportação completa está liberada.",
-        "general": "Tudo do Pro está ativo neste navegador: a exportação completa, a fila de limpeza sem limite diário e sem anúncios."
+        "general": "Tudo do Pro está ativo neste navegador: a exportação completa, a fila de limpeza sem limite diário e os anúncios ocultos."
       },
       "successMeta": "Pagamento único · sem assinatura",
       "keyLabel": "Sua chave",

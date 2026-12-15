@@ -207,7 +207,7 @@
         "export": "L’export complet est débloqué dans ce navigateur, et la publicité reste masquée tant que Pro est actif.",
         "cleanup": "La file de nettoyage n’a plus de plafond quotidien dans ce navigateur, et la publicité reste masquée tant que Pro est actif.",
         "ads": "La publicité reste masquée dans ce navigateur tant que Pro est actif, et l’export complet est débloqué.",
-        "general": "Tout Pro est actif dans ce navigateur : l’export complet, la file de nettoyage sans plafond quotidien et aucune publicité."
+        "general": "Tout ce que comprend Pro est actif dans ce navigateur : l’export complet, la file de nettoyage sans plafond quotidien et la publicité masquée."
       },
       "successMeta": "Paiement unique · sans abonnement",
       "keyLabel": "Votre clé",

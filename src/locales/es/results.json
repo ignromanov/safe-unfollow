@@ -207,7 +207,7 @@
         "export": "La exportación completa está abierta en este navegador, y los anuncios siguen ocultos mientras Pro esté activo.",
         "cleanup": "La cola de limpieza ya no tiene límite diario en este navegador, y los anuncios siguen ocultos mientras Pro esté activo.",
         "ads": "Los anuncios siguen ocultos en este navegador mientras Pro esté activo, y la exportación completa está abierta.",
-        "general": "Todo Pro está activo en este navegador: la exportación completa, la cola de limpieza sin límite diario y sin anuncios."
+        "general": "Todo lo de Pro está activo en este navegador: la exportación completa, la cola de limpieza sin límite diario y los anuncios ocultos."
       },
       "successMeta": "Pago único · sin suscripción",
       "keyLabel": "Tu clave",

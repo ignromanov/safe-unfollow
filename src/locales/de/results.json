@@ -207,7 +207,7 @@
         "export": "Der vollständige Export ist in diesem Browser freigeschaltet, und Werbung bleibt ausgeblendet, solange Pro aktiv ist.",
         "cleanup": "Die Aufräumliste hat in diesem Browser jetzt kein Tageslimit mehr, und Werbung bleibt ausgeblendet, solange Pro aktiv ist.",
         "ads": "Werbung bleibt in diesem Browser ausgeblendet, solange Pro aktiv ist, und der vollständige Export ist freigeschaltet.",
-        "general": "Alles aus Pro ist in diesem Browser aktiv: der vollständige Export, die Aufräumliste ohne Tageslimit und keine Werbung."
+        "general": "Alles aus Pro ist in diesem Browser aktiv: der vollständige Export, die Aufräumliste ohne Tageslimit und ausgeblendete Werbung."
       },
       "successMeta": "Einmaliger Kauf · kein Abo",
       "keyLabel": "Dein Schlüssel",

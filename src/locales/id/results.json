@@ -207,7 +207,7 @@
         "export": "Ekspor lengkap terbuka di browser ini, dan iklan tetap tersembunyi selama Pro aktif.",
         "cleanup": "Antrean pembersihan kini tanpa batas harian di browser ini, dan iklan tetap tersembunyi selama Pro aktif.",
         "ads": "Iklan tetap tersembunyi di browser ini selama Pro aktif, dan ekspor lengkap terbuka.",
-        "general": "Semua fitur Pro aktif di browser ini: ekspor lengkap, antrean pembersihan tanpa batas harian, dan tanpa iklan."
+        "general": "Semua fitur Pro aktif di browser ini: ekspor lengkap, antrean pembersihan tanpa batas harian, dan iklan disembunyikan."
       },
       "successMeta": "Sekali bayar · tanpa langganan",
       "keyLabel": "Kunci Anda",
