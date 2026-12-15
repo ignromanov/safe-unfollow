@@ -13,18 +13,19 @@ import {
   rememberExportModal,
   takeExportResume,
 } from '@/lib/export/export-resume';
-import { takeAfterSaveOffer } from '@/lib/export/after-save-offer';
 import { freeSampleLimit } from '@/lib/export/free-tier';
 import { isStaleChunkReloadPending } from '@/lib/stale-chunk-recovery';
-import { onProSheetFailed, openProSheet, openProSheetAfterSave } from '@/lib/pro/pro-sheet-opener';
+import {
+  onProSheetFailed,
+  openProSheet,
+  openProSheetFromReceipt,
+} from '@/lib/pro/pro-sheet-opener';
 import { analytics } from '@/lib/stats';
 
 // Lazy: the export dialog and everything it pulls in (export builders, the
 // worker) are needed only after a click. Keeping it out of the main bundle
 // spares the ~99% of visitors who never open it. The Pro sheet is drawn by
 // ProSheetMount in Layout (v1.8 · 06); the dialog's "Full file" button asks for it.
-/** The receipt lands, is read for a moment, then the sheet slides over it. */
-const OFFER_DELAY_MS = 700;
 
 const ExportDialog = lazy(() =>
   import('./ExportDialog').then(module => ({ default: module.ExportDialog }))
@@ -75,7 +76,6 @@ export function ResultsExportControls({
   const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
   const [hasError, setHasError] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const offerTimer = useRef<number | undefined>(undefined);
 
   // Above the early return by necessity: hooks placed after it would change in
   // count the moment `isEnabled` flips, which React rejects. Harmless when
@@ -112,12 +112,6 @@ export function ResultsExportControls({
       setIsExportDialogOpen(true);
     }
   }, [isEnabled, fileHash]);
-
-  // A reader who closes the receipt within the beat has answered: no sheet after that.
-  useEffect(() => {
-    if (!isExportDialogOpen) window.clearTimeout(offerTimer.current);
-  }, [isExportDialogOpen]);
-  useEffect(() => () => window.clearTimeout(offerTimer.current), []);
 
   // The Pro sheet lives in Layout's mount now, outside this file's boundary: a sheet
   // whose chunk failed reports back, and lands on the same error line under the button.
@@ -168,13 +162,12 @@ export function ResultsExportControls({
     openProSheet('export', rowCount);
   };
 
-  // A capped free file was just saved: the Pro sheet opens over its receipt by itself,
-  // once per page load, after a beat so the receipt is seen first. Not remembered for a
-  // chunk-failure reload — nobody asked for it, so a reload owes nobody this sheet.
-  const handleSampleSaved = (): void => {
-    if (!takeAfterSaveOffer()) return;
-    window.clearTimeout(offerTimer.current);
-    offerTimer.current = window.setTimeout(() => openProSheetAfterSave(rowCount), OFFER_DELAY_MS);
+  // The same sheet, pressed on a free sample's receipt (E01). It never opens by itself
+  // (v1.8 design §5.2). A chunk-failure reload resumes it as a plain export opening:
+  // the resume note stores no `afterSave`, so that one view goes unmarked.
+  const handleUpgradeFromReceipt = (): void => {
+    rememberExportModal({ modal: 'pro', fileHash, rowCount });
+    openProSheetFromReceipt(rowCount);
   };
 
   return (
@@ -246,7 +239,7 @@ export function ResultsExportControls({
                 searchApplied={searchApplied}
                 mode={mode}
                 onUpgrade={handleUpgrade}
-                onSampleSaved={handleSampleSaved}
+                onUpgradeFromReceipt={handleUpgradeFromReceipt}
               />
               <ForgetExportResume />
             </>

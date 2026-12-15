@@ -38,7 +38,7 @@ The export path for a free reader, since 2026-12-14 (cards: ExportTrigger, Expor
 1. **Export** — the button alone, no caption under it.
 2. **Choose a format** — the ExportScopeBar first ("10 of 1,284 in this list · Free", a `primary` free part with a 5px floor, a hatched `pro-fg` rest, "1,274 more with Pro"), then the three formats, then "Download the first 10 free" and "Get the full export with Pro".
 3. **Saved** — a receipt that repeats the scope bar, with "Get the full export with Pro" as the primary action and no "Export again".
-4. **ProSheet** (`source="export"`) opens over the receipt by itself, once per page load. "Not now" returns to the receipt.
+4. **ProSheet** (`source="export"`) opens over the receipt only when that button is pressed; it never opens by itself (v1.8 design §5.2). "Not now" returns to the receipt.
 
 - **Give before asking.** Free users can download the first 10 accounts in any format and mark up to 10 unfollows per day in the cleanup queue (5 for young accounts); `ProSheet` opens from five entry points (`header`, `export`, `ads`, `quota`, `expired`), reordering `ProBenefitRows` so the reason you opened it leads and showing the real account count on export.
 - **Give before asking, and say how much.** Free users can download the first 10 accounts in any format, and the chooser says so with both numbers before the press. Views of 30 rows or fewer (`PAYWALL_MIN_ROWS`) are handed over whole, with no bar and no pitch.

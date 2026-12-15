@@ -53,11 +53,8 @@ export interface ExportDialogProps {
   mode: ExportDialogMode;
   /** "Full file — with Pro", carrying the format the reader had chosen. `free` only. */
   onUpgrade: (format: ExportFormat) => void;
-  /**
-   * A capped free file was just saved. The caller decides whether the Pro sheet opens
-   * over the receipt by itself (once per page load); this dialog never opens it.
-   */
-  onSampleSaved?: () => void;
+  /** The same, pressed on a free sample's receipt (E01): the caller marks it `afterSave`. */
+  onUpgradeFromReceipt: () => void;
 }
 
 /** Listed in this order, report first: only it carries the way back (`?from=report`). */
@@ -258,7 +255,7 @@ export function ExportDialog({
   searchApplied,
   mode,
   onUpgrade,
-  onSampleSaved,
+  onUpgradeFromReceipt,
 }: ExportDialogProps) {
   const { t, i18n } = useTranslation('results');
   const { buildExport } = useExportWorker();
@@ -376,12 +373,9 @@ export function ExportDialog({
       else analytics.freeExportDownload(isSample, chosen);
       // Not onOpenChange(false). A blob download on iOS Safari can be silent, and 85%
       // of sessions are mobile — closing the dialog leaves the reader with no statement
-      // that a file exists at all. The Pro sheet that may follow a free file opens over
-      // this receipt, so closing it lands back on that statement.
+      // that a file exists at all. The Pro sheet never opens by itself here (v1.8 design
+      // §5.2): a sample's receipt leads with a button to it, and nothing more.
       setSaved({ filename: outputName, sample: isSample });
-      // The receipt first, then the caller may lay the Pro sheet over it (once per page
-      // load). Only for a capped file: a whole file has nothing left to sell.
-      if (isSample) onSampleSaved?.();
     } catch {
       // A failing export must not be silent — surface it and keep the dialog for a retry.
       setHasFailed(true);
@@ -475,7 +469,7 @@ export function ExportDialog({
           <ExportReceiptActions
             sample={saved.sample}
             onAgain={() => setSaved(null)}
-            onUpgrade={handleUpgrade}
+            onUpgrade={onUpgradeFromReceipt}
             onDone={() => onOpenChange(false)}
           />
         ) : null}

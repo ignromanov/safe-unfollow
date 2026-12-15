@@ -20,7 +20,6 @@ import type { ExportFormat as ExportFileFormat } from '@/lib/export/types';
 import type { FilterSessionSummary } from './filter-session';
 import type { ProPage } from './pro-events';
 import type { PassPlan, ProSheetSource } from '@/lib/export/pro-plans';
-import type { ProSheetTrigger } from '@/lib/pro/pro-sheet-opener';
 
 /**
  * Round a file size to two decimal places for the `file_size_mb` analytics
@@ -603,16 +602,11 @@ export const analytics = {
   // across all of them (lumen-cro: no separate pro_sheet_view), comparable
   // across the release boundary by `source = export`.
   //
-  // `trigger: 'auto'` marks the one opening nobody pressed for: over the free export's
-  // receipt, once per page load. Absent means a tap — which is every view sent before
-  // that opening existed, so `trigger` absent stays comparable across the release and
-  // only the `auto` rows are new (measurement-boundaries.md).
-  paywallView: (
-    locale: string,
-    source: ProSheetSource,
-    rowCount?: number,
-    trigger?: ProSheetTrigger
-  ) => {
+  // `after_save: true` marks a sheet opened from the free export's receipt (E01). Only
+  // true or absent, never false, and `source` stays 'export', so the export series and
+  // its `row_count` stay whole and only the after_save rows are new
+  // (measurement-boundaries.md). Umami only: never in the checkout link or Dodo metadata.
+  paywallView: (locale: string, source: ProSheetSource, rowCount?: number, afterSave?: true) => {
     enqueueEvent(AnalyticsEvents.PAYWALL_VIEW, {
       locale,
       source,
@@ -620,7 +614,7 @@ export const analytics = {
       // the sheet with no list in hand. Absent, never zero. Inline, because
       // the allowlist gate reads each payload where it is built.
       ...(source === 'export' && rowCount !== undefined && { row_count: rowCount }),
-      ...(trigger === 'auto' && { trigger: 'auto' }),
+      ...(afterSave === true && { after_save: true }),
     });
   },
 
@@ -631,13 +625,8 @@ export const analytics = {
   // event, and double-counting them here would corrupt the one ratio this
   // event exists to produce.
   // Carries `source` too, or dismissals could not be divided by views per source.
-  // `trigger` as on paywall_view, so dismissals divide by views of the same kind.
-  paywallDismiss: (
-    locale: string,
-    source: ProSheetSource,
-    rowCount?: number,
-    trigger?: ProSheetTrigger
-  ) => {
+  // `after_save` as on paywall_view, so dismissals divide by views of the same kind.
+  paywallDismiss: (locale: string, source: ProSheetSource, rowCount?: number, afterSave?: true) => {
     enqueueEvent(AnalyticsEvents.PAYWALL_DISMISS, {
       locale,
       source,
@@ -645,20 +634,21 @@ export const analytics = {
       // the sheet with no list in hand. Absent, never zero. Inline, because
       // the allowlist gate reads each payload where it is built.
       ...(source === 'export' && rowCount !== undefined && { row_count: rowCount }),
-      ...(trigger === 'auto' && { trigger: 'auto' }),
+      ...(afterSave === true && { after_save: true }),
     });
   },
 
   // Same-tab navigation: useProExport sets location.href in the next statement,
   // and window.umami.track() has no keepalive. See queue.ts.
-  // `trigger` as on paywall_view: a checkout begun in a sheet nobody pressed for. Without
-  // it the after-save offer's views could be counted but its payments could not.
+  // `after_save` as on paywall_view: a checkout begun in a sheet opened from the receipt.
+  // Without it the receipt button's views could be counted but its payments could not.
+  // A payment slice: report it weekly, without country or day, and as "<10" below ten.
   checkoutStart: (
     locale: string,
     source: ProSheetSource,
     plan: PassPlan,
     rowCount?: number,
-    trigger?: ProSheetTrigger
+    afterSave?: true
   ) => {
     trackNavigating(AnalyticsEvents.CHECKOUT_START, {
       locale,
@@ -668,7 +658,7 @@ export const analytics = {
       // the sheet with no list in hand. Absent, never zero. Inline, because
       // the allowlist gate reads each payload where it is built.
       ...(source === 'export' && rowCount !== undefined && { row_count: rowCount }),
-      ...(trigger === 'auto' && { trigger: 'auto' }),
+      ...(afterSave === true && { after_save: true }),
     });
   },
 

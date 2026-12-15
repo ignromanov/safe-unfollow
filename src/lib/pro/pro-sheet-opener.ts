@@ -15,16 +15,9 @@ export type ProSheetRequest =
       source: ProSheetSource;
       rowCount?: number;
       dailyLimit?: number;
-      trigger?: ProSheetTrigger;
+      afterSave?: true;
     }
   | { kind: 'status' };
-
-/**
- * How the sheet came to open when nobody pressed for it. Absent means a tap, which is
- * every `paywall_view` sent before the after-save offer existed, so the series stays
- * comparable across that release: `trigger = auto` is the only new population.
- */
-export type ProSheetTrigger = 'auto';
 
 let opener: ((request: ProSheetRequest) => void) | null = null;
 let pending: ProSheetRequest | null = null;
@@ -56,12 +49,12 @@ export function openProSheet(source: ProSheetSource, rowCount?: number, dailyLim
 }
 
 /**
- * Opens the sheet over the free export's receipt, right after a capped free save, with
- * nobody pressing for it. Once per page load (`after-save-offer.ts`); every other way in
- * is `openProSheet`.
+ * Opens the sheet from the free export's receipt, on the reader's press (E01). Marked
+ * `afterSave` so its views and checkouts can be told from the format dialog's button;
+ * absent on every other way in, so the `source = export` series stays comparable.
  */
-export function openProSheetAfterSave(rowCount: number): void {
-  request({ kind: 'sheet', source: 'export', rowCount, trigger: 'auto' });
+export function openProSheetFromReceipt(rowCount: number): void {
+  request({ kind: 'sheet', source: 'export', rowCount, afterSave: true });
 }
 
 /** Opens the status dialog a Pro owner meets instead of the sheet. */

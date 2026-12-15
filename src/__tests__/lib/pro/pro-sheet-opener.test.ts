@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   openProSheet,
-  openProSheetAfterSave,
+  openProSheetFromReceipt,
   openProStatus,
   registerProSheetOpener,
   resetProSheetOpener,
@@ -40,17 +40,17 @@ describe('pro-sheet-opener', () => {
     expect(open).toHaveBeenCalledWith({ kind: 'sheet', source: 'quota', dailyLimit: 5 });
   });
 
-  it('marks the opening over a free receipt as one nobody pressed for', () => {
+  it('marks the opening from a free receipt, keeping the export source', () => {
     const open = vi.fn();
     registerProSheetOpener(open);
 
-    openProSheetAfterSave(1284);
+    openProSheetFromReceipt(1284);
 
     expect(open).toHaveBeenCalledWith({
       kind: 'sheet',
       source: 'export',
       rowCount: 1284,
-      trigger: 'auto',
+      afterSave: true,
     });
   });
 
