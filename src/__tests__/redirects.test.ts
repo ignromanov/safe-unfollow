@@ -189,3 +189,11 @@ describe('_redirects trailing-slash forms (#380)', () => {
     expect(firstMatch('/a/b/c/d/')).toBeNull();
   });
 });
+
+describe('_redirects privacy address in the AdSense console', () => {
+  it("sends /policy, which Google's messages link to, to the policy itself", () => {
+    expect(redirects.filter(rule => rule.source === '/policy')).toEqual([
+      expect.objectContaining({ destination: '/privacy', status: 308 }),
+    ]);
+  });
+});
