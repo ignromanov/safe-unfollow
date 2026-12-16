@@ -193,5 +193,14 @@
   },
   "a11y": {
     "opensInNewTab": "yeni sekmede açılır"
+  },
+  "selfBuild": {
+    "chip": "Kendi derlemen",
+    "title": "Kendi derlemen",
+    "body": "Bu derlemede ödeme ayarlanmamış, bu yüzden tüm özellikler açık: tam dışa aktarma ve günlük sınırı olmayan temizlik sırası. Bu yalnızca localhost’ta geçerli; başka her adreste ücretsiz sınırlar uygulanır.",
+    "officialSite": "Resmi site: safeunfollow.app",
+    "limitedTitle": "Ödemesiz bir kopya",
+    "limitedBody": "Bu kopyada ödeme ayarlanmamış, bu yüzden ücretsiz sınırlar uygulanır. Tam sürüm safeunfollow.app adresinde.",
+    "fullVersion": "Tam sürüm: safeunfollow.app"
   }
 }

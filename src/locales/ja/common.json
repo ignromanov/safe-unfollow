@@ -193,5 +193,14 @@
   },
   "a11y": {
     "opensInNewTab": "新しいタブで開きます"
+  },
+  "selfBuild": {
+    "chip": "自分のビルド",
+    "title": "自分でビルドした版",
+    "body": "このビルドには決済が設定されていないため、すべての機能を使えます。完全版のエクスポートも、1日の上限がない整理キューも利用できます。これは localhost だけの動作で、ほかのアドレスでは無料版の上限が適用されます。",
+    "officialSite": "公式サイト: safeunfollow.app",
+    "limitedTitle": "決済のないコピー",
+    "limitedBody": "このコピーには決済が設定されていないため、無料版の上限が適用されます。完全版は safeunfollow.app にあります。",
+    "fullVersion": "完全版は safeunfollow.app へ"
   }
 }

@@ -2,9 +2,11 @@ import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { ExportScopeBar } from '@/components/export/ExportScopeBar';
+import { OfficialVersionLink } from '@/components/pro/OfficialVersionLink';
 import { WrapButton } from '@/components/ui/wrap-button';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FREE_EXPORT_ROWS } from '@/lib/export/free-tier';
+import { isKeyless } from '@/lib/pro/edition';
 
 /** Shared by every action button in the export flow. */
 export const EXPORT_ACTION_CLASS = 'min-h-12 rounded-2xl font-bold';
@@ -62,6 +64,7 @@ export function UpgradeButton({
   onClick: () => void;
 }) {
   const { t } = useTranslation('results');
+  if (isKeyless()) return <OfficialVersionLink variant={variant} className={EXPORT_ACTION_CLASS} />;
   return (
     <WrapButton
       size="lg"

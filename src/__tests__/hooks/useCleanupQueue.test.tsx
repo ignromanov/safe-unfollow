@@ -8,6 +8,7 @@ import { indexedDBService } from '@/lib/indexeddb/indexeddb-service';
 
 const mocks = vi.hoisted(() => ({
   isUnlocked: false,
+  edition: 'sold' as 'sold' | 'local' | 'limited',
   openProSheet: vi.fn(),
   markSummary: vi.fn(),
   quotaReached: vi.fn(),
@@ -22,6 +23,8 @@ vi.mock('@/hooks/useProExport', () => ({
     resetCheckout: vi.fn(),
   }),
 }));
+
+vi.mock('@/hooks/useEdition', () => ({ useEdition: () => mocks.edition }));
 
 vi.mock('@/lib/pro/pro-sheet-opener', () => ({
   openProSheet: mocks.openProSheet,
@@ -96,6 +99,7 @@ describe('useCleanupQueue', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     mocks.isUnlocked = false;
+    mocks.edition = 'sold';
     localStorage.clear();
     sessionStorage.clear();
     marksDB.close();
@@ -324,6 +328,49 @@ describe('useCleanupQueue', () => {
     });
     expect(result.current.quota.usedToday).toBe(5);
   });
+
+  it.each([
+    ['local', 'applied', 11],
+    ['limited', 'blocked', 10],
+  ] as const)(
+    'in a %s build without keys the eleventh action is %s',
+    async (edition, eleventh, used) => {
+      mocks.edition = edition;
+      const hash = `keyless-${edition}`;
+      await seedTracked(
+        hash,
+        Array.from({ length: 12 }, (_, i) => ({
+          username: `own_${String(i).padStart(2, '0')}`,
+          badges: { following: OLD_FOLLOW_BASE + i * 60, notFollowingBack: true },
+        }))
+      );
+      const { result } = renderHook(() =>
+        useCleanupQueue({
+          fileHash: hash,
+          enabled: true,
+          truncatedRelationshipFile: 'no-skew',
+          dateZones: { following: 'utc' },
+        })
+      );
+      await waitFor(() => expect(result.current.isReady).toBe(true));
+
+      const outcomes: string[] = [];
+      await act(async () => {
+        for (let i = 0; i < 11; i++) {
+          outcomes.push(
+            await result.current.applyAction(
+              `own_${String(i).padStart(2, '0')}`,
+              'unfollowed',
+              'queue'
+            )
+          );
+        }
+      });
+
+      expect(outcomes[10]).toBe(eleventh);
+      expect(result.current.quota.usedToday).toBe(used);
+    }
+  );
 
   it('lets Pro record past 10 and 40, and remembers a confirmation to go past the pace for today', async () => {
     mocks.isUnlocked = true;

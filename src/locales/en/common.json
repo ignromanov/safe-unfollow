@@ -193,5 +193,14 @@
   },
   "a11y": {
     "opensInNewTab": "opens in a new tab"
+  },
+  "selfBuild": {
+    "chip": "Own build",
+    "title": "Your own build",
+    "body": "Payments are not set up in this build, so every feature is open: the full export and the cleanup queue with no daily cap. This works on localhost only; at any other address the free limits apply.",
+    "officialSite": "Official site: safeunfollow.app",
+    "limitedTitle": "A copy without payments",
+    "limitedBody": "Payments are not set up in this copy, so the free limits apply. The full version is at safeunfollow.app.",
+    "fullVersion": "Full version at safeunfollow.app"
   }
 }

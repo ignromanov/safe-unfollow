@@ -15,7 +15,8 @@ interface ImportMetaEnv {
    */
   readonly VITE_AD_PLACEHOLDERS?: string;
   /**
-   * Dodo Payments checkout URL for Pro Export. Empty disables the export UI.
+   * Dodo Payments checkout URL for Pro. Empty makes a build without keys: everything is open on
+   * localhost and the free limits apply anywhere else (src/lib/pro/edition.ts).
    * Its hostname also selects the License API mode: a `test.` host routes
    * activation to test.dodopayments.com (see lib/export/license.ts).
    */

@@ -193,5 +193,14 @@
   },
   "a11y": {
     "opensInNewTab": "se abre en una pestaña nueva"
+  },
+  "selfBuild": {
+    "chip": "Versión propia",
+    "title": "Tu propia versión",
+    "body": "En esta versión no hay pagos configurados, así que todas las funciones están abiertas: la exportación completa y la cola de limpieza sin límite diario. Solo funciona así en localhost; en cualquier otra dirección se aplican los límites gratuitos.",
+    "officialSite": "Sitio oficial: safeunfollow.app",
+    "limitedTitle": "Una copia sin pagos",
+    "limitedBody": "En esta copia no hay pagos configurados, así que se aplican los límites gratuitos. La versión completa está en safeunfollow.app.",
+    "fullVersion": "Versión completa en safeunfollow.app"
   }
 }

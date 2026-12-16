@@ -37,6 +37,12 @@ export default defineConfig({
     setupFiles: ["./vitest.setup.ts"],
     globals: true,
 
+    // The product sells Pro. Unset, jsdom's own address (localhost) would make every test run in
+    // a keyless own build (src/lib/pro/edition.ts); the tests about that state unset it.
+    env: {
+      VITE_DODO_CHECKOUT_URL: "https://test.checkout.dodopayments.com/buy/pdt_vitest",
+    },
+
     // Skip type checking for tests to allow maximum flexibility
     typecheck: {
       enabled: false,
