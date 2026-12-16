@@ -155,7 +155,7 @@ npm run dev
 No keys or accounts are needed. Without any variables set:
 
 - on `localhost` every feature is open: the full export and the cleanup queue with no daily cap. The header shows an **Own build** mark;
-- at any other address, including one on your home network, the free limits apply and a link leads to [safeunfollow.app](https://safeunfollow.app);
+- at any other address the free limits apply and a link leads to [safeunfollow.app](https://safeunfollow.app). Serve it over HTTPS there: browsers read the ZIP only on `localhost` or HTTPS, so a plain `http://192.168…` address cannot open an export;
 - ads, analytics and the feedback form are off.
 
 To set up payments, ads or analytics of your own, copy [`.env.example`](.env.example) to `.env.local` and fill in what you need.
