@@ -25,6 +25,7 @@ vi.mock('@/lib/stats/pro-events', () => ({
   SOON_FEATURES: ['suggestions', 'smart_lists', 'date_sort'],
   proTelemetry: {
     featureInterest: vi.fn(),
+    soonExpand: vi.fn(),
     planSelect: vi.fn(),
     paywallView: vi.fn(),
     paywallDismiss: vi.fn(),
@@ -219,6 +220,28 @@ describe('ProSheet', () => {
     expect(screen.getByRole('status')).toHaveTextContent(line);
   });
 
+  // The denominator of `pro_feature_interest`: a folded list nobody opened is not "no interest".
+  it('counts the first opening of the soon list once per sheet, even across a failed checkout', async () => {
+    const user = userEvent.setup();
+    const { rerender, props } = renderSheet({ source: 'ads' });
+    const summary = () => screen.getByRole('button', { name: S.soonSummary });
+    expect(vi.mocked(proTelemetry.soonExpand)).not.toHaveBeenCalled();
+
+    await user.click(summary());
+    await user.click(summary());
+    await user.click(summary());
+    expect(vi.mocked(proTelemetry.soonExpand)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(proTelemetry.soonExpand)).toHaveBeenCalledWith('ads');
+
+    // The list leaves while checkout opens and is drawn folded again when it fails.
+    hook.checkoutState = 'opening';
+    rerender(<ProSheet {...props} />);
+    hook.checkoutState = 'failed';
+    rerender(<ProSheet {...props} />);
+    await user.click(summary());
+    expect(vi.mocked(proTelemetry.soonExpand)).toHaveBeenCalledTimes(1);
+  });
+
   it('names a cause when checkout did not open', () => {
     hook.checkoutState = 'failed';
     renderSheet();
@@ -244,6 +267,8 @@ describe('ProSheet', () => {
     expect(vi.mocked(proTelemetry.paywallDismiss)).toHaveBeenCalledWith(
       'en',
       'export',
+      'year',
+      expect.any(Number),
       42,
       undefined
     );
@@ -259,7 +284,36 @@ describe('ProSheet', () => {
     await user.click(screen.getByRole('button', { name: S.close }));
 
     expect(vi.mocked(proTelemetry.paywallView)).toHaveBeenCalledWith('en', 'export', 42, true);
-    expect(vi.mocked(proTelemetry.paywallDismiss)).toHaveBeenCalledWith('en', 'export', 42, true);
+    expect(vi.mocked(proTelemetry.paywallDismiss)).toHaveBeenCalledWith(
+      'en',
+      'export',
+      'year',
+      expect.any(Number),
+      42,
+      true
+    );
+  });
+
+  it('reports the pass selected at closing and the time since the sheet opened', async () => {
+    const user = userEvent.setup();
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1_000);
+    try {
+      renderSheet({ source: 'quota' });
+      await user.click(screen.getByRole('radio', { name: new RegExp(S.plan.month) }));
+      now.mockReturnValue(5_200);
+      await user.click(screen.getByRole('button', { name: S.close }));
+    } finally {
+      now.mockRestore();
+    }
+
+    expect(vi.mocked(proTelemetry.paywallDismiss)).toHaveBeenCalledExactlyOnceWith(
+      'en',
+      'quota',
+      'month',
+      4_200,
+      undefined,
+      undefined
+    );
   });
 
   // Without it the receipt button's views could be counted and its payments could not.

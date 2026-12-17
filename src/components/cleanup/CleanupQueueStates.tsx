@@ -2,9 +2,11 @@ import { CheckCircle2, Sparkles } from 'lucide-react';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { OfficialVersionLink } from '@/components/pro/OfficialVersionLink';
 import { WrapButton } from '@/components/ui/wrap-button';
 import type { CleanupCountsByState } from '@/hooks/useCleanupQueue';
 import type { DailyQuotaSnapshot } from '@/lib/cleanup/quota';
+import { isKeyless } from '@/lib/pro/edition';
 
 import { markBreakdown } from './cleanup-copy';
 import { CardHead, CardHeading, CleanupCard } from './cleanup-ui';
@@ -60,14 +62,22 @@ export function FreeQuotaReachedCard({
       <CardHead
         id={headingId}
         title={t('cleanup.quotaReached.title', { used: quota.freeLimit, limit: quota.freeLimit })}
-        body={t('cleanup.quotaReached.body')}
+        body={
+          isKeyless()
+            ? t('selfBuild.limitedBody', { ns: 'common' })
+            : t('cleanup.quotaReached.body')
+        }
       />
       <DailyQuotaBar quota={quota} />
       <div className="flex flex-col gap-2">
-        <WrapButton type="button" size="lg" onClick={onUpgrade} className="w-full">
-          <Sparkles aria-hidden="true" />
-          {t('cleanup.quotaReached.continueToday')}
-        </WrapButton>
+        {isKeyless() ? (
+          <OfficialVersionLink className="w-full" />
+        ) : (
+          <WrapButton type="button" size="lg" onClick={onUpgrade} className="w-full">
+            <Sparkles aria-hidden="true" />
+            {t('cleanup.quotaReached.continueToday')}
+          </WrapButton>
+        )}
         <WrapButton
           type="button"
           variant="ghost"

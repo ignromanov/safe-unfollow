@@ -1,6 +1,8 @@
 import { Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import { isKeyless } from '@/lib/pro/edition';
+
 export interface ExportScopeBarProps {
   /** Rows the file holds: the free sample, or every row once unlocked. */
   rows: number;
@@ -36,7 +38,8 @@ export function ExportScopeBar({ rows, total, isPro }: ExportScopeBarProps) {
           {t('export.scope.inFile', { rows: format(rows), total: format(total) })}
         </span>
         <span className="text-xs text-muted-foreground">
-          {isPro ? t('export.scope.pro') : t('export.scope.free')}
+          {/* An own build hands over the whole file without Pro, so it names no tier. */}
+          {isPro ? !isKeyless() && t('export.scope.pro') : t('export.scope.free')}
         </span>
       </p>
 

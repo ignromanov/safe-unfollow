@@ -193,5 +193,14 @@
   },
   "a11y": {
     "opensInNewTab": "wird in einem neuen Tab geöffnet"
+  },
+  "selfBuild": {
+    "chip": "Eigener Build",
+    "title": "Dein eigener Build",
+    "body": "In diesem Build ist keine Zahlung eingerichtet, deshalb sind alle Funktionen offen: der vollständige Export und die Aufräumliste ohne Tageslimit. Das gilt nur auf localhost; unter jeder anderen Adresse gelten die kostenlosen Limits.",
+    "officialSite": "Offizielle Website: safeunfollow.app",
+    "limitedTitle": "Eine Kopie ohne Zahlung",
+    "limitedBody": "In dieser Kopie ist keine Zahlung eingerichtet, deshalb gelten die kostenlosen Limits. Die Vollversion findest du auf safeunfollow.app.",
+    "fullVersion": "Vollversion auf safeunfollow.app"
   }
 }

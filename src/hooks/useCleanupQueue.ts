@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { DateZones, RelationshipSkew } from '@/core/types';
+import { useEdition } from '@/hooks/useEdition';
 import { useProExport } from '@/hooks/useProExport';
 import {
   CLEANUP_MARK_STATES,
@@ -419,7 +420,9 @@ export function useCleanupQueue({
   truncatedRelationshipFile,
   dateZones,
 }: UseCleanupQueueOptions): UseCleanupQueueResult {
-  const { isUnlocked: isPro } = useProExport();
+  const { isUnlocked } = useProExport();
+  // An own build on this computer has no daily cap either; the recommended pace stays.
+  const isPro = useEdition() === 'local' || isUnlocked;
   const isActive = enabled && Boolean(fileHash) && typeof indexedDB !== 'undefined';
 
   const [isReady, setIsReady] = useState(false);
@@ -470,7 +473,6 @@ export function useCleanupQueue({
   const visitIdRef = useRef('');
   const flushSeqRef = useRef(0);
   const lastFlushSigRef = useRef<string | null>(null);
-  const startedAtRef = useRef<number>(Date.now());
   const lastHiddenFlushAtRef = useRef<number | null>(null);
   const marksLoadedRef = useRef(false);
   const marksUnavailableRef = useRef(false);
@@ -747,19 +749,19 @@ export function useCleanupQueue({
     // Activity, or a mark held from the last seven days; a bare visit sends nothing.
     if (!hasVisitActivity(counts) && (marks7d === undefined || marks7d === '0')) return;
 
-    if (checkpoint) {
-      const sinceStart = now - startedAtRef.current;
-      const sinceLast =
-        lastHiddenFlushAtRef.current === null ? sinceStart : now - lastHiddenFlushAtRef.current;
-      if (sinceStart < HIDDEN_CHECKPOINT_MS || sinceLast < HIDDEN_CHECKPOINT_MS) {
-        return;
-      }
-      lastHiddenFlushAtRef.current = now;
+    if (
+      checkpoint &&
+      lastHiddenFlushAtRef.current !== null &&
+      now - lastHiddenFlushAtRef.current < HIDDEN_CHECKPOINT_MS
+    ) {
+      return;
     }
 
     const sig = flushSignature(counts, marks7d);
     if (sig === lastFlushSigRef.current) return;
     lastFlushSigRef.current = sig;
+    // Only a send that carried activity starts the minute, so the first marks never wait.
+    if (checkpoint && hasVisitActivity(counts)) lastHiddenFlushAtRef.current = now;
 
     cleanupTelemetry.markSummary(
       { ...counts },
@@ -787,7 +789,6 @@ export function useCleanupQueue({
     visitIdRef.current = currentFilterSessionId();
     flushSeqRef.current = 0;
     lastFlushSigRef.current = null;
-    startedAtRef.current = Date.now();
     lastHiddenFlushAtRef.current = null;
     paceShownRef.current = false;
 

@@ -6,6 +6,7 @@ import type { BadgeKey } from '@/core/types';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { Button } from '@/components/ui/button';
 import { useAdViewability } from '@/hooks/useAdViewability';
+import { useEdition } from '@/hooks/useEdition';
 import { useProExport } from '@/hooks/useProExport';
 import { registerExportOpener } from '@/lib/export/export-opener';
 import {
@@ -68,7 +69,11 @@ export function ResultsExportControls({
   blocked = false,
 }: ResultsExportControlsProps) {
   const { t } = useTranslation('results');
-  const { isEnabled, isUnlocked } = useProExport();
+  const edition = useEdition();
+  const pro = useProExport();
+  // A build without keys exports too: the whole file on this computer, the free sample elsewhere.
+  const isEnabled = pro.isEnabled || edition !== 'sold';
+  const isUnlocked = pro.isUnlocked || edition === 'local';
   const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
   const [hasError, setHasError] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);

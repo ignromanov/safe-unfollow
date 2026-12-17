@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useState, useSyncExternalStore } from 'react
 
 import { ProSheet, type ManualEntryState } from '@/components/pro/ProSheet';
 import { ProStatusDialog } from '@/components/pro/ProStatusDialog';
+import { SelfBuildDialog } from '@/components/pro/SelfBuildDialog';
 import {
   getServerExportOpenerSnapshot,
   hasExportOpener,
@@ -10,6 +11,7 @@ import {
 } from '@/lib/export/export-opener';
 import { forgetExportModal } from '@/lib/export/export-resume';
 import { isProActive } from '@/lib/export/unlock';
+import { isKeyless } from '@/lib/pro/edition';
 import { pageOf } from '@/lib/pro/pro-page';
 import type { ProSheetRequest } from '@/lib/pro/pro-sheet-opener';
 import { analytics } from '@/lib/stats';
@@ -64,6 +66,9 @@ export function ProFlows({ request, onDone }: ProFlowsProps) {
       () => setManualEntry('failed')
     );
   };
+
+  // Nothing can be bought or activated here, whichever button asked.
+  if (isKeyless()) return <SelfBuildDialog onOpenChange={close} />;
 
   if (view === 'license') {
     return (

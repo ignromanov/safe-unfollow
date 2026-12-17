@@ -138,12 +138,20 @@ const ALLOWED_EVENT_PROPERTIES: Record<AnalyticsEventName, readonly string[]> = 
   [AnalyticsEvents.EXPORT_CLICK]: ['is_unlocked'],
   [AnalyticsEvents.FREE_EXPORT_DOWNLOAD]: ['capped', 'export_format'],
   [AnalyticsEvents.PAYWALL_VIEW]: ['locale', 'source', 'row_count', 'after_save'],
-  [AnalyticsEvents.PAYWALL_DISMISS]: ['locale', 'source', 'row_count', 'after_save'],
+  [AnalyticsEvents.PAYWALL_DISMISS]: [
+    'locale',
+    'source',
+    'plan',
+    'open_for',
+    'row_count',
+    'after_save',
+  ],
   [AnalyticsEvents.CHECKOUT_START]: ['locale', 'source', 'plan', 'row_count', 'after_save'],
 
   // v1.8 Pro (design §6.6; velum-cdpo В2)
   [AnalyticsEvents.PRO_HEADER_CLICK]: ['page'],
   [AnalyticsEvents.PRO_FEATURE_INTEREST]: ['feature'],
+  [AnalyticsEvents.PRO_SOON_EXPAND]: ['source'],
   [AnalyticsEvents.PRO_PLAN_SELECT]: ['plan'],
   [AnalyticsEvents.EXPORT_FORMAT_SELECT]: ['export_format', 'unlocked'],
   [AnalyticsEvents.PRO_VISIT]: ['plan', 'days_since_last'],

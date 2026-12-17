@@ -2,6 +2,7 @@ import { BellOff, Check, Eraser, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { ExportSheet } from '@/components/export/ExportSheet';
+import { OfficialVersionLink } from '@/components/pro/OfficialVersionLink';
 import { WrapButton } from '@/components/ui/wrap-button';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import type {
@@ -12,6 +13,7 @@ import type {
 import { instagramActionsFor } from '@/lib/cleanup/actions';
 import type { CleanupMarkState } from '@/lib/cleanup/marks-db';
 import { isQuotaAction, type DailyQuotaSnapshot } from '@/lib/cleanup/quota';
+import { isKeyless } from '@/lib/pro/edition';
 import { cn } from '@/lib/utils';
 
 import {
@@ -144,7 +146,8 @@ export function CleanupReturnSheet({
           {saveFailed && <SaveFailedMessage />}
         </div>
 
-        {locked && (
+        {locked && isKeyless() && <OfficialVersionLink className="w-full" />}
+        {locked && !isKeyless() && (
           <WrapButton type="button" size="lg" onClick={onUpgrade} className="w-full">
             <Sparkles aria-hidden="true" />
             {t('cleanup.quotaReached.continueToday')}

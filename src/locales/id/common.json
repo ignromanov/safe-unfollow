@@ -193,5 +193,14 @@
   },
   "a11y": {
     "opensInNewTab": "terbuka di tab baru"
+  },
+  "selfBuild": {
+    "chip": "Build sendiri",
+    "title": "Build Anda sendiri",
+    "body": "Pembayaran tidak diatur di build ini, jadi semua fitur terbuka: ekspor lengkap dan antrean pembersihan tanpa batas harian. Ini hanya berlaku di localhost; di alamat lain, batas gratis berlaku.",
+    "officialSite": "Situs resmi: safeunfollow.app",
+    "limitedTitle": "Salinan tanpa pembayaran",
+    "limitedBody": "Pembayaran tidak diatur di salinan ini, jadi batas gratis berlaku. Versi lengkap ada di safeunfollow.app.",
+    "fullVersion": "Versi lengkap di safeunfollow.app"
   }
 }

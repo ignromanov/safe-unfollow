@@ -8,6 +8,7 @@ import { indexedDBService } from '@/lib/indexeddb/indexeddb-service';
 
 const mocks = vi.hoisted(() => ({
   isUnlocked: false,
+  edition: 'sold' as 'sold' | 'local' | 'limited',
   openProSheet: vi.fn(),
   markSummary: vi.fn(),
   quotaReached: vi.fn(),
@@ -22,6 +23,8 @@ vi.mock('@/hooks/useProExport', () => ({
     resetCheckout: vi.fn(),
   }),
 }));
+
+vi.mock('@/hooks/useEdition', () => ({ useEdition: () => mocks.edition }));
 
 vi.mock('@/lib/pro/pro-sheet-opener', () => ({
   openProSheet: mocks.openProSheet,
@@ -96,6 +99,7 @@ describe('useCleanupQueue', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     mocks.isUnlocked = false;
+    mocks.edition = 'sold';
     localStorage.clear();
     sessionStorage.clear();
     marksDB.close();
@@ -324,6 +328,49 @@ describe('useCleanupQueue', () => {
     });
     expect(result.current.quota.usedToday).toBe(5);
   });
+
+  it.each([
+    ['local', 'applied', 11],
+    ['limited', 'blocked', 10],
+  ] as const)(
+    'in a %s build without keys the eleventh action is %s',
+    async (edition, eleventh, used) => {
+      mocks.edition = edition;
+      const hash = `keyless-${edition}`;
+      await seedTracked(
+        hash,
+        Array.from({ length: 12 }, (_, i) => ({
+          username: `own_${String(i).padStart(2, '0')}`,
+          badges: { following: OLD_FOLLOW_BASE + i * 60, notFollowingBack: true },
+        }))
+      );
+      const { result } = renderHook(() =>
+        useCleanupQueue({
+          fileHash: hash,
+          enabled: true,
+          truncatedRelationshipFile: 'no-skew',
+          dateZones: { following: 'utc' },
+        })
+      );
+      await waitFor(() => expect(result.current.isReady).toBe(true));
+
+      const outcomes: string[] = [];
+      await act(async () => {
+        for (let i = 0; i < 11; i++) {
+          outcomes.push(
+            await result.current.applyAction(
+              `own_${String(i).padStart(2, '0')}`,
+              'unfollowed',
+              'queue'
+            )
+          );
+        }
+      });
+
+      expect(outcomes[10]).toBe(eleventh);
+      expect(result.current.quota.usedToday).toBe(used);
+    }
+  );
 
   it('lets Pro record past 10 and 40, and remembers a confirmation to go past the pace for today', async () => {
     mocks.isUnlocked = true;
@@ -1178,6 +1225,92 @@ describe('useCleanupQueue', () => {
 
       const counts = mocks.markSummary.mock.calls[0]![0];
       expect(counts).toMatchObject({ pacePrompt: 1, paceContinue: 1 });
+    });
+
+    describe('when the tab is hidden', () => {
+      function startClock(): (seconds: number) => void {
+        const start = Date.now();
+        const now = vi.spyOn(Date, 'now').mockReturnValue(start);
+        return seconds => now.mockReturnValue(start + seconds * 1000);
+      }
+
+      const hideAndReturn = (): void => {
+        act(() => {
+          setVisibilityState('hidden');
+          setVisibilityState('visible');
+        });
+      };
+
+      it('sends the first marks at once, then at most once a minute', async () => {
+        await seedTracked('tel-hide-first', NFB);
+        const at = startClock();
+        const { result } = mount('tel-hide-first');
+        await waitFor(() => expect(result.current.isReady).toBe(true));
+
+        await act(async () => {
+          await result.current.applyAction('tel_a', 'kept', 'queue');
+        });
+        at(10);
+        hideAndReturn();
+        expect(mocks.markSummary).toHaveBeenCalledTimes(1);
+        expect(mocks.markSummary.mock.calls[0]![0].kept).toBe(1);
+
+        await act(async () => {
+          await result.current.applyAction('tel_b', 'kept', 'queue');
+        });
+        at(30);
+        hideAndReturn();
+        expect(mocks.markSummary).toHaveBeenCalledTimes(1);
+
+        at(71);
+        hideAndReturn();
+        expect(mocks.markSummary).toHaveBeenCalledTimes(2);
+        expect(mocks.markSummary.mock.calls[1]![0].kept).toBe(2);
+        expect(mocks.markSummary.mock.calls[1]![2]).toBe(1);
+      });
+
+      it('does not let a send without activity delay the first marks', async () => {
+        await seedTracked('tel-hide-returning', NFB);
+        await markDaysAgo(3);
+        const at = startClock();
+        const { result } = mount('tel-hide-returning');
+        await waitFor(() => expect(result.current.isReady).toBe(true));
+
+        at(5);
+        hideAndReturn();
+        expect(mocks.markSummary).toHaveBeenCalledTimes(1);
+
+        await act(async () => {
+          await result.current.applyAction('tel_a', 'kept', 'queue');
+        });
+        at(20);
+        hideAndReturn();
+        expect(mocks.markSummary).toHaveBeenCalledTimes(2);
+        expect(mocks.markSummary.mock.calls[1]![0].kept).toBe(1);
+      });
+
+      it('does not restart the minute when there was nothing new to send', async () => {
+        await seedTracked('tel-hide-unchanged', NFB);
+        const at = startClock();
+        const { result } = mount('tel-hide-unchanged');
+        await waitFor(() => expect(result.current.isReady).toBe(true));
+
+        await act(async () => {
+          await result.current.applyAction('tel_a', 'kept', 'queue');
+        });
+        at(10);
+        hideAndReturn();
+        at(75);
+        hideAndReturn();
+        expect(mocks.markSummary).toHaveBeenCalledTimes(1);
+
+        await act(async () => {
+          await result.current.applyAction('tel_b', 'kept', 'queue');
+        });
+        at(90);
+        hideAndReturn();
+        expect(mocks.markSummary).toHaveBeenCalledTimes(2);
+      });
     });
   });
 });

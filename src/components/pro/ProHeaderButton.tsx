@@ -2,8 +2,11 @@ import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { isExportFeatureEnabled, isProActive, subscribeUnlock } from '@/lib/export/unlock';
+import { isKeyless } from '@/lib/pro/edition';
 import { warmProFlows } from '@/lib/pro/pro-flows-loader';
 import { openProSheet, openProStatus } from '@/lib/pro/pro-sheet-opener';
+
+import { SelfBuildChip } from './SelfBuildChip';
 
 // Unknown until the browser reads the stored license: prerendered and on the
 // hydration frame the chip is busy, neither sold nor owned.
@@ -15,8 +18,8 @@ const getServerSnapshot = (): boolean | null => null;
  * A Pro owner sees the filled chip (ProChip Yours: the word stays "Pro", the
  * state is the fill and the filled spark, and the accessible name says it) and
  * gets the status dialog, never the sale.
- * Absent when checkout is not configured, a build-time constant, so the
- * prerender and the hydrated tree agree.
+ * Not drawn when checkout is not configured, a build-time constant, so the prerender and
+ * the hydrated tree agree; a build without keys puts its own mark here.
  */
 export function ProHeaderButton() {
   const { t } = useTranslation('common');
@@ -26,6 +29,7 @@ export function ProHeaderButton() {
     getServerSnapshot
   );
 
+  if (isKeyless()) return <SelfBuildChip />;
   if (!isExportFeatureEnabled()) return null;
 
   // ProChip (design system): a 36px pill inside a 44px hit area. Available is a

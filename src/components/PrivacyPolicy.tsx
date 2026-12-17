@@ -29,7 +29,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
           </div>
           <h1 className="text-4xl md:text-5xl font-display font-bold">Privacy Policy</h1>
         </div>
-        <p className="text-muted-foreground text-lg">Last updated: December 15, 2026</p>
+        <p className="text-muted-foreground text-lg">Last updated: December 17, 2026</p>
       </header>
 
       {/* Content */}
@@ -147,12 +147,13 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             </li>
             <li>
               <strong className="text-foreground">Pro and purchases:</strong> when the Pro screen is
-              opened and from where, which pass and which export format you choose, when you start a
-              payment, and whether this browser has Pro. While Pro is active, one event per visit
-              says which pass you hold and roughly how long it has been since your last visit (a
-              range such as "2–3 days"). Your browser works this out from a date it keeps only on
-              your device (section 2.2). Your license key, activation id, purchase date and email
-              address are never sent to analytics.
+              opened and from where, roughly how long it stays open (a range such as "3–9 seconds")
+              and which pass is selected when you close it, which pass and which export format you
+              choose, when you start a payment, and whether this browser has Pro. While Pro is
+              active, one event per visit says which pass you hold and roughly how long it has been
+              since your last visit (a range such as "2–3 days"). Your browser works this out from a
+              date it keeps only on your device (section 2.2). Your license key, activation id,
+              purchase date and email address are never sent to analytics.
             </li>
             <li>
               <strong className="text-foreground">Errors and speed:</strong> the type of an error if

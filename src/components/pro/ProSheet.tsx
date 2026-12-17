@@ -97,10 +97,14 @@ export function ProSheet({
   // One view per opening: ProSheetMount keys each request, so a new opening is
   // a new mount and re-renders of this one do not count again.
   const viewedRef = useRef(false);
+  const openedAtRef = useRef(0);
+  // Here and not in ProSoonList: the list unmounts while checkout opens.
+  const soonOpenedRef = useRef(false);
 
   useEffect(() => {
     if (!open || viewedRef.current) return;
     viewedRef.current = true;
+    openedAtRef.current = performance.now();
     proTelemetry.paywallView(i18n.language, source, rowCount, afterSave);
   }, [open, i18n.language, source, rowCount, afterSave]);
 
@@ -108,7 +112,8 @@ export function ProSheet({
   // navigates away and key entry calls onManualEntry, so neither is a dismissal.
   const handleOpenChange = (next: boolean): void => {
     if (!next) {
-      proTelemetry.paywallDismiss(i18n.language, source, rowCount, afterSave);
+      const openMs = performance.now() - openedAtRef.current;
+      proTelemetry.paywallDismiss(i18n.language, source, plan, openMs, rowCount, afterSave);
       resetCheckout();
     }
     onOpenChange(next);
@@ -121,6 +126,12 @@ export function ProSheet({
     }
     setExpanded(feature);
     proTelemetry.featureInterest(feature);
+  };
+
+  const countSoonOpen = (): void => {
+    if (soonOpenedRef.current) return;
+    soonOpenedRef.current = true;
+    proTelemetry.soonExpand(source);
   };
 
   const choosePlan = (next: PassPlan): void => {
@@ -169,7 +180,7 @@ export function ProSheet({
         ) : (
           <>
             <ProBenefitRows source={source} rowCount={rowCount} dailyLimit={effectiveDailyLimit} />
-            <ProSoonList expanded={expanded} onToggle={toggleSoon} />
+            <ProSoonList expanded={expanded} onToggle={toggleSoon} onOpen={countSoonOpen} />
             <ProPassPicker plan={plan} onChange={choosePlan} />
             {/* Terms and currency as one caption under the passes they qualify. */}
             <p className="text-center text-xs leading-snug text-muted-foreground">
