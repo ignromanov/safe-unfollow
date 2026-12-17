@@ -1226,5 +1226,91 @@ describe('useCleanupQueue', () => {
       const counts = mocks.markSummary.mock.calls[0]![0];
       expect(counts).toMatchObject({ pacePrompt: 1, paceContinue: 1 });
     });
+
+    describe('when the tab is hidden', () => {
+      function startClock(): (seconds: number) => void {
+        const start = Date.now();
+        const now = vi.spyOn(Date, 'now').mockReturnValue(start);
+        return seconds => now.mockReturnValue(start + seconds * 1000);
+      }
+
+      const hideAndReturn = (): void => {
+        act(() => {
+          setVisibilityState('hidden');
+          setVisibilityState('visible');
+        });
+      };
+
+      it('sends the first marks at once, then at most once a minute', async () => {
+        await seedTracked('tel-hide-first', NFB);
+        const at = startClock();
+        const { result } = mount('tel-hide-first');
+        await waitFor(() => expect(result.current.isReady).toBe(true));
+
+        await act(async () => {
+          await result.current.applyAction('tel_a', 'kept', 'queue');
+        });
+        at(10);
+        hideAndReturn();
+        expect(mocks.markSummary).toHaveBeenCalledTimes(1);
+        expect(mocks.markSummary.mock.calls[0]![0].kept).toBe(1);
+
+        await act(async () => {
+          await result.current.applyAction('tel_b', 'kept', 'queue');
+        });
+        at(30);
+        hideAndReturn();
+        expect(mocks.markSummary).toHaveBeenCalledTimes(1);
+
+        at(71);
+        hideAndReturn();
+        expect(mocks.markSummary).toHaveBeenCalledTimes(2);
+        expect(mocks.markSummary.mock.calls[1]![0].kept).toBe(2);
+        expect(mocks.markSummary.mock.calls[1]![2]).toBe(1);
+      });
+
+      it('does not let a send without activity delay the first marks', async () => {
+        await seedTracked('tel-hide-returning', NFB);
+        await markDaysAgo(3);
+        const at = startClock();
+        const { result } = mount('tel-hide-returning');
+        await waitFor(() => expect(result.current.isReady).toBe(true));
+
+        at(5);
+        hideAndReturn();
+        expect(mocks.markSummary).toHaveBeenCalledTimes(1);
+
+        await act(async () => {
+          await result.current.applyAction('tel_a', 'kept', 'queue');
+        });
+        at(20);
+        hideAndReturn();
+        expect(mocks.markSummary).toHaveBeenCalledTimes(2);
+        expect(mocks.markSummary.mock.calls[1]![0].kept).toBe(1);
+      });
+
+      it('does not restart the minute when there was nothing new to send', async () => {
+        await seedTracked('tel-hide-unchanged', NFB);
+        const at = startClock();
+        const { result } = mount('tel-hide-unchanged');
+        await waitFor(() => expect(result.current.isReady).toBe(true));
+
+        await act(async () => {
+          await result.current.applyAction('tel_a', 'kept', 'queue');
+        });
+        at(10);
+        hideAndReturn();
+        at(75);
+        hideAndReturn();
+        expect(mocks.markSummary).toHaveBeenCalledTimes(1);
+
+        await act(async () => {
+          await result.current.applyAction('tel_b', 'kept', 'queue');
+        });
+        at(90);
+        hideAndReturn();
+        expect(mocks.markSummary).toHaveBeenCalledTimes(2);
+      });
+    });
   });
 });
