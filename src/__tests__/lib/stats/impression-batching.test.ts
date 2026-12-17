@@ -118,11 +118,13 @@ describe('promo impression batching', () => {
     // checkout_start is gated on, and the ratio between them divides one
     // population rather than two.
     it('puts the dismiss on the same path as the view it is divided by', () => {
-      proTelemetry.paywallDismiss('en', 'export', 42);
+      proTelemetry.paywallDismiss('en', 'export', 'year', 1_000, 42);
 
       expect(enqueueEvent).toHaveBeenCalledWith('paywall_dismiss', {
         locale: 'en',
         source: 'export',
+        plan: 'year',
+        open_for: '0-2',
         row_count: 42,
       });
       expect(trackEvent).not.toHaveBeenCalled();

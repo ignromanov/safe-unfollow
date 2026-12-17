@@ -267,6 +267,8 @@ describe('ProSheet', () => {
     expect(vi.mocked(proTelemetry.paywallDismiss)).toHaveBeenCalledWith(
       'en',
       'export',
+      'year',
+      expect.any(Number),
       42,
       undefined
     );
@@ -282,7 +284,36 @@ describe('ProSheet', () => {
     await user.click(screen.getByRole('button', { name: S.close }));
 
     expect(vi.mocked(proTelemetry.paywallView)).toHaveBeenCalledWith('en', 'export', 42, true);
-    expect(vi.mocked(proTelemetry.paywallDismiss)).toHaveBeenCalledWith('en', 'export', 42, true);
+    expect(vi.mocked(proTelemetry.paywallDismiss)).toHaveBeenCalledWith(
+      'en',
+      'export',
+      'year',
+      expect.any(Number),
+      42,
+      true
+    );
+  });
+
+  it('reports the pass selected at closing and the time since the sheet opened', async () => {
+    const user = userEvent.setup();
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1_000);
+    try {
+      renderSheet({ source: 'quota' });
+      await user.click(screen.getByRole('radio', { name: new RegExp(S.plan.month) }));
+      now.mockReturnValue(5_200);
+      await user.click(screen.getByRole('button', { name: S.close }));
+    } finally {
+      now.mockRestore();
+    }
+
+    expect(vi.mocked(proTelemetry.paywallDismiss)).toHaveBeenCalledExactlyOnceWith(
+      'en',
+      'quota',
+      'month',
+      4_200,
+      undefined,
+      undefined
+    );
   });
 
   // Without it the receipt button's views could be counted and its payments could not.
