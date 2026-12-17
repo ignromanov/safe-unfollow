@@ -452,19 +452,21 @@ describe('Pro sheet funnel sources', () => {
     });
 
     proTelemetry.paywallView('en', 'ads', 42);
-    proTelemetry.paywallDismiss('en', 'expired', 42);
+    proTelemetry.paywallDismiss('en', 'expired', 'year', 1_000, 42);
 
     expect(enqueueEvent).toHaveBeenCalledWith('paywall_view', { locale: 'en', source: 'ads' });
     expect(enqueueEvent).toHaveBeenCalledWith('paywall_dismiss', {
       locale: 'en',
       source: 'expired',
+      plan: 'year',
+      open_for: '0-2',
     });
   });
 
   // Absent on every other way in, so the source = export series stays comparable.
   it('marks only the opening from the free receipt, on the view and the dismissal', () => {
     proTelemetry.paywallView('en', 'export', 42, true);
-    proTelemetry.paywallDismiss('en', 'export', 42, true);
+    proTelemetry.paywallDismiss('en', 'export', 'year', 1_000, 42, true);
     proTelemetry.paywallView('en', 'export', 42);
 
     expect(enqueueEvent).toHaveBeenNthCalledWith(1, 'paywall_view', {
@@ -476,6 +478,8 @@ describe('Pro sheet funnel sources', () => {
     expect(enqueueEvent).toHaveBeenNthCalledWith(2, 'paywall_dismiss', {
       locale: 'en',
       source: 'export',
+      plan: 'year',
+      open_for: '0-2',
       row_count: 42,
       after_save: true,
     });
@@ -489,10 +493,10 @@ describe('Pro sheet funnel sources', () => {
   // Only the literal true marks the receipt; false and undefined add no key at all.
   it('never sends after_save unless it is true', () => {
     proTelemetry.paywallView('en', 'export', 42, false as never);
-    proTelemetry.paywallDismiss('en', 'export', 42, false as never);
+    proTelemetry.paywallDismiss('en', 'export', 'year', 1_000, 42, false as never);
     proTelemetry.checkoutStart('en', 'export', 'month', 42, false as never);
     proTelemetry.paywallView('en', 'export', 42, undefined);
-    proTelemetry.paywallDismiss('en', 'export', 42, undefined);
+    proTelemetry.paywallDismiss('en', 'export', 'year', 1_000, 42, undefined);
     proTelemetry.checkoutStart('en', 'export', 'month', 42, undefined);
 
     for (const call of [...enqueueEvent.mock.calls, ...trackNavigating.mock.calls]) {
@@ -502,12 +506,33 @@ describe('Pro sheet funnel sources', () => {
     expect(trackNavigating).toHaveBeenCalledTimes(2);
   });
 
-  it('sends paywall_dismiss with the same dimensions as the view', () => {
-    proTelemetry.paywallDismiss('id', 'export', 8930);
+  it.each([
+    [0, '0-2'],
+    [2_900, '0-2'],
+    [3_000, '3-9'],
+    [9_999, '3-9'],
+    [10_000, '10-29'],
+    [29_999, '10-29'],
+    [30_000, '30+'],
+  ])('sends %i ms open as the range %s, never the number', (openMs, range) => {
+    proTelemetry.paywallDismiss('en', 'quota', 'month', openMs);
+
+    expect(enqueueEvent).toHaveBeenCalledWith('paywall_dismiss', {
+      locale: 'en',
+      source: 'quota',
+      plan: 'month',
+      open_for: range,
+    });
+  });
+
+  it('sends paywall_dismiss with the dimensions of the view, the pass and the time open', () => {
+    proTelemetry.paywallDismiss('id', 'export', 'year', 1_000, 8930);
 
     expect(enqueueEvent).toHaveBeenCalledWith('paywall_dismiss', {
       locale: 'id',
       source: 'export',
+      plan: 'year',
+      open_for: '0-2',
       row_count: 8930,
     });
   });

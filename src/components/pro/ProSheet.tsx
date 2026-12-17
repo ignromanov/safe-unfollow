@@ -97,12 +97,14 @@ export function ProSheet({
   // One view per opening: ProSheetMount keys each request, so a new opening is
   // a new mount and re-renders of this one do not count again.
   const viewedRef = useRef(false);
+  const openedAtRef = useRef(0);
   // Here and not in ProSoonList: the list unmounts while checkout opens.
   const soonOpenedRef = useRef(false);
 
   useEffect(() => {
     if (!open || viewedRef.current) return;
     viewedRef.current = true;
+    openedAtRef.current = performance.now();
     proTelemetry.paywallView(i18n.language, source, rowCount, afterSave);
   }, [open, i18n.language, source, rowCount, afterSave]);
 
@@ -110,7 +112,8 @@ export function ProSheet({
   // navigates away and key entry calls onManualEntry, so neither is a dismissal.
   const handleOpenChange = (next: boolean): void => {
     if (!next) {
-      proTelemetry.paywallDismiss(i18n.language, source, rowCount, afterSave);
+      const openMs = performance.now() - openedAtRef.current;
+      proTelemetry.paywallDismiss(i18n.language, source, plan, openMs, rowCount, afterSave);
       resetCheckout();
     }
     onOpenChange(next);

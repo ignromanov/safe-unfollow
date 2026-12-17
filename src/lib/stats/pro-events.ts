@@ -14,6 +14,16 @@ export type SoonFeature = (typeof SOON_FEATURES)[number];
 /** Calendar days since the previous Pro visit, bucketed in the browser. */
 export type DaysBucket = '0' | '1' | '2-3' | '4-7' | '8-14' | '15-30' | '30+';
 
+/** Whole seconds the Pro sheet stayed open, rounded down, bucketed in the browser. */
+type OpenForBucket = '0-2' | '3-9' | '10-29' | '30+';
+
+function openForBucket(openMs: number): OpenForBucket {
+  if (openMs < 3_000) return '0-2';
+  if (openMs < 10_000) return '3-9';
+  if (openMs < 30_000) return '10-29';
+  return '30+';
+}
+
 /**
  * v1.8 Pro emitters that only lazy chunks call (the Pro sheet, the format
  * chooser, the daily check). Deliberately NOT on `analytics` in `events.ts`:
@@ -95,10 +105,22 @@ export const proTelemetry = {
   // event exists to produce.
   // Carries `source` too, or dismissals could not be divided by views per source.
   // `after_save` as on paywall_view, so dismissals divide by views of the same kind.
-  paywallDismiss: (locale: string, source: ProSheetSource, rowCount?: number, afterSave?: true) => {
+  // `open_for` is measured here because batched events share one created_at, so the gap
+  // between view and dismiss cannot be read from the database. `plan` is the pass selected
+  // at closing, the preselected one included. Both absent: an older bundle.
+  paywallDismiss: (
+    locale: string,
+    source: ProSheetSource,
+    plan: PassPlan,
+    openMs: number,
+    rowCount?: number,
+    afterSave?: true
+  ) => {
     enqueueEvent(AnalyticsEvents.PAYWALL_DISMISS, {
       locale,
       source,
+      plan,
+      open_for: openForBucket(openMs),
       // Export path only: the header, the ads link and the lapsed banner open
       // the sheet with no list in hand. Absent, never zero. Inline, because
       // the allowlist gate reads each payload where it is built.
