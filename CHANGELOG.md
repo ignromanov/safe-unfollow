@@ -7,10 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-17
+
+### Added
+
+- **Run your own copy with no keys** (#421). A build without a checkout URL used to have no
+  export button, and its cleanup queue led to a payment that could not open. On localhost
+  such a build now opens every feature and shows an "Own build" mark in the header. At any
+  other address it keeps the free limits and links to safeunfollow.app. Our feedback form is
+  hidden in both. Serve a copy over HTTPS: away from localhost, a browser cannot open an
+  export over plain HTTP.
+
+### Changed
+
+- The Privacy Policy now says that we record roughly how long the Pro screen stays open and
+  which pass is selected when you close it (#423).
+- A live build that sells passes now stops with the name of the missing variable when a
+  pass has no product id. Before, the pay button failed and told you to check your
+  connection (#419).
+
 ### Analytics
 
 - `pro_soon_expand`, sent once when you open the list of upcoming features on the Pro
-  screen, with where the Pro screen was opened from.
+  screen, with where the Pro screen was opened from (#420).
+- `paywall_dismiss`, sent when you close the Pro screen, now also carries how long it was
+  open, as a range in seconds (0-2, 3-9, 10-29 or 30+), and which pass was selected (#423).
+- `cleanup_mark` is now sent as soon as you first leave the tab after marking accounts.
+  Before, nothing was sent that way in the first minute, so short visits could go
+  uncounted. What it contains has not changed (#422).
 
 ## [1.9.0] - 2026-12-15
 
