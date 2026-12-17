@@ -3,7 +3,7 @@ layout: default
 title: "SafeUnfollow Roadmap: Planned Features"
 description: 'What SafeUnfollow does today and what is planned next: comparing two exports over time, more parsed lists, and export options.'
 permalink: /roadmap/
-last_updated: 2026-12-15
+last_updated: 2026-12-17
 ---
 
 # Roadmap
@@ -134,6 +134,10 @@ each third party does and does not receive.
 
 Every version since v1.6.0 is also archived on Zenodo, under the concept DOI
 [10.5281/zenodo.22663615](https://doi.org/10.5281/zenodo.22663615).
+
+### v1.9.1 (December 17, 2026)
+- **Run your own copy** — The open-source build now works with no keys: on localhost every feature is open, and at any other address it keeps the free limits and links to safeunfollow.app
+- **Privacy Policy** — Says that we record roughly how long the Pro screen stays open and which pass is selected when you close it
 
 ### v1.9.0 (December 15, 2026)
 - **Cleanup queue** — Work through "Not following back" one account at a time, oldest follow first; your marks stay in your browser, you unfollow in Instagram yourself, and 10 actions a day are free
