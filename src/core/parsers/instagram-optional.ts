@@ -32,6 +32,7 @@ export interface OptionalFileResult {
    * number that can, and the entry-level diagnostics build on it.
    */
   unresolvedEntries: number;
+  rawCount: number;
 }
 
 export interface OptionalFilesParsed {
@@ -103,7 +104,14 @@ function toOptionalFileResult(
   usernameLabel: string | null
 ): OptionalFileResult {
   if (!file.found) {
-    return { map: new Map(), found: false, count: 0, formatValid: true, unresolvedEntries: 0 };
+    return {
+      map: new Map(),
+      found: false,
+      count: 0,
+      formatValid: true,
+      unresolvedEntries: 0,
+      rawCount: 0,
+    };
   }
 
   if (file.entries === null) {
@@ -114,6 +122,7 @@ function toOptionalFileResult(
       count: 0,
       formatValid: false,
       unresolvedEntries: 0,
+      rawCount: 0,
     };
   }
 
@@ -127,6 +136,7 @@ function toOptionalFileResult(
     count: map.size,
     formatValid: true,
     unresolvedEntries: resolved.unresolved,
+    rawCount: file.entries.length,
   };
 }
 
@@ -198,6 +208,7 @@ export async function parseOptionalFiles(
     count: 0,
     formatValid: true,
     unresolvedEntries: 0,
+    rawCount: 0,
   };
   const pendingResult = optionalResults[0] ?? emptyResult;
   const restrictedResult = optionalResults[1] ?? emptyResult;
@@ -267,7 +278,12 @@ export async function parseOptionalFiles(
     if (result.unresolvedEntries > 0 && spec.entryDriftCode) {
       warnings.push({
         code: spec.entryDriftCode,
-        message: describeUnreadableEntries(spec.name, result.unresolvedEntries, result.count),
+        message: describeUnreadableEntries(
+          spec.name,
+          result.unresolvedEntries,
+          result.count,
+          result.rawCount
+        ),
         severity: 'warning',
         fix: UNREADABLE_ENTRIES_FIX,
       });

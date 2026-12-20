@@ -529,4 +529,15 @@ describe('parseOptionalFiles labelResolutionMode (GH#21 Task 5)', () => {
     const result = await parseOptionalFiles([], reader);
     expect(result.labelResolutionMode).toBe('fast-path');
   });
+
+  it('reports the raw entry total when duplicates precede an unreadable record (GH#42)', async () => {
+    const closeFriendsFile = FILE_SPECS[4]!.fileNames[0]!;
+    const reader = makeReader(
+      [makeEntry('alice'), makeEntry('alice'), makeEntry('bob'), { media_list_data: [] }],
+      closeFriendsFile
+    );
+    const result = await parseOptionalFiles([], reader);
+    const warning = result.warnings.find(w => w.code === 'UNRESOLVED_ENTRIES_CLOSE_FRIENDS');
+    expect(warning?.message).toContain('1 record of 4 could not be read');
+  });
 });
