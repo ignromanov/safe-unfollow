@@ -20,6 +20,7 @@ import { CacheManager } from './cache-manager';
 import { buildDateColumn, forEachDateInRange, type DateColumn } from './date-column';
 import {
   ALL_BADGES,
+  CACHE_CONFIG,
   DB_CONFIG,
   STORES,
   STORE_CONFIGS,
@@ -536,6 +537,21 @@ export class IndexedDBService {
   async getAllFiles(): Promise<FileMetadataRecord[]> {
     const db = await this.init();
     return fileStore.getAllFiles(db);
+  }
+
+  /**
+   * Evict files whose `lastAccessed` is past the cache TTL (including orphaned
+   * `accountsComplete: false` records hidden by `getFileMetadata` and records
+   * with invalid/NaN timestamps).
+   */
+  async evictExpiredFiles(now: number = Date.now()): Promise<number> {
+    const files = await this.getAllFiles();
+    const maxAge = CACHE_CONFIG.FILE_CACHE_DAYS * 24 * 60 * 60 * 1000;
+    const expired = files.filter(file => !(now - file.lastAccessed <= maxAge));
+    for (const file of expired) {
+      await this.clearFile(file.fileHash);
+    }
+    return expired.length;
   }
 }
 
