@@ -12,7 +12,7 @@
   },
   "guide": {
     "title": "Seni takipten çıkanları gör",
-    "lead": "Instagram'dan tek bir dosya gerekiyor. Şifreni asla istemeyiz.",
+    "lead": "Yaklaşık 2 dakika. Şifreni asla istemeyiz.",
     "steps": {
       "openExport": {
         "app": "Profil › ☰ › Meta Hesabı (veya Hesaplar Merkezi) › Bilgilerin ve izinlerin › Bilgilerini dışa aktar",
@@ -27,13 +27,22 @@
       "label": "Tarih aralığı",
       "from": "Son bir yıl",
       "to": "Tüm zamanlar",
-      "rest": "Geri kalanına dokunma."
+      "rest": "Sadece bunu değiştir. Gerisine dokunma."
     },
-    "screenshot": "Ekran görüntüsü al: bu adımlar Instagram'da görünmez. Sonra dosyayı safeunfollow.app adresine yükle",
+    "screenshot": "Ekran görüntüsü al: Instagram'da bunu görmezsin",
     "privacy": "Arşiv yalnızca senin tarayıcında okunur. Bize içindeki takipçi listeleri gerekiyor; mesajlarını ve fotoğraflarını açmayız.",
     "openInstagram": "Instagram'ı aç",
     "openMeta": "Meta sayfasını aç",
-    "openInBrowser": "Uygulama yok mu? Tarayıcıda aç",
-    "alreadyRequested": "Dosyayı zaten istedim"
+    "openInBrowser": "Uygulama yok mu? Tarayıcı",
+    "alreadyRequested": "Dosyayı zaten istedim",
+    "path": {
+      "profile": "Profil",
+      "account": "Meta Hesabı",
+      "accountAlt": "veya Hesaplar Merkezi",
+      "info": "Bilgilerin ve izinlerin",
+      "export": "Bilgilerini dışa aktar"
+    },
+    "finish": "Dosyayı <strong>safeunfollow.app</strong> adresine yükle",
+    "finishTime": "Instagram dakikalar ya da saatler içinde hazırlar"
   }
 }

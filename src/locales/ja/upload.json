@@ -187,12 +187,12 @@
   "request": {
     "title": "Instagramがファイルを準備しています",
     "titleReturned": "ファイルはもうダウンロードできますか？",
-    "duration": "通常は数分から数時間かかります。",
+    "duration": "通常は数分から数時間かかります。ファイルは4日間保存されます。",
     "where": "ファイルは同じ場所に表示されます：あなたの情報をエクスポート › 利用可能なダウンロード › ダウンロード、続けてもう一度「ダウンロード」。4日間保存されます。",
-    "password": "ダウンロードの前に、Instagramからパスワードの入力を求められます。これはInstagram側の確認で、当サイトがパスワードを見ることはありません。",
+    "password": "Instagramからパスワードを求められますが、当サイトがそれを見ることはありません。空のタブが開くことがありますが、問題ありません。",
     "email": "メールも届きますが、待つ必要はありません。",
     "phone": "スマートフォンでもできます。ダウンロードすると空のタブが開きます。ZIPを「ファイル」に保存して safeunfollow.app に戻ってください",
-    "findFile": "iPhoneでZIPが見つからないときは、「ファイル」アプリで ブラウズ › このiPhone内 を開きます。Chromeは「ダウンロード」ではなく「Chrome」フォルダに保存します。",
+    "findFile": "「ファイル」アプリで ブラウズ › このiPhone内 を開きます。Chromeは「ダウンロード」ではなく「Chrome」フォルダに保存します。",
     "sendLink": "自分にリンクを送る",
     "linkCopied": "リンクをコピーしました",
     "upload": "取得済みのファイルをアップロード",
@@ -200,6 +200,15 @@
     "remind": "1時間後にリマインド",
     "reminderTitle": "Instagramのファイルの準備ができたか確認",
     "reminderDetails": "あなたの情報をエクスポート › 利用可能なダウンロード › ダウンロード。そのあとZIPを safeunfollow.app にアップロード",
-    "hide": "非表示にする"
+    "hide": "非表示にする",
+    "returnedNote": "Instagramでの保存期間は4日間です",
+    "samePlace": "先ほどと同じ場所です：",
+    "availableDownloads": "利用可能なダウンロード",
+    "download": "ダウンロード",
+    "downloadAgain": "もう一度「ダウンロード」",
+    "saveZip": "ZIPを「ファイル」に保存して、ここにアップロード",
+    "uploadZip": "ZIPをここにアップロード",
+    "uploadReturned": "ファイルをアップロード",
+    "findFileToggle": "iPhoneでZIPが見つかりませんか？"
   }
 }

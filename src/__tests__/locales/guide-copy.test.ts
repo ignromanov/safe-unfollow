@@ -159,7 +159,7 @@ describe('the one-screen guide copy', () => {
   it.each(SUPPORTED_LANGUAGES)(
     'keeps our address on the screens people leave from in %s',
     language => {
-      expect(bundle(language, 'wizard').guide.screenshot).toContain('safeunfollow.app');
+      expect(bundle(language, 'wizard').guide.finish).toContain('safeunfollow.app');
       expect(bundle(language, 'upload').request.phone).toContain('safeunfollow.app');
       expect(bundle(language, 'upload').request.reminderDetails).toContain('safeunfollow.app');
     }

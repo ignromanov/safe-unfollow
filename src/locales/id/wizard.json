@@ -12,7 +12,7 @@
   },
   "guide": {
     "title": "Lihat siapa yang unfollow Anda",
-    "lead": "Anda hanya perlu satu file dari Instagram. Kami tidak pernah meminta kata sandi Anda.",
+    "lead": "Sekitar 2 menit. Kami tidak pernah meminta kata sandi.",
     "steps": {
       "openExport": {
         "app": "Profil › ☰ › Akun Meta (atau Pusat Akun) › Informasi dan izin Anda › Ekspor informasi Anda",
@@ -27,13 +27,22 @@
       "label": "Rentang tanggal",
       "from": "Setahun terakhir",
       "to": "Sepanjang waktu",
-      "rest": "Biarkan yang lain apa adanya."
+      "rest": "Ubah ini saja. Biarkan yang lain."
     },
-    "screenshot": "Ambil screenshot: langkah ini tidak terlihat di Instagram. Setelah itu, unggah filenya di safeunfollow.app",
+    "screenshot": "Ambil screenshot: ini tidak terlihat di Instagram",
     "privacy": "Arsip hanya dibaca di browser Anda. Kami perlu daftar pengikut dan daftar yang Anda ikuti di dalamnya; pesan dan foto Anda tidak kami buka.",
     "openInstagram": "Buka Instagram",
     "openMeta": "Buka halaman Meta",
-    "openInBrowser": "Tidak punya aplikasinya? Buka di browser",
-    "alreadyRequested": "Saya sudah meminta filenya"
+    "openInBrowser": "Tanpa aplikasi? Di browser",
+    "alreadyRequested": "File sudah diminta",
+    "path": {
+      "profile": "Profil",
+      "account": "Akun Meta",
+      "accountAlt": "atau Pusat Akun",
+      "info": "Informasi dan izin Anda",
+      "export": "Ekspor informasi Anda"
+    },
+    "finish": "Unggah filenya di <strong>safeunfollow.app</strong>",
+    "finishTime": "Instagram menyiapkannya dalam menit hingga jam"
   }
 }

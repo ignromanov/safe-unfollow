@@ -12,7 +12,7 @@
   },
   "guide": {
     "title": "Veja quem deixou de te seguir",
-    "lead": "Você precisa de um arquivo do Instagram. Nunca pedimos sua senha.",
+    "lead": "Cerca de 2 minutos. Nunca pedimos sua senha.",
     "steps": {
       "openExport": {
         "app": "Perfil › ☰ › Conta Meta (ou Central de Contas) › Suas informações e permissões › Exportar suas informações",
@@ -27,13 +27,22 @@
       "label": "Intervalo de datas",
       "from": "Último ano",
       "to": "Desde o início",
-      "rest": "Deixe o resto como está."
+      "rest": "Mude só isto. Deixe o resto como está."
     },
-    "screenshot": "Tire um print: no Instagram você não vê estes passos. Depois envie o arquivo em safeunfollow.app",
+    "screenshot": "Tire um print: no Instagram você não vê isto",
     "privacy": "O arquivo é lido só no seu navegador. Dele, precisamos das listas de seguidores; não abrimos suas mensagens nem suas fotos.",
     "openInstagram": "Abrir o Instagram",
     "openMeta": "Abrir a página da Meta",
-    "openInBrowser": "Não tem o app? Abrir no navegador",
-    "alreadyRequested": "Já pedi o arquivo"
+    "openInBrowser": "Sem o app? No navegador",
+    "alreadyRequested": "Já pedi o arquivo",
+    "path": {
+      "profile": "Perfil",
+      "account": "Conta Meta",
+      "accountAlt": "ou Central de Contas",
+      "info": "Suas informações e permissões",
+      "export": "Exportar suas informações"
+    },
+    "finish": "Envie o arquivo em <strong>safeunfollow.app</strong>",
+    "finishTime": "O Instagram prepara em minutos ou horas"
   }
 }

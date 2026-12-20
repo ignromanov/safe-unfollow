@@ -187,12 +187,12 @@
   "request": {
     "title": "Instagram está preparando tu archivo",
     "titleReturned": "¿Ya está listo tu archivo?",
-    "duration": "Suele tardar entre unos minutos y unas horas.",
+    "duration": "Suele tardar de unos minutos a unas horas. Estará disponible 4 días.",
     "where": "Aparece en el mismo lugar: Exportar tu información › Descargas disponibles › Descargar, y luego Descargar otra vez. Estará disponible 4 días.",
-    "password": "Instagram te pedirá la contraseña antes de la descarga. Es su propia verificación: nosotros nunca vemos tu contraseña.",
+    "password": "Instagram te pide la contraseña; nosotros nunca la vemos. Puede abrirse una pestaña vacía, es normal.",
     "email": "También te llegará un correo, pero no hace falta esperarlo.",
     "phone": "También funciona en el teléfono. La descarga abre una pestaña vacía: guarda el ZIP en Archivos y vuelve a safeunfollow.app",
-    "findFile": "¿No encuentras el ZIP en el iPhone? En Archivos, abre Explorar (o Examinar) › En mi iPhone. Chrome lo guarda en la carpeta Chrome, no en Descargas.",
+    "findFile": "En Archivos, abre Explorar (o Examinar) › En mi iPhone. Chrome lo guarda en la carpeta Chrome, no en Descargas.",
     "sendLink": "Enviarme el enlace",
     "linkCopied": "Enlace copiado",
     "upload": "Ya tengo el archivo: subirlo",
@@ -200,6 +200,15 @@
     "remind": "Recordármelo en una hora",
     "reminderTitle": "Revisar si el archivo de Instagram está listo",
     "reminderDetails": "Exportar tu información › Descargas disponibles › Descargar. Después, subir el ZIP en safeunfollow.app",
-    "hide": "Ocultar"
+    "hide": "Ocultar",
+    "returnedNote": "Instagram lo guarda 4 días",
+    "samePlace": "En el mismo lugar que antes:",
+    "availableDownloads": "Descargas disponibles",
+    "download": "Descargar",
+    "downloadAgain": "Descargar otra vez",
+    "saveZip": "Guarda el ZIP en Archivos y súbelo aquí",
+    "uploadZip": "Sube el ZIP aquí",
+    "uploadReturned": "Subir el archivo",
+    "findFileToggle": "¿No encuentras el ZIP en el iPhone?"
   }
 }

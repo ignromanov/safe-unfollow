@@ -187,12 +187,12 @@
   "request": {
     "title": "O Instagram está preparando seu arquivo",
     "titleReturned": "Seu arquivo já está pronto?",
-    "duration": "Costuma levar de alguns minutos a algumas horas.",
+    "duration": "Costuma levar de alguns minutos a algumas horas. Fica disponível por 4 dias.",
     "where": "Ele aparece no mesmo lugar: Exportar suas informações › Downloads disponíveis › Baixar, e depois Baixar de novo. Fica disponível por 4 dias.",
-    "password": "O Instagram vai pedir sua senha antes do download. É uma verificação dele: nós nunca vemos a senha.",
+    "password": "O Instagram pede sua senha; nós nunca a vemos. Pode abrir uma aba vazia, é normal.",
     "email": "Também chega um e-mail, mas não é preciso esperar por ele.",
     "phone": "Também funciona no celular. O download abre uma aba vazia: salve o ZIP em Arquivos e volte para safeunfollow.app",
-    "findFile": "Não encontra o ZIP no iPhone? No app Arquivos, abra Navegar › No Meu iPhone. O Chrome salva o arquivo na pasta Chrome, não em Downloads.",
+    "findFile": "No app Arquivos, abra Navegar › No Meu iPhone. O Chrome salva o arquivo na pasta Chrome, não em Downloads.",
     "sendLink": "Enviar o link para mim",
     "linkCopied": "Link copiado",
     "upload": "Já tenho o arquivo: enviar",
@@ -200,6 +200,15 @@
     "remind": "Lembrar daqui a uma hora",
     "reminderTitle": "Ver se o arquivo do Instagram está pronto",
     "reminderDetails": "Exportar suas informações › Downloads disponíveis › Baixar. Depois, enviar o ZIP em safeunfollow.app",
-    "hide": "Ocultar"
+    "hide": "Ocultar",
+    "returnedNote": "O Instagram guarda o arquivo por 4 dias",
+    "samePlace": "No mesmo lugar de antes:",
+    "availableDownloads": "Downloads disponíveis",
+    "download": "Baixar",
+    "downloadAgain": "Baixar de novo",
+    "saveZip": "Salve o ZIP em Arquivos e envie aqui",
+    "uploadZip": "Envie o ZIP aqui",
+    "uploadReturned": "Enviar o arquivo",
+    "findFileToggle": "Não encontra o ZIP no iPhone?"
   }
 }

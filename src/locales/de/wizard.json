@@ -12,7 +12,7 @@
   },
   "guide": {
     "title": "Finde heraus, wer dir entfolgt ist",
-    "lead": "Du brauchst eine Datei von Instagram. Nach deinem Passwort fragen wir nie.",
+    "lead": "Etwa 2 Minuten. Nach deinem Passwort fragen wir nie.",
     "steps": {
       "openExport": {
         "app": "Profil › ☰ › Meta-Konto (oder Kontenübersicht) › Deine Informationen und Berechtigungen › Deine Informationen exportieren",
@@ -27,13 +27,22 @@
       "label": "Datumsbereich",
       "from": "Letztes Jahr",
       "to": "Gesamter Zeitraum",
-      "rest": "Lass den Rest, wie er ist."
+      "rest": "Ändere nur das. Den Rest lässt du so."
     },
-    "screenshot": "Mach einen Screenshot: In Instagram siehst du diese Schritte nicht. Lade die Datei danach auf safeunfollow.app hoch",
+    "screenshot": "Mach einen Screenshot: In Instagram siehst du das nicht",
     "privacy": "Das Archiv wird nur in deinem Browser gelesen. Wir brauchen daraus die Followerlisten; deine Nachrichten und Fotos öffnen wir nicht.",
     "openInstagram": "Instagram öffnen",
     "openMeta": "Meta-Seite öffnen",
-    "openInBrowser": "Keine App? Im Browser öffnen",
-    "alreadyRequested": "Ich habe die Datei schon angefordert"
+    "openInBrowser": "Keine App? Im Browser",
+    "alreadyRequested": "Schon angefordert",
+    "path": {
+      "profile": "Profil",
+      "account": "Meta-Konto",
+      "accountAlt": "oder Kontenübersicht",
+      "info": "Deine Informationen und Berechtigungen",
+      "export": "Deine Informationen exportieren"
+    },
+    "finish": "Lade die Datei auf <strong>safeunfollow.app</strong> hoch",
+    "finishTime": "Instagram braucht Minuten bis Stunden dafür"
   }
 }

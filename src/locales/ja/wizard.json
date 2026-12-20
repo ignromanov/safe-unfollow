@@ -12,7 +12,7 @@
   },
   "guide": {
     "title": "誰にフォローを外されたか確認",
-    "lead": "必要なのはInstagramのファイル1つだけです。パスワードをお聞きすることはありません。",
+    "lead": "約2分。パスワードをお聞きすることはありません。",
     "steps": {
       "openExport": {
         "app": "プロフィール › ☰ › Metaアカウント（またはアカウントセンター） › あなたの情報とアクセス許可 › あなたの情報をエクスポート",
@@ -27,13 +27,22 @@
       "label": "期間",
       "from": "過去1年間",
       "to": "全期間",
-      "rest": "ほかの設定はそのままにします。"
+      "rest": "変更するのはここだけです。"
     },
-    "screenshot": "スクリーンショットを撮ってください。Instagramではこの手順が見えなくなります。ファイルはあとで safeunfollow.app にアップロードします",
+    "screenshot": "スクリーンショットを撮ってください",
     "privacy": "ファイルはお使いのブラウザ内でのみ読み込まれます。必要なのはフォロワーのリストです。メッセージや写真は開きません。",
     "openInstagram": "Instagramを開く",
     "openMeta": "Metaのページを開く",
-    "openInBrowser": "アプリがない場合はブラウザで開く",
-    "alreadyRequested": "ファイルはリクエスト済みです"
+    "openInBrowser": "アプリなし？ブラウザで",
+    "alreadyRequested": "リクエスト済みです",
+    "path": {
+      "profile": "プロフィール",
+      "account": "Metaアカウント",
+      "accountAlt": "またはアカウントセンター",
+      "info": "あなたの情報とアクセス許可",
+      "export": "あなたの情報をエクスポート"
+    },
+    "finish": "ファイルを <strong>safeunfollow.app</strong> にアップロード",
+    "finishTime": "Instagramでの準備に数分から数時間かかります"
   }
 }

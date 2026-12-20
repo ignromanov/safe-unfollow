@@ -187,12 +187,12 @@
   "request": {
     "title": "Instagram bereitet deine Datei vor",
     "titleReturned": "Ist deine Datei fertig?",
-    "duration": "Das dauert meist ein paar Minuten bis ein paar Stunden.",
+    "duration": "Meist ein paar Minuten bis ein paar Stunden. Die Datei bleibt 4 Tage dort.",
     "where": "Du findest sie an derselben Stelle: Deine Informationen exportieren › Verfügbare Downloads › Herunterladen, dann noch einmal Herunterladen. Sie bleibt 4 Tage verfügbar.",
-    "password": "Vor dem Download fragt Instagram nach deinem Passwort. Das ist eine Prüfung von Instagram: Wir sehen es nie.",
+    "password": "Instagram fragt nach deinem Passwort, wir sehen es nie. Vielleicht öffnet sich ein leerer Tab, das ist normal.",
     "email": "Du bekommst auch eine E-Mail, musst aber nicht darauf warten.",
     "phone": "Es klappt auch am Handy. Der Download öffnet einen leeren Tab: Sichere die ZIP-Datei in „Dateien“ und komm zurück zu safeunfollow.app",
-    "findFile": "ZIP auf dem iPhone nicht gefunden? Öffne in „Dateien“ Durchsuchen › Auf meinem iPhone. Chrome legt sie im Ordner „Chrome“ ab, nicht unter „Downloads“.",
+    "findFile": "Öffne in „Dateien“ Durchsuchen › Auf meinem iPhone. Chrome legt sie im Ordner „Chrome“ ab, nicht unter „Downloads“.",
     "sendLink": "Link an mich senden",
     "linkCopied": "Link kopiert",
     "upload": "Ich habe die Datei: hochladen",
@@ -200,6 +200,15 @@
     "remind": "In einer Stunde erinnern",
     "reminderTitle": "Prüfen, ob die Instagram-Datei fertig ist",
     "reminderDetails": "Deine Informationen exportieren › Verfügbare Downloads › Herunterladen. Danach die ZIP-Datei auf safeunfollow.app hochladen",
-    "hide": "Ausblenden"
+    "hide": "Ausblenden",
+    "returnedNote": "Instagram hebt sie 4 Tage auf",
+    "samePlace": "An derselben Stelle wie vorher:",
+    "availableDownloads": "Verfügbare Downloads",
+    "download": "Herunterladen",
+    "downloadAgain": "Noch einmal Herunterladen",
+    "saveZip": "Sichere die ZIP-Datei in „Dateien“ und lade sie hier hoch",
+    "uploadZip": "Lade die ZIP-Datei hier hoch",
+    "uploadReturned": "Datei hochladen",
+    "findFileToggle": "ZIP auf dem iPhone nicht gefunden?"
   }
 }

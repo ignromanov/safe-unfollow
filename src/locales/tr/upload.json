@@ -11,7 +11,7 @@
     "jsonShort": "ZIP dosyasının tamamını yükle: takipçi listelerini içinde biz buluruz.",
     "seeGuide": "Adım adım kılavuzu gör",
     "privacyMicro": "Dosyanız cihazınızdan asla ayrılmaz",
-    "notSureLink": "Ne yükleyeceğinizi bilmiyor musunuz? Kılavuza bakın",
+    "notSureLink": "Ne yükleyeceğini bilmiyor musun? Kılavuza bak",
     "processingAria": "Dosyanız işleniyor, lütfen bekleyin...",
     "tapToSelect": "ZIP dosyanızı seçmek için dokunun",
     "notZipWarning": "Bu bir .zip dosyası gibi görünmüyor"
@@ -187,12 +187,12 @@
   "request": {
     "title": "Instagram dosyanı hazırlıyor",
     "titleReturned": "Dosyan hazır mı?",
-    "duration": "Genellikle birkaç dakika ile birkaç saat arasında sürer.",
+    "duration": "Genellikle birkaç dakika ile birkaç saat sürer. Dosya 4 gün orada kalır.",
     "where": "Dosya aynı yerde çıkar: Bilgilerini dışa aktar › Mevcut indirmeler › İndir, ardından bir kez daha İndir. 4 gün boyunca orada kalır.",
-    "password": "İndirme başlamadan önce Instagram şifreni sorar. Bu, Instagram'ın kendi kontrolüdür; şifreni biz asla görmeyiz.",
+    "password": "Instagram şifreni sorar; biz onu asla görmeyiz. Boş bir sekme açılabilir, bu normal.",
     "email": "E-posta da gelir ama onu beklemen gerekmez.",
     "phone": "Telefonda da çalışır. İndirme boş bir sekme açar: ZIP dosyasını Dosyalar uygulamasına kaydet ve safeunfollow.app adresine dön",
-    "findFile": "iPhone'da ZIP dosyasını bulamadın mı? Dosyalar uygulamasında Göz At › iPhone'umda yolunu aç. Chrome dosyayı İndirilenler'e değil, Chrome klasörüne koyar.",
+    "findFile": "Dosyalar uygulamasında Göz At › iPhone'umda yolunu aç. Chrome dosyayı İndirilenler'e değil, Chrome klasörüne koyar.",
     "sendLink": "Bağlantıyı kendime gönder",
     "linkCopied": "Bağlantı kopyalandı",
     "upload": "Dosya bende: yükle",
@@ -200,6 +200,15 @@
     "remind": "Bir saat sonra hatırlat",
     "reminderTitle": "Instagram dosyası hazır mı, kontrol et",
     "reminderDetails": "Bilgilerini dışa aktar › Mevcut indirmeler › İndir. Sonra ZIP dosyasını safeunfollow.app adresine yükle",
-    "hide": "Gizle"
+    "hide": "Gizle",
+    "returnedNote": "Instagram dosyayı 4 gün saklar",
+    "samePlace": "Daha önceki yerde:",
+    "availableDownloads": "Mevcut indirmeler",
+    "download": "İndir",
+    "downloadAgain": "Bir kez daha İndir",
+    "saveZip": "ZIP dosyasını Dosyalar'a kaydet ve buraya yükle",
+    "uploadZip": "ZIP dosyasını buraya yükle",
+    "uploadReturned": "Dosyayı yükle",
+    "findFileToggle": "iPhone'da ZIP dosyasını bulamadın mı?"
   }
 }

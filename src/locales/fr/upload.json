@@ -187,12 +187,12 @@
   "request": {
     "title": "Instagram prépare votre fichier",
     "titleReturned": "Votre fichier est-il prêt ?",
-    "duration": "Cela prend en général de quelques minutes à quelques heures.",
+    "duration": "En général de quelques minutes à quelques heures. Il y reste 4 jours.",
     "where": "Il apparaît au même endroit : Exporter vos informations › Téléchargements disponibles › Télécharger, puis Télécharger à nouveau. Il y reste 4 jours.",
-    "password": "Instagram vous demandera votre mot de passe avant le téléchargement. C'est sa propre vérification : nous ne le voyons jamais.",
+    "password": "Instagram vous demande votre mot de passe ; nous ne le voyons jamais. Un onglet vide peut s'ouvrir, c'est normal.",
     "email": "Vous recevrez aussi un e-mail, mais inutile de l'attendre.",
     "phone": "Cela marche aussi sur téléphone. Le téléchargement ouvre un onglet vide : enregistrez le ZIP dans Fichiers et revenez sur safeunfollow.app",
-    "findFile": "ZIP introuvable sur iPhone ? Dans Fichiers, ouvrez Explorer › Sur mon iPhone. Chrome le range dans le dossier Chrome, pas dans Téléchargements.",
+    "findFile": "Dans Fichiers, ouvrez Explorer › Sur mon iPhone. Chrome le range dans le dossier Chrome, pas dans Téléchargements.",
     "sendLink": "M'envoyer le lien",
     "linkCopied": "Lien copié",
     "upload": "J'ai le fichier, je le téléverse",
@@ -200,6 +200,15 @@
     "remind": "Me le rappeler dans une heure",
     "reminderTitle": "Vérifier si le fichier Instagram est prêt",
     "reminderDetails": "Exporter vos informations › Téléchargements disponibles › Télécharger. Ensuite, téléverser le ZIP sur safeunfollow.app",
-    "hide": "Masquer"
+    "hide": "Masquer",
+    "returnedNote": "Instagram le garde 4 jours",
+    "samePlace": "Au même endroit qu'avant :",
+    "availableDownloads": "Téléchargements disponibles",
+    "download": "Télécharger",
+    "downloadAgain": "Télécharger à nouveau",
+    "saveZip": "Enregistrez le ZIP dans Fichiers et téléversez-le ici",
+    "uploadZip": "Téléversez le ZIP ici",
+    "uploadReturned": "Téléverser le fichier",
+    "findFileToggle": "ZIP introuvable sur iPhone ?"
   }
 }

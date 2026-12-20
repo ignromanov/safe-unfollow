@@ -12,7 +12,7 @@
   },
   "guide": {
     "title": "See who unfollowed you",
-    "lead": "You need one file from Instagram. We never ask for your password.",
+    "lead": "About 2 minutes. We never ask for your password.",
     "steps": {
       "openExport": {
         "app": "Profile › ☰ › Meta Account (or Accounts Center) › Your information and permissions › Export your information",
@@ -27,13 +27,22 @@
       "label": "Date range",
       "from": "Last year",
       "to": "All time",
-      "rest": "Leave the rest as it is."
+      "rest": "Change only this. Leave the rest."
     },
-    "screenshot": "Take a screenshot: you won't see these steps in Instagram. Then upload the file at safeunfollow.app",
+    "screenshot": "Take a screenshot: you won't see this in Instagram",
     "privacy": "The archive is read only in your browser. We need the follower lists from it; we don't open your messages or photos.",
     "openInstagram": "Open Instagram",
     "openMeta": "Open the Meta page",
-    "openInBrowser": "No app? Open in the browser",
-    "alreadyRequested": "I already requested the file"
+    "openInBrowser": "No app? Use the browser",
+    "alreadyRequested": "I already requested it",
+    "path": {
+      "profile": "Profile",
+      "account": "Meta Account",
+      "accountAlt": "or Accounts Center",
+      "info": "Your information and permissions",
+      "export": "Export your information"
+    },
+    "finish": "Upload the file at <strong>safeunfollow.app</strong>",
+    "finishTime": "Instagram prepares it in minutes to hours"
   }
 }

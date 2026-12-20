@@ -187,12 +187,12 @@
   "request": {
     "title": "Instagram sedang menyiapkan file Anda",
     "titleReturned": "File Anda sudah siap?",
-    "duration": "Biasanya butuh beberapa menit sampai beberapa jam.",
+    "duration": "Biasanya beberapa menit sampai beberapa jam. File tersedia selama 4 hari.",
     "where": "File muncul di tempat yang sama: Ekspor informasi Anda › Unduhan yang tersedia › Unduh, lalu Unduh sekali lagi. Tersedia selama 4 hari.",
-    "password": "Instagram akan meminta kata sandi sebelum unduhan dimulai. Itu pemeriksaan dari Instagram; kami tidak pernah melihat kata sandi Anda.",
+    "password": "Instagram meminta kata sandi Anda; kami tidak pernah melihatnya. Tab kosong mungkin terbuka, itu normal.",
     "email": "Email juga akan datang, tetapi Anda tidak perlu menunggunya.",
     "phone": "Bisa juga lewat ponsel. Unduhan membuka tab kosong: simpan ZIP ke aplikasi File, lalu kembali ke safeunfollow.app",
-    "findFile": "ZIP tidak ketemu di iPhone? Di aplikasi File, buka Telusuri › Di iPhone Saya. Chrome menyimpannya di folder Chrome, bukan di Unduhan.",
+    "findFile": "Di aplikasi File, buka Telusuri › Di iPhone Saya. Chrome menyimpannya di folder Chrome, bukan di Unduhan.",
     "sendLink": "Kirim tautan ke diri sendiri",
     "linkCopied": "Tautan disalin",
     "upload": "Filenya sudah ada: unggah",
@@ -200,6 +200,15 @@
     "remind": "Ingatkan saya satu jam lagi",
     "reminderTitle": "Cek apakah file Instagram sudah siap",
     "reminderDetails": "Ekspor informasi Anda › Unduhan yang tersedia › Unduh. Lalu unggah ZIP di safeunfollow.app",
-    "hide": "Sembunyikan"
+    "hide": "Sembunyikan",
+    "returnedNote": "Instagram menyimpannya selama 4 hari",
+    "samePlace": "Di tempat yang sama seperti tadi:",
+    "availableDownloads": "Unduhan yang tersedia",
+    "download": "Unduh",
+    "downloadAgain": "Unduh sekali lagi",
+    "saveZip": "Simpan ZIP ke aplikasi File, lalu unggah di sini",
+    "uploadZip": "Unggah ZIP-nya di sini",
+    "uploadReturned": "Unggah file",
+    "findFileToggle": "ZIP tidak ketemu di iPhone?"
   }
 }
