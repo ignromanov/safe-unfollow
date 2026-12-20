@@ -72,7 +72,7 @@ describe('GuideDialog', () => {
     expect(dialog).not.toHaveClass('rounded-none');
 
     const steps = screen.getByRole('group', { name: guide.title });
-    expect(steps).toHaveClass('overflow-y-auto', 'overscroll-contain');
+    expect(steps).toHaveClass('overflow-y-auto', 'overscroll-contain', 'scroll-shadow-y');
     const footer = link(guide.openInstagram).parentElement as HTMLElement;
     expect(footer.className).toContain('env(safe-area-inset-bottom)');
   });

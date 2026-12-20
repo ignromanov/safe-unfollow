@@ -35,7 +35,7 @@ const LINE =
 const LAST_LINE = 'before:bg-linear-to-b before:from-border before:to-brand-mid';
 
 /**
- * Step 1: the path panel of the guide, then the link for the device. `linkClick` records no
+ * Step 1: on a phone the path panel and the app link, on a computer the Meta page. `linkClick` records no
  * surface: `url_path` is what tells these links from the ones on /upload.
  */
 function OpenExport() {
@@ -43,7 +43,7 @@ function OpenExport() {
 
   return (
     <>
-      <ExportPath className="max-w-xl md:text-base" />
+      <ExportPath className={`max-w-xl md:text-base ${TOUCH_ONLY}`} />
       <div className={`mt-6 flex flex-col items-start gap-2 ${TOUCH_ONLY}`}>
         <a
           href={INSTAGRAM_APP_URL}
@@ -82,16 +82,11 @@ function OpenExport() {
   );
 }
 
-/** Step 3: the one setting, drawn as the guide draws it, with the guide's line under it. */
+/** Step 3: the one setting, drawn as the guide draws it. The description already says to leave the rest. */
 function DateRange() {
-  const { t } = useTranslation('wizard');
-
   return (
     <div className="max-w-xl">
       <DateRangeCard />
-      <p className="mt-2 text-sm md:text-base font-medium text-foreground">
-        {t('guide.dateRange.rest')}
-      </p>
     </div>
   );
 }

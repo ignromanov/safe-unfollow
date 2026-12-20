@@ -112,7 +112,7 @@ export function GuideDialog({
           tabIndex={0}
           role="group"
           aria-label={t('guide.title')}
-          className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain px-4 pt-3 pb-1.5 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-6"
+          className="scroll-shadow-y flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain px-4 pt-3 pb-1.5 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-6"
         >
           <ExportSteps variant={isTouch ? 'app' : 'web'} current={step} pip />
           <p className="flex gap-2 text-xs leading-snug text-muted-foreground">

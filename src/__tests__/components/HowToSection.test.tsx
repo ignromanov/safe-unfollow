@@ -10,6 +10,7 @@ vi.mock('react-i18next', () => createI18nMock({ ...wizardEN, ...howtoEN, wizard:
 vi.mock('@/lib/analytics', () => ({ analytics: { linkClick: vi.fn() } }));
 
 import { HowToSection } from '@/components/HowToSection';
+import { TOUCH_ONLY } from '@/components/guide/ExportPath';
 import { ACCOUNTS_CENTER_URL, INSTAGRAM_APP_URL } from '@/config/export-steps';
 import { analytics } from '@/lib/analytics';
 
@@ -66,19 +67,18 @@ describe('HowToSection', () => {
     ]) {
       expect(within(first).getByText(row)).toBeInTheDocument();
     }
+    // On a computer step 1 is the Meta page, not the app's menus: the panel is touch-only.
+    const panel = within(first).getByText(guide.path.profile).closest('.rounded-\\[14px\\]');
+    expect(panel).toHaveClass(TOUCH_ONLY);
   });
 
-  it("draws the date setting with the guide's own line under it, and no badge", () => {
+  it('draws the date setting and no badge, without repeating the description under it', () => {
     show();
     const dateRange = card(howtoEN.steps['3'].title);
-    for (const value of [
-      guide.dateRange.label,
-      guide.dateRange.from,
-      guide.dateRange.to,
-      guide.dateRange.rest,
-    ]) {
+    for (const value of [guide.dateRange.label, guide.dateRange.from, guide.dateRange.to]) {
       expect(within(dateRange).getByText(value)).toBeInTheDocument();
     }
+    expect(within(dateRange).queryByText(guide.dateRange.rest)).toBeNull();
   });
 
   it('ends the track on the logo, reached by a line that runs into the brand colour', () => {
