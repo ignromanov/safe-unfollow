@@ -89,7 +89,7 @@ describe('UploadPage hands the guide dialog the source the hook derived', () => 
     await userEvent.click(screen.getByRole('button', { name: 'accordion' }));
 
     expect(await dialogSource()).toBe('accordion');
-    expect(screen.getByTestId('guide-dialog')).toHaveTextContent('3');
+    expect(screen.getByTestId('guide-dialog')).toHaveTextContent('createExport');
   });
 
   it('reports the zone', async () => {
@@ -123,7 +123,7 @@ describe('UploadPage hands the guide dialog the source the hook derived', () => 
 
     expect(await dialogSource()).toBe('error');
     await waitFor(() => expect(rendered.props.length).toBeGreaterThan(0));
-    expect(rendered.props.at(-1)).toMatchObject({ source: 'error', open: true, step: 6 });
+    expect(rendered.props.at(-1)).toMatchObject({ source: 'error', open: true, step: 'dateRange' });
   });
 
   it('never hands the dialog a source the hook does not declare', async () => {

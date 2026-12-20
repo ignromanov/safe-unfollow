@@ -1,8 +1,10 @@
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { UploadZone } from '@/components/UploadZone';
+import { parseGuideStep } from '@/config/export-steps';
 import { FILTER_PARAM, SOURCE_PARAM } from '@/hooks/useFilterFromUrl';
 import { useInstagramData } from '@/hooks/useInstagramData';
 import { useGuideDialog } from '@/hooks/useGuideDialog';
+import { useIsTouchDevice } from '@/hooks/useIsTouchDevice';
 import { useLanguagePrefix } from '@/hooks/useLanguagePrefix';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -19,10 +21,9 @@ const ResultsSkeleton = lazy(loadResultsSkeleton);
 
 /**
  * The guide is a modal, and it was in the entry chunk for every visitor of
- * every prerendered page — GuideDialog pulls in GuideRail, GuideStepSection
- * and ResponsiveGif behind it, none of which anybody sees until they ask to
- * see it. Lazy, and mounted only once it has been opened, so a reader who
- * never opens it never downloads it.
+ * every prerendered page — GuideDialog pulls in Radix behind it, which nobody
+ * sees until they ask for the guide. Lazy, and mounted only once it has been
+ * opened, so a reader who never opens it never downloads it.
  */
 const importGuideDialog = () =>
   import('@/components/guide/GuideDialog').then(m => ({ default: m.GuideDialog }));
@@ -66,6 +67,7 @@ export function Component() {
   const prefix = useLanguagePrefix();
   const { uploadState, handleZipUpload, handleClearData, parseWarnings } = useInstagramData();
   const guide = useGuideDialog();
+  const isTouch = useIsTouchDevice();
   // Latches on the first open and never clears. Set during render rather
   // than from an effect: React re-runs this component before committing, so
   // the dialog mounts in the same pass the reader asked for it, with no
@@ -125,12 +127,18 @@ export function Component() {
   // writes is a query on this same path.
   const handleOpenWizard = () => guide.open('zone');
 
+  // The accordion still counts the retired eight steps.
+  const handleOpenGuide = (oldStep: number) => {
+    const target = parseGuideStep(String(oldStep));
+    guide.open('accordion', (target.kind === 'step' && target.step) || undefined);
+  };
+
   return (
     <>
       <UploadZone
         onUploadStart={handleUploadStart}
         onOpenWizard={handleOpenWizard}
-        onOpenGuide={step => guide.open('accordion', step)}
+        onOpenGuide={handleOpenGuide}
         onCancel={handleClearData}
         isProcessing={uploadState.status === 'loading'}
         parseWarnings={parseWarnings}
@@ -162,7 +170,9 @@ export function Component() {
               open={guide.isOpen}
               step={guide.step}
               source={guide.source}
-              onGoToStep={guide.goToStep}
+              isTouch={isTouch}
+              onMetaLink={guide.close}
+              onRequested={guide.close}
               onClose={guide.close}
             />
           </Suspense>
