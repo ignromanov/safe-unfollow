@@ -3,7 +3,7 @@
   "items": {
     "howToFind": {
       "question": "How to check who unfollowed you on Instagram without app?",
-      "answer": "SafeUnfollow reads the export Meta gives you, so you need neither an app nor your password. Open Meta Accounts Center › Create export › Select your profile › Choose \"Export to device\" › Select only \"Followers and following\" › Set date range to \"All time\" › Set format to JSON. Then select the ZIP here.",
+      "answer": "SafeUnfollow reads the export Meta gives you, so there is no app to install and no password to give us. In Instagram, open Profile › ☰ › Meta Account (or Accounts Center) › Your information and permissions › Export your information. Choose Create export › Instagram › Export to device, set Date range to All time and press Start export. Then select the ZIP here.",
       "relatedLink": {
         "text": "Start the export guide",
         "href": "/upload?guide=1"
@@ -71,7 +71,7 @@
     },
     "htmlExport": {
       "question": "I exported HTML instead of JSON. Do I need to export again?",
-      "answer": "No. SafeUnfollow reads HTML exports as well as JSON. The guide still recommends JSON because it is the format we read most reliably. Select the ZIP you already have.",
+      "answer": "No. SafeUnfollow reads HTML exports as well as JSON, and HTML is what Instagram picks unless you change it. Select the ZIP you already have.",
       "relatedLink": {
         "text": "How to get your export",
         "href": "/upload?guide=1"
@@ -91,7 +91,7 @@
     },
     "downloadTime": {
       "question": "How long does it take to receive my Instagram data download?",
-      "answer": "Meta usually emails your data within 5-30 minutes, and larger accounts or busy periods can take a few hours. Once you have the ZIP, SafeUnfollow reads it in your own browser rather than on a server, so there is no queue.",
+      "answer": "Usually a few minutes to a few hours. The file appears in Instagram under Export your information › Available downloads and stays there for 4 days. An email comes too, but you don't need to wait for it. Once you have the ZIP, SafeUnfollow reads it in your own browser rather than on a server, so there is no queue.",
       "relatedLink": {
         "text": "Set a calendar reminder",
         "href": "/upload?step=8"
@@ -139,7 +139,7 @@
     },
     "mobileUse": {
       "question": "Can I use SafeUnfollow on iPhone or Android?",
-      "answer": "Yes. SafeUnfollow works in any mobile browser, including Safari, Chrome and Firefox on iPhone and Android. Request your export in the Instagram app, download the ZIP from Meta's email and select it at safeunfollow.app. Most of its visitors are on a phone, so the layout is built for phones first."
+      "answer": "Yes. SafeUnfollow works in any mobile browser, including Safari, Chrome and Firefox on iPhone and Android. Request your export in the Instagram app, download the ZIP there under Available downloads and select it at safeunfollow.app. Most of its visitors are on a phone, so the layout is built for phones first."
     }
   }
 }

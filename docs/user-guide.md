@@ -3,7 +3,7 @@ layout: default
 title: "How to Use SafeUnfollow: Instagram Unfollow Tracker Guide"
 description: 'Complete guide to SafeUnfollow, the Instagram unfollow tracker. Upload your ZIP file, filter unfollowers, search accounts and read the badges. Free and private.'
 permalink: /user-guide/
-last_updated: 2026-12-01
+last_updated: 2026-12-20
 ---
 
 # User Guide
@@ -25,11 +25,11 @@ SafeUnfollow is a privacy-focused tool that analyzes your Instagram data export 
 ## Step-by-Step Tutorial
 
 ### Step 1: Download Your Instagram Data
-1. Open [Meta Accounts Center](https://accountscenter.instagram.com/) and click "Create export"
-2. Choose your Instagram profile › "Export to device"
-3. Select only "Followers and following" › date range "All time" › format "JSON"
-4. Review the settings and click "Start export"
-5. Wait for Instagram's email (usually 5-30 minutes; large accounts can take a few hours) and download the ZIP file
+1. In the Instagram app, open Profile › ☰ › Meta Account (or Accounts Center) › Your information and permissions › Export your information
+2. Choose Create export › Instagram › Export to device
+3. Set Date range to "All time" and leave the other settings as they are
+4. Press "Start export"
+5. In a few minutes to a few hours the file appears under Available downloads on the same page. Download the ZIP there within 4 days
 
 **📖 Detailed instructions**: See [Instagram Export Guide](/docs/instagram-export)
 
@@ -92,8 +92,8 @@ SafeUnfollow is a privacy-focused tool that analyzes your Instagram data export 
 
 ### Data Quality
 - **Use recent exports**: Download fresh data for accurate results
-- **Complete data**: Select "All time" when downloading
-- **Either format**: JSON and HTML exports are both read; JSON is what the export guide selects
+- **Complete data**: Set Date range to "All time" when you request the export
+- **Either format**: JSON and HTML exports are both read, so you can leave the format as it is
 
 ### Performance
 - **Close other tabs**: Free up memory for better performance

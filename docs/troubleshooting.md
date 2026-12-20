@@ -3,7 +3,7 @@ layout: default
 title: 'Fix Instagram Upload Errors: JSON, HTML and Wrong File'
 description: 'Solve common Instagram data upload errors. Fix JSON vs HTML format issues, wrong file structure, and "no data found" errors step by step.'
 permalink: /troubleshooting/
-last_updated: 2026-09-03
+last_updated: 2026-12-20
 ---
 
 # Troubleshooting Guide
@@ -17,7 +17,7 @@ last_updated: 2026-09-03
 
 **Solutions**:
 1. **The format is not the cause**: both JSON and HTML exports have been read since August 2026. If you already have an export, upload it — do not request a new one to change its format.
-2. **Verify data selection**: Confirm you selected "Followers and following" when creating the export
+2. **Check what was exported**: The export needs "Followers and following". Leave all information selected when you request it
 3. **Check file structure**: Your ZIP should contain files like:
    ```
    connections/followers_and_following/
@@ -26,7 +26,7 @@ last_updated: 2026-09-03
    └── followers_2.json (if you have many followers)
    ```
 4. **Try sample data**: Click "Load sample" to test if the app works
-5. **Re-download data**: Request a new export from Instagram
+5. **Request a new export**: Leave all information selected and set Date range to "All time"
 
 #### "Invalid file format" Error
 **Problem**: The app rejects your ZIP file.
@@ -64,7 +64,7 @@ last_updated: 2026-09-03
 1. **Close other tabs**: Free up browser memory
 2. **Restart browser**: Clear memory and try again
 3. **Use desktop**: Desktop browsers have more memory
-4. **Split data**: If possible, use a smaller date range for export
+4. **Ask for a smaller file**: In Instagram, choose Create export › Instagram › Export to device › Customize information › only "Followers and following" › Date range: All time. A shorter date range would leave older followers out
 
 #### Incomplete results
 **Problem**: Some accounts are missing from the results.
@@ -167,9 +167,9 @@ last_updated: 2026-09-03
 **Problem**: The app can't parse your data format.
 
 **Solutions**:
-1. **Check format**: Ensure you selected JSON format
-2. **Check date range**: Use "All time" for complete data
-3. **Check selection**: Only select "Followers and Following"
+1. **Try JSON**: Request the export again with Format set to JSON and Date range set to "All time"
+2. **Leave the rest as it is**: The export needs your follower lists, and they are included by default
+3. **Upload the original ZIP**: Do not unpack or rename the files inside
 4. **Report issue**: File a bug report with sample data
 
 ## Getting Help
@@ -206,8 +206,8 @@ Report issues if:
 
 ### Best Practices
 1. **Use recent exports**: Download fresh data for accurate results
-2. **Complete data**: Select "All time" when downloading
-3. **Either format**: JSON and HTML exports are both read; JSON is what the export guide selects
+2. **Complete data**: Set Date range to "All time" when you request the export
+3. **Either format**: JSON and HTML exports are both read, so you can leave the format as it is
 4. **Desktop browser**: Use Chrome or Firefox on desktop
 5. **Close other tabs**: Free up memory for better performance
 

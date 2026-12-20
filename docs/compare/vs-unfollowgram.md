@@ -3,7 +3,7 @@ layout: default
 title: 'SafeUnfollow vs Unfollowgram: Unfollow Tracker Compared'
 description: 'Unfollowgram''s site was serving a maintenance page on 2026-09-03. Here is a tracker that needs no Instagram login and reads the official export instead.'
 permalink: /compare/vs-unfollowgram/
-last_updated: 2026-12-01
+last_updated: 2026-12-20
 ---
 
 # SafeUnfollow vs Unfollowgram
@@ -14,7 +14,7 @@ If you arrived looking for Unfollowgram, what follows is what SafeUnfollow does 
 
 ## What SafeUnfollow Does Instead
 
-You download your data from Instagram yourself — the official export, in JSON, over All time — and upload that ZIP file here. The analysis runs in your browser: who unfollowed you, who never followed back, who is mutual, filterable and searchable.
+You download your data from Instagram yourself — the official export, over All time — and upload that ZIP file here. The analysis runs in your browser: who unfollowed you, who never followed back, who is mutual, filterable and searchable.
 
 There is no login step, so there is nothing to give away and nothing to revoke afterwards.
 

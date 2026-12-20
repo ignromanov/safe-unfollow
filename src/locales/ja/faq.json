@@ -3,7 +3,7 @@
   "items": {
     "howToFind": {
       "question": "アプリなしでInstagramで誰がフォロー解除したか確認する方法は？",
-      "answer": "SafeUnfollowはMetaが提供するエクスポートを読み込むので、アプリもパスワードも不要です。Metaアカウントセンターを開く › エクスポートを作成 › プロフィールを選択 › 「デバイスにエクスポート」›「フォロワーとフォロー中」のみ › 「全期間」 › JSON形式。そのZIPをここで選択してください。",
+      "answer": "SafeUnfollowはMetaが提供するエクスポートを読み込みます。アプリのインストールも、当サイトへのパスワードの入力も不要です。Instagramで次の順に開きます：プロフィール › ☰ › Metaアカウント（またはアカウントセンター） › あなたの情報とアクセス許可 › あなたの情報をエクスポート。エクスポートを作成 › Instagram › デバイスにエクスポート を選び、「期間」を「全期間」にして「エクスポートを開始」をタップします。そのZIPをここで選択してください。",
       "relatedLink": {
         "text": "エクスポートガイドを開始",
         "href": "/upload?guide=1"
@@ -71,7 +71,7 @@
     },
     "htmlExport": {
       "question": "JSONではなくHTMLでエクスポートしました。再エクスポートは必要ですか？",
-      "answer": "いいえ。SafeUnfollowはJSONだけでなくHTMLエクスポートも読み込めます。ガイドが引き続きJSONを推奨しているのは、最も確実に読み取れる形式だからです。すでにお持ちのZIPをそのまま選択してください。",
+      "answer": "いいえ。SafeUnfollowはJSONだけでなくHTMLエクスポートも読み込めます。形式を変更しなければ、InstagramはHTMLで書き出します。すでにお持ちのZIPをそのまま選択してください。",
       "relatedLink": {
         "text": "エクスポートの取得方法を学ぶ",
         "href": "/upload?guide=1"
@@ -91,7 +91,7 @@
     },
     "downloadTime": {
       "question": "Instagramデータダウンロードを受け取るまでどのくらいかかりますか？",
-      "answer": "Metaは通常5-30分以内にメールでデータを送信しますが、大きなアカウントや混雑時は数時間かかることもあります。ZIPが手元に届いたら、SafeUnfollowはサーバーではなくご自身のブラウザで読み込むため、順番待ちはありません。",
+      "answer": "通常は数分から数時間です。ファイルはInstagramの あなたの情報をエクスポート › 利用可能なダウンロード に表示され、4日間保存されます。メールも届きますが、待つ必要はありません。ZIPをダウンロードしたら、SafeUnfollowはサーバーではなくご自身のブラウザで読み込むため、順番待ちはありません。",
       "relatedLink": {
         "text": "カレンダーリマインダーを追加",
         "href": "/upload?step=8"
@@ -139,7 +139,7 @@
     },
     "mobileUse": {
       "question": "iPhoneやAndroidでSafeUnfollowを使えますか？",
-      "answer": "はい。SafeUnfollowは、iPhoneでもAndroidでも、Safari、Chrome、Firefoxなどのモバイルブラウザで動作します。Instagramアプリでエクスポートをリクエストし、Metaからのメールで届くZIPをダウンロードして、safeunfollow.appで選択してください。利用者の多くはスマートフォンなので、レイアウトはスマートフォン優先で作られています。"
+      "answer": "はい。SafeUnfollowは、Safari、Chrome、Firefoxをはじめ、iPhoneとAndroidのどのモバイルブラウザでも動作します。Instagramアプリでエクスポートをリクエストし、同じ画面の「利用可能なダウンロード」からZIPをダウンロードして、safeunfollow.appで選択してください。訪問者の大半はスマートフォンを使っているため、レイアウトはスマートフォン優先で作られています。"
     }
   }
 }

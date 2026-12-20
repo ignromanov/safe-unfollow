@@ -166,16 +166,13 @@ Open the app and click **"Upload ZIP"** to load your Instagram Data Download, or
 
 ### Quick Steps:
 
-1. Go to [Meta Accounts Center](https://accountscenter.instagram.com/)
-2. Navigate to **Your information and permissions** → **Download your information**
-3. Select:
-   - **Some of your information**
-   - **Section**: Followers and Following
-   - **Format**: JSON
-   - **Date range**: All time
-4. Download the ZIP file and upload it in the app
+1. In the Instagram app, open Profile › ☰ › Meta Account (or Accounts Center) › Your information and permissions › Export your information
+2. Choose **Create export** › Instagram › **Export to device**
+3. Set **Date range** to **All time** and leave the other settings as they are
+4. Press **Start export**. The file appears under **Available downloads** on the same page in a few minutes to a few hours
+5. Download the ZIP and upload it in the app
 
-📖 **Detailed step-by-step guide**: Click the "❓ Help" button in the app for complete instructions with screenshots
+📖 **Detailed step-by-step guide**: [How to download your Instagram data as a ZIP](docs/instagram-export.md)
 
 ## 🔒 Privacy & Security
 
