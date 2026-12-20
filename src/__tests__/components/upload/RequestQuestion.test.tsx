@@ -22,6 +22,24 @@ describe('RequestQuestion', () => {
     expect(screen.getByRole('dialog', { name: question.title })).toBeInTheDocument();
   });
 
+  // A lost reader taps the bigger button; neither answer may be the bigger one.
+  it('offers the two answers as identical outlined buttons', () => {
+    const yes = screen.getByRole('button', { name: question.confirm });
+    const notYet = screen.getByRole('button', { name: question.notYet });
+    expect(yes.className).toBe(notYet.className);
+    expect(yes).toHaveClass('border');
+    expect(yes).not.toHaveClass('bg-primary');
+    expect(yes.className).not.toMatch(/transition-all/);
+  });
+
+  it('shows Pip beside the question, whole and silent', () => {
+    const pip = screen.getByRole('dialog').querySelector('img');
+    expect(pip).toHaveAttribute('src', '/pip-question.webp');
+    expect(pip).toHaveAttribute('alt', '');
+    expect(pip).toHaveAttribute('width', '88');
+    expect(pip).toHaveAttribute('height', '88');
+  });
+
   it.each([
     [question.confirm, 'onConfirm'],
     [question.notYet, 'onNotYet'],

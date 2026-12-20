@@ -47,7 +47,11 @@ const SheetTitle = React.forwardRef<
 ));
 SheetTitle.displayName = DialogPrimitive.Title.displayName;
 
-type SheetContentBaseProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>;
+// Without the HTML `title` attribute: it is a string, and would narrow the node `title` below to one.
+type SheetContentBaseProps = Omit<
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>,
+  'title'
+>;
 
 /**
  * `title` renders visibly in the sticky header row (finding 5, below). A

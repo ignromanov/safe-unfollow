@@ -4,19 +4,24 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import uploadEN from '@/locales/en/upload.json';
+import wizardEN from '@/locales/en/wizard.json';
 import { createI18nMock } from '@/__tests__/utils/mockI18n';
 
-vi.mock('react-i18next', () => createI18nMock(uploadEN));
-vi.mock('@/lib/analytics', () => ({ analytics: { uploadLinkSend: vi.fn() } }));
+vi.mock('react-i18next', () => createI18nMock({ ...uploadEN, wizard: wizardEN }));
+vi.mock('@/lib/analytics', () => ({
+  analytics: { uploadLinkSend: vi.fn(), linkClick: vi.fn() },
+}));
 vi.mock('@/lib/share-link', () => ({ shareUploadLink: vi.fn() }));
 vi.mock('@/lib/calendar-reminder', () => ({ openCalendarReminder: vi.fn() }));
 
 import { UploadWaitingState } from '@/components/upload/UploadWaitingState';
+import { ACCOUNTS_CENTER_URL, INSTAGRAM_APP_URL } from '@/config/export-steps';
 import { analytics } from '@/lib/analytics';
 import { openCalendarReminder } from '@/lib/calendar-reminder';
 import { shareUploadLink } from '@/lib/share-link';
 
 const { request } = uploadEN;
+const { guide } = wizardEN;
 const uploadUrl = 'https://safeunfollow.app/upload';
 const handlers = { onUploadNow: vi.fn(), onShowSteps: vi.fn(), onHide: vi.fn() };
 
@@ -31,6 +36,8 @@ const show = (props: Partial<ComponentProps<typeof UploadWaitingState>> = {}) =>
     />
   );
 const button = (name: string) => screen.getByRole('button', { name });
+const filled = (container: HTMLElement) =>
+  [...container.querySelectorAll('a, button')].filter(el => el.classList.contains('bg-primary'));
 
 describe('UploadWaitingState', () => {
   const scrollIntoView = vi.fn();
@@ -41,29 +48,91 @@ describe('UploadWaitingState', () => {
   });
 
   it.each(['waiting', 'returned'] as const)(
-    '%s says where the file is, why a password is asked and where iPhone put it',
+    '%s walks the way back to the file in three numbered steps',
     variant => {
-      show({ variant, isTouch: true });
-      expect(screen.getByText(request.where)).toBeInTheDocument();
-      expect(screen.getByText(request.password)).toBeInTheDocument();
-      expect(screen.getByText(request.findFile)).toBeInTheDocument();
+      show({ variant });
+      const steps = screen.getAllByRole('listitem');
+      expect(steps).toHaveLength(3);
+      expect(steps[0]).toHaveTextContent(request.samePlace);
+      expect(steps[0]).toHaveTextContent(guide.path.export);
+      expect(steps[0]).toHaveTextContent(request.availableDownloads);
+      expect(steps[1]).toHaveTextContent(request.download);
+      expect(steps[1]).toHaveTextContent(request.downloadAgain);
+      expect(steps[1]).toHaveTextContent(request.password);
+      expect(steps.map(step => step.textContent?.charAt(0))).toEqual(['1', '2', '3']);
     }
   );
 
-  it('leaves the phone hints out on a computer', () => {
-    show();
-    expect(screen.getByText(request.duration)).toBeInTheDocument();
-    expect(screen.queryByText(request.findFile)).toBeNull();
-    expect(screen.queryByText(request.phone)).toBeNull();
+  it.each([
+    [true, guide.openInstagram, INSTAGRAM_APP_URL, 'instagram_app'],
+    [false, guide.openMeta, ACCOUNTS_CENTER_URL, 'meta_accounts'],
+  ] as const)('touch=%s: step 1 links to "%s" and counts it', async (isTouch, name, href, type) => {
+    show({ isTouch, variant: 'returned' });
+    const link = screen.getByRole('link', { name: new RegExp(name) });
+    expect(screen.getAllByRole('listitem')[0]).toContainElement(link);
+    expect(link).toHaveAttribute('href', href);
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    await userEvent.click(link);
+    expect(analytics.linkClick).toHaveBeenCalledExactlyOnceWith(type);
+    expect(screen.getAllByRole('link')).toHaveLength(1);
   });
 
-  it('asks a returner whether the file is ready, upload first', () => {
-    show({ variant: 'returned' });
+  it('on a phone says to save the ZIP to Files, with the iPhone hint folded away', async () => {
+    show({ isTouch: true });
+    expect(screen.getAllByRole('listitem')[2]).toHaveTextContent(request.saveZip);
+    const toggle = screen.getByText(request.findFileToggle);
+    const details = toggle.closest('details');
+    expect(details).not.toBeNull();
+    expect(details).not.toHaveAttribute('open');
+    expect(details).toContainElement(screen.getByText(request.findFile));
+    await userEvent.click(toggle);
+    expect(details).toHaveAttribute('open');
+  });
+
+  it('on a computer says to upload the ZIP here, without the iPhone hint', () => {
+    show();
+    expect(screen.getAllByRole('listitem')[2]).toHaveTextContent(request.uploadZip);
+    expect(screen.queryByText(request.saveZip)).toBeNull();
+    expect(screen.queryByText(request.findFileToggle)).toBeNull();
+    expect(screen.queryByText(request.findFile)).toBeNull();
+  });
+
+  it.each([
+    ['waiting', '/pip-waiting.webp'],
+    ['returned', '/pip-ready.webp'],
+  ] as const)('%s shows Pip whole, 88px, as decoration', (variant, src) => {
+    const { container } = show({ variant });
+    const pip = container.querySelector('img');
+    expect(pip).toHaveAttribute('src', src);
+    expect(pip).toHaveAttribute('alt', '');
+    expect(pip).toHaveAttribute('width', '88');
+    expect(pip).toHaveAttribute('height', '88');
+  });
+
+  it('waiting: duration under the title, send-the-link is the one filled button', () => {
+    const { container } = show();
+    expect(screen.getByRole('heading', { level: 2, name: request.title })).toBeInTheDocument();
+    expect(screen.getByText(request.duration)).toBeInTheDocument();
+    expect(filled(container).map(el => el.textContent)).toEqual([request.sendLink]);
+    expect(button(request.upload)).not.toHaveClass('bg-primary');
+  });
+
+  it('asks a returner whether the file is ready, upload first and the one filled button', () => {
+    const { container } = show({ variant: 'returned' });
     expect(
       screen.getByRole('heading', { level: 2, name: request.titleReturned })
     ).toBeInTheDocument();
-    expect(screen.getAllByRole('button')[0]).toHaveAccessibleName(request.upload);
+    expect(screen.getByText(request.returnedNote)).toBeInTheDocument();
+    expect(screen.getAllByRole('button')[0]).toHaveAccessibleName(request.uploadReturned);
+    expect(filled(container).map(el => el.textContent)).toEqual([request.uploadReturned]);
     expect(screen.queryByText(request.duration)).toBeNull();
+    expect(screen.queryByRole('button', { name: request.sendLink })).toBeNull();
+  });
+
+  it.each(['waiting', 'returned'] as const)('%s animates nothing with transition-all', variant => {
+    const { container } = show({ variant, isTouch: true });
+    expect(container.querySelector('.transition-all')).toBeNull();
   });
 
   // The link that was tapped sits below the fold on a phone, and this block appears above it.
@@ -118,11 +187,19 @@ describe('UploadWaitingState', () => {
   it.each([
     ['waiting', request.upload, 'onUploadNow'],
     ['waiting', request.showSteps, 'onShowSteps'],
+    ['returned', request.uploadReturned, 'onUploadNow'],
     ['returned', request.showSteps, 'onShowSteps'],
     ['returned', request.hide, 'onHide'],
   ] as const)('%s: "%s" does what it says', async (variant, name, handler) => {
     show({ variant });
     await userEvent.click(button(name));
     expect(handlers[handler]).toHaveBeenCalledTimes(1);
+  });
+
+  // The step-1 link is the way back to the file, not a new request: it must not ask again.
+  it("following step 1 calls none of the block's own actions", async () => {
+    show({ isTouch: true });
+    await userEvent.click(screen.getByRole('link'));
+    for (const handler of Object.values(handlers)) expect(handler).not.toHaveBeenCalled();
   });
 });
