@@ -75,6 +75,13 @@
  *   base   a production-shaped build of `main`, measured on the machine deriving it
  *   rule   base x 1.01, rounded up to a whole hundred
  *
+ * Raised 2026-12-20 to 364400 by the operator's decision, not by the rule above: the v3 export
+ * guide (#428) redrew the home page's HowTo section, which is prerendered and so in the entry.
+ * Its path panel, logo finish and date card cost 3126 bytes (363826 on the branch, CI env),
+ * after cn() was taken out of it, which had pulled tailwind-merge in (~31 KB). The section now
+ * sends phones to the Instagram app, where ~81% of uploads come from. Headroom is ~570 bytes,
+ * well under the 1% the rule leaves: re-derive from `main` once #428 is merged.
+ *
  * Last derived 2026-11-14 from a base of 322204: `/privacy` and `/terms` became route chunks
  * (v1.8 task 01), which changed the bundle's shape again. Derived 2026-10-25 (GH#292) from
  * 350486, when `/results` and `/sample` became route chunks. Before that it was derived 2026-09-09 from 427601,
