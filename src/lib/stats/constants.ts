@@ -259,6 +259,11 @@ export type LinkType =
   | 'license'
   | 'meta_accounts'
   | 'instagram_app'
+  // The same two destinations from the waiting and return block: people who
+  // already requested the file and go to download it. Kept apart so that
+  // meta_accounts / instagram_app still count only requests.
+  | 'meta_download'
+  | 'instagram_download'
   | 'privacy-policy'
   | 'terms-of-service';
 

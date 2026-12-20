@@ -64,8 +64,8 @@ describe('UploadWaitingState', () => {
   );
 
   it.each([
-    [true, guide.openInstagram, INSTAGRAM_APP_URL, 'instagram_app'],
-    [false, guide.openMeta, ACCOUNTS_CENTER_URL, 'meta_accounts'],
+    [true, guide.openInstagram, INSTAGRAM_APP_URL, 'instagram_download'],
+    [false, guide.openMeta, ACCOUNTS_CENTER_URL, 'meta_download'],
   ] as const)('touch=%s: step 1 links to "%s" and counts it', async (isTouch, name, href, type) => {
     show({ isTouch, variant: 'returned' });
     const link = screen.getByRole('link', { name: new RegExp(name) });

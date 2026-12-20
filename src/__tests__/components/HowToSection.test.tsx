@@ -10,7 +10,7 @@ vi.mock('react-i18next', () => createI18nMock({ ...wizardEN, ...howtoEN, wizard:
 vi.mock('@/lib/analytics', () => ({ analytics: { linkClick: vi.fn() } }));
 
 import { HowToSection } from '@/components/HowToSection';
-import { ACCOUNTS_CENTER_URL } from '@/config/export-steps';
+import { ACCOUNTS_CENTER_URL, INSTAGRAM_APP_URL } from '@/config/export-steps';
 import { analytics } from '@/lib/analytics';
 
 const STEPS = Object.values(howtoEN.steps);
@@ -24,6 +24,13 @@ const card = (title: string): HTMLElement =>
     .getAllByRole('heading', { level: 3 })
     .find(heading => heading.textContent?.startsWith(title))!
     .closest('li')!;
+
+// The home page is prerendered, so both device variants are in the markup and CSS hides one.
+const TOUCH_ONLY = '[@media(hover:hover)]:hidden';
+const POINTER_ONLY = '[@media(hover:none)]:hidden';
+
+const inVariant = (link: HTMLElement, variant: string) =>
+  link.closest(`[class~="${CSS.escape(variant)}"]`) !== null;
 
 const schemaIn = (container: HTMLElement) =>
   JSON.parse(container.querySelector('script[type="application/ld+json"]')!.innerHTML);
@@ -42,19 +49,45 @@ describe('HowToSection', () => {
   it('has five steps, each with its title and text', () => {
     expect(show().querySelectorAll('#how-it-works ol > li')).toHaveLength(5);
     expect(STEPS).toHaveLength(5);
-    for (const { title, description } of STEPS) {
+    for (const { title, description } of STEPS.slice(1)) {
       expect(card(title)).toHaveTextContent(description);
     }
   });
 
-  it('marks only the date range as critical, and draws the setting', () => {
+  it('draws step 1 as the path panel of the guide, not as a paragraph', () => {
     show();
-    expect(screen.getAllByText(howtoEN.important)).toHaveLength(1);
+    const first = card(STEPS[0]!.title);
+    expect(first).not.toHaveTextContent(STEPS[0]!.description);
+    for (const row of [
+      guide.path.profile,
+      guide.path.account,
+      guide.path.info,
+      guide.path.export,
+    ]) {
+      expect(within(first).getByText(row)).toBeInTheDocument();
+    }
+  });
+
+  it("draws the date setting with the guide's own line under it, and no badge", () => {
+    show();
+    expect(screen.queryByText(howtoEN.important)).toBeNull();
     const dateRange = card(howtoEN.steps['3'].title);
-    expect(dateRange).toHaveTextContent(howtoEN.important);
-    for (const value of [guide.dateRange.label, guide.dateRange.from, guide.dateRange.to]) {
+    for (const value of [
+      guide.dateRange.label,
+      guide.dateRange.from,
+      guide.dateRange.to,
+      guide.dateRange.rest,
+    ]) {
       expect(within(dateRange).getByText(value)).toBeInTheDocument();
     }
+  });
+
+  it('ends the track on the logo, reached by a line that runs into the brand colour', () => {
+    show();
+    const last = card(STEPS[4]!.title);
+    expect(last.querySelector('svg[aria-label="SafeUnfollow logo"]')).not.toBeNull();
+    expect(within(last).queryByText('5')).toBeNull();
+    expect(card(STEPS[3]!.title).className).toContain('before:to-brand-mid');
   });
 
   it('ships no recordings', () => {
@@ -94,16 +127,56 @@ describe('HowToSection', () => {
   });
 
   describe('links', () => {
-    it('sends step 1 to the Meta page in a new tab, never locale-prefixed', async () => {
+    it('on a touch device sends step 1 to the app, with the browser as the fallback', async () => {
       show('/id');
-      const link = within(card(STEPS[0]!.title)).getByRole('link');
-      expect(link).toHaveAccessibleName(expect.stringContaining(guide.openMeta));
-      expect(link).toHaveAttribute('href', ACCOUNTS_CENTER_URL);
-      expect(link).toHaveAttribute('target', '_blank');
-      expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'));
+      const links = within(card(STEPS[0]!.title)).getAllByRole('link');
+      const [app, browser, ...rest] = links.filter(link => inVariant(link, TOUCH_ONLY));
+      expect(rest).toHaveLength(0);
+      expect(app).toHaveAccessibleName(expect.stringContaining(guide.openInstagram));
+      expect(app).toHaveAttribute('href', INSTAGRAM_APP_URL);
+      expect(browser).toHaveAccessibleName(expect.stringContaining(guide.openInBrowser));
+      expect(browser).toHaveAttribute('href', ACCOUNTS_CENTER_URL);
+      for (const link of [app, browser]) {
+        expect(link).toHaveAttribute('target', '_blank');
+        expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'));
+      }
 
-      await userEvent.click(link);
+      await userEvent.click(app!);
+      expect(analytics.linkClick).toHaveBeenCalledExactlyOnceWith('instagram_app');
+      vi.clearAllMocks();
+      await userEvent.click(browser!);
       expect(analytics.linkClick).toHaveBeenCalledExactlyOnceWith('meta_accounts');
+    });
+
+    it('on a computer sends step 1 to the Meta page in a new tab, never locale-prefixed', async () => {
+      show('/id');
+      const links = within(card(STEPS[0]!.title)).getAllByRole('link');
+      expect(links).toHaveLength(3);
+      for (const link of links) {
+        expect(inVariant(link, TOUCH_ONLY)).not.toBe(inVariant(link, POINTER_ONLY));
+      }
+      const [meta, ...rest] = links.filter(link => inVariant(link, POINTER_ONLY));
+      expect(rest).toHaveLength(0);
+      expect(meta).toHaveAccessibleName(expect.stringContaining(guide.openMeta));
+      expect(meta).toHaveAttribute('href', ACCOUNTS_CENTER_URL);
+      expect(meta).toHaveAttribute('target', '_blank');
+      expect(meta).toHaveAttribute('rel', expect.stringContaining('noopener'));
+
+      await userEvent.click(meta!);
+      expect(analytics.linkClick).toHaveBeenCalledExactlyOnceWith('meta_accounts');
+    });
+
+    it('animates the buttons by transform only', () => {
+      show();
+      for (const link of screen.getAllByRole('link')) {
+        expect(link.className).not.toMatch(/\btransition-all\b/);
+      }
+    });
+
+    it('opens the guide from the closing button, which promises no video', () => {
+      show();
+      const button = screen.getByRole('link', { name: howtoEN.cta.button });
+      expect(button.querySelector('svg')).toBeNull();
     });
 
     it.each([

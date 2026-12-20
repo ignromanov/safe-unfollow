@@ -1,9 +1,17 @@
 import { useTranslation } from 'react-i18next';
-import { ExternalLink, Play, Upload } from 'lucide-react';
+import { ExternalLink, Upload } from 'lucide-react';
+import { Logo } from '@/components/Logo';
 import { PrefixedLink } from '@/components/PrefixedLink';
 import { DateRangeCard } from '@/components/guide/DateRangeCard';
-import { ACCOUNTS_CENTER_URL, EXPORT_STEPS, type ExportStepKey } from '@/config/export-steps';
+import { ExportPath } from '@/components/guide/ExportPath';
+import {
+  ACCOUNTS_CENTER_URL,
+  EXPORT_STEPS,
+  INSTAGRAM_APP_URL,
+  type ExportStepKey,
+} from '@/config/export-steps';
 import { analytics } from '@/lib/analytics';
+import { cn } from '@/lib/utils';
 import { SOFTWARE_ID, WEBSITE_ID } from '@/config/entity';
 import { renderInlineTag } from '@/lib/i18n-tag';
 import { NewTabHint } from '@/components/NewTabHint';
@@ -11,8 +19,90 @@ import { NewTabHint } from '@/components/NewTabHint';
 /** The guide's four steps, then the hand-off to /upload, which happens here and not at Meta. */
 const STEPS: ReadonlyArray<ExportStepKey | 'upload'> = [...EXPORT_STEPS, 'upload'];
 
+/**
+ * The home page is prerendered, so both device variants of step 1 are in the markup and CSS shows
+ * one: the same condition as `useIsTouchDevice`, and the hidden one is display:none.
+ */
+const TOUCH_ONLY = '[@media(hover:hover)]:hidden';
+const POINTER_ONLY = '[@media(hover:none)]:hidden';
+
+const BUTTON_CLASS =
+  'inline-flex items-center justify-center gap-3 px-8 py-4 bg-primary text-primary-foreground rounded-2xl font-bold shadow-xl hover:scale-105 active:scale-95 transition-transform text-sm md:text-base cursor-pointer';
+
+const TEXT_LINK_CLASS =
+  'inline-flex min-h-11 cursor-pointer items-center px-2 text-sm font-semibold text-primary-strong underline underline-offset-2 hover:text-primary-strong/80';
+
+/**
+ * The line between tiles, one stretch per step, from under its tile to the next one. The last
+ * stretch runs into the brand colour of the logo it ends on.
+ */
+const LINE =
+  'before:absolute before:start-6 md:before:start-8 before:top-12 md:before:top-16 before:-bottom-16 md:before:-bottom-24 before:w-0.5 before:bg-border';
+const LAST_LINE = 'before:bg-linear-to-b before:from-border before:to-brand-mid';
+
+/**
+ * Step 1: the path panel of the guide, then the link for the device. `linkClick` records no
+ * surface: `url_path` is what tells these links from the ones on /upload.
+ */
+function OpenExport() {
+  const { t } = useTranslation('wizard');
+
+  return (
+    <>
+      <ExportPath className="max-w-xl md:text-base" />
+      <div className={cn('mt-6 flex flex-col items-start gap-2', TOUCH_ONLY)}>
+        <a
+          href={INSTAGRAM_APP_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => analytics.linkClick('instagram_app')}
+          className={BUTTON_CLASS}
+        >
+          {t('guide.openInstagram')}
+          <ExternalLink size={20} aria-hidden="true" className="shrink-0" />
+          <NewTabHint />
+        </a>
+        <a
+          href={ACCOUNTS_CENTER_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => analytics.linkClick('meta_accounts')}
+          className={TEXT_LINK_CLASS}
+        >
+          {t('guide.openInBrowser')}
+          <NewTabHint />
+        </a>
+      </div>
+      <a
+        href={ACCOUNTS_CENTER_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => analytics.linkClick('meta_accounts')}
+        className={cn('mt-6', BUTTON_CLASS, POINTER_ONLY)}
+      >
+        {t('guide.openMeta')}
+        <ExternalLink size={20} aria-hidden="true" className="shrink-0" />
+        <NewTabHint />
+      </a>
+    </>
+  );
+}
+
+/** Step 3: the one setting, drawn as the guide draws it, with the guide's line under it. */
+function DateRange() {
+  const { t } = useTranslation('wizard');
+
+  return (
+    <div className="max-w-xl">
+      <DateRangeCard />
+      <p className="mt-2 text-sm md:text-base font-medium text-foreground">
+        {t('guide.dateRange.rest')}
+      </p>
+    </div>
+  );
+}
+
 export function HowToSection() {
-  // `wizard` for the button of step 1 and the date card: the guide shows the same two.
   const { t } = useTranslation(['howto', 'wizard']);
 
   // 'as any' for the dynamic keys
@@ -71,51 +161,43 @@ export function HowToSection() {
             {t('subtitle')}
           </p>
 
-          <ol className="space-y-16 md:space-y-24 relative before:absolute before:start-6 md:before:start-8 before:top-4 before:bottom-4 before:w-0.5 before:bg-border">
+          <ol className="space-y-16 md:space-y-24">
             {/* The rows are content, not navigation. The only links among them are the two actions a
                 reader can take from here: ask Instagram for the file, and hand the file over. */}
             {steps.map(step => (
-              <li key={step.id} className="relative ps-16 md:ps-24">
-                <div className="absolute start-0 top-0 w-12 h-12 md:w-16 md:h-16 rounded-2xl md:rounded-3xl bg-card border-2 border-primary flex items-center justify-center font-black text-lg md:text-2xl text-primary-strong z-10">
-                  {step.id}
-                </div>
+              <li
+                key={step.id}
+                className={cn(
+                  'relative ps-16 md:ps-24',
+                  step.key !== 'upload' && LINE,
+                  step.key === 'startExport' && LAST_LINE
+                )}
+              >
+                {step.key === 'upload' ? (
+                  // The track ends on the logo, as the guide's does; the heading beside it says the step.
+                  <span aria-hidden="true" className="absolute start-0 top-0 z-10 flex">
+                    <Logo size={48} className="md:size-16" />
+                  </span>
+                ) : (
+                  <div className="absolute start-0 top-0 w-12 h-12 md:w-16 md:h-16 rounded-2xl md:rounded-3xl bg-card border-2 border-primary flex items-center justify-center font-black text-lg md:text-2xl text-primary-strong z-10">
+                    {step.id}
+                  </div>
+                )}
                 <div className="space-y-4">
-                  <h3 className="text-2xl md:text-3xl font-display font-bold flex items-center flex-wrap gap-3 text-foreground">
+                  <h3 className="text-2xl md:text-3xl font-display font-bold text-foreground">
                     {step.title}
-                    {step.key === 'dateRange' && (
-                      <span className="text-xs bg-amber-400 text-black px-3 py-1 rounded-full font-black uppercase tracking-widest shadow-sm">
-                        {t('important')}
-                      </span>
-                    )}
                   </h3>
-                  <p className="text-muted-foreground leading-relaxed font-medium text-base md:text-lg">
-                    {step.description}
-                  </p>
-                  {step.key === 'dateRange' && (
-                    <div className="max-w-xl">
-                      <DateRangeCard />
-                    </div>
+                  {/* Step 1's text stays in the JSON-LD; on the page the panel says it. */}
+                  {step.key === 'openExport' ? (
+                    <OpenExport />
+                  ) : (
+                    <p className="text-muted-foreground leading-relaxed font-medium text-base md:text-lg">
+                      {step.description}
+                    </p>
                   )}
-                  {/* `linkClick` records no surface: `url_path` is what tells this link from the
-                      ones on /upload. */}
-                  {step.key === 'openExport' && (
-                    <a
-                      href={ACCOUNTS_CENTER_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => analytics.linkClick('meta_accounts')}
-                      className="mt-6 inline-flex items-center justify-center gap-3 px-8 py-4 bg-primary text-primary-foreground rounded-2xl font-bold shadow-xl hover:scale-105 active:scale-95 transition-all text-sm md:text-base cursor-pointer"
-                    >
-                      {t('wizard:guide.openMeta')}
-                      <ExternalLink size={20} aria-hidden="true" className="shrink-0" />
-                      <NewTabHint />
-                    </a>
-                  )}
+                  {step.key === 'dateRange' && <DateRange />}
                   {step.key === 'upload' && (
-                    <PrefixedLink
-                      to="/upload"
-                      className="mt-6 inline-flex items-center justify-center gap-3 px-8 py-4 bg-primary text-primary-foreground rounded-2xl font-bold shadow-xl hover:scale-105 active:scale-95 transition-all text-sm md:text-base cursor-pointer"
-                    >
+                    <PrefixedLink to="/upload" className={cn('mt-6', BUTTON_CLASS)}>
                       <Upload size={20} aria-hidden="true" />
                       {t('uploadButton')}
                     </PrefixedLink>
@@ -139,9 +221,9 @@ export function HowToSection() {
                 this literal out of the source and measures it. */}
             <PrefixedLink
               to="/upload?guide=1"
-              className="cursor-pointer w-full md:w-auto px-10 py-5 bg-white text-[oklch(0.53_0.18_264)] font-bold rounded-2xl hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-3 text-lg shadow-xl"
+              className="cursor-pointer w-full md:w-auto px-10 py-5 bg-white text-[oklch(0.53_0.18_264)] font-bold rounded-2xl hover:scale-105 active:scale-95 transition-transform flex items-center justify-center gap-3 text-lg shadow-xl"
             >
-              {t('cta.button')} <Play size={22} fill="currentColor" aria-hidden="true" />
+              {t('cta.button')}
             </PrefixedLink>
           </div>
         </div>

@@ -68,8 +68,12 @@ function Step({ number, children }: { number: number; children: ReactNode }) {
 function ReturnSteps({ isTouch }: { isTouch: boolean }) {
   const { t } = useTranslation(['upload', 'wizard']);
   const link: { href: string; label: string; type: LinkType } = isTouch
-    ? { href: INSTAGRAM_APP_URL, label: t('wizard:guide.openInstagram'), type: 'instagram_app' }
-    : { href: ACCOUNTS_CENTER_URL, label: t('wizard:guide.openMeta'), type: 'meta_accounts' };
+    ? {
+        href: INSTAGRAM_APP_URL,
+        label: t('wizard:guide.openInstagram'),
+        type: 'instagram_download',
+      }
+    : { href: ACCOUNTS_CENTER_URL, label: t('wizard:guide.openMeta'), type: 'meta_download' };
 
   return (
     <ol className="flex flex-col gap-2 text-sm text-foreground">
