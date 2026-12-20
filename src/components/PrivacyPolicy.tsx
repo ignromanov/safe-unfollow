@@ -166,7 +166,8 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             </li>
             <li>
               <strong className="text-foreground">Errors and speed:</strong> the type of an error if
-              one happens, and how fast pages load.
+              one happens, and how fast pages load. If a page itself fails, also the browser's
+              technical error message and a list of the page parts it failed in.
             </li>
           </ul>
           <p className="text-muted-foreground mt-4">
