@@ -28,7 +28,7 @@ const LANG_PREFIX = new RegExp(`^/(?:${SUPPORTED_LANGUAGES.join("|")})(?=/)`);
 const LITERAL = /^\/[a-z0-9-]+$/;
 /** `/affiliate/*` */
 const PREFIX_WILDCARD = /^(\/[a-z0-9-]+)\/\*$/;
-/** `/wizard/step-*-poster.jpg` — routes are served without an extension; an .html file is a page. */
+/** `/images/*.jpg` — routes are served without an extension; an .html file is a page. */
 const STATIC_FILE = /\.(?!html$)[a-z0-9]+$/;
 
 export function noindexRoutes(rules: HeaderRule[]): NoindexRoutes {

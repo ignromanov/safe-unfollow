@@ -1,82 +1,13 @@
 {
-  "header": {
-    "stepOf": "Passo {{current}} de {{total}}",
-    "stepNavigation": "Navegação de passos",
-    "stepLabel": "Passo {{step}}"
-  },
-  "buttons": {
-    "close": "Fechar guia",
-    "trySample": "Experimente com dados de exemplo",
-    "uploadFile": "Enviar meu arquivo"
-  },
-  "format": {
-    "warning": "PASSO CRÍTICO"
-  },
   "entry": {
     "title": "Primeiro, peça seu arquivo ao Instagram.",
     "timeCost": {
       "ours": "Pedir leva cerca de 2 minutos.",
-      "theirs": "Depois o Instagram envia o arquivo por email — a espera é dele, não nossa."
+      "theirs": "Depois o Instagram prepara o arquivo. Ele aparece no mesmo lugar, em geral em algumas horas."
     },
-    "cta": "Abrir Central de Contas",
     "trust": {
-      "noLogin": "Sem login. Sem senha. Nada para conectar.",
+      "noLogin": "Nunca pedimos seu login nem sua senha. Nada para conectar.",
       "local": "O SafeUnfollow lê sua exportação neste navegador e nunca envia o arquivo a um servidor."
-    },
-    "recipe": {
-      "title": "O que escolher na caixa de diálogo do Instagram",
-      "rows": {
-        "destination": "Exportar para o dispositivo",
-        "range": "Todo o período",
-        "format": "JSON ou HTML",
-        "quality": "Qualquer qualidade de mídia",
-        "content": "Seguidores e seguindo"
-      }
-    },
-    "accordion": {
-      "trigger": "Guia passo a passo — {{count}} passos"
-    }
-  },
-  "steps": {
-    "1": {
-      "title": "Abra a página de exportação do Instagram",
-      "description": "Clique no botão para abrir a Central de Contas da Meta. Depois clique em \"Criar exportação\".",
-      "alt": "A janela \"Exportar suas informações\" na Central de Contas, com o botão azul \"Criar exportação\"."
-    },
-    "2": {
-      "title": "Escolha seu perfil do Instagram",
-      "description": "Selecione sua conta do Instagram na lista de perfis conectados.",
-      "alt": "A tela de exportação do Instagram com a lista de perfis conectados."
-    },
-    "3": {
-      "title": "Selecione \"Exportar para o dispositivo\"",
-      "description": "Escolha exportar diretamente para seu dispositivo para máxima privacidade. Seus dados ficam com você.",
-      "alt": "A tela de destino com \"Exportar para o dispositivo\" selecionado."
-    },
-    "4": {
-      "title": "Selecione apenas \"Seguidores e seguindo\"",
-      "description": "Clique em \"Personalizar\" › Desmarque tudo › Marque APENAS \"Seguidores e seguindo\". Isso mantém seu arquivo pequeno e rápido.",
-      "alt": "O painel \"Personalizar\" com apenas \"Seguidores e seguindo\" marcado."
-    },
-    "5": {
-      "title": "Defina o período para \"Todo o período\"",
-      "description": "Clique em \"Período\" › Selecione \"Todo o período\" › Salvar. O Instagram seleciona o último ano por padrão, e seus seguidores mais antigos ficam fora do arquivo. Altere mesmo que você não tenha mexido em nada.",
-      "alt": "O painel \"Período\" com \"Todo o período\" selecionado."
-    },
-    "6": {
-      "title": "Mude o formato para JSON",
-      "description": "Clique em \"Formato\" › Selecione \"JSON\". Exportações em HTML também funcionam, mas o JSON é o formato que lemos com mais confiabilidade.",
-      "alt": "O painel \"Formato\" com \"JSON\" selecionado em vez de HTML."
-    },
-    "7": {
-      "title": "Revise e inicie a exportação",
-      "description": "Verifique se suas configurações mostram: Seguidores e seguindo, Todo o período, formato JSON. Depois clique em \"Iniciar exportação\".",
-      "alt": "O resumo da exportação com Seguidores e seguindo, Todo o período e JSON, acima do botão \"Iniciar exportação\"."
-    },
-    "8": {
-      "title": "Aguarde o email e baixe",
-      "description": "O Instagram enviará um email quando estiver pronto (geralmente 5-30 minutos). Clique no link de download no email para obter seu arquivo ZIP.",
-      "alt": "O email do Instagram com o link de download do arquivo ZIP."
     }
   },
   "guide": {

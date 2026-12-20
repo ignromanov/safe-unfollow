@@ -8,7 +8,7 @@
     "processingHint": "Procesar conjuntos de datos grandes (hasta 1M+) puede tomar un momento.",
     "cancelUpload": "Cancelar la subida",
     "ariaLabel": "Subir archivo ZIP de datos de Instagram",
-    "jsonShort": "Cualquiera de los dos formatos funciona, JSON o HTML.",
+    "jsonShort": "Sube el ZIP completo: nosotros encontramos dentro las listas de seguidores.",
     "seeGuide": "Ver la guía paso a paso",
     "privacyMicro": "Tu archivo nunca sale de tu dispositivo",
     "notSureLink": "¿No sabes qué subir? Consulta la guía",
@@ -16,23 +16,15 @@
     "tapToSelect": "Toca para seleccionar tu archivo ZIP",
     "notZipWarning": "Esto no parece ser un archivo .zip"
   },
-  "checklist": {
-    "title": "Lista de verificación",
-    "format": "Formato: JSON o HTML",
-    "includes": "Incluye: 'Seguidores y seguidos'",
-    "timeframe": "Período: 'Todo el tiempo'",
-    "fileType": "Tipo de archivo: .zip"
-  },
   "errors": {
     "commonTitle": "Error más común",
-    "commonHint": "Si tu exportación tiene 0 seguidores, lo más probable es que no hayas seleccionado la categoría de información <strong>Seguidores y seguidos</strong>.",
+    "commonHint": "Si faltan cuentas, lo más probable es que la exportación solo abarque el último año. Cambia <strong>Intervalo de fechas</strong> a <strong>Desde el principio</strong> y pide el archivo otra vez.",
     "learnFix": "Aprende cómo solucionarlo"
   },
   "diagnostic": {
     "howToFix": "Cómo solucionar esto",
     "tryAgain": "Intentar de nuevo",
     "showMistakes": "Mostrar dónde me equivoqué",
-    "reExportJson": "Exportar de nuevo en JSON: abrir el paso de configuración",
     "chooseDifferentFile": "Elegir otro archivo",
     "actionsLabel": "Acciones de recuperación",
     "reportIssue": "Reportar este problema en GitHub",
@@ -43,37 +35,38 @@
       "NOT_ZIP": {
         "title": "No es un archivo ZIP",
         "message": "Por favor sube el archivo ZIP de Instagram, no una carpeta ni otro tipo de archivo.",
-        "fix": "Elige el archivo .zip en sí. Suele estar en Descargas y llamarse algo como \"instagram-usuario-fecha.zip\". Si se descomprimió en una carpeta, vuelve al .zip: un archivo .html o .json suelto de esa carpeta no sirve. Si ya no tienes el .zip, descárgalo de nuevo desde el enlace del correo de Meta. El enlace dura 4 días."
+        "fix": "Elige el archivo .zip en sí. Suele estar en Descargas y llamarse algo como \"instagram-usuario-fecha.zip\". Si se descomprimió en una carpeta, vuelve al .zip: un archivo .html o .json suelto de esa carpeta no sirve. Si ya no tienes el .zip, descárgalo otra vez en Instagram: Exportar tu información › Descargas disponibles › Descargar. Permanece ahí 4 días."
       },
       "HTML_FORMAT": {
         "title": "No pudimos leer esta exportación",
         "message": "Esta es una exportación en HTML, y no encontramos tus listas de seguidores dentro de ella.",
-        "fix": "Pide a Instagram la misma exportación en JSON: Centro de cuentas de Meta › Crear exportación › Selecciona tu perfil › Exportar al dispositivo › Solo \"Seguidores y seguidos\" › Todo el tiempo › Formato: JSON. Esa versión es la que leemos de forma más confiable."
+        "fix": "Pide la exportación otra vez con dos cambios: Formato › JSON e Intervalo de fechas › Desde el principio. Deja lo demás como está."
       },
       "NOT_INSTAGRAM_EXPORT": {
         "title": "No es una exportación de Instagram",
         "message": "Este archivo ZIP no parece ser una exportación de datos de Instagram.",
-        "fix": "Asegúrate de subir el archivo ZIP de \"Crear exportación\" en el Centro de cuentas de Meta, no un archivo ZIP cualquiera."
+        "fix": "Sube el ZIP que creó Instagram: Exportar tu información › Descargas disponibles › Descargar.",
+        "fixLarge": "Si Instagram muestra más de un archivo para descargar, sube los demás uno por uno."
       },
       "INCOMPLETE_EXPORT": {
         "title": "Exportación incompleta",
         "message": "A la exportación le faltan los datos de \"Seguidores y seguidos\".",
-        "fix": "Solicita de nuevo tus datos a Instagram y asegúrate de seleccionar \"Seguidores y seguidos\" en los tipos de datos."
+        "fix": "Pide la exportación otra vez: deja toda la información seleccionada y cambia \"Intervalo de fechas\" a \"Desde el principio\"."
       },
       "NO_DATA_FILES": {
         "title": "No se encontraron datos de seguidores",
         "message": "No se encontraron los archivos following.json ni de seguidores en la ubicación esperada.",
-        "fix": "Asegúrate de haber seleccionado \"Seguidores y seguidos\" al solicitar tus datos y de estar subiendo el archivo ZIP correcto."
+        "fix": "Pide la exportación otra vez: deja toda la información seleccionada y cambia \"Intervalo de fechas\" a \"Desde el principio\"."
       },
       "MISSING_FOLLOWING": {
         "title": "Faltan datos de seguidos",
         "message": "No se encontró following.json — no es posible detectar a quién sigues.",
-        "fix": "Solicita de nuevo tus datos y asegúrate de seleccionar \"Seguidores y seguidos\"."
+        "fix": "Pide la exportación otra vez: deja toda la información seleccionada y cambia \"Intervalo de fechas\" a \"Desde el principio\"."
       },
       "MISSING_FOLLOWERS": {
         "title": "Faltan datos de seguidores",
         "message": "No se encontraron los archivos followers_*.json — no es posible detectar quién te sigue.",
-        "fix": "Solicita de nuevo tus datos y asegúrate de seleccionar \"Seguidores y seguidos\"."
+        "fix": "Pide la exportación otra vez: deja toda la información seleccionada y cambia \"Intervalo de fechas\" a \"Desde el principio\"."
       },
       "CORRUPTED_ZIP": {
         "title": "Archivo ZIP dañado",
@@ -83,7 +76,7 @@
       "ZIP_ENCRYPTED": {
         "title": "ZIP protegido con contraseña",
         "message": "El archivo ZIP está protegido con contraseña, pero las exportaciones de Instagram no están cifradas.",
-        "fix": "Es posible que no sea una exportación válida de Instagram. Solicita una nueva en el Centro de cuentas de Meta."
+        "fix": "Es posible que no sea una exportación válida de Instagram. Pide una nueva en Instagram."
       },
       "EMPTY_FILE": {
         "title": "Archivo vacío",
@@ -93,12 +86,12 @@
       "TOO_MANY_ENTRIES": {
         "title": "Demasiados archivos",
         "message": "Este ZIP contiene más archivos de los que esta herramienta puede indexar.",
-        "fix": "Pide una exportación más pequeña: Centro de cuentas de Meta › Crear exportación › Selecciona tu perfil › Exportar al dispositivo › Solo \"Seguidores y seguidos\" › Todo el tiempo › Formato: JSON."
+        "fix": "Pide a Instagram un archivo más pequeño: Exportar tu información › Crear exportación › Instagram › Exportar al dispositivo › Personalizar información › solo \"Seguidores y seguidos\" › Intervalo de fechas: Desde el principio."
       },
       "FILE_TOO_LARGE": {
         "title": "Archivo demasiado grande",
         "message": "Tu navegador no pudo abrir esta exportación: es demasiado grande para este dispositivo.",
-        "fix": "Pide una exportación más pequeña: Centro de cuentas de Meta › Crear exportación › Selecciona tu perfil › Exportar al dispositivo › Solo \"Seguidores y seguidos\" › Todo el tiempo › Formato: JSON. Esa exportación pesa unos pocos MB en lugar de cientos."
+        "fix": "Pide a Instagram un archivo más pequeño: Exportar tu información › Crear exportación › Instagram › Exportar al dispositivo › Personalizar información › solo \"Seguidores y seguidos\" › Intervalo de fechas: Desde el principio."
       },
       "JSON_PARSE_ERROR": {
         "title": "Formato de datos inválido",

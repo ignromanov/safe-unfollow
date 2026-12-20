@@ -1,6 +1,5 @@
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { UploadZone } from '@/components/UploadZone';
-import { parseGuideStep } from '@/config/export-steps';
 import { FILTER_PARAM, SOURCE_PARAM } from '@/hooks/useFilterFromUrl';
 import { useExportRequest } from '@/hooks/useExportRequest';
 import { useInstagramData } from '@/hooks/useInstagramData';
@@ -81,6 +80,8 @@ export function Component() {
   // wasted frame in between.
   const [everOpened, setEverOpened] = useState(false);
   if (guide.isOpen && !everOpened) setEverOpened(true);
+  // Kept here because the store drops `fileMetadata` when a parse fails.
+  const [fileSizeBytes, setFileSizeBytes] = useState<number>();
   const [everAsked, setEverAsked] = useState(false);
   if (request.isAsking && !everAsked) setEverAsked(true);
 
@@ -89,6 +90,17 @@ export function Component() {
   useEffect(() => {
     void importRequestQuestion().catch(() => {});
   }, []);
+
+  // "I already requested the file" waits for the guide to leave the address. Closing it pops a
+  // history entry, and the browser then puts the old scroll position back, over any scroll to
+  // the waiting block made before that.
+  const [requestedInGuide, setRequestedInGuide] = useState(false);
+  const { confirm } = request;
+  useEffect(() => {
+    if (!requestedInGuide || guide.isOpen) return;
+    setRequestedInGuide(false);
+    confirm('guide');
+  }, [requestedInGuide, guide.isOpen, confirm]);
 
   // Once per visit: after "Hide", closing the guide returns to the same `?step=8` address.
   const { isWaitingLink } = guide;
@@ -141,6 +153,7 @@ export function Component() {
   }
 
   const handleUploadStart = (file: File) => {
+    setFileSizeBytes(file.size);
     // handleZipUpload already reports failures through uploadState (read
     // above); it also rejects its promise so callers that await it can react.
     // This caller is fire-and-forget, so the rejection must be caught here or
@@ -152,24 +165,18 @@ export function Component() {
   // writes is a query on this same path.
   const handleOpenWizard = () => guide.open('zone');
 
-  // The accordion still counts the retired eight steps.
-  const handleOpenGuide = (oldStep: number) => {
-    const target = parseGuideStep(String(oldStep));
-    guide.open('accordion', (target.kind === 'step' && target.step) || undefined);
-  };
-
   return (
     <>
       <UploadZone
         onUploadStart={handleUploadStart}
         onOpenWizard={handleOpenWizard}
-        onOpenGuide={handleOpenGuide}
         onCancel={handleClearData}
         isProcessing={uploadState.status === 'loading'}
         parseWarnings={parseWarnings}
         request={request}
         onMetaLink={request.ask}
         onShowSteps={() => guide.open('waiting')}
+        fileSizeBytes={fileSizeBytes}
       />
       {/* Kept mounted after the first open, rather than unmounted on close:
           `open={false}` is what lets Radix play the closing animation, and
@@ -205,7 +212,7 @@ export function Component() {
               }}
               onRequested={() => {
                 guide.close();
-                request.confirm('guide');
+                setRequestedInGuide(true);
               }}
               onClose={guide.close}
             />

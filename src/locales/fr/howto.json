@@ -1,44 +1,28 @@
 {
   "title": "Comment voir qui <gradient>s'est désabonné de vous sur Instagram</gradient>",
-  "subtitle": "Suivez ces 9 étapes simples pour analyser votre compte en toute sécurité sans partager votre mot de passe.",
+  "subtitle": "Cinq étapes. Nous ne demandons jamais votre mot de passe. L'attente vient surtout d'Instagram.",
   "important": "Critique",
   "uploadButton": "Téléverser mon fichier",
   "steps": {
     "1": {
-      "title": "Ouvrez la page d'exportation Instagram",
-      "description": "Cliquez sur le bouton pour ouvrir l'Espace Comptes Meta. Ensuite, cliquez sur « Créer une exportation »."
+      "title": "Ouvrez « Exporter vos informations »",
+      "description": "Dans l'application Instagram : Profil › ☰ › Compte Meta (ou Espace Comptes) › Vos informations et autorisations › Exporter vos informations. Sur ordinateur, utilisez le bouton ci-dessous."
     },
     "2": {
-      "title": "Choisissez votre profil Instagram",
-      "description": "Sélectionnez votre compte Instagram dans la liste des profils connectés de l'Espace Comptes."
+      "title": "Créez une exportation",
+      "description": "Choisissez Créer une exportation › Instagram › Exporter sur mon appareil."
     },
     "3": {
-      "title": "Sélectionnez « Exporter vers l'appareil »",
-      "description": "Choisissez d'exporter directement vers votre appareil. Cela garde vos données privées et sécurisées."
+      "title": "Réglez Plage de dates sur Depuis le début",
+      "description": "Instagram choisit « Dernière année » par défaut, et les abonnés plus anciens manquent alors. Laissez les autres réglages tels quels."
     },
     "4": {
-      "title": "Sélectionnez uniquement « Abonnés et abonnements »",
-      "description": "Cliquez sur « Personnaliser » › Décochez tout › Cochez UNIQUEMENT « Abonnés et abonnements ». Cela garde votre fichier compact."
+      "title": "Lancez l'exportation",
+      "description": "Appuyez sur Commencer l'exportation. Le fichier est prêt en quelques minutes ou quelques heures, dans Téléchargements disponibles sur la même page, et y reste 4 jours."
     },
     "5": {
-      "title": "Définissez la plage de dates sur « Tout »",
-      "description": "Cliquez sur « Plage de dates » › Sélectionnez « Tout » › Enregistrer. Cela permet d'obtenir l'historique complet."
-    },
-    "6": {
-      "title": "Changez le format en JSON",
-      "description": "Cliquez sur « Format » › Sélectionnez « JSON ». Les exports HTML fonctionnent aussi, mais JSON est le format que nous lisons de la manière la plus fiable."
-    },
-    "7": {
-      "title": "Vérifiez et lancez l'exportation",
-      "description": "Vérifiez les paramètres : Abonnés et abonnements, Tout, JSON. Puis cliquez sur « Démarrer l'exportation »."
-    },
-    "8": {
-      "title": "Attendez l'e-mail et téléchargez",
-      "description": "Instagram vous envoie un e-mail quand c'est prêt (5-30 min). Téléchargez le fichier ZIP depuis le lien de l'e-mail."
-    },
-    "9": {
-      "title": "Téléversez votre fichier",
-      "description": "Vous êtes prêt ! Cliquez sur le bouton ci-dessous pour téléverser vos données Instagram et voir qui s'est désabonné."
+      "title": "Téléversez le ZIP ici",
+      "description": "Votre navigateur y lit les listes d'abonnés et montre qui s'est désabonné. Le fichier n'est envoyé nulle part."
     }
   },
   "cta": {
@@ -50,8 +34,7 @@
     "name": "Comment voir qui s'est désabonné de vous sur Instagram sans connexion",
     "description": "Guide étape par étape pour trouver qui s'est désabonné de vous sur Instagram en utilisant votre exportation officielle de données. Aucune connexion requise, 100% privé.",
     "supplies": {
-      "account": "Compte Instagram",
-      "email": "Accès à l'e-mail"
+      "account": "Compte Instagram"
     },
     "tool": "SafeUnfollow.app (ce site web)"
   }

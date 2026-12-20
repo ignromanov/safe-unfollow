@@ -1,44 +1,28 @@
 {
   "title": "Cara Cek <gradient>Instagram Unfollowers</gradient> Anda",
-  "subtitle": "Ikuti 9 langkah sederhana ini untuk menganalisis akun Anda dengan aman tanpa membagikan password.",
+  "subtitle": "Lima langkah. Kami tidak pernah meminta kata sandi Anda. Waktu tunggu paling lama ada di pihak Instagram.",
   "important": "Penting",
   "uploadButton": "Unggah File Saya",
   "steps": {
     "1": {
-      "title": "Buka Halaman Ekspor Instagram",
-      "description": "Klik tombol untuk membuka Pusat Akun Meta. Lalu klik \"Buat ekspor\"."
+      "title": "Buka \"Ekspor informasi Anda\"",
+      "description": "Di aplikasi Instagram: Profil › ☰ › Akun Meta (atau Pusat Akun) › Informasi dan izin Anda › Ekspor informasi Anda. Di komputer, gunakan tombol di bawah."
     },
     "2": {
-      "title": "Pilih Profil Instagram Anda",
-      "description": "Pilih akun Instagram Anda dari daftar profil yang terhubung di Pusat Akun."
+      "title": "Buat ekspor",
+      "description": "Pilih Buat ekspor › Instagram › Ekspor ke perangkat."
     },
     "3": {
-      "title": "Pilih \"Ekspor ke perangkat\"",
-      "description": "Pilih ekspor langsung ke perangkat. Ini menjaga data Anda tetap privat dan aman."
+      "title": "Ubah Rentang tanggal ke Sepanjang waktu",
+      "description": "Instagram otomatis memilih \"Setahun terakhir\", sehingga pengikut lama tidak ikut masuk. Biarkan pengaturan lain apa adanya."
     },
     "4": {
-      "title": "Pilih Hanya \"Pengikut dan mengikuti\"",
-      "description": "Klik \"Sesuaikan\" › Hapus semua › Centang HANYA \"Pengikut dan mengikuti\". File tetap kompak."
+      "title": "Mulai ekspor",
+      "description": "Ketuk Mulai ekspor. File siap dalam beberapa menit sampai beberapa jam dan muncul di Unduhan yang tersedia, di halaman yang sama, selama 4 hari."
     },
     "5": {
-      "title": "Atur Rentang Tanggal ke \"Sepanjang waktu\"",
-      "description": "Klik \"Rentang tanggal\" › Pilih \"Sepanjang waktu\" › Simpan. Memastikan riwayat lengkap."
-    },
-    "6": {
-      "title": "Ubah Format ke JSON",
-      "description": "Klik \"Format\" › Pilih \"JSON\". Ekspor HTML juga berfungsi, tetapi JSON adalah format yang paling andal untuk kami baca."
-    },
-    "7": {
-      "title": "Tinjau & Mulai Ekspor",
-      "description": "Verifikasi pengaturan: Pengikut dan mengikuti, Sepanjang waktu, JSON. Lalu klik \"Mulai ekspor\"."
-    },
-    "8": {
-      "title": "Tunggu Email & Unduh",
-      "description": "Instagram mengirim email saat siap (5-30 menit). Unduh file ZIP dari tautan email."
-    },
-    "9": {
-      "title": "Unggah File Anda",
-      "description": "Anda siap! Klik tombol di bawah untuk mengunggah data Instagram Anda dan lihat siapa yang berhenti mengikuti Anda."
+      "title": "Unggah ZIP di sini",
+      "description": "Browser Anda membaca daftar pengikut dan daftar yang Anda ikuti di dalamnya, lalu menampilkan siapa yang unfollow Anda. File tidak dikirim ke mana pun."
     }
   },
   "cta": {
@@ -50,8 +34,7 @@
     "name": "Cara Cek Siapa yang Berhenti Mengikuti Anda di Instagram Tanpa Login",
     "description": "Panduan langkah demi langkah untuk menemukan Instagram unfollowers menggunakan ekspor data resmi Anda. Tanpa login, 100% privat.",
     "supplies": {
-      "account": "Akun Instagram",
-      "email": "Akses email"
+      "account": "Akun Instagram"
     },
     "tool": "SafeUnfollow.app (website ini)"
   }

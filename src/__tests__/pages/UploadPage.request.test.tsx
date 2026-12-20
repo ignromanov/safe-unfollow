@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 
@@ -12,6 +12,7 @@ import { createI18nMock } from '@/__tests__/utils/mockI18n';
 vi.mock('react-i18next', () => createI18nMock({ ...wizardEN, ...uploadEN }));
 vi.mock('@/lib/analytics', () => ({
   analytics: {
+    diagnosticErrorView: vi.fn(),
     linkClick: vi.fn(),
     guideOpen: vi.fn(),
     guideRequested: vi.fn(),
@@ -20,17 +21,18 @@ vi.mock('@/lib/analytics', () => ({
 }));
 vi.mock('@/hooks/useIsTouchDevice', () => ({ useIsTouchDevice: () => true }));
 vi.mock('@/lib/share-link', () => ({ shareUploadLink: vi.fn().mockResolvedValue('shared') }));
+const upload = vi.hoisted(() => ({ parseWarnings: [] as unknown[] }));
 vi.mock('@/hooks/useInstagramData', () => ({
   useInstagramData: () => ({
     uploadState: { status: 'idle', error: null, fileName: null },
     handleZipUpload: vi.fn(),
     handleClearData: vi.fn(),
-    parseWarnings: [],
+    parseWarnings: upload.parseWarnings,
   }),
 }));
 
 import { analytics } from '@/lib/analytics';
-import { hasRequest, rememberRequest, setAsked } from '@/lib/export-request';
+import { forgetRequest, hasRequest, rememberRequest, setAsked } from '@/lib/export-request';
 import { shareUploadLink } from '@/lib/share-link';
 import { Component as UploadPage } from '@/pages/UploadPage';
 
@@ -66,6 +68,7 @@ describe('UploadPage: after the reader asks Instagram for the file', () => {
     vi.clearAllMocks();
     localStorage.clear();
     sessionStorage.clear();
+    upload.parseWarnings = [];
     Element.prototype.scrollIntoView = vi.fn();
   });
 
@@ -128,6 +131,37 @@ describe('UploadPage: after the reader asks Instagram for the file', () => {
     expect(analytics.guideRequested).toHaveBeenCalledExactlyOnceWith('guide');
   });
 
+  it('"Yes" after a failed upload replaces the error with the waiting block', async () => {
+    upload.parseWarnings = [{ code: 'NO_DATA_FILES', message: 'No files', severity: 'error' }];
+    setAsked(true);
+    at('/upload');
+    const { title } = uploadEN.diagnostic.errors.NO_DATA_FILES;
+    expect(await screen.findByText(title)).toBeInTheDocument();
+    await press(question.confirm);
+    expect(await screen.findByText(request.title)).toBeInTheDocument();
+    expect(screen.queryByText(title)).toBeNull();
+  });
+
+  // The browser puts the old scroll position back when the guide's history entry is popped, so
+  // a scroll made before that is lost.
+  it('scrolls to the block only after the guide has closed', async () => {
+    const addresses: Array<string | null> = [];
+    Element.prototype.scrollIntoView = vi.fn(() => void addresses.push(address()));
+    at('/upload');
+    await press(uploadEN.zone.notSureLink);
+    await press(guide.alreadyRequested);
+    expect(await screen.findByText(request.title)).toBeInTheDocument();
+    expect(addresses).toEqual(['/upload']);
+  });
+
+  it('scrolls to the block again when it is already on the page', async () => {
+    at('/upload?step=8');
+    await screen.findByText(request.title);
+    await press(uploadEN.zone.notSureLink);
+    await press(guide.alreadyRequested);
+    await waitFor(() => expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(2));
+  });
+
   it('shows a returner the way to the file, and "Show the steps again" opens the guide', async () => {
     rememberRequest();
     at('/upload');
@@ -135,6 +169,18 @@ describe('UploadPage: after the reader asks Instagram for the file', () => {
     await press(request.showSteps);
     expect(await theGuide()).toBeInTheDocument();
     expect(analytics.guideOpen).toHaveBeenCalledExactlyOnceWith('waiting', undefined);
+  });
+
+  // "Clear Data" sits in the header, outside this page, and may be pressed while it is open.
+  it('takes the block and the question away when the record is erased elsewhere', async () => {
+    rememberRequest();
+    setAsked(true);
+    at('/upload');
+    expect(await theQuestion()).toBeInTheDocument();
+    expect(screen.getByText(request.titleReturned)).toBeInTheDocument();
+    act(() => forgetRequest());
+    expect(screen.queryByText(request.titleReturned)).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   it('?step=8 shows the waiting block, no dialog, and records nothing', async () => {

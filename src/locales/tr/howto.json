@@ -1,44 +1,28 @@
 {
   "title": "<gradient>Instagram Takibi Bırakanlarını</gradient> Nasıl Kontrol Edersin",
-  "subtitle": "Şifreni paylaşmadan hesabını güvenle analiz etmek için bu 9 basit adımı izle.",
+  "subtitle": "Beş adım. Şifreni asla istemeyiz. En uzun süren kısım Instagram'ın dosyayı hazırlaması.",
   "important": "Kritik",
   "uploadButton": "Dosyamı Yükle",
   "steps": {
     "1": {
-      "title": "Instagram Dışa Aktarma Sayfasını Aç",
-      "description": "Meta Hesaplar Merkezi'ni açmak için butona tıkla. Ardından \"Dışa aktarma oluştur\" seçeneğine tıkla."
+      "title": "\"Bilgilerini dışa aktar\" sayfasını aç",
+      "description": "Instagram uygulamasında: Profil › ☰ › Meta Hesabı (veya Hesaplar Merkezi) › Bilgilerin ve izinlerin › Bilgilerini dışa aktar. Bilgisayarda aşağıdaki düğmeyi kullan."
     },
     "2": {
-      "title": "Instagram Profilini Seç",
-      "description": "Hesaplar Merkezi'ndeki bağlı profiller listesinden Instagram hesabını seç."
+      "title": "Dışa aktarım oluştur",
+      "description": "Sırayla seç: Dışa aktarım oluştur › Instagram › Cihaza aktar."
     },
     "3": {
-      "title": "\"Cihaza dışa aktar\" Seç",
-      "description": "Doğrudan cihazına dışa aktar. Verilerin gizli ve güvende kalır."
+      "title": "\"Tarih aralığı\" ayarını \"Tüm zamanlar\" yap",
+      "description": "Instagram kendiliğinden \"Son bir yıl\" seçer ve daha eski takipçiler dosyaya girmez. Diğer ayarlara dokunma."
     },
     "4": {
-      "title": "Sadece \"Takipçiler ve takip edilenler\" Seç",
-      "description": "\"Özelleştir\" tıkla › Hepsini temizle › SADECE \"Takipçiler ve takip edilenler\" işaretle. Dosyanı kompakt tutar."
+      "title": "Dışa aktarımı başlat",
+      "description": "\"Dışa aktarımı başlat\" düğmesine dokun. Dosya birkaç dakika ile birkaç saat arasında hazır olur ve aynı sayfadaki \"Mevcut indirmeler\" bölümünde 4 gün kalır."
     },
     "5": {
-      "title": "Tarih Aralığını \"Tüm zamanlar\" Olarak Ayarla",
-      "description": "\"Tarih aralığı\" tıkla › \"Tüm zamanlar\" seç › Kaydet. Tam geçmişi sağlar."
-    },
-    "6": {
-      "title": "Formatı JSON Olarak Değiştir",
-      "description": "\"Format\" tıkla › \"JSON\" seç. HTML dışa aktarımları da çalışır, ancak en güvenilir şekilde JSON formatını okuruz."
-    },
-    "7": {
-      "title": "Kontrol Et ve Dışa Aktarmayı Başlat",
-      "description": "Ayarları kontrol et: Takipçiler ve takip edilenler, Tüm zamanlar, JSON. Ardından \"Dışa aktarmayı başlat\" tıkla."
-    },
-    "8": {
-      "title": "E-postayı Bekle ve İndir",
-      "description": "Instagram hazır olduğunda e-posta gönderir (5-30 dk). E-posta bağlantısından ZIP dosyasını indir."
-    },
-    "9": {
-      "title": "Dosyanızı Yükleyin",
-      "description": "Hazırsınız! Instagram verilerinizi yüklemek için aşağıdaki butona tıklayın."
+      "title": "ZIP dosyasını buraya yükle",
+      "description": "Tarayıcın ZIP'teki takipçi listelerini okur ve seni takipten çıkanları gösterir. Dosya hiçbir yere gönderilmez."
     }
   },
   "cta": {
@@ -50,8 +34,7 @@
     "name": "Instagram'da Seni Kimin Takibi Bıraktığını Giriş Yapmadan Nasıl Kontrol Edersin",
     "description": "Resmi veri dışa aktarımını kullanarak Instagram takibi bırakanları bulma adım adım rehberi. Giriş gerekmez, %100 gizli.",
     "supplies": {
-      "account": "Instagram hesabı",
-      "email": "E-posta erişimi"
+      "account": "Instagram hesabı"
     },
     "tool": "SafeUnfollow.app (bu web sitesi)"
   }

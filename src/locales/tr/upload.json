@@ -8,7 +8,7 @@
     "processingHint": "Büyük veri setlerini (1M+'a kadar) işlemek biraz zaman alabilir.",
     "cancelUpload": "Yüklemeyi iptal et",
     "ariaLabel": "Instagram veri ZIP dosyasını yükle",
-    "jsonShort": "Her iki dışa aktarma biçimi de çalışır: JSON veya HTML.",
+    "jsonShort": "ZIP dosyasının tamamını yükle: takipçi listelerini içinde biz buluruz.",
     "seeGuide": "Adım adım kılavuzu gör",
     "privacyMicro": "Dosyanız cihazınızdan asla ayrılmaz",
     "notSureLink": "Ne yükleyeceğinizi bilmiyor musunuz? Kılavuza bakın",
@@ -16,23 +16,15 @@
     "tapToSelect": "ZIP dosyanızı seçmek için dokunun",
     "notZipWarning": "Bu bir .zip dosyası gibi görünmüyor"
   },
-  "checklist": {
-    "title": "Yükleme Öncesi Kontrol Listesi",
-    "format": "Format: JSON veya HTML",
-    "includes": "İçerik: 'Takipçiler ve takip edilenler'",
-    "timeframe": "Zaman aralığı: 'Tüm Zamanlar'",
-    "fileType": "Dosya türü: .zip"
-  },
   "errors": {
     "commonTitle": "En Yaygın Hata",
-    "commonHint": "Dışa aktarımında 0 takipçi varsa, muhtemelen <strong>Takipçiler ve takip edilenler</strong> bilgi kategorisini seçmedin.",
+    "commonHint": "Eksik hesaplar varsa dışa aktarım büyük olasılıkla yalnızca son bir yılı kapsıyor. <strong>Tarih aralığı</strong> ayarını <strong>Tüm zamanlar</strong> yap ve dosyayı tekrar iste.",
     "learnFix": "Nasıl düzeltilir öğren"
   },
   "diagnostic": {
     "howToFix": "Bunu nasıl düzeltirsin",
     "tryAgain": "Tekrar Dene",
     "showMistakes": "Nerede Yanlış Yaptığımı Göster",
-    "reExportJson": "JSON olarak yeniden dışa aktar: ayarlar adımını aç",
     "chooseDifferentFile": "Başka bir dosya seç",
     "actionsLabel": "Kurtarma eylemleri",
     "reportIssue": "Bu sorunu GitHub'da bildir",
@@ -43,37 +35,38 @@
       "NOT_ZIP": {
         "title": "ZIP Dosyası Değil",
         "message": "Lütfen klasör veya başka bir dosya türü değil, Instagram'dan gelen ZIP arşivini yükle.",
-        "fix": "Doğrudan .zip dosyasını seç. Genellikle İndirilenler klasöründedir ve \"instagram-kullaniciadi-tarih.zip\" gibi bir adı olur. Arşiv bir klasöre açıldıysa .zip dosyasına geri dön; o klasördeki tek bir .html ya da .json dosyası işe yaramaz. .zip dosyası artık yoksa Meta'dan gelen e-postadaki linkten tekrar indir. Link 4 gün geçerlidir."
+        "fix": "Doğrudan .zip dosyasını seç. Genellikle İndirilenler klasöründedir ve \"instagram-kullaniciadi-tarih.zip\" gibi bir adı olur. Arşiv bir klasöre açıldıysa .zip dosyasına geri dön; o klasördeki tek bir .html ya da .json dosyası işe yaramaz. .zip dosyası artık yoksa Instagram'dan tekrar indir: Bilgilerini dışa aktar › Mevcut indirmeler › İndir. Dosya orada 4 gün kalır."
       },
       "HTML_FORMAT": {
         "title": "Bu dışa aktarımı okuyamadık",
         "message": "Bu bir HTML dışa aktarımı ve içinde takipçi listelerini bulamadık.",
-        "fix": "Instagram'dan aynı dışa aktarımı JSON olarak iste: Meta Hesaplar Merkezi › Dışa aktarma oluştur › Profilinizi seçin › Cihaza aktar › Yalnızca \"Takipçiler ve takip edilenler\" › Tüm zamanlar › Format: JSON. Bu sürümü en güvenilir şekilde okuyoruz."
+        "fix": "Dışa aktarımı iki değişiklikle tekrar iste: Format › JSON ve Tarih aralığı › Tüm zamanlar. Geri kalanına dokunma."
       },
       "NOT_INSTAGRAM_EXPORT": {
         "title": "Instagram Dışa Aktarımı Değil",
         "message": "Bu ZIP dosyası bir Instagram veri dışa aktarımı gibi görünmüyor.",
-        "fix": "Meta Hesaplar Merkezi’ndeki \"Dışa aktarma oluştur\" özelliğinden gelen ZIP dosyasını yüklediğinden emin ol, rastgele bir ZIP dosyası değil."
+        "fix": "Instagram'ın hazırladığı ZIP dosyasını yükle: Bilgilerini dışa aktar › Mevcut indirmeler › İndir.",
+        "fixLarge": "Instagram indirmek için birden fazla dosya gösteriyorsa diğerlerini tek tek yükle."
       },
       "INCOMPLETE_EXPORT": {
         "title": "Eksik Dışa Aktarım",
         "message": "Dışa aktarımda \"Takipçiler ve takip edilenler\" verisi eksik.",
-        "fix": "Instagram'dan verilerini tekrar talep et ve veri türlerinde \"Takipçiler ve takip edilenler\" seçtiğinden emin ol."
+        "fix": "Dışa aktarımı tekrar iste: tüm bilgileri seçili bırak ve \"Tarih aralığı\" ayarını \"Tüm zamanlar\" yap."
       },
       "NO_DATA_FILES": {
         "title": "Takipçi Verisi Bulunamadı",
         "message": "Beklenen konumda following.json veya followers dosyaları bulunamadı.",
-        "fix": "Verilerini talep ederken \"Takipçiler ve takip edilenler\" seçtiğinden ve doğru ZIP dosyasını yüklediğinden emin ol."
+        "fix": "Dışa aktarımı tekrar iste: tüm bilgileri seçili bırak ve \"Tarih aralığı\" ayarını \"Tüm zamanlar\" yap."
       },
       "MISSING_FOLLOWING": {
         "title": "Takip Edilen Verisi Eksik",
         "message": "following.json bulunamadı — kimi takip ettiğin tespit edilemiyor.",
-        "fix": "Verilerini tekrar talep et ve \"Takipçiler ve takip edilenler\" seçildiğinden emin ol."
+        "fix": "Dışa aktarımı tekrar iste: tüm bilgileri seçili bırak ve \"Tarih aralığı\" ayarını \"Tüm zamanlar\" yap."
       },
       "MISSING_FOLLOWERS": {
         "title": "Takipçi Verisi Eksik",
         "message": "followers_*.json dosyaları bulunamadı — seni kimin takip ettiği tespit edilemiyor.",
-        "fix": "Verilerini tekrar talep et ve \"Takipçiler ve takip edilenler\" seçildiğinden emin ol."
+        "fix": "Dışa aktarımı tekrar iste: tüm bilgileri seçili bırak ve \"Tarih aralığı\" ayarını \"Tüm zamanlar\" yap."
       },
       "CORRUPTED_ZIP": {
         "title": "Bozuk ZIP Dosyası",
@@ -83,7 +76,7 @@
       "ZIP_ENCRYPTED": {
         "title": "Şifreli ZIP",
         "message": "ZIP dosyası parola korumalı, ancak Instagram dışa aktarımları şifrelenmez.",
-        "fix": "Bu geçerli bir Instagram veri dışa aktarımı olmayabilir. Meta Hesaplar Merkezi’nden yeni bir dışa aktarım talep et."
+        "fix": "Bu geçerli bir Instagram dışa aktarımı olmayabilir. Instagram'dan yenisini iste."
       },
       "EMPTY_FILE": {
         "title": "Boş Dosya",
@@ -93,12 +86,12 @@
       "TOO_MANY_ENTRIES": {
         "title": "Çok Fazla Dosya",
         "message": "Bu ZIP, bu aracın dizinleyebileceğinden daha fazla dosya içeriyor.",
-        "fix": "Daha küçük bir dışa aktarma isteyin: Meta Hesaplar Merkezi › Dışa aktarma oluştur › Profilinizi seçin › Cihaza aktar › Yalnızca \"Takipçiler ve takip edilenler\" › Tüm zamanlar › Format: JSON. Bu dışa aktarma yüzlerce yerine birkaç MB olur."
+        "fix": "Instagram'da daha küçük bir dosya iste: Bilgilerini dışa aktar › Dışa aktarım oluştur › Instagram › Cihaza aktar › Bilgileri özelleştir › yalnızca \"Takipçiler ve takip edilenler\" › Tarih aralığı: Tüm zamanlar."
       },
       "FILE_TOO_LARGE": {
         "title": "Dosya Çok Büyük",
-        "message": "Tarayıcınız bu dışa aktarmayı açamadı — bu cihaz için çok büyük.",
-        "fix": "Daha küçük bir dışa aktarma isteyin: Meta Hesaplar Merkezi › Dışa aktarma oluştur › Profilinizi seçin › Cihaza aktar › Yalnızca \"Takipçiler ve takip edilenler\" › Tüm zamanlar › Format: JSON. Bu dışa aktarma yüzlerce yerine birkaç MB olur."
+        "message": "Tarayıcın bu dışa aktarımı açamadı: bu cihaz için çok büyük.",
+        "fix": "Instagram'da daha küçük bir dosya iste: Bilgilerini dışa aktar › Dışa aktarım oluştur › Instagram › Cihaza aktar › Bilgileri özelleştir › yalnızca \"Takipçiler ve takip edilenler\" › Tarih aralığı: Tüm zamanlar."
       },
       "JSON_PARSE_ERROR": {
         "title": "Geçersiz Veri Formatı",

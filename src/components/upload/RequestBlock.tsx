@@ -20,6 +20,8 @@ export function RequestBlock({ request, isProcessing, isTouch, ...actions }: Req
 
   return (
     <UploadWaitingState
+      // Called up again while it stands here: a new mount scrolls to it again.
+      key={request.calls}
       variant={request.block}
       uploadUrl={uploadUrl}
       isTouch={isTouch}

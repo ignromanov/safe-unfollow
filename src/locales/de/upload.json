@@ -8,7 +8,7 @@
     "processingHint": "Die Verarbeitung großer Datensätze (bis zu 1M+) kann einen Moment dauern.",
     "cancelUpload": "Upload abbrechen",
     "ariaLabel": "Instagram-Daten-ZIP-Datei hochladen",
-    "jsonShort": "Beide Exportformate funktionieren, JSON oder HTML.",
+    "jsonShort": "Lade die ganze ZIP-Datei hoch: Die Followerlisten finden wir darin.",
     "seeGuide": "Schritt-für-Schritt-Anleitung ansehen",
     "privacyMicro": "Deine Datei verlässt nie dein Gerät",
     "notSureLink": "Nicht sicher, was du hochladen sollst? Siehe Anleitung",
@@ -16,23 +16,15 @@
     "tapToSelect": "Tippe, um deine ZIP-Datei auszuwählen",
     "notZipWarning": "Das scheint keine .zip-Datei zu sein"
   },
-  "checklist": {
-    "title": "Checkliste vor dem Upload",
-    "format": "Format: JSON oder HTML",
-    "includes": "Enthält: 'Follower und Gefolgte'",
-    "timeframe": "Zeitraum: 'Gesamter Zeitraum'",
-    "fileType": "Dateityp: .zip"
-  },
   "errors": {
     "commonTitle": "Häufigster Fehler",
-    "commonHint": "Wenn dein Export 0 Follower zeigt, hast du höchstwahrscheinlich die Kategorie <strong>Follower und Gefolgte</strong> nicht ausgewählt.",
+    "commonHint": "Wenn Konten fehlen, umfasst der Export wahrscheinlich nur das letzte Jahr. Stelle <strong>Datumsbereich</strong> auf <strong>Gesamter Zeitraum</strong> und fordere die Datei noch einmal an.",
     "learnFix": "So behebst du das"
   },
   "diagnostic": {
     "howToFix": "So behebst du das",
     "tryAgain": "Erneut versuchen",
     "showMistakes": "Zeig mir, was schiefging",
-    "reExportJson": "Erneut als JSON exportieren: Einstellungsschritt öffnen",
     "chooseDifferentFile": "Andere Datei auswählen",
     "actionsLabel": "Wiederherstellungsaktionen",
     "reportIssue": "Problem auf GitHub melden",
@@ -43,37 +35,38 @@
       "NOT_ZIP": {
         "title": "Keine ZIP-Datei",
         "message": "Bitte lade das ZIP-Archiv von Instagram hoch, keinen Ordner oder einen anderen Dateityp.",
-        "fix": "Wähle die .zip-Datei selbst aus. Sie liegt meist im Download-Ordner und heißt etwa \"instagram-benutzername-datum.zip\". Wurde sie in einen Ordner entpackt, nimm wieder die .zip-Datei: Eine einzelne .html- oder .json-Datei aus diesem Ordner funktioniert nicht. Ist die .zip-Datei weg, lade sie über den Link in der E-Mail von Meta erneut herunter. Der Link ist 4 Tage gültig."
+        "fix": "Wähle direkt die .zip-Datei aus. Sie liegt meist im Download-Ordner und heißt etwa \"instagram-benutzername-datum.zip\". Wurde sie in einen Ordner entpackt, nimm wieder die .zip-Datei: Eine einzelne .html- oder .json-Datei aus diesem Ordner funktioniert nicht. Ist die .zip-Datei weg, lade sie in Instagram noch einmal herunter: Deine Informationen exportieren › Verfügbare Downloads › Herunterladen. Dort bleibt sie 4 Tage verfügbar."
       },
       "HTML_FORMAT": {
         "title": "Wir konnten diesen Export nicht lesen",
         "message": "Das ist ein HTML-Export, und wir konnten deine Follower-Listen darin nicht finden.",
-        "fix": "Frag Instagram nach demselben Export als JSON: Meta-Kontenübersicht › Export erstellen › Wähle dein Instagram-Profil › Zu Gerät exportieren › Nur \"Follower und Folge ich\" › Gesamter Zeitraum › Format: JSON. Diese Version lesen wir am zuverlässigsten."
+        "fix": "Fordere den Export noch einmal an und ändere zwei Einstellungen: Format › JSON und Datumsbereich › Gesamter Zeitraum. Lass den Rest, wie er ist."
       },
       "NOT_INSTAGRAM_EXPORT": {
         "title": "Kein Instagram-Export",
         "message": "Diese ZIP-Datei scheint kein Instagram-Datenexport zu sein.",
-        "fix": "Stelle sicher, dass du die ZIP-Datei aus \"Export erstellen\" in der Meta-Kontenübersicht hochlädst und keine beliebige ZIP-Datei."
+        "fix": "Lade die ZIP-Datei hoch, die Instagram erstellt hat: Deine Informationen exportieren › Verfügbare Downloads › Herunterladen.",
+        "fixLarge": "Wenn Instagram mehrere Dateien zum Herunterladen anzeigt, lade die übrigen einzeln hoch."
       },
       "INCOMPLETE_EXPORT": {
         "title": "Unvollständiger Export",
         "message": "Im Export fehlen die Daten zu \"Follower und Gefolgte\".",
-        "fix": "Fordere deine Daten erneut bei Instagram an und stelle sicher, dass du \"Follower und Gefolgte\" unter den Datentypen auswählst."
+        "fix": "Fordere den Export noch einmal an: Lass alle Informationen ausgewählt und stelle „Datumsbereich“ auf „Gesamter Zeitraum“."
       },
       "NO_DATA_FILES": {
         "title": "Keine Follower-Daten gefunden",
         "message": "Die Dateien following.json oder followers konnten nicht am erwarteten Speicherort gefunden werden.",
-        "fix": "Stelle sicher, dass du beim Anfordern deiner Daten \"Follower und Gefolgte\" ausgewählt hast und dass du die richtige ZIP-Datei hochlädst."
+        "fix": "Fordere den Export noch einmal an: Lass alle Informationen ausgewählt und stelle „Datumsbereich“ auf „Gesamter Zeitraum“."
       },
       "MISSING_FOLLOWING": {
         "title": "Fehlende Gefolgten-Daten",
         "message": "following.json nicht gefunden — es kann nicht ermittelt werden, wem du folgst.",
-        "fix": "Fordere deine Daten erneut an und stelle sicher, dass \"Follower und Gefolgte\" ausgewählt ist."
+        "fix": "Fordere den Export noch einmal an: Lass alle Informationen ausgewählt und stelle „Datumsbereich“ auf „Gesamter Zeitraum“."
       },
       "MISSING_FOLLOWERS": {
         "title": "Fehlende Follower-Daten",
         "message": "followers_*.json-Dateien nicht gefunden — es kann nicht ermittelt werden, wer dir folgt.",
-        "fix": "Fordere deine Daten erneut an und stelle sicher, dass \"Follower und Gefolgte\" ausgewählt ist."
+        "fix": "Fordere den Export noch einmal an: Lass alle Informationen ausgewählt und stelle „Datumsbereich“ auf „Gesamter Zeitraum“."
       },
       "CORRUPTED_ZIP": {
         "title": "Beschädigte ZIP-Datei",
@@ -83,7 +76,7 @@
       "ZIP_ENCRYPTED": {
         "title": "Passwortgeschützte ZIP-Datei",
         "message": "Die ZIP-Datei ist passwortgeschützt, Instagram-Exporte sind jedoch nicht verschlüsselt.",
-        "fix": "Hierbei handelt es sich möglicherweise nicht um einen gültigen Instagram-Datenexport. Fordere einen neuen über die Meta-Kontenübersicht an."
+        "fix": "Das ist möglicherweise kein gültiger Instagram-Export. Fordere in Instagram einen neuen an."
       },
       "EMPTY_FILE": {
         "title": "Leere Datei",
@@ -93,12 +86,12 @@
       "TOO_MANY_ENTRIES": {
         "title": "Zu viele Dateien",
         "message": "Diese ZIP enthält mehr Dateien, als dieses Tool indexieren kann.",
-        "fix": "Fordere einen kleineren Export an: Meta-Kontenübersicht › Export erstellen › Wähle dein Instagram-Profil › Zu Gerät exportieren › Nur \"Follower und Folge ich\" › Gesamter Zeitraum › Format: JSON."
+        "fix": "Fordere bei Instagram eine kleinere Datei an: Deine Informationen exportieren › Export erstellen › Instagram › Zu Gerät exportieren › Informationen anpassen › nur \"Follower und Gefolgte\" › Datumsbereich: Gesamter Zeitraum."
       },
       "FILE_TOO_LARGE": {
         "title": "Datei zu groß",
         "message": "Dein Browser konnte diesen Export nicht öffnen — er ist zu groß für dieses Gerät.",
-        "fix": "Fordere einen kleineren Export an: Meta-Kontenübersicht › Export erstellen › Wähle dein Instagram-Profil › Zu Gerät exportieren › Nur \"Follower und Folge ich\" › Gesamter Zeitraum › Format: JSON. Dieser Export ist wenige MB groß statt Hunderte."
+        "fix": "Fordere bei Instagram eine kleinere Datei an: Deine Informationen exportieren › Export erstellen › Instagram › Zu Gerät exportieren › Informationen anpassen › nur \"Follower und Gefolgte\" › Datumsbereich: Gesamter Zeitraum."
       },
       "JSON_PARSE_ERROR": {
         "title": "Ungültiges Datenformat",

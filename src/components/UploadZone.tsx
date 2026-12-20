@@ -2,6 +2,7 @@ import type { DiagnosticErrorCode, ParseWarning } from '@/core/types';
 import { ALL_DIAGNOSTIC_ERROR_CODES, createDiagnosticError } from '@/core/types';
 import { analytics } from '@/lib/analytics';
 import type { ExportRequestFlow } from '@/hooks/useExportRequest';
+import { useDismissedError } from '@/hooks/useDismissedError';
 import { useIsTouchDevice } from '@/hooks/useIsTouchDevice';
 import { ArrowRight, Info } from 'lucide-react';
 import type React from 'react';
@@ -23,8 +24,6 @@ import type { DragValidation } from './upload/DesktopDropZone';
 export interface UploadZoneProps {
   onUploadStart: (file: File) => void;
   onOpenWizard?: () => void;
-  /** Open the guide dialog at a section. Absent where no dialog is mounted (ResultsPage). */
-  onOpenGuide?: (step: number) => void;
   onCancel?: () => void;
   isProcessing?: boolean;
   parseWarnings?: ParseWarning[];
@@ -32,23 +31,24 @@ export interface UploadZoneProps {
   /** A link to Meta was followed. It opens a new tab; this page stays. */
   onMetaLink: () => void;
   onShowSteps: () => void;
+  /** Size of the last file picked; the error screen reads it. */
+  fileSizeBytes?: number;
 }
 
 export function UploadZone({
   onUploadStart,
   onOpenWizard,
-  onOpenGuide,
   onCancel,
   isProcessing = false,
   parseWarnings,
   request,
   onMetaLink,
   onShowSteps,
+  fileSizeBytes,
 }: UploadZoneProps) {
   const { t } = useTranslation('upload');
   const [isDragOver, setIsDragOver] = useState(false);
   const [dragValidation, setDragValidation] = useState<DragValidation>('none');
-  const [showDiagnostic, setShowDiagnostic] = useState(true);
   const isTouchDevice = useIsTouchDevice();
 
   // Dev mode: preview any error state
@@ -80,6 +80,7 @@ export function UploadZone({
   // Use dev warnings if in dev preview mode
   const effectiveWarnings = devParseWarnings ?? parseWarnings;
   const effectiveHasCriticalError = devParseWarnings ? true : hasCriticalError;
+  const [isDismissed, dismissError] = useDismissedError(effectiveWarnings, request.calls);
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -135,17 +136,18 @@ export function UploadZone({
       // Dev mode: reset to upload zone
       setDevErrorCode(null);
     }
-    setShowDiagnostic(false);
-  }, [devErrorCode]);
+    dismissError();
+  }, [devErrorCode, dismissError]);
 
   // Show diagnostic error screen for critical errors (or dev preview)
-  if (effectiveHasCriticalError && showDiagnostic && !isProcessing) {
+  if (effectiveHasCriticalError && !isDismissed && !isProcessing) {
     return (
       <>
         <DiagnosticErrorScreen
           parseWarnings={effectiveWarnings}
           onTryAgain={handleTryAgain}
           onOpenWizard={onOpenWizard}
+          fileSizeBytes={fileSizeBytes}
         />
 
         {/* Dev mode: Error selector overlay */}
@@ -189,23 +191,15 @@ export function UploadZone({
             </p>
           </div>
 
-          {/* JSON format reminder — one line, no card chrome. It used to spend
-              three sentences explaining *why* the mistake happens; on a 390px
-              viewport that cost ~110px directly above the call to action and
-              pushed the paid block past the fold. The reason now lives behind
-              the link; what stays here is the instruction and the contrast,
-              because HTML is what Instagram hands you by default. It no longer
-              says HTML is refused: since the transcoder both formats parse, so
-              this line states the choice rather than a requirement. */}
+          {/* One line, no card chrome: three sentences here once cost ~110px of a 390px
+              screen and pushed the paid block past the fold. */}
           <p className="text-center text-xs font-medium text-muted-foreground md:text-start md:text-sm">
             <Info
               size={14}
               className="me-1.5 inline shrink-0 text-muted-foreground"
               aria-hidden="true"
             />
-            {t('zone.jsonShort', {
-              defaultValue: 'Either export format works, JSON or HTML.',
-            })}
+            {t('zone.jsonShort')}
             {onOpenWizard && (
               <>
                 {' '}
@@ -285,7 +279,7 @@ export function UploadZone({
               hidden one is display:none and so is out of the accessibility
               tree, not a duplicate for a screen reader. */}
           <div className="lg:hidden">
-            <UploadGuideBlock onOpenGuide={onOpenGuide} onMetaLink={onMetaLink} />
+            <UploadGuideBlock onMetaLink={onMetaLink} />
           </div>
 
           {/* Mobile-only, and last: it is the long-form escape hatch, so it can
@@ -307,12 +301,8 @@ export function UploadZone({
 
         {/* Sidebar - desktop only; hidden on mobile to keep CTA visible without scroll */}
         <div className="hidden space-y-6 lg:block lg:col-span-2">
-          {/* Direction A (operator): the guide sits beside the upload, not
-              under it. What stood here was a four-row checklist saying what to
-              pick in Instagram's dialog — the same five rows RecipeCard
-              renders inside this block, one screen apart. The duplicate is
-              what goes; the guide is what takes its place. */}
-          <UploadGuideBlock onOpenGuide={onOpenGuide} onMetaLink={onMetaLink} />
+          {/* Direction A (operator): the guide sits beside the upload, not under it. */}
+          <UploadGuideBlock onMetaLink={onMetaLink} />
 
           {/* Most Common Error */}
           <div className="rounded-4xl border border-border bg-muted/40 p-8">

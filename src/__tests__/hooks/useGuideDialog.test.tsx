@@ -126,19 +126,11 @@ describe('useGuideDialog', () => {
   it('pushes on open, so the hardware Back closes the dialog and not the site', () => {
     const page = at('/upload');
 
-    act(() => guide.open('accordion'));
+    act(() => guide.open('zone'));
 
     expect(page.nav()).toBe('PUSH');
     expect(page.url()).toBe('/upload?guide=1');
-  });
-
-  it('opens at a named step and writes its name', () => {
-    const page = at('/upload');
-
-    act(() => guide.open('accordion', 'createExport'));
-
-    expect(page.url()).toBe('/upload?step=createExport');
-    expect(guide).toMatchObject({ isOpen: true, step: 'createExport', source: 'accordion' });
+    expect(guide).toMatchObject({ isOpen: true, step: null, source: 'zone' });
   });
 
   it('closes an arrival without adding a history entry', () => {
@@ -163,9 +155,9 @@ describe('useGuideDialog', () => {
     // Escape and an overlay click all arrive through Dialog's onOpenChange.
     const page = at('/upload');
 
-    act(() => guide.open('accordion', 'dateRange'));
+    act(() => guide.open('zone'));
 
-    expect(page.url()).toBe('/upload?step=dateRange');
+    expect(page.url()).toBe('/upload?guide=1');
     expect(page.nav()).toBe('PUSH');
 
     act(() => guide.close());
@@ -221,12 +213,12 @@ describe('useGuideDialog', () => {
     // of the session.
     const page = at(['/results', '/upload']);
 
-    act(() => guide.open('accordion', 'dateRange'));
+    act(() => guide.open('zone'));
     act(() => guide.close());
     expect(page.url()).toBe('/upload');
     expect(page.nav()).toBe('POP');
 
-    act(() => guide.open('accordion', 'dateRange'));
+    act(() => guide.open('zone'));
     act(() => guide.close());
 
     expect(page.url()).toBe('/upload');
@@ -248,9 +240,9 @@ describe('useGuideDialog', () => {
   it('keeps the locale prefix and any other query the page arrived with', () => {
     const page = at('/id/upload?utm_source=x');
 
-    act(() => guide.open('error', 'dateRange'));
+    act(() => guide.open('zone'));
 
-    expect(page.url()).toBe('/id/upload?utm_source=x&step=dateRange');
+    expect(page.url()).toBe('/id/upload?utm_source=x&guide=1');
   });
 
   it('reads a same-path push naming the error source, though open() never ran', () => {
@@ -272,15 +264,15 @@ describe('useGuideDialog', () => {
   describe('a stale pushedRef must not shadow a later arrival', () => {
     // Regression: pushedRef was cleared only inside close(), and close()'s own
     // comment says a hardware/browser Back never reaches it. Back-dismissing
-    // an open('accordion') left pushedRef.current true for the rest of the
+    // an open('zone') left pushedRef.current true for the rest of the
     // mount, so a later anchor arrival naming 'error' in location.state was
-    // shadowed by the stale 'accordion' — reported as a plausible value, not
+    // shadowed by the stale 'zone' — reported as a plausible value, not
     // an obviously broken one, which is why nothing short of walking the
     // sequence would have caught it.
     it('reads the error source after a Back dismissed a prior open()', () => {
       const page = at('/upload');
 
-      act(() => guide.open('accordion'));
+      act(() => guide.open('zone'));
       expect(page.url()).toBe('/upload?guide=1');
 
       act(() => goBack());
@@ -300,9 +292,9 @@ describe('useGuideDialog', () => {
       act(() => guide.close());
       expect(guide.isOpen).toBe(false);
 
-      act(() => guide.open('accordion'));
+      act(() => guide.open('zone'));
 
-      expect(guide.source).toBe('accordion');
+      expect(guide.source).toBe('zone');
     });
   });
 
@@ -313,8 +305,7 @@ describe('useGuideDialog', () => {
     // the entry is the only place its gesture can be written. Left there, an
     // F5 (or a session restore, or a back/forward across a document load)
     // would report the gesture again with nobody having clicked anything —
-    // making 'error' count arrivals on an entry while 'accordion', 'zone' and
-    // 'url' count gestures. A systematic bias in one arm of a four-arm
+    // making 'error' count arrivals on an entry while the others count gestures. A systematic bias in one arm of a four-arm
     // breakdown is worse than a missing arm, because no column shows it.
 
     it('takes the gesture off the entry and still reports it', () => {
@@ -417,7 +408,7 @@ describe('useGuideDialog', () => {
     it('forgets the gesture once a Back has ended the opening it named', () => {
       // This is Gap 1 again, one ref over. `pushedRef` survived a hardware
       // Back — which never runs close() — and shadowed the next opening's
-      // source, so an error-CTA click reported 'accordion'. It failed to a
+      // source, so an error-CTA click reported 'zone'. It failed to a
       // plausible value, which is why nothing in the data would ever have
       // shown it, and it is the first defect this task shipped.
       //

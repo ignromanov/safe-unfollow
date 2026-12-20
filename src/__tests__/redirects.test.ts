@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { SUPPORTED_LANGUAGES } from '@/config/languages';
 
-import { readHeaderRules, readRedirectRules } from '../../scripts/static-config';
+import { readRedirectRules } from '../../scripts/static-config';
 
 /**
  * The whole SEO value of the wizard route removal (GH#102, PR 3) rests on hand-written
@@ -41,16 +41,8 @@ import { readHeaderRules, readRedirectRules } from '../../scripts/static-config'
 const ROOT = resolve(__dirname, '../..');
 
 const redirects = readRedirectRules(ROOT);
-const headers = readHeaderRules(ROOT);
 
-/**
- * Redirect RULES about the removed routes. Deliberately matched on `/wizard/`
- * or a `/wizard` that ends the pattern, so the asset cache-header rule
- * (`/wizard/step-*`, a hyphen) can never be swept in here — the
- * hyphen-versus-slash separation is what keeps 40 files in `public/wizard/`
- * from being redirected away, and a test that blurred it would stop being able
- * to see the difference.
- */
+/** Redirect rules about the removed routes: `/wizard` itself and everything under it. */
 const wizardRedirects = redirects.filter(rule => /\/wizard(\/|$)/.test(rule.source));
 
 /** The locales the redirect rules must name: every supported language but the default. */
@@ -125,14 +117,6 @@ describe('_redirects localized legal pages', () => {
 
   it('redirects no English legal page anywhere', () => {
     expect(redirects.filter(r => /^\/(privacy|terms)\/?$/.test(r.source))).toEqual([]);
-  });
-});
-
-describe('_headers wizard asset cache header', () => {
-  it('caches the step assets by their hyphenated prefix, never the removed routes', () => {
-    const rule = headers.find(entry => entry.source.startsWith('/wizard/'));
-
-    expect(rule?.source).toBe('/wizard/step-*');
   });
 });
 

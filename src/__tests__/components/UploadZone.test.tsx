@@ -17,6 +17,7 @@ vi.mock('@/lib/analytics', () => ({
   analytics: {
     uploadClick: vi.fn(),
     diagnosticErrorView: vi.fn(),
+    diagnosticErrorRetry: vi.fn(),
     linkClick: vi.fn(),
   },
 }));
@@ -28,6 +29,7 @@ import type { ExportRequestFlow } from '@/hooks/useExportRequest';
 const idle: ExportRequestFlow = {
   isAsking: false,
   block: 'none',
+  calls: 0,
   ask: vi.fn(),
   dismissQuestion: vi.fn(),
   confirm: vi.fn(),
@@ -101,10 +103,9 @@ describe('UploadZone', () => {
     expect(screen.getByText(uploadEN.zone.orBrowse)).toBeInTheDocument();
   });
 
-  it('should display JSON format reminder inline text', () => {
+  it('shows the one-line note above the drop zone', () => {
     renderWithRouter(<Zone onUploadStart={mockOnUploadStart} />);
 
-    // zone.jsonShort is shown as inline muted text (not a badge)
     expect(screen.getByText(uploadEN.zone.jsonShort)).toBeInTheDocument();
   });
 
@@ -114,33 +115,12 @@ describe('UploadZone', () => {
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
   });
 
-  it('names both formats in the pre-upload warning', () => {
-    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} />);
-
-    // The short line is the only pre-upload format warning on mobile, so it has
-    // to carry the contrast rather than just the required value: HTML is what
-    // Instagram's dialog hands you by default and 48% of failed uploads are it.
-    const warning = screen.getByText(uploadEN.zone.jsonShort);
-    expect(warning).toHaveTextContent(/JSON/);
-    expect(warning).toHaveTextContent(/HTML/);
-  });
-
-  it('puts the guide beside the upload, where the checklist duplicated it', () => {
-    // The desktop sidebar used to carry a four-row checklist naming what to
-    // pick in Instagram's dialog — the same rows RecipeCard renders inside
-    // the guide block, one screen apart. Direction A (operator) replaces it
-    // with the guide block itself, so the same component is mounted twice:
-    // once for mobile flow, once as the desktop column. Only one is displayed
-    // at any width, and `hidden` is display:none, so the other is out of the
+  it('puts the steps beside the upload on desktop and under it on a phone', () => {
+    // One component, two mount points: the hidden one is display:none, so it is out of the
     // accessibility tree rather than duplicated in it.
-    //
-    // ⚠️ `upload.checklist.*` is orphaned by this and deliberately not
-    // deleted: `checklist.format` is one of the strings that tells readers to
-    // pick JSON, which is a copy decision (lumen-cro), not a cleanup.
-    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} />);
+    renderWithRouter(<Zone />);
 
-    expect(screen.queryByText(uploadEN.checklist.title)).toBeNull();
-    expect(screen.getAllByText(wizardEN.entry.recipe.title)).toHaveLength(2);
+    expect(screen.getAllByText(wizardEN.guide.steps.createExport)).toHaveLength(2);
   });
 
   it('should display common error hint section', () => {
@@ -164,6 +144,20 @@ describe('UploadZone', () => {
 
     const fileInput = document.querySelector('input[type="file"]');
     expect(fileInput).toBeDisabled();
+  });
+
+  it('shows the error again when a second file fails too', async () => {
+    const parseWarnings = [
+      { code: 'NO_DATA_FILES', message: 'No files', severity: 'error' as const },
+    ];
+    const { title } = uploadEN.diagnostic.errors.NO_DATA_FILES;
+    const { rerender } = renderWithRouter(<Zone parseWarnings={parseWarnings} />);
+    await userEvent.click(screen.getByRole('button', { name: uploadEN.diagnostic.tryAgain }));
+    expect(screen.queryByText(title)).toBeNull();
+
+    rerender(<Zone parseWarnings={[]} isProcessing />);
+    rerender(<Zone parseWarnings={[...parseWarnings]} />);
+    expect(screen.getByText(title)).toBeInTheDocument();
   });
 
   it('should show a cancel button while processing and call onCancel on click', () => {
@@ -358,7 +352,9 @@ describe('UploadZone', () => {
     const onMetaLink = vi.fn();
     renderWithRouter(<Zone onMetaLink={onMetaLink} />);
 
-    await userEvent.click(screen.getAllByRole('link', { name: /accounts center/i })[0]!);
+    await userEvent.click(
+      screen.getAllByRole('link', { name: new RegExp(wizardEN.guide.openMeta) })[0]!
+    );
 
     expect(onMetaLink).toHaveBeenCalledTimes(1);
   });

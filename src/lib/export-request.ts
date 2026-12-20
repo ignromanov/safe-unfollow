@@ -32,6 +32,9 @@ export function hasRequest(now = Date.now()): boolean {
   }
 }
 
+/** Fired by `forgetRequest`: the page may be showing what was just erased. */
+export const FORGOTTEN_EVENT = 'su-export-request-forgotten';
+
 /** Removes the record and the open question: once the file is read, neither may come back. */
 export function forgetRequest(): void {
   try {
@@ -40,6 +43,7 @@ export function forgetRequest(): void {
   } catch {
     // Storage refused: there was nothing to remove.
   }
+  window.dispatchEvent(new Event(FORGOTTEN_EVENT));
 }
 
 export function setAsked(asked: boolean): void {

@@ -8,7 +8,7 @@
     "processingHint": "Memproses dataset besar (hingga 1 juta+) bisa memakan waktu sebentar.",
     "cancelUpload": "Batalkan unggahan",
     "ariaLabel": "Unggah file ZIP data Instagram",
-    "jsonShort": "Kedua format ekspor bisa dipakai, JSON atau HTML.",
+    "jsonShort": "Unggah ZIP utuh: kami akan menemukan daftar pengikut dan daftar yang Anda ikuti di dalamnya.",
     "seeGuide": "Lihat panduan langkah demi langkah",
     "privacyMicro": "File Anda tidak pernah meninggalkan perangkat Anda",
     "notSureLink": "Tidak yakin apa yang harus diunggah? Lihat panduan",
@@ -16,23 +16,15 @@
     "tapToSelect": "Ketuk untuk memilih file ZIP Anda",
     "notZipWarning": "Ini sepertinya bukan file .zip"
   },
-  "checklist": {
-    "title": "Checklist Sebelum Unggah",
-    "format": "Format: JSON atau HTML",
-    "includes": "Berisi: 'Pengikut dan mengikuti'",
-    "timeframe": "Rentang waktu: 'Sepanjang Waktu'",
-    "fileType": "Tipe file: .zip"
-  },
   "errors": {
     "commonTitle": "Kesalahan Paling Umum",
-    "commonHint": "Jika ekspor Anda memiliki 0 pengikut, kemungkinan besar Anda tidak memilih kategori informasi <strong>Pengikut dan mengikuti</strong>.",
+    "commonHint": "Jika ada akun yang tidak muncul, ekspor Anda kemungkinan hanya mencakup setahun terakhir. Ubah <strong>Rentang tanggal</strong> ke <strong>Sepanjang waktu</strong>, lalu minta filenya lagi.",
     "learnFix": "Pelajari cara memperbaiki"
   },
   "diagnostic": {
     "howToFix": "Cara memperbaiki ini",
     "tryAgain": "Coba Lagi",
     "showMistakes": "Tunjukkan Kesalahan Saya",
-    "reExportJson": "Ekspor ulang sebagai JSON: buka langkah pengaturan",
     "chooseDifferentFile": "Pilih file lain",
     "actionsLabel": "Tindakan pemulihan",
     "reportIssue": "Laporkan masalah ini di GitHub",
@@ -43,37 +35,38 @@
       "NOT_ZIP": {
         "title": "Bukan File ZIP",
         "message": "Unggah arsip ZIP dari Instagram, bukan folder atau jenis file lain.",
-        "fix": "Pilih file .zip itu sendiri. Biasanya ada di folder Unduhan dan bernama seperti \"instagram-username-tanggal.zip\". Jika file sudah diekstrak menjadi folder, kembali ke file .zip-nya; satu file .html atau .json dari folder itu tidak akan berfungsi. Jika file .zip sudah hilang, unduh ulang dari link di email Meta. Link berlaku selama 4 hari."
+        "fix": "Pilih file .zip itu sendiri. Biasanya ada di folder Unduhan dan bernama seperti \"instagram-username-tanggal.zip\". Jika file sudah diekstrak menjadi folder, kembali ke file .zip-nya; satu file .html atau .json dari folder itu tidak akan berfungsi. Jika file .zip sudah hilang, unduh lagi di Instagram: Ekspor informasi Anda › Unduhan yang tersedia › Unduh. File tersedia di sana selama 4 hari."
       },
       "HTML_FORMAT": {
         "title": "Kami Tidak Dapat Membaca Ekspor Ini",
         "message": "Ini adalah ekspor HTML, dan kami tidak dapat menemukan daftar pengikut Anda di dalamnya.",
-        "fix": "Minta ekspor yang sama dalam format JSON ke Instagram: Pusat Akun Meta › Buat ekspor › Pilih profil Anda › Ekspor ke perangkat › Hanya \"Pengikut dan mengikuti\" › Sepanjang waktu › Format: JSON. Versi itu yang paling andal kami baca."
+        "fix": "Minta ekspor sekali lagi dengan dua perubahan: Format › JSON dan Rentang tanggal › Sepanjang waktu. Biarkan yang lain apa adanya."
       },
       "NOT_INSTAGRAM_EXPORT": {
         "title": "Bukan Ekspor Instagram",
         "message": "File ZIP ini tampaknya bukan ekspor data Instagram.",
-        "fix": "Pastikan Anda mengunggah file ZIP dari \"Buat ekspor\" di Pusat Akun Meta, bukan file ZIP sembarang."
+        "fix": "Unggah ZIP yang dibuat Instagram: Ekspor informasi Anda › Unduhan yang tersedia › Unduh.",
+        "fixLarge": "Jika Instagram menampilkan lebih dari satu file untuk diunduh, unggah file lainnya satu per satu."
       },
       "INCOMPLETE_EXPORT": {
         "title": "Ekspor Tidak Lengkap",
         "message": "Ekspor tidak menyertakan data \"Pengikut dan mengikuti\".",
-        "fix": "Minta ulang data dari Instagram dan pastikan memilih \"Pengikut dan mengikuti\" pada tipe data."
+        "fix": "Minta ekspor sekali lagi: biarkan semua informasi tetap terpilih dan ubah Rentang tanggal ke Sepanjang waktu."
       },
       "NO_DATA_FILES": {
         "title": "Data Pengikut Tidak Ditemukan",
         "message": "Tidak dapat menemukan file following.json atau followers di lokasi yang diharapkan.",
-        "fix": "Pastikan Anda memilih \"Pengikut dan mengikuti\" saat meminta data, dan bahwa Anda mengunggah file ZIP yang benar."
+        "fix": "Minta ekspor sekali lagi: biarkan semua informasi tetap terpilih dan ubah Rentang tanggal ke Sepanjang waktu."
       },
       "MISSING_FOLLOWING": {
         "title": "Data Following Tidak Ada",
         "message": "following.json tidak ditemukan — tidak dapat mendeteksi siapa yang Anda ikuti.",
-        "fix": "Minta ulang data Anda dan pastikan \"Pengikut dan mengikuti\" dipilih."
+        "fix": "Minta ekspor sekali lagi: biarkan semua informasi tetap terpilih dan ubah Rentang tanggal ke Sepanjang waktu."
       },
       "MISSING_FOLLOWERS": {
         "title": "Data Followers Tidak Ada",
         "message": "File followers_*.json tidak ditemukan — tidak dapat mendeteksi siapa yang mengikuti Anda.",
-        "fix": "Minta ulang data Anda dan pastikan \"Pengikut dan mengikuti\" dipilih."
+        "fix": "Minta ekspor sekali lagi: biarkan semua informasi tetap terpilih dan ubah Rentang tanggal ke Sepanjang waktu."
       },
       "CORRUPTED_ZIP": {
         "title": "File ZIP Rusak",
@@ -83,7 +76,7 @@
       "ZIP_ENCRYPTED": {
         "title": "ZIP Berpassword",
         "message": "File ZIP ini dilindungi kata sandi, padahal ekspor Instagram tidak dienkripsi.",
-        "fix": "Ini mungkin bukan ekspor data Instagram yang valid. Minta ekspor baru dari Pusat Akun Meta."
+        "fix": "Ini mungkin bukan ekspor Instagram yang valid. Minta yang baru di Instagram."
       },
       "EMPTY_FILE": {
         "title": "File Kosong",
@@ -93,12 +86,12 @@
       "TOO_MANY_ENTRIES": {
         "title": "Terlalu Banyak File",
         "message": "ZIP ini berisi lebih banyak file daripada yang dapat diindeks alat ini.",
-        "fix": "Minta ekspor yang lebih kecil: Pusat Akun Meta › Buat ekspor › Pilih profil Anda › Ekspor ke perangkat › Hanya \"Pengikut dan mengikuti\" › Sepanjang waktu › Format: JSON."
+        "fix": "Minta file yang lebih kecil dari Instagram: Ekspor informasi Anda › Buat ekspor › Instagram › Ekspor ke perangkat › Sesuaikan informasi › hanya \"Pengikut dan mengikuti\" › Rentang tanggal: Sepanjang waktu."
       },
       "FILE_TOO_LARGE": {
         "title": "File Terlalu Besar",
         "message": "Browser Anda tidak dapat membuka ekspor ini — terlalu besar untuk perangkat ini.",
-        "fix": "Minta ekspor yang lebih kecil: Pusat Akun Meta › Buat ekspor › Pilih profil Anda › Ekspor ke perangkat › Hanya \"Pengikut dan mengikuti\" › Sepanjang waktu › Format: JSON. Ekspor itu berukuran beberapa MB, bukan ratusan."
+        "fix": "Minta file yang lebih kecil dari Instagram: Ekspor informasi Anda › Buat ekspor › Instagram › Ekspor ke perangkat › Sesuaikan informasi › hanya \"Pengikut dan mengikuti\" › Rentang tanggal: Sepanjang waktu."
       },
       "JSON_PARSE_ERROR": {
         "title": "Format Data Tidak Valid",

@@ -20,6 +20,7 @@ import { useLanguageRedirect } from '@/hooks/useLanguageRedirect';
 import { useLayoutAnalytics } from '@/hooks/useLayoutAnalytics';
 import { useLayoutNavigation } from '@/hooks/useLayoutNavigation';
 import { useLayoutState } from '@/hooks/useLayoutState';
+import { forgetRequest } from '@/lib/export-request';
 import { scheduleProRevalidation } from '@/lib/export/schedule-pro-validation';
 import { setProChecking } from '@/lib/pro/pro-motion';
 import {
@@ -157,6 +158,13 @@ export function Layout({ lang }: LayoutProps) {
 
   const hasResults = useHasResults();
 
+  // Here and not in handleClearData: cancelling an upload runs that too, and it must keep the
+  // request. First, so the record goes even when IndexedDB refuses the delete.
+  const clearEverything = () => {
+    forgetRequest();
+    return handleClear(handleClearData);
+  };
+
   return (
     <ErrorBoundary>
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
@@ -172,11 +180,7 @@ export function Layout({ lang }: LayoutProps) {
             Skip to main content
           </a>
 
-          <Header
-            hasData={hasResults}
-            activeScreen={activeScreen}
-            onClear={() => handleClear(handleClearData)}
-          />
+          <Header hasData={hasResults} activeScreen={activeScreen} onClear={clearEverything} />
 
           <ProLapsedBannerMount />
 

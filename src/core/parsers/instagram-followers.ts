@@ -116,7 +116,7 @@ function describeFollowersOutcome(outcome: {
         code: 'MISSING_FOLLOWERS',
         message: 'followers_*.json files not found — cannot detect who follows you.',
         severity: 'warning',
-        fix: 'Make sure your Instagram export includes "Followers and following" data. Re-request if needed.',
+        fix: 'Request the export again: leave all information selected and set Date range to All time.',
       },
     ];
   }

@@ -147,10 +147,10 @@ describe('promo impression batching', () => {
     });
 
     it('queues guide_open, carrying the gesture and the named section', () => {
-      analytics.guideOpen('accordion');
+      analytics.guideOpen('zone');
       analytics.guideOpen('url', 3);
 
-      expect(enqueueEvent).toHaveBeenNthCalledWith(1, 'guide_open', { source: 'accordion' });
+      expect(enqueueEvent).toHaveBeenNthCalledWith(1, 'guide_open', { source: 'zone' });
       expect(enqueueEvent).toHaveBeenNthCalledWith(2, 'guide_open', {
         source: 'url',
         step_id: 3,
@@ -213,7 +213,7 @@ describe('promo impression batching', () => {
       const random = vi.spyOn(Math, 'random').mockReturnValue(0.99);
 
       analytics.searchPerform(4, 10, 100, false);
-      analytics.guideOpen('accordion');
+      analytics.guideOpen('zone');
 
       expect(enqueueEvent).toHaveBeenCalledTimes(2);
       random.mockRestore();

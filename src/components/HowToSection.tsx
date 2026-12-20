@@ -1,57 +1,26 @@
 import { useTranslation } from 'react-i18next';
 import { ExternalLink, Play, Upload } from 'lucide-react';
 import { PrefixedLink } from '@/components/PrefixedLink';
-import { ResponsiveGif } from '@/components/ResponsiveGif';
-import { GUIDE_STEPS } from '@/config/wizard-steps';
+import { DateRangeCard } from '@/components/guide/DateRangeCard';
+import { ACCOUNTS_CENTER_URL, EXPORT_STEPS, type ExportStepKey } from '@/config/export-steps';
 import { analytics } from '@/lib/analytics';
 import { SOFTWARE_ID, WEBSITE_ID } from '@/config/entity';
 import { renderInlineTag } from '@/lib/i18n-tag';
 import { NewTabHint } from '@/components/NewTabHint';
 
-interface HowToStep {
-  id: number;
-  title: string;
-  description: string;
-  isWarning?: boolean;
-  visual?: string;
-  externalLink?: string;
-}
-
-// Step metadata (visuals, warnings and off-site destinations are not translated).
-//
-// The first eight steps ARE the guide's eight sections - same assets, same
-// warning flag, same Accounts Center link on step 1 - so they are derived from
-// GUIDE_STEPS rather than restated. Restating them is how this file came to
-// mark two steps critical while wizard-steps.ts marked one: both name the same
-// /wizard/step-N assets and neither imported the other, so the two could not
-// disagree out loud.
-//
-// Only the tail is local: the last step is the hand-off to /upload, which is
-// ours rather than Meta's and has no visual.
-const STEP_META: Array<{ isWarning?: boolean; visual?: string; externalLink?: string }> = [
-  ...GUIDE_STEPS.map(({ isWarning, visual, externalLink }) => ({
-    isWarning,
-    visual,
-    externalLink,
-  })),
-  {}, // The hand-off: no visual, its own link to the upload page
-];
-
-const STEP_COUNT = STEP_META.length;
+/** The guide's four steps, then the hand-off to /upload, which happens here and not at Meta. */
+const STEPS: ReadonlyArray<ExportStepKey | 'upload'> = [...EXPORT_STEPS, 'upload'];
 
 export function HowToSection() {
-  // Two namespaces: the steps are `howto`'s, and step 1's button label is
-  // `wizard.entry.cta` — the same string the guide dialog puts on the same
-  // link, already native in ten locales. Re-translating "Open Accounts Center"
-  // into a second key would be two canons for one button.
+  // `wizard` for the button of step 1 and the date card: the guide shows the same two.
   const { t } = useTranslation(['howto', 'wizard']);
 
-  // Build steps from translations (using 'as any' for dynamic keys)
-  const steps: HowToStep[] = Array.from({ length: STEP_COUNT }, (_, i) => ({
+  // 'as any' for the dynamic keys
+  const steps = STEPS.map((key, i) => ({
+    key,
     id: i + 1,
     title: t(`steps.${i + 1}.title` as any),
     description: t(`steps.${i + 1}.description` as any),
-    ...STEP_META[i],
   }));
 
   // Generate Schema.org HowTo structured data (safe: uses our own translation strings)
@@ -70,20 +39,15 @@ export function HowToSection() {
       currency: 'USD',
       value: '0',
     },
-    supply: [
-      { '@type': 'HowToSupply', name: t('schema.supplies.account') },
-      { '@type': 'HowToSupply', name: t('schema.supplies.email') },
-    ],
+    supply: [{ '@type': 'HowToSupply', name: t('schema.supplies.account') }],
     tool: [{ '@type': 'HowToTool', name: t('schema.tool') }],
     step: steps.map(step => ({
       '@type': 'HowToStep',
       position: step.id,
       name: step.title,
       text: step.description,
-      // No `image`. HowTo rich results are gone (Google, Aug-Sep 2023), so the field bought nothing,
-      // and it made the guide's screenshots candidates for the page's search thumbnail: step 4
-      // shows "Format: HTML / Date range: Last year", which is the setting that truncates a third
-      // of parses. The posters stay on the page as <video poster>.
+      // No `image`: HowTo rich results are gone (Google, Aug-Sep 2023), and a step picture here
+      // once became the page's search thumbnail.
     })),
   };
 
@@ -108,15 +72,9 @@ export function HowToSection() {
           </p>
 
           <ol className="space-y-16 md:space-y-24 relative before:absolute before:start-6 md:before:start-8 before:top-4 before:bottom-4 before:w-0.5 before:bg-border">
-            {/* The rows are content, not navigation. Every card used to be a
-                link into the guide dialog on /upload — nine links to one
-                screen, on the page that already shows the same eight posters
-                and the same eight instructions. This section has to answer the
-                question on its own, so the only two links left among the rows
-                are the two actions a reader can actually take from here: ask
-                Instagram for the file, and hand the file over. The section's
-                closing CTA below is a third. */}
-            {steps.map((step, idx) => (
+            {/* The rows are content, not navigation. The only links among them are the two actions a
+                reader can take from here: ask Instagram for the file, and hand the file over. */}
+            {steps.map(step => (
               <li key={step.id} className="relative ps-16 md:ps-24">
                 <div className="absolute start-0 top-0 w-12 h-12 md:w-16 md:h-16 rounded-2xl md:rounded-3xl bg-card border-2 border-primary flex items-center justify-center font-black text-lg md:text-2xl text-primary-strong z-10">
                   {step.id}
@@ -124,7 +82,7 @@ export function HowToSection() {
                 <div className="space-y-4">
                   <h3 className="text-2xl md:text-3xl font-display font-bold flex items-center flex-wrap gap-3 text-foreground">
                     {step.title}
-                    {step.isWarning && (
+                    {step.key === 'dateRange' && (
                       <span className="text-xs bg-amber-400 text-black px-3 py-1 rounded-full font-black uppercase tracking-widest shadow-sm">
                         {t('important')}
                       </span>
@@ -133,39 +91,27 @@ export function HowToSection() {
                   <p className="text-muted-foreground leading-relaxed font-medium text-base md:text-lg">
                     {step.description}
                   </p>
-                  {/* Step 1's own control, the same link the guide's section 1
-                      carries. `linkClick` records no surface by design, so
-                      `url_path` is the only separator there is: it tells this
-                      one apart, because it is the only one that fires from "/".
-                      It cannot tell apart the three on "/upload" — the dialog's
-                      footer link, its step 1 section, and UploadGuideBlock. */}
-                  {step.externalLink && (
+                  {step.key === 'dateRange' && (
+                    <div className="max-w-xl">
+                      <DateRangeCard />
+                    </div>
+                  )}
+                  {/* `linkClick` records no surface: `url_path` is what tells this link from the
+                      ones on /upload. */}
+                  {step.key === 'openExport' && (
                     <a
-                      href={step.externalLink}
+                      href={ACCOUNTS_CENTER_URL}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => analytics.linkClick('meta_accounts')}
                       className="mt-6 inline-flex items-center justify-center gap-3 px-8 py-4 bg-primary text-primary-foreground rounded-2xl font-bold shadow-xl hover:scale-105 active:scale-95 transition-all text-sm md:text-base cursor-pointer"
                     >
-                      {t('wizard:entry.cta')}
+                      {t('wizard:guide.openMeta')}
                       <ExternalLink size={20} aria-hidden="true" className="shrink-0" />
                       <NewTabHint />
                     </a>
                   )}
-                  {step.visual && (
-                    <div className="rounded-3xl md:rounded-4xl overflow-hidden border border-border shadow-md max-w-xl mt-6 flex items-end">
-                      <ResponsiveGif
-                        basePath={step.visual}
-                        alt={step.title}
-                        className="w-full h-auto"
-                      />
-                    </div>
-                  )}
-                  {/* The last step has no visual, because it does not happen
-                      inside Instagram. It is a real link now rather than a
-                      styled span: the card around it used to be the anchor, so
-                      a nested one would have been invalid HTML. */}
-                  {idx === STEP_COUNT - 1 && (
+                  {step.key === 'upload' && (
                     <PrefixedLink
                       to="/upload"
                       className="mt-6 inline-flex items-center justify-center gap-3 px-8 py-4 bg-primary text-primary-foreground rounded-2xl font-bold shadow-xl hover:scale-105 active:scale-95 transition-all text-sm md:text-base cursor-pointer"

@@ -2,10 +2,9 @@ import { ExternalLink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { analytics } from '@/lib/analytics';
-import { RecipeCard } from '@/components/wizard/RecipeCard';
-import { StepAccordion } from '@/components/wizard/StepAccordion';
-import { ACCOUNTS_CENTER_URL } from '@/config/wizard-steps';
+import { ExportSteps } from '@/components/guide/ExportSteps';
 import { NewTabHint } from '@/components/NewTabHint';
+import { ACCOUNTS_CENTER_URL } from '@/config/export-steps';
 
 /**
  * The guide, as a section of the upload document rather than a screen of its
@@ -20,21 +19,16 @@ import { NewTabHint } from '@/components/NewTabHint';
  * No view event of its own. guide_entry_view measured a screen being reached;
  * this block renders whether or not anybody scrolls to it, and on a 390px
  * viewport it starts below the fold. "It rendered" would be the wrong fact.
- * What replaces it is guide_open, carrying the `source` of whichever control
- * inside this block (or elsewhere on the page) actually opened the dialog —
- * see `GuideDialog`.
  *
  * Ordering on the page is deliberate and was ruled on: the affiliate block
  * stays above this one (operator, 2026-08-25).
  */
 interface UploadGuideBlockProps {
-  /** Open the guide dialog at a section. */
-  onOpenGuide?: (step: number) => void;
   /** The link to Meta was followed. It opens a new tab; this page stays. */
   onMetaLink?: () => void;
 }
 
-export function UploadGuideBlock({ onOpenGuide, onMetaLink }: UploadGuideBlockProps = {}) {
+export function UploadGuideBlock({ onMetaLink }: UploadGuideBlockProps = {}) {
   const { t } = useTranslation('wizard');
 
   return (
@@ -53,6 +47,9 @@ export function UploadGuideBlock({ onOpenGuide, onMetaLink }: UploadGuideBlockPr
           <span>{t('entry.timeCost.theirs')}</span>
         </p>
       </div>
+
+      {/* `both`: this page is prerendered before the device is known. */}
+      <ExportSteps variant="both" />
 
       <div className="flex flex-col items-stretch gap-3 sm:items-start">
         {/* `linkClick` is trackEvent-class on purpose: a _blank click unloads
@@ -75,7 +72,7 @@ export function UploadGuideBlock({ onOpenGuide, onMetaLink }: UploadGuideBlockPr
           }}
           className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-3 whitespace-normal rounded-2xl bg-primary px-8 py-3 text-center text-sm font-bold text-primary-foreground shadow-xl transition-all hover:scale-105 active:scale-95 sm:w-auto md:text-base"
         >
-          {t('entry.cta')} <ExternalLink size={20} className="shrink-0" aria-hidden="true" />
+          {t('guide.openMeta')} <ExternalLink size={20} className="shrink-0" aria-hidden="true" />
           <NewTabHint />
         </a>
 
@@ -86,9 +83,6 @@ export function UploadGuideBlock({ onOpenGuide, onMetaLink }: UploadGuideBlockPr
           <p>{t('entry.trust.local')}</p>
         </div>
       </div>
-
-      <RecipeCard />
-      <StepAccordion onSelect={onOpenGuide} />
     </section>
   );
 }
