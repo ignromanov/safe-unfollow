@@ -15,12 +15,9 @@
     "lead": "Environ 2 minutes. Jamais de mot de passe demandé.",
     "steps": {
       "openExport": {
-        "app": "Profil › ☰ › Compte Meta (ou Espace Comptes) › Vos informations et autorisations › Exporter vos informations",
-        "web": "Ouvrez la page Meta › Exporter vos informations",
-        "both": "Dans l'application : Profil › ☰ › Compte Meta (ou Espace Comptes) › Vos informations et autorisations › Exporter vos informations. Sur ordinateur : ouvrez la page Meta."
+        "web": "Ouvrez la page Meta › Exporter vos informations"
       },
       "createExport": "Créer une exportation › Instagram › Exporter sur mon appareil",
-      "dateRange": "Changez un seul réglage :",
       "startExport": "Commencer l'exportation"
     },
     "dateRange": {

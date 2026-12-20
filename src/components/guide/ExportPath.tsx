@@ -4,6 +4,13 @@ import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils';
 
+/**
+ * Prerendered surfaces carry both device variants and CSS shows one: the same condition as
+ * `useIsTouchDevice`, and the hidden variant is display:none.
+ */
+export const TOUCH_ONLY = '[@media(hover:hover)]:hidden';
+export const POINTER_ONLY = '[@media(hover:none)]:hidden';
+
 /** The chevron of a path: blue, so the eye counts the moves. Read as nothing by a screen reader. */
 export function PathChevron() {
   return (

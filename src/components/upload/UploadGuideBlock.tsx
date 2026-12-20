@@ -2,6 +2,7 @@ import { ExternalLink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { analytics } from '@/lib/analytics';
+import { POINTER_ONLY, TOUCH_ONLY } from '@/components/guide/ExportPath';
 import { ExportSteps } from '@/components/guide/ExportSteps';
 import { NewTabHint } from '@/components/NewTabHint';
 import { ACCOUNTS_CENTER_URL, INSTAGRAM_APP_URL } from '@/config/export-steps';
@@ -28,14 +29,6 @@ interface UploadGuideBlockProps {
   /** A link to Instagram or Meta was followed. It opens a new tab; this page stays. */
   onMetaLink?: () => void;
 }
-
-/**
- * Prerendered, so both device variants are in the markup and CSS shows one: the same condition
- * as `useIsTouchDevice`, and the hidden one is display:none. A hook would swap the links after
- * hydration and shift the desktop column above the fold.
- */
-const TOUCH_ONLY = '[@media(hover:hover)]:hidden';
-const POINTER_ONLY = '[@media(hover:none)]:hidden';
 
 const PRIMARY_CLASS =
   'inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-3 whitespace-normal rounded-2xl bg-primary px-8 py-3 text-center text-sm font-bold text-primary-foreground shadow-xl transition-transform hover:scale-105 active:scale-95 sm:w-auto md:text-base';

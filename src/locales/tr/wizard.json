@@ -15,12 +15,9 @@
     "lead": "Yaklaşık 2 dakika. Şifreni asla istemeyiz.",
     "steps": {
       "openExport": {
-        "app": "Profil › ☰ › Meta Hesabı (veya Hesaplar Merkezi) › Bilgilerin ve izinlerin › Bilgilerini dışa aktar",
-        "web": "Meta sayfasını aç › Bilgilerini dışa aktar",
-        "both": "Uygulamada: Profil › ☰ › Meta Hesabı (veya Hesaplar Merkezi) › Bilgilerin ve izinlerin › Bilgilerini dışa aktar. Bilgisayarda: Meta sayfasını aç."
+        "web": "Meta sayfasını aç › Bilgilerini dışa aktar"
       },
       "createExport": "Dışa aktarım oluştur › Instagram › Cihaza aktar",
-      "dateRange": "Tek bir ayarı değiştir:",
       "startExport": "Dışa aktarımı başlat"
     },
     "dateRange": {

@@ -15,12 +15,9 @@
     "lead": "Sekitar 2 menit. Kami tidak pernah meminta kata sandi.",
     "steps": {
       "openExport": {
-        "app": "Profil › ☰ › Akun Meta (atau Pusat Akun) › Informasi dan izin Anda › Ekspor informasi Anda",
-        "web": "Buka halaman Meta › Ekspor informasi Anda",
-        "both": "Di aplikasi: Profil › ☰ › Akun Meta (atau Pusat Akun) › Informasi dan izin Anda › Ekspor informasi Anda. Di komputer: buka halaman Meta."
+        "web": "Buka halaman Meta › Ekspor informasi Anda"
       },
       "createExport": "Buat ekspor › Instagram › Ekspor ke perangkat",
-      "dateRange": "Ubah satu pengaturan:",
       "startExport": "Mulai ekspor"
     },
     "dateRange": {

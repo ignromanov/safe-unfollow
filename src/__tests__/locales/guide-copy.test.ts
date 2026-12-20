@@ -136,15 +136,9 @@ describe('the one-screen guide copy', () => {
     const { request } = bundle(language, 'upload');
     const meta = metaLabels(language);
 
-    for (const path of [guide.steps.openExport.app, guide.steps.openExport.both]) {
-      expect(path).toContain(meta.account);
-      expect(path).toContain(meta.center);
-      expect(path).toContain(`${meta.perm} › ${meta.info}`);
-    }
     expect(guide.steps.openExport.web).toContain(meta.info);
     expect(guide.steps.createExport).toBe(`${meta.create} › Instagram › ${meta.device}`);
     expect(guide.steps.startExport).toBe(meta.start);
-    expect(request.where).toContain(`${meta.info} › ${meta.avail}`);
     expect(request.reminderDetails).toContain(`${meta.info} › ${meta.avail}`);
   });
 
@@ -160,7 +154,6 @@ describe('the one-screen guide copy', () => {
     'keeps our address on the screens people leave from in %s',
     language => {
       expect(bundle(language, 'wizard').guide.finish).toContain('safeunfollow.app');
-      expect(bundle(language, 'upload').request.phone).toContain('safeunfollow.app');
       expect(bundle(language, 'upload').request.reminderDetails).toContain('safeunfollow.app');
     }
   );

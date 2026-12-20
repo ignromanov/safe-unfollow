@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { DateRangeCard } from '@/components/guide/DateRangeCard';
-import { ExportPath, PathChevron } from '@/components/guide/ExportPath';
+import { ExportPath, PathChevron, POINTER_ONLY, TOUCH_ONLY } from '@/components/guide/ExportPath';
 import { Logo } from '@/components/Logo';
 import { RTL_LANGUAGES } from '@/config/languages';
 import { EXPORT_STEPS, exportStepNumber, type ExportStepKey } from '@/config/export-steps';
@@ -21,8 +21,6 @@ interface ExportStepsProps {
 }
 
 /** Same condition as `useIsTouchDevice`; the hidden half is display:none. */
-const TOUCH_ONLY = '[@media(hover:hover)]:hidden';
-const POINTER_ONLY = '[@media(hover:none)]:hidden';
 
 /**
  * A ref, not an effect: inside a Radix portal the row appears later than the effects of the

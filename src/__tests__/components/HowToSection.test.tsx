@@ -70,7 +70,6 @@ describe('HowToSection', () => {
 
   it("draws the date setting with the guide's own line under it, and no badge", () => {
     show();
-    expect(screen.queryByText(howtoEN.important)).toBeNull();
     const dateRange = card(howtoEN.steps['3'].title);
     for (const value of [
       guide.dateRange.label,

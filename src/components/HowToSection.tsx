@@ -3,7 +3,7 @@ import { ExternalLink, Upload } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { PrefixedLink } from '@/components/PrefixedLink';
 import { DateRangeCard } from '@/components/guide/DateRangeCard';
-import { ExportPath } from '@/components/guide/ExportPath';
+import { ExportPath, POINTER_ONLY, TOUCH_ONLY } from '@/components/guide/ExportPath';
 import {
   ACCOUNTS_CENTER_URL,
   EXPORT_STEPS,
@@ -18,13 +18,6 @@ import { NewTabHint } from '@/components/NewTabHint';
 
 /** The guide's four steps, then the hand-off to /upload, which happens here and not at Meta. */
 const STEPS: ReadonlyArray<ExportStepKey | 'upload'> = [...EXPORT_STEPS, 'upload'];
-
-/**
- * The home page is prerendered, so both device variants of step 1 are in the markup and CSS shows
- * one: the same condition as `useIsTouchDevice`, and the hidden one is display:none.
- */
-const TOUCH_ONLY = '[@media(hover:hover)]:hidden';
-const POINTER_ONLY = '[@media(hover:none)]:hidden';
 
 const BUTTON_CLASS =
   'inline-flex items-center justify-center gap-3 px-8 py-4 bg-primary text-primary-foreground rounded-2xl font-bold shadow-xl hover:scale-105 active:scale-95 transition-transform text-sm md:text-base cursor-pointer';

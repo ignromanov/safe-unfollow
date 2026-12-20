@@ -15,12 +15,9 @@
     "lead": "About 2 minutes. We never ask for your password.",
     "steps": {
       "openExport": {
-        "app": "Profile › ☰ › Meta Account (or Accounts Center) › Your information and permissions › Export your information",
-        "web": "Open the Meta page › Export your information",
-        "both": "In the app: Profile › ☰ › Meta Account (or Accounts Center) › Your information and permissions › Export your information. On a computer: open the Meta page."
+        "web": "Open the Meta page › Export your information"
       },
       "createExport": "Create export › Instagram › Export to device",
-      "dateRange": "Change one setting:",
       "startExport": "Start export"
     },
     "dateRange": {
