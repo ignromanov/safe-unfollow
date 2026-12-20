@@ -2,8 +2,6 @@ import type { ReactNode } from 'react';
 import { CircleUserRound, FileText, Infinity as InfinityIcon, Menu } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { cn } from '@/lib/utils';
-
 /**
  * Prerendered surfaces carry both device variants and CSS shows one: the same condition as
  * `useIsTouchDevice`, and the hidden variant is display:none.
@@ -39,7 +37,7 @@ export function ExportPath({ className }: { className?: string }) {
   const { t } = useTranslation('wizard');
 
   return (
-    <div className={cn('rounded-[14px] bg-muted py-1 text-sm text-foreground', className)}>
+    <div className={`rounded-[14px] bg-muted py-1 text-sm text-foreground ${className ?? ''}`}>
       <Row>
         <span className="inline-block min-w-2" />
         <CircleUserRound size={18} className="shrink-0" aria-hidden="true" />

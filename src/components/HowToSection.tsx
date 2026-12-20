@@ -11,7 +11,6 @@ import {
   type ExportStepKey,
 } from '@/config/export-steps';
 import { analytics } from '@/lib/analytics';
-import { cn } from '@/lib/utils';
 import { SOFTWARE_ID, WEBSITE_ID } from '@/config/entity';
 import { renderInlineTag } from '@/lib/i18n-tag';
 import { NewTabHint } from '@/components/NewTabHint';
@@ -29,6 +28,8 @@ const TEXT_LINK_CLASS =
  * The line between tiles, one stretch per step, from under its tile to the next one. The last
  * stretch runs into the brand colour of the logo it ends on.
  */
+// Plain strings, not cn(): this section is in the entry chunk, and cn() would pull
+// tailwind-merge into it (about 30 KB). None of these classes conflict.
 const LINE =
   'before:absolute before:start-6 md:before:start-8 before:top-12 md:before:top-16 before:-bottom-16 md:before:-bottom-24 before:w-0.5 before:bg-border';
 const LAST_LINE = 'before:bg-linear-to-b before:from-border before:to-brand-mid';
@@ -43,7 +44,7 @@ function OpenExport() {
   return (
     <>
       <ExportPath className="max-w-xl md:text-base" />
-      <div className={cn('mt-6 flex flex-col items-start gap-2', TOUCH_ONLY)}>
+      <div className={`mt-6 flex flex-col items-start gap-2 ${TOUCH_ONLY}`}>
         <a
           href={INSTAGRAM_APP_URL}
           target="_blank"
@@ -71,7 +72,7 @@ function OpenExport() {
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => analytics.linkClick('meta_accounts')}
-        className={cn('mt-6', BUTTON_CLASS, POINTER_ONLY)}
+        className={`mt-6 ${BUTTON_CLASS} ${POINTER_ONLY}`}
       >
         {t('guide.openMeta')}
         <ExternalLink size={20} aria-hidden="true" className="shrink-0" />
@@ -160,11 +161,13 @@ export function HowToSection() {
             {steps.map(step => (
               <li
                 key={step.id}
-                className={cn(
+                className={[
                   'relative ps-16 md:ps-24',
                   step.key !== 'upload' && LINE,
-                  step.key === 'startExport' && LAST_LINE
-                )}
+                  step.key === 'startExport' && LAST_LINE,
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
               >
                 {step.key === 'upload' ? (
                   // The track ends on the logo, as the guide's does; the heading beside it says the step.
@@ -190,7 +193,7 @@ export function HowToSection() {
                   )}
                   {step.key === 'dateRange' && <DateRange />}
                   {step.key === 'upload' && (
-                    <PrefixedLink to="/upload" className={cn('mt-6', BUTTON_CLASS)}>
+                    <PrefixedLink to="/upload" className={`mt-6 ${BUTTON_CLASS}`}>
                       <Upload size={20} aria-hidden="true" />
                       {t('uploadButton')}
                     </PrefixedLink>
