@@ -1,3 +1,7 @@
+import { ACCOUNTS_CENTER_URL } from '@/config/export-steps';
+
+export { ACCOUNTS_CENTER_URL };
+
 /**
  * A stable name for the instruction a step carries, independent of where it
  * sits in the list.
@@ -42,17 +46,6 @@ export interface GuideStep {
    */
   externalLink?: string;
 }
-
-/**
- * Meta's export entry point — the screen step 1 tells the reader to open.
- *
- * Declared before `GUIDE_STEPS` because step 1 carries it, and exported
- * because the guide's closing card links to the same place without being a
- * step. Typed `string`, not `string | undefined`: consumers that need the URL
- * read this constant rather than searching the array for the step that has it.
- */
-export const ACCOUNTS_CENTER_URL =
-  'https://accountscenter.instagram.com/info_and_permissions/dyi/?entry_point=app_settings';
 
 /**
  * The eight instructions, numbered as the reader sees them.
