@@ -22,6 +22,7 @@ import { createEmptyParsedAll } from './instagram-validation';
 import { detectRelationshipSkew } from './relationship-skew';
 import {
   classifyZipFailure,
+  describeUnparsableFile,
   describeUnreadableZipEntry,
   openZipArchive,
   type ZipArchive,
@@ -250,7 +251,7 @@ export async function parseInstagramZipFile(file: File): Promise<ParseResult> {
         // the answer.
         warnings.push({
           code: 'JSON_PARSE_ERROR',
-          message: `Failed to parse ${f.name}: ${error instanceof Error ? error.message : 'Invalid JSON'}`,
+          message: describeUnparsableFile(f.name, error),
           severity: required ? 'error' : 'warning',
         });
         return null;

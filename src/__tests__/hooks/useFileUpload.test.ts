@@ -555,7 +555,6 @@ describe('useFileUpload', () => {
 
       expect(analytics.uploadErrorByCode).toHaveBeenCalledWith(
         'NOT_INSTAGRAM_EXPORT',
-        expect.any(String),
         expect.any(Number),
         'html'
       );
@@ -566,7 +565,6 @@ describe('useFileUpload', () => {
 
       expect(analytics.uploadErrorByCode).toHaveBeenCalledWith(
         'NOT_INSTAGRAM_EXPORT',
-        expect.any(String),
         expect.any(Number),
         'json'
       );
@@ -1090,7 +1088,6 @@ describe('useFileUpload', () => {
       // discovery of the export's shape exists to report (GH#156).
       expect(analytics.uploadErrorByCode).toHaveBeenCalledWith(
         'NOT_ZIP',
-        expect.any(String),
         expect.any(Number),
         undefined
       );
@@ -1153,7 +1150,6 @@ describe('useFileUpload', () => {
       expect(analytics.uploadErrorByCode).toHaveBeenCalledTimes(1);
       expect(analytics.uploadErrorByCode).toHaveBeenCalledWith(
         'UPLOAD_CANCELLED',
-        undefined,
         expect.any(Number)
       );
     });

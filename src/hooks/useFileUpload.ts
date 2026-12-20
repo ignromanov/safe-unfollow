@@ -398,9 +398,7 @@ export function useFileUpload() {
       } catch (err) {
         // Track cancelled uploads but don't show error
         if (abortControllerRef.current?.signal.aborted) {
-          withUpload(uploadId, () =>
-            analytics.uploadErrorByCode('UPLOAD_CANCELLED', undefined, fileSizeMb)
-          );
+          withUpload(uploadId, () => analytics.uploadErrorByCode('UPLOAD_CANCELLED', fileSizeMb));
           outcome = 'cancelled';
           return;
         }
@@ -415,7 +413,7 @@ export function useFileUpload() {
         const discovery = (err as { discovery?: FileDiscovery }).discovery;
 
         withUpload(uploadId, () =>
-          analytics.uploadErrorByCode(errorCode, errorMessage, fileSizeMb, discovery?.format)
+          analytics.uploadErrorByCode(errorCode, fileSizeMb, discovery?.format)
         );
 
         setUploadInfo({

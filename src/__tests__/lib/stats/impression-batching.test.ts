@@ -254,11 +254,9 @@ describe('promo impression batching', () => {
     });
 
     it('queues the error code on the same gate as the start it is divided by', () => {
-      analytics.uploadErrorByCode('HTML_FORMAT', 'not a json export');
+      analytics.uploadErrorByCode('HTML_FORMAT');
 
-      expect(enqueueEvent).toHaveBeenCalledWith('upload_error_html_format', {
-        error_message: 'not a json export',
-      });
+      expect(enqueueEvent).toHaveBeenCalledWith('upload_error_html_format', {});
       expect(trackEvent).not.toHaveBeenCalled();
     });
 

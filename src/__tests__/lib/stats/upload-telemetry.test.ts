@@ -40,7 +40,7 @@ function emitOneAttempt(): void {
   analytics.relationshipSkewVerdict('followers', 'json');
   analytics.relationshipFileTruncated('followers');
   analytics.fileUploadSuccess(10, false, 'json');
-  analytics.uploadErrorByCode('CORRUPTED_ZIP', 'boom', 1);
+  analytics.uploadErrorByCode('CORRUPTED_ZIP', 1);
   analytics.uploadParseDuration(1200, 'success');
 }
 
