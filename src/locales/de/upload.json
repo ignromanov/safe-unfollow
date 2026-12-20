@@ -199,5 +199,28 @@
       "title": "Auch den restlichen Verkehr privat halten",
       "desc": "Dein Export verlässt diesen Tab nie, aber dein Provider sieht weiterhin jede Seite, die du öffnest. Ein VPN schließt diese Lücke."
     }
+  },
+  "question": {
+    "title": "Hast du die Datei bei Instagram angefordert?",
+    "confirm": "Ja, ich warte darauf",
+    "notYet": "Noch nicht, Schritte zeigen"
+  },
+  "request": {
+    "title": "Instagram bereitet deine Datei vor",
+    "titleReturned": "Ist deine Datei fertig?",
+    "duration": "Das dauert meist ein paar Minuten bis ein paar Stunden.",
+    "where": "Du findest sie an derselben Stelle: Deine Informationen exportieren › Verfügbare Downloads › Herunterladen, dann noch einmal Herunterladen. Sie bleibt 4 Tage verfügbar.",
+    "password": "Vor dem Download fragt Instagram nach deinem Passwort. Das ist eine Prüfung von Instagram: Wir sehen es nie.",
+    "email": "Du bekommst auch eine E-Mail, musst aber nicht darauf warten.",
+    "phone": "Es klappt auch am Handy. Der Download öffnet einen leeren Tab: Sichere die ZIP-Datei in „Dateien“ und komm zurück zu safeunfollow.app",
+    "findFile": "ZIP auf dem iPhone nicht gefunden? Öffne in „Dateien“ Durchsuchen › Auf meinem iPhone. Chrome legt sie im Ordner „Chrome“ ab, nicht unter „Downloads“.",
+    "sendLink": "Link an mich senden",
+    "linkCopied": "Link kopiert",
+    "upload": "Ich habe die Datei: hochladen",
+    "showSteps": "Schritte noch einmal zeigen",
+    "remind": "In einer Stunde erinnern",
+    "reminderTitle": "Prüfen, ob die Instagram-Datei fertig ist",
+    "reminderDetails": "Deine Informationen exportieren › Verfügbare Downloads › Herunterladen. Danach die ZIP-Datei auf safeunfollow.app hochladen",
+    "hide": "Ausblenden"
   }
 }

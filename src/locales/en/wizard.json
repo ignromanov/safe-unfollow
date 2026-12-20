@@ -83,5 +83,31 @@
       "description": "Instagram will email you when ready (usually 5-30 minutes). Click the download link in the email to get your ZIP file.",
       "alt": "Instagram's email with the download link for the ZIP file."
     }
+  },
+  "guide": {
+    "title": "See who unfollowed you",
+    "lead": "You need one file from Instagram. We never ask for your password.",
+    "steps": {
+      "openExport": {
+        "app": "Profile › ☰ › Meta Account (or Accounts Center) › Your information and permissions › Export your information",
+        "web": "Open the Meta page › Export your information",
+        "both": "In the app: Profile › ☰ › Meta Account (or Accounts Center) › Your information and permissions › Export your information. On a computer: open the Meta page."
+      },
+      "createExport": "Create export › Instagram › Export to device",
+      "dateRange": "Change one setting:",
+      "startExport": "Start export"
+    },
+    "dateRange": {
+      "label": "Date range",
+      "from": "Last year",
+      "to": "All time",
+      "rest": "Leave the rest as it is."
+    },
+    "screenshot": "Take a screenshot: you won't see these steps in Instagram. Then upload the file at safeunfollow.app",
+    "privacy": "The archive is read only in your browser. We need the follower lists from it; we don't open your messages or photos.",
+    "openInstagram": "Open Instagram",
+    "openMeta": "Open the Meta page",
+    "openInBrowser": "No app? Open in the browser",
+    "alreadyRequested": "I already requested the file"
   }
 }

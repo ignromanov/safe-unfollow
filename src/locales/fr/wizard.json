@@ -83,5 +83,31 @@
       "description": "Instagram vous enverra un e-mail quand ce sera prêt (généralement 5-30 minutes). Cliquez sur le lien de téléchargement dans l'e-mail pour obtenir votre fichier ZIP.",
       "alt": "L'e-mail d'Instagram avec le lien de téléchargement du fichier ZIP."
     }
+  },
+  "guide": {
+    "title": "Découvrez qui s'est désabonné",
+    "lead": "Il vous faut un fichier d'Instagram. Nous ne demandons jamais votre mot de passe.",
+    "steps": {
+      "openExport": {
+        "app": "Profil › ☰ › Compte Meta (ou Espace Comptes) › Vos informations et autorisations › Exporter vos informations",
+        "web": "Ouvrez la page Meta › Exporter vos informations",
+        "both": "Dans l'application : Profil › ☰ › Compte Meta (ou Espace Comptes) › Vos informations et autorisations › Exporter vos informations. Sur ordinateur : ouvrez la page Meta."
+      },
+      "createExport": "Créer une exportation › Instagram › Exporter sur mon appareil",
+      "dateRange": "Changez un seul réglage :",
+      "startExport": "Commencer l'exportation"
+    },
+    "dateRange": {
+      "label": "Plage de dates",
+      "from": "Dernière année",
+      "to": "Depuis le début",
+      "rest": "Laissez le reste tel quel."
+    },
+    "screenshot": "Faites une capture d'écran : vous n'aurez plus ces étapes sous les yeux dans Instagram. Importez ensuite le fichier sur safeunfollow.app",
+    "privacy": "L'archive est lue uniquement dans votre navigateur. Il nous faut les listes d'abonnés ; nous n'ouvrons ni vos messages ni vos photos.",
+    "openInstagram": "Ouvrir Instagram",
+    "openMeta": "Ouvrir la page Meta",
+    "openInBrowser": "Pas d'application ? Ouvrir dans le navigateur",
+    "alreadyRequested": "J'ai déjà demandé le fichier"
   }
 }

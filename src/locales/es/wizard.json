@@ -83,5 +83,31 @@
       "description": "Instagram te enviará un email cuando esté listo (normalmente 5-30 minutos). Haz clic en el enlace de descarga del email para obtener tu archivo ZIP.",
       "alt": "El email de Instagram con el enlace de descarga del archivo ZIP."
     }
+  },
+  "guide": {
+    "title": "Descubre quién dejó de seguirte",
+    "lead": "Necesitas un archivo de Instagram. Nunca te pedimos la contraseña.",
+    "steps": {
+      "openExport": {
+        "app": "Perfil › ☰ › Cuenta de Meta (o Centro de cuentas) › Tu información y permisos › Exportar tu información",
+        "web": "Abre la página de Meta › Exportar tu información",
+        "both": "En la app: Perfil › ☰ › Cuenta de Meta (o Centro de cuentas) › Tu información y permisos › Exportar tu información. En la web: abre la página de Meta."
+      },
+      "createExport": "Crear exportación › Instagram › Exportar al dispositivo",
+      "dateRange": "Cambia un solo ajuste:",
+      "startExport": "Iniciar exportación"
+    },
+    "dateRange": {
+      "label": "Intervalo de fechas",
+      "from": "Último año",
+      "to": "Desde el principio",
+      "rest": "Deja lo demás como está."
+    },
+    "screenshot": "Haz una captura de pantalla: en Instagram no verás estos pasos. Después sube el archivo en safeunfollow.app",
+    "privacy": "El archivo se lee únicamente en tu navegador. De él necesitamos las listas de seguidores; no abrimos tus mensajes ni tus fotos.",
+    "openInstagram": "Abrir Instagram",
+    "openMeta": "Abrir la página de Meta",
+    "openInBrowser": "¿No tienes la app? Abrir en el navegador",
+    "alreadyRequested": "Ya pedí el archivo"
   }
 }

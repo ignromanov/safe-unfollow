@@ -199,5 +199,28 @@
       "title": "Gardez le reste de votre navigation privée",
       "desc": "Votre export ne quitte jamais cet onglet, mais votre fournisseur voit toujours chaque site que vous visitez. Un VPN comble cet écart."
     }
+  },
+  "question": {
+    "title": "Avez-vous demandé le fichier dans Instagram ?",
+    "confirm": "Oui, je l'attends",
+    "notYet": "Pas encore, voir les étapes"
+  },
+  "request": {
+    "title": "Instagram prépare votre fichier",
+    "titleReturned": "Votre fichier est-il prêt ?",
+    "duration": "Cela prend en général de quelques minutes à quelques heures.",
+    "where": "Il apparaît au même endroit : Exporter vos informations › Téléchargements disponibles › Télécharger, puis Télécharger à nouveau. Il y reste 4 jours.",
+    "password": "Instagram vous demandera votre mot de passe avant le téléchargement. C'est sa propre vérification : nous ne le voyons jamais.",
+    "email": "Vous recevrez aussi un e-mail, mais inutile de l'attendre.",
+    "phone": "Cela marche aussi sur téléphone. Le téléchargement ouvre un onglet vide : enregistrez le ZIP dans Fichiers et revenez sur safeunfollow.app",
+    "findFile": "ZIP introuvable sur iPhone ? Dans Fichiers, ouvrez Explorer › Sur mon iPhone. Chrome le range dans le dossier Chrome, pas dans Téléchargements.",
+    "sendLink": "M'envoyer le lien",
+    "linkCopied": "Lien copié",
+    "upload": "J'ai le fichier, je l'importe",
+    "showSteps": "Revoir les étapes",
+    "remind": "Me le rappeler dans une heure",
+    "reminderTitle": "Vérifier si le fichier Instagram est prêt",
+    "reminderDetails": "Exporter vos informations › Téléchargements disponibles › Télécharger. Ensuite, importer le ZIP sur safeunfollow.app",
+    "hide": "Masquer"
   }
 }

@@ -83,5 +83,31 @@
       "description": "Instagram schickt dir eine E-Mail, wenn es fertig ist (normalerweise 5-30 Minuten). Klicke auf den Download-Link in der E-Mail, um deine ZIP-Datei zu bekommen.",
       "alt": "Die E-Mail von Instagram mit dem Download-Link für die ZIP-Datei."
     }
+  },
+  "guide": {
+    "title": "Finde heraus, wer dir entfolgt ist",
+    "lead": "Du brauchst eine Datei von Instagram. Nach deinem Passwort fragen wir nie.",
+    "steps": {
+      "openExport": {
+        "app": "Profil › ☰ › Meta-Konto (oder Kontenübersicht) › Deine Informationen und Berechtigungen › Deine Informationen exportieren",
+        "web": "Öffne die Meta-Seite › Deine Informationen exportieren",
+        "both": "In der App: Profil › ☰ › Meta-Konto (oder Kontenübersicht) › Deine Informationen und Berechtigungen › Deine Informationen exportieren. Am Computer: Öffne die Meta-Seite."
+      },
+      "createExport": "Export erstellen › Instagram › Zu Gerät exportieren",
+      "dateRange": "Ändere eine Einstellung:",
+      "startExport": "Export starten"
+    },
+    "dateRange": {
+      "label": "Datumsbereich",
+      "from": "Letztes Jahr",
+      "to": "Gesamter Zeitraum",
+      "rest": "Lass den Rest, wie er ist."
+    },
+    "screenshot": "Mach einen Screenshot: In Instagram siehst du diese Schritte nicht. Lade die Datei danach auf safeunfollow.app hoch",
+    "privacy": "Das Archiv wird nur in deinem Browser gelesen. Wir brauchen daraus die Followerlisten; deine Nachrichten und Fotos öffnen wir nicht.",
+    "openInstagram": "Instagram öffnen",
+    "openMeta": "Meta-Seite öffnen",
+    "openInBrowser": "Keine App? Im Browser öffnen",
+    "alreadyRequested": "Ich habe die Datei schon angefordert"
   }
 }

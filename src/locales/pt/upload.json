@@ -199,5 +199,28 @@
       "title": "Mantenha o resto da sua navegação privada",
       "desc": "Seu arquivo nunca sai desta aba, mas seu provedor continua vendo cada site que você visita. Uma VPN fecha essa brecha."
     }
+  },
+  "question": {
+    "title": "Você já pediu o arquivo no Instagram?",
+    "confirm": "Sim, estou esperando",
+    "notYet": "Ainda não, ver os passos"
+  },
+  "request": {
+    "title": "O Instagram está preparando seu arquivo",
+    "titleReturned": "Seu arquivo já está pronto?",
+    "duration": "Costuma levar de alguns minutos a algumas horas.",
+    "where": "Ele aparece no mesmo lugar: Exportar suas informações › Downloads disponíveis › Baixar, e depois Baixar de novo. Fica disponível por 4 dias.",
+    "password": "O Instagram vai pedir sua senha antes do download. É uma verificação dele: nós nunca vemos a senha.",
+    "email": "Também chega um e-mail, mas não é preciso esperar por ele.",
+    "phone": "Também funciona no celular. O download abre uma aba vazia: salve o ZIP em Arquivos e volte para safeunfollow.app",
+    "findFile": "Não encontra o ZIP no iPhone? No app Arquivos, abra Navegar › No Meu iPhone. O Chrome salva o arquivo na pasta Chrome, não em Downloads.",
+    "sendLink": "Enviar o link para mim",
+    "linkCopied": "Link copiado",
+    "upload": "Já tenho o arquivo: enviar",
+    "showSteps": "Ver os passos de novo",
+    "remind": "Lembrar daqui a uma hora",
+    "reminderTitle": "Ver se o arquivo do Instagram está pronto",
+    "reminderDetails": "Exportar suas informações › Downloads disponíveis › Baixar. Depois, enviar o ZIP em safeunfollow.app",
+    "hide": "Ocultar"
   }
 }

@@ -83,5 +83,31 @@
       "description": "Instagram hazır olduğunda e-posta gönderir (genellikle 5-30 dakika). ZIP dosyasını almak için e-postadaki indirme bağlantısına tıkla.",
       "alt": "ZIP dosyasının indirme bağlantısını içeren Instagram e-postası."
     }
+  },
+  "guide": {
+    "title": "Seni takipten çıkanları gör",
+    "lead": "Instagram'dan tek bir dosya gerekiyor. Şifreni asla istemeyiz.",
+    "steps": {
+      "openExport": {
+        "app": "Profil › ☰ › Meta Hesabı (veya Hesaplar Merkezi) › Bilgilerin ve izinlerin › Bilgilerini dışa aktar",
+        "web": "Meta sayfasını aç › Bilgilerini dışa aktar",
+        "both": "Uygulamada: Profil › ☰ › Meta Hesabı (veya Hesaplar Merkezi) › Bilgilerin ve izinlerin › Bilgilerini dışa aktar. Bilgisayarda: Meta sayfasını aç."
+      },
+      "createExport": "Dışa aktarım oluştur › Instagram › Cihaza aktar",
+      "dateRange": "Tek bir ayarı değiştir:",
+      "startExport": "Dışa aktarımı başlat"
+    },
+    "dateRange": {
+      "label": "Tarih aralığı",
+      "from": "Son bir yıl",
+      "to": "Tüm zamanlar",
+      "rest": "Geri kalanına dokunma."
+    },
+    "screenshot": "Ekran görüntüsü al: bu adımlar Instagram'da görünmez. Sonra dosyayı safeunfollow.app adresine yükle",
+    "privacy": "Arşiv yalnızca senin tarayıcında okunur. Bize içindeki takipçi listeleri gerekiyor; mesajlarını ve fotoğraflarını açmayız.",
+    "openInstagram": "Instagram'ı aç",
+    "openMeta": "Meta sayfasını aç",
+    "openInBrowser": "Uygulama yok mu? Tarayıcıda aç",
+    "alreadyRequested": "Dosyayı zaten istedim"
   }
 }

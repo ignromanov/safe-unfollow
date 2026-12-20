@@ -199,5 +199,28 @@
       "title": "Jaga privasi sisa aktivitas browsing Anda",
       "desc": "Arsip Anda tidak pernah keluar dari tab ini, tetapi penyedia internet Anda masih melihat setiap situs yang Anda buka. VPN menutup celah itu."
     }
+  },
+  "question": {
+    "title": "Sudah meminta file di Instagram?",
+    "confirm": "Sudah, saya menunggu filenya",
+    "notYet": "Belum, tampilkan langkahnya"
+  },
+  "request": {
+    "title": "Instagram sedang menyiapkan file Anda",
+    "titleReturned": "File Anda sudah siap?",
+    "duration": "Biasanya butuh beberapa menit sampai beberapa jam.",
+    "where": "File muncul di tempat yang sama: Ekspor informasi Anda › Unduhan yang tersedia › Unduh, lalu Unduh sekali lagi. Tersedia selama 4 hari.",
+    "password": "Instagram akan meminta kata sandi sebelum unduhan dimulai. Itu pemeriksaan dari Instagram; kami tidak pernah melihat kata sandi Anda.",
+    "email": "Email juga akan datang, tetapi Anda tidak perlu menunggunya.",
+    "phone": "Bisa juga lewat ponsel. Unduhan membuka tab kosong: simpan ZIP ke aplikasi File, lalu kembali ke safeunfollow.app",
+    "findFile": "ZIP tidak ketemu di iPhone? Di aplikasi File, buka Telusuri › Di iPhone Saya. Chrome menyimpannya di folder Chrome, bukan di Unduhan.",
+    "sendLink": "Kirim tautan ke diri sendiri",
+    "linkCopied": "Tautan disalin",
+    "upload": "Filenya sudah ada: unggah",
+    "showSteps": "Tampilkan langkahnya lagi",
+    "remind": "Ingatkan saya satu jam lagi",
+    "reminderTitle": "Cek apakah file Instagram sudah siap",
+    "reminderDetails": "Ekspor informasi Anda › Unduhan yang tersedia › Unduh. Lalu unggah ZIP di safeunfollow.app",
+    "hide": "Sembunyikan"
   }
 }
