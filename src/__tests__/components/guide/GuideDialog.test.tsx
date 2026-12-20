@@ -1,13 +1,21 @@
 import type { ComponentProps } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import wizardEN from '@/locales/en/wizard.json';
 import { createI18nMock } from '@/__tests__/utils/mockI18n';
 import { renderWithRouter as render } from '@/__tests__/test-utils';
 
-vi.mock('react-i18next', () => createI18nMock(wizardEN));
+const locale = vi.hoisted(() => ({ language: 'en' }));
+
+vi.mock('react-i18next', () => {
+  const mock = createI18nMock(wizardEN);
+  return {
+    ...mock,
+    useTranslation: (ns?: string) => ({ ...mock.useTranslation(ns), i18n: locale }),
+  };
+});
 
 vi.mock('@/lib/analytics', () => ({
   analytics: { linkClick: vi.fn(), guideOpen: vi.fn() },
@@ -32,6 +40,7 @@ const link = (name: string) =>
 describe('GuideDialog', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    locale.language = 'en';
     Element.prototype.scrollIntoView = vi.fn();
   });
 
@@ -47,21 +56,78 @@ describe('GuideDialog', () => {
     expect(screen.getByRole('dialog')).toHaveFocus();
   });
 
+  it('below sm is a bottom panel as tall as its content, and a centred popup from sm', () => {
+    render(element());
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveClass(
+      'max-sm:bottom-0',
+      'max-sm:top-auto',
+      'max-sm:rounded-t-3xl',
+      'max-sm:data-[state=open]:slide-in-from-bottom',
+      'max-h-svh',
+      'sm:max-w-lg',
+      'sm:rounded-3xl'
+    );
+    expect(dialog.className).not.toMatch(/(^|\s)h-svh(\s|$)/);
+    expect(dialog).not.toHaveClass('rounded-none');
+
+    const steps = screen.getByRole('group', { name: guide.title });
+    expect(steps).toHaveClass('overflow-y-auto', 'overscroll-contain');
+    const footer = link(guide.openInstagram).parentElement as HTMLElement;
+    expect(footer.className).toContain('env(safe-area-inset-bottom)');
+  });
+
   it('on a phone leads to Instagram, with the Meta page as the way out', () => {
     render(element());
     expect(hrefs()).toEqual([INSTAGRAM_APP_URL, ACCOUNTS_CENTER_URL]);
     expect(link(guide.openInstagram)).toHaveClass('bg-primary');
+    expect(link(guide.openInstagram)).not.toHaveClass('transition-all');
     expect(link(guide.openInBrowser)).not.toHaveClass('bg-primary');
-    expect(screen.getByText(guide.steps.openExport.app)).toBeInTheDocument();
-    expect(screen.getByText(guide.screenshot)).toBeInTheDocument();
+    expect(screen.getByText(guide.path.info)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: guide.alreadyRequested })).toBeInTheDocument();
   });
 
-  it('on a computer has one Meta link and no screenshot line', () => {
+  it('on a phone puts the screenshot line right above the main button', () => {
+    render(element());
+    const tip = screen.getByText(guide.screenshot);
+    expect(
+      tip.compareDocumentPosition(link(guide.openInstagram)) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(screen.getByRole('group', { name: guide.title })).not.toContainElement(tip);
+  });
+
+  it('on a computer has one Meta link, the Meta page as step 1, and no screenshot line', () => {
     render(element({ isTouch: false }));
     expect(hrefs()).toEqual([ACCOUNTS_CENTER_URL]);
     expect(link(guide.openMeta)).toHaveClass('bg-primary');
-    expect(screen.getByText(guide.steps.openExport.web)).toBeInTheDocument();
+    expect(screen.queryByText(guide.path.info)).toBeNull();
     expect(screen.queryByText(guide.screenshot)).toBeNull();
+    expect(screen.getByRole('button', { name: guide.alreadyRequested })).toBeInTheDocument();
+  });
+
+  it('ends the track on our logo and address, with Pip beside step 4', () => {
+    render(element());
+    const rows = screen.getAllByRole('listitem');
+    expect(rows).toHaveLength(5);
+    expect(within(rows[4]).getByText('safeunfollow.app').tagName).toBe('BDI');
+    expect(rows[4].querySelector('svg[aria-label="SafeUnfollow logo"]')).not.toBeNull();
+    expect(rows[3].querySelector('img')).toHaveAttribute('src', '/pip-guide.webp');
+  });
+
+  it('in Arabic turns the panel and Pip to read right to left', () => {
+    locale.language = 'ar';
+    render(element());
+    expect(screen.getByRole('dialog')).toHaveAttribute('dir', 'rtl');
+    expect(screen.getAllByRole('listitem')[3].querySelector('img')).toHaveAttribute(
+      'src',
+      '/pip-guide-rtl.webp'
+    );
+  });
+
+  it('keeps the privacy line under the steps, by a shield', () => {
+    render(element());
+    const line = screen.getByText(guide.privacy).parentElement as HTMLElement;
+    expect(line.querySelector('svg')).toHaveClass('text-success');
   });
 
   it.each([
@@ -71,6 +137,13 @@ describe('GuideDialog', () => {
     render(element());
     await userEvent.click(link(name));
     expect(analytics.linkClick).toHaveBeenCalledExactlyOnceWith(type);
+    expect(handlers.onMetaLink).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports the Meta page on a computer by its own name', async () => {
+    render(element({ isTouch: false }));
+    await userEvent.click(link(guide.openMeta));
+    expect(analytics.linkClick).toHaveBeenCalledExactlyOnceWith('meta_accounts');
     expect(handlers.onMetaLink).toHaveBeenCalledTimes(1);
   });
 
@@ -88,9 +161,11 @@ describe('GuideDialog', () => {
     expect(handlers.onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('marks the step it was opened at', () => {
+  it('marks the step it was opened at with a filled tile', () => {
     render(element({ step: 'dateRange' }));
-    expect(screen.getAllByRole('listitem')[2]).toHaveAttribute('aria-current', 'step');
+    const row = screen.getAllByRole('listitem')[2];
+    expect(row).toHaveAttribute('aria-current', 'step');
+    expect(row.firstElementChild).toHaveClass('bg-primary');
   });
 
   it('fires guide_open once per opening, with the step number', () => {

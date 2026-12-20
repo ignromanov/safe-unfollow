@@ -120,7 +120,8 @@ describe('UploadZone', () => {
     // accessibility tree rather than duplicated in it.
     renderWithRouter(<Zone />);
 
-    expect(screen.getAllByText(wizardEN.guide.steps.createExport)).toHaveLength(2);
+    // Step 2 is drawn as segments; its first one stands for the whole list.
+    expect(screen.getAllByText(wizardEN.guide.steps.createExport.split(' › ')[0])).toHaveLength(2);
   });
 
   it('should display common error hint section', () => {

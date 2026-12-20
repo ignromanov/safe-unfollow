@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Camera, ExternalLink } from 'lucide-react';
+import { Camera, ExternalLink, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { ExportSteps } from '@/components/guide/ExportSteps';
@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { RTL_LANGUAGES } from '@/config/languages';
 import {
   ACCOUNTS_CENTER_URL,
   INSTAGRAM_APP_URL,
@@ -36,10 +37,18 @@ export interface GuideDialogProps {
 }
 
 const PRIMARY_CLASS =
-  'inline-flex min-h-12 w-full cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 text-center text-sm font-bold text-primary-foreground shadow-lg transition-all active:scale-95';
+  'inline-flex min-h-12 w-full cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 text-center text-sm font-bold text-primary-foreground shadow-lg transition-transform active:scale-95';
 
 const TEXT_CLASS =
   'inline-flex min-h-11 cursor-pointer touch-manipulation items-center justify-center gap-1 px-2 text-center text-xs font-semibold text-primary-strong underline underline-offset-2 hover:text-primary-strong/80';
+
+/**
+ * Below `sm` a bottom panel as tall as its content (the geometry of `ExportSheet`), from `sm` the
+ * centred popup. svh, not vh: iOS resolves vh to the viewport with its bars hidden, and the button
+ * at the bottom would sit under them.
+ */
+const CONTENT_CLASS =
+  'flex max-h-svh flex-col gap-0 overflow-hidden p-0 shadow-2xl outline-none max-sm:top-auto max-sm:bottom-0 max-sm:max-w-none max-sm:translate-y-0 max-sm:rounded-t-3xl max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:duration-300 max-sm:ease-out max-sm:data-[state=open]:slide-in-from-bottom max-sm:data-[state=closed]:slide-out-to-bottom max-sm:data-[state=open]:zoom-in-100 max-sm:data-[state=closed]:zoom-out-100 sm:max-h-[90svh] sm:max-w-lg sm:rounded-3xl';
 
 /**
  * The whole export on one screen. The reader leaves for Instagram, where this page is out of
@@ -54,7 +63,9 @@ export function GuideDialog({
   onRequested,
   onClose,
 }: GuideDialogProps) {
-  const { t } = useTranslation('wizard');
+  const { t, i18n } = useTranslation('wizard');
+  // The portal sits outside the page's `dir`, so the panel sets its own.
+  const dir = (RTL_LANGUAGES as readonly string[]).includes(i18n.language) ? 'rtl' : 'ltr';
 
   // Once per opening, on the closed -> open edge. Starts false, not at `open`: this component is
   // lazy and its first render is already an opening.
@@ -80,19 +91,19 @@ export function GuideDialog({
   return (
     <Dialog open={open} onOpenChange={next => !next && onClose()}>
       <DialogContent
+        dir={dir}
         // Radix would focus the step list, the first focusable thing here, and draw its ring into
         // the reader's screenshot.
         onOpenAutoFocus={event => {
           event.preventDefault();
           (event.currentTarget as HTMLElement).focus();
         }}
-        // svh, not vh: iOS resolves vh to the viewport with its bars hidden, and the button at the
-        // bottom would sit under them.
-        className="flex h-svh max-w-full flex-col gap-0 overflow-hidden rounded-none border-0 p-0 shadow-2xl outline-none sm:h-auto sm:max-h-[90svh] sm:max-w-lg sm:rounded-3xl sm:border"
+        overlayClassName="max-sm:duration-300 max-sm:ease-out"
+        className={CONTENT_CLASS}
       >
-        <DialogHeader className="gap-1 px-4 pb-1 pt-3 pe-12 text-start">
+        <DialogHeader className="gap-1 px-4 pb-1 pt-3.5 pe-12 text-start sm:px-6 sm:pt-5">
           <DialogTitle className="font-display text-xl font-bold">{t('guide.title')}</DialogTitle>
-          <DialogDescription>{t('guide.lead')}</DialogDescription>
+          <DialogDescription className="text-[13px]">{t('guide.lead')}</DialogDescription>
         </DialogHeader>
 
         {/* tabIndex: on a small screen this scrolls and holds nothing focusable, and Safari and
@@ -101,19 +112,22 @@ export function GuideDialog({
           tabIndex={0}
           role="group"
           aria-label={t('guide.title')}
-          className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-1 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain px-4 pt-3 pb-1.5 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-6"
         >
-          <ExportSteps variant={isTouch ? 'app' : 'web'} current={step} />
+          <ExportSteps variant={isTouch ? 'app' : 'web'} current={step} pip />
+          <p className="flex gap-2 text-xs leading-snug text-muted-foreground">
+            <ShieldCheck size={16} className="shrink-0 text-success" aria-hidden="true" />
+            <span>{t('guide.privacy')}</span>
+          </p>
+        </div>
+
+        <div className="flex shrink-0 flex-col border-t border-border px-4 pt-2.5 pb-[calc(0.25rem+env(safe-area-inset-bottom))] sm:px-6">
           {isTouch && (
-            <p className="flex gap-2 rounded-xl bg-muted px-3 py-2 text-xs leading-snug text-foreground">
-              <Camera size={16} className="shrink-0" aria-hidden="true" />
+            <p className="mb-2 flex items-center justify-center gap-2 text-balance text-center text-[13px] font-semibold leading-tight">
+              <Camera size={18} className="shrink-0" aria-hidden="true" />
               <span>{t('guide.screenshot')}</span>
             </p>
           )}
-          <p className="text-xs leading-snug text-muted-foreground">{t('guide.privacy')}</p>
-        </div>
-
-        <div className="flex shrink-0 flex-col border-t border-border px-4 pb-1 pt-2">
           <a
             href={primary.href}
             target="_blank"

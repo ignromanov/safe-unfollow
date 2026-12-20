@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import wizardEN from '@/locales/en/wizard.json';
@@ -25,8 +25,13 @@ describe('UploadGuideBlock', () => {
   });
 
   it('names both paths, because this page is prerendered before the device is known', () => {
-    expect(screen.getByText(guide.steps.openExport.both)).toBeInTheDocument();
-    expect(screen.getAllByRole('listitem')).toHaveLength(4);
+    // Four steps, then the finish row with our address.
+    const rows = screen.getAllByRole('listitem');
+    expect(rows).toHaveLength(5);
+    expect(within(rows[0]).getByText(guide.path.info)).toBeInTheDocument();
+    expect(
+      within(rows[0]).getByText(guide.steps.openExport.web.split(' › ')[0])
+    ).toBeInTheDocument();
   });
 
   it('keeps one link, to the Meta page, and reports the tap once', async () => {
