@@ -204,6 +204,14 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               that browser tab, removed once you answer or close it, and never sent anywhere.
             </li>
             <li>
+              Your file request (<code>su-export-requested-at</code>) — the time you told us you had
+              asked Instagram for your file, so this page can ask whether it is ready. It is removed
+              when your file is read, when you press &ldquo;Hide&rdquo;, or the next time you open
+              the page after 4 days. While you are in Instagram, this browser tab also remembers
+              that a question is open (<code>su-export-asked</code>, session storage), until you
+              answer it or your file is read. Neither is ever sent anywhere.
+            </li>
+            <li>
               Pro license (<code>su-pro-export</code>) — the license key from your purchase, the
               activation id Dodo Payments issued for this browser, your pass type and when it was
               last checked, stored so Pro stays active here. Treat it like a password.

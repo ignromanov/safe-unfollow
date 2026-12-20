@@ -122,6 +122,9 @@ describe('PrivacyPage', () => {
       );
       expect(text).toContain('su-cleanup-ask-paused');
       expect(text).toContain('su-cleanup-return-resume');
+      expect(text).toMatch(
+        /Your file request \(su-export-requested-at\) — the time you told us you had asked Instagram for your file, so this page can ask whether it is ready\. It is removed when your file is read, when you press “Hide”, or the next time you open the page after 4 days\. While you are in Instagram, this browser tab also remembers that a question is open \(su-export-asked, session storage\), until you answer it or your file is read\. Neither is ever sent anywhere\./
+      );
     });
   });
 });

@@ -4,6 +4,7 @@ import type { FileDiscovery, ParseWarning } from '@/core/types';
 import { analytics } from '@/lib/analytics';
 import type { ParseOutcome } from '@/lib/analytics';
 import { extractErrorCode } from '@/lib/error-classifier';
+import { forgetRequest } from '@/lib/export-request';
 import { isValidZipFile } from '@/lib/file-validation';
 import { dbCache, generateFileHash } from '@/lib/indexeddb/indexeddb-cache';
 import { indexedDBService } from '@/lib/indexeddb/indexeddb-service';
@@ -287,6 +288,7 @@ export function useFileUpload() {
             analytics.fileUploadSuccess(cachedData.metadata.accountCount, true)
           );
 
+          forgetRequest();
           outcome = 'cached';
           return;
         }
@@ -390,6 +392,8 @@ export function useFileUpload() {
             discovery?.archiveScope
           )
         );
+
+        forgetRequest();
 
         // Track return upload (user uploading new data)
         await trackReturnUploadIfApplicable(resultFileHash);
