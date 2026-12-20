@@ -6,6 +6,9 @@ import { useInstagramData } from '@/hooks/useInstagramData';
 import { hasRequest, rememberRequest, setAsked, wasAsked } from '@/lib/export-request';
 import { useAppStore } from '@/lib/store';
 
+// No Worker: the hook would start the real one, and it outlives a test this short.
+vi.stubGlobal('Worker', undefined);
+
 // The real hooks end to end: cancelling an upload runs the same handleClearData as the header's
 // "Clear Data", and only the header may erase the request (velum-cdpo, 2026-12-20).
 describe('useInstagramData: cancelling an upload', () => {
