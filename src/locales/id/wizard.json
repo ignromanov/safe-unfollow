@@ -4,11 +4,6 @@
     "stepNavigation": "Navigasi langkah",
     "stepLabel": "Langkah {{step}}"
   },
-  "calendar": {
-    "addReminder": "Tambah pengingat ke kalender",
-    "title": "Cek email ekspor Instagram",
-    "details": "Cek email untuk ekspor data Instagram dan upload ke Unfollow Tracker di safeunfollow.app"
-  },
   "buttons": {
     "close": "Tutup panduan",
     "trySample": "Coba dengan data sampel",

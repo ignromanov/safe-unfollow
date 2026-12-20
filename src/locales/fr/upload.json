@@ -167,20 +167,6 @@
       }
     }
   },
-  "waiting": {
-    "title": "En attente d'Instagram...",
-    "description": "Instagram prépare votre exportation de données. La plupart arrivent par e-mail en 5 à 30 minutes ; les grands comptes peuvent prendre quelques heures.",
-    "addReminder": "Ajouter un rappel au calendrier",
-    "reminderHint": "Me rappeler de vérifier dans 2 jours",
-    "calendarTitle": "Vérifier l'e-mail d'exportation Instagram",
-    "calendarDetails": "Vérifiez votre e-mail pour l'exportation de données Instagram et téléversez-la sur le Suivi des désabonnements",
-    "haveFile": "Vous avez déjà votre fichier ?",
-    "haveFileHint": "Si vous avez déjà téléchargé l'exportation ZIP depuis votre e-mail, passez directement à l'analyse.",
-    "uploadNow": "Téléverser maintenant",
-    "proTip": "Astuce : Vérifiez votre dossier Spam",
-    "proTipHint": "Les e-mails d'Instagram finissent souvent là. Recherchez les e-mails de <b>Meta</b> ou <b>Instagram</b>. Le lien de téléchargement expire dans 4 jours.",
-    "skip": "Passer pour l'instant"
-  },
   "loadingTips": {
     "localProcessing": {
       "title": "Votre fichier ne quitte jamais cet appareil",

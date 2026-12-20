@@ -4,11 +4,6 @@
     "stepNavigation": "Navigation des étapes",
     "stepLabel": "Étape {{step}}"
   },
-  "calendar": {
-    "addReminder": "Ajouter un rappel au calendrier",
-    "title": "Vérifier l'e-mail d'exportation Instagram",
-    "details": "Vérifiez votre e-mail pour l'exportation de données Instagram et téléversez-la sur Unfollow Tracker à safeunfollow.app"
-  },
   "buttons": {
     "close": "Fermer le guide",
     "trySample": "Essayer avec des données exemple",

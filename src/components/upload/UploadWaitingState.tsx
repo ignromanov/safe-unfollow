@@ -1,98 +1,124 @@
-import { Calendar } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { renderInlineTag } from '@/lib/i18n-tag';
 
+import { analytics } from '@/lib/analytics';
 import { openCalendarReminder } from '@/lib/calendar-reminder';
+import { shareUploadLink, type ShareResult } from '@/lib/share-link';
+import { cn } from '@/lib/utils';
 
 interface UploadWaitingStateProps {
-  /** Focus the file picker for someone who turns out to have the file already. */
+  /** `returned`: the request was made on an earlier visit, so the file may be ready. */
+  variant: 'waiting' | 'returned';
+  uploadUrl: string;
+  isTouch: boolean;
   onUploadNow: () => void;
-  onDismiss: () => void;
+  onShowSteps: () => void;
+  onHide: () => void;
 }
 
+const BUTTON_CLASS =
+  'inline-flex min-h-12 cursor-pointer touch-manipulation items-center justify-center rounded-2xl px-6 py-3 text-center text-sm font-bold transition-all active:scale-95';
+const FILLED_CLASS = cn(BUTTON_CLASS, 'bg-primary text-primary-foreground shadow-lg');
+const BORDERED_CLASS = cn(
+  BUTTON_CLASS,
+  'border border-border bg-card text-primary-strong hover:bg-accent'
+);
+const TEXT_CLASS =
+  'inline-flex min-h-11 cursor-pointer touch-manipulation items-center justify-center px-2 text-center text-xs font-semibold text-primary-strong underline underline-offset-2 hover:text-primary-strong/80';
+
 /**
- * What to do during the 5-30 minutes Instagram takes.
- *
- * Every string here has been translated into ten locales since the wizard
- * shipped and rendered nowhere: `upload.waiting.*` had no consumer in `src/`
- * at all. Among them is the one operationally true thing the design never
- * said — the email lands in spam and the download link expires in four days.
- *
- * It never replaces the drop zone. Someone who clicks through, checks their
- * email and finds the file must not have to undo a state to upload it, which
- * is what `waiting.haveFile` was always for.
+ * Where the file will appear and how to get it back here. A block on the page and not a dialog:
+ * it must never stand between a reader who has the file and the picker.
  */
-export function UploadWaitingState({ onUploadNow, onDismiss }: UploadWaitingStateProps) {
+export function UploadWaitingState({
+  variant,
+  uploadUrl,
+  isTouch,
+  onUploadNow,
+  onShowSteps,
+  onHide,
+}: UploadWaitingStateProps) {
   const { t } = useTranslation('upload');
+  const [sent, setSent] = useState<ShareResult | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const isReturned = variant === 'returned';
+
+  // This variant appears as the answer to a tap, and on a phone the tapped link sits far below
+  // it. A returner did not ask for the block, so their page stays where it is.
+  useEffect(() => {
+    if (!isReturned) sectionRef.current?.scrollIntoView({ block: 'start' });
+  }, [isReturned]);
+
+  const sendLink = async () => {
+    const result = await shareUploadLink(uploadUrl, isTouch);
+    setSent(result);
+    if (result === 'shared') analytics.uploadLinkSend('share');
+    if (result === 'copied') analytics.uploadLinkSend('copy');
+  };
+
+  const uploadButton = (
+    <button
+      type="button"
+      onClick={onUploadNow}
+      className={isReturned ? FILLED_CLASS : BORDERED_CLASS}
+    >
+      {t('request.upload')}
+    </button>
+  );
 
   return (
-    <section className="flex flex-col gap-4 rounded-3xl border border-primary/30 bg-primary/5 p-5">
-      <div>
-        {/* h2, not h3: the only heading above this on /upload is the page's
-            own h1 (UploadZone), and the guide block's h2 comes after it in
-            DOM order - so an h3 here skipped a level in the middle of the
-            document. It is a sibling section, not a child of anything. */}
-        <h2 className="font-display text-base font-bold text-foreground">{t('waiting.title')}</h2>
-        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-          {t('waiting.description')}
-        </p>
+    <section
+      ref={sectionRef}
+      // The margin keeps the sticky site header off the title when the block scrolls into view.
+      className="flex scroll-mt-24 flex-col gap-4 rounded-3xl border border-primary/30 bg-primary/5 p-5"
+    >
+      <div className="flex flex-col gap-2 text-sm leading-relaxed text-muted-foreground">
+        {/* h2: the page's h1 stands above, the steps' h2 below. */}
+        <h2 className="font-display text-base font-bold text-foreground">
+          {t(isReturned ? 'request.titleReturned' : 'request.title')}
+        </h2>
+        {!isReturned && <p>{t('request.duration')}</p>}
+        <p className="text-foreground">{t('request.where')}</p>
+        <p>{t('request.password')}</p>
+        {!isReturned && <p>{t('request.email')}</p>}
+        {!isReturned && isTouch && <p>{t('request.phone')}</p>}
+        {isTouch && <p>{t('request.findFile')}</p>}
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <button
-          type="button"
-          onClick={() =>
-            openCalendarReminder(t('waiting.calendarTitle'), t('waiting.calendarDetails'))
-          }
-          className="inline-flex min-h-[48px] cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg transition-all hover:bg-primary/90 active:scale-95"
-        >
-          <Calendar size={18} aria-hidden="true" />
-          {t('waiting.addReminder')}
-        </button>
-        <p className="text-center text-xs text-muted-foreground">{t('waiting.reminderHint')}</p>
-      </div>
-
-      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-900/50 dark:bg-amber-950/20">
-        <p className="text-xs font-bold text-amber-800 dark:text-amber-500">
-          {t('waiting.proTip')}
-        </p>
-        <p className="mt-1 text-xs leading-relaxed text-amber-900/80 dark:text-amber-200/70">
-          {renderInlineTag(t('waiting.proTipHint'), 'b', text => (
-            <b>{text}</b>
-          ))}
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-1.5 border-t border-border pt-3">
-        <p className="text-sm font-bold text-foreground">{t('waiting.haveFile')}</p>
-        <p className="text-xs leading-relaxed text-muted-foreground">{t('waiting.haveFileHint')}</p>
-        {/* Both are controls and neither was drawn as one: "Upload Now" opens
-            the file picker and was 14px of underlined text, "Skip for now"
-            12px of grey. Same 48px box for both, and the tiers the guide's
-            closing card already uses - the filled slot in this block belongs
-            to the reminder above, so this is bordered, then ghost.
-
-            Stacked rather than a row, and the reason is measured rather
-            than assumed: `fr` carries the longest pair of the ten at 21 and
-            21 characters ("Téléverser maintenant" / "Passer pour l'instant"),
-            with `id` at 21 for the second. Two side-by-side boxes wrap inside
-            themselves at that length, which costs more height than the column
-            does and does it in only some locales. */}
-        <div className="mt-1 flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={onUploadNow}
-            className="inline-flex min-h-[48px] cursor-pointer touch-manipulation items-center justify-center rounded-2xl border border-border bg-card px-6 py-3 text-sm font-bold text-primary-strong transition-colors hover:bg-accent active:scale-95"
-          >
-            {t('waiting.uploadNow')}
+      <div className="flex flex-col gap-2">
+        {isReturned ? (
+          uploadButton
+        ) : (
+          <>
+            <button type="button" onClick={() => void sendLink()} className={FILLED_CLASS}>
+              {t('request.sendLink')}
+            </button>
+            <p role="status" className="text-center text-xs text-muted-foreground">
+              {sent === 'copied' && t('request.linkCopied')}
+              {sent === 'failed' && <bdi className="select-all">{uploadUrl}</bdi>}
+            </p>
+            {uploadButton}
+          </>
+        )}
+        <div className="flex flex-wrap justify-center gap-x-2">
+          <button type="button" onClick={onShowSteps} className={TEXT_CLASS}>
+            {t('request.showSteps')}
           </button>
-          <button
-            type="button"
-            onClick={onDismiss}
-            className="inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-2xl px-6 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-          >
-            {t('waiting.skip')}
-          </button>
+          {isReturned ? (
+            <button type="button" onClick={onHide} className={TEXT_CLASS}>
+              {t('request.hide')}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() =>
+                openCalendarReminder(t('request.reminderTitle'), t('request.reminderDetails'))
+              }
+              className={TEXT_CLASS}
+            >
+              {t('request.remind')}
+            </button>
+          )}
         </div>
       </div>
     </section>

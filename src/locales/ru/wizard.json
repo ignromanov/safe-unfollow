@@ -4,11 +4,6 @@
     "stepNavigation": "Навигация по шагам",
     "stepLabel": "Шаг {{step}}"
   },
-  "calendar": {
-    "addReminder": "Добавить напоминание в календарь",
-    "title": "Проверить письмо от Instagram",
-    "details": "Проверь почту на наличие экспорта данных Instagram и загрузи его в Unfollow Tracker на safeunfollow.app"
-  },
   "buttons": {
     "close": "Закрыть руководство",
     "trySample": "Попробуйте с тестовыми данными",

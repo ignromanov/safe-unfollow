@@ -167,20 +167,6 @@
       }
     }
   },
-  "waiting": {
-    "title": "Menunggu Instagram...",
-    "description": "Instagram sedang menyiapkan ekspor data Anda. Sebagian besar tiba lewat email dalam 5–30 menit; akun besar bisa memakan waktu beberapa jam.",
-    "addReminder": "Tambah Pengingat ke Kalender",
-    "reminderHint": "Ingatkan saya untuk cek dalam 2 hari",
-    "calendarTitle": "Cek Email Ekspor Instagram",
-    "calendarDetails": "Cek email untuk ekspor data Instagram dan unggah ke Unfollow Tracker",
-    "haveFile": "Sudah punya file Anda?",
-    "haveFileHint": "Jika Anda sudah mengunduh ekspor ZIP dari email, langsung ke analisis.",
-    "uploadNow": "Unggah Sekarang",
-    "proTip": "Tips Pro: Cek Folder Spam",
-    "proTipHint": "Email Instagram sering masuk ke sana. Cari email dari <b>Meta</b> atau <b>Instagram</b>. Link unduhan kadaluarsa dalam 4 hari.",
-    "skip": "Lewati untuk saat ini"
-  },
   "loadingTips": {
     "localProcessing": {
       "title": "File Anda tidak pernah meninggalkan perangkat ini",

@@ -2,11 +2,12 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { UploadZone } from '@/components/UploadZone';
 import { parseGuideStep } from '@/config/export-steps';
 import { FILTER_PARAM, SOURCE_PARAM } from '@/hooks/useFilterFromUrl';
+import { useExportRequest } from '@/hooks/useExportRequest';
 import { useInstagramData } from '@/hooks/useInstagramData';
 import { useGuideDialog } from '@/hooks/useGuideDialog';
 import { useIsTouchDevice } from '@/hooks/useIsTouchDevice';
 import { useLanguagePrefix } from '@/hooks/useLanguagePrefix';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 /**
@@ -57,6 +58,11 @@ const importGuideDialog = () =>
  */
 const GuideDialog = lazy(importGuideDialog);
 
+/** Lazy for the same reason: Radix stays out of the entry chunk. */
+const importRequestQuestion = () =>
+  import('@/components/upload/RequestQuestion').then(m => ({ default: m.RequestQuestion }));
+const RequestQuestion = lazy(importRequestQuestion);
+
 /**
  * Upload page
  * Prerendered for SEO - shows upload zone and instructions
@@ -67,6 +73,7 @@ export function Component() {
   const prefix = useLanguagePrefix();
   const { uploadState, handleZipUpload, handleClearData, parseWarnings } = useInstagramData();
   const guide = useGuideDialog();
+  const request = useExportRequest();
   const isTouch = useIsTouchDevice();
   // Latches on the first open and never clears. Set during render rather
   // than from an effect: React re-runs this component before committing, so
@@ -74,6 +81,24 @@ export function Component() {
   // wasted frame in between.
   const [everOpened, setEverOpened] = useState(false);
   if (guide.isOpen && !everOpened) setEverOpened(true);
+  const [everAsked, setEverAsked] = useState(false);
+  if (request.isAsking && !everAsked) setEverAsked(true);
+
+  // Fetched now, not on the tap that needs it: the tap sends the reader to Instagram, where iOS
+  // may suspend this tab mid-download, and a failed import() is not retried until a reload.
+  useEffect(() => {
+    void importRequestQuestion().catch(() => {});
+  }, []);
+
+  // Once per visit: after "Hide", closing the guide returns to the same `?step=8` address.
+  const { isWaitingLink } = guide;
+  const { showWaiting } = request;
+  const waitingLinkUsed = useRef(false);
+  useEffect(() => {
+    if (!isWaitingLink || waitingLinkUsed.current) return;
+    waitingLinkUsed.current = true;
+    showWaiting();
+  }, [isWaitingLink, showWaiting]);
 
   // Auto-navigate to results after successful upload
   useEffect(() => {
@@ -142,6 +167,9 @@ export function Component() {
         onCancel={handleClearData}
         isProcessing={uploadState.status === 'loading'}
         parseWarnings={parseWarnings}
+        request={request}
+        onMetaLink={request.ask}
+        onShowSteps={() => guide.open('waiting')}
       />
       {/* Kept mounted after the first open, rather than unmounted on close:
           `open={false}` is what lets Radix play the closing animation, and
@@ -171,9 +199,30 @@ export function Component() {
               step={guide.step}
               source={guide.source}
               isTouch={isTouch}
-              onMetaLink={guide.close}
-              onRequested={guide.close}
+              onMetaLink={() => {
+                guide.close();
+                request.ask();
+              }}
+              onRequested={() => {
+                guide.close();
+                request.confirm('guide');
+              }}
               onClose={guide.close}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      )}
+      {everAsked && (
+        <ErrorBoundary fallback={null}>
+          <Suspense fallback={null}>
+            <RequestQuestion
+              open={request.isAsking && !guide.isOpen}
+              onConfirm={() => request.confirm('question')}
+              onNotYet={() => {
+                request.dismissQuestion();
+                guide.open('question');
+              }}
+              onClose={request.dismissQuestion}
             />
           </Suspense>
         </ErrorBoundary>

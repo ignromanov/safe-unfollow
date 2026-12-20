@@ -4,11 +4,6 @@
     "stepNavigation": "ステップナビゲーション",
     "stepLabel": "ステップ {{step}}"
   },
-  "calendar": {
-    "addReminder": "カレンダーにリマインダーを追加",
-    "title": "Instagramエクスポートメールを確認",
-    "details": "Instagramデータエクスポートのメールを確認し、safeunfollow.appのUnfollow Trackerにアップロード"
-  },
   "buttons": {
     "close": "ガイドを閉じる",
     "trySample": "サンプルデータで試す",

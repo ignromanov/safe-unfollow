@@ -167,20 +167,6 @@
       }
     }
   },
-  "waiting": {
-    "title": "Instagramを待っています...",
-    "description": "Instagramがデータエクスポートを準備中です。多くは5〜30分でメールが届きます。大きなアカウントでは数時間かかることがあります。",
-    "addReminder": "カレンダーにリマインダーを追加",
-    "reminderHint": "2日後にチェックするリマインド",
-    "calendarTitle": "Instagramエクスポートのメールを確認",
-    "calendarDetails": "Instagramデータエクスポートのメールを確認し、アンフォロートラッカーにアップロード",
-    "haveFile": "すでにファイルをお持ちですか？",
-    "haveFileHint": "メールからZIPエクスポートをダウンロード済みなら、すぐに分析に進めます。",
-    "uploadNow": "今すぐアップロード",
-    "proTip": "ヒント: 迷惑メールフォルダを確認",
-    "proTipHint": "Instagramのメールは迷惑メールに入ることがよくあります。<b>Meta</b>または<b>Instagram</b>からのメールを探してください。ダウンロードリンクは4日で期限切れになります。",
-    "skip": "今はスキップ"
-  },
   "loadingTips": {
     "localProcessing": {
       "title": "ファイルはこの端末から外部に送信されません",

@@ -4,11 +4,6 @@
     "stepNavigation": "Adım gezinmesi",
     "stepLabel": "Adım {{step}}"
   },
-  "calendar": {
-    "addReminder": "Takvime hatırlatıcı ekle",
-    "title": "Instagram dışa aktarma e-postasını kontrol et",
-    "details": "Instagram veri dışa aktarımı için e-postanı kontrol et ve safeunfollow.app'teki Unfollow Tracker'a yükle"
-  },
   "buttons": {
     "close": "Rehberi kapat",
     "trySample": "Örnek verilerle deneyin",

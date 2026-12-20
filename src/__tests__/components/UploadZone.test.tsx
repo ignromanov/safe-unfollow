@@ -22,7 +22,31 @@ vi.mock('@/lib/analytics', () => ({
 }));
 
 import { analytics } from '@/lib/analytics';
-import { UploadZone } from '@/components/UploadZone';
+import { UploadZone, type UploadZoneProps } from '@/components/UploadZone';
+import type { ExportRequestFlow } from '@/hooks/useExportRequest';
+
+const idle: ExportRequestFlow = {
+  isAsking: false,
+  block: 'none',
+  ask: vi.fn(),
+  dismissQuestion: vi.fn(),
+  confirm: vi.fn(),
+  showWaiting: vi.fn(),
+  hide: vi.fn(),
+};
+const waiting: ExportRequestFlow = { ...idle, block: 'waiting' };
+
+function Zone(props: Partial<UploadZoneProps>) {
+  return (
+    <UploadZone
+      onUploadStart={vi.fn()}
+      request={idle}
+      onMetaLink={vi.fn()}
+      onShowSteps={vi.fn()}
+      {...props}
+    />
+  );
+}
 
 describe('UploadZone', () => {
   const mockOnUploadStart = vi.fn();
@@ -31,6 +55,7 @@ describe('UploadZone', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    Element.prototype.scrollIntoView = vi.fn();
     // The paid slot renders only when its unit is configured; these tests are
     // about where it sits, so they configure it.
     vi.stubEnv('VITE_ADSENSE_CLIENT', 'ca-pub-test');
@@ -44,13 +69,13 @@ describe('UploadZone', () => {
   const PAID_SLOT = '[data-upload-ad-reserve]';
 
   it('should render without crashing', () => {
-    renderWithRouter(<UploadZone onUploadStart={mockOnUploadStart} />);
+    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} />);
 
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
   });
 
   it('should display upload title and description', () => {
-    renderWithRouter(<UploadZone onUploadStart={mockOnUploadStart} />);
+    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} />);
 
     // Title from translations: zone.title
     expect(screen.getByText(uploadEN.zone.title)).toBeInTheDocument();
@@ -59,7 +84,7 @@ describe('UploadZone', () => {
   });
 
   it('should have drag and drop area with file input', () => {
-    renderWithRouter(<UploadZone onUploadStart={mockOnUploadStart} />);
+    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} />);
 
     // File input should exist and accept .zip files
     const fileInput = document.querySelector('input[type="file"]');
@@ -68,7 +93,7 @@ describe('UploadZone', () => {
   });
 
   it('should display drop here prompt', () => {
-    renderWithRouter(<UploadZone onUploadStart={mockOnUploadStart} />);
+    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} />);
 
     // zone.dropHere translation
     expect(screen.getByText(uploadEN.zone.dropHere)).toBeInTheDocument();
@@ -77,20 +102,20 @@ describe('UploadZone', () => {
   });
 
   it('should display JSON format reminder inline text', () => {
-    renderWithRouter(<UploadZone onUploadStart={mockOnUploadStart} />);
+    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} />);
 
     // zone.jsonShort is shown as inline muted text (not a badge)
     expect(screen.getByText(uploadEN.zone.jsonShort)).toBeInTheDocument();
   });
 
   it('asks nothing before the file is chosen', () => {
-    renderWithRouter(<UploadZone onUploadStart={mockOnUploadStart} />);
+    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} />);
 
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
   });
 
   it('names both formats in the pre-upload warning', () => {
-    renderWithRouter(<UploadZone onUploadStart={mockOnUploadStart} />);
+    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} />);
 
     // The short line is the only pre-upload format warning on mobile, so it has
     // to carry the contrast rather than just the required value: HTML is what
@@ -112,23 +137,21 @@ describe('UploadZone', () => {
     // ⚠️ `upload.checklist.*` is orphaned by this and deliberately not
     // deleted: `checklist.format` is one of the strings that tells readers to
     // pick JSON, which is a copy decision (lumen-cro), not a cleanup.
-    renderWithRouter(<UploadZone onUploadStart={mockOnUploadStart} />);
+    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} />);
 
     expect(screen.queryByText(uploadEN.checklist.title)).toBeNull();
     expect(screen.getAllByText(wizardEN.entry.recipe.title)).toHaveLength(2);
   });
 
   it('should display common error hint section', () => {
-    renderWithRouter(
-      <UploadZone onUploadStart={mockOnUploadStart} onOpenWizard={mockOnOpenWizard} />
-    );
+    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} onOpenWizard={mockOnOpenWizard} />);
 
     // errors.commonTitle translation
     expect(screen.getByText(uploadEN.errors.commonTitle)).toBeInTheDocument();
   });
 
   it('should show processing state when isProcessing is true', () => {
-    renderWithRouter(<UploadZone onUploadStart={mockOnUploadStart} isProcessing={true} />);
+    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} isProcessing={true} />);
 
     // zone.processing translation
     expect(screen.getByText(uploadEN.zone.processing)).toBeInTheDocument();
@@ -137,7 +160,7 @@ describe('UploadZone', () => {
   });
 
   it('should disable file input when processing', () => {
-    renderWithRouter(<UploadZone onUploadStart={mockOnUploadStart} isProcessing={true} />);
+    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} isProcessing={true} />);
 
     const fileInput = document.querySelector('input[type="file"]');
     expect(fileInput).toBeDisabled();
@@ -148,7 +171,7 @@ describe('UploadZone', () => {
     // stuck parse (dead worker, refresh mid-parse) leaves the user no way out.
     const mockOnCancel = vi.fn();
     renderWithRouter(
-      <UploadZone onUploadStart={mockOnUploadStart} isProcessing={true} onCancel={mockOnCancel} />
+      <Zone onUploadStart={mockOnUploadStart} isProcessing={true} onCancel={mockOnCancel} />
     );
 
     const cancelButton = screen.getByRole('button', { name: uploadEN.zone.cancelUpload });
@@ -158,7 +181,7 @@ describe('UploadZone', () => {
   });
 
   it('should not show the cancel button when idle', () => {
-    renderWithRouter(<UploadZone onUploadStart={mockOnUploadStart} onCancel={vi.fn()} />);
+    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} onCancel={vi.fn()} />);
 
     expect(
       screen.queryByRole('button', { name: uploadEN.zone.cancelUpload })
@@ -166,7 +189,7 @@ describe('UploadZone', () => {
   });
 
   it('should call onUploadStart and track analytics when file is selected via input', () => {
-    renderWithRouter(<UploadZone onUploadStart={mockOnUploadStart} />);
+    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} />);
 
     const file = new File(['test'], 'test.zip', { type: 'application/zip' });
     const fileInput = document.querySelector('input[type="file"]');
@@ -178,7 +201,7 @@ describe('UploadZone', () => {
   });
 
   it('should call onUploadStart when zip file is dropped', () => {
-    renderWithRouter(<UploadZone onUploadStart={mockOnUploadStart} />);
+    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} />);
 
     const file = new File(['test'], 'data.zip', { type: 'application/zip' });
     const dropZone = document.querySelector('[class*="border-dashed"]');
@@ -197,7 +220,7 @@ describe('UploadZone', () => {
   // screen and `upload_error_not_zip` (`isValidZipFile`), so the drop hands
   // every file over, as the file picker always has.
   it('hands a dropped non-zip file to the upload flow, which answers NOT_ZIP', () => {
-    renderWithRouter(<UploadZone onUploadStart={mockOnUploadStart} />);
+    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} />);
 
     const file = new File(['<html></html>'], 'followers_1.html', { type: 'text/html' });
     const dropZone = document.querySelector('[class*="border-dashed"]');
@@ -210,7 +233,7 @@ describe('UploadZone', () => {
   });
 
   it('hands over a zip whose extension is upper case', () => {
-    renderWithRouter(<UploadZone onUploadStart={mockOnUploadStart} />);
+    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} />);
 
     const file = new File(['test'], 'INSTAGRAM.ZIP', { type: 'application/zip' });
     const dropZone = document.querySelector('[class*="border-dashed"]');
@@ -223,7 +246,7 @@ describe('UploadZone', () => {
   });
 
   it('does nothing for a drop that carries no file', () => {
-    renderWithRouter(<UploadZone onUploadStart={mockOnUploadStart} />);
+    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} />);
 
     const dropZone = document.querySelector('[class*="border-dashed"]');
 
@@ -235,9 +258,7 @@ describe('UploadZone', () => {
   });
 
   it('should render learn fix button when onOpenWizard is provided', () => {
-    renderWithRouter(
-      <UploadZone onUploadStart={mockOnUploadStart} onOpenWizard={mockOnOpenWizard} />
-    );
+    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} onOpenWizard={mockOnOpenWizard} />);
 
     // errors.learnFix translation
     const learnButton = screen.getByText(uploadEN.errors.learnFix);
@@ -248,7 +269,7 @@ describe('UploadZone', () => {
   });
 
   it('should have accessible file input with aria-label', () => {
-    renderWithRouter(<UploadZone onUploadStart={mockOnUploadStart} />);
+    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} />);
 
     const fileInput = document.querySelector('input[type="file"]');
     // zone.ariaLabel translation
@@ -258,7 +279,7 @@ describe('UploadZone', () => {
   // V8: drag enter/leave analytics tests removed - events no longer tracked
 
   it('should show screen reader announcement when processing', () => {
-    renderWithRouter(<UploadZone onUploadStart={mockOnUploadStart} isProcessing={true} />);
+    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} isProcessing={true} />);
 
     const srAnnouncement = screen.getByRole('status');
     expect(srAnnouncement).toBeInTheDocument();
@@ -271,7 +292,7 @@ describe('UploadZone', () => {
     ];
 
     renderWithRouter(
-      <UploadZone
+      <Zone
         onUploadStart={mockOnUploadStart}
         parseWarnings={parseWarnings}
         onOpenWizard={mockOnOpenWizard}
@@ -287,7 +308,7 @@ describe('UploadZone', () => {
   });
 
   it('places the paid slot after the drop zone, not against it', () => {
-    const { container } = renderWithRouter(<UploadZone onUploadStart={vi.fn()} />);
+    const { container } = renderWithRouter(<Zone onUploadStart={vi.fn()} />);
 
     const block = container.querySelector(PAID_SLOT) as HTMLElement;
     const input = container.querySelector('input[type="file"]') as HTMLElement;
@@ -300,7 +321,7 @@ describe('UploadZone', () => {
   // Operator ruling 2026-10-21: the AdSense unit replaces the NordVPN block
   // (0 conversions on 509 clicks). A sponsored link here means it came back.
   it('carries the ad unit and no affiliate link in the paid position', () => {
-    const { container } = renderWithRouter(<UploadZone onUploadStart={vi.fn()} />);
+    const { container } = renderWithRouter(<Zone onUploadStart={vi.fn()} />);
 
     expect(container.querySelector(`${PAID_SLOT} [data-ad-name="upload"]`)).not.toBeNull();
     expect(container.querySelector('a[rel~="sponsored"]')).toBeNull();
@@ -308,7 +329,7 @@ describe('UploadZone', () => {
 
   it('shows no paid slot on the diagnostic error screen', () => {
     const { container } = renderWithRouter(
-      <UploadZone
+      <Zone
         onUploadStart={vi.fn()}
         parseWarnings={[{ code: 'NOT_ZIP', message: 'nope', severity: 'error', fix: 'x' }]}
       />
@@ -321,9 +342,7 @@ describe('UploadZone', () => {
   });
 
   it('keeps the paid block above the loading tips, which mount all at once', () => {
-    const { container } = renderWithRouter(
-      <UploadZone onUploadStart={vi.fn()} isProcessing={true} />
-    );
+    const { container } = renderWithRouter(<Zone onUploadStart={vi.fn()} isProcessing={true} />);
 
     // LoadingTips returns null until a parse starts, so the whole list arrives
     // in one frame and everything after it moves down by its full height. The
@@ -335,20 +354,42 @@ describe('UploadZone', () => {
     expect(block.compareDocumentPosition(firstTip) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('offers the waiting state after the Accounts Center click, without hiding the drop zone', async () => {
-    // The CTA opens a new tab, so this page survives the click — which is the
-    // only reason a waiting state can exist here at all.
-    const user = userEvent.setup();
-    renderWithRouter(<UploadZone onUploadStart={vi.fn()} />);
+  it('hands the Meta link over to the page', async () => {
+    const onMetaLink = vi.fn();
+    renderWithRouter(<Zone onMetaLink={onMetaLink} />);
 
-    expect(screen.queryByText(uploadEN.waiting.title)).toBeNull();
+    await userEvent.click(screen.getAllByRole('link', { name: /accounts center/i })[0]!);
 
-    await user.click(screen.getAllByRole('link', { name: /accounts center/i })[0]!);
+    expect(onMetaLink).toHaveBeenCalledTimes(1);
+  });
 
-    expect(screen.getByText(uploadEN.waiting.title)).toBeInTheDocument();
-    // Someone who clicks through and then finds the file in their email must
-    // not have to undo a state to upload it.
-    expect(document.querySelector('input[type="file"]')).toBeInTheDocument();
+  it('puts the waiting block above the file picker, which keeps working', () => {
+    renderWithRouter(<Zone request={waiting} />);
+
+    const input = document.querySelector('input[type="file"]')!;
+    expect(input).toBeEnabled();
+    expect(
+      screen.getByText(uploadEN.request.title).compareDocumentPosition(input) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
+  it('opens the file picker from the waiting block', async () => {
+    renderWithRouter(<Zone request={waiting} />);
+    const opened = vi.spyOn(
+      document.querySelector<HTMLInputElement>('input[type="file"]')!,
+      'click'
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: uploadEN.request.upload }));
+
+    expect(opened).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides the waiting block while a file is read', () => {
+    renderWithRouter(<Zone request={waiting} isProcessing />);
+
+    expect(screen.queryByText(uploadEN.request.title)).toBeNull();
   });
 
   it('keeps the paid block above the guide', () => {
@@ -357,7 +398,7 @@ describe('UploadZone', () => {
     // (2026-08-25) — this is the page's only revenue surface. DOM order is
     // also the only part of that ruling anything here can check: jsdom
     // performs no layout, so the fold position is unmeasurable in this repo.
-    const { container } = renderWithRouter(<UploadZone onUploadStart={vi.fn()} />);
+    const { container } = renderWithRouter(<Zone onUploadStart={vi.fn()} />);
 
     const block = container.querySelector(PAID_SLOT) as HTMLElement;
     // The first of the two mount points: the mobile flow, which is what the

@@ -9,8 +9,8 @@ import { analytics } from '@/lib/analytics';
  * for Apple or Outlook, and needs an unblocked popup. The copy around it must
  * not promise more than that.
  *
- * @param title  Event title (`wizard:calendar.title`)
- * @param details Event body (`wizard:calendar.details`)
+ * @param title  Event title (`upload:request.reminderTitle`)
+ * @param details Event body (`upload:request.reminderDetails`)
  */
 export function openCalendarReminder(title: string, details: string): void {
   const startDate = new Date();

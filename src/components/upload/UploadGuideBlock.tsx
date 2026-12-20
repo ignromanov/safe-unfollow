@@ -30,15 +30,11 @@ import { NewTabHint } from '@/components/NewTabHint';
 interface UploadGuideBlockProps {
   /** Open the guide dialog at a section. */
   onOpenGuide?: (step: number) => void;
-  /**
-   * The reader has gone to ask Instagram for the file. Fired on the CTA click,
-   * which opens a new tab — this page survives it, which is the whole reason
-   * the waiting state can exist at all.
-   */
-  onAskedInstagram?: () => void;
+  /** The link to Meta was followed. It opens a new tab; this page stays. */
+  onMetaLink?: () => void;
 }
 
-export function UploadGuideBlock({ onOpenGuide, onAskedInstagram }: UploadGuideBlockProps = {}) {
+export function UploadGuideBlock({ onOpenGuide, onMetaLink }: UploadGuideBlockProps = {}) {
   const { t } = useTranslation('wizard');
 
   return (
@@ -73,8 +69,8 @@ export function UploadGuideBlock({ onOpenGuide, onAskedInstagram }: UploadGuideB
             // The reader's effect first, the count second. A _blank click
             // unloads nothing, so nothing is racing the navigation here — but
             // a throw from the analytics call would otherwise cost them the
-            // waiting state, which is the half of this handler they can see.
-            onAskedInstagram?.();
+            // question, which is the half of this handler they can see.
+            onMetaLink?.();
             analytics.linkClick('meta_accounts');
           }}
           className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-3 whitespace-normal rounded-2xl bg-primary px-8 py-3 text-center text-sm font-bold text-primary-foreground shadow-xl transition-all hover:scale-105 active:scale-95 sm:w-auto md:text-base"

@@ -167,20 +167,6 @@
       }
     }
   },
-  "waiting": {
-    "title": "Instagram bekleniyor...",
-    "description": "Instagram veri dışa aktarımını hazırlıyor. Çoğu 5–30 dakika içinde e-postayla gelir; büyük hesaplarda birkaç saat sürebilir.",
-    "addReminder": "Takvime Hatırlatıcı Ekle",
-    "reminderHint": "2 gün sonra kontrol etmem için hatırlat",
-    "calendarTitle": "Instagram Dışa Aktarım E-postasını Kontrol Et",
-    "calendarDetails": "Instagram veri dışa aktarımı için e-postanı kontrol et ve Unfollow Tracker'a yükle",
-    "haveFile": "Dosyan zaten var mı?",
-    "haveFileHint": "E-postandan ZIP dışa aktarımını zaten indirdiysen, doğrudan analize geç.",
-    "uploadNow": "Şimdi Yükle",
-    "proTip": "İpucu: Spam Klasörünü Kontrol Et",
-    "proTipHint": "Instagram e-postaları genellikle oraya düşer. <b>Meta</b> veya <b>Instagram</b>'dan gelen e-postaları ara. İndirme linki 4 gün içinde geçersiz olur.",
-    "skip": "Şimdilik atla"
-  },
   "loadingTips": {
     "localProcessing": {
       "title": "Dosyanız bu cihazdan asla ayrılmaz",

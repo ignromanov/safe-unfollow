@@ -1,6 +1,7 @@
 import type { DiagnosticErrorCode, ParseWarning } from '@/core/types';
 import { ALL_DIAGNOSTIC_ERROR_CODES, createDiagnosticError } from '@/core/types';
 import { analytics } from '@/lib/analytics';
+import type { ExportRequestFlow } from '@/hooks/useExportRequest';
 import { useIsTouchDevice } from '@/hooks/useIsTouchDevice';
 import { ArrowRight, Info } from 'lucide-react';
 import type React from 'react';
@@ -14,8 +15,8 @@ import { DevErrorSelector } from './upload/DevErrorSelector';
 import { LoadingTips } from './upload/LoadingTips';
 import { UploadAdSlot } from './upload/UploadAdSlot';
 import { CancelUploadButton } from './upload/CancelUploadButton';
+import { RequestBlock } from './upload/RequestBlock';
 import { UploadGuideBlock } from './upload/UploadGuideBlock';
-import { UploadWaitingState } from './upload/UploadWaitingState';
 
 import type { DragValidation } from './upload/DesktopDropZone';
 
@@ -27,6 +28,10 @@ export interface UploadZoneProps {
   onCancel?: () => void;
   isProcessing?: boolean;
   parseWarnings?: ParseWarning[];
+  request: ExportRequestFlow;
+  /** A link to Meta was followed. It opens a new tab; this page stays. */
+  onMetaLink: () => void;
+  onShowSteps: () => void;
 }
 
 export function UploadZone({
@@ -36,15 +41,14 @@ export function UploadZone({
   onCancel,
   isProcessing = false,
   parseWarnings,
+  request,
+  onMetaLink,
+  onShowSteps,
 }: UploadZoneProps) {
   const { t } = useTranslation('upload');
   const [isDragOver, setIsDragOver] = useState(false);
   const [dragValidation, setDragValidation] = useState<DragValidation>('none');
   const [showDiagnostic, setShowDiagnostic] = useState(true);
-  // Set by the Accounts Center click, which opens a new tab and leaves this
-  // page standing. Never replaces the drop zone: someone who clicks through,
-  // checks their email and finds the file must not have to undo a state.
-  const [hasAskedInstagram, setHasAskedInstagram] = useState(false);
   const isTouchDevice = useIsTouchDevice();
 
   // Dev mode: preview any error state
@@ -216,6 +220,14 @@ export function UploadZone({
             )}
           </p>
 
+          <RequestBlock
+            request={request}
+            isProcessing={isProcessing}
+            isTouch={isTouchDevice}
+            onUploadNow={() => fileInputRef.current?.click()}
+            onShowSteps={onShowSteps}
+          />
+
           {/* Upload zone plus its own caption, deliberately tighter than the
               column gap: the privacy line is the button's caption, not a
               section of its own. At gap-8 plus an mt-4 it read as 48px of
@@ -242,13 +254,6 @@ export function UploadZone({
             )}
 
             <CancelUploadButton isProcessing={isProcessing} onCancel={onCancel} />
-
-            {hasAskedInstagram && (
-              <UploadWaitingState
-                onUploadNow={() => fileInputRef.current?.click()}
-                onDismiss={() => setHasAskedInstagram(false)}
-              />
-            )}
 
             {/* Mobile-only: the sidebar carries this on desktop. */}
             <p className="text-center text-xs font-medium text-muted-foreground lg:hidden">
@@ -280,10 +285,7 @@ export function UploadZone({
               hidden one is display:none and so is out of the accessibility
               tree, not a duplicate for a screen reader. */}
           <div className="lg:hidden">
-            <UploadGuideBlock
-              onOpenGuide={onOpenGuide}
-              onAskedInstagram={() => setHasAskedInstagram(true)}
-            />
+            <UploadGuideBlock onOpenGuide={onOpenGuide} onMetaLink={onMetaLink} />
           </div>
 
           {/* Mobile-only, and last: it is the long-form escape hatch, so it can
@@ -310,10 +312,7 @@ export function UploadZone({
               pick in Instagram's dialog — the same five rows RecipeCard
               renders inside this block, one screen apart. The duplicate is
               what goes; the guide is what takes its place. */}
-          <UploadGuideBlock
-            onOpenGuide={onOpenGuide}
-            onAskedInstagram={() => setHasAskedInstagram(true)}
-          />
+          <UploadGuideBlock onOpenGuide={onOpenGuide} onMetaLink={onMetaLink} />
 
           {/* Most Common Error */}
           <div className="rounded-4xl border border-border bg-muted/40 p-8">

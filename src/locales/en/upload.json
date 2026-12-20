@@ -167,20 +167,6 @@
       }
     }
   },
-  "waiting": {
-    "title": "Waiting for Instagram...",
-    "description": "Instagram is preparing your data export. Most arrive by email in 5–30 minutes; large accounts can take a few hours.",
-    "addReminder": "Add Reminder to Calendar",
-    "reminderHint": "Remind me to check in 2 days",
-    "calendarTitle": "Check Instagram Export Email",
-    "calendarDetails": "Check your email for Instagram data export and upload to Unfollow Tracker",
-    "haveFile": "Already have your file?",
-    "haveFileHint": "If you already downloaded the ZIP export from your email, jump straight to analysis.",
-    "uploadNow": "Upload Now",
-    "proTip": "Pro Tip: Check your Spam Folder",
-    "proTipHint": "Instagram emails often end up there. Look for emails from <b>Meta</b> or <b>Instagram</b>. The download link expires in 4 days.",
-    "skip": "Skip for now"
-  },
   "loadingTips": {
     "localProcessing": {
       "title": "Your file never leaves this device",

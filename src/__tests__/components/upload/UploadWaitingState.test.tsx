@@ -1,92 +1,128 @@
+import type { ComponentProps } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import uploadEN from '@/locales/en/upload.json';
 import { createI18nMock } from '@/__tests__/utils/mockI18n';
 
 vi.mock('react-i18next', () => createI18nMock(uploadEN));
-
-vi.mock('@/lib/analytics', () => ({ analytics: { calendarReminderClick: vi.fn() } }));
+vi.mock('@/lib/analytics', () => ({ analytics: { uploadLinkSend: vi.fn() } }));
+vi.mock('@/lib/share-link', () => ({ shareUploadLink: vi.fn() }));
+vi.mock('@/lib/calendar-reminder', () => ({ openCalendarReminder: vi.fn() }));
 
 import { UploadWaitingState } from '@/components/upload/UploadWaitingState';
 import { analytics } from '@/lib/analytics';
+import { openCalendarReminder } from '@/lib/calendar-reminder';
+import { shareUploadLink } from '@/lib/share-link';
+
+const { request } = uploadEN;
+const uploadUrl = 'https://safeunfollow.app/upload';
+const handlers = { onUploadNow: vi.fn(), onShowSteps: vi.fn(), onHide: vi.fn() };
+
+const show = (props: Partial<ComponentProps<typeof UploadWaitingState>> = {}) =>
+  render(
+    <UploadWaitingState
+      variant="waiting"
+      uploadUrl={uploadUrl}
+      isTouch={false}
+      {...handlers}
+      {...props}
+    />
+  );
+const button = (name: string) => screen.getByRole('button', { name });
 
 describe('UploadWaitingState', () => {
-  beforeEach(() => vi.clearAllMocks());
+  const scrollIntoView = vi.fn();
 
-  it('says the two operationally true things the design never said', () => {
-    // Twelve upload.waiting.* keys have been translated into ten locales since
-    // the wizard shipped with nothing in src/ rendering any of them. These two
-    // sentences are why that mattered.
-    const { container } = render(<UploadWaitingState onUploadNow={vi.fn()} onDismiss={vi.fn()} />);
-
-    expect(container.textContent).toMatch(/spam/i);
-
-    // The expiry sentence uses renderInlineTag (bolding "Meta" and "Instagram")
-    // rather than <Trans>, so createI18nMock resolves the real English copy into the DOM.
-    expect(container.textContent).toMatch(/4 days/i);
-    expect(uploadEN.waiting.proTipHint).toMatch(/4 days/i);
+  beforeEach(() => {
+    vi.clearAllMocks();
+    Element.prototype.scrollIntoView = scrollIntoView;
   });
 
-  it('reports the reminder on the same event as every other surface', async () => {
-    const user = userEvent.setup();
-    vi.spyOn(window, 'open').mockReturnValue(null);
-    render(<UploadWaitingState onUploadNow={vi.fn()} onDismiss={vi.fn()} />);
-
-    await user.click(screen.getByRole('button', { name: uploadEN.waiting.addReminder }));
-
-    // One series, three surfaces. If they ever need telling apart, that is a
-    // payload on this event, not a second event.
-    expect(analytics.calendarReminderClick).toHaveBeenCalledTimes(1);
-  });
-
-  it('offers the file picker to someone who turns out to have the file', async () => {
-    const onUploadNow = vi.fn();
-    const user = userEvent.setup();
-    render(<UploadWaitingState onUploadNow={onUploadNow} onDismiss={vi.fn()} />);
-
-    await user.click(screen.getByRole('button', { name: uploadEN.waiting.uploadNow }));
-
-    expect(onUploadNow).toHaveBeenCalledTimes(1);
-  });
-
-  it('titles itself at the level the page leaves for it', () => {
-    // /upload's heading order is h1 (UploadZone) - this - h2
-    // (UploadGuideBlock), in that DOM order. An h3 here skipped a level in
-    // the middle of the document, and nothing caught it: src/__tests__/a11y/
-    // holds two contrast tests and no axe harness, so heading order is not
-    // gated anywhere on this page.
-    //
-    // The level is pinned here rather than in UploadZone's test because
-    // reaching this block through the page means clicking a target="_blank"
-    // link, which jsdom answers with a "not implemented" navigation. What the
-    // page owns is the ORDER; what this component owns is its own level.
-    render(<UploadWaitingState onUploadNow={vi.fn()} onDismiss={vi.fn()} />);
-
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(uploadEN.waiting.title);
-  });
-
-  it('draws both of its closing choices as controls, at one target size', () => {
-    // "Upload Now" opens the OS file picker and was 14px of underlined text;
-    // "Skip for now" was 12px of grey. Neither had a min-height, so the block
-    // ended in two things a thumb cannot reliably hit - the same defect the
-    // guide dialog's closing card had.
-    //
-    // Subjects come out of the DOM rather than being named one by one: a third
-    // choice added to this group is bound by this the day it appears. Naming
-    // them by hand is the shape progress.md P1 row 14 describes. jsdom computes
-    // no layout, so what is pinned is the class that produces the height.
-    render(<UploadWaitingState onUploadNow={vi.fn()} onDismiss={vi.fn()} />);
-
-    const group = screen
-      .getByRole('button', { name: uploadEN.waiting.uploadNow })
-      .closest('div') as HTMLElement;
-    const controls = group.querySelectorAll('button');
-
-    expect(controls).toHaveLength(2);
-    for (const control of controls) {
-      expect(control.className).toContain('min-h-[48px]');
+  it.each(['waiting', 'returned'] as const)(
+    '%s says where the file is, why a password is asked and where iPhone put it',
+    variant => {
+      show({ variant, isTouch: true });
+      expect(screen.getByText(request.where)).toBeInTheDocument();
+      expect(screen.getByText(request.password)).toBeInTheDocument();
+      expect(screen.getByText(request.findFile)).toBeInTheDocument();
     }
+  );
+
+  it('leaves the phone hints out on a computer', () => {
+    show();
+    expect(screen.getByText(request.duration)).toBeInTheDocument();
+    expect(screen.queryByText(request.findFile)).toBeNull();
+    expect(screen.queryByText(request.phone)).toBeNull();
+  });
+
+  it('asks a returner whether the file is ready, upload first', () => {
+    show({ variant: 'returned' });
+    expect(
+      screen.getByRole('heading', { level: 2, name: request.titleReturned })
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('button')[0]).toHaveAccessibleName(request.upload);
+    expect(screen.queryByText(request.duration)).toBeNull();
+  });
+
+  // The link that was tapped sits below the fold on a phone, and this block appears above it.
+  it('comes into view when it appears as an answer, and stays put for a returner', () => {
+    const { unmount } = show();
+    // `start`: the block is taller than a phone screen, and `nearest` would show its end.
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: 'start' });
+    unmount();
+
+    show({ variant: 'returned' });
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['shared', 'share', null],
+    ['copied', 'copy', request.linkCopied],
+  ] as const)('counts a link that was really %s', async (result, method, note) => {
+    vi.mocked(shareUploadLink).mockResolvedValue(result);
+    show({ isTouch: true });
+    await userEvent.click(button(request.sendLink));
+    expect(shareUploadLink).toHaveBeenCalledExactlyOnceWith(uploadUrl, true);
+    await waitFor(() => expect(analytics.uploadLinkSend).toHaveBeenCalledExactlyOnceWith(method));
+    if (note) expect(screen.getByText(note)).toBeInTheDocument();
+    else expect(screen.queryByText(request.linkCopied)).toBeNull();
+  });
+
+  it('claims nothing when the reader closes the share menu', async () => {
+    vi.mocked(shareUploadLink).mockResolvedValue('cancelled');
+    show();
+    await userEvent.click(button(request.sendLink));
+    expect(screen.queryByText(request.linkCopied)).toBeNull();
+    expect(analytics.uploadLinkSend).not.toHaveBeenCalled();
+  });
+
+  it('shows the address to copy by hand when the browser refuses', async () => {
+    vi.mocked(shareUploadLink).mockResolvedValue('failed');
+    show();
+    await userEvent.click(button(request.sendLink));
+    expect(await screen.findByText(uploadUrl)).toBeInTheDocument();
+    expect(analytics.uploadLinkSend).not.toHaveBeenCalled();
+  });
+
+  it('sets the reminder with its own words', async () => {
+    show();
+    await userEvent.click(button(request.remind));
+    expect(openCalendarReminder).toHaveBeenCalledExactlyOnceWith(
+      request.reminderTitle,
+      request.reminderDetails
+    );
+  });
+
+  it.each([
+    ['waiting', request.upload, 'onUploadNow'],
+    ['waiting', request.showSteps, 'onShowSteps'],
+    ['returned', request.showSteps, 'onShowSteps'],
+    ['returned', request.hide, 'onHide'],
+  ] as const)('%s: "%s" does what it says', async (variant, name, handler) => {
+    show({ variant });
+    await userEvent.click(button(name));
+    expect(handlers[handler]).toHaveBeenCalledTimes(1);
   });
 });
