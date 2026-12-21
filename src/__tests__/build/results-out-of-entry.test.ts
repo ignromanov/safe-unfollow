@@ -38,7 +38,7 @@ const MARKERS: Record<string, string> = {
   'PrivacyPolicy.tsx': 'You can audit exactly what the',
   'TermsOfService.tsx': '5.2 Trademarks',
   // Upload, intent, and 404 pages moved out of the entry chunk too: `/` pays for none of them.
-  'UploadZone.tsx': 'zone.jsonShort',
+  'UploadZone.tsx': 'panel.buttonPointer',
   'IntentPage.tsx': 'Other questions your export answers',
 };
 

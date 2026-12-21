@@ -3,18 +3,18 @@
     "title": "Téléversez votre ZIP Instagram",
     "description": "Voyez qui s'est désabonné. Sans connexion, sans compte.",
     "dropHere": "Déposez votre fichier ZIP Instagram ici",
-    "orBrowse": "Ou cliquez pour choisir le fichier.",
     "processing": "Analyse locale en cours...",
-    "processingHint": "Le traitement de grands ensembles de données (jusqu'à 1M+) peut prendre un moment.",
     "cancelUpload": "Annuler le téléversement",
     "ariaLabel": "Téléverser le fichier ZIP de données Instagram",
-    "jsonShort": "Téléversez le ZIP entier : nous y trouvons les listes d'abonnés.",
-    "seeGuide": "Voir le guide étape par étape",
     "privacyMicro": "Votre fichier ne quitte jamais votre appareil",
-    "notSureLink": "Pas sûr de quoi envoyer ? Consultez le guide",
-    "processingAria": "Traitement de votre fichier, veuillez patienter...",
-    "tapToSelect": "Appuyez pour sélectionner votre fichier ZIP",
-    "notZipWarning": "Ceci ne semble pas être un fichier .zip"
+    "processingAria": "Traitement de votre fichier, veuillez patienter..."
+  },
+  "panel": {
+    "title": "Vous avez déjà votre ZIP Instagram ?",
+    "note": "Téléversez-le tel quel, sans le décompresser. Nous y trouvons les listes d'abonnés.",
+    "button": "Téléverser le ZIP",
+    "buttonPointer": "Téléverser le ZIP ou le déposer ici",
+    "noFile": "Pas encore de ZIP ? Voir comment l'obtenir"
   },
   "diagnostic": {
     "howToFix": "Comment corriger cela",
@@ -155,16 +155,6 @@
       }
     }
   },
-  "loadingTips": {
-    "localProcessing": {
-      "title": "Votre fichier ne quitte jamais cet appareil",
-      "desc": "SafeUnfollow analyse votre export entièrement dans votre navigateur et n'envoie jamais le fichier à un serveur."
-    },
-    "revokeAccess": {
-      "title": "Astuce confidentialité rapide",
-      "desc": "Révoquez l'accès à vos données Instagram pour les apps inutilisées."
-    }
-  },
   "affiliate": {
     "disclosure": "Lien d'affilié — nous pouvons toucher une commission, sans frais pour vous.",
     "opensInNewTab": "s'ouvre dans un nouvel onglet",
@@ -192,7 +182,6 @@
     "remind": "Me le rappeler dans une heure",
     "reminderTitle": "Vérifier si le fichier Instagram est prêt",
     "reminderDetails": "Exporter vos informations › Téléchargements disponibles › Télécharger. Ensuite, téléverser le ZIP sur safeunfollow.app",
-    "hide": "Masquer",
     "returnedNote": "Instagram le garde 4 jours",
     "samePlace": "Au même endroit qu'avant :",
     "availableDownloads": "Téléchargements disponibles",

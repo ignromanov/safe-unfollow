@@ -30,15 +30,6 @@ describe('promo impression batching', () => {
     expect(trackEvent).not.toHaveBeenCalled();
   });
 
-  it('queues loading tip impressions — three of them fire inside one parse', () => {
-    analytics.loadingTipImpression('local-processing', 0, 800);
-    analytics.loadingTipImpression('nordvpn', 1, 950);
-    analytics.loadingTipImpression('revoke-access', 2, 1100);
-
-    expect(enqueueEvent).toHaveBeenCalledTimes(3);
-    expect(trackEvent).not.toHaveBeenCalled();
-  });
-
   it('queues the feedback prompt viewable impression', () => {
     analytics.feedbackPromptViewable();
 

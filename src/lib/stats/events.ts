@@ -202,17 +202,6 @@ export const analytics = {
     trackEvent(AnalyticsEvents.CALENDAR_REMINDER_CLICK);
   },
 
-  // Loading Tips (shown during ZIP parsing)
-  // Impressions are batched: three of these land inside the first second of a
-  // parse, and one invocation for the set is as good as three.
-  loadingTipImpression: (tipId: string, index: number, delayMs: number) => {
-    enqueueEvent(AnalyticsEvents.LOADING_TIP_IMPRESSION, {
-      tip_id: tipId,
-      tip_index: index,
-      delay_ms: delayMs,
-    });
-  },
-
   // Affiliate block on /upload
   affiliateBlockClick: (offerId: string) => {
     trackEvent(AnalyticsEvents.AFFILIATE_BLOCK_CLICK, {

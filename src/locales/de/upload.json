@@ -3,18 +3,18 @@
     "title": "Instagram ZIP hochladen",
     "description": "Sieh, wer dir entfolgt ist. Ohne Login, ohne Konto.",
     "dropHere": "Instagram ZIP-Datei hier ablegen",
-    "orBrowse": "Oder klicke, um die Datei auszuwählen.",
     "processing": "Wird lokal analysiert...",
-    "processingHint": "Die Verarbeitung großer Datensätze (bis zu 1M+) kann einen Moment dauern.",
     "cancelUpload": "Upload abbrechen",
     "ariaLabel": "Instagram-Daten-ZIP-Datei hochladen",
-    "jsonShort": "Lade die ganze ZIP-Datei hoch: Die Followerlisten finden wir darin.",
-    "seeGuide": "Schritt-für-Schritt-Anleitung ansehen",
     "privacyMicro": "Deine Datei verlässt nie dein Gerät",
-    "notSureLink": "Nicht sicher, was du hochladen sollst? Siehe Anleitung",
-    "processingAria": "Datei wird verarbeitet, bitte warten...",
-    "tapToSelect": "Tippe, um deine ZIP-Datei auszuwählen",
-    "notZipWarning": "Das scheint keine .zip-Datei zu sein"
+    "processingAria": "Datei wird verarbeitet, bitte warten..."
+  },
+  "panel": {
+    "title": "Hast du die ZIP-Datei von Instagram schon?",
+    "note": "Lade sie so hoch, wie sie ist, ohne sie zu entpacken. Die Followerlisten finden wir darin.",
+    "button": "ZIP-Datei hochladen",
+    "buttonPointer": "ZIP-Datei hochladen oder hier ablegen",
+    "noFile": "Noch keine ZIP-Datei? So bekommst du sie"
   },
   "diagnostic": {
     "howToFix": "So behebst du das",
@@ -155,16 +155,6 @@
       }
     }
   },
-  "loadingTips": {
-    "localProcessing": {
-      "title": "Deine Datei verlässt dieses Gerät nie",
-      "desc": "SafeUnfollow liest deinen Export vollständig in deinem Browser und schickt die Datei nie an einen Server."
-    },
-    "revokeAccess": {
-      "title": "Schneller Datenschutz-Tipp",
-      "desc": "Entziehe ungenutzten Apps den Zugriff auf deine Instagram-Daten."
-    }
-  },
   "affiliate": {
     "disclosure": "Affiliate-Link — ggf. Provision, ohne Mehrkosten für dich.",
     "opensInNewTab": "wird in einem neuen Tab geöffnet",
@@ -192,7 +182,6 @@
     "remind": "In einer Stunde erinnern",
     "reminderTitle": "Prüfen, ob die Instagram-Datei fertig ist",
     "reminderDetails": "Deine Informationen exportieren › Verfügbare Downloads › Herunterladen. Danach die ZIP-Datei auf safeunfollow.app hochladen",
-    "hide": "Ausblenden",
     "returnedNote": "Instagram hebt sie 4 Tage auf",
     "samePlace": "An derselben Stelle wie vorher:",
     "availableDownloads": "Verfügbare Downloads",

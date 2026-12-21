@@ -3,18 +3,18 @@
     "title": "Upload Your Instagram ZIP",
     "description": "See who unfollowed you. No login, no account.",
     "dropHere": "Drop your Instagram ZIP file here",
-    "orBrowse": "Or click to choose the file.",
     "processing": "Analyzing locally...",
-    "processingHint": "Processing large datasets (up to 1M+) can take a moment.",
     "cancelUpload": "Cancel upload",
     "ariaLabel": "Upload Instagram data ZIP file",
-    "jsonShort": "Upload the whole ZIP: we find the follower lists inside.",
-    "seeGuide": "See the step-by-step guide",
     "privacyMicro": "Your file never leaves your device",
-    "notSureLink": "Not sure what to upload? See the guide",
-    "processingAria": "Processing your file, please wait...",
-    "tapToSelect": "Tap to select your ZIP file",
-    "notZipWarning": "This does not look like a .zip file"
+    "processingAria": "Processing your file, please wait..."
+  },
+  "panel": {
+    "title": "Already have your Instagram ZIP?",
+    "note": "Upload it as it is, without unzipping. We find the follower lists inside.",
+    "button": "Upload the ZIP",
+    "buttonPointer": "Upload the ZIP or drop it here",
+    "noFile": "No ZIP yet? See how to get it"
   },
   "diagnostic": {
     "howToFix": "How to fix this",
@@ -155,16 +155,6 @@
       }
     }
   },
-  "loadingTips": {
-    "localProcessing": {
-      "title": "Your file never leaves this device",
-      "desc": "SafeUnfollow parses your export entirely in your browser and never sends the file to a server."
-    },
-    "revokeAccess": {
-      "title": "Quick privacy tip",
-      "desc": "Revoke Instagram data access for third-party apps you no longer use."
-    }
-  },
   "affiliate": {
     "disclosure": "Affiliate link — we may earn a commission at no cost to you.",
     "opensInNewTab": "opens in a new tab",
@@ -192,7 +182,6 @@
     "remind": "Remind me in an hour",
     "reminderTitle": "Check if your Instagram file is ready",
     "reminderDetails": "Export your information › Available downloads › Download. Then upload the ZIP at safeunfollow.app",
-    "hide": "Hide",
     "returnedNote": "Instagram keeps it for 4 days",
     "samePlace": "Same place as before:",
     "availableDownloads": "Available downloads",

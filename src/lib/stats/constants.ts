@@ -81,9 +81,6 @@ export const AnalyticsEvents = {
   // question.
   INTENT_CTA_CLICK: 'intent_cta_click',
 
-  // Loading Tips (shown during ZIP parsing)
-  LOADING_TIP_IMPRESSION: 'loading_tip_impression',
-
   // Affiliate block on /upload. Click only: the block renders unconditionally,
   // so /upload pageviews already are the impression count.
   AFFILIATE_BLOCK_CLICK: 'affiliate_block_click',

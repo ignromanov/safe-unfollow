@@ -105,4 +105,11 @@ describe('UploadGuideBlock', () => {
   it('heads the section at level 2: UploadZone owns the page heading', () => {
     expect(screen.getByRole('heading', { level: 2, name: entry.title })).toBeInTheDocument();
   });
+
+  // Ignat, 2026-12-21: on /upload the one filled action is the upload button in the panel.
+  it('draws its links to Instagram and Meta outlined, never filled', () => {
+    for (const link of screen.getAllByRole('link')) expect(link).not.toHaveClass('bg-primary');
+    const meta = linksBy(POINTER_ONLY)[0]!;
+    expect(meta).toHaveClass('border');
+  });
 });

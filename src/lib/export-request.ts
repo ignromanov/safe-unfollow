@@ -7,6 +7,13 @@ export const ASKED_KEY = 'su-export-asked';
 /** Instagram keeps a finished export for four days. */
 export const REQUEST_TTL_MS = 4 * 24 * 60 * 60 * 1000;
 
+/**
+ * On `<html>` while a request stands. Set before the first paint by `su-export-flag` in
+ * index.html, a copy of `hasRequest()`, and kept in step by `useExportRequest`. The prerendered
+ * /upload cannot read storage, so CSS reads this mark to show the right panel from the first frame.
+ */
+export const REQUESTED_CLASS = 'su-export-requested';
+
 // Every function below swallows a storage error: with storage refused the page works as before,
 // it only cannot greet a returner.
 

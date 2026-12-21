@@ -167,13 +167,6 @@ const CLAIM_KEYS: readonly ClaimKey[] = [
     en: 'Find out who unfollowed you on Instagram. Free, no login required. Upload your ZIP file, analyze locally. 100% Private.',
   },
   {
-    ns: 'upload',
-    path: ['loadingTips', 'localProcessing', 'desc'],
-    why: 'asserts the file is never sent to a server, on the screen where the export is handed over',
-    reviewed: '2026-11-09',
-    en: 'SafeUnfollow parses your export entirely in your browser and never sends the file to a server.',
-  },
-  {
     ns: 'wizard',
     path: ['entry', 'trust', 'local'],
     why: 'the same assertion in the guide, where a reader who did not trust the upload screen goes',

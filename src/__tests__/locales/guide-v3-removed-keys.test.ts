@@ -12,6 +12,16 @@ const REMOVED: Record<string, string[]> = {
     'errors.commonTitle',
     'errors.commonHint',
     'errors.learnFix',
+    // The one upload panel replaced the drop area, the tap button and the parse tips (2026-12-21).
+    'zone.jsonShort',
+    'zone.seeGuide',
+    'zone.notSureLink',
+    'zone.orBrowse',
+    'zone.tapToSelect',
+    'zone.notZipWarning',
+    'zone.processingHint',
+    'request.hide',
+    'loadingTips',
   ],
   howto: ['important'],
 };

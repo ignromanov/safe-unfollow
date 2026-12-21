@@ -132,7 +132,6 @@ const ALLOWED_EVENT_PROPERTIES: Record<AnalyticsEventName, readonly string[]> = 
   [AnalyticsEvents.PAGE_VIEW]: ['utm_source', 'utm_medium', 'utm_campaign'],
   [AnalyticsEvents.UPLOAD_CLICK]: [],
   [AnalyticsEvents.INTENT_CTA_CLICK]: ['intent_slug', 'deferred', 'from_path'],
-  [AnalyticsEvents.LOADING_TIP_IMPRESSION]: ['tip_id', 'tip_index', 'delay_ms'],
   [AnalyticsEvents.AFFILIATE_BLOCK_CLICK]: ['offer_id'],
 
   // Pro Export

@@ -30,8 +30,10 @@ interface UploadGuideBlockProps {
   onMetaLink?: () => void;
 }
 
+// Outlined, not filled: on /upload the page's one filled action is the panel's upload button
+// (Ignat, 2026-12-21). The same ground and border as the waiting panel's secondary button.
 const PRIMARY_CLASS =
-  'inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-3 whitespace-normal rounded-2xl bg-primary px-8 py-3 text-center text-sm font-bold text-primary-foreground shadow-xl transition-transform hover:scale-105 active:scale-95 sm:w-auto md:text-base';
+  'inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-3 whitespace-normal rounded-2xl border border-border bg-card px-8 py-3 text-center text-sm font-bold text-foreground shadow-xs transition-colors hover:bg-accent active:scale-95 sm:w-auto md:text-base';
 
 const TEXT_CLASS =
   'inline-flex min-h-11 cursor-pointer items-center justify-center px-2 text-center text-xs font-semibold text-primary-strong underline underline-offset-2 hover:text-primary-strong/80';

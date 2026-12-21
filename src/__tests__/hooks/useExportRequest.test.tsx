@@ -1,9 +1,16 @@
 import { act, renderHook } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useExportRequest } from '@/hooks/useExportRequest';
 import { analytics } from '@/lib/analytics';
-import { hasRequest, rememberRequest, wasAsked } from '@/lib/export-request';
+import {
+  REQUESTED_CLASS,
+  forgetRequest,
+  hasRequest,
+  rememberRequest,
+  wasAsked,
+} from '@/lib/export-request';
 
 vi.mock('@/lib/analytics', () => ({ analytics: { guideRequested: vi.fn() } }));
 
@@ -14,6 +21,7 @@ describe('useExportRequest', () => {
     localStorage.clear();
     sessionStorage.clear();
     vi.clearAllMocks();
+    document.documentElement.classList.remove(REQUESTED_CLASS);
   });
 
   it('starts silent', () => {
@@ -69,11 +77,57 @@ describe('useExportRequest', () => {
     expect(analytics.guideRequested).not.toHaveBeenCalled();
   });
 
-  it('forgets everything on hide', () => {
+  it('returns to no block when the record is forgotten elsewhere', () => {
     rememberRequest();
     const { result } = mount();
-    act(() => result.current.hide());
+    act(() => forgetRequest());
     expect(result.current.block).toBe('none');
     expect(hasRequest()).toBe(false);
+  });
+
+  describe('the mark on <html> that the panel CSS reads', () => {
+    const marked = () => document.documentElement.classList.contains(REQUESTED_CLASS);
+
+    it('has not read storage in the prerendered pass', () => {
+      let seen: boolean | undefined;
+      function Probe() {
+        seen = useExportRequest().isResolved;
+        return null;
+      }
+      renderToString(<Probe />);
+      expect(seen).toBe(false);
+    });
+
+    it('has read storage once mounted', () => {
+      expect(mount().result.current.isResolved).toBe(true);
+    });
+
+    it('keeps the mark the head script set for a returner', () => {
+      rememberRequest();
+      document.documentElement.classList.add(REQUESTED_CLASS);
+      mount();
+      expect(marked()).toBe(true);
+    });
+
+    it('drops a mark that storage does not back', () => {
+      document.documentElement.classList.add(REQUESTED_CLASS);
+      mount();
+      expect(marked()).toBe(false);
+    });
+
+    it('marks <html> when the block appears in this visit and clears it when forgotten', () => {
+      const { result } = mount();
+      expect(marked()).toBe(false);
+      act(() => result.current.confirm('guide'));
+      expect(marked()).toBe(true);
+      act(() => forgetRequest());
+      expect(marked()).toBe(false);
+    });
+
+    it('marks <html> for an old ?step=8 link too', () => {
+      const { result } = mount();
+      act(() => result.current.showWaiting());
+      expect(marked()).toBe(true);
+    });
   });
 });

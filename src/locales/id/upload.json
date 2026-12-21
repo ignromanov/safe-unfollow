@@ -3,18 +3,18 @@
     "title": "Unggah ZIP Instagram Anda",
     "description": "Lihat siapa yang berhenti mengikuti. Tanpa login, tanpa akun.",
     "dropHere": "Letakkan file ZIP Instagram Anda di sini",
-    "orBrowse": "Atau klik untuk memilih file.",
     "processing": "Menganalisis secara lokal...",
-    "processingHint": "Memproses dataset besar (hingga 1 juta+) bisa memakan waktu sebentar.",
     "cancelUpload": "Batalkan unggahan",
     "ariaLabel": "Unggah file ZIP data Instagram",
-    "jsonShort": "Unggah ZIP utuh: kami akan menemukan daftar pengikut dan daftar yang Anda ikuti di dalamnya.",
-    "seeGuide": "Lihat panduan langkah demi langkah",
     "privacyMicro": "File Anda tidak pernah meninggalkan perangkat Anda",
-    "notSureLink": "Tidak yakin apa yang harus diunggah? Lihat panduan",
-    "processingAria": "Memproses file Anda, mohon tunggu...",
-    "tapToSelect": "Ketuk untuk memilih file ZIP Anda",
-    "notZipWarning": "Ini sepertinya bukan file .zip"
+    "processingAria": "Memproses file Anda, mohon tunggu..."
+  },
+  "panel": {
+    "title": "Sudah punya ZIP dari Instagram?",
+    "note": "Unggah apa adanya, tanpa diekstrak. Kami menemukan daftar pengikut di dalamnya.",
+    "button": "Unggah ZIP",
+    "buttonPointer": "Unggah ZIP atau letakkan di sini",
+    "noFile": "Belum punya ZIP? Lihat cara mendapatkannya"
   },
   "diagnostic": {
     "howToFix": "Cara memperbaiki ini",
@@ -155,16 +155,6 @@
       }
     }
   },
-  "loadingTips": {
-    "localProcessing": {
-      "title": "File Anda tidak pernah meninggalkan perangkat ini",
-      "desc": "SafeUnfollow memproses ekspor Anda sepenuhnya di browser dan tidak pernah mengirim filenya ke server."
-    },
-    "revokeAccess": {
-      "title": "Tips privasi singkat",
-      "desc": "Cabut akses data Instagram untuk aplikasi pihak ketiga yang sudah tidak Anda gunakan."
-    }
-  },
   "affiliate": {
     "disclosure": "Tautan afiliasi — kami mungkin mendapat komisi tanpa biaya tambahan bagi Anda.",
     "opensInNewTab": "terbuka di tab baru",
@@ -192,7 +182,6 @@
     "remind": "Ingatkan saya satu jam lagi",
     "reminderTitle": "Cek apakah file Instagram sudah siap",
     "reminderDetails": "Ekspor informasi Anda › Unduhan yang tersedia › Unduh. Lalu unggah ZIP di safeunfollow.app",
-    "hide": "Sembunyikan",
     "returnedNote": "Instagram menyimpannya selama 4 hari",
     "samePlace": "Di tempat yang sama seperti tadi:",
     "availableDownloads": "Unduhan yang tersedia",

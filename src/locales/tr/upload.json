@@ -3,18 +3,18 @@
     "title": "Instagram ZIP Yükle",
     "description": "Kimlerin takibi bıraktığını gör. Giriş yok, hesap yok.",
     "dropHere": "Instagram ZIP dosyanı buraya bırak",
-    "orBrowse": "Veya dosyayı seçmek için tıkla.",
     "processing": "Yerel olarak analiz ediliyor...",
-    "processingHint": "Büyük veri setlerini (1M+'a kadar) işlemek biraz zaman alabilir.",
     "cancelUpload": "Yüklemeyi iptal et",
     "ariaLabel": "Instagram veri ZIP dosyasını yükle",
-    "jsonShort": "ZIP dosyasının tamamını yükle: takipçi listelerini içinde biz buluruz.",
-    "seeGuide": "Adım adım kılavuzu gör",
     "privacyMicro": "Dosyan cihazından asla ayrılmaz",
-    "notSureLink": "Ne yükleyeceğini bilmiyor musun? Kılavuza bak",
-    "processingAria": "Dosyanız işleniyor, lütfen bekleyin...",
-    "tapToSelect": "ZIP dosyanı seçmek için dokun",
-    "notZipWarning": "Bu bir .zip dosyası gibi görünmüyor"
+    "processingAria": "Dosyanız işleniyor, lütfen bekleyin..."
+  },
+  "panel": {
+    "title": "Instagram ZIP dosyan elinde mi?",
+    "note": "Açmadan, olduğu gibi yükle. Takipçi listelerini içinde biz buluruz.",
+    "button": "ZIP'i yükle",
+    "buttonPointer": "ZIP'i yükle veya buraya bırak",
+    "noFile": "Henüz ZIP yok mu? Nasıl alacağını gör"
   },
   "diagnostic": {
     "howToFix": "Bunu nasıl düzeltirsin",
@@ -155,16 +155,6 @@
       }
     }
   },
-  "loadingTips": {
-    "localProcessing": {
-      "title": "Dosyanız bu cihazdan asla ayrılmaz",
-      "desc": "SafeUnfollow dışa aktarımını tamamen tarayıcında ayrıştırır ve dosyayı asla bir sunucuya göndermez."
-    },
-    "revokeAccess": {
-      "title": "Hızlı gizlilik ipucu",
-      "desc": "Artık kullanmadığınız üçüncü taraf uygulamaların Instagram veri erişimini iptal edin."
-    }
-  },
   "affiliate": {
     "disclosure": "Bağlı kuruluş bağlantısı — size ek maliyet olmadan komisyon kazanabiliriz.",
     "opensInNewTab": "yeni sekmede açılır",
@@ -192,7 +182,6 @@
     "remind": "Bir saat sonra hatırlat",
     "reminderTitle": "Instagram dosyası hazır mı, kontrol et",
     "reminderDetails": "Bilgilerini dışa aktar › Mevcut indirmeler › İndir. Sonra ZIP dosyasını safeunfollow.app adresine yükle",
-    "hide": "Gizle",
     "returnedNote": "Instagram dosyayı 4 gün saklar",
     "samePlace": "Daha önceki yerde:",
     "availableDownloads": "Mevcut indirmeler",

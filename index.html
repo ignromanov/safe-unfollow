@@ -153,6 +153,22 @@
       })();
     </script>
 
+    <!-- Export-request flag. /upload is prerendered without storage, so its HTML is the same for a
+         reader who has asked Instagram for the file and one who has not. This marks <html> before
+         the first paint, and the upload panel's CSS shows the matching variant from frame one
+         instead of swapping it after hydration. A copy of hasRequest() in src/lib/export-request.ts;
+         src/__tests__/export-head-flag.test.ts runs both on the same records. -->
+    <script id="su-export-flag">
+      (function () {
+        try {
+          var age = Date.now() - Number(localStorage.getItem('su-export-requested-at'));
+          if (age >= 0 && age < 345600000) {
+            document.documentElement.classList.add('su-export-requested');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- Google tag (gtag.js) + Google Funding Choices CMP (EEA/UK/CH).
          Placed in <head> AFTER the language-redirect IIFE above so:
          1. Language redirects happen before firing a page_view.

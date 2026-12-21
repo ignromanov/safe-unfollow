@@ -14,23 +14,25 @@ vi.mock('@/lib/analytics', () => ({
 vi.mock('@/lib/share-link', () => ({ shareUploadLink: vi.fn() }));
 vi.mock('@/lib/calendar-reminder', () => ({ openCalendarReminder: vi.fn() }));
 
-import { UploadWaitingState } from '@/components/upload/UploadWaitingState';
+import { FRESH_ONLY, RETURNED_ONLY, UploadPanel } from '@/components/upload/UploadPanel';
 import { ACCOUNTS_CENTER_URL, INSTAGRAM_APP_URL } from '@/config/export-steps';
 import { analytics } from '@/lib/analytics';
 import { openCalendarReminder } from '@/lib/calendar-reminder';
 import { shareUploadLink } from '@/lib/share-link';
 
-const { request } = uploadEN;
+const { request, panel } = uploadEN;
 const { guide } = wizardEN;
 const uploadUrl = 'https://safeunfollow.app/upload';
-const handlers = { onShowSteps: vi.fn(), onHide: vi.fn() };
+const handlers = { onShowSteps: vi.fn(), onOpenGuide: vi.fn() };
 // The page's file control: UploadZone owns the one file input and hands its control in.
 const control = <button type="button">the file control</button>;
 
-const show = (props: Partial<ComponentProps<typeof UploadWaitingState>> = {}) =>
+const show = (props: Partial<ComponentProps<typeof UploadPanel>> = {}) =>
   render(
-    <UploadWaitingState
+    <UploadPanel
       variant="waiting"
+      isResolved
+      calls={1}
       uploadUrl={uploadUrl}
       isTouch={false}
       isProcessing={false}
@@ -43,7 +45,7 @@ const button = (name: string) => screen.getByRole('button', { name });
 const filled = (container: HTMLElement) =>
   [...container.querySelectorAll('a, button')].filter(el => el.classList.contains('bg-primary'));
 
-describe('UploadWaitingState', () => {
+describe('UploadPanel', () => {
   const scrollIntoView = vi.fn();
 
   beforeEach(() => {
@@ -103,6 +105,7 @@ describe('UploadWaitingState', () => {
   });
 
   it.each([
+    ['fresh', '/pip-start.webp'],
     ['waiting', '/pip-waiting.webp'],
     ['returned', '/pip-ready.webp'],
   ] as const)('%s shows Pip whole, 88px, as decoration', (variant, src) => {
@@ -135,12 +138,15 @@ describe('UploadWaitingState', () => {
     expect(screen.queryByRole('button', { name: request.sendLink })).toBeNull();
   });
 
-  it.each(['waiting', 'returned'] as const)('%s animates nothing with transition-all', variant => {
-    const { container } = show({ variant, isTouch: true });
-    expect(container.querySelector('.transition-all')).toBeNull();
-  });
+  it.each(['fresh', 'waiting', 'returned'] as const)(
+    '%s animates nothing with transition-all',
+    variant => {
+      const { container } = show({ variant, isTouch: true });
+      expect(container.querySelector('.transition-all')).toBeNull();
+    }
+  );
 
-  it.each(['waiting', 'returned'] as const)(
+  it.each(['fresh', 'waiting', 'returned'] as const)(
     '%s while a file is read keeps Pip, the title and the control, and folds the rest',
     variant => {
       const { container } = show({ variant, isProcessing: true, isTouch: true });
@@ -154,7 +160,7 @@ describe('UploadWaitingState', () => {
   );
 
   // The link that was tapped sits below the fold on a phone, and this block appears above it.
-  it('comes into view when it appears as an answer, and stays put for a returner', () => {
+  it('comes into view when it appears as an answer out of sight, and stays put for a returner', () => {
     const { unmount } = show();
     // `start`: the block is taller than a phone screen, and `nearest` would show its end.
     expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: 'start' });
@@ -162,6 +168,86 @@ describe('UploadWaitingState', () => {
 
     show({ variant: 'returned' });
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+
+  // "I already requested it" in the guide: the dialog closes over a page whose panel is on screen.
+  it('does not scroll when the answer appears where the reader is already looking', () => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+      top: 220,
+    } as DOMRect);
+    show();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    vi.mocked(Element.prototype.getBoundingClientRect).mockRestore();
+  });
+
+  it('comes into view again each time it is called up', () => {
+    const { rerender } = show();
+    rerender(
+      <UploadPanel
+        variant="waiting"
+        isResolved
+        calls={2}
+        uploadUrl={uploadUrl}
+        isTouch={false}
+        isProcessing={false}
+        control={control}
+        {...handlers}
+      />
+    );
+    expect(scrollIntoView).toHaveBeenCalledTimes(2);
+  });
+
+  it('fresh: asks whether the ZIP is here, says to upload it as is, and links the guide', async () => {
+    show({ variant: 'fresh' });
+    expect(screen.getByRole('heading', { level: 2, name: panel.title })).toBeInTheDocument();
+    expect(screen.getByText(panel.note)).toBeInTheDocument();
+    const buttons = screen.getAllByRole('button').map(el => el.textContent);
+    expect(buttons).toEqual(['the file control', panel.noFile]);
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
+    await userEvent.click(button(panel.noFile));
+    expect(handlers.onOpenGuide).toHaveBeenCalledTimes(1);
+  });
+
+  it('fresh never scrolls: nobody called it up', () => {
+    show({ variant: 'fresh' });
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it('offers no way to hide the block: the fresh panel is the fallback, not an empty page', () => {
+    show({ variant: 'returned' });
+    expect(screen.queryByRole('button', { name: /hide/i })).toBeNull();
+  });
+
+  // Prerendered HTML cannot read storage. Both possible panels are in it, and the mark the head
+  // script sets on <html> picks one by CSS before the first paint.
+  describe('before storage is read', () => {
+    it('carries the fresh and the returned head, each behind its CSS gate', () => {
+      show({ variant: 'fresh', isResolved: false });
+      const fresh = screen.getByRole('heading', { level: 2, name: panel.title });
+      const returned = screen.getByRole('heading', { level: 2, name: request.titleReturned });
+      expect(fresh.closest(`[class~="${FRESH_ONLY}"]`)).not.toBeNull();
+      expect(returned.closest(`[class~="${RETURNED_ONLY.split(' ')[1]}"]`)).not.toBeNull();
+    });
+
+    it('carries the guide link for one and the way back for the other', () => {
+      show({ variant: 'fresh', isResolved: false });
+      const link = button(panel.noFile);
+      expect(link.closest(`[class~="${FRESH_ONLY}"]`)).not.toBeNull();
+      const steps = screen.getAllByRole('listitem');
+      expect(steps).toHaveLength(3);
+      expect(steps[0].closest(`[class~="${RETURNED_ONLY.split(' ')[1]}"]`)).not.toBeNull();
+    });
+
+    it('never scrolls', () => {
+      show({ variant: 'fresh', isResolved: false });
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
+
+    it('holds one copy of everything once storage is read', () => {
+      show({ variant: 'returned' });
+      expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(1);
+      expect(screen.queryByText(panel.noFile)).toBeNull();
+    });
   });
 
   it.each([
@@ -205,7 +291,6 @@ describe('UploadWaitingState', () => {
   it.each([
     ['waiting', request.showSteps, 'onShowSteps'],
     ['returned', request.showSteps, 'onShowSteps'],
-    ['returned', request.hide, 'onHide'],
   ] as const)('%s: "%s" does what it says', async (variant, name, handler) => {
     show({ variant });
     await userEvent.click(button(name));

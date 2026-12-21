@@ -11,18 +11,42 @@ import { shareUploadLink, type ShareResult } from '@/lib/share-link';
 import type { LinkType } from '@/lib/stats/constants';
 import { cn } from '@/lib/utils';
 
-interface UploadWaitingStateProps {
-  /** `returned`: the request was made on an earlier visit, so the file may be ready. */
-  variant: 'waiting' | 'returned';
+/**
+ * `fresh`: nothing on file, the reader may hold the ZIP or not. `waiting`: asked Instagram in this
+ * visit. `returned`: asked on an earlier visit, so the file may be ready.
+ */
+export type PanelVariant = 'fresh' | 'waiting' | 'returned';
+
+interface UploadPanelProps {
+  variant: PanelVariant;
+  /**
+   * Storage has been read. Before that (the prerendered HTML, and the first client render that has
+   * to match it) the panel carries both the fresh and the returned variant, and CSS shows one.
+   */
+  isResolved: boolean;
+  /** Grows each time the waiting variant is called up; each call brings it into view if needed. */
+  calls: number;
   uploadUrl: string;
   isTouch: boolean;
-  /** A file is being read. The block keeps its head and the control, which shows the progress. */
+  /** A file is being read. The panel keeps its head and the control, which shows the progress. */
   isProcessing: boolean;
   /** The page's file control: the one file input, and Cancel while a read runs. */
   control: ReactNode;
+  /** "Show the steps again", for a reader who has asked Instagram. */
   onShowSteps: () => void;
-  onHide: () => void;
+  /** "No ZIP yet?", for a reader who has not. */
+  onOpenGuide: () => void;
 }
+
+/**
+ * The two gates the head script's mark on <html> drives (`REQUESTED_CLASS`, set before the first
+ * paint). Literal, not built from the constant: Tailwind finds classes by reading the source.
+ */
+export const FRESH_ONLY = '[.su-export-requested_&]:hidden';
+export const RETURNED_ONLY = 'hidden [.su-export-requested_&]:flex';
+
+/** What may sit above the panel when it scrolls into view: the sticky site header. */
+const HEADER_PX = 64;
 
 const BUTTON_CLASS =
   'inline-flex min-h-12 w-full cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-2xl px-6 py-3 text-center text-sm font-bold transition-transform active:scale-95';
@@ -129,31 +153,120 @@ function FindFileHint() {
   );
 }
 
-/**
- * Where the file will appear and how to get it back here. A block on the page and not a dialog:
- * it must never stand between a reader who has the file and the picker.
- */
-export function UploadWaitingState({
+const HEADS = {
+  fresh: { pip: '/pip-start.webp', title: 'panel.title', note: 'panel.note' },
+  waiting: { pip: '/pip-waiting.webp', title: 'request.title', note: 'request.duration' },
+  returned: {
+    pip: '/pip-ready.webp',
+    title: 'request.titleReturned',
+    note: 'request.returnedNote',
+  },
+} as const;
+
+function Head({ variant, className }: { variant: PanelVariant; className?: string }) {
+  const { t } = useTranslation('upload');
+  const head = HEADS[variant];
+  return (
+    <div className={cn('flex items-center gap-3.5', className)}>
+      <img
+        src={head.pip}
+        alt=""
+        width={88}
+        height={88}
+        decoding="async"
+        className="-my-1.5 -ms-2 size-22 shrink-0"
+      />
+      <div className="min-w-0">
+        {/* h2: the page's h1 stands above, the guide's h2 beside or below. */}
+        <h2 className="font-display text-[19px] font-bold leading-tight text-balance text-foreground">
+          {t(head.title)}
+        </h2>
+        <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">{t(head.note)}</p>
+      </div>
+    </div>
+  );
+}
+
+/** Below the control for a reader with no request on file: the way to get the ZIP. */
+function FreshBody({ onOpenGuide, className }: { onOpenGuide: () => void; className?: string }) {
+  const { t } = useTranslation('upload');
+  return (
+    <div className={cn('mt-2 flex justify-center', className)}>
+      <button type="button" onClick={onOpenGuide} className={TEXT_CLASS}>
+        {t('panel.noFile')}
+      </button>
+    </div>
+  );
+}
+
+/** Below the control for a reader who has asked Instagram: the way back to the file. */
+function ReturnBody({
   variant,
+  isTouch,
+  onShowSteps,
+  className,
+}: {
+  variant: 'waiting' | 'returned';
+  isTouch: boolean;
+  onShowSteps: () => void;
+  className?: string;
+}) {
+  const { t } = useTranslation('upload');
+  return (
+    <div className={cn('flex flex-col', className)}>
+      <ReturnSteps isTouch={isTouch} />
+      {isTouch && <FindFileHint />}
+
+      <div className="mt-2 flex flex-wrap justify-center gap-x-2">
+        <button type="button" onClick={onShowSteps} className={TEXT_CLASS}>
+          {t('request.showSteps')}
+        </button>
+        {variant === 'waiting' && (
+          <button
+            type="button"
+            onClick={() =>
+              openCalendarReminder(t('request.reminderTitle'), t('request.reminderDetails'))
+            }
+            className={TEXT_CLASS}
+          >
+            {t('request.remind')}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The page's one upload panel, in every state: the same card, the same place, the same control.
+ * Only the head and what sits under the control change. A card on the page and not a dialog: it
+ * must never stand between a reader who has the file and the picker.
+ */
+export function UploadPanel({
+  variant,
+  isResolved,
+  calls,
   uploadUrl,
   isTouch,
   isProcessing,
   control,
   onShowSteps,
-  onHide,
-}: UploadWaitingStateProps) {
+  onOpenGuide,
+}: UploadPanelProps) {
   const { t } = useTranslation('upload');
   const [sent, setSent] = useState<ShareResult | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
-  const isReturned = variant === 'returned';
-  // Asking for the file is over for a returner, and nothing but the read matters during one.
-  const offersLink = !isReturned && !isProcessing;
+  // Asking for the file is over for anyone else, and nothing but the read matters during one.
+  const offersLink = isResolved && variant === 'waiting' && !isProcessing;
 
-  // This variant appears as the answer to a tap, and on a phone the tapped link sits far below
-  // it. A returner did not ask for the block, so their page stays where it is.
+  // The waiting variant appears as the answer to a tap. From the guide's dialog the panel is
+  // already on screen and stays put; from a link far down a phone page it is brought into view.
   useEffect(() => {
-    if (!isReturned) sectionRef.current?.scrollIntoView({ block: 'start' });
-  }, [isReturned]);
+    const section = sectionRef.current;
+    if (variant !== 'waiting' || !section) return;
+    const { top } = section.getBoundingClientRect();
+    if (top < HEADER_PX || top > window.innerHeight / 2) section.scrollIntoView({ block: 'start' });
+  }, [variant, calls]);
 
   const sendLink = async () => {
     const result = await shareUploadLink(uploadUrl, isTouch);
@@ -165,32 +278,27 @@ export function UploadWaitingState({
   return (
     <section
       ref={sectionRef}
-      // The margin keeps the sticky site header off the title when the block scrolls into view.
+      // The margin keeps the sticky site header off the title when the panel scrolls into view.
       className="flex scroll-mt-24 flex-col rounded-3xl border border-border bg-card p-4.5 shadow-xs"
     >
-      <div className="flex items-center gap-3.5">
-        <img
-          src={isReturned ? '/pip-ready.webp' : '/pip-waiting.webp'}
-          alt=""
-          width={88}
-          height={88}
-          decoding="async"
-          className="-my-1.5 -ms-2 size-22 shrink-0"
-        />
-        <div className="min-w-0">
-          {/* h2: the page's h1 stands above, the steps' h2 below. */}
-          <h2 className="font-display text-[19px] font-bold leading-tight text-balance text-foreground">
-            {t(isReturned ? 'request.titleReturned' : 'request.title')}
-          </h2>
-          <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">
-            {t(isReturned ? 'request.returnedNote' : 'request.duration')}
-          </p>
-        </div>
-      </div>
+      {isResolved ? (
+        <Head variant={variant} />
+      ) : (
+        <>
+          <Head variant="fresh" className={FRESH_ONLY} />
+          <Head variant="returned" className={RETURNED_ONLY} />
+        </>
+      )}
 
       {/* One wrapper in every state, so the control keeps its place in the tree when a read starts:
           the button that was pressed is the one that turns into progress. */}
-      <div className={cn('mt-4 flex flex-col gap-2', isReturned && !isProcessing && 'mb-4.5')}>
+      <div
+        className={cn(
+          'mt-4 flex flex-col gap-2',
+          !isProcessing && isResolved && variant === 'returned' && 'mb-4.5',
+          !isProcessing && !isResolved && '[.su-export-requested_&]:mb-4.5'
+        )}
+      >
         {offersLink && (
           <>
             <button type="button" onClick={() => void sendLink()} className={FILLED_CLASS}>
@@ -208,32 +316,32 @@ export function UploadWaitingState({
 
       {/* While a file is read the rest folds away: the one thing happening is the read. */}
       {!isProcessing && (
-        <>
-          <ReturnSteps isTouch={isTouch} />
-          {isTouch && <FindFileHint />}
-
-          <div className="mt-2 flex flex-wrap justify-center gap-x-2">
-            <button type="button" onClick={onShowSteps} className={TEXT_CLASS}>
-              {t('request.showSteps')}
-            </button>
-            {isReturned ? (
-              <button type="button" onClick={onHide} className={TEXT_CLASS}>
-                {t('request.hide')}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() =>
-                  openCalendarReminder(t('request.reminderTitle'), t('request.reminderDetails'))
-                }
-                className={TEXT_CLASS}
-              >
-                {t('request.remind')}
-              </button>
-            )}
-          </div>
-        </>
+        <PanelBody {...{ variant, isResolved, isTouch, onShowSteps, onOpenGuide }} />
       )}
     </section>
   );
+}
+
+function PanelBody({
+  variant,
+  isResolved,
+  isTouch,
+  onShowSteps,
+  onOpenGuide,
+}: Pick<UploadPanelProps, 'variant' | 'isResolved' | 'isTouch' | 'onShowSteps' | 'onOpenGuide'>) {
+  if (!isResolved) {
+    return (
+      <>
+        <FreshBody onOpenGuide={onOpenGuide} className={FRESH_ONLY} />
+        <ReturnBody
+          variant="returned"
+          isTouch={isTouch}
+          onShowSteps={onShowSteps}
+          className={RETURNED_ONLY}
+        />
+      </>
+    );
+  }
+  if (variant === 'fresh') return <FreshBody onOpenGuide={onOpenGuide} />;
+  return <ReturnBody variant={variant} isTouch={isTouch} onShowSteps={onShowSteps} />;
 }
