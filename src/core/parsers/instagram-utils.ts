@@ -162,12 +162,13 @@ export const UNREADABLE_ENTRIES_FIX =
 export function describeUnreadableEntries(
   fileName: string,
   unresolved: number,
-  resolved: number
+  resolved: number,
+  rawTotal: number
 ): string {
   const records = `${unresolved} ${unresolved === 1 ? 'record' : 'records'}`;
   return resolved === 0
     ? `${fileName} was found with ${records}, but none of them could be read. Instagram appears to have changed the format of the records themselves.`
-    : `${fileName} was found, but ${records} of ${unresolved + resolved} could not be read. Instagram appears to have changed the format of some records.`;
+    : `${fileName} was found, but ${records} of ${rawTotal} could not be read. Instagram appears to have changed the format of some records.`;
 }
 
 /**

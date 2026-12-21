@@ -143,6 +143,34 @@ describe('IndexedDBCache', () => {
       const result = await dbCache.get('test-hash');
 
       expect(result).toBeNull();
+      expect(mockIndexedDBService.clearFile).toHaveBeenCalledWith('test-hash');
+    });
+
+    it('sweeps expired records on cache lookup (GH#31)', async () => {
+      mockIndexedDBService.getFileMetadata.mockResolvedValue(null);
+
+      await dbCache.get('test-hash');
+
+      expect(mockIndexedDBService.evictExpiredFiles).toHaveBeenCalledTimes(1);
+    });
+
+    it('continues gracefully when best-effort eviction fails (GH#31)', async () => {
+      const eightDaysAgo = Date.now() - 8 * 24 * 60 * 60 * 1000;
+      mockIndexedDBService.evictExpiredFiles.mockRejectedValueOnce(new Error('sweep failed'));
+      mockIndexedDBService.clearFile.mockRejectedValueOnce(new Error('clear failed'));
+      mockIndexedDBService.getFileMetadata.mockResolvedValue({
+        fileHash: 'test-hash',
+        fileName: 'test.zip',
+        fileSize: 1024,
+        uploadDate: new Date('2024-01-01'),
+        accountCount: 100,
+        lastAccessed: eightDaysAgo,
+        version: 2,
+        datesStored: true,
+        dateZones: {},
+      });
+
+      await expect(dbCache.get('test-hash')).resolves.toBeNull();
     });
 
     it('should update last accessed time when cache is hit', async () => {

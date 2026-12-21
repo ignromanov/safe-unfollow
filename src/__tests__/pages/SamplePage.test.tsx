@@ -140,6 +140,50 @@ describe('SamplePage', () => {
       expect(mockLoadSampleData).toHaveBeenCalled();
     });
 
+    it('should handle a rejected retry without an unhandled rejection (GH#61)', async () => {
+      let rejectLoad!: (reason?: unknown) => void;
+      const retryPromise = new Promise<void>((_, reject) => {
+        rejectLoad = reject;
+      });
+      let rejectionHandlerAttached = false;
+      const originalThen = retryPromise.then.bind(retryPromise);
+      retryPromise.then = ((onFulfilled, onRejected) => {
+        if (typeof onRejected === 'function') {
+          rejectionHandlerAttached = true;
+        }
+        return originalThen(onFulfilled, onRejected);
+      }) as typeof retryPromise.then;
+
+      // Plain function, not vi.fn(): tinyspy attaches its own .then() handler to
+      // returned promises to populate mock.settledResults, masking an uncaught call.
+      let retryCalls = 0;
+      const plainLoad = () => {
+        retryCalls += 1;
+        return retryPromise;
+      };
+      vi.mocked(useSampleData).mockReturnValue({
+        load: plainLoad,
+        state: 'error',
+        data: null,
+      });
+
+      const user = userEvent.setup();
+      render(<SamplePage />);
+
+      try {
+        await user.click(screen.getByText(new RegExp(commonEN.buttons.tryAgain, 'i')));
+        rejectLoad(new Error('retry failed'));
+        await Promise.resolve();
+
+        expect(retryCalls).toBe(1);
+        expect(rejectionHandlerAttached).toBe(true);
+      } finally {
+        if (!rejectionHandlerAttached) {
+          originalThen(undefined, () => {});
+        }
+      }
+    });
+
     it('should not render AccountListSection when error', () => {
       vi.mocked(useSampleData).mockReturnValue({
         load: mockLoadSampleData,

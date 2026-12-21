@@ -1,6 +1,7 @@
 import type { AccountBadges, BadgeKey, DateSources } from '@/core/types';
 import { indexedDBService } from '@/lib/indexeddb/indexeddb-service';
 import { DB_CONFIG, STORES, TIME_BASED_BADGES } from '@/lib/indexeddb/indexeddb-schema';
+import { BitSet } from '@/lib/indexeddb/bitset';
 import * as transactionHelpers from '@/lib/indexeddb/transaction-helpers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -1020,6 +1021,141 @@ describe('IndexedDBService (Integration Tests)', () => {
       expect(values.length).toBeGreaterThan(0);
       expect(values.every(v => v === true)).toBe(true);
       expect((await indexedDBService.getFileMetadata('dates-g'))?.datesStored).toBeUndefined();
+    });
+  });
+
+  describe('evictExpiredFiles (GH#31)', () => {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const evictHashes = [
+      'evict-expired-complete',
+      'evict-expired-orphan',
+      'evict-boundary-7d',
+      'evict-fresh-1d',
+    ];
+
+    beforeEach(async () => {
+      for (const hash of evictHashes) {
+        usedFileHashes.add(hash);
+        await indexedDBService.clearFile(hash).catch(() => {});
+      }
+    });
+
+    it('evicts expired complete and orphaned records with their columns, bitsets, and indexes while keeping boundary and fresh records', async () => {
+      const now = 1_700_000_000_000;
+      const sampleAccounts: AccountBadges[] = [{ username: 'alice', badges: { following: true } }];
+      const dateSources: DateSources = {};
+
+      // 1. Expired complete file (8 days old) + search index
+      await indexedDBService.saveFileMetadata({
+        fileHash: 'evict-expired-complete',
+        fileName: 'old.zip',
+        fileSize: 100,
+        uploadDate: new Date(now - 8 * DAY_MS),
+        accountCount: 1,
+        lastAccessed: now - 8 * DAY_MS,
+        version: 2,
+      });
+      await indexedDBService.storeAllAccounts(
+        'evict-expired-complete',
+        sampleAccounts,
+        dateSources
+      );
+      await indexedDBService.saveFileMetadata({
+        fileHash: 'evict-expired-complete',
+        fileName: 'old.zip',
+        fileSize: 100,
+        uploadDate: new Date(now - 8 * DAY_MS),
+        accountCount: 1,
+        lastAccessed: now - 8 * DAY_MS,
+        version: 2,
+        accountsComplete: true,
+        dateZones: {},
+      });
+      const indexBitset = new BitSet(1);
+      indexBitset.set(0);
+      await indexedDBService.putSearchIndex('evict-expired-complete', 'prefix', 'al', indexBitset);
+
+      // 2. Expired orphaned incomplete file (8 days old)
+      await indexedDBService.saveFileMetadata({
+        fileHash: 'evict-expired-orphan',
+        fileName: 'orphan.zip',
+        fileSize: 100,
+        uploadDate: new Date(now - 8 * DAY_MS),
+        accountCount: 1,
+        lastAccessed: now - 8 * DAY_MS,
+        version: 2,
+        accountsComplete: false,
+      });
+
+      // 3. Exact 7-day boundary file (still valid)
+      await indexedDBService.saveFileMetadata({
+        fileHash: 'evict-boundary-7d',
+        fileName: 'boundary.zip',
+        fileSize: 100,
+        uploadDate: new Date(now - 7 * DAY_MS),
+        accountCount: 1,
+        lastAccessed: now - 7 * DAY_MS,
+        version: 2,
+      });
+      await indexedDBService.storeAllAccounts('evict-boundary-7d', sampleAccounts, dateSources);
+      await indexedDBService.saveFileMetadata({
+        fileHash: 'evict-boundary-7d',
+        fileName: 'boundary.zip',
+        fileSize: 100,
+        uploadDate: new Date(now - 7 * DAY_MS),
+        accountCount: 1,
+        lastAccessed: now - 7 * DAY_MS,
+        version: 2,
+        accountsComplete: true,
+        dateZones: {},
+      });
+
+      // 4. Fresh file (1 day old)
+      await indexedDBService.saveFileMetadata({
+        fileHash: 'evict-fresh-1d',
+        fileName: 'fresh.zip',
+        fileSize: 100,
+        uploadDate: new Date(now - DAY_MS),
+        accountCount: 1,
+        lastAccessed: now - DAY_MS,
+        version: 2,
+      });
+      await indexedDBService.storeAllAccounts('evict-fresh-1d', sampleAccounts, dateSources);
+      await indexedDBService.saveFileMetadata({
+        fileHash: 'evict-fresh-1d',
+        fileName: 'fresh.zip',
+        fileSize: 100,
+        uploadDate: new Date(now - DAY_MS),
+        accountCount: 1,
+        lastAccessed: now - DAY_MS,
+        version: 2,
+        accountsComplete: true,
+        dateZones: {},
+      });
+
+      const evicted = await indexedDBService.evictExpiredFiles(now);
+
+      expect(evicted).toBe(2);
+      const remainingHashes = (await indexedDBService.getAllFiles()).map(f => f.fileHash);
+      expect(remainingHashes).not.toContain('evict-expired-complete');
+      expect(remainingHashes).not.toContain('evict-expired-orphan');
+      expect(remainingHashes).toContain('evict-boundary-7d');
+      expect(remainingHashes).toContain('evict-fresh-1d');
+
+      expect(await indexedDBService.getUsernameReader('evict-expired-complete')).toBeNull();
+      expect(
+        await indexedDBService.getBadgeBitset('evict-expired-complete', 'following')
+      ).toBeNull();
+      expect(
+        await indexedDBService.getSearchIndex('evict-expired-complete', 'prefix', 'al')
+      ).toBeNull();
+
+      expect(await indexedDBService.getUsernameReader('evict-boundary-7d')).not.toBeNull();
+      expect(
+        await indexedDBService.getBadgeBitset('evict-boundary-7d', 'following')
+      ).not.toBeNull();
+      expect(await indexedDBService.getUsernameReader('evict-fresh-1d')).not.toBeNull();
+      expect(await indexedDBService.getBadgeBitset('evict-fresh-1d', 'following')).not.toBeNull();
     });
   });
 });
