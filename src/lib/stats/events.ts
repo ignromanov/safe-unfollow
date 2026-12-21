@@ -412,9 +412,11 @@ export const analytics = {
   // promise is that the export never leaves the browser. Nothing consumed it.
   // The parameter is gone rather than the field, so restoring it cannot be a
   // one-line change inside this function.
+  //
+  // No error message either, and for the same reason no parameter for one: its
+  // text can come from the archive. The event name carries the code.
   uploadErrorByCode: (
     code: import('@/core/types').DiagnosticErrorCode,
-    errorMessage?: string,
     fileSizeMb?: number,
     format?: ExportFormat
   ) => {
@@ -452,7 +454,6 @@ export const analytics = {
     };
     enqueueEvent(eventMap[code], {
       ...uploadIdField(),
-      error_message: errorMessage?.slice(0, 50) ?? '',
       // The size used to reach the database only inside error_message, i18n'd
       // into ten languages and truncated at 50 characters — German writes
       // "1176 MB", Russian "956МБ" in Cyrillic with no space. All 437 records

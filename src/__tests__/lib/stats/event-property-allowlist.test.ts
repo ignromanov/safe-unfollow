@@ -24,7 +24,7 @@ import { BADGE_SOURCE_FILES } from '@/lib/stats/upload-badge-counts';
  *    `phone`, `license_key`, etc.).
  */
 
-const UPLOAD_ERROR_PROPERTIES = ['upload_id', 'error_message', 'file_size_mb', 'format'] as const;
+const UPLOAD_ERROR_PROPERTIES = ['upload_id', 'file_size_mb', 'format'] as const;
 
 const BADGE_COUNT_PROPERTIES = Object.keys(BADGE_SOURCE_FILES).map(
   badge => `count_${badge.replace(/[A-Z]/g, c => `_${c.toLowerCase()}`)}`

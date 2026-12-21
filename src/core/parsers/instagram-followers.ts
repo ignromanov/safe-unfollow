@@ -18,7 +18,13 @@ import {
   resolveEntryList,
 } from './instagram-utils';
 import { combineDatesFitted, parseRelationshipFile } from './instagram-html';
-import { describeUnreadableZipEntry, type ZipArchive, type ZipEntry } from './zip-archive';
+import {
+  describeUnparsableFile,
+  describeUnreadableZipEntry,
+  entryBaseName,
+  type ZipArchive,
+  type ZipEntry,
+} from './zip-archive';
 
 export interface FollowersParsed {
   followersRaw: RawItem[];
@@ -285,7 +291,7 @@ export async function parseFollowersFromZip(
       // (GH#157).
       warnings.push({
         code: 'JSON_PARSE_ERROR',
-        message: `Failed to parse ${f.name}: ${error instanceof Error ? error.message : 'Invalid JSON'}`,
+        message: describeUnparsableFile(f.name, error),
         severity: 'error',
       });
       continue;
@@ -293,7 +299,7 @@ export async function parseFollowersFromZip(
     const entries = resolveEntryList(json, ['relationships_followers']);
 
     if (entries === null) {
-      formatInvalidFiles.push(f.name);
+      formatInvalidFiles.push(entryBaseName(f.name));
       continue;
     }
 

@@ -90,6 +90,21 @@ export function classifyZipFailure(error: unknown): 'ZIP_ENCRYPTED' | 'CORRUPTED
 }
 
 /**
+ * The file's own name, without the folders above it: a folder name can identify the reader.
+ * Warning messages end up in a GitHub issue draft and on the clipboard, so they name the file
+ * and quote nothing else from the archive.
+ */
+export function entryBaseName(name: string): string {
+  return name.split(/[\\/]/).pop() ?? '';
+}
+
+/** The message for a file that was read and is not valid JSON or HTML. The error's name only:
+ *  `JSON.parse` quotes the text it failed on, and that text is the reader's follower list. */
+export function describeUnparsableFile(name: string, error: unknown): string {
+  return `Failed to parse ${entryBaseName(name)}: ${error instanceof Error ? error.name : 'Invalid JSON'}`;
+}
+
+/**
  * The warning for an entry that was in the archive's index and threw when
  * read — encrypted, damaged, or an unsupported compression method. Shared by
  * every caller of `ZipEntry.text()` (`instagram.ts`, `instagram-followers.ts`)
@@ -103,7 +118,7 @@ export function describeUnreadableZipEntry(
 ): ParseWarning {
   return {
     code: classifyZipFailure(error),
-    message: `Found ${name} but could not read it: ${error instanceof Error ? error.message : String(error)}`,
+    message: `Found ${entryBaseName(name)} but could not read it: ${error instanceof Error ? error.message : String(error)}`,
     severity,
     fix: 'Try re-downloading your data from Instagram Settings.',
   };

@@ -30,7 +30,7 @@ describe('uploadErrorByCode', () => {
   });
 
   it('carries the file size as a number, not buried in translated prose', () => {
-    analytics.uploadErrorByCode('CORRUPTED_ZIP', 'boom', 863.42);
+    analytics.uploadErrorByCode('CORRUPTED_ZIP', 863.42);
 
     expect(enqueueEvent).toHaveBeenCalledWith(
       'upload_error_corrupted_zip',
@@ -39,7 +39,7 @@ describe('uploadErrorByCode', () => {
   });
 
   it('rounds the size exactly as fileUploadStart does, so the two cannot disagree', () => {
-    analytics.uploadErrorByCode('CORRUPTED_ZIP', 'boom', 863.4267578125);
+    analytics.uploadErrorByCode('CORRUPTED_ZIP', 863.4267578125);
     analytics.fileUploadStart(863.4267578125);
 
     const [, errorPayload] = enqueueEvent.mock.calls[0];
@@ -53,7 +53,7 @@ describe('uploadErrorByCode', () => {
   // refuses needs a test as much as a field it deliberately sends, or the next
   // author reads its absence as an oversight.
   it('sends nothing derived from the export itself', () => {
-    analytics.uploadErrorByCode('CORRUPTED_ZIP', 'boom', 863.42);
+    analytics.uploadErrorByCode('CORRUPTED_ZIP', 863.42);
 
     const [, payload] = enqueueEvent.mock.calls[0];
     expect(payload).not.toHaveProperty('file_hash');
@@ -61,7 +61,7 @@ describe('uploadErrorByCode', () => {
   });
 
   it('omits the size when the failure happened before a file was known', () => {
-    analytics.uploadErrorByCode('UPLOAD_CANCELLED', undefined, undefined);
+    analytics.uploadErrorByCode('UPLOAD_CANCELLED', undefined);
 
     // Absent and zero must not be the same thing: a 0 would be a real-looking
     // value in a column decisions get made from.
@@ -72,21 +72,21 @@ describe('uploadErrorByCode', () => {
   // GH#156 — after PR #152 an HTML markup drift and a JSON schema drift raise
   // the same error series with nothing to tell the two populations apart.
   it('carries the export format an HTML failure was discovered in', () => {
-    analytics.uploadErrorByCode('INVALID_DATA_STRUCTURE', 'boom', 12, 'html');
+    analytics.uploadErrorByCode('INVALID_DATA_STRUCTURE', 12, 'html');
 
     const [, payload] = enqueueEvent.mock.calls[0];
     expect(payload).toMatchObject({ format: 'html' });
   });
 
   it('carries json the same way, so the two populations are comparable', () => {
-    analytics.uploadErrorByCode('INVALID_DATA_STRUCTURE', 'boom', 12, 'json');
+    analytics.uploadErrorByCode('INVALID_DATA_STRUCTURE', 12, 'json');
 
     const [, payload] = enqueueEvent.mock.calls[0];
     expect(payload).toMatchObject({ format: 'json' });
   });
 
   it('omits format rather than fabricating one when nothing was discovered yet', () => {
-    analytics.uploadErrorByCode('NOT_ZIP', 'not a zip', 1.5);
+    analytics.uploadErrorByCode('NOT_ZIP', 1.5);
 
     const [, payload] = enqueueEvent.mock.calls[0];
     expect(payload).not.toHaveProperty('format');
