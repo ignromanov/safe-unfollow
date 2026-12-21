@@ -41,6 +41,16 @@ describe('DiagnosticErrorScreen', () => {
     vi.clearAllMocks();
   });
 
+  // The screen replaces the uploader in place, and the page keeps its scroll position: a file
+  // picked from a button lower down left the screen's headline above the top of a phone screen.
+  it('brings its own top into view when it appears', () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    const { container } = renderWithRouter(<DiagnosticErrorScreen errorCode="NOT_ZIP" />);
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: 'start' });
+    expect(scrollIntoView.mock.contexts[0]).toBe(container.firstElementChild);
+  });
+
   describe('rendering with different error codes', () => {
     it('should render NOT_ZIP error', () => {
       renderWithRouter(<DiagnosticErrorScreen errorCode="NOT_ZIP" />);

@@ -1,7 +1,7 @@
 import type { DiagnosticError, DiagnosticErrorCode, ParseWarning } from '@/core/types';
 import { createDiagnosticError, mapWarningToDiagnosticCode } from '@/core/types';
 import { Check, Copy, ExternalLink, RefreshCw } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PrefixedLink } from '@/components/PrefixedLink';
 import { SAME_PATH_PUSH, type GuideSourceState } from '@/hooks/useGuideDialog';
@@ -112,6 +112,13 @@ export function DiagnosticErrorScreen({
     analytics.diagnosticErrorView(diagnosticError.code);
   }, [diagnosticError.code]);
 
+  // This screen takes the uploader's place and the page keeps its scroll position, so a file
+  // picked from a button lower down left the headline above the top of a phone screen.
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    rootRef.current?.scrollIntoView({ block: 'start' });
+  }, [diagnosticError.code]);
+
   const handleTryAgain = useCallback(() => {
     analytics.diagnosticErrorRetry(diagnosticError.code);
     onTryAgain?.();
@@ -141,7 +148,8 @@ export function DiagnosticErrorScreen({
   }, [diagnosticError]);
 
   return (
-    <div className="mx-auto max-w-2xl py-10 md:py-16">
+    // The margin keeps the sticky site header off the card when it scrolls into view.
+    <div ref={rootRef} className="mx-auto max-w-2xl scroll-mt-24 py-10 md:py-16">
       {/* Error card */}
       <div
         className={`animate-in slide-in-from-top-4 rounded-4xl border-2 ${colors.border} ${colors.bg} p-8 md:p-12`}
