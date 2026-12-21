@@ -20,8 +20,8 @@ identifiers:
 repository-code: 'https://github.com/ignromanov/safe-unfollow'
 url: 'https://safeunfollow.app'
 license: AGPL-3.0-only
-version: 1.9.1
-date-released: '2026-12-17'
+version: 1.9.2
+date-released: '2026-12-21'
 keywords:
   - instagram
   - unfollow
