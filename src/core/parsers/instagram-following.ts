@@ -76,14 +76,20 @@ function interpretFollowingPayload(payload: unknown): {
   raw: RawItem[];
   formatInvalid: boolean;
   unresolved: number;
+  rawCount: number;
 } {
-  if (payload === undefined) return { raw: [], formatInvalid: false, unresolved: 0 };
+  if (payload === undefined) return { raw: [], formatInvalid: false, unresolved: 0, rawCount: 0 };
 
   const entries = resolveEntryList(payload, ['relationships_following']);
-  if (entries === null) return { raw: [], formatInvalid: true, unresolved: 0 };
+  if (entries === null) return { raw: [], formatInvalid: true, unresolved: 0, rawCount: 0 };
 
   const resolved = resolveEntries(entries);
-  return { raw: resolved.items, formatInvalid: false, unresolved: resolved.unresolved };
+  return {
+    raw: resolved.items,
+    formatInvalid: false,
+    unresolved: resolved.unresolved,
+    rawCount: entries.length,
+  };
 }
 
 /**
@@ -105,7 +111,7 @@ export function parseFollowingPayload(
   readResult: { data: unknown; path: string; datesFitted?: boolean } | null,
   unreadablePath?: string
 ): FollowingParsed {
-  const { raw, formatInvalid, unresolved } = interpretFollowingPayload(readResult?.data);
+  const { raw, formatInvalid, unresolved, rawCount } = interpretFollowingPayload(readResult?.data);
   const followingFound = readResult !== null || unreadablePath !== undefined;
   const followingUsers = raw.map(r => r.username);
   const nothingRead = followingUsers.length === 0;
@@ -127,7 +133,7 @@ export function parseFollowingPayload(
       code: 'MISSING_FOLLOWING',
       message: 'following.json not found — cannot detect who you follow.',
       severity: 'warning',
-      fix: 'Make sure your Instagram export includes "Followers and following" data. Re-request if needed.',
+      fix: 'Request the export again: leave all information selected and set Date range to All time.',
     });
   } else if (formatInvalid) {
     // Loud failure beats an undetectable wrong answer: no known shape matched,
@@ -148,7 +154,12 @@ export function parseFollowingPayload(
     // some leaves the answer incomplete rather than inverted.
     warnings.push({
       code: 'UNRESOLVED_ENTRIES_FOLLOWING',
-      message: describeUnreadableEntries('following.json', unresolved, followingUsers.length),
+      message: describeUnreadableEntries(
+        'following.json',
+        unresolved,
+        followingUsers.length,
+        rawCount
+      ),
       severity: nothingRead ? 'error' : 'warning',
       fix: UNREADABLE_ENTRIES_FIX,
     });

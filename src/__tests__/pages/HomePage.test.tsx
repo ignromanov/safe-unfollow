@@ -149,9 +149,9 @@ describe('HomePage', () => {
       };
 
       const home = specifiers('src/pages/HomePage.tsx');
-      // UploadPage's second dynamic import is the results skeleton it warms for the upload
-      // hand-off — not the guide, and not something the home page should prefetch.
-      const NOT_THE_GUIDE = ['@/components/ResultsSkeleton'];
+      // UploadPage's other dynamic imports, which it warms itself: the results skeleton for the
+      // upload hand-off and the question that follows a trip to Instagram.
+      const NOT_THE_GUIDE = ['@/components/ResultsSkeleton', '@/components/upload/RequestQuestion'];
       const upload = specifiers('src/pages/UploadPage.tsx').filter(s => !NOT_THE_GUIDE.includes(s));
 
       // Exactly one each, so "equal" cannot be satisfied by two lists that

@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { resolveEntries, resolveEntry, resolveEntryList } from '@/core/parsers/instagram-utils';
+import {
+  describeUnreadableEntries,
+  resolveEntries,
+  resolveEntry,
+  resolveEntryList,
+} from '@/core/parsers/instagram-utils';
 
 /**
  * GH#21, Task 2: `restricted_profiles.json` / `removed_suggestions.json` in the
@@ -247,5 +252,19 @@ describe('resolveEntries', () => {
     expect(() => resolveEntry(entry, 'Username')).not.toThrow();
     expect(resolveEntry(entry, 'Username')).toBeNull();
     expect(resolveEntries([entry], 'Username')).toEqual({ items: [], unresolved: 1 });
+  });
+});
+
+describe('describeUnreadableEntries (GH#42)', () => {
+  it('uses the raw entry total as denominator rather than resolved + unresolved', () => {
+    expect(describeUnreadableEntries('following.json', 1, 2, 4)).toBe(
+      'following.json was found, but 1 record of 4 could not be read. Instagram appears to have changed the format of some records.'
+    );
+  });
+
+  it('keeps the total-failure phrasing when zero entries resolved', () => {
+    expect(describeUnreadableEntries('following.json', 2, 0, 2)).toBe(
+      'following.json was found with 2 records, but none of them could be read. Instagram appears to have changed the format of the records themselves.'
+    );
   });
 });

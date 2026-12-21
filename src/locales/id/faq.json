@@ -3,7 +3,7 @@
   "items": {
     "howToFind": {
       "question": "Bagaimana cara cek siapa yang unfollow di Instagram tanpa aplikasi?",
-      "answer": "SafeUnfollow membaca ekspor yang diberikan Meta, jadi Anda tidak perlu aplikasi maupun kata sandi. Buka Pusat Akun Meta › Buat ekspor › Pilih profil Anda › \"Ekspor ke perangkat\" › Hanya \"Pengikut dan mengikuti\" › Atur rentang tanggal ke \"Sepanjang waktu\" › Format JSON. Lalu pilih file ZIP-nya di sini.",
+      "answer": "SafeUnfollow membaca ekspor yang diberikan Meta, jadi tidak ada aplikasi yang perlu dipasang dan tidak ada kata sandi yang perlu diberikan kepada kami. Di Instagram, buka Profil › ☰ › Akun Meta (atau Pusat Akun) › Informasi dan izin Anda › Ekspor informasi Anda. Pilih Buat ekspor › Instagram › Ekspor ke perangkat, ubah Rentang tanggal ke Sepanjang waktu, lalu ketuk Mulai ekspor. Setelah itu pilih file ZIP-nya di sini.",
       "relatedLink": {
         "text": "Mulai panduan ekspor",
         "href": "/upload?guide=1"
@@ -71,7 +71,7 @@
     },
     "htmlExport": {
       "question": "Saya mengekspor HTML, bukan JSON. Apakah saya perlu mengekspor ulang?",
-      "answer": "Tidak. SafeUnfollow membaca ekspor HTML maupun JSON. Panduan tetap menyarankan JSON karena format itulah yang paling andal kami baca. Pilih ZIP yang sudah Anda miliki.",
+      "answer": "Tidak. SafeUnfollow membaca ekspor HTML maupun JSON, dan HTML adalah format yang dipilih Instagram jika tidak Anda ubah. Pilih ZIP yang sudah Anda miliki.",
       "relatedLink": {
         "text": "Pelajari cara mendapatkan ekspor Anda",
         "href": "/upload?guide=1"
@@ -91,7 +91,7 @@
     },
     "downloadTime": {
       "question": "Berapa lama waktu untuk menerima unduhan data Instagram saya?",
-      "answer": "Meta biasanya mengirim data Anda lewat email dalam 5-30 menit, dan akun besar atau saat sibuk bisa memakan waktu beberapa jam. Setelah ZIP ada di tangan Anda, SafeUnfollow membacanya di browser Anda sendiri, bukan di server, jadi tidak ada antrean.",
+      "answer": "Biasanya beberapa menit sampai beberapa jam. File muncul di Instagram, di Ekspor informasi Anda › Unduhan yang tersedia, dan tersedia selama 4 hari. Email juga akan datang, tetapi Anda tidak perlu menunggunya. Setelah ZIP ada di tangan Anda, SafeUnfollow membacanya di browser Anda sendiri, bukan di server, jadi tidak ada antrean.",
       "relatedLink": {
         "text": "Tambah pengingat kalender",
         "href": "/upload?step=8"
@@ -139,7 +139,7 @@
     },
     "mobileUse": {
       "question": "Bisakah saya menggunakan SafeUnfollow di iPhone atau Android?",
-      "answer": "Ya. SafeUnfollow berfungsi di browser mobile apa pun, termasuk Safari, Chrome, dan Firefox di iPhone dan Android. Minta ekspor di aplikasi Instagram, unduh ZIP dari email Meta, lalu pilih di safeunfollow.app. Sebagian besar pengunjungnya memakai ponsel, jadi tata letaknya dibuat untuk ponsel lebih dulu."
+      "answer": "Ya. SafeUnfollow berfungsi di browser mobile apa pun, termasuk Safari, Chrome, dan Firefox di iPhone dan Android. Minta ekspor di aplikasi Instagram, unduh ZIP di sana dari Unduhan yang tersedia, lalu pilih di safeunfollow.app. Sebagian besar pengunjungnya memakai ponsel, jadi tata letaknya dibuat untuk ponsel lebih dulu."
     }
   }
 }

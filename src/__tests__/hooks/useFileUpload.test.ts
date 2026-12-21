@@ -1,6 +1,7 @@
 import type { BadgeKey } from '@/core/types';
 import { useFileUpload } from '@/hooks/useFileUpload';
 import { analytics } from '@/lib/analytics';
+import { hasRequest, rememberRequest, setAsked, wasAsked } from '@/lib/export-request';
 import { dbCache, generateFileHash } from '@/lib/indexeddb/indexeddb-cache';
 import { indexedDBService } from '@/lib/indexeddb/indexeddb-service';
 import { useAppStore } from '@/lib/store';
@@ -555,7 +556,6 @@ describe('useFileUpload', () => {
 
       expect(analytics.uploadErrorByCode).toHaveBeenCalledWith(
         'NOT_INSTAGRAM_EXPORT',
-        expect.any(String),
         expect.any(Number),
         'html'
       );
@@ -566,7 +566,6 @@ describe('useFileUpload', () => {
 
       expect(analytics.uploadErrorByCode).toHaveBeenCalledWith(
         'NOT_INSTAGRAM_EXPORT',
-        expect.any(String),
         expect.any(Number),
         'json'
       );
@@ -963,6 +962,65 @@ describe('useFileUpload', () => {
     );
   });
 
+  describe('export request record', () => {
+    beforeEach(() => {
+      rememberRequest();
+      setAsked(true);
+    });
+
+    const remembered = () => ({ request: hasRequest(), question: wasAsked() });
+
+    it('is gone once the file is parsed', async () => {
+      const { result } = renderHook(() => useFileUpload());
+      await act(async () => {
+        await result.current.handleZipUpload(mockFile);
+      });
+      expect(remembered()).toEqual({ request: false, question: false });
+    });
+
+    it('is gone when the file comes from the cache', async () => {
+      mockDbCache.get.mockResolvedValue({
+        metadata: {
+          name: 'test.zip',
+          size: 1024,
+          uploadDate: new Date('2023-01-01'),
+          fileHash: mockFileHash,
+          accountCount: 100,
+        },
+      } as any);
+      const { result } = renderHook(() => useFileUpload());
+      await act(async () => {
+        await result.current.handleZipUpload(mockFile);
+      });
+      expect(remembered()).toEqual({ request: false, question: false });
+    });
+
+    it('stays after a failed read: the right file is still on its way', async () => {
+      mockGenerateFileHash.mockRejectedValueOnce(new Error('Invalid ZIP file'));
+      const { result } = renderHook(() => useFileUpload());
+      await act(async () => {
+        await result.current.handleZipUpload(mockFile).catch(() => {});
+      });
+      expect(remembered()).toEqual({ request: true, question: true });
+    });
+
+    it('stays after the reader cancels the read', async () => {
+      const notZip = createMockFile();
+      Object.defineProperty(notZip, 'name', { value: 'my-instagram-data.rar' });
+      const { result } = renderHook(() => useFileUpload());
+      await act(async () => {
+        const promise = result.current.handleZipUpload(notZip).catch(() => {});
+        result.current.abortUpload();
+        return promise;
+      });
+      expect(analytics.uploadErrorByCode).toHaveBeenCalledWith(
+        'UPLOAD_CANCELLED',
+        expect.any(Number)
+      );
+      expect(remembered()).toEqual({ request: true, question: true });
+    });
+  });
+
   it('should handle worker initialization failure', async () => {
     // Worker is already undefined in beforeEach
     const { result } = renderHook(() => useFileUpload());
@@ -1090,7 +1148,6 @@ describe('useFileUpload', () => {
       // discovery of the export's shape exists to report (GH#156).
       expect(analytics.uploadErrorByCode).toHaveBeenCalledWith(
         'NOT_ZIP',
-        expect.any(String),
         expect.any(Number),
         undefined
       );
@@ -1153,7 +1210,6 @@ describe('useFileUpload', () => {
       expect(analytics.uploadErrorByCode).toHaveBeenCalledTimes(1);
       expect(analytics.uploadErrorByCode).toHaveBeenCalledWith(
         'UPLOAD_CANCELLED',
-        undefined,
         expect.any(Number)
       );
     });

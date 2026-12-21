@@ -1,87 +1,45 @@
 {
-  "header": {
-    "stepOf": "Étape {{current}} sur {{total}}",
-    "stepNavigation": "Navigation des étapes",
-    "stepLabel": "Étape {{step}}"
-  },
-  "calendar": {
-    "addReminder": "Ajouter un rappel au calendrier",
-    "title": "Vérifier l'e-mail d'exportation Instagram",
-    "details": "Vérifiez votre e-mail pour l'exportation de données Instagram et téléversez-la sur Unfollow Tracker à safeunfollow.app"
-  },
-  "buttons": {
-    "close": "Fermer le guide",
-    "trySample": "Essayer avec des données exemple",
-    "uploadFile": "Téléverser mon fichier"
-  },
-  "format": {
-    "warning": "ÉTAPE CRITIQUE"
-  },
   "entry": {
     "title": "D'abord, demandez votre fichier à Instagram.",
     "timeCost": {
       "ours": "La demande prend environ 2 minutes.",
-      "theirs": "Instagram vous envoie ensuite le fichier par e-mail — l'attente est la leur, pas la nôtre."
+      "theirs": "Instagram prépare ensuite le fichier. Il apparaît au même endroit, en général en quelques heures."
     },
-    "cta": "Ouvrir l'Espace Comptes",
     "trust": {
-      "noLogin": "Aucune connexion. Aucun mot de passe. Rien à relier.",
+      "noLogin": "Nous ne demandons jamais votre identifiant ni votre mot de passe. Rien à relier.",
       "local": "SafeUnfollow lit votre export dans ce navigateur et n'envoie jamais le fichier à un serveur."
-    },
-    "recipe": {
-      "title": "Que choisir dans la boîte de dialogue Instagram",
-      "rows": {
-        "destination": "Exporter sur mon appareil",
-        "range": "Tout",
-        "format": "JSON ou HTML",
-        "quality": "Toute qualité de média",
-        "content": "Abonnés et abonnements"
-      }
-    },
-    "accordion": {
-      "trigger": "Guide étape par étape — {{count}} étapes"
     }
   },
-  "steps": {
-    "1": {
-      "title": "Ouvrez la page d'exportation Instagram",
-      "description": "Cliquez sur le bouton pour ouvrir l'Espace Comptes Meta. Ensuite, cliquez sur « Créer une exportation ».",
-      "alt": "La fenêtre « Exporter vos informations » de l'Espace Comptes, avec le bouton bleu « Créer une exportation »."
+  "guide": {
+    "title": "Découvrez qui s'est désabonné",
+    "lead": "Environ 2 minutes. Jamais de mot de passe demandé.",
+    "steps": {
+      "openExport": {
+        "web": "Ouvrez la page Meta › Exporter vos informations"
+      },
+      "createExport": "Créer une exportation › Instagram › Exporter sur mon appareil",
+      "startExport": "Commencer l'exportation"
     },
-    "2": {
-      "title": "Choisissez votre profil Instagram",
-      "description": "Sélectionnez votre compte Instagram dans la liste des profils connectés.",
-      "alt": "L'écran d'exportation d'Instagram avec la liste des profils connectés."
+    "dateRange": {
+      "label": "Plage de dates",
+      "from": "Dernière année",
+      "to": "Depuis le début",
+      "rest": "Changez seulement ceci, rien d'autre."
     },
-    "3": {
-      "title": "Sélectionnez « Exporter sur mon appareil »",
-      "description": "Choisissez d'exporter directement vers votre appareil pour une confidentialité maximale. Vos données restent avec vous.",
-      "alt": "L'écran de destination avec « Exporter sur mon appareil » sélectionné."
+    "screenshot": "Faites une capture : Instagram n'affiche pas ces étapes",
+    "privacy": "L'archive est lue uniquement dans votre navigateur. Il nous faut les listes d'abonnés ; nous n'ouvrons ni vos messages ni vos photos.",
+    "openInstagram": "Ouvrir Instagram",
+    "openMeta": "Ouvrir la page Meta",
+    "openInBrowser": "Pas d'app ? Navigateur",
+    "alreadyRequested": "Fichier déjà demandé",
+    "path": {
+      "profile": "Profil",
+      "account": "Compte Meta",
+      "accountAlt": "ou Espace Comptes",
+      "info": "Vos informations et autorisations",
+      "export": "Exporter vos informations"
     },
-    "4": {
-      "title": "Sélectionnez uniquement « Abonnés et abonnements »",
-      "description": "Cliquez sur « Personnaliser » › Décochez tout › Cochez UNIQUEMENT « Abonnés et abonnements ». Cela garde votre fichier petit et rapide.",
-      "alt": "Le panneau « Personnaliser » avec uniquement « Abonnés et abonnements » coché."
-    },
-    "5": {
-      "title": "Définissez la plage de dates sur « Tout »",
-      "description": "Cliquez sur « Plage de dates » › Sélectionnez « Tout » › Enregistrer. Instagram sélectionne la dernière année par défaut, ce qui exclut vos abonnés plus anciens du fichier. Modifiez-la même si vous n'avez rien touché.",
-      "alt": "Le panneau « Plage de dates » avec « Tout » sélectionné."
-    },
-    "6": {
-      "title": "Changez le format en JSON",
-      "description": "Cliquez sur « Format » › Sélectionnez « JSON ». Les exports HTML fonctionnent aussi, mais JSON est le format que nous lisons de la manière la plus fiable.",
-      "alt": "Le panneau « Format » avec « JSON » sélectionné à la place de HTML."
-    },
-    "7": {
-      "title": "Vérifiez et lancez l'exportation",
-      "description": "Vérifiez que vos paramètres affichent : Abonnés et abonnements, Tout, format JSON. Puis cliquez sur « Démarrer l'exportation ».",
-      "alt": "Le récapitulatif de l'exportation avec Abonnés et abonnements, Tout et JSON, au-dessus du bouton « Démarrer l'exportation »."
-    },
-    "8": {
-      "title": "Attendez l'e-mail et téléchargez",
-      "description": "Instagram vous enverra un e-mail quand ce sera prêt (généralement 5-30 minutes). Cliquez sur le lien de téléchargement dans l'e-mail pour obtenir votre fichier ZIP.",
-      "alt": "L'e-mail d'Instagram avec le lien de téléchargement du fichier ZIP."
-    }
+    "finish": "Envoyez le fichier sur <strong>safeunfollow.app</strong>",
+    "finishTime": "Prêt en quelques minutes ou quelques heures"
   }
 }

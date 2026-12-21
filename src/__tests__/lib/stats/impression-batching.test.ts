@@ -30,15 +30,6 @@ describe('promo impression batching', () => {
     expect(trackEvent).not.toHaveBeenCalled();
   });
 
-  it('queues loading tip impressions — three of them fire inside one parse', () => {
-    analytics.loadingTipImpression('local-processing', 0, 800);
-    analytics.loadingTipImpression('nordvpn', 1, 950);
-    analytics.loadingTipImpression('revoke-access', 2, 1100);
-
-    expect(enqueueEvent).toHaveBeenCalledTimes(3);
-    expect(trackEvent).not.toHaveBeenCalled();
-  });
-
   it('queues the feedback prompt viewable impression', () => {
     analytics.feedbackPromptViewable();
 
@@ -147,10 +138,10 @@ describe('promo impression batching', () => {
     });
 
     it('queues guide_open, carrying the gesture and the named section', () => {
-      analytics.guideOpen('accordion');
+      analytics.guideOpen('zone');
       analytics.guideOpen('url', 3);
 
-      expect(enqueueEvent).toHaveBeenNthCalledWith(1, 'guide_open', { source: 'accordion' });
+      expect(enqueueEvent).toHaveBeenNthCalledWith(1, 'guide_open', { source: 'zone' });
       expect(enqueueEvent).toHaveBeenNthCalledWith(2, 'guide_open', {
         source: 'url',
         step_id: 3,
@@ -213,7 +204,7 @@ describe('promo impression batching', () => {
       const random = vi.spyOn(Math, 'random').mockReturnValue(0.99);
 
       analytics.searchPerform(4, 10, 100, false);
-      analytics.guideOpen('accordion');
+      analytics.guideOpen('zone');
 
       expect(enqueueEvent).toHaveBeenCalledTimes(2);
       random.mockRestore();
@@ -254,11 +245,9 @@ describe('promo impression batching', () => {
     });
 
     it('queues the error code on the same gate as the start it is divided by', () => {
-      analytics.uploadErrorByCode('HTML_FORMAT', 'not a json export');
+      analytics.uploadErrorByCode('HTML_FORMAT');
 
-      expect(enqueueEvent).toHaveBeenCalledWith('upload_error_html_format', {
-        error_message: 'not a json export',
-      });
+      expect(enqueueEvent).toHaveBeenCalledWith('upload_error_html_format', {});
       expect(trackEvent).not.toHaveBeenCalled();
     });
 

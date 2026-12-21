@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { SUPPORTED_LANGUAGES } from '@/config/languages';
 import { FAQ_KEYS } from '@/components/FAQSection';
+import { parseGuideStep } from '@/config/export-steps';
 import { INTENT_PATHS } from '@/config/intent-pages';
 import faqEN from '@/locales/en/faq.json';
 
@@ -64,6 +65,23 @@ describe('FAQ_KEYS coverage', () => {
       .map(item => item.relatedLink?.href)
       .filter((href): href is string => href !== undefined && INTENT_PATHS.includes(href));
     expect(linked).toHaveLength(INTENT_PATHS.length);
+  });
+
+  /**
+   * The `?step=` links are written by hand in every bundle, and a wrong one is silent: the guide
+   * still opens, with no step marked. The whole bundle is searched, so a link added under any key
+   * is covered. English is checked to have one, or the comparison would hold over empty lists.
+   */
+  const guideStepsIn = (lang: string) =>
+    [...JSON.stringify(itemsFor(lang)).matchAll(/\/upload\?step=([^"&]+)/g)].map(m => m[1]!).sort();
+
+  it.each(SUPPORTED_LANGUAGES)('%s/faq.json links to the same guide steps as English', lang => {
+    const expected = guideStepsIn('en');
+    expect(expected.length).toBeGreaterThan(0);
+    expect(guideStepsIn(lang)).toEqual(expected);
+    for (const step of expected) {
+      expect(parseGuideStep(step), step).not.toEqual({ kind: 'step', step: null });
+    }
   });
 
   it('every key in the English bundle is in FAQ_KEYS (nothing renders nowhere)', () => {

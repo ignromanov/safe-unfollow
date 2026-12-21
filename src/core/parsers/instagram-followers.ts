@@ -18,7 +18,13 @@ import {
   resolveEntryList,
 } from './instagram-utils';
 import { combineDatesFitted, parseRelationshipFile } from './instagram-html';
-import { describeUnreadableZipEntry, type ZipArchive, type ZipEntry } from './zip-archive';
+import {
+  describeUnparsableFile,
+  describeUnreadableZipEntry,
+  entryBaseName,
+  type ZipArchive,
+  type ZipEntry,
+} from './zip-archive';
 
 export interface FollowersParsed {
   followersRaw: RawItem[];
@@ -100,8 +106,10 @@ function describeFollowersOutcome(outcome: {
   formatInvalidFiles: string[];
   unresolvedEntries: number;
   resolvedCount: number;
+  rawEntryCount: number;
 }): ParseWarning[] {
-  const { followersFound, formatInvalidFiles, unresolvedEntries, resolvedCount } = outcome;
+  const { followersFound, formatInvalidFiles, unresolvedEntries, resolvedCount, rawEntryCount } =
+    outcome;
 
   // Genuinely exclusive: with no shards at all, nothing below can be true.
   if (!followersFound) {
@@ -110,7 +118,7 @@ function describeFollowersOutcome(outcome: {
         code: 'MISSING_FOLLOWERS',
         message: 'followers_*.json files not found — cannot detect who follows you.',
         severity: 'warning',
-        fix: 'Make sure your Instagram export includes "Followers and following" data. Re-request if needed.',
+        fix: 'Request the export again: leave all information selected and set Date range to All time.',
       },
     ];
   }
@@ -138,7 +146,12 @@ function describeFollowersOutcome(outcome: {
   if (unresolvedEntries > 0) {
     warnings.push({
       code: 'UNRESOLVED_ENTRIES_FOLLOWERS',
-      message: describeUnreadableEntries('followers_*.json', unresolvedEntries, resolvedCount),
+      message: describeUnreadableEntries(
+        'followers_*.json',
+        unresolvedEntries,
+        resolvedCount,
+        rawEntryCount
+      ),
       severity: resolvedCount === 0 ? 'error' : 'warning',
       fix: UNREADABLE_ENTRIES_FIX,
     });
@@ -220,6 +233,7 @@ export async function parseFollowersFromZip(
   // "40 of your followers could not be read" is the fact, and which of three
   // files each came from is not something they can act on.
   let unresolvedEntries = 0;
+  let rawEntryCount = 0;
   // One `datesFitted` per shard that actually got parsed (GH#156), combined
   // below with `combineDatesFitted` once every shard has been read.
   const shardDatesFitted: (boolean | undefined)[] = [];
@@ -285,7 +299,7 @@ export async function parseFollowersFromZip(
       // (GH#157).
       warnings.push({
         code: 'JSON_PARSE_ERROR',
-        message: `Failed to parse ${f.name}: ${error instanceof Error ? error.message : 'Invalid JSON'}`,
+        message: describeUnparsableFile(f.name, error),
         severity: 'error',
       });
       continue;
@@ -293,10 +307,11 @@ export async function parseFollowersFromZip(
     const entries = resolveEntryList(json, ['relationships_followers']);
 
     if (entries === null) {
-      formatInvalidFiles.push(f.name);
+      formatInvalidFiles.push(entryBaseName(f.name));
       continue;
     }
 
+    rawEntryCount += entries.length;
     const resolved = resolveEntries(entries);
     unresolvedEntries += resolved.unresolved;
 
@@ -330,6 +345,7 @@ export async function parseFollowersFromZip(
     formatInvalidFiles,
     unresolvedEntries,
     resolvedCount: followersUsers.length,
+    rawEntryCount,
   });
   warnings.push(...outcome);
 

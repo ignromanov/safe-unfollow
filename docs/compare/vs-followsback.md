@@ -3,7 +3,7 @@ layout: default
 title: 'SafeUnfollow vs followsback.com: Price and Limits'
 description: 'Both read your official Instagram export, neither asks for a password. What differs: a 2,500-follower cap, a weekly price, open code. Checked 2026-09-02.'
 permalink: /compare/vs-followsback/
-last_updated: 2026-12-01
+last_updated: 2026-12-20
 ---
 
 # SafeUnfollow vs followsback.com
@@ -63,7 +63,7 @@ Honest answer: in three situations.
 
 ## Switching Takes No Migration
 
-There is nothing to move. Both tools read the same thing: the ZIP that Instagram gives you from **Settings › Accounts Centre › Your information and permissions › Download your information**, in **JSON** format, over **All time**.
+There is nothing to move. Both tools read the same thing: the ZIP that Instagram gives you from **Settings › Meta Account (or Accounts Center) › Your information and permissions › Export your information**, in **JSON** format, over **All time**.
 
 If you already downloaded that export for followsback, it works here as-is. If you have not, the guide below walks through the request, which Instagram usually fulfils within minutes to a few hours.
 

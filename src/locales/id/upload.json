@@ -3,36 +3,23 @@
     "title": "Unggah ZIP Instagram Anda",
     "description": "Lihat siapa yang berhenti mengikuti. Tanpa login, tanpa akun.",
     "dropHere": "Letakkan file ZIP Instagram Anda di sini",
-    "orBrowse": "Atau ketuk untuk menjelajahi penyimpanan lokal Anda.",
     "processing": "Menganalisis secara lokal...",
-    "processingHint": "Memproses dataset besar (hingga 1 juta+) bisa memakan waktu sebentar.",
     "cancelUpload": "Batalkan unggahan",
     "ariaLabel": "Unggah file ZIP data Instagram",
-    "jsonShort": "Kedua format ekspor bisa dipakai, JSON atau HTML.",
-    "seeGuide": "Lihat panduan langkah demi langkah",
     "privacyMicro": "File Anda tidak pernah meninggalkan perangkat Anda",
-    "notSureLink": "Tidak yakin apa yang harus diunggah? Lihat panduan",
-    "processingAria": "Memproses file Anda, mohon tunggu...",
-    "tapToSelect": "Ketuk untuk memilih file ZIP Anda",
-    "notZipWarning": "Ini sepertinya bukan file .zip"
+    "processingAria": "Memproses file Anda, mohon tunggu..."
   },
-  "checklist": {
-    "title": "Checklist Sebelum Unggah",
-    "format": "Format: JSON atau HTML",
-    "includes": "Berisi: 'Pengikut dan mengikuti'",
-    "timeframe": "Rentang waktu: 'Sepanjang Waktu'",
-    "fileType": "Tipe file: .zip"
-  },
-  "errors": {
-    "commonTitle": "Kesalahan Paling Umum",
-    "commonHint": "Jika ekspor Anda memiliki 0 pengikut, kemungkinan besar Anda tidak memilih kategori informasi <strong>Pengikut dan mengikuti</strong>.",
-    "learnFix": "Pelajari cara memperbaiki"
+  "panel": {
+    "title": "Sudah punya ZIP dari Instagram?",
+    "note": "Unggah apa adanya, tanpa diekstrak. Kami menemukan daftar pengikut di dalamnya.",
+    "button": "Unggah ZIP",
+    "buttonPointer": "Unggah ZIP atau letakkan di sini",
+    "noFile": "Belum punya ZIP? Lihat cara mendapatkannya"
   },
   "diagnostic": {
     "howToFix": "Cara memperbaiki ini",
     "tryAgain": "Coba Lagi",
     "showMistakes": "Tunjukkan Kesalahan Saya",
-    "reExportJson": "Ekspor ulang sebagai JSON: buka langkah pengaturan",
     "chooseDifferentFile": "Pilih file lain",
     "actionsLabel": "Tindakan pemulihan",
     "reportIssue": "Laporkan masalah ini di GitHub",
@@ -43,37 +30,38 @@
       "NOT_ZIP": {
         "title": "Bukan File ZIP",
         "message": "Unggah arsip ZIP dari Instagram, bukan folder atau jenis file lain.",
-        "fix": "Pilih file .zip itu sendiri. Biasanya ada di folder Unduhan dan bernama seperti \"instagram-username-tanggal.zip\". Jika file sudah diekstrak menjadi folder, kembali ke file .zip-nya; satu file .html atau .json dari folder itu tidak akan berfungsi. Jika file .zip sudah hilang, unduh ulang dari link di email Meta. Link berlaku selama 4 hari."
+        "fix": "Pilih file .zip itu sendiri. Biasanya ada di folder Unduhan dan bernama seperti \"instagram-username-tanggal.zip\". Jika file sudah diekstrak menjadi folder, kembali ke file .zip-nya; satu file .html atau .json dari folder itu tidak akan berfungsi. Jika file .zip sudah hilang, unduh lagi di Instagram: Ekspor informasi Anda › Unduhan yang tersedia › Unduh. File tersedia di sana selama 4 hari."
       },
       "HTML_FORMAT": {
         "title": "Kami Tidak Dapat Membaca Ekspor Ini",
         "message": "Ini adalah ekspor HTML, dan kami tidak dapat menemukan daftar pengikut Anda di dalamnya.",
-        "fix": "Minta ekspor yang sama dalam format JSON ke Instagram: Pusat Akun Meta › Buat ekspor › Pilih profil Anda › Ekspor ke perangkat › Hanya \"Pengikut dan mengikuti\" › Sepanjang waktu › Format: JSON. Versi itu yang paling andal kami baca."
+        "fix": "Minta ekspor sekali lagi dengan dua perubahan: Format › JSON dan Rentang tanggal › Sepanjang waktu. Biarkan yang lain apa adanya."
       },
       "NOT_INSTAGRAM_EXPORT": {
         "title": "Bukan Ekspor Instagram",
         "message": "File ZIP ini tampaknya bukan ekspor data Instagram.",
-        "fix": "Pastikan Anda mengunggah file ZIP dari \"Buat ekspor\" di Pusat Akun Meta, bukan file ZIP sembarang."
+        "fix": "Unggah ZIP yang dibuat Instagram: Ekspor informasi Anda › Unduhan yang tersedia › Unduh.",
+        "fixLarge": "Jika Instagram menampilkan lebih dari satu file untuk diunduh, unggah file lainnya satu per satu."
       },
       "INCOMPLETE_EXPORT": {
         "title": "Ekspor Tidak Lengkap",
         "message": "Ekspor tidak menyertakan data \"Pengikut dan mengikuti\".",
-        "fix": "Minta ulang data dari Instagram dan pastikan memilih \"Pengikut dan mengikuti\" pada tipe data."
+        "fix": "Minta ekspor sekali lagi: biarkan semua informasi tetap terpilih dan ubah Rentang tanggal ke Sepanjang waktu."
       },
       "NO_DATA_FILES": {
         "title": "Data Pengikut Tidak Ditemukan",
         "message": "Tidak dapat menemukan file following.json atau followers di lokasi yang diharapkan.",
-        "fix": "Pastikan Anda memilih \"Pengikut dan mengikuti\" saat meminta data, dan bahwa Anda mengunggah file ZIP yang benar."
+        "fix": "Minta ekspor sekali lagi: biarkan semua informasi tetap terpilih dan ubah Rentang tanggal ke Sepanjang waktu."
       },
       "MISSING_FOLLOWING": {
         "title": "Data Following Tidak Ada",
         "message": "following.json tidak ditemukan — tidak dapat mendeteksi siapa yang Anda ikuti.",
-        "fix": "Minta ulang data Anda dan pastikan \"Pengikut dan mengikuti\" dipilih."
+        "fix": "Minta ekspor sekali lagi: biarkan semua informasi tetap terpilih dan ubah Rentang tanggal ke Sepanjang waktu."
       },
       "MISSING_FOLLOWERS": {
         "title": "Data Followers Tidak Ada",
         "message": "File followers_*.json tidak ditemukan — tidak dapat mendeteksi siapa yang mengikuti Anda.",
-        "fix": "Minta ulang data Anda dan pastikan \"Pengikut dan mengikuti\" dipilih."
+        "fix": "Minta ekspor sekali lagi: biarkan semua informasi tetap terpilih dan ubah Rentang tanggal ke Sepanjang waktu."
       },
       "CORRUPTED_ZIP": {
         "title": "File ZIP Rusak",
@@ -83,7 +71,7 @@
       "ZIP_ENCRYPTED": {
         "title": "ZIP Berpassword",
         "message": "File ZIP ini dilindungi kata sandi, padahal ekspor Instagram tidak dienkripsi.",
-        "fix": "Ini mungkin bukan ekspor data Instagram yang valid. Minta ekspor baru dari Pusat Akun Meta."
+        "fix": "Ini mungkin bukan ekspor Instagram yang valid. Minta yang baru di Instagram."
       },
       "EMPTY_FILE": {
         "title": "File Kosong",
@@ -93,12 +81,12 @@
       "TOO_MANY_ENTRIES": {
         "title": "Terlalu Banyak File",
         "message": "ZIP ini berisi lebih banyak file daripada yang dapat diindeks alat ini.",
-        "fix": "Minta ekspor yang lebih kecil: Pusat Akun Meta › Buat ekspor › Pilih profil Anda › Ekspor ke perangkat › Hanya \"Pengikut dan mengikuti\" › Sepanjang waktu › Format: JSON."
+        "fix": "Minta file yang lebih kecil dari Instagram: Ekspor informasi Anda › Buat ekspor › Instagram › Ekspor ke perangkat › Sesuaikan informasi › hanya \"Pengikut dan mengikuti\" › Rentang tanggal: Sepanjang waktu."
       },
       "FILE_TOO_LARGE": {
         "title": "File Terlalu Besar",
         "message": "Browser Anda tidak dapat membuka ekspor ini — terlalu besar untuk perangkat ini.",
-        "fix": "Minta ekspor yang lebih kecil: Pusat Akun Meta › Buat ekspor › Pilih profil Anda › Ekspor ke perangkat › Hanya \"Pengikut dan mengikuti\" › Sepanjang waktu › Format: JSON. Ekspor itu berukuran beberapa MB, bukan ratusan."
+        "fix": "Minta file yang lebih kecil dari Instagram: Ekspor informasi Anda › Buat ekspor › Instagram › Ekspor ke perangkat › Sesuaikan informasi › hanya \"Pengikut dan mengikuti\" › Rentang tanggal: Sepanjang waktu."
       },
       "JSON_PARSE_ERROR": {
         "title": "Format Data Tidak Valid",
@@ -167,30 +155,6 @@
       }
     }
   },
-  "waiting": {
-    "title": "Menunggu Instagram...",
-    "description": "Instagram sedang menyiapkan ekspor data Anda. Sebagian besar tiba lewat email dalam 5–30 menit; akun besar bisa memakan waktu beberapa jam.",
-    "addReminder": "Tambah Pengingat ke Kalender",
-    "reminderHint": "Ingatkan saya untuk cek dalam 2 hari",
-    "calendarTitle": "Cek Email Ekspor Instagram",
-    "calendarDetails": "Cek email untuk ekspor data Instagram dan unggah ke Unfollow Tracker",
-    "haveFile": "Sudah punya file Anda?",
-    "haveFileHint": "Jika Anda sudah mengunduh ekspor ZIP dari email, langsung ke analisis.",
-    "uploadNow": "Unggah Sekarang",
-    "proTip": "Tips Pro: Cek Folder Spam",
-    "proTipHint": "Email Instagram sering masuk ke sana. Cari email dari <b>Meta</b> atau <b>Instagram</b>. Link unduhan kadaluarsa dalam 4 hari.",
-    "skip": "Lewati untuk saat ini"
-  },
-  "loadingTips": {
-    "localProcessing": {
-      "title": "File Anda tidak pernah meninggalkan perangkat ini",
-      "desc": "SafeUnfollow memproses ekspor Anda sepenuhnya di browser dan tidak pernah mengirim filenya ke server."
-    },
-    "revokeAccess": {
-      "title": "Tips privasi singkat",
-      "desc": "Cabut akses data Instagram untuk aplikasi pihak ketiga yang sudah tidak Anda gunakan."
-    }
-  },
   "affiliate": {
     "disclosure": "Tautan afiliasi — kami mungkin mendapat komisi tanpa biaya tambahan bagi Anda.",
     "opensInNewTab": "terbuka di tab baru",
@@ -199,5 +163,33 @@
       "title": "Jaga privasi sisa aktivitas browsing Anda",
       "desc": "Arsip Anda tidak pernah keluar dari tab ini, tetapi penyedia internet Anda masih melihat setiap situs yang Anda buka. VPN menutup celah itu."
     }
+  },
+  "question": {
+    "title": "Sudah meminta file di Instagram?",
+    "confirm": "Sudah, saya menunggu filenya",
+    "notYet": "Belum, tampilkan langkahnya"
+  },
+  "request": {
+    "title": "Instagram sedang menyiapkan file Anda",
+    "titleReturned": "File Anda sudah siap?",
+    "duration": "Biasanya beberapa menit sampai beberapa jam. File tersedia selama 4 hari.",
+    "password": "Instagram meminta kata sandi Anda; kami tidak pernah melihatnya. Tab kosong mungkin terbuka, itu normal.",
+    "findFile": "Di aplikasi File, buka Telusuri › Di iPhone Saya. Chrome menyimpannya di folder Chrome, bukan di Unduhan.",
+    "sendLink": "Kirim tautan ke diri sendiri",
+    "linkCopied": "Tautan disalin",
+    "upload": "Filenya sudah ada: unggah",
+    "showSteps": "Tampilkan langkahnya lagi",
+    "remind": "Ingatkan saya satu jam lagi",
+    "reminderTitle": "Cek apakah file Instagram sudah siap",
+    "reminderDetails": "Ekspor informasi Anda › Unduhan yang tersedia › Unduh. Lalu unggah ZIP di safeunfollow.app",
+    "returnedNote": "Instagram menyimpannya selama 4 hari",
+    "samePlace": "Di tempat yang sama seperti tadi:",
+    "availableDownloads": "Unduhan yang tersedia",
+    "download": "Unduh",
+    "downloadAgain": "Unduh sekali lagi",
+    "saveZip": "Simpan ZIP ke aplikasi File, lalu unggah di sini",
+    "uploadZip": "Unggah ZIP-nya di sini",
+    "uploadReturned": "Unggah file",
+    "findFileToggle": "ZIP tidak ditemukan di iPhone?"
   }
 }

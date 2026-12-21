@@ -3,7 +3,7 @@
  */
 
 import { AnalyticsEvents, parseDurationBucket } from './constants';
-import type { LinkType, ParseOutcome } from './constants';
+import type { LinkType, ParseOutcome, RequestSource } from './constants';
 import { trackBeacon, trackEvent } from './core';
 import { uploadIdField } from './upload-context';
 import { enqueueEvent, flushEvents, trackNavigating } from './queue';
@@ -202,17 +202,6 @@ export const analytics = {
     trackEvent(AnalyticsEvents.CALENDAR_REMINDER_CLICK);
   },
 
-  // Loading Tips (shown during ZIP parsing)
-  // Impressions are batched: three of these land inside the first second of a
-  // parse, and one invocation for the set is as good as three.
-  loadingTipImpression: (tipId: string, index: number, delayMs: number) => {
-    enqueueEvent(AnalyticsEvents.LOADING_TIP_IMPRESSION, {
-      tip_id: tipId,
-      tip_index: index,
-      delay_ms: delayMs,
-    });
-  },
-
   // Affiliate block on /upload
   affiliateBlockClick: (offerId: string) => {
     trackEvent(AnalyticsEvents.AFFILIATE_BLOCK_CLICK, {
@@ -262,6 +251,16 @@ export const analytics = {
       source,
       ...(step === undefined ? {} : { step_id: step }),
     });
+  },
+
+  /** A claim by the reader, not a fact: nothing here can see whether Instagram got the request. */
+  guideRequested: (source: RequestSource) => {
+    trackEvent(AnalyticsEvents.GUIDE_REQUESTED, { source });
+  },
+
+  /** Counts a link that was really shared or copied, never a closed share menu. */
+  uploadLinkSend: (method: 'share' | 'copy') => {
+    trackEvent(AnalyticsEvents.UPLOAD_LINK_SEND, { method });
   },
 
   // Page Views (V10: first-in-session UTM attribution only, Umami built-in handles pageviews)
@@ -412,9 +411,11 @@ export const analytics = {
   // promise is that the export never leaves the browser. Nothing consumed it.
   // The parameter is gone rather than the field, so restoring it cannot be a
   // one-line change inside this function.
+  //
+  // No error message either, and for the same reason no parameter for one: its
+  // text can come from the archive. The event name carries the code.
   uploadErrorByCode: (
     code: import('@/core/types').DiagnosticErrorCode,
-    errorMessage?: string,
     fileSizeMb?: number,
     format?: ExportFormat
   ) => {
@@ -452,7 +453,6 @@ export const analytics = {
     };
     enqueueEvent(eventMap[code], {
       ...uploadIdField(),
-      error_message: errorMessage?.slice(0, 50) ?? '',
       // The size used to reach the database only inside error_message, i18n'd
       // into ten languages and truncated at 50 characters — German writes
       // "1176 MB", Russian "956МБ" in Cyrillic with no space. All 437 records

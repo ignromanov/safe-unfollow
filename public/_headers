@@ -20,12 +20,6 @@ https://:name.:subdomain.workers.dev/*
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-/wizard/step-*
-  Cache-Control: public, max-age=2592000
-# Google chose the step-4 poster as the search thumbnail for the landing pages.
-/wizard/step-*-poster.jpg
-  X-Robots-Tag: noindex
-
 /affiliate/*
   Cache-Control: public, max-age=31536000, immutable
   X-Robots-Tag: noindex

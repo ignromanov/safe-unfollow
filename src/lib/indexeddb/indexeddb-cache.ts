@@ -7,6 +7,7 @@
  * For new code, use indexeddb-service.ts directly.
  */
 
+import { CACHE_CONFIG } from './indexeddb-schema';
 import { indexedDBService } from './indexeddb-service';
 
 interface CachedData {
@@ -26,6 +27,13 @@ class IndexedDBCache {
    * Note: Returns null - new system uses chunked loading
    */
   async get(fileHash: string): Promise<CachedData | null> {
+    // Best-effort sweep so expired and orphaned records do not accumulate forever.
+    try {
+      await indexedDBService.evictExpiredFiles();
+    } catch {
+      /* best-effort */
+    }
+
     // Check if file exists in v2 storage
     const metadata = await indexedDBService.getFileMetadata(fileHash);
 
@@ -44,11 +52,16 @@ class IndexedDBCache {
       return null;
     }
 
-    // Check if cache is still valid (7 days)
+    // Check if cache is still valid (CACHE_CONFIG.FILE_CACHE_DAYS)
     const cacheAge = Date.now() - metadata.lastAccessed;
-    const maxAge = 7 * 24 * 60 * 60 * 1000;
+    const maxAge = CACHE_CONFIG.FILE_CACHE_DAYS * 24 * 60 * 60 * 1000;
 
     if (cacheAge > maxAge) {
+      try {
+        await indexedDBService.clearFile(fileHash);
+      } catch {
+        /* best-effort */
+      }
       return null;
     }
 

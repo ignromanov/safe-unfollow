@@ -53,7 +53,9 @@ export function Component() {
             size="lg"
             onClick={() => {
               sampleLoadTriggeredRef.current = false;
-              loadSampleData();
+              loadSampleData().catch(() => {
+                sampleLoadTriggeredRef.current = false;
+              });
             }}
             className="min-h-11 rounded-2xl px-6 font-bold"
           >

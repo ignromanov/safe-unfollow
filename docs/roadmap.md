@@ -3,7 +3,7 @@ layout: default
 title: "SafeUnfollow Roadmap: Planned Features"
 description: 'What SafeUnfollow does today and what is planned next: comparing two exports over time, more parsed lists, and export options.'
 permalink: /roadmap/
-last_updated: 2026-12-17
+last_updated: 2026-12-21
 ---
 
 # Roadmap
@@ -134,6 +134,11 @@ each third party does and does not receive.
 
 Every version since v1.6.0 is also archived on Zenodo, under the concept DOI
 [10.5281/zenodo.22663615](https://doi.org/10.5281/zenodo.22663615).
+
+### v1.9.2 (December 21, 2026)
+- **One-screen export guide** — Four steps on one screen, the same on the landing page and on the upload page, which now shows a single upload panel without a flash of the old one
+- **Back with your file** — If you said you requested your export, the upload page remembers it in your browser for 4 days and shows a "your file is ready" panel when you return
+- **Privacy** — Text from your archive no longer goes into error events or GitHub issue drafts, and the Privacy Policy names every list the browser reads
 
 ### v1.9.1 (December 17, 2026)
 - **Run your own copy** — The open-source build now works with no keys: on localhost every feature is open, and at any other address it keeps the free limits and links to safeunfollow.app

@@ -116,7 +116,7 @@ describe('routes the site serves as noindex', () => {
   it('ignores a rule on static files, which are not routes', () => {
     // No route's URL carries an extension, so this pattern can match no page. The control rule
     // proves the file rule was skipped, not that the whole list was.
-    const routes = noindexRoutes([noindex('/wizard/step-*-poster.jpg'), noindex('/results')]);
+    const routes = noindexRoutes([noindex('/images/*.jpg'), noindex('/results')]);
     expect([...routes.exact]).toEqual(['/results']);
     expect(routes.prefixes).toEqual([]);
   });

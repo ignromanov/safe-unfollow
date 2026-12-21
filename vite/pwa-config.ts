@@ -51,7 +51,6 @@ export const pwaConfig: Partial<VitePWAOptions> = {
     globIgnores: [
       '**/sample-data.json',
       '**/assets/**',
-      '**/wizard/**',
       '**/og-image-v3.png',
       '**/og-search-v1.jpg',
     ],

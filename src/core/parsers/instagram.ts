@@ -22,6 +22,7 @@ import { createEmptyParsedAll } from './instagram-validation';
 import { detectRelationshipSkew } from './relationship-skew';
 import {
   classifyZipFailure,
+  describeUnparsableFile,
   describeUnreadableZipEntry,
   openZipArchive,
   type ZipArchive,
@@ -113,7 +114,7 @@ export async function parseInstagramZipFile(file: File): Promise<ParseResult> {
           code: 'TOO_MANY_ENTRIES',
           message: `This ZIP contains ${archive.count.toLocaleString()} files, more than this tool can index (${MAX_ZIP_ENTRIES.toLocaleString()}).`,
           severity: 'error',
-          fix: 'Ask Instagram for a smaller export: Meta Accounts Center › Create export › Select your profile › Export to device › Only "Followers and following" › All time › Format: JSON.',
+          fix: 'Ask Instagram for a smaller file: Export your information › Create export › Instagram › Export to device › Customize information › only "Followers and following" › Date range: All time.',
         },
       ],
       discovery: { format: 'unknown', isInstagramExport: false, files: [] },
@@ -250,7 +251,7 @@ export async function parseInstagramZipFile(file: File): Promise<ParseResult> {
         // the answer.
         warnings.push({
           code: 'JSON_PARSE_ERROR',
-          message: `Failed to parse ${f.name}: ${error instanceof Error ? error.message : 'Invalid JSON'}`,
+          message: describeUnparsableFile(f.name, error),
           severity: required ? 'error' : 'warning',
         });
         return null;

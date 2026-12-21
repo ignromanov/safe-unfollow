@@ -38,17 +38,8 @@ vi.mock('@/components/guide/GuideDialog', () => ({
 }));
 
 vi.mock('@/components/UploadZone', () => ({
-  UploadZone: ({
-    onOpenWizard,
-    onOpenGuide,
-  }: {
-    onOpenWizard: () => void;
-    onOpenGuide: (step: number) => void;
-  }) => (
-    <div>
-      <button onClick={onOpenWizard}>zone</button>
-      <button onClick={() => onOpenGuide(3)}>accordion</button>
-    </div>
+  UploadZone: ({ onOpenWizard }: { onOpenWizard: () => void }) => (
+    <button onClick={onOpenWizard}>zone</button>
   ),
 }));
 
@@ -83,15 +74,6 @@ async function dialogSource() {
 }
 
 describe('UploadPage hands the guide dialog the source the hook derived', () => {
-  it('reports the accordion, and the section it named', async () => {
-    at('/upload');
-
-    await userEvent.click(screen.getByRole('button', { name: 'accordion' }));
-
-    expect(await dialogSource()).toBe('accordion');
-    expect(screen.getByTestId('guide-dialog')).toHaveTextContent('3');
-  });
-
   it('reports the zone', async () => {
     at('/upload');
 
@@ -123,7 +105,7 @@ describe('UploadPage hands the guide dialog the source the hook derived', () => 
 
     expect(await dialogSource()).toBe('error');
     await waitFor(() => expect(rendered.props.length).toBeGreaterThan(0));
-    expect(rendered.props.at(-1)).toMatchObject({ source: 'error', open: true, step: 6 });
+    expect(rendered.props.at(-1)).toMatchObject({ source: 'error', open: true, step: 'dateRange' });
   });
 
   it('never hands the dialog a source the hook does not declare', async () => {

@@ -3,36 +3,23 @@
     "title": "Téléversez votre ZIP Instagram",
     "description": "Voyez qui s'est désabonné. Sans connexion, sans compte.",
     "dropHere": "Déposez votre fichier ZIP Instagram ici",
-    "orBrowse": "Ou appuyez pour parcourir votre stockage local.",
     "processing": "Analyse locale en cours...",
-    "processingHint": "Le traitement de grands ensembles de données (jusqu'à 1M+) peut prendre un moment.",
     "cancelUpload": "Annuler le téléversement",
     "ariaLabel": "Téléverser le fichier ZIP de données Instagram",
-    "jsonShort": "Les deux formats d'export fonctionnent, JSON ou HTML.",
-    "seeGuide": "Voir le guide étape par étape",
     "privacyMicro": "Votre fichier ne quitte jamais votre appareil",
-    "notSureLink": "Pas sûr de quoi envoyer ? Consultez le guide",
-    "processingAria": "Traitement de votre fichier, veuillez patienter...",
-    "tapToSelect": "Appuyez pour sélectionner votre fichier ZIP",
-    "notZipWarning": "Ceci ne semble pas être un fichier .zip"
+    "processingAria": "Traitement de votre fichier, veuillez patienter..."
   },
-  "checklist": {
-    "title": "Liste de vérification",
-    "format": "Format : JSON ou HTML",
-    "includes": "Inclut : « Abonnés et abonnements »",
-    "timeframe": "Période : « Tout »",
-    "fileType": "Type de fichier : .zip"
-  },
-  "errors": {
-    "commonTitle": "Erreur la plus courante",
-    "commonHint": "Si votre exportation affiche 0 abonné, vous n'avez probablement pas sélectionné la catégorie <strong>Abonnés et abonnements</strong>.",
-    "learnFix": "Apprenez comment corriger cela"
+  "panel": {
+    "title": "Vous avez déjà votre ZIP Instagram ?",
+    "note": "Téléversez-le tel quel, sans le décompresser. Nous y trouvons les listes d'abonnés.",
+    "button": "Téléverser le ZIP",
+    "buttonPointer": "Téléverser le ZIP ou le déposer ici",
+    "noFile": "Pas encore de ZIP ? Voir comment l'obtenir"
   },
   "diagnostic": {
     "howToFix": "Comment corriger cela",
     "tryAgain": "Réessayer",
     "showMistakes": "Montrer où je me suis trompé",
-    "reExportJson": "Réexporter en JSON : ouvrir l'étape des paramètres",
     "chooseDifferentFile": "Choisir un autre fichier",
     "actionsLabel": "Actions de récupération",
     "reportIssue": "Signaler ce problème sur GitHub",
@@ -43,37 +30,38 @@
       "NOT_ZIP": {
         "title": "Ce n'est pas un fichier ZIP",
         "message": "Veuillez téléverser l'archive ZIP d'Instagram, pas un dossier ou un autre type de fichier.",
-        "fix": "Choisissez le fichier .zip lui-même. Il se trouve généralement dans Téléchargements et s'appelle quelque chose comme « instagram-nomutilisateur-date.zip ». S'il a été décompressé dans un dossier, revenez au .zip : un fichier .html ou .json isolé de ce dossier ne fonctionnera pas. Si le .zip a disparu, téléchargez-le à nouveau via le lien de l'e-mail de Meta. Le lien est valable 4 jours."
+        "fix": "Choisissez le fichier .zip lui-même. Il se trouve généralement dans Téléchargements et s'appelle quelque chose comme « instagram-nomutilisateur-date.zip ». S'il a été décompressé dans un dossier, revenez au .zip : un fichier .html ou .json isolé de ce dossier ne fonctionnera pas. Si le .zip a disparu, téléchargez-le à nouveau dans Instagram : Exporter vos informations › Téléchargements disponibles › Télécharger. Il y reste 4 jours."
       },
       "HTML_FORMAT": {
         "title": "Nous n'avons pas pu lire cette exportation",
         "message": "Il s’agit d’une exportation HTML, et nous n’avons pas trouvé vos listes d’abonnés à l’intérieur.",
-        "fix": "Demandez à Instagram la même exportation en JSON : Espace Comptes Meta › Créer une exportation › Sélectionnez votre profil › « Exporter vers l'appareil » › Uniquement « Abonnés et abonnements » › « Tout » › Format JSON. C’est la version que nous lisons de la manière la plus fiable."
+        "fix": "Demandez à nouveau l'exportation avec deux changements : Format › JSON et Plage de dates › Depuis le début. Laissez le reste tel quel."
       },
       "NOT_INSTAGRAM_EXPORT": {
         "title": "Pas une exportation Instagram",
         "message": "Ce fichier ZIP ne semble pas être une exportation de données Instagram.",
-        "fix": "Assurez-vous de téléverser le fichier ZIP provenant de « Créer une exportation » dans l’Espace Comptes Meta, et non un fichier ZIP quelconque."
+        "fix": "Téléversez le ZIP créé par Instagram : Exporter vos informations › Téléchargements disponibles › Télécharger.",
+        "fixLarge": "Si Instagram propose plusieurs fichiers à télécharger, téléversez les autres un par un."
       },
       "INCOMPLETE_EXPORT": {
         "title": "Exportation incomplète",
         "message": "L'exportation ne contient pas les données « Abonnés et abonnements ».",
-        "fix": "Redemandez votre exportation depuis Instagram et assurez-vous de sélectionner « Abonnés et abonnements » dans les types de données."
+        "fix": "Demandez à nouveau l'exportation : laissez toutes les informations sélectionnées et réglez Plage de dates sur Depuis le début."
       },
       "NO_DATA_FILES": {
         "title": "Aucune donnée d'abonnés trouvée",
         "message": "Impossible de trouver les fichiers following.json ou followers à l'emplacement attendu.",
-        "fix": "Vérifiez que vous avez sélectionné « Abonnés et abonnements » lors de la demande de vos données, et que vous téléversez le bon fichier ZIP."
+        "fix": "Demandez à nouveau l'exportation : laissez toutes les informations sélectionnées et réglez Plage de dates sur Depuis le début."
       },
       "MISSING_FOLLOWING": {
         "title": "Données d'abonnements manquantes",
         "message": "following.json introuvable — impossible de détecter vos abonnements.",
-        "fix": "Redemandez votre exportation et assurez-vous que « Abonnés et abonnements » est bien sélectionné."
+        "fix": "Demandez à nouveau l'exportation : laissez toutes les informations sélectionnées et réglez Plage de dates sur Depuis le début."
       },
       "MISSING_FOLLOWERS": {
         "title": "Données d'abonnés manquantes",
         "message": "Fichiers followers_*.json introuvables — impossible de détecter vos abonnés.",
-        "fix": "Redemandez votre exportation et assurez-vous que « Abonnés et abonnements » est bien sélectionné."
+        "fix": "Demandez à nouveau l'exportation : laissez toutes les informations sélectionnées et réglez Plage de dates sur Depuis le début."
       },
       "CORRUPTED_ZIP": {
         "title": "Fichier ZIP corrompu",
@@ -83,7 +71,7 @@
       "ZIP_ENCRYPTED": {
         "title": "ZIP protégé par mot de passe",
         "message": "Le fichier ZIP est protégé par un mot de passe, mais les exportations Instagram ne sont pas chiffrées.",
-        "fix": "Il ne s’agit peut-être pas d’une exportation Instagram valide. Demandez-en une nouvelle depuis l’Espace Comptes Meta."
+        "fix": "Il ne s'agit peut-être pas d'une exportation Instagram valide. Demandez-en une nouvelle dans Instagram."
       },
       "EMPTY_FILE": {
         "title": "Fichier vide",
@@ -93,12 +81,12 @@
       "TOO_MANY_ENTRIES": {
         "title": "Trop de fichiers",
         "message": "Cette archive contient plus de fichiers que cet outil ne peut indexer.",
-        "fix": "Demandez une exportation plus petite : Espace Comptes Meta › Créer une exportation › Sélectionnez votre profil › « Exporter vers l'appareil » › Uniquement « Abonnés et abonnements » › « Tout » › Format JSON."
+        "fix": "Demandez à Instagram un fichier plus petit : Exporter vos informations › Créer une exportation › Instagram › Exporter sur mon appareil › Personnaliser les informations › uniquement « Abonnés et abonnements » › Plage de dates : Depuis le début."
       },
       "FILE_TOO_LARGE": {
         "title": "Fichier trop volumineux",
         "message": "Votre navigateur n'a pas pu ouvrir cette exportation : elle est trop volumineuse pour cet appareil.",
-        "fix": "Demandez une exportation plus petite : Espace Comptes Meta › Créer une exportation › Sélectionnez votre profil › « Exporter vers l'appareil » › Uniquement « Abonnés et abonnements » › « Tout » › Format JSON. Cette exportation pèse quelques Mo au lieu de centaines."
+        "fix": "Demandez à Instagram un fichier plus petit : Exporter vos informations › Créer une exportation › Instagram › Exporter sur mon appareil › Personnaliser les informations › uniquement « Abonnés et abonnements » › Plage de dates : Depuis le début."
       },
       "JSON_PARSE_ERROR": {
         "title": "Format de données invalide",
@@ -167,30 +155,6 @@
       }
     }
   },
-  "waiting": {
-    "title": "En attente d'Instagram...",
-    "description": "Instagram prépare votre exportation de données. La plupart arrivent par e-mail en 5 à 30 minutes ; les grands comptes peuvent prendre quelques heures.",
-    "addReminder": "Ajouter un rappel au calendrier",
-    "reminderHint": "Me rappeler de vérifier dans 2 jours",
-    "calendarTitle": "Vérifier l'e-mail d'exportation Instagram",
-    "calendarDetails": "Vérifiez votre e-mail pour l'exportation de données Instagram et téléversez-la sur le Suivi des désabonnements",
-    "haveFile": "Vous avez déjà votre fichier ?",
-    "haveFileHint": "Si vous avez déjà téléchargé l'exportation ZIP depuis votre e-mail, passez directement à l'analyse.",
-    "uploadNow": "Téléverser maintenant",
-    "proTip": "Astuce : Vérifiez votre dossier Spam",
-    "proTipHint": "Les e-mails d'Instagram finissent souvent là. Recherchez les e-mails de <b>Meta</b> ou <b>Instagram</b>. Le lien de téléchargement expire dans 4 jours.",
-    "skip": "Passer pour l'instant"
-  },
-  "loadingTips": {
-    "localProcessing": {
-      "title": "Votre fichier ne quitte jamais cet appareil",
-      "desc": "SafeUnfollow analyse votre export entièrement dans votre navigateur et n'envoie jamais le fichier à un serveur."
-    },
-    "revokeAccess": {
-      "title": "Astuce confidentialité rapide",
-      "desc": "Révoquez l'accès à vos données Instagram pour les apps inutilisées."
-    }
-  },
   "affiliate": {
     "disclosure": "Lien d'affilié — nous pouvons toucher une commission, sans frais pour vous.",
     "opensInNewTab": "s'ouvre dans un nouvel onglet",
@@ -199,5 +163,33 @@
       "title": "Gardez le reste de votre navigation privée",
       "desc": "Votre export ne quitte jamais cet onglet, mais votre fournisseur voit toujours chaque site que vous visitez. Un VPN comble cet écart."
     }
+  },
+  "question": {
+    "title": "Avez-vous demandé le fichier dans Instagram ?",
+    "confirm": "Oui, je l'attends",
+    "notYet": "Pas encore, voir les étapes"
+  },
+  "request": {
+    "title": "Instagram prépare votre fichier",
+    "titleReturned": "Votre fichier est-il prêt ?",
+    "duration": "En général de quelques minutes à quelques heures. Il y reste 4 jours.",
+    "password": "Instagram vous demande votre mot de passe ; nous ne le voyons jamais. Un onglet vide peut s'ouvrir, c'est normal.",
+    "findFile": "Dans Fichiers, ouvrez Explorer › Sur mon iPhone. Chrome le range dans le dossier Chrome, pas dans Téléchargements.",
+    "sendLink": "M'envoyer le lien",
+    "linkCopied": "Lien copié",
+    "upload": "J'ai le fichier, je le téléverse",
+    "showSteps": "Revoir les étapes",
+    "remind": "Me le rappeler dans une heure",
+    "reminderTitle": "Vérifier si le fichier Instagram est prêt",
+    "reminderDetails": "Exporter vos informations › Téléchargements disponibles › Télécharger. Ensuite, téléverser le ZIP sur safeunfollow.app",
+    "returnedNote": "Instagram le garde 4 jours",
+    "samePlace": "Au même endroit qu'avant :",
+    "availableDownloads": "Téléchargements disponibles",
+    "download": "Télécharger",
+    "downloadAgain": "Télécharger à nouveau",
+    "saveZip": "Enregistrez le ZIP dans Fichiers et téléversez-le ici",
+    "uploadZip": "Téléversez le ZIP ici",
+    "uploadReturned": "Téléverser le fichier",
+    "findFileToggle": "ZIP introuvable sur iPhone ?"
   }
 }

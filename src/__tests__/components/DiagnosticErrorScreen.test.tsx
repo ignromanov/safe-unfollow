@@ -41,6 +41,16 @@ describe('DiagnosticErrorScreen', () => {
     vi.clearAllMocks();
   });
 
+  // The screen replaces the uploader in place, and the page keeps its scroll position: a file
+  // picked from a button lower down left the screen's headline above the top of a phone screen.
+  it('brings its own top into view when it appears', () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    const { container } = renderWithRouter(<DiagnosticErrorScreen errorCode="NOT_ZIP" />);
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: 'start' });
+    expect(scrollIntoView.mock.contexts[0]).toBe(container.firstElementChild);
+  });
+
   describe('rendering with different error codes', () => {
     it('should render NOT_ZIP error', () => {
       renderWithRouter(<DiagnosticErrorScreen errorCode="NOT_ZIP" />);
@@ -140,9 +150,7 @@ describe('DiagnosticErrorScreen', () => {
       // diagnostic.howToFix translation
       expect(screen.getByText(uploadEN.diagnostic.howToFix)).toBeInTheDocument();
       // Fix instructions for NOT_ZIP
-      expect(
-        screen.getByText(/If the .zip is gone, download it again from the link in Meta.s email/)
-      ).toBeInTheDocument();
+      expect(screen.getByText(uploadEN.diagnostic.errors.NOT_ZIP.fix)).toBeInTheDocument();
     });
   });
 
@@ -174,7 +182,7 @@ describe('DiagnosticErrorScreen', () => {
 
       // diagnostic.showMistakes translation
       const showMistakesLink = screen.getByRole('link', { name: uploadEN.diagnostic.showMistakes });
-      expect(showMistakesLink).toHaveAttribute('href', expect.stringContaining('/upload?step=4'));
+      expect(showMistakesLink).toHaveAttribute('href', '/upload?guide=1');
 
       fireEvent.click(showMistakesLink);
       expect(analytics.diagnosticErrorHelp).toHaveBeenCalledWith('NOT_ZIP');
@@ -188,74 +196,72 @@ describe('DiagnosticErrorScreen', () => {
   });
 
   describe('action hierarchy', () => {
-    it('leads a recoverable failure with the wizard, as a real link', () => {
+    const show = (errorCode: DiagnosticErrorCode, path = '/upload') =>
       renderWithRouter(
         <DiagnosticErrorScreen
-          errorCode="HTML_FORMAT"
-          onTryAgain={mockOnTryAgain}
-          onOpenWizard={mockOnOpenWizard}
-        />
-      );
-
-      const actions = screen.getByRole('group', { name: /actions/i });
-      const primary = within(actions).getByRole('link');
-
-      expect(primary).toHaveAccessibleName(/re-export as json/i);
-      expect(primary).toHaveAttribute('href', expect.stringContaining('/upload?step=6'));
-    });
-
-    it('offers a different file as the secondary, never as a retry', () => {
-      renderWithRouter(
-        <DiagnosticErrorScreen
-          errorCode="HTML_FORMAT"
-          onTryAgain={mockOnTryAgain}
-          onOpenWizard={mockOnOpenWizard}
-        />
-      );
-
-      expect(screen.getByRole('button', { name: /choose a different file/i })).toBeInTheDocument();
-      expect(screen.queryByText(/try again/i)).not.toBeInTheDocument();
-    });
-
-    it('keeps retry as the primary where the failure is genuinely transient', () => {
-      renderWithRouter(
-        <DiagnosticErrorScreen
-          errorCode="WORKER_CRASHED"
-          onTryAgain={mockOnTryAgain}
-          onOpenWizard={mockOnOpenWizard}
-        />
-      );
-
-      // The wizard control is the secondary here — a real link, not a button —
-      // and retry keeps the primary, filled style.
-      const actions = screen.getByRole('group', { name: /actions/i });
-      const secondary = within(actions).getByRole('link', {
-        name: uploadEN.diagnostic.showMistakes,
-      });
-
-      expect(secondary).toHaveAttribute('href', expect.stringContaining('/upload?step=6'));
-      expect(within(actions).getByRole('button', { name: /try again/i })).toBeInTheDocument();
-    });
-  });
-
-  describe('locale-prefixed navigation', () => {
-    it('carries the locale prefix into the primary action link', () => {
-      // Every href assertion above renders at initialEntries: ['/'] (the
-      // renderWithRouter default), so none of them exercise the prefix a
-      // real locale route adds.
-      renderWithRouter(
-        <DiagnosticErrorScreen
-          errorCode="HTML_FORMAT"
+          errorCode={errorCode}
           onTryAgain={mockOnTryAgain}
           onOpenWizard={mockOnOpenWizard}
         />,
-        { initialEntries: ['/ar/upload'] }
+        { initialEntries: [path] }
       );
 
-      const actions = screen.getByRole('group', { name: /actions/i });
-      const primary = within(actions).getByRole('link');
+    it('puts the guide link second to the retry', () => {
+      show('WORKER_CRASHED');
 
-      expect(primary).toHaveAttribute('href', '/ar/upload?step=6');
+      const actions = screen.getByRole('group', { name: uploadEN.diagnostic.actionsLabel });
+      const link = within(actions).getByRole('link', { name: uploadEN.diagnostic.showMistakes });
+      expect(link).toHaveAttribute('href', '/upload?guide=1');
+      expect(link).not.toHaveClass('bg-primary');
+      expect(
+        within(actions).getByRole('button', { name: uploadEN.diagnostic.tryAgain })
+      ).toHaveClass('bg-primary');
+    });
+
+    it.each([
+      ['FILE_TOO_LARGE', uploadEN.diagnostic.tryAgain],
+      ['TOO_MANY_ENTRIES', uploadEN.diagnostic.tryAgain],
+      ['HTML_FORMAT', uploadEN.diagnostic.chooseDifferentFile],
+    ] as const)('%s: no guide link, and "%s" is the main action', (code, label) => {
+      show(code);
+
+      const actions = screen.getByRole('group', { name: uploadEN.diagnostic.actionsLabel });
+      expect(within(actions).queryByRole('link')).toBeNull();
+      expect(within(actions).getByRole('button', { name: label })).toHaveClass('bg-primary');
+    });
+
+    it('never calls it a retry when the same file cannot work', () => {
+      show('HTML_FORMAT');
+      expect(screen.queryByText(uploadEN.diagnostic.tryAgain)).not.toBeInTheDocument();
+    });
+
+    it('carries the locale prefix into the guide link', () => {
+      show('MISSING_FOLLOWERS', '/ar/upload');
+      expect(screen.getByRole('link', { name: uploadEN.diagnostic.showMistakes })).toHaveAttribute(
+        'href',
+        '/ar/upload?step=dateRange'
+      );
+    });
+  });
+
+  describe('a big file that is not an export may be one part of a split one', () => {
+    const { fixLarge } = uploadEN.diagnostic.errors.NOT_INSTAGRAM_EXPORT;
+    const GB = 1024 ** 3;
+
+    it.each([
+      [GB + 1, true],
+      [GB, false],
+      [undefined, false],
+    ])('%s bytes: says so is %s', (size, shown) => {
+      renderWithRouter(
+        <DiagnosticErrorScreen errorCode="NOT_INSTAGRAM_EXPORT" fileSizeBytes={size} />
+      );
+      expect(screen.queryByText(fixLarge) !== null).toBe(shown);
+    });
+
+    it('says nothing about parts when the failure is another one', () => {
+      renderWithRouter(<DiagnosticErrorScreen errorCode="CORRUPTED_ZIP" fileSizeBytes={GB + 1} />);
+      expect(screen.queryByText(fixLarge)).toBeNull();
     });
   });
 
@@ -263,8 +269,8 @@ describe('DiagnosticErrorScreen', () => {
     // useGuideDialog pops that entry when the reader closes the guide, and it
     // can only know to do so if the pusher says the push stayed on this page.
     // No handler of ours runs on the way — the anchor navigates by itself.
-    const code: DiagnosticErrorCode = 'HTML_FORMAT';
-    const href = guideHrefForError('', code);
+    const code: DiagnosticErrorCode = 'NOT_INSTAGRAM_EXPORT';
+    const href = guideHrefForError('', code)!;
     const entryState = () => screen.getByTestId('entry-state').textContent;
 
     it('marks it as a same-path push when the guide opens on this very page', () => {
@@ -276,7 +282,7 @@ describe('DiagnosticErrorScreen', () => {
         { initialEntries: [href.split('?')[0]] }
       );
 
-      fireEvent.click(screen.getByRole('link', { name: uploadEN.diagnostic.reExportJson }));
+      fireEvent.click(screen.getByRole('link', { name: uploadEN.diagnostic.showMistakes }));
 
       expect(entryState()).toBe(JSON.stringify({ ...SAME_PATH_PUSH, source: 'error' }));
     });
@@ -300,7 +306,7 @@ describe('DiagnosticErrorScreen', () => {
         { initialEntries: ['/results'] }
       );
 
-      fireEvent.click(screen.getByRole('link', { name: uploadEN.diagnostic.reExportJson }));
+      fireEvent.click(screen.getByRole('link', { name: uploadEN.diagnostic.showMistakes }));
 
       expect(entryState()).toBe(JSON.stringify({ source: 'error' }));
       expect(entryState()).not.toContain('pushedOntoSamePath');
@@ -320,7 +326,7 @@ describe('DiagnosticErrorScreen', () => {
         { initialEntries: [`/${lang}${href.split('?')[0]}`] }
       );
 
-      fireEvent.click(screen.getByRole('link', { name: uploadEN.diagnostic.reExportJson }));
+      fireEvent.click(screen.getByRole('link', { name: uploadEN.diagnostic.showMistakes }));
 
       expect(entryState()).toBe(JSON.stringify({ ...SAME_PATH_PUSH, source: 'error' }));
     });

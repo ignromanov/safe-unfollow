@@ -142,8 +142,8 @@ const CLAIM_KEYS: readonly ClaimKey[] = [
     ns: 'faq',
     path: ['items', 'downloadTime', 'answer'],
     why: 'the speed claim GH#82 names: rewritten in English, stale in five locales for two commits',
-    reviewed: '2026-11-09',
-    en: 'Meta usually emails your data within 5-30 minutes, and larger accounts or busy periods can take a few hours. Once you have the ZIP, SafeUnfollow reads it in your own browser rather than on a server, so there is no queue.',
+    reviewed: '2026-12-20',
+    en: "Usually a few minutes to a few hours. The file appears in Instagram under Export your information › Available downloads and stays there for 4 days. An email comes too, but you don't need to wait for it. Once you have the ZIP, SafeUnfollow reads it in your own browser rather than on a server, so there is no queue.",
   },
   {
     ns: 'faq',
@@ -156,8 +156,8 @@ const CLAIM_KEYS: readonly ClaimKey[] = [
     ns: 'faq',
     path: ['items', 'htmlExport', 'answer'],
     why: 'the format claim #152 reversed — `formatWarning` survived this reversal in ten locales (GH#88)',
-    reviewed: '2026-11-09',
-    en: 'No. SafeUnfollow reads HTML exports as well as JSON. The guide still recommends JSON because it is the format we read most reliably. Select the ZIP you already have.',
+    reviewed: '2026-12-20',
+    en: 'No. SafeUnfollow reads HTML exports as well as JSON, and HTML is what Instagram picks unless you change it. Select the ZIP you already have.',
   },
   {
     ns: 'hero',
@@ -165,13 +165,6 @@ const CLAIM_KEYS: readonly ClaimKey[] = [
     why: 'the first claim any visitor reads, and the one the SERP snippet borrows',
     reviewed: '2026-09-15',
     en: 'Find out who unfollowed you on Instagram. Free, no login required. Upload your ZIP file, analyze locally. 100% Private.',
-  },
-  {
-    ns: 'upload',
-    path: ['loadingTips', 'localProcessing', 'desc'],
-    why: 'asserts the file is never sent to a server, on the screen where the export is handed over',
-    reviewed: '2026-11-09',
-    en: 'SafeUnfollow parses your export entirely in your browser and never sends the file to a server.',
   },
   {
     ns: 'wizard',

@@ -112,7 +112,7 @@ describe('event queue', () => {
 
   it('records the path at enqueue time, not at flush time', () => {
     window.history.pushState({}, '', '/upload');
-    enqueueEvent(AnalyticsEvents.LOADING_TIP_IMPRESSION, { tip_id: 'nordvpn' });
+    enqueueEvent(AnalyticsEvents.THEME_TOGGLE, { mode: 'dark' });
     window.history.pushState({}, '', '/results');
 
     flushEvents();

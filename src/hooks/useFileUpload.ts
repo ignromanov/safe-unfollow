@@ -4,6 +4,7 @@ import type { FileDiscovery, ParseWarning } from '@/core/types';
 import { analytics } from '@/lib/analytics';
 import type { ParseOutcome } from '@/lib/analytics';
 import { extractErrorCode } from '@/lib/error-classifier';
+import { forgetRequest } from '@/lib/export-request';
 import { isValidZipFile } from '@/lib/file-validation';
 import { dbCache, generateFileHash } from '@/lib/indexeddb/indexeddb-cache';
 import { indexedDBService } from '@/lib/indexeddb/indexeddb-service';
@@ -287,6 +288,7 @@ export function useFileUpload() {
             analytics.fileUploadSuccess(cachedData.metadata.accountCount, true)
           );
 
+          forgetRequest();
           outcome = 'cached';
           return;
         }
@@ -391,6 +393,8 @@ export function useFileUpload() {
           )
         );
 
+        forgetRequest();
+
         // Track return upload (user uploading new data)
         await trackReturnUploadIfApplicable(resultFileHash);
 
@@ -398,9 +402,7 @@ export function useFileUpload() {
       } catch (err) {
         // Track cancelled uploads but don't show error
         if (abortControllerRef.current?.signal.aborted) {
-          withUpload(uploadId, () =>
-            analytics.uploadErrorByCode('UPLOAD_CANCELLED', undefined, fileSizeMb)
-          );
+          withUpload(uploadId, () => analytics.uploadErrorByCode('UPLOAD_CANCELLED', fileSizeMb));
           outcome = 'cancelled';
           return;
         }
@@ -415,7 +417,7 @@ export function useFileUpload() {
         const discovery = (err as { discovery?: FileDiscovery }).discovery;
 
         withUpload(uploadId, () =>
-          analytics.uploadErrorByCode(errorCode, errorMessage, fileSizeMb, discovery?.format)
+          analytics.uploadErrorByCode(errorCode, fileSizeMb, discovery?.format)
         );
 
         setUploadInfo({

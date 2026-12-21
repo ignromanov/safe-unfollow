@@ -4,6 +4,7 @@ import { PrefixedLink } from '@/components/PrefixedLink';
 import { AppState } from '@/core/types';
 import resultsEN from '@/locales/en/results.json';
 import { useAppStore } from '@/lib/store';
+import { hasRequest, rememberRequest, setAsked, wasAsked } from '@/lib/export-request';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { StrictMode } from 'react';
@@ -483,6 +484,22 @@ describe('Layout', () => {
       expect(mockHandleClearData).toHaveBeenCalledTimes(1);
       expect(screen.getByText(`activeScreen: ${AppState.RESULTS}`)).toBeInTheDocument();
     });
+
+    it.each([true, false])(
+      'forgets the export request on Clear, also when the delete fails (deleted: %s)',
+      async deleted => {
+        rememberRequest();
+        setAsked(true);
+        mockHandleClearData.mockResolvedValueOnce(deleted);
+        const { userEvent } = await import('@testing-library/user-event');
+        renderLayout('/results');
+
+        await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
+
+        expect(hasRequest()).toBe(false);
+        expect(wasAsked()).toBe(false);
+      }
+    );
 
     it('should call handleClearData and navigate to /upload when Clear is clicked', async () => {
       mockHandleClearData.mockResolvedValueOnce(true);

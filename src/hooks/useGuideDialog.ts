@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, type Location } from 'react-router-dom';
 
-import { GUIDE_STEPS } from '@/config/wizard-steps';
+import { parseGuideStep, type ExportStepKey } from '@/config/export-steps';
 
 /**
  * Where the reader came from. Not in the URL — it describes the gesture, not
@@ -10,10 +10,10 @@ import { GUIDE_STEPS } from '@/config/wizard-steps';
  * A runtime list with the type derived from it, rather than a union with a
  * second copy of its members written out for the guard below. `source` is a
  * categorical column in the analytics database, so a member set that can drift
- * from its own guard does not fail — it silently grows a fifth arm on a
- * four-arm breakdown. Adding a source here binds the guard the same day.
+ * from its own guard does not fail — it silently grows an arm nobody declared.
+ * Adding a source here binds the guard the same day.
  */
-export const GUIDE_SOURCES = ['accordion', 'error', 'zone', 'url'] as const;
+export const GUIDE_SOURCES = ['error', 'zone', 'url', 'question', 'waiting'] as const;
 
 export type GuideSource = (typeof GUIDE_SOURCES)[number];
 
@@ -106,21 +106,13 @@ function stateWithoutSource(state: unknown): unknown {
 
 export interface GuideDialogState {
   isOpen: boolean;
-  /** The section the URL claims, or null for "open, with no claim to a section". */
-  step: number | null;
+  /** The step the URL asks for, or null for the guide with no step marked. */
+  step: ExportStepKey | null;
   source: GuideSource;
-  open: (source: GuideSource, step?: number) => void;
-  goToStep: (step: number) => void;
+  /** An old `?step=8` link: the dialog stays shut and the page shows the waiting block. */
+  isWaitingLink: boolean;
+  open: (source: GuideSource) => void;
   close: () => void;
-}
-
-const FIRST_STEP = 1;
-const LAST_STEP = GUIDE_STEPS.length;
-
-function parseStep(raw: string | null): number | null {
-  if (raw === null) return null;
-  const step = Number(raw);
-  return Number.isInteger(step) && step >= FIRST_STEP && step <= LAST_STEP ? step : null;
 }
 
 /**
@@ -141,8 +133,8 @@ function parseStep(raw: string | null): number | null {
  * history keeps `history.state` across a full reload (confirmed against
  * `createBrowserHistory`'s own init path, which reads `window.history.state`
  * back on load), so a `source` written into router state would survive an F5
- * the same way `isOpen`/`step` do — making an accordion-opened dialog report
- * `'accordion'` again after a reload where nothing was clicked, breaking the
+ * the same way `isOpen`/`step` do — making a button-opened dialog report
+ * `'zone'` again after a reload where nothing was clicked, breaking the
  * "not restorable" guarantee this paragraph states. Keeping `source` as
  * ephemeral component state, read only where `location.state` names nothing
  * itself, is what keeps that guarantee true for the `open()` path while still
@@ -154,10 +146,9 @@ function parseStep(raw: string | null): number | null {
  * the entry is rewritten, once, without it (`consume the anchor's mark`
  * below). A reload of that same entry then finds nothing to restore and
  * reports `'url'`, which is the honest answer — the gesture happened in a
- * previous page life. Without it the four `source` values are not counted
- * under one rule: `'error'` would count arrivals on an entry while
- * `'accordion'`, `'zone'` and `'url'` count gestures, and no column in the
- * data would show the difference.
+ * previous page life. Without it the `source` values are not counted under
+ * one rule: `'error'` would count arrivals on an entry while the others count
+ * gestures, and no column in the data would show the difference.
  *
  * Query, not path: `vite-react-ssg` prerenders paths. `?step=N` creates no
  * page, needs no canonical tag and adds nothing to the prerendered files —
@@ -216,9 +207,11 @@ export function useGuideDialog(): GuideDialogState {
   const poppedFromRef = useRef<Location | null>(null);
 
   const params = useMemo(() => new URLSearchParams(location.search), [location.search]);
-  const hasStepParam = params.has('step');
-  const isOpen = hasStepParam || params.get('guide') === '1';
-  const step = parseStep(params.get('step'));
+  const rawStep = params.get('step');
+  const target = rawStep === null ? null : parseGuideStep(rawStep);
+  const isWaitingLink = target?.kind === 'waiting';
+  const isOpen = target === null ? params.get('guide') === '1' : !isWaitingLink;
+  const step = target?.kind === 'step' ? target.step : null;
 
   // `isOpen` as of the last render, for detecting the true "was open, now is
   // not" transition below — see pushedRef's reset for why a plain `!isOpen`
@@ -230,9 +223,8 @@ export function useGuideDialog(): GuideDialogState {
       const next = new URLSearchParams(location.search);
       mutate(next);
       const search = next.toString();
-      // Carry the entry's state across. goToStep replaces, and a replace that
-      // dropped it would erase a SAME_PATH_PUSH mark: the reader picks a
-      // section in the rail, and close() quietly reverts to replacing.
+      // Carry the entry's state across: what another pusher wrote on this
+      // entry is not ours to erase.
       navigate(`${location.pathname}${search ? `?${search}` : ''}`, {
         replace,
         state: location.state,
@@ -242,7 +234,7 @@ export function useGuideDialog(): GuideDialogState {
   );
 
   const open = useCallback(
-    (nextSource: GuideSource, target?: number) => {
+    (nextSource: GuideSource) => {
       setSource(nextSource);
       // Push exactly once, on opening. Back is how a modal is dismissed on
       // Android; with replace here the hardware Back would leave the site
@@ -250,27 +242,9 @@ export function useGuideDialog(): GuideDialogState {
       // closes the dialog and the second leaves the page.
       pushedRef.current = true;
       navigateWith(next => {
-        if (target === undefined) {
-          next.delete('step');
-          next.set('guide', '1');
-        } else {
-          next.delete('guide');
-          next.set('step', String(target));
-        }
+        next.delete('step');
+        next.set('guide', '1');
       }, false);
-    },
-    [navigateWith]
-  );
-
-  const goToStep = useCallback(
-    (target: number) => {
-      // Replace: one scroll holding every section would otherwise leave a
-      // history entry per section between the reader and the page they came
-      // from.
-      navigateWith(next => {
-        next.delete('guide');
-        next.set('step', String(target));
-      }, true);
     },
     [navigateWith]
   );
@@ -319,9 +293,9 @@ export function useGuideDialog(): GuideDialogState {
   // pushedRef is the only thing that tells the source below to trust `source`
   // state over whatever the entry carries — and a hardware or browser Back
   // never runs close(), the only place that used to clear it. Without this,
-  // open('accordion') followed by a Back left pushedRef.current true for the
+  // open('zone') followed by a Back left pushedRef.current true for the
   // life of the mount, so a later arrival on an anchor that names 'error' in
-  // location.state was shadowed by the stale 'accordion' — a real defect
+  // location.state was shadowed by the stale 'zone' — a real defect
   // (reproduced and fixed in this branch), not a hypothetical one, because it
   // fails to a plausible value rather than a broken one.
   //
@@ -403,8 +377,8 @@ export function useGuideDialog(): GuideDialogState {
     isOpen,
     step,
     source: isOpen ? effectiveSource : 'url',
+    isWaitingLink,
     open,
-    goToStep,
     close,
   };
 }

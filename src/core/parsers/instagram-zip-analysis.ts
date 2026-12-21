@@ -221,7 +221,7 @@ export function createCriticalError(analysis: ZipAnalysis): ParseWarning {
       code: 'NOT_INSTAGRAM_EXPORT',
       message: "This doesn't appear to be an Instagram data export.",
       severity: 'error',
-      fix: `Found folders: ${analysis.topLevelFolders.join(', ') || 'none'}. Make sure you're uploading the ZIP file from "Create export" in Meta Accounts Center, not a random ZIP file.`,
+      fix: `Found folders: ${analysis.topLevelFolders.join(', ') || 'none'}. Upload the ZIP that Instagram made: Export your information › Available downloads › Download.`,
     };
   }
 
@@ -233,7 +233,7 @@ export function createCriticalError(analysis: ZipAnalysis): ParseWarning {
       code: 'HTML_FORMAT',
       message: "This is an HTML export, and we couldn't find your follower lists inside it.",
       severity: 'error',
-      fix: 'Ask Instagram for the same export in JSON: Meta Accounts Center › Create export › Select your profile › Export to device › Only "Followers and following" › All time › Format: JSON. That version is the one we read most reliably.',
+      fix: 'Request the export again with two changes: Format › JSON and Date range › All time. Leave the rest as it is.',
     };
   }
 
@@ -242,7 +242,7 @@ export function createCriticalError(analysis: ZipAnalysis): ParseWarning {
       code: 'INCOMPLETE_EXPORT',
       message: 'The export is missing the followers_and_following folder.',
       severity: 'error',
-      fix: 'Re-request your data and make sure to select "Followers and following" option in the data types.',
+      fix: 'Request the export again: leave all information selected and set Date range to All time.',
     };
   }
 

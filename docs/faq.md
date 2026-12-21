@@ -3,7 +3,7 @@ layout: default
 title: "SafeUnfollow FAQ: Free Instagram Unfollow Tracker, No Login"
 description: 'Answers to common questions about SafeUnfollow, the Instagram unfollow tracker: how it works without login, why it''s free, and how your data stays private.'
 permalink: /faq/
-last_updated: 2026-12-01
+last_updated: 2026-12-20
 ---
 
 {% include faq-page-schema.html %}
@@ -34,12 +34,12 @@ SafeUnfollow is the web app at safeunfollow.app. SafeUnfollow.app is not affilia
 
 ### Why are some accounts missing?
 Instagram may split followers into multiple files (`followers_1.json`, `followers_2.json`, etc.). The app automatically merges these files when found. If your archive structure is unusual, ensure you:
-- Chose JSON format when downloading (HTML is read too, but JSON most reliably)
-- Chose only the "Followers and Following" section
-- Downloaded "All time" data range
+- Set Date range to "All time" (Instagram picks "Last year", and older followers are left out)
+- Left all information selected
+- Uploaded every file, if Instagram gave you more than one
 
 ### What file formats are supported?
-- **Input**: Instagram Data Download ZIP files (JSON or HTML; JSON is what the guide recommends)
+- **Input**: Instagram Data Download ZIP files (JSON or HTML)
 - **Output**: A free sample of the first 10 accounts in the format you choose, then Pro for the full list as a readable report, CSV or JSON. Pro is a one-time payment for 30 days or a year, with the price shown in your currency before you pay
 
 ## Technical
@@ -82,7 +82,7 @@ Instagram doesn't provide unfollow tracking features. SafeUnfollow fills that ga
 
 ### The app shows "No data found" - what should I do?
 1. **The format is not the cause.** Both JSON and HTML exports have been read since August 2026 — upload the file you already have rather than requesting a new one.
-2. Check that you selected the "Followers and following" section
+2. Request the export again: leave all information selected and set Date range to "All time"
 3. Verify the ZIP contains a `connections/followers_and_following/` folder, holding either `following.json` or `following.html`
 4. Try the "Load sample" button to test the app functionality
 

@@ -4,6 +4,9 @@ import {
   parseFollowersJson,
   parseInstagramZipFile,
 } from '@/core/parsers/instagram';
+import { parseFollowingPayload } from '@/core/parsers/instagram-following';
+import { parseFollowersFromZip } from '@/core/parsers/instagram-followers';
+import type { ZipArchive } from '@/core/parsers/zip-archive';
 import type { InstagramExportEntry } from '@/core/types';
 import {
   ARRAY_NO_USERNAME_FIELD,
@@ -1098,6 +1101,42 @@ describe('Instagram Parser', () => {
       const result = await parseInstagramZipFile(new File([''], 'export.zip'));
 
       expect(result.truncatedRelationshipFile).toBe('not-applicable');
+    });
+  });
+
+  describe('unreadable-entry denominator reports raw entry count (GH#42)', () => {
+    it('parseFollowingPayload counts duplicates in the raw denominator', () => {
+      const result = parseFollowingPayload({
+        path: 'connections/followers_and_following/following.json',
+        data: [makeEntry('alice'), makeEntry('alice'), makeEntry('bob'), { media_list_data: [] }],
+      });
+
+      const warning = result.warnings.find(w => w.code === 'UNRESOLVED_ENTRIES_FOLLOWING');
+      expect(warning?.message).toContain('1 record of 4 could not be read');
+    });
+
+    it('parseFollowersFromZip counts cross-shard duplicates in the raw denominator', async () => {
+      const shard1 = JSON.stringify([makeEntry('alice'), makeEntry('bob')]);
+      const shard2 = JSON.stringify([makeEntry('alice'), { media_list_data: [] }]);
+      const archive: ZipArchive = {
+        entryNames: [
+          'connections/followers_and_following/followers_1.json',
+          'connections/followers_and_following/followers_2.json',
+        ],
+        find(pattern: RegExp) {
+          return this.entryNames
+            .filter(name => pattern.test(name))
+            .map(name => ({
+              name,
+              text: async () => (name.endsWith('followers_1.json') ? shard1 : shard2),
+            }));
+        },
+        close: async () => {},
+      };
+
+      const result = await parseFollowersFromZip(archive, ['connections/followers_and_following']);
+      const warning = result.warnings.find(w => w.code === 'UNRESOLVED_ENTRIES_FOLLOWERS');
+      expect(warning?.message).toContain('1 record of 4 could not be read');
     });
   });
 });

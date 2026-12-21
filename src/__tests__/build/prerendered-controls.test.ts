@@ -49,9 +49,9 @@ const ACTIONS: Record<string, string> = {
  */
 const KNOWN_DEAD: Record<string, string> = {
   'Back to Home': 'PrivacyPolicy / Terms — onBack prop',
-  'See the step-by-step guide': 'UploadZone — onOpenWizard prop',
-  'Not sure what to upload? See the guide': 'UploadZone — onOpenWizard prop',
-  'Learn how to fix': 'UploadZone — onOpenWizard prop',
+  'No ZIP yet? See how to get it': 'UploadPanel — onOpenGuide prop, opens the guide dialog',
+  // Prerendered behind the head-script gate, shown to a returner before hydration.
+  'Show the steps again': 'UploadPanel — onShowSteps prop, opens the guide dialog',
 };
 
 const ALLOWED = { ...ACTIONS, ...KNOWN_DEAD };

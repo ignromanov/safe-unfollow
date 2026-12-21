@@ -1,87 +1,45 @@
 {
-  "header": {
-    "stepOf": "Schritt {{current}} von {{total}}",
-    "stepNavigation": "Schrittnavigation",
-    "stepLabel": "Schritt {{step}}"
-  },
-  "calendar": {
-    "addReminder": "Erinnerung zum Kalender hinzufügen",
-    "title": "Instagram Export-E-Mail prüfen",
-    "details": "Prüfe deine E-Mail für den Instagram-Datenexport und lade ihn bei Unfollow Tracker auf safeunfollow.app hoch"
-  },
-  "buttons": {
-    "close": "Anleitung schließen",
-    "trySample": "Mit Beispieldaten ausprobieren",
-    "uploadFile": "Meine Datei hochladen"
-  },
-  "format": {
-    "warning": "KRITISCHER SCHRITT"
-  },
   "entry": {
     "title": "Frag zuerst Instagram nach deiner Datei.",
     "timeCost": {
       "ours": "Das Anfragen dauert etwa 2 Minuten.",
-      "theirs": "Instagram schickt die Datei dann per E-Mail — das Warten liegt bei ihnen, nicht bei uns."
+      "theirs": "Danach bereitet Instagram die Datei vor. Sie erscheint an derselben Stelle, meist innerhalb weniger Stunden."
     },
-    "cta": "Kontenübersicht öffnen",
     "trust": {
-      "noLogin": "Keine Anmeldung. Kein Passwort. Nichts zu verbinden.",
+      "noLogin": "Nach deinem Login oder Passwort fragen wir nie. Nichts zu verbinden.",
       "local": "SafeUnfollow liest deinen Export in diesem Browser und schickt die Datei nie an einen Server."
-    },
-    "recipe": {
-      "title": "Was du im Instagram-Dialog auswählen musst",
-      "rows": {
-        "destination": "Zu Gerät exportieren",
-        "range": "Gesamter Zeitraum",
-        "format": "JSON oder HTML",
-        "quality": "Beliebige Medienqualität",
-        "content": "Follower und Gefolgte"
-      }
-    },
-    "accordion": {
-      "trigger": "Schritt-für-Schritt-Anleitung — {{count}} Schritte"
     }
   },
-  "steps": {
-    "1": {
-      "title": "Instagram Export-Seite öffnen",
-      "description": "Klicke auf den Button, um die Meta-Kontenübersicht zu öffnen. Klicke dann auf \"Export erstellen\".",
-      "alt": "Das Dialogfenster \"Deine Informationen exportieren\" in der Kontenübersicht mit der blauen Schaltfläche \"Export erstellen\"."
+  "guide": {
+    "title": "Finde heraus, wer dir entfolgt ist",
+    "lead": "Etwa 2 Minuten. Nach deinem Passwort fragen wir nie.",
+    "steps": {
+      "openExport": {
+        "web": "Öffne die Meta-Seite › Deine Informationen exportieren"
+      },
+      "createExport": "Export erstellen › Instagram › Zu Gerät exportieren",
+      "startExport": "Export starten"
     },
-    "2": {
-      "title": "Wähle dein Instagram-Profil",
-      "description": "Wähle dein Instagram-Konto aus der Liste der verbundenen Profile.",
-      "alt": "Der Export-Bildschirm von Instagram mit der Liste der verbundenen Profile."
+    "dateRange": {
+      "label": "Datumsbereich",
+      "from": "Letztes Jahr",
+      "to": "Gesamter Zeitraum",
+      "rest": "Ändere nur das. Den Rest lässt du so."
     },
-    "3": {
-      "title": "Wähle \"Zu Gerät exportieren\"",
-      "description": "Wähle den direkten Export auf dein Gerät für maximale Privatsphäre. Deine Daten bleiben bei dir.",
-      "alt": "Der Bildschirm für das Ziel mit ausgewähltem \"Zu Gerät exportieren\"."
+    "screenshot": "Mach einen Screenshot: In Instagram siehst du das nicht",
+    "privacy": "Das Archiv wird nur in deinem Browser gelesen. Wir brauchen daraus die Followerlisten; deine Nachrichten und Fotos öffnen wir nicht.",
+    "openInstagram": "Instagram öffnen",
+    "openMeta": "Meta-Seite öffnen",
+    "openInBrowser": "Keine App? Im Browser",
+    "alreadyRequested": "Schon angefordert",
+    "path": {
+      "profile": "Profil",
+      "account": "Meta-Konto",
+      "accountAlt": "oder Kontenübersicht",
+      "info": "Deine Informationen und Berechtigungen",
+      "export": "Deine Informationen exportieren"
     },
-    "4": {
-      "title": "Wähle nur \"Follower und Gefolgte\"",
-      "description": "Klicke auf \"Anpassen\" › Alles abwählen › NUR \"Follower und Gefolgte\" auswählen. Das hält deine Datei klein und schnell.",
-      "alt": "Das Fenster \"Anpassen\", in dem nur \"Follower und Gefolgte\" angehakt ist."
-    },
-    "5": {
-      "title": "Setze den Zeitraum auf \"Gesamter Zeitraum\"",
-      "description": "Klicke auf \"Zeitraum\" › Wähle \"Gesamter Zeitraum\" › Speichern. Instagram wählt standardmäßig das letzte Jahr, dann fehlen ältere Follower in der Datei. Ändere das, auch wenn du nichts angefasst hast.",
-      "alt": "Das Fenster \"Zeitraum\" mit ausgewähltem \"Gesamter Zeitraum\"."
-    },
-    "6": {
-      "title": "Ändere das Format auf JSON",
-      "description": "Klicke auf \"Format\" › Wähle \"JSON\". HTML-Exporte funktionieren auch, aber JSON ist das Format, das wir am zuverlässigsten lesen können.",
-      "alt": "Das Fenster \"Format\" mit ausgewähltem \"JSON\" statt HTML."
-    },
-    "7": {
-      "title": "Überprüfen & Export starten",
-      "description": "Überprüfe, dass die Einstellungen zeigen: Follower und Gefolgte, Gesamter Zeitraum, JSON-Format. Klicke dann auf \"Export starten\".",
-      "alt": "Die Export-Übersicht mit Follower und Gefolgte, Gesamter Zeitraum und JSON über der Schaltfläche \"Export starten\"."
-    },
-    "8": {
-      "title": "Auf E-Mail warten & herunterladen",
-      "description": "Instagram schickt dir eine E-Mail, wenn es fertig ist (normalerweise 5-30 Minuten). Klicke auf den Download-Link in der E-Mail, um deine ZIP-Datei zu bekommen.",
-      "alt": "Die E-Mail von Instagram mit dem Download-Link für die ZIP-Datei."
-    }
+    "finish": "Lade die Datei auf <strong>safeunfollow.app</strong> hoch",
+    "finishTime": "Instagram braucht Minuten bis Stunden dafür"
   }
 }

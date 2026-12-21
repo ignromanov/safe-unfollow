@@ -4,7 +4,6 @@ import {
   badgesAffectedByTruncation,
   filterAccountsByBadges,
   BADGE_ORDER,
-  BADGE_COLORS,
 } from '@/core/badges';
 import { createTestParsedData, TEST_ACCOUNTS } from '@tests/fixtures/testData';
 import type { BadgeKey, ParsedAll } from '@/core/types';
@@ -238,22 +237,6 @@ describe('Badge Logic', () => {
       expectedBadges.forEach(badge => {
         expect(BADGE_ORDER).toContain(badge);
       });
-    });
-
-    it('should have colors for all badge types', () => {
-      BADGE_ORDER.forEach(badge => {
-        expect(BADGE_COLORS[badge]).toBeDefined();
-        expect(typeof BADGE_COLORS[badge]).toBe('string');
-        expect(BADGE_COLORS[badge].length).toBeGreaterThan(0);
-      });
-    });
-
-    it('should have consistent structure across all badge constants', () => {
-      // All constants should have the same keys
-      const badgeKeys = new Set(BADGE_ORDER);
-      const colorKeys = new Set(Object.keys(BADGE_COLORS));
-
-      expect(badgeKeys).toEqual(colorKeys);
     });
   });
 

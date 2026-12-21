@@ -84,9 +84,26 @@ const PUSHED_ON_SAME_PATH_NO_SOURCE: InitialEntries = [
 ];
 
 describe('useGuideDialog', () => {
-  it('reads ?step=3 as an open dialog at section 3', () => {
-    at('/upload?step=3');
-    expect(guide).toMatchObject({ isOpen: true, step: 3, source: 'url' });
+  it.each(['3', 'createExport'])('reads ?step=%s as an open dialog at that step', raw => {
+    at(`/upload?step=${raw}`);
+    expect(guide).toMatchObject({ isOpen: true, step: 'createExport', source: 'url' });
+  });
+
+  it('keeps the dialog shut for ?step=8, which is the waiting block now', () => {
+    at('/upload?step=8');
+    expect(guide).toMatchObject({ isOpen: false, step: null, isWaitingLink: true });
+  });
+
+  it('opens the guide from ?step=8 and returns there on close', () => {
+    const page = at('/upload?step=8');
+
+    act(() => guide.open('waiting'));
+    expect(page.url()).toBe('/upload?guide=1');
+    expect(guide).toMatchObject({ isOpen: true, isWaitingLink: false, source: 'waiting' });
+
+    act(() => guide.close());
+    expect(page.url()).toBe('/upload?step=8');
+    expect(guide).toMatchObject({ isOpen: false, isWaitingLink: true });
   });
 
   it('reads ?guide=1 as open with no claim to a section', () => {
@@ -106,32 +123,14 @@ describe('useGuideDialog', () => {
     expect(guide).toMatchObject({ isOpen: false, step: null });
   });
 
-  it('pushes once on open and replaces on every section change', () => {
-    // Back is the primary gesture for dismissing a modal on Android. With
-    // replace everywhere, the hardware Back button would leave the site
-    // instead of closing the dialog — the worst outcome for someone
-    // mid-instruction. With push-once, the first Back closes the dialog and
-    // the second leaves the page, with no intermediate states in between.
+  it('pushes on open, so the hardware Back closes the dialog and not the site', () => {
     const page = at('/upload');
 
-    act(() => guide.open('accordion'));
+    act(() => guide.open('zone'));
+
     expect(page.nav()).toBe('PUSH');
     expect(page.url()).toBe('/upload?guide=1');
-
-    act(() => guide.goToStep(4));
-    expect(page.nav()).toBe('REPLACE');
-    act(() => guide.goToStep(6));
-    expect(page.nav()).toBe('REPLACE');
-    expect(page.url()).toBe('/upload?step=6');
-  });
-
-  it('opens straight at a section when one is given', () => {
-    const page = at('/upload');
-
-    act(() => guide.open('accordion', 2));
-
-    expect(page.url()).toBe('/upload?step=2');
-    expect(guide).toMatchObject({ isOpen: true, step: 2, source: 'accordion' });
+    expect(guide).toMatchObject({ isOpen: true, step: null, source: 'zone' });
   });
 
   it('closes an arrival without adding a history entry', () => {
@@ -156,9 +155,9 @@ describe('useGuideDialog', () => {
     // Escape and an overlay click all arrive through Dialog's onOpenChange.
     const page = at('/upload');
 
-    act(() => guide.open('accordion', 5));
+    act(() => guide.open('zone'));
 
-    expect(page.url()).toBe('/upload?step=5');
+    expect(page.url()).toBe('/upload?guide=1');
     expect(page.nav()).toBe('PUSH');
 
     act(() => guide.close());
@@ -214,12 +213,12 @@ describe('useGuideDialog', () => {
     // of the session.
     const page = at(['/results', '/upload']);
 
-    act(() => guide.open('accordion', 5));
+    act(() => guide.open('zone'));
     act(() => guide.close());
     expect(page.url()).toBe('/upload');
     expect(page.nav()).toBe('POP');
 
-    act(() => guide.open('accordion', 5));
+    act(() => guide.open('zone'));
     act(() => guide.close());
 
     expect(page.url()).toBe('/upload');
@@ -238,30 +237,12 @@ describe('useGuideDialog', () => {
     expect(page.nav()).toBe('REPLACE');
   });
 
-  it('keeps the mark across a section change, which is a replace', () => {
-    // goToStep replaces the marked entry. Carrying the state across is what
-    // stops the fix repairing one sequence and leaving its neighbour broken:
-    // pick a section in the rail first, and close() would fall back to
-    // replacing.
-    const page = at(PUSHED_BY_ERROR_SCREEN);
-
-    act(() => guide.goToStep(3));
-
-    expect(page.url()).toBe('/upload?step=3');
-    expect(page.nav()).toBe('REPLACE');
-
-    act(() => guide.close());
-
-    expect(page.url()).toBe('/upload?utm_source=x');
-    expect(page.nav()).toBe('POP');
-  });
-
   it('keeps the locale prefix and any other query the page arrived with', () => {
     const page = at('/id/upload?utm_source=x');
 
-    act(() => guide.open('error', 3));
+    act(() => guide.open('zone'));
 
-    expect(page.url()).toBe('/id/upload?utm_source=x&step=3');
+    expect(page.url()).toBe('/id/upload?utm_source=x&guide=1');
   });
 
   it('reads a same-path push naming the error source, though open() never ran', () => {
@@ -271,7 +252,7 @@ describe('useGuideDialog', () => {
     // rather than a plain URL visit.
     at(PUSHED_BY_ERROR_SCREEN);
 
-    expect(guide).toMatchObject({ isOpen: true, step: 6, source: 'error' });
+    expect(guide).toMatchObject({ isOpen: true, step: 'dateRange', source: 'error' });
   });
 
   it('falls back to url when a same-path push names no source', () => {
@@ -283,15 +264,15 @@ describe('useGuideDialog', () => {
   describe('a stale pushedRef must not shadow a later arrival', () => {
     // Regression: pushedRef was cleared only inside close(), and close()'s own
     // comment says a hardware/browser Back never reaches it. Back-dismissing
-    // an open('accordion') left pushedRef.current true for the rest of the
+    // an open('zone') left pushedRef.current true for the rest of the
     // mount, so a later anchor arrival naming 'error' in location.state was
-    // shadowed by the stale 'accordion' — reported as a plausible value, not
+    // shadowed by the stale 'zone' — reported as a plausible value, not
     // an obviously broken one, which is why nothing short of walking the
     // sequence would have caught it.
     it('reads the error source after a Back dismissed a prior open()', () => {
       const page = at('/upload');
 
-      act(() => guide.open('accordion'));
+      act(() => guide.open('zone'));
       expect(page.url()).toBe('/upload?guide=1');
 
       act(() => goBack());
@@ -299,19 +280,7 @@ describe('useGuideDialog', () => {
 
       act(() => pushLikeAnchor('?step=6', { ...SAME_PATH_PUSH, source: 'error' }));
 
-      expect(guide).toMatchObject({ isOpen: true, step: 6, source: 'error' });
-    });
-
-    it('keeps the named source across a section change within the same opening', () => {
-      const page = at('/upload?utm_source=x');
-
-      act(() => pushLikeAnchor('?step=6', { ...SAME_PATH_PUSH, source: 'error' }));
-      expect(guide.source).toBe('error');
-
-      act(() => guide.goToStep(3));
-
-      expect(page.url()).toBe('/upload?step=3');
-      expect(guide.source).toBe('error');
+      expect(guide).toMatchObject({ isOpen: true, step: 'dateRange', source: 'error' });
     });
 
     it('reports the fresh gesture, not one inherited from the entry close() left behind', () => {
@@ -323,9 +292,9 @@ describe('useGuideDialog', () => {
       act(() => guide.close());
       expect(guide.isOpen).toBe(false);
 
-      act(() => guide.open('accordion'));
+      act(() => guide.open('zone'));
 
-      expect(guide.source).toBe('accordion');
+      expect(guide.source).toBe('zone');
     });
   });
 
@@ -336,8 +305,7 @@ describe('useGuideDialog', () => {
     // the entry is the only place its gesture can be written. Left there, an
     // F5 (or a session restore, or a back/forward across a document load)
     // would report the gesture again with nobody having clicked anything —
-    // making 'error' count arrivals on an entry while 'accordion', 'zone' and
-    // 'url' count gestures. A systematic bias in one arm of a four-arm
+    // making 'error' count arrivals on an entry while the others count gestures. A systematic bias in one arm of a four-arm
     // breakdown is worse than a missing arm, because no column shows it.
 
     it('takes the gesture off the entry and still reports it', () => {
@@ -366,7 +334,7 @@ describe('useGuideDialog', () => {
       cleanup();
       at({ pathname: '/upload', search: '?step=6', state: survives });
 
-      expect(guide).toMatchObject({ isOpen: true, step: 6, source: 'url' });
+      expect(guide).toMatchObject({ isOpen: true, step: 'dateRange', source: 'url' });
     });
 
     it('leaves the same-path mark on the entry, so close() still pops', () => {
@@ -407,7 +375,7 @@ describe('useGuideDialog', () => {
 
       act(() => pushLikeAnchorTo('/upload?step=6', { source: 'error' }));
 
-      expect(guide).toMatchObject({ isOpen: true, step: 6, source: 'error' });
+      expect(guide).toMatchObject({ isOpen: true, step: 'dateRange', source: 'error' });
       expect(page.entryState()).toBeNull();
     });
 
@@ -440,7 +408,7 @@ describe('useGuideDialog', () => {
     it('forgets the gesture once a Back has ended the opening it named', () => {
       // This is Gap 1 again, one ref over. `pushedRef` survived a hardware
       // Back — which never runs close() — and shadowed the next opening's
-      // source, so an error-CTA click reported 'accordion'. It failed to a
+      // source, so an error-CTA click reported 'zone'. It failed to a
       // plausible value, which is why nothing in the data would ever have
       // shown it, and it is the first defect this task shipped.
       //
@@ -460,7 +428,7 @@ describe('useGuideDialog', () => {
       // A plain URL arrival: no gesture of ours, no state on the entry.
       act(() => pushLikeAnchor('?step=3', undefined));
 
-      expect(guide).toMatchObject({ isOpen: true, step: 3, source: 'url' });
+      expect(guide).toMatchObject({ isOpen: true, step: 'createExport', source: 'url' });
     });
 
     it('still refuses to pop a cross-path arrival, gesture or no gesture', () => {

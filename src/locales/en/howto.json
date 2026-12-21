@@ -1,57 +1,39 @@
 {
   "title": "How to Check Your <gradient>Instagram Unfollowers</gradient>",
-  "subtitle": "Follow these 9 simple steps to securely analyze your account without sharing your password.",
-  "important": "Critical",
+  "subtitle": "Five steps. We never ask for your password. Most of the wait is on Instagram's side.",
   "uploadButton": "Upload My File",
   "steps": {
     "1": {
-      "title": "Open Instagram Export Page",
-      "description": "Click the button to open Meta Accounts Center. Then click \"Create export\" to begin the process."
+      "title": "Open \"Export your information\"",
+      "description": "In the Instagram app: Profile › ☰ › Meta Account (or Accounts Center) › Your information and permissions › Export your information. On a computer, use the button below."
     },
     "2": {
-      "title": "Choose Your Instagram Profile",
-      "description": "Select your Instagram account from the list of connected profiles in the Accounts Center."
+      "title": "Create an export",
+      "description": "Choose Create export › Instagram › Export to device."
     },
     "3": {
-      "title": "Select \"Export to device\"",
-      "description": "Choose to export directly to your device. This keeps your data private and secure."
+      "title": "Set Date range to All time",
+      "description": "Instagram picks \"Last year\" for you, and older followers are left out. Leave the other settings as they are."
     },
     "4": {
-      "title": "Select Only \"Followers and following\"",
-      "description": "Click \"Customize\" › Clear all › Check ONLY \"Followers and following\". This keeps your file compact."
+      "title": "Start the export",
+      "description": "Press Start export. In a few minutes to a few hours the file appears under Available downloads on the same page and stays there for 4 days."
     },
     "5": {
-      "title": "Set Date Range to \"All time\"",
-      "description": "Click \"Date range\" › Select \"All time\" › Save. This ensures complete follower history."
-    },
-    "6": {
-      "title": "Change Format to JSON",
-      "description": "Click \"Format\" › Select \"JSON\". HTML exports also work, but JSON is the format we read most reliably."
-    },
-    "7": {
-      "title": "Review & Start Export",
-      "description": "Verify settings: Followers and following, All time, JSON. Then click \"Start export\"."
-    },
-    "8": {
-      "title": "Wait for Email & Download",
-      "description": "Instagram emails you when ready (5-30 min). Download the ZIP file from the email link."
-    },
-    "9": {
-      "title": "Upload Your File",
-      "description": "You're ready! Click the button below to upload your Instagram data and see who unfollowed you."
+      "title": "Upload the ZIP here",
+      "description": "Your browser reads the follower lists from it and shows who unfollowed you. The file is not sent anywhere."
     }
   },
   "cta": {
-    "title": "Ready to start?",
-    "subtitle": "Scan and process your Instagram data export privately, entirely in your browser.",
-    "button": "Open Analysis Guide"
+    "title": "All four steps on one screen",
+    "subtitle": "Open the guide, take a screenshot and follow it in Instagram. You upload the file on the same page.",
+    "button": "Open the guide"
   },
   "schema": {
     "name": "How to Check Who Unfollowed You on Instagram Without Login",
     "description": "Step-by-step guide to find Instagram unfollowers using your official data export. No login required, 100% private local processing.",
     "supplies": {
-      "account": "Instagram account",
-      "email": "Email access"
+      "account": "Instagram account"
     },
     "tool": "SafeUnfollow.app (this website)"
   }
