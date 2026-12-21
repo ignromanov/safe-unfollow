@@ -1,56 +1,62 @@
 import type { DiagnosticErrorCode, ParseWarning } from '@/core/types';
 import { ALL_DIAGNOSTIC_ERROR_CODES, createDiagnosticError } from '@/core/types';
 import { analytics } from '@/lib/analytics';
+import type { ExportRequestFlow } from '@/hooks/useExportRequest';
+import { useDismissedError } from '@/hooks/useDismissedError';
 import { useIsTouchDevice } from '@/hooks/useIsTouchDevice';
-import { ArrowRight, Info } from 'lucide-react';
+import { Upload } from 'lucide-react';
 import type React from 'react';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { renderInlineTag } from '@/lib/i18n-tag';
+import { useLanguagePrefix } from '@/hooks/useLanguagePrefix';
+import { usePageFileDrop } from '@/hooks/usePageFileDrop';
+import { SITE_URL } from '@/config/entity';
+import { cn } from '@/lib/utils';
+import { POINTER_ONLY, TOUCH_ONLY } from './guide/ExportPath';
 import { DiagnosticErrorScreen } from './DiagnosticErrorScreen';
-import { TouchUploadZone } from './upload/TouchUploadZone';
-import { DesktopDropZone } from './upload/DesktopDropZone';
+import { FILE_INPUT_ID, FileButton } from './upload/FileButton';
+import { PageDropOverlay } from './upload/PageDropOverlay';
 import { DevErrorSelector } from './upload/DevErrorSelector';
-import { LoadingTips } from './upload/LoadingTips';
 import { UploadAdSlot } from './upload/UploadAdSlot';
 import { CancelUploadButton } from './upload/CancelUploadButton';
+import { FRESH_ONLY, RETURNED_ONLY, UploadPanel, type PanelVariant } from './upload/UploadPanel';
 import { UploadGuideBlock } from './upload/UploadGuideBlock';
-import { UploadWaitingState } from './upload/UploadWaitingState';
-
-import type { DragValidation } from './upload/DesktopDropZone';
 
 export interface UploadZoneProps {
   onUploadStart: (file: File) => void;
   onOpenWizard?: () => void;
-  /** Open the guide dialog at a section. Absent where no dialog is mounted (ResultsPage). */
-  onOpenGuide?: (step: number) => void;
   onCancel?: () => void;
   isProcessing?: boolean;
   parseWarnings?: ParseWarning[];
+  request: ExportRequestFlow;
+  /** A link to Meta was followed. It opens a new tab; this page stays. */
+  onMetaLink: () => void;
+  onShowSteps: () => void;
+  /** Size of the last file picked; the error screen reads it. */
+  fileSizeBytes?: number;
+  /** The guide dialog is open over the page: a file dropped now would be read out of sight. */
+  isGuideOpen?: boolean;
 }
 
 export function UploadZone({
   onUploadStart,
   onOpenWizard,
-  onOpenGuide,
   onCancel,
   isProcessing = false,
   parseWarnings,
+  request,
+  onMetaLink,
+  onShowSteps,
+  fileSizeBytes,
+  isGuideOpen = false,
 }: UploadZoneProps) {
   const { t } = useTranslation('upload');
-  const [isDragOver, setIsDragOver] = useState(false);
-  const [dragValidation, setDragValidation] = useState<DragValidation>('none');
-  const [showDiagnostic, setShowDiagnostic] = useState(true);
-  // Set by the Accounts Center click, which opens a new tab and leaves this
-  // page standing. Never replaces the drop zone: someone who clicks through,
-  // checks their email and finds the file must not have to undo a state.
-  const [hasAskedInstagram, setHasAskedInstagram] = useState(false);
   const isTouchDevice = useIsTouchDevice();
+  // Built from the language and not from `location`, which may carry utm parameters.
+  const uploadUrl = `${SITE_URL}${useLanguagePrefix()}/upload`;
 
   // Dev mode: preview any error state
   const [devErrorCode, setDevErrorCode] = useState<DiagnosticErrorCode | null>(null);
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Check if we have a critical error that should show diagnostic screen
   const hasCriticalError = useMemo(() => {
@@ -76,44 +82,18 @@ export function UploadZone({
   // Use dev warnings if in dev preview mode
   const effectiveWarnings = devParseWarnings ?? parseWarnings;
   const effectiveHasCriticalError = devParseWarnings ? true : hasCriticalError;
+  const [isDismissed, dismissError] = useDismissedError(effectiveWarnings, request.calls);
+  const showsError = errorStands(effectiveHasCriticalError, isDismissed, isProcessing);
 
-  const handleDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragOver(true);
-
-    // Validate dragged file type via dataTransfer.items
-    const items = e.dataTransfer.items;
-    if (items.length > 0) {
-      const item = items[0];
-      const isZipType =
-        item?.type === 'application/zip' ||
-        item?.type === 'application/x-zip-compressed' ||
-        item?.type === 'application/octet-stream';
-      // dataTransfer.items may not expose type for all files, so treat empty type as unknown (valid)
-      setDragValidation(item?.type && !isZipType ? 'invalid' : 'valid');
-    }
-  }, []);
-
-  const handleDragLeave = useCallback(() => {
-    setIsDragOver(false);
-    setDragValidation('none');
-  }, []);
-
-  const handleDrop = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      setIsDragOver(false);
-      setDragValidation('none');
-      // Every dropped file goes to the upload flow, as a picked one does: a
-      // non-ZIP is answered there with the NOT_ZIP screen and its event, where
-      // a filter here used to discard it silently.
-      const file = e.dataTransfer.files[0];
-      if (file) {
-        onUploadStart(file);
-      }
-    },
-    [onUploadStart]
+  const variant: PanelVariant = request.block === 'none' ? 'fresh' : request.block;
+  // The panel's button is the page's one file control, and on a computer the whole page takes a
+  // dropped file. Not behind a dialog: the guide or the question would hide the read it started.
+  const isDraggingFile = usePageFileDrop(
+    !isTouchDevice && isIdleAndUncovered(isProcessing, showsError, isGuideOpen, request),
+    onUploadStart
   );
+
+  const handleCancel = useRefocusAfterCancel(isProcessing, onCancel);
 
   const handleFileInput = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -131,17 +111,18 @@ export function UploadZone({
       // Dev mode: reset to upload zone
       setDevErrorCode(null);
     }
-    setShowDiagnostic(false);
-  }, [devErrorCode]);
+    dismissError();
+  }, [devErrorCode, dismissError]);
 
   // Show diagnostic error screen for critical errors (or dev preview)
-  if (effectiveHasCriticalError && showDiagnostic && !isProcessing) {
+  if (showsError) {
     return (
       <>
         <DiagnosticErrorScreen
           parseWarnings={effectiveWarnings}
           onTryAgain={handleTryAgain}
           onOpenWizard={onOpenWizard}
+          fileSizeBytes={fileSizeBytes}
         />
 
         {/* Dev mode: Error selector overlay */}
@@ -156,14 +137,6 @@ export function UploadZone({
     );
   }
 
-  // Compute drag border color based on file type validation
-  const dragBorderClass =
-    isDragOver && dragValidation === 'invalid'
-      ? 'scale-[1.02] border-amber-500 bg-amber-50 shadow-2xl dark:bg-amber-950/20'
-      : isDragOver
-        ? 'scale-[1.02] border-primary bg-primary/10 shadow-2xl'
-        : 'border-border bg-card shadow-sm hover:border-primary/50 hover:bg-primary/5 hover:shadow-xl';
-
   return (
     <div className="mx-auto max-w-4xl py-10 md:py-24">
       {/* Screen reader announcement for upload status */}
@@ -173,8 +146,14 @@ export function UploadZone({
       </div>
 
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-5">
-        {/* Main upload area - 3 columns */}
-        <div className="flex flex-col gap-5 lg:col-span-3 lg:gap-8">
+        {/* Main column. Once the reader has asked Instagram it is the page's only column. */}
+        <div
+          className={cn(
+            'flex flex-col gap-5 lg:col-span-3 lg:gap-8',
+            ONE_COLUMN_WHEN_REQUESTED,
+            request.isResolved && variant !== 'fresh' && ONE_COLUMN
+          )}
+        >
           {/* Title */}
           <div className="text-center md:text-start">
             <h1 className="mb-4 font-display text-4xl font-extrabold tracking-tight text-foreground md:text-6xl">
@@ -185,70 +164,28 @@ export function UploadZone({
             </p>
           </div>
 
-          {/* JSON format reminder — one line, no card chrome. It used to spend
-              three sentences explaining *why* the mistake happens; on a 390px
-              viewport that cost ~110px directly above the call to action and
-              pushed the paid block past the fold. The reason now lives behind
-              the link; what stays here is the instruction and the contrast,
-              because HTML is what Instagram hands you by default. It no longer
-              says HTML is refused: since the transcoder both formats parse, so
-              this line states the choice rather than a requirement. */}
-          <p className="text-center text-xs font-medium text-muted-foreground md:text-start md:text-sm">
-            <Info
-              size={14}
-              className="me-1.5 inline shrink-0 text-muted-foreground"
-              aria-hidden="true"
-            />
-            {t('zone.jsonShort', {
-              defaultValue: 'Either export format works, JSON or HTML.',
-            })}
-            {onOpenWizard && (
-              <>
-                {' '}
-                <button
-                  type="button"
-                  onClick={() => onOpenWizard?.()}
-                  className="inline font-semibold text-primary-strong underline underline-offset-2 hover:text-primary-strong/80"
-                >
-                  {t('zone.seeGuide', { defaultValue: 'See the step-by-step guide' })}
-                </button>
-              </>
-            )}
-          </p>
-
-          {/* Upload zone plus its own caption, deliberately tighter than the
-              column gap: the privacy line is the button's caption, not a
-              section of its own. At gap-8 plus an mt-4 it read as 48px of
-              nothing between the two. */}
+          {/* The panel plus its caption, deliberately tighter than the column gap: the privacy line
+              is the button's caption, not a section of its own. */}
           <div className="flex flex-col gap-2">
-            {isTouchDevice ? (
-              <TouchUploadZone
-                fileInputRef={fileInputRef}
-                isProcessing={isProcessing}
-                onFileInput={handleFileInput}
-              />
-            ) : (
-              <DesktopDropZone
-                fileInputRef={fileInputRef}
-                isProcessing={isProcessing}
-                isDragOver={isDragOver}
-                dragValidation={dragValidation}
-                dragBorderClass={dragBorderClass}
-                onFileInput={handleFileInput}
-                onDrop={handleDrop}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-              />
-            )}
-
-            <CancelUploadButton isProcessing={isProcessing} onCancel={onCancel} />
-
-            {hasAskedInstagram && (
-              <UploadWaitingState
-                onUploadNow={() => fileInputRef.current?.click()}
-                onDismiss={() => setHasAskedInstagram(false)}
-              />
-            )}
+            <UploadPanel
+              variant={variant}
+              isResolved={request.isResolved}
+              calls={request.calls}
+              uploadUrl={uploadUrl}
+              isTouch={isTouchDevice}
+              isProcessing={isProcessing}
+              control={
+                <PanelFileControl
+                  variant={variant}
+                  isResolved={request.isResolved}
+                  isProcessing={isProcessing}
+                  onFileInput={handleFileInput}
+                  onCancel={handleCancel}
+                />
+              }
+              onShowSteps={onShowSteps}
+              onOpenGuide={() => onOpenWizard?.()}
+            />
 
             {/* Mobile-only: the sidebar carries this on desktop. */}
             <p className="text-center text-xs font-medium text-muted-foreground lg:hidden">
@@ -258,87 +195,34 @@ export function UploadZone({
             </p>
           </div>
 
-          {/* Above the tips, not below them. LoadingTips returns null until a
-              parse starts, so the whole list arrives in one frame and shifts
-              everything after it down by its full height — enough to push this
-              block off a 390px screen. Its own comment claims it cannot cause
-              CLS, which is true between tips and false for the list. */}
+          {/* One position in every state: a remount is a new ad request with no navigation,
+              which AdSense counts as a refresh. */}
           <UploadAdSlot />
 
-          {/* Sibling of the drop zone: the desktop zone is a <label>, which
-              cannot legally contain the affiliate link, and its fixed
-              aspect-ratio box has no room for the cards. */}
-          <LoadingTips isProcessing={isProcessing} />
-
-          {/* The guide, below the paid surface by operator ruling
-              (2026-08-25). Mobile-first ordering: the drop zone and its
-              one-line escape hatch are what a reader holding a file needs;
-              this block is for the reader who has none.
-
-              Mobile only: on desktop the same block is the right column
-              (direction A, operator). Two mount points, one component — the
-              hidden one is display:none and so is out of the accessibility
-              tree, not a duplicate for a screen reader. */}
-          <div className="lg:hidden">
-            <UploadGuideBlock
-              onOpenGuide={onOpenGuide}
-              onAskedInstagram={() => setHasAskedInstagram(true)}
-            />
-          </div>
-
-          {/* Mobile-only, and last: it is the long-form escape hatch, so it can
-              afford to sit below the offer and the tips. */}
-          {onOpenWizard && (
-            <div className="text-center lg:hidden">
-              <button
-                type="button"
-                onClick={() => onOpenWizard?.()}
-                className="inline-flex min-h-11 items-center px-3 text-xs font-semibold text-primary-strong underline underline-offset-2 hover:text-primary-strong/80"
-              >
-                {t('zone.notSureLink', {
-                  defaultValue: 'Not sure what to upload? See the guide',
-                })}
-              </button>
+          {/* The guide, below the paid surface by operator ruling (2026-08-25), and only for a
+              reader with nothing on file: one who has asked has the steps in the panel. Mobile
+              only; on desktop the same block is the right column (direction A, operator). */}
+          {showsGuide(request) && (
+            <div className={cn('lg:hidden', !request.isResolved && FRESH_ONLY)}>
+              <UploadGuideBlock onMetaLink={onMetaLink} />
             </div>
           )}
         </div>
 
-        {/* Sidebar - desktop only; hidden on mobile to keep CTA visible without scroll */}
-        <div className="hidden space-y-6 lg:block lg:col-span-2">
-          {/* Direction A (operator): the guide sits beside the upload, not
-              under it. What stood here was a four-row checklist saying what to
-              pick in Instagram's dialog — the same five rows RecipeCard
-              renders inside this block, one screen apart. The duplicate is
-              what goes; the guide is what takes its place. */}
-          <UploadGuideBlock
-            onOpenGuide={onOpenGuide}
-            onAskedInstagram={() => setHasAskedInstagram(true)}
-          />
-
-          {/* Most Common Error */}
-          <div className="rounded-4xl border border-border bg-muted/40 p-8">
-            <h2 className="mb-4 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-foreground">
-              <Info size={16} className="text-primary-strong" aria-hidden="true" />{' '}
-              {t('errors.commonTitle')}
-            </h2>
-            <p className="text-xs font-medium leading-relaxed text-muted-foreground md:text-sm">
-              {renderInlineTag(t('errors.commonHint'), 'strong', text => (
-                <strong>{text}</strong>
-              ))}
-            </p>
-            {onOpenWizard && (
-              <button
-                type="button"
-                onClick={() => onOpenWizard?.()}
-                className="mt-4 flex min-h-11 items-center gap-2 text-xs font-black uppercase tracking-widest text-primary-strong hover:underline"
-              >
-                {t('errors.learnFix')}{' '}
-                <ArrowRight className="rtl:rotate-180" size={14} aria-hidden="true" />
-              </button>
+        {showsGuide(request) && (
+          <div
+            className={cn(
+              'hidden space-y-6 lg:col-span-2 lg:block',
+              !request.isResolved && FRESH_ONLY
             )}
+          >
+            {/* Direction A (operator): the guide sits beside the upload, not under it. */}
+            <UploadGuideBlock onMetaLink={onMetaLink} />
           </div>
-        </div>
+        )}
       </div>
+
+      {isDraggingFile && <PageDropOverlay />}
 
       {/* Dev mode: Show error preview button */}
       {import.meta.env.DEV && !devErrorCode && (
@@ -352,5 +236,109 @@ export function UploadZone({
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * The main column alone, centred, once the reader has asked Instagram: from state after storage is
+ * read, and before that from the mark the head script sets on <html>.
+ */
+const ONE_COLUMN = 'lg:col-span-5 lg:mx-auto lg:w-full lg:max-w-xl';
+const ONE_COLUMN_WHEN_REQUESTED =
+  '[.su-export-requested_&]:lg:col-span-5 [.su-export-requested_&]:lg:mx-auto [.su-export-requested_&]:lg:w-full [.su-export-requested_&]:lg:max-w-xl';
+
+/** The request guide stands while nothing is on file, and in the prerendered pass behind a gate. */
+function showsGuide(request: ExportRequestFlow): boolean {
+  return !request.isResolved || request.block === 'none';
+}
+
+/** A critical error the reader has not dismissed, outside a read: the diagnostic screen shows. */
+function errorStands(hasCriticalError: boolean, isDismissed: boolean, isProcessing: boolean) {
+  return hasCriticalError && !isDismissed && !isProcessing;
+}
+
+/** Nothing is being read, no error stands, and no dialog covers the page. */
+function isIdleAndUncovered(
+  isProcessing: boolean,
+  showsError: boolean,
+  isGuideOpen: boolean,
+  request: ExportRequestFlow
+): boolean {
+  return !isProcessing && !showsError && !isGuideOpen && !request.isAsking;
+}
+
+/**
+ * Cancel takes focus when a read starts (CancelUploadButton). Once a cancelled read has ended,
+ * focus goes back to the file control rather than falling to <body>.
+ */
+function useRefocusAfterCancel(isProcessing: boolean, onCancel?: () => void) {
+  const refocus = useRef(false);
+  useEffect(() => {
+    if (isProcessing || !refocus.current) return;
+    refocus.current = false;
+    document.getElementById(FILE_INPUT_ID)?.focus();
+  }, [isProcessing]);
+  if (!onCancel) return undefined;
+  return () => {
+    refocus.current = true;
+    onCancel();
+  };
+}
+
+/** The panel's button label for the fresh variant: CSS picks the verb, a tap or a mouse. */
+function FreshLabel({ className }: { className?: string }) {
+  const { t } = useTranslation('upload');
+  return (
+    <span className={className}>
+      <span className={TOUCH_ONLY}>{t('panel.button')}</span>
+      <span className={POINTER_ONLY}>{t('panel.buttonPointer')}</span>
+    </span>
+  );
+}
+
+const LABEL_KEY = { waiting: 'request.upload', returned: 'request.uploadReturned' } as const;
+
+/** The page's one file control, in the panel: its upload button, then Cancel during a read. */
+function PanelFileControl({
+  variant,
+  isResolved,
+  isProcessing,
+  onFileInput,
+  onCancel,
+}: {
+  variant: PanelVariant;
+  isResolved: boolean;
+  isProcessing: boolean;
+  onFileInput: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onCancel?: () => void;
+}) {
+  const { t } = useTranslation('upload');
+  let label: React.ReactNode;
+  if (!isResolved) {
+    // Prerendered: both labels, and the mark on <html> picks one before the first paint.
+    label = (
+      <>
+        <FreshLabel className={FRESH_ONLY} />
+        <span className={RETURNED_ONLY}>{t('request.uploadReturned')}</span>
+      </>
+    );
+  } else if (variant === 'fresh') {
+    label = <FreshLabel />;
+  } else {
+    label = <span>{t(LABEL_KEY[variant])}</span>;
+  }
+  return (
+    <>
+      <FileButton
+        isProcessing={isProcessing}
+        onFileInput={onFileInput}
+        look={isResolved && variant === 'waiting' ? 'bordered' : 'filled'}
+        className="min-h-12 gap-2 rounded-2xl px-6 py-3 text-sm"
+      >
+        <Upload size={18} className="shrink-0" aria-hidden="true" />
+        {label}
+      </FileButton>
+      <CancelUploadButton isProcessing={isProcessing} onCancel={onCancel} />
+    </>
   );
 }

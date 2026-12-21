@@ -383,6 +383,18 @@
   }
 }
 
+/* A shadow at an edge only while there is more to scroll past it: the two covers scroll with the
+   content (local) and hide the shadows (scroll) once an end is reached. CSS only. */
+@utility scroll-shadow-y {
+  background:
+    linear-gradient(var(--background) 30%, transparent) top / 100% 2rem no-repeat local,
+    linear-gradient(transparent, var(--background) 70%) bottom / 100% 2rem no-repeat local,
+    radial-gradient(farthest-side at 50% 0, oklch(0 0 0 / 0.14), transparent) top / 100% 0.6rem
+      no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, oklch(0 0 0 / 0.14), transparent) bottom / 100%
+      0.6rem no-repeat scroll;
+}
+
 @utility skeleton {
   background-color: var(--skeleton);
   background-image: linear-gradient(

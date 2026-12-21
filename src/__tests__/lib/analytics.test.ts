@@ -248,6 +248,18 @@ describe('Analytics', () => {
         );
       });
 
+      it.each(['question', 'guide'] as const)('reports a file request from %s', source => {
+        analytics.guideRequested(source);
+
+        expect(windowSpy.umami.track).toHaveBeenCalledWith('guide_requested', { source });
+      });
+
+      it.each(['share', 'copy'] as const)('reports the upload link sent by %s', method => {
+        analytics.uploadLinkSend(method);
+
+        expect(windowSpy.umami.track).toHaveBeenCalledWith('upload_link_send', { method });
+      });
+
       // The CTA events themselves are batched — transport is asserted in
       // stats/impression-batching.test.ts. What belongs here is the attribution
       // side effect, which is independent of how the event travels.

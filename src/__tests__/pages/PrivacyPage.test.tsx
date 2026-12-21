@@ -122,6 +122,15 @@ describe('PrivacyPage', () => {
       );
       expect(text).toContain('su-cleanup-ask-paused');
       expect(text).toContain('su-cleanup-return-resume');
+      expect(text).toContain(
+        'The other account lists in the export: close friends, restricted accounts, follow requests you sent, accounts you recently unfollowed, and suggestions you dismissed'
+      );
+      expect(text).toContain(
+        'Your browser opens only these lists. To find them it reads the names of the files in the ZIP, and to make the fingerprint described in section 2.2 it reads the first and last megabyte of the ZIP, whatever they hold. It does not open your messages or photos.'
+      );
+      expect(text).toContain(
+        'Your file request (su-export-requested-at) — the time you told us you had asked Instagram for your file, so the upload page can ask whether it is ready. It is removed when your file is read, when you press “Hide” or “Clear Data”, or the next time you open the upload page after 4 days. While you are in Instagram, this browser tab also remembers that a question is open (su-export-asked, session storage), until you answer or close it, your file is read, or you press “Clear Data”. Neither value is sent anywhere; analytics only records that you said you had requested the file (section 2.1).'
+      );
     });
   });
 });

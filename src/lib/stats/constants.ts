@@ -64,6 +64,10 @@ export const AnalyticsEvents = {
   // The gesture that opened the guide dialog. See analytics.guideOpen for the
   // payload contract and why it is not a success metric.
   GUIDE_OPEN: 'guide_open',
+  // The reader says the file has been requested in Instagram.
+  GUIDE_REQUESTED: 'guide_requested',
+  // The reader sent themselves the address of /upload.
+  UPLOAD_LINK_SEND: 'upload_link_send',
 
   // Funnel / Page Views (V10: first-in-session UTM attribution only)
   PAGE_VIEW: 'page_view',
@@ -76,9 +80,6 @@ export const AnalyticsEvents = {
   // one now would split its own history into a before and an after for one new
   // question.
   INTENT_CTA_CLICK: 'intent_cta_click',
-
-  // Loading Tips (shown during ZIP parsing)
-  LOADING_TIP_IMPRESSION: 'loading_tip_impression',
 
   // Affiliate block on /upload. Click only: the block renders unconditionally,
   // so /upload pageviews already are the impression count.
@@ -254,8 +255,17 @@ export type LinkType =
   | 'docs-accessibility'
   | 'license'
   | 'meta_accounts'
+  | 'instagram_app'
+  // The same two destinations from the waiting and return block: people who
+  // already requested the file and go to download it. Kept apart so that
+  // meta_accounts / instagram_app still count only requests.
+  | 'meta_download'
+  | 'instagram_download'
   | 'privacy-policy'
   | 'terms-of-service';
+
+/** Which control said "I requested the file": the question on return, or the guide's own link. */
+export type RequestSource = 'question' | 'guide';
 
 export type FilterAction = 'enable' | 'disable';
 

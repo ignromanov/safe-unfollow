@@ -3,7 +3,7 @@ layout: default
 title: "Instagram Data Export: ZIP Guide, followers_1.html and .json"
 description: "How to request your Instagram data export as a ZIP, and what followers_1.html, followers_1.json and recently_unfollowed_profiles hold. JSON and HTML both work."
 permalink: /instagram-export/
-last_updated: 2026-12-02
+last_updated: 2026-12-20
 ---
 
 # How to Download Your Instagram Data as a ZIP (JSON or HTML)
@@ -11,19 +11,15 @@ last_updated: 2026-12-02
 [SafeUnfollow](https://safeunfollow.app) reads the Instagram data export in both formats, JSON and HTML. This guide covers two readers.
 
 - **You already have the ZIP**, or a file from it such as `followers_1.html`: read [what the files are](#already-have-followers_1html-or-followers_1json), then [upload the ZIP](https://safeunfollow.app/upload) exactly as Instagram sent it.
-- **You have not requested it yet**: follow the steps below. The one that matters most is to **select only "Followers and following"**, because an export without it has nothing to analyze. For the format, JSON is the safer pick. HTML works too.
+- **You have not requested it yet**: follow the five steps below. The one that matters most is to **set Date range to "All time"**. Instagram picks "Last year" for you, and older followers are left out.
 
 ## Quick Steps
 
-1. **Open Meta Accounts Center**: Visit [https://accountscenter.instagram.com/](https://accountscenter.instagram.com/) and click **"Create export"**
-2. **Choose your Instagram profile** from the list of connected accounts
-3. **Select "Export to device"** — this keeps your data private
-4. **Select only "Followers and following"**: Customize › Clear all › check ONLY "Followers and following" ← **Critical step!**
-5. **Set date range to "All time"** for your complete follower history
-6. **Change format to JSON** (HTML also works; JSON is read most reliably)
-7. **Review and click "Start export"** — verify: Followers and following, All time, JSON
-8. **Wait for the email** (usually 5-30 minutes) and **download the ZIP file**
-9. **Upload the ZIP** to [SafeUnfollow](https://safeunfollow.app/upload) using the upload button
+1. **Open "Export your information"** in the Instagram app: Profile › ☰ › Meta Account (or Accounts Center) › Your information and permissions › Export your information. On a computer, use [this link](https://accountscenter.instagram.com/info_and_permissions/dyi/?entry_point=app_settings)
+2. **Create an export**: Create export › Instagram › Export to device
+3. **Set Date range to "All time"** and leave the other settings as they are
+4. **Press "Start export"**. In a few minutes to a few hours the file appears under **Available downloads** on the same page and stays there for 4 days
+5. **Upload the ZIP** to [SafeUnfollow](https://safeunfollow.app/upload)
 
 ---
 
@@ -41,7 +37,7 @@ connections/followers_and_following/
 
 To see who is in one list and missing from the other, `following` has to be checked against every `followers_` file. SafeUnfollow does that comparison for you. [Upload the whole ZIP](https://safeunfollow.app/upload) and it reads every list inside, in your browser.
 
-**Can't find a `connections` folder?** Search the ZIP for `followers_1` first. Some exports put the folder elsewhere, and SafeUnfollow finds the files by name wherever they sit. If there is no `followers_1` file at all, the export was made without "Followers and following": request a new one and tick only that section (Step 4 below).
+**Can't find a `connections` folder?** Search the ZIP for `followers_1` first. Some exports put the folder elsewhere, and SafeUnfollow finds the files by name wherever they sit. If there is no `followers_1` file at all, the export was made without "Followers and following": request a new one and leave all information selected.
 
 ### Does the export show who unfollowed you?
 
@@ -53,7 +49,7 @@ Instagram exports no list of people who unfollowed you. The export shows who fol
 
 ## JSON vs HTML: Why Format Matters
 
-Both formats work. SafeUnfollow reads JSON directly and HTML through a built-in converter, so JSON is the safer pick when you request a new export. If you already have HTML, upload it.
+Both formats work, so you can leave the format Instagram picks, which is HTML. SafeUnfollow reads JSON directly and HTML through a built-in converter. If an HTML export cannot be read, request the export again with Format set to JSON.
 
 ### Comparison Table
 
@@ -79,52 +75,36 @@ connections/followers_and_following/following.html
 connections/followers_and_following/followers_1.html
 ```
 
-> **Already downloaded HTML?** Try uploading it — the tracker reads HTML exports too. If it cannot find your follower lists inside, re-request the export in JSON: Meta Accounts Center › Create export › Select your profile › Export to device › Only "Followers and following" › All time › Format: JSON.
+> **Already downloaded HTML?** Upload it: the tracker reads HTML exports too. If it cannot find your follower lists inside, request the export again with two changes: Format › JSON and Date range › All time. Leave the rest as it is.
 
 ---
 
 ## Detailed Instructions
 
-### Step 1: Open the Instagram Export Page
-- Go directly to [https://accountscenter.instagram.com/](https://accountscenter.instagram.com/)
-- This is the unified center for all Meta accounts (Instagram, Facebook, etc.)
-- Log in with your Instagram credentials if asked, then click **"Create export"**
+### Step 1: Open "Export your information"
+- In the Instagram app: Profile › ☰ › Meta Account (or Accounts Center) › Your information and permissions › Export your information
+- Some accounts show **Meta Account** in the settings, others still show **Accounts Center**. Both lead to the same page
+- On a computer, open [Export your information](https://accountscenter.instagram.com/info_and_permissions/dyi/?entry_point=app_settings) and log in to Instagram if asked
 
-### Step 2: Choose Your Instagram Profile
-- Select your Instagram account from the list of connected profiles in the Accounts Center
+### Step 2: Create an Export
+- Press **Create export**, choose your Instagram profile, then **Export to device**
 
-### Step 3: Select "Export to device"
-- Choose to export directly to your device
-- This keeps your data private and secure
+### Step 3: Set Date Range to "All time"
 
-### Step 4: Select Only "Followers and following"
+> **This is the step that matters most.** Instagram picks "Last year", and followers older than that are left out of the file.
 
-> **This is the most critical step.** An export without it has no follower data to analyze.
+- Open **Date range**, choose **All time** and save
+- Leave the other settings as they are. The export then holds more than your follower lists; SafeUnfollow opens only the lists it needs and does not open your messages or photos
 
-- Click **"Customize"** › Clear all › check **ONLY "Followers and following"**
-- Do not select other sections like posts, messages, or profile information
-- These are not needed for unfollow tracking and will make your download larger and slower
+### Step 4: Start the Export
+- Press **Start export**. Instagram prepares the file in a few minutes to a few hours
+- Find it in the same place: Export your information › Available downloads › Download. It stays there for 4 days
+- Instagram asks for your password before the download. That is its own check, and SafeUnfollow never sees it
+- Instagram also sends an email. It leads to the same page, so you don't need to wait for it
 
-### Step 5: Set Date Range to "All time"
-- Click **"Date range"** › Select **"All time"** › Save
-- This ensures you have your complete follower history for accurate tracking
-
-### Step 6: Change Format to JSON
-- Click **"Format"** › Select **"JSON"**
-- HTML exports also work, but JSON is the format the tracker reads most reliably
-- JSON and HTML ZIP files look identical from the outside (both are `.zip` files)
-- The only way to tell them apart is by opening them and checking the file extensions inside
-
-### Step 7: Review & Start Export
-- Verify your settings show: **Followers and following, All time, JSON**
-- Click **"Start export"**
-
-### Step 8: Wait for Email & Download
-- Instagram emails you when ready (usually 5-30 minutes; check Spam folder too!)
-- Download the ZIP file from the provided link (link expires in 4 days)
-
-### Step 9: Upload Your File
-- Go to [safeunfollow.app/upload](https://safeunfollow.app/upload) and upload the ZIP file
+### Step 5: Upload the ZIP
+- Go to [safeunfollow.app/upload](https://safeunfollow.app/upload) and select the ZIP, without unpacking it
+- If Instagram lists more than one file to download, upload them one by one
 - The analysis runs in your browser
 
 ---
@@ -227,17 +207,21 @@ If your archive has a different folder structure, the tracker will try to locate
 
 ### "We couldn't read this export" (HTML) Error
 **Problem**: This is an HTML export, and the tracker could not find your follower lists inside it.
-**Solution**: Ask Instagram for the same export in JSON: Meta Accounts Center › Create export › Select your profile › Export to device › Only **"Followers and following"** › All time › Format: **JSON**. That version is the one the tracker reads most reliably.
+**Solution**: Request the export again with two changes: Format › JSON and Date range › All time. Leave the rest as it is.
 
 ### "No Data Found" Error
 **Problem**: The ZIP doesn't contain follower/following data files.
 **Solutions**:
-1. Make sure you selected **"Followers and following"** when configuring the export (Customize › Clear all › check only it)
+1. Request the export again: leave all information selected and set Date range to "All time"
 2. Verify the ZIP contains `connections/followers_and_following/` folder
 
 ### "Not an Instagram Export" Error
 **Problem**: The uploaded file isn't from Instagram's official data export.
 **Solution**: Use the [Meta Accounts Center](https://accountscenter.instagram.com/) to request your data. Don't upload random ZIP files or exports from third-party apps.
+
+### "File Too Large" Error
+**Problem**: Your browser could not open the export, because it is too large for this device.
+**Solution**: Ask Instagram for a smaller file: Export your information › Create export › Instagram › Export to device › Customize information › only **"Followers and following"** › Date range: All time. Or open the ZIP you have on a computer.
 
 ### File Size Expectations
 

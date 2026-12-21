@@ -2,10 +2,11 @@ import { ExternalLink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { analytics } from '@/lib/analytics';
-import { RecipeCard } from '@/components/wizard/RecipeCard';
-import { StepAccordion } from '@/components/wizard/StepAccordion';
-import { ACCOUNTS_CENTER_URL } from '@/config/wizard-steps';
+import { POINTER_ONLY, TOUCH_ONLY } from '@/components/guide/ExportPath';
+import { ExportSteps } from '@/components/guide/ExportSteps';
 import { NewTabHint } from '@/components/NewTabHint';
+import { ACCOUNTS_CENTER_URL, INSTAGRAM_APP_URL } from '@/config/export-steps';
+import type { LinkType } from '@/lib/stats/constants';
 
 /**
  * The guide, as a section of the upload document rather than a screen of its
@@ -20,26 +21,39 @@ import { NewTabHint } from '@/components/NewTabHint';
  * No view event of its own. guide_entry_view measured a screen being reached;
  * this block renders whether or not anybody scrolls to it, and on a 390px
  * viewport it starts below the fold. "It rendered" would be the wrong fact.
- * What replaces it is guide_open, carrying the `source` of whichever control
- * inside this block (or elsewhere on the page) actually opened the dialog —
- * see `GuideDialog`.
  *
  * Ordering on the page is deliberate and was ruled on: the affiliate block
  * stays above this one (operator, 2026-08-25).
  */
 interface UploadGuideBlockProps {
-  /** Open the guide dialog at a section. */
-  onOpenGuide?: (step: number) => void;
-  /**
-   * The reader has gone to ask Instagram for the file. Fired on the CTA click,
-   * which opens a new tab — this page survives it, which is the whole reason
-   * the waiting state can exist at all.
-   */
-  onAskedInstagram?: () => void;
+  /** A link to Instagram or Meta was followed. It opens a new tab; this page stays. */
+  onMetaLink?: () => void;
 }
 
-export function UploadGuideBlock({ onOpenGuide, onAskedInstagram }: UploadGuideBlockProps = {}) {
+// Outlined, not filled: on /upload the page's one filled action is the panel's upload button
+// (Ignat, 2026-12-21). The same ground and border as the waiting panel's secondary button.
+const PRIMARY_CLASS =
+  'inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-3 whitespace-normal rounded-2xl border border-border bg-card px-8 py-3 text-center text-sm font-bold text-foreground shadow-xs transition-colors hover:bg-accent active:scale-95 sm:w-auto md:text-base';
+
+const TEXT_CLASS =
+  'inline-flex min-h-11 cursor-pointer items-center justify-center px-2 text-center text-xs font-semibold text-primary-strong underline underline-offset-2 hover:text-primary-strong/80';
+
+export function UploadGuideBlock({ onMetaLink }: UploadGuideBlockProps = {}) {
   const { t } = useTranslation('wizard');
+
+  // `linkClick` is trackEvent-class on purpose: a _blank click unloads
+  // nothing, so there is no in-flight request for a navigation to cancel. It
+  // inherits the pre-hydration bypass of GH#50 — a click before hydration
+  // follows the href and fires no onClick — which is tolerable because this
+  // count is a numerator, never a funnel denominator.
+  //
+  // The reader's effect first, the count second: a throw from the analytics
+  // call would otherwise cost them the question, which is the half of this
+  // handler they can see.
+  const follow = (type: LinkType) => () => {
+    onMetaLink?.();
+    analytics.linkClick(type);
+  };
 
   return (
     <section className="flex flex-col gap-6 border-t border-border pt-6">
@@ -58,28 +72,42 @@ export function UploadGuideBlock({ onOpenGuide, onAskedInstagram }: UploadGuideB
         </p>
       </div>
 
+      {/* `both`: this page is prerendered before the device is known. */}
+      <ExportSteps variant="both" />
+
       <div className="flex flex-col items-stretch gap-3 sm:items-start">
-        {/* `linkClick` is trackEvent-class on purpose: a _blank click unloads
-            nothing, so there is no in-flight request for a navigation to
-            cancel. It inherits the pre-hydration bypass of GH#50 — a click
-            before hydration follows the href and fires no onClick — which is
-            tolerable because this count is a numerator, never a funnel
-            denominator. */}
+        <div className={`flex flex-col items-stretch gap-1 sm:items-start ${TOUCH_ONLY}`}>
+          <a
+            href={INSTAGRAM_APP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={follow('instagram_app')}
+            className={PRIMARY_CLASS}
+          >
+            {t('guide.openInstagram')}{' '}
+            <ExternalLink size={20} className="shrink-0" aria-hidden="true" />
+            <NewTabHint />
+          </a>
+          <a
+            href={ACCOUNTS_CENTER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={follow('meta_accounts')}
+            className={TEXT_CLASS}
+          >
+            {t('guide.openInBrowser')}
+            <NewTabHint />
+          </a>
+        </div>
+
         <a
           href={ACCOUNTS_CENTER_URL}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => {
-            // The reader's effect first, the count second. A _blank click
-            // unloads nothing, so nothing is racing the navigation here — but
-            // a throw from the analytics call would otherwise cost them the
-            // waiting state, which is the half of this handler they can see.
-            onAskedInstagram?.();
-            analytics.linkClick('meta_accounts');
-          }}
-          className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-3 whitespace-normal rounded-2xl bg-primary px-8 py-3 text-center text-sm font-bold text-primary-foreground shadow-xl transition-all hover:scale-105 active:scale-95 sm:w-auto md:text-base"
+          onClick={follow('meta_accounts')}
+          className={`${PRIMARY_CLASS} ${POINTER_ONLY}`}
         >
-          {t('entry.cta')} <ExternalLink size={20} className="shrink-0" aria-hidden="true" />
+          {t('guide.openMeta')} <ExternalLink size={20} className="shrink-0" aria-hidden="true" />
           <NewTabHint />
         </a>
 
@@ -90,9 +118,6 @@ export function UploadGuideBlock({ onOpenGuide, onAskedInstagram }: UploadGuideB
           <p>{t('entry.trust.local')}</p>
         </div>
       </div>
-
-      <RecipeCard />
-      <StepAccordion onSelect={onOpenGuide} />
     </section>
   );
 }

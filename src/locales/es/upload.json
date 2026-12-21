@@ -3,36 +3,23 @@
     "title": "Sube tu ZIP de Instagram",
     "description": "Descubre quién dejó de seguirte. Sin login, sin cuenta.",
     "dropHere": "Arrastra tu archivo ZIP de Instagram aquí",
-    "orBrowse": "O toca para buscar en tu almacenamiento local.",
     "processing": "Analizando localmente...",
-    "processingHint": "Procesar conjuntos de datos grandes (hasta 1M+) puede tomar un momento.",
     "cancelUpload": "Cancelar la subida",
     "ariaLabel": "Subir archivo ZIP de datos de Instagram",
-    "jsonShort": "Cualquiera de los dos formatos funciona, JSON o HTML.",
-    "seeGuide": "Ver la guía paso a paso",
     "privacyMicro": "Tu archivo nunca sale de tu dispositivo",
-    "notSureLink": "¿No sabes qué subir? Consulta la guía",
-    "processingAria": "Procesando tu archivo, espera...",
-    "tapToSelect": "Toca para seleccionar tu archivo ZIP",
-    "notZipWarning": "Esto no parece ser un archivo .zip"
+    "processingAria": "Procesando tu archivo, espera..."
   },
-  "checklist": {
-    "title": "Lista de verificación",
-    "format": "Formato: JSON o HTML",
-    "includes": "Incluye: 'Seguidores y seguidos'",
-    "timeframe": "Período: 'Todo el tiempo'",
-    "fileType": "Tipo de archivo: .zip"
-  },
-  "errors": {
-    "commonTitle": "Error más común",
-    "commonHint": "Si tu exportación tiene 0 seguidores, lo más probable es que no hayas seleccionado la categoría de información <strong>Seguidores y seguidos</strong>.",
-    "learnFix": "Aprende cómo solucionarlo"
+  "panel": {
+    "title": "¿Ya tienes tu ZIP de Instagram?",
+    "note": "Súbelo tal cual, sin descomprimir. Nosotros encontramos dentro las listas de seguidores.",
+    "button": "Subir el ZIP",
+    "buttonPointer": "Subir el ZIP o arrastrarlo aquí",
+    "noFile": "¿Aún no tienes el ZIP? Mira cómo conseguirlo"
   },
   "diagnostic": {
     "howToFix": "Cómo solucionar esto",
     "tryAgain": "Intentar de nuevo",
     "showMistakes": "Mostrar dónde me equivoqué",
-    "reExportJson": "Exportar de nuevo en JSON: abrir el paso de configuración",
     "chooseDifferentFile": "Elegir otro archivo",
     "actionsLabel": "Acciones de recuperación",
     "reportIssue": "Reportar este problema en GitHub",
@@ -43,37 +30,38 @@
       "NOT_ZIP": {
         "title": "No es un archivo ZIP",
         "message": "Por favor sube el archivo ZIP de Instagram, no una carpeta ni otro tipo de archivo.",
-        "fix": "Elige el archivo .zip en sí. Suele estar en Descargas y llamarse algo como \"instagram-usuario-fecha.zip\". Si se descomprimió en una carpeta, vuelve al .zip: un archivo .html o .json suelto de esa carpeta no sirve. Si ya no tienes el .zip, descárgalo de nuevo desde el enlace del correo de Meta. El enlace dura 4 días."
+        "fix": "Elige el archivo .zip en sí. Suele estar en Descargas y llamarse algo como \"instagram-usuario-fecha.zip\". Si se descomprimió en una carpeta, vuelve al .zip: un archivo .html o .json suelto de esa carpeta no sirve. Si ya no tienes el .zip, descárgalo otra vez en Instagram: Exportar tu información › Descargas disponibles › Descargar. Permanece ahí 4 días."
       },
       "HTML_FORMAT": {
         "title": "No pudimos leer esta exportación",
         "message": "Esta es una exportación en HTML, y no encontramos tus listas de seguidores dentro de ella.",
-        "fix": "Pide a Instagram la misma exportación en JSON: Centro de cuentas de Meta › Crear exportación › Selecciona tu perfil › Exportar al dispositivo › Solo \"Seguidores y seguidos\" › Todo el tiempo › Formato: JSON. Esa versión es la que leemos de forma más confiable."
+        "fix": "Pide la exportación otra vez con dos cambios: Formato › JSON e Intervalo de fechas › Desde el principio. Deja lo demás como está."
       },
       "NOT_INSTAGRAM_EXPORT": {
         "title": "No es una exportación de Instagram",
         "message": "Este archivo ZIP no parece ser una exportación de datos de Instagram.",
-        "fix": "Asegúrate de subir el archivo ZIP de \"Crear exportación\" en el Centro de cuentas de Meta, no un archivo ZIP cualquiera."
+        "fix": "Sube el ZIP que creó Instagram: Exportar tu información › Descargas disponibles › Descargar.",
+        "fixLarge": "Si Instagram muestra más de un archivo para descargar, sube los demás uno por uno."
       },
       "INCOMPLETE_EXPORT": {
         "title": "Exportación incompleta",
         "message": "A la exportación le faltan los datos de \"Seguidores y seguidos\".",
-        "fix": "Solicita de nuevo tus datos a Instagram y asegúrate de seleccionar \"Seguidores y seguidos\" en los tipos de datos."
+        "fix": "Pide la exportación otra vez: deja toda la información seleccionada y cambia \"Intervalo de fechas\" a \"Desde el principio\"."
       },
       "NO_DATA_FILES": {
         "title": "No se encontraron datos de seguidores",
         "message": "No se encontraron los archivos following.json ni de seguidores en la ubicación esperada.",
-        "fix": "Asegúrate de haber seleccionado \"Seguidores y seguidos\" al solicitar tus datos y de estar subiendo el archivo ZIP correcto."
+        "fix": "Pide la exportación otra vez: deja toda la información seleccionada y cambia \"Intervalo de fechas\" a \"Desde el principio\"."
       },
       "MISSING_FOLLOWING": {
         "title": "Faltan datos de seguidos",
         "message": "No se encontró following.json — no es posible detectar a quién sigues.",
-        "fix": "Solicita de nuevo tus datos y asegúrate de seleccionar \"Seguidores y seguidos\"."
+        "fix": "Pide la exportación otra vez: deja toda la información seleccionada y cambia \"Intervalo de fechas\" a \"Desde el principio\"."
       },
       "MISSING_FOLLOWERS": {
         "title": "Faltan datos de seguidores",
         "message": "No se encontraron los archivos followers_*.json — no es posible detectar quién te sigue.",
-        "fix": "Solicita de nuevo tus datos y asegúrate de seleccionar \"Seguidores y seguidos\"."
+        "fix": "Pide la exportación otra vez: deja toda la información seleccionada y cambia \"Intervalo de fechas\" a \"Desde el principio\"."
       },
       "CORRUPTED_ZIP": {
         "title": "Archivo ZIP dañado",
@@ -83,7 +71,7 @@
       "ZIP_ENCRYPTED": {
         "title": "ZIP protegido con contraseña",
         "message": "El archivo ZIP está protegido con contraseña, pero las exportaciones de Instagram no están cifradas.",
-        "fix": "Es posible que no sea una exportación válida de Instagram. Solicita una nueva en el Centro de cuentas de Meta."
+        "fix": "Es posible que no sea una exportación válida de Instagram. Pide una nueva en Instagram."
       },
       "EMPTY_FILE": {
         "title": "Archivo vacío",
@@ -93,12 +81,12 @@
       "TOO_MANY_ENTRIES": {
         "title": "Demasiados archivos",
         "message": "Este ZIP contiene más archivos de los que esta herramienta puede indexar.",
-        "fix": "Pide una exportación más pequeña: Centro de cuentas de Meta › Crear exportación › Selecciona tu perfil › Exportar al dispositivo › Solo \"Seguidores y seguidos\" › Todo el tiempo › Formato: JSON."
+        "fix": "Pide a Instagram un archivo más pequeño: Exportar tu información › Crear exportación › Instagram › Exportar al dispositivo › Personalizar información › solo \"Seguidores y seguidos\" › Intervalo de fechas: Desde el principio."
       },
       "FILE_TOO_LARGE": {
         "title": "Archivo demasiado grande",
         "message": "Tu navegador no pudo abrir esta exportación: es demasiado grande para este dispositivo.",
-        "fix": "Pide una exportación más pequeña: Centro de cuentas de Meta › Crear exportación › Selecciona tu perfil › Exportar al dispositivo › Solo \"Seguidores y seguidos\" › Todo el tiempo › Formato: JSON. Esa exportación pesa unos pocos MB en lugar de cientos."
+        "fix": "Pide a Instagram un archivo más pequeño: Exportar tu información › Crear exportación › Instagram › Exportar al dispositivo › Personalizar información › solo \"Seguidores y seguidos\" › Intervalo de fechas: Desde el principio."
       },
       "JSON_PARSE_ERROR": {
         "title": "Formato de datos inválido",
@@ -167,30 +155,6 @@
       }
     }
   },
-  "waiting": {
-    "title": "Esperando a Instagram...",
-    "description": "Instagram está preparando tu exportación de datos. La mayoría llega por correo en 5–30 minutos; las cuentas grandes pueden tardar unas horas.",
-    "addReminder": "Agregar recordatorio al calendario",
-    "reminderHint": "Recuérdame revisar en 2 días",
-    "calendarTitle": "Revisar correo de exportación de Instagram",
-    "calendarDetails": "Revisa tu correo para la exportación de datos de Instagram y súbelo al Rastreador de Unfollows",
-    "haveFile": "¿Ya tienes tu archivo?",
-    "haveFileHint": "Si ya descargaste la exportación ZIP desde tu correo, pasa directo al análisis.",
-    "uploadNow": "Subir ahora",
-    "proTip": "Consejo: Revisa tu carpeta de Spam",
-    "proTipHint": "Los correos de Instagram suelen terminar ahí. Busca correos de <b>Meta</b> o <b>Instagram</b>. El enlace de descarga expira en 4 días.",
-    "skip": "Omitir por ahora"
-  },
-  "loadingTips": {
-    "localProcessing": {
-      "title": "Tu archivo nunca sale de este dispositivo",
-      "desc": "SafeUnfollow analiza tu exportación por completo en tu navegador y nunca envía el archivo a un servidor."
-    },
-    "revokeAccess": {
-      "title": "Consejo rápido de privacidad",
-      "desc": "Revoca el acceso a tus datos de Instagram de apps de terceros que ya no uses."
-    }
-  },
   "affiliate": {
     "disclosure": "Enlace de afiliado — podemos recibir una comisión sin costo adicional para ti.",
     "opensInNewTab": "se abre en una pestaña nueva",
@@ -199,5 +163,33 @@
       "title": "Mantén privado el resto de tu navegación",
       "desc": "Tu archivo nunca sale de esta pestaña, pero tu proveedor sigue viendo cada sitio que visitas. Una VPN cierra esa brecha."
     }
+  },
+  "question": {
+    "title": "¿Ya pediste el archivo en Instagram?",
+    "confirm": "Sí, lo estoy esperando",
+    "notYet": "Todavía no, ver los pasos"
+  },
+  "request": {
+    "title": "Instagram está preparando tu archivo",
+    "titleReturned": "¿Ya está listo tu archivo?",
+    "duration": "Suele tardar de unos minutos a unas horas. Estará disponible 4 días.",
+    "password": "Instagram te pide la contraseña; nosotros nunca la vemos. Puede abrirse una pestaña vacía, es normal.",
+    "findFile": "En Archivos, abre Explorar (o Examinar) › En mi iPhone. Chrome lo guarda en la carpeta Chrome, no en Descargas.",
+    "sendLink": "Enviarme el enlace",
+    "linkCopied": "Enlace copiado",
+    "upload": "Ya tengo el archivo: subirlo",
+    "showSteps": "Ver los pasos otra vez",
+    "remind": "Recordármelo en una hora",
+    "reminderTitle": "Revisar si el archivo de Instagram está listo",
+    "reminderDetails": "Exportar tu información › Descargas disponibles › Descargar. Después, subir el ZIP en safeunfollow.app",
+    "returnedNote": "Instagram lo guarda 4 días",
+    "samePlace": "En el mismo lugar que antes:",
+    "availableDownloads": "Descargas disponibles",
+    "download": "Descargar",
+    "downloadAgain": "Descargar otra vez",
+    "saveZip": "Guarda el ZIP en Archivos y súbelo aquí",
+    "uploadZip": "Sube el ZIP aquí",
+    "uploadReturned": "Subir el archivo",
+    "findFileToggle": "¿No encuentras el ZIP en el iPhone?"
   }
 }

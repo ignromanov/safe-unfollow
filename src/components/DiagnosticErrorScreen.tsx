@@ -1,7 +1,7 @@
 import type { DiagnosticError, DiagnosticErrorCode, ParseWarning } from '@/core/types';
 import { createDiagnosticError, mapWarningToDiagnosticCode } from '@/core/types';
 import { Check, Copy, ExternalLink, RefreshCw } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PrefixedLink } from '@/components/PrefixedLink';
 import { SAME_PATH_PUSH, type GuideSourceState } from '@/hooks/useGuideDialog';
@@ -36,6 +36,21 @@ export interface DiagnosticErrorScreenProps {
   onTryAgain?: () => void;
   /** Callback to open wizard/guide */
   onOpenWizard?: (code?: DiagnosticErrorCode) => void;
+  /** Size of the file that failed, when the caller saw it. */
+  fileSizeBytes?: number;
+}
+
+/** Above this Instagram may have split the export, and only one part holds the follower lists. */
+const MAYBE_SPLIT_BYTES = 1024 ** 3;
+
+function SplitArchiveHint({ code, size = 0 }: { code: DiagnosticErrorCode; size?: number }) {
+  const { t } = useTranslation('upload');
+  if (code !== 'NOT_INSTAGRAM_EXPORT' || size <= MAYBE_SPLIT_BYTES) return null;
+  return (
+    <p className="mt-3 text-sm font-medium leading-relaxed text-muted-foreground">
+      {t('diagnostic.errors.NOT_INSTAGRAM_EXPORT.fixLarge')}
+    </p>
+  );
 }
 
 /** Primary action: filled background, the control that can actually work. */
@@ -53,6 +68,7 @@ export function DiagnosticErrorScreen({
   parseWarnings,
   onTryAgain,
   onOpenWizard,
+  fileSizeBytes,
 }: DiagnosticErrorScreenProps) {
   const { t } = useTranslation('upload');
 
@@ -96,6 +112,13 @@ export function DiagnosticErrorScreen({
     analytics.diagnosticErrorView(diagnosticError.code);
   }, [diagnosticError.code]);
 
+  // This screen takes the uploader's place and the page keeps its scroll position, so a file
+  // picked from a button lower down left the headline above the top of a phone screen.
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    rootRef.current?.scrollIntoView({ block: 'start' });
+  }, [diagnosticError.code]);
+
   const handleTryAgain = useCallback(() => {
     analytics.diagnosticErrorRetry(diagnosticError.code);
     onTryAgain?.();
@@ -125,7 +148,8 @@ export function DiagnosticErrorScreen({
   }, [diagnosticError]);
 
   return (
-    <div className="mx-auto max-w-2xl py-10 md:py-16">
+    // The margin keeps the sticky site header off the card when it scrolls into view.
+    <div ref={rootRef} className="mx-auto max-w-2xl scroll-mt-24 py-10 md:py-16">
       {/* Error card */}
       <div
         className={`animate-in slide-in-from-top-4 rounded-4xl border-2 ${colors.border} ${colors.bg} p-8 md:p-12`}
@@ -149,7 +173,7 @@ export function DiagnosticErrorScreen({
               })}
         </p>
 
-        {/* Fix section — enhanced for HTML_FORMAT */}
+        {/* Fix section */}
         <div className="mb-8 rounded-2xl bg-card/70 p-6">
           <h3 className="mb-3 text-xs font-black uppercase tracking-widest text-foreground">
             {t('diagnostic.howToFix')}
@@ -159,16 +183,12 @@ export function DiagnosticErrorScreen({
               defaultValue: diagnosticError.fix,
             })}
           </p>
+          <SplitArchiveHint code={diagnosticError.code} size={fileSizeBytes} />
         </div>
 
-        {/* Actions. For a recoverable failure the wizard leads, because retrying
-            the same file cannot work by construction — retry is pressed by 57.8%
-            against 31.8% eventual success. It is a real link, not a button, so it
-            supports cmd/middle-click and "copy link address" — and it still is,
-            now that the guide's destination is a query on this same page
-            rather than a route. Navigating to it opens the dialog, because the
-            URL is what holds the dialog open (useGuideDialog). No handler is
-            needed for that, which is why none was added. */}
+        {/* The guide is a real link, not a button, so it supports cmd/middle-click and "copy link
+            address". Following it opens the dialog, because the URL is what holds the dialog open
+            (useGuideDialog). Some failures have no link: see guideHrefForError. */}
         <div
           className="flex flex-col gap-3 sm:flex-row"
           role="group"
@@ -187,24 +207,20 @@ export function DiagnosticErrorScreen({
               which of the two this is, because it is the half that builds the
               href; before it was given both, the /results half of this one
               button was counted as a plain URL visit. */}
-          {onOpenWizard && (
+          {onOpenWizard && guideHref && (
             <PrefixedLink
               to={guideHref}
               samePathState={{ ...SAME_PATH_PUSH, source: 'error' }}
               state={ERROR_SOURCE_STATE}
               onClick={handleOpenWizard}
-              className={recoverable ? PRIMARY_ACTION_CLASS : SECONDARY_ACTION_CLASS(colors)}
+              className={SECONDARY_ACTION_CLASS(colors)}
             >
-              {recoverable ? t('diagnostic.reExportJson') : t('diagnostic.showMistakes')}
+              {t('diagnostic.showMistakes')}
             </PrefixedLink>
           )}
 
           {onTryAgain && (
-            <button
-              type="button"
-              onClick={handleTryAgain}
-              className={recoverable ? SECONDARY_ACTION_CLASS(colors) : PRIMARY_ACTION_CLASS}
-            >
+            <button type="button" onClick={handleTryAgain} className={PRIMARY_ACTION_CLASS}>
               {!recoverable && <RefreshCw size={18} aria-hidden="true" />}
               {recoverable ? t('diagnostic.chooseDifferentFile') : t('diagnostic.tryAgain')}
             </button>

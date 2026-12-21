@@ -127,10 +127,11 @@ const ALLOWED_EVENT_PROPERTIES: Record<AnalyticsEventName, readonly string[]> = 
   [AnalyticsEvents.SAMPLE_DATA_LOAD]: ['account_count', 'load_time_ms'],
   [AnalyticsEvents.LANGUAGE_CHANGE]: ['language'],
   [AnalyticsEvents.GUIDE_OPEN]: ['source', 'step_id'],
+  [AnalyticsEvents.GUIDE_REQUESTED]: ['source'],
+  [AnalyticsEvents.UPLOAD_LINK_SEND]: ['method'],
   [AnalyticsEvents.PAGE_VIEW]: ['utm_source', 'utm_medium', 'utm_campaign'],
   [AnalyticsEvents.UPLOAD_CLICK]: [],
   [AnalyticsEvents.INTENT_CTA_CLICK]: ['intent_slug', 'deferred', 'from_path'],
-  [AnalyticsEvents.LOADING_TIP_IMPRESSION]: ['tip_id', 'tip_index', 'delay_ms'],
   [AnalyticsEvents.AFFILIATE_BLOCK_CLICK]: ['offer_id'],
 
   // Pro Export

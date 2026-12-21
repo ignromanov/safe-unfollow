@@ -114,7 +114,7 @@ export async function parseInstagramZipFile(file: File): Promise<ParseResult> {
           code: 'TOO_MANY_ENTRIES',
           message: `This ZIP contains ${archive.count.toLocaleString()} files, more than this tool can index (${MAX_ZIP_ENTRIES.toLocaleString()}).`,
           severity: 'error',
-          fix: 'Ask Instagram for a smaller export: Meta Accounts Center › Create export › Select your profile › Export to device › Only "Followers and following" › All time › Format: JSON.',
+          fix: 'Ask Instagram for a smaller file: Export your information › Create export › Instagram › Export to device › Customize information › only "Followers and following" › Date range: All time.',
         },
       ],
       discovery: { format: 'unknown', isInstagramExport: false, files: [] },

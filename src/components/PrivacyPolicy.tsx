@@ -86,6 +86,10 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
           </p>
           <ul className="list-disc list-inside space-y-2 text-muted-foreground ms-4">
             <li>Your followers and following lists</li>
+            <li>
+              The other account lists in the export: close friends, restricted accounts, follow
+              requests you sent, accounts you recently unfollowed, and suggestions you dismissed
+            </li>
             <li>Account relationships (mutual, non-mutual, etc.)</li>
             <li>Timestamps from Instagram's export</li>
             <li>
@@ -93,6 +97,11 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               keep, or gone), saved in a local IndexedDB store in your browser
             </li>
           </ul>
+          <p className="text-muted-foreground mt-4">
+            Your browser opens only these lists. To find them it reads the names of the files in the
+            ZIP, and to make the fingerprint described in section 2.2 it reads the first and last
+            megabyte of the ZIP, whatever they hold. It does not open your messages or photos.
+          </p>
           <div className="mt-4 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
             <p className="text-sm text-emerald-700 dark:text-emerald-400 font-medium">
               This data is stored in IndexedDB (your browser's local database) and never transmitted
@@ -157,7 +166,8 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             </li>
             <li>
               <strong className="text-foreground">Errors and speed:</strong> the type of an error if
-              one happens, and how fast pages load.
+              one happens, and how fast pages load. If a page itself fails, also the browser's
+              technical error message and a list of the page parts it failed in.
             </li>
           </ul>
           <p className="text-muted-foreground mt-4">
@@ -202,6 +212,16 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               account a &ldquo;What did you do with&rdquo; question was about while you open Pro, so
               the question is still there when you come back from the payment page. Kept only for
               that browser tab, removed once you answer or close it, and never sent anywhere.
+            </li>
+            <li>
+              Your file request (<code>su-export-requested-at</code>) — the time you told us you had
+              asked Instagram for your file, so the upload page can ask whether it is ready. It is
+              removed when your file is read, when you press &ldquo;Hide&rdquo; or &ldquo;Clear
+              Data&rdquo;, or the next time you open the upload page after 4 days. While you are in
+              Instagram, this browser tab also remembers that a question is open (
+              <code>su-export-asked</code>, session storage), until you answer or close it, your
+              file is read, or you press &ldquo;Clear Data&rdquo;. Neither value is sent anywhere;
+              analytics only records that you said you had requested the file (section 2.1).
             </li>
             <li>
               Pro license (<code>su-pro-export</code>) — the license key from your purchase, the

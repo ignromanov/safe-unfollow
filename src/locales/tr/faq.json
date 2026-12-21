@@ -3,7 +3,7 @@
   "items": {
     "howToFind": {
       "question": "Uygulama olmadan Instagram'da kimin takipten çıktığını nasıl kontrol ederim?",
-      "answer": "SafeUnfollow, Meta'nın verdiği dışa aktarımı okur; bu yüzden ne uygulamaya ne de şifreye ihtiyacın var. Meta Hesaplar Merkezi'ni aç › Dışa aktarma oluştur › Profilini seç › \"Cihaza aktar\" › Yalnızca \"Takipçiler ve takip edilenler\" › \"Tüm zamanlar\" › JSON formatı. Ardından ZIP'i buradan seç.",
+      "answer": "SafeUnfollow, Meta'nın verdiği dışa aktarımı okur; uygulama kurman veya bize şifreni vermen gerekmez. Instagram'da şu yolu izle: Profil › ☰ › Meta Hesabı (veya Hesaplar Merkezi) › Bilgilerin ve izinlerin › Bilgilerini dışa aktar. Sırayla Dışa aktarım oluştur › Instagram › Cihaza aktar seç, \"Tarih aralığı\" ayarını \"Tüm zamanlar\" yap ve \"Dışa aktarımı başlat\" düğmesine dokun. Ardından ZIP'i buradan seç.",
       "relatedLink": {
         "text": "Dışa aktarma kılavuzunu başlat",
         "href": "/upload?guide=1"
@@ -71,9 +71,9 @@
     },
     "htmlExport": {
       "question": "JSON yerine HTML dışa aktardım. Tekrar dışa aktarmam gerekiyor mu?",
-      "answer": "Hayır. SafeUnfollow, JSON'un yanı sıra HTML dışa aktarımlarını da okur. Kılavuz yine de JSON'u önerir, çünkü en güvenilir okuduğumuz format odur. Zaten elindeki ZIP dosyasını seç.",
+      "answer": "Hayır. SafeUnfollow, JSON'un yanı sıra HTML dışa aktarımlarını da okur; sen değiştirmezsen Instagram zaten HTML'yi seçer. Elindeki ZIP dosyasını seç.",
       "relatedLink": {
-        "text": "Dışa aktarımınızı nasıl alacağınızı öğrenin",
+        "text": "Dışa aktarımını nasıl alacağını öğren",
         "href": "/upload?guide=1"
       }
     },
@@ -91,7 +91,7 @@
     },
     "downloadTime": {
       "question": "Instagram veri indirmemi almam ne kadar sürer?",
-      "answer": "Meta verilerini genellikle 5-30 dakika içinde e-postayla gönderir; büyük hesaplarda veya yoğun dönemlerde birkaç saat sürebilir. ZIP elinde olunca SafeUnfollow onu bir sunucuda değil kendi tarayıcında okur, yani sıra beklemezsin.",
+      "answer": "Genellikle birkaç dakika ile birkaç saat arasında. Dosya Instagram'da Bilgilerini dışa aktar › Mevcut indirmeler bölümünde çıkar ve 4 gün orada kalır. E-posta da gelir ama onu beklemen gerekmez. ZIP elinde olunca SafeUnfollow onu bir sunucuda değil kendi tarayıcında okur, yani sıra beklemezsin.",
       "relatedLink": {
         "text": "Takvim hatırlatıcısı ekle",
         "href": "/upload?step=8"
@@ -139,7 +139,7 @@
     },
     "mobileUse": {
       "question": "SafeUnfollow'u iPhone veya Android'da kullanabilir miyim?",
-      "answer": "Evet. SafeUnfollow iPhone ve Android'deki Safari, Chrome ve Firefox dahil her mobil tarayıcıda çalışır. Dışa aktarımını Instagram uygulamasında talep et, Meta'nın e-postasından ZIP'i indir ve safeunfollow.app'te seç. Ziyaretçilerimizin çoğu telefondan geldiği için düzen önce telefon için tasarlandı."
+      "answer": "Evet. SafeUnfollow iPhone ve Android'deki Safari, Chrome ve Firefox dahil her mobil tarayıcıda çalışır. Dışa aktarımını Instagram uygulamasında talep et, ZIP'i oradaki \"Mevcut indirmeler\" bölümünden indir ve safeunfollow.app'te seç. Ziyaretçilerimizin çoğu telefondan geldiği için düzen önce telefon için tasarlandı."
     }
   }
 }

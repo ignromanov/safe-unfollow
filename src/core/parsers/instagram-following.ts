@@ -127,7 +127,7 @@ export function parseFollowingPayload(
       code: 'MISSING_FOLLOWING',
       message: 'following.json not found — cannot detect who you follow.',
       severity: 'warning',
-      fix: 'Make sure your Instagram export includes "Followers and following" data. Re-request if needed.',
+      fix: 'Request the export again: leave all information selected and set Date range to All time.',
     });
   } else if (formatInvalid) {
     // Loud failure beats an undetectable wrong answer: no known shape matched,

@@ -37,6 +37,9 @@ const CONTROL =
 const QUIET = 'text-muted-foreground hover:bg-accent hover:text-foreground';
 // The active screen is a primary fill; no shadow: the system keeps shadows for overlays.
 const ACTIVE = 'bg-primary text-primary-foreground';
+// On /upload the upload link leads nowhere new: an outline says "you are here" without a third
+// filled button beside the page's own upload control.
+const CURRENT = 'text-primary-strong ring-1 ring-inset ring-primary';
 const LABEL = 'hidden lg:inline';
 
 const THEME_ICON = { system: SunMoon, light: Sun, dark: Moon } as const;
@@ -147,7 +150,8 @@ export function Header({ hasData = false, onClear, activeScreen = AppState.HERO 
           ) : (
             <PrefixedLink
               to="/upload"
-              className={`${CONTROL} ${activeScreen === AppState.UPLOAD ? ACTIVE : QUIET}`}
+              className={`${CONTROL} ${activeScreen === AppState.UPLOAD ? CURRENT : QUIET}`}
+              aria-current={activeScreen === AppState.UPLOAD ? 'page' : undefined}
               aria-label={t('buttons.uploadFile')}
             >
               <Upload size={20} aria-hidden="true" />

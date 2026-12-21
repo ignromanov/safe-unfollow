@@ -1,57 +1,39 @@
 {
   "title": "Como ver quem <gradient>deixou de seguir você no Instagram</gradient>",
-  "subtitle": "Siga estes 9 passos simples para analisar sua conta com segurança sem compartilhar sua senha.",
-  "important": "Crítico",
+  "subtitle": "Cinco passos. Nunca pedimos sua senha. Quase toda a espera é do lado do Instagram.",
   "uploadButton": "Enviar meu arquivo",
   "steps": {
     "1": {
-      "title": "Abra a página de exportação do Instagram",
-      "description": "Clique no botão para abrir a Central de Contas da Meta. Depois clique em \"Criar exportação\"."
+      "title": "Abra \"Exportar suas informações\"",
+      "description": "No app do Instagram: Perfil › ☰ › Conta Meta (ou Central de Contas) › Suas informações e permissões › Exportar suas informações. No computador, use o botão abaixo."
     },
     "2": {
-      "title": "Escolha seu perfil do Instagram",
-      "description": "Selecione sua conta do Instagram na lista de perfis conectados na Central de Contas."
+      "title": "Crie uma exportação",
+      "description": "Escolha Criar exportação › Instagram › Exportar para o dispositivo."
     },
     "3": {
-      "title": "Selecione \"Exportar para o dispositivo\"",
-      "description": "Escolha exportar diretamente para seu dispositivo. Isso mantém seus dados privados e seguros."
+      "title": "Mude \"Intervalo de datas\" para \"Desde o início\"",
+      "description": "O Instagram escolhe \"Último ano\" por padrão, e os seguidores mais antigos ficam de fora. Deixe as outras opções como estão."
     },
     "4": {
-      "title": "Selecione apenas \"Seguidores e seguindo\"",
-      "description": "Clique em \"Personalizar\" › Desmarque tudo › Marque APENAS \"Seguidores e seguindo\". Isso mantém seu arquivo compacto."
+      "title": "Inicie a exportação",
+      "description": "Toque em Iniciar exportação. O arquivo fica pronto em alguns minutos ou algumas horas e aparece em Downloads disponíveis, na mesma página, por 4 dias."
     },
     "5": {
-      "title": "Defina o período para \"Todo o período\"",
-      "description": "Clique em \"Período\" › Selecione \"Todo o período\" › Salvar. Isso permite obter o histórico completo."
-    },
-    "6": {
-      "title": "Mude o formato para JSON",
-      "description": "Clique em \"Formato\" › Selecione \"JSON\". Exportações em HTML também funcionam, mas o JSON é o formato que lemos com mais confiabilidade."
-    },
-    "7": {
-      "title": "Revise e inicie a exportação",
-      "description": "Verifique as configurações: Seguidores e seguindo, Todo o período, JSON. Depois clique em \"Iniciar exportação\"."
-    },
-    "8": {
-      "title": "Aguarde o email e baixe",
-      "description": "O Instagram envia um email quando estiver pronto (5-30 min). Baixe o arquivo ZIP pelo link do email."
-    },
-    "9": {
-      "title": "Envie seu arquivo",
-      "description": "Você está pronto! Clique no botão abaixo para enviar seus dados do Instagram."
+      "title": "Envie o ZIP aqui",
+      "description": "Seu navegador lê as listas de seguidores e mostra quem deixou de te seguir. O arquivo não sai do seu dispositivo."
     }
   },
   "cta": {
-    "title": "Pronto para começar?",
-    "subtitle": "Analise sua exportação de dados de forma privada, inteiramente no seu navegador.",
-    "button": "Abrir guia de análise"
+    "title": "Os quatro passos em uma só tela",
+    "subtitle": "Abra o guia, tire um print e siga no Instagram. Você envia o arquivo na mesma página.",
+    "button": "Abrir o guia"
   },
   "schema": {
     "name": "Como ver quem deixou de seguir você no Instagram sem fazer login",
     "description": "Guia passo a passo para encontrar quem deixou de seguir você no Instagram usando sua exportação oficial de dados. Sem necessidade de login, 100% privado.",
     "supplies": {
-      "account": "Conta do Instagram",
-      "email": "Acesso ao email"
+      "account": "Conta do Instagram"
     },
     "tool": "SafeUnfollow.app (este site)"
   }
