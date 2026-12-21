@@ -3,23 +3,18 @@
     "title": "Instagram ZIP Yükle",
     "description": "Kimlerin takibi bıraktığını gör. Giriş yok, hesap yok.",
     "dropHere": "Instagram ZIP dosyanı buraya bırak",
-    "orBrowse": "Veya yerel depolamana göz atmak için dokun.",
+    "orBrowse": "Veya dosyayı seçmek için tıkla.",
     "processing": "Yerel olarak analiz ediliyor...",
     "processingHint": "Büyük veri setlerini (1M+'a kadar) işlemek biraz zaman alabilir.",
     "cancelUpload": "Yüklemeyi iptal et",
     "ariaLabel": "Instagram veri ZIP dosyasını yükle",
     "jsonShort": "ZIP dosyasının tamamını yükle: takipçi listelerini içinde biz buluruz.",
     "seeGuide": "Adım adım kılavuzu gör",
-    "privacyMicro": "Dosyanız cihazınızdan asla ayrılmaz",
+    "privacyMicro": "Dosyan cihazından asla ayrılmaz",
     "notSureLink": "Ne yükleyeceğini bilmiyor musun? Kılavuza bak",
     "processingAria": "Dosyanız işleniyor, lütfen bekleyin...",
-    "tapToSelect": "ZIP dosyanızı seçmek için dokunun",
+    "tapToSelect": "ZIP dosyanı seçmek için dokun",
     "notZipWarning": "Bu bir .zip dosyası gibi görünmüyor"
-  },
-  "errors": {
-    "commonTitle": "En Yaygın Hata",
-    "commonHint": "Eksik hesaplar varsa dışa aktarım büyük olasılıkla yalnızca son bir yılı kapsıyor. <strong>Tarih aralığı</strong> ayarını <strong>Tüm zamanlar</strong> yap ve dosyayı tekrar iste.",
-    "learnFix": "Nasıl düzeltilir öğren"
   },
   "diagnostic": {
     "howToFix": "Bunu nasıl düzeltirsin",

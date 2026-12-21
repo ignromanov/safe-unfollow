@@ -51,7 +51,6 @@ const KNOWN_DEAD: Record<string, string> = {
   'Back to Home': 'PrivacyPolicy / Terms — onBack prop',
   'See the step-by-step guide': 'UploadZone — onOpenWizard prop',
   'Not sure what to upload? See the guide': 'UploadZone — onOpenWizard prop',
-  'Learn how to fix': 'UploadZone — onOpenWizard prop',
 };
 
 const ALLOWED = { ...ACTIONS, ...KNOWN_DEAD };

@@ -1,4 +1,4 @@
-import { fireEvent, renderWithRouter, screen } from '@/__tests__/test-utils';
+import { fireEvent, renderWithRouter, screen, within } from '@/__tests__/test-utils';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import uploadEN from '@/locales/en/upload.json';
@@ -25,6 +25,7 @@ vi.mock('@/lib/analytics', () => ({
 import { analytics } from '@/lib/analytics';
 import { UploadZone, type UploadZoneProps } from '@/components/UploadZone';
 import type { ExportRequestFlow } from '@/hooks/useExportRequest';
+import { POINTER_ONLY, TOUCH_ONLY } from '@/components/guide/ExportPath';
 
 const idle: ExportRequestFlow = {
   isAsking: false,
@@ -124,11 +125,19 @@ describe('UploadZone', () => {
     expect(screen.getAllByText(wizardEN.guide.steps.createExport.split(' › ')[0])).toHaveLength(2);
   });
 
-  it('should display common error hint section', () => {
+  // Lumen, 2026-12-21: the guide's step 3 now shows Date range › All time itself.
+  it('carries no separate common-error card beside the guide', () => {
     renderWithRouter(<Zone onUploadStart={mockOnUploadStart} onOpenWizard={mockOnOpenWizard} />);
 
-    // errors.commonTitle translation
-    expect(screen.getByText(uploadEN.errors.commonTitle)).toBeInTheDocument();
+    expect(screen.queryByText(/most common error/i)).toBeNull();
+    expect(screen.queryByText(/learn how to fix/i)).toBeNull();
+  });
+
+  it('tells a mouse to click and a finger to tap, chosen by CSS on the prerendered zone', () => {
+    renderWithRouter(<Zone />);
+
+    expect(screen.getByText(uploadEN.zone.orBrowse)).toHaveClass(POINTER_ONLY);
+    expect(screen.getByText(uploadEN.zone.tapToSelect)).toHaveClass(TOUCH_ONLY);
   });
 
   it('should show processing state when isProcessing is true', () => {
@@ -252,17 +261,6 @@ describe('UploadZone', () => {
     expect(mockOnUploadStart).not.toHaveBeenCalled();
   });
 
-  it('should render learn fix button when onOpenWizard is provided', () => {
-    renderWithRouter(<Zone onUploadStart={mockOnUploadStart} onOpenWizard={mockOnOpenWizard} />);
-
-    // errors.learnFix translation
-    const learnButton = screen.getByText(uploadEN.errors.learnFix);
-    expect(learnButton).toBeInTheDocument();
-
-    fireEvent.click(learnButton);
-    expect(mockOnOpenWizard).toHaveBeenCalledTimes(1);
-  });
-
   it('should have accessible file input with aria-label', () => {
     renderWithRouter(<Zone onUploadStart={mockOnUploadStart} />);
 
@@ -360,33 +358,183 @@ describe('UploadZone', () => {
     expect(onMetaLink).toHaveBeenCalledTimes(1);
   });
 
-  it('puts the waiting block above the file picker, which keeps working', () => {
-    renderWithRouter(<Zone request={waiting} />);
+  describe('with the waiting block on the page', () => {
+    const returnedFlow: ExportRequestFlow = { ...idle, block: 'returned' };
+    const files = () => document.querySelectorAll<HTMLInputElement>('input[type="file"]');
+    const blockOf = (title: string) => screen.getByText(title).closest('section')!;
+    const zip = new File(['PK'], 'instagram.zip', { type: 'application/zip' });
 
-    const input = document.querySelector('input[type="file"]')!;
-    expect(input).toBeEnabled();
-    expect(
-      screen.getByText(uploadEN.request.title).compareDocumentPosition(input) &
-        Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy();
-  });
+    it.each([
+      ['idle', idle, false],
+      ['waiting', waiting, false],
+      ['returned', returnedFlow, false],
+      ['waiting while a file is read', waiting, true],
+    ] as const)('has exactly one file input: %s', (_, request, isProcessing) => {
+      renderWithRouter(<Zone request={request} isProcessing={isProcessing} onCancel={vi.fn()} />);
+      expect(files()).toHaveLength(1);
+    });
 
-  it('opens the file picker from the waiting block', async () => {
-    renderWithRouter(<Zone request={waiting} />);
-    const opened = vi.spyOn(
-      document.querySelector<HTMLInputElement>('input[type="file"]')!,
-      'click'
+    it.each([
+      ['waiting', waiting, uploadEN.request.title, uploadEN.request.upload, false],
+      [
+        'returned',
+        returnedFlow,
+        uploadEN.request.titleReturned,
+        uploadEN.request.uploadReturned,
+        true,
+      ],
+    ] as const)(
+      '%s: the upload button in the block is the file picker, and the drop area is gone',
+      (_, request, title, name, isFilled) => {
+        renderWithRouter(<Zone request={request} />);
+
+        const label = screen.getByText(name).closest('label')!;
+        expect(label).toHaveAttribute('for', files()[0]!.id);
+        expect(blockOf(title)).toContainElement(label);
+        expect(label.classList.contains('bg-primary')).toBe(isFilled);
+        expect(screen.queryByText(uploadEN.zone.dropHere)).toBeNull();
+      }
     );
 
-    await userEvent.click(screen.getByRole('button', { name: uploadEN.request.upload }));
+    it('counts a file picked from the block once and hands it over', () => {
+      const onUploadStart = vi.fn();
+      renderWithRouter(<Zone request={waiting} onUploadStart={onUploadStart} />);
 
-    expect(opened).toHaveBeenCalledTimes(1);
+      fireEvent.change(files()[0]!, { target: { files: [zip] } });
+
+      expect(analytics.uploadClick).toHaveBeenCalledTimes(1);
+      expect(onUploadStart).toHaveBeenCalledExactlyOnceWith(zip);
+    });
+
+    it('stays while a file is read: Pip, the title and the button turned progress, then Cancel', async () => {
+      const onCancel = vi.fn();
+      renderWithRouter(<Zone request={waiting} isProcessing onCancel={onCancel} />);
+
+      const block = blockOf(uploadEN.request.title);
+      const busy = block.querySelector('label[aria-busy="true"]');
+      expect(busy).toHaveTextContent(uploadEN.zone.processing);
+      expect(block).toContainElement(
+        screen.getByRole('button', { name: uploadEN.zone.cancelUpload })
+      );
+      expect(screen.getAllByRole('button', { name: uploadEN.zone.cancelUpload })).toHaveLength(1);
+      // The steps and the other actions fold away: the one thing happening is the read.
+      expect(screen.queryByRole('button', { name: uploadEN.request.sendLink })).toBeNull();
+      expect(within(block).queryAllByRole('listitem')).toHaveLength(0);
+
+      await userEvent.click(screen.getByRole('button', { name: uploadEN.zone.cancelUpload }));
+      expect(onCancel).toHaveBeenCalledTimes(1);
+    });
+
+    it('moves focus to Cancel when a read starts, and back to the file control after Cancel', async () => {
+      const onCancel = vi.fn();
+      const { rerender } = renderWithRouter(<Zone request={waiting} onCancel={onCancel} />);
+      files()[0]!.focus();
+
+      rerender(<Zone request={waiting} isProcessing onCancel={onCancel} />);
+      const cancel = screen.getByRole('button', { name: uploadEN.zone.cancelUpload });
+      expect(cancel).toHaveFocus();
+
+      await userEvent.click(cancel);
+      rerender(<Zone request={waiting} onCancel={onCancel} />);
+      expect(files()[0]).toHaveFocus();
+    });
+
+    // A remount is a new ad request with no navigation, which AdSense counts as a refresh.
+    it('keeps the paid slot mounted through a read, its end, and the block going away', () => {
+      const { container, rerender } = renderWithRouter(<Zone request={waiting} />);
+      const slot = container.querySelector(PAID_SLOT);
+      expect(slot).not.toBeNull();
+
+      rerender(<Zone request={waiting} isProcessing onCancel={vi.fn()} />);
+      expect(container.querySelector(PAID_SLOT)).toBe(slot);
+      rerender(<Zone request={{ ...waiting, calls: 1 }} />);
+      expect(container.querySelector(PAID_SLOT)).toBe(slot);
+      rerender(<Zone request={idle} />);
+      expect(container.querySelector(PAID_SLOT)).toBe(slot);
+    });
+
+    it('keeps the paid slot after the block and its Cancel', () => {
+      const { container } = renderWithRouter(
+        <Zone request={waiting} isProcessing onCancel={vi.fn()} />
+      );
+      const cancel = screen.getByRole('button', { name: uploadEN.zone.cancelUpload });
+      const slot = container.querySelector(PAID_SLOT)!;
+      expect(cancel.compareDocumentPosition(slot) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it('drops the request guide and its not-sure link from the phone column', () => {
+      renderWithRouter(<Zone request={waiting} onOpenWizard={vi.fn()} />);
+
+      // One mount point left: the desktop column.
+      expect(screen.getAllByRole('heading', { level: 2, name: wizardEN.entry.title })).toHaveLength(
+        1
+      );
+      expect(screen.queryByText(uploadEN.zone.notSureLink)).toBeNull();
+    });
+
+    it('keeps the file privacy line under the block', () => {
+      renderWithRouter(<Zone request={waiting} />);
+      expect(screen.getByText(uploadEN.zone.privacyMicro)).toBeInTheDocument();
+    });
   });
 
-  it('hides the waiting block while a file is read', () => {
-    renderWithRouter(<Zone request={waiting} isProcessing />);
+  describe('dropping a file anywhere on the page', () => {
+    const zip = new File(['PK'], 'instagram.zip', { type: 'application/zip' });
+    const drag = (
+      type: 'dragEnter' | 'dragOver' | 'dragLeave' | 'drop',
+      types: string[],
+      files: File[] = []
+    ) => fireEvent[type](window, { dataTransfer: { types, files } });
+    const overlay = () => document.querySelector('[data-page-drop-overlay]');
 
-    expect(screen.queryByText(uploadEN.request.title)).toBeNull();
+    it('opens while a file is dragged over the page with the block on it, and reads the drop', () => {
+      const onUploadStart = vi.fn();
+      renderWithRouter(<Zone request={waiting} onUploadStart={onUploadStart} />);
+
+      drag('dragEnter', ['Files']);
+      expect(overlay()).toHaveTextContent(uploadEN.zone.dropHere);
+      expect(overlay()).toHaveTextContent(uploadEN.zone.privacyMicro);
+      expect(overlay()).toHaveAttribute('aria-hidden', 'true');
+
+      drag('drop', ['Files'], [zip]);
+      expect(onUploadStart).toHaveBeenCalledExactlyOnceWith(zip);
+      expect(overlay()).toBeNull();
+    });
+
+    it('closes when the drag leaves the window', () => {
+      renderWithRouter(<Zone request={waiting} />);
+      drag('dragEnter', ['Files']);
+      drag('dragLeave', ['Files']);
+      expect(overlay()).toBeNull();
+    });
+
+    // Lumen, 2026-12-21: a parse must not start hidden behind the guide or the question.
+    it.each([
+      ['the guide is open', { isGuideOpen: true }],
+      ['the question is open', { request: { ...waiting, isAsking: true } }],
+    ] as const)('ignores a dropped file while %s', (_, props) => {
+      const onUploadStart = vi.fn();
+      renderWithRouter(<Zone request={waiting} onUploadStart={onUploadStart} {...props} />);
+      drag('dragEnter', ['Files']);
+      expect(overlay()).toBeNull();
+      drag('drop', ['Files'], [zip]);
+      expect(onUploadStart).not.toHaveBeenCalled();
+    });
+
+    it('ignores text or a link dragged across the page', () => {
+      renderWithRouter(<Zone request={waiting} />);
+      drag('dragEnter', ['text/plain', 'text/uri-list']);
+      expect(overlay()).toBeNull();
+    });
+
+    it.each([
+      ['the drop area is on the page', idle, false],
+      ['a file is already being read', waiting, true],
+    ] as const)('stays off when %s', (_, request, isProcessing) => {
+      renderWithRouter(<Zone request={request} isProcessing={isProcessing} onCancel={vi.fn()} />);
+      drag('dragEnter', ['Files']);
+      expect(overlay()).toBeNull();
+    });
   });
 
   it('keeps the paid block above the guide', () => {

@@ -4,7 +4,15 @@ const LANGS = ['en', 'ru', 'de', 'fr', 'id', 'es', 'pt', 'tr', 'ja', 'ar'] as co
 
 const REMOVED: Record<string, string[]> = {
   wizard: ['guide.steps.openExport.app', 'guide.steps.openExport.both', 'guide.steps.dateRange'],
-  upload: ['request.where', 'request.email', 'request.phone'],
+  // The desktop common-error card went with the one-control upload page (2026-12-21).
+  upload: [
+    'request.where',
+    'request.email',
+    'request.phone',
+    'errors.commonTitle',
+    'errors.commonHint',
+    'errors.learnFix',
+  ],
   howto: ['important'],
 };
 

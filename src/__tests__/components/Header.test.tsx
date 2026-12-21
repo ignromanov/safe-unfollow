@@ -112,14 +112,22 @@ describe('HeaderV2', () => {
       expect(uploadLink).toHaveAttribute('href', '/upload');
     });
 
-    it('should highlight upload button when activeScreen is UPLOAD', () => {
+    // On /upload the link leads nowhere new, and a fill made it a third "upload" button beside
+    // the page's own control (Lumen, 2026-12-21). It says "you are here" with an outline.
+    it('marks the upload link as the current page with an outline, not a fill', () => {
       renderWithRouter(<Header hasData={false} activeScreen={AppState.UPLOAD} />);
 
       const uploadLink = screen.getByRole('link', { name: commonEN.buttons.uploadFile });
-      // The label must come from the token, not a literal white: on --primary a
-      // hardcoded white measures 3.95:1 in light and 3.30:1 in dark, both below AA.
-      expect(uploadLink).toHaveClass('bg-primary', 'text-primary-foreground');
-      expect(uploadLink).not.toHaveClass('text-white');
+      expect(uploadLink).toHaveAttribute('aria-current', 'page');
+      expect(uploadLink).not.toHaveClass('bg-primary');
+      expect(uploadLink).toHaveClass('text-primary-strong');
+    });
+
+    it('leaves the upload link unmarked on other pages', () => {
+      renderWithRouter(<Header hasData={false} />);
+
+      const uploadLink = screen.getByRole('link', { name: commonEN.buttons.uploadFile });
+      expect(uploadLink).not.toHaveAttribute('aria-current');
     });
   });
 

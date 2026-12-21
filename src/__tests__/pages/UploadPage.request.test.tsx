@@ -157,7 +157,8 @@ describe('UploadPage: after the reader asks Instagram for the file', () => {
   it('scrolls to the block again when it is already on the page', async () => {
     at('/upload?step=8');
     await screen.findByText(request.title);
-    await press(uploadEN.zone.notSureLink);
+    // The bottom "Not sure" link leaves the page with the block (2026-12-21); the top one stays.
+    await press(uploadEN.zone.seeGuide);
     await press(guide.alreadyRequested);
     await waitFor(() => expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(2));
   });

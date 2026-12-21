@@ -3,7 +3,7 @@
     "title": "Unggah ZIP Instagram Anda",
     "description": "Lihat siapa yang berhenti mengikuti. Tanpa login, tanpa akun.",
     "dropHere": "Letakkan file ZIP Instagram Anda di sini",
-    "orBrowse": "Atau ketuk untuk menjelajahi penyimpanan lokal Anda.",
+    "orBrowse": "Atau klik untuk memilih file.",
     "processing": "Menganalisis secara lokal...",
     "processingHint": "Memproses dataset besar (hingga 1 juta+) bisa memakan waktu sebentar.",
     "cancelUpload": "Batalkan unggahan",
@@ -15,11 +15,6 @@
     "processingAria": "Memproses file Anda, mohon tunggu...",
     "tapToSelect": "Ketuk untuk memilih file ZIP Anda",
     "notZipWarning": "Ini sepertinya bukan file .zip"
-  },
-  "errors": {
-    "commonTitle": "Kesalahan Paling Umum",
-    "commonHint": "Jika ada akun yang tidak muncul, ekspor Anda kemungkinan hanya mencakup setahun terakhir. Ubah <strong>Rentang tanggal</strong> ke <strong>Sepanjang waktu</strong>, lalu minta filenya lagi.",
-    "learnFix": "Pelajari cara memperbaiki"
   },
   "diagnostic": {
     "howToFix": "Cara memperbaiki ini",

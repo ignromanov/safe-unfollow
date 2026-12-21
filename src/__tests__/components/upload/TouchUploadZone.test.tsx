@@ -1,5 +1,4 @@
 import { render } from '@testing-library/react';
-import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import uploadEN from '@/locales/en/upload.json';
@@ -10,13 +9,7 @@ vi.mock('react-i18next', () => createI18nMock(uploadEN));
 import { TouchUploadZone } from '@/components/upload/TouchUploadZone';
 
 function renderZone(isProcessing: boolean) {
-  return render(
-    <TouchUploadZone
-      fileInputRef={createRef<HTMLInputElement>()}
-      isProcessing={isProcessing}
-      onFileInput={vi.fn()}
-    />
-  );
+  return render(<TouchUploadZone isProcessing={isProcessing} onFileInput={vi.fn()} />);
 }
 
 describe('TouchUploadZone', () => {
@@ -64,7 +57,7 @@ describe('TouchUploadZone', () => {
     }
 
     function renderWithTranslator(from: boolean, to: boolean) {
-      const props = { fileInputRef: createRef<HTMLInputElement>(), onFileInput: vi.fn() };
+      const props = { onFileInput: vi.fn() };
       const view = render(<TouchUploadZone {...props} isProcessing={from} />);
       translateTextNodes(view.container);
       return () => view.rerender(<TouchUploadZone {...props} isProcessing={to} />);

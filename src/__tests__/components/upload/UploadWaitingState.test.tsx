@@ -23,7 +23,9 @@ import { shareUploadLink } from '@/lib/share-link';
 const { request } = uploadEN;
 const { guide } = wizardEN;
 const uploadUrl = 'https://safeunfollow.app/upload';
-const handlers = { onUploadNow: vi.fn(), onShowSteps: vi.fn(), onHide: vi.fn() };
+const handlers = { onShowSteps: vi.fn(), onHide: vi.fn() };
+// The page's file control: UploadZone owns the one file input and hands its control in.
+const control = <button type="button">the file control</button>;
 
 const show = (props: Partial<ComponentProps<typeof UploadWaitingState>> = {}) =>
   render(
@@ -31,6 +33,8 @@ const show = (props: Partial<ComponentProps<typeof UploadWaitingState>> = {}) =>
       variant="waiting"
       uploadUrl={uploadUrl}
       isTouch={false}
+      isProcessing={false}
+      control={control}
       {...handlers}
       {...props}
     />
@@ -115,17 +119,18 @@ describe('UploadWaitingState', () => {
     expect(screen.getByRole('heading', { level: 2, name: request.title })).toBeInTheDocument();
     expect(screen.getByText(request.duration)).toBeInTheDocument();
     expect(filled(container).map(el => el.textContent)).toEqual([request.sendLink]);
-    expect(button(request.upload)).not.toHaveClass('bg-primary');
+    // The control comes after send-the-link and before the steps.
+    const buttons = screen.getAllByRole('button').map(el => el.textContent);
+    expect(buttons.slice(0, 2)).toEqual([request.sendLink, 'the file control']);
   });
 
-  it('asks a returner whether the file is ready, upload first and the one filled button', () => {
-    const { container } = show({ variant: 'returned' });
+  it('asks a returner whether the file is ready, with the file control first', () => {
+    show({ variant: 'returned' });
     expect(
       screen.getByRole('heading', { level: 2, name: request.titleReturned })
     ).toBeInTheDocument();
     expect(screen.getByText(request.returnedNote)).toBeInTheDocument();
-    expect(screen.getAllByRole('button')[0]).toHaveAccessibleName(request.uploadReturned);
-    expect(filled(container).map(el => el.textContent)).toEqual([request.uploadReturned]);
+    expect(screen.getAllByRole('button')[0]).toHaveAccessibleName('the file control');
     expect(screen.queryByText(request.duration)).toBeNull();
     expect(screen.queryByRole('button', { name: request.sendLink })).toBeNull();
   });
@@ -134,6 +139,19 @@ describe('UploadWaitingState', () => {
     const { container } = show({ variant, isTouch: true });
     expect(container.querySelector('.transition-all')).toBeNull();
   });
+
+  it.each(['waiting', 'returned'] as const)(
+    '%s while a file is read keeps Pip, the title and the control, and folds the rest',
+    variant => {
+      const { container } = show({ variant, isProcessing: true, isTouch: true });
+      expect(container.querySelector('img')).not.toBeNull();
+      expect(screen.getByRole('heading', { level: 2 })).toBeInTheDocument();
+      expect(screen.getAllByRole('button').map(el => el.textContent)).toEqual(['the file control']);
+      expect(screen.queryAllByRole('listitem')).toHaveLength(0);
+      expect(screen.queryAllByRole('link')).toHaveLength(0);
+      expect(screen.queryByText(request.findFileToggle)).toBeNull();
+    }
+  );
 
   // The link that was tapped sits below the fold on a phone, and this block appears above it.
   it('comes into view when it appears as an answer, and stays put for a returner', () => {
@@ -185,9 +203,7 @@ describe('UploadWaitingState', () => {
   });
 
   it.each([
-    ['waiting', request.upload, 'onUploadNow'],
     ['waiting', request.showSteps, 'onShowSteps'],
-    ['returned', request.uploadReturned, 'onUploadNow'],
     ['returned', request.showSteps, 'onShowSteps'],
     ['returned', request.hide, 'onHide'],
   ] as const)('%s: "%s" does what it says', async (variant, name, handler) => {

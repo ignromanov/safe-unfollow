@@ -177,6 +177,7 @@ export function Component() {
         onMetaLink={request.ask}
         onShowSteps={() => guide.open('waiting')}
         fileSizeBytes={fileSizeBytes}
+        isGuideOpen={guide.isOpen}
       />
       {/* Kept mounted after the first open, rather than unmounted on close:
           `open={false}` is what lets Radix play the closing animation, and

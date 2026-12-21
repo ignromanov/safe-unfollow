@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronDown, CircleHelp, ExternalLink, Upload } from 'lucide-react';
+import { ChevronDown, CircleHelp, ExternalLink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { PathChevron } from '@/components/guide/ExportPath';
@@ -16,7 +16,10 @@ interface UploadWaitingStateProps {
   variant: 'waiting' | 'returned';
   uploadUrl: string;
   isTouch: boolean;
-  onUploadNow: () => void;
+  /** A file is being read. The block keeps its head and the control, which shows the progress. */
+  isProcessing: boolean;
+  /** The page's file control: the one file input, and Cancel while a read runs. */
+  control: ReactNode;
   onShowSteps: () => void;
   onHide: () => void;
 }
@@ -24,10 +27,6 @@ interface UploadWaitingStateProps {
 const BUTTON_CLASS =
   'inline-flex min-h-12 w-full cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-2xl px-6 py-3 text-center text-sm font-bold transition-transform active:scale-95';
 const FILLED_CLASS = cn(BUTTON_CLASS, 'bg-primary text-primary-foreground shadow-lg');
-const BORDERED_CLASS = cn(
-  BUTTON_CLASS,
-  'border border-border bg-card text-foreground shadow-xs hover:bg-accent'
-);
 const TEXT_CLASS =
   'inline-flex min-h-11 cursor-pointer touch-manipulation items-center justify-center px-2 text-center text-xs font-semibold text-primary-strong underline underline-offset-2 hover:text-primary-strong/80';
 
@@ -138,7 +137,8 @@ export function UploadWaitingState({
   variant,
   uploadUrl,
   isTouch,
-  onUploadNow,
+  isProcessing,
+  control,
   onShowSteps,
   onHide,
 }: UploadWaitingStateProps) {
@@ -146,6 +146,8 @@ export function UploadWaitingState({
   const [sent, setSent] = useState<ShareResult | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const isReturned = variant === 'returned';
+  // Asking for the file is over for a returner, and nothing but the read matters during one.
+  const offersLink = !isReturned && !isProcessing;
 
   // This variant appears as the answer to a tap, and on a phone the tapped link sits far below
   // it. A returner did not ask for the block, so their page stays where it is.
@@ -186,14 +188,11 @@ export function UploadWaitingState({
         </div>
       </div>
 
-      {isReturned ? (
-        <button type="button" onClick={onUploadNow} className={cn(FILLED_CLASS, 'mt-4 mb-4.5')}>
-          <Upload size={18} className="shrink-0" aria-hidden="true" />
-          {t('request.uploadReturned')}
-        </button>
-      ) : (
-        <>
-          <div className="mt-4 flex flex-col gap-2">
+      {/* One wrapper in every state, so the control keeps its place in the tree when a read starts:
+          the button that was pressed is the one that turns into progress. */}
+      <div className={cn('mt-4 flex flex-col gap-2', isReturned && !isProcessing && 'mb-4.5')}>
+        {offersLink && (
+          <>
             <button type="button" onClick={() => void sendLink()} className={FILLED_CLASS}>
               {t('request.sendLink')}
             </button>
@@ -201,38 +200,40 @@ export function UploadWaitingState({
               {sent === 'copied' && t('request.linkCopied')}
               {sent === 'failed' && <bdi className="select-all">{uploadUrl}</bdi>}
             </p>
-            <button type="button" onClick={onUploadNow} className={BORDERED_CLASS}>
-              <Upload size={18} className="shrink-0" aria-hidden="true" />
-              {t('request.upload')}
+          </>
+        )}
+        {control}
+      </div>
+      {offersLink && <hr className="mt-4.5 mb-4 border-border" />}
+
+      {/* While a file is read the rest folds away: the one thing happening is the read. */}
+      {!isProcessing && (
+        <>
+          <ReturnSteps isTouch={isTouch} />
+          {isTouch && <FindFileHint />}
+
+          <div className="mt-2 flex flex-wrap justify-center gap-x-2">
+            <button type="button" onClick={onShowSteps} className={TEXT_CLASS}>
+              {t('request.showSteps')}
             </button>
+            {isReturned ? (
+              <button type="button" onClick={onHide} className={TEXT_CLASS}>
+                {t('request.hide')}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() =>
+                  openCalendarReminder(t('request.reminderTitle'), t('request.reminderDetails'))
+                }
+                className={TEXT_CLASS}
+              >
+                {t('request.remind')}
+              </button>
+            )}
           </div>
-          <hr className="mt-4.5 mb-4 border-border" />
         </>
       )}
-
-      <ReturnSteps isTouch={isTouch} />
-      {isTouch && <FindFileHint />}
-
-      <div className="mt-2 flex flex-wrap justify-center gap-x-2">
-        <button type="button" onClick={onShowSteps} className={TEXT_CLASS}>
-          {t('request.showSteps')}
-        </button>
-        {isReturned ? (
-          <button type="button" onClick={onHide} className={TEXT_CLASS}>
-            {t('request.hide')}
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() =>
-              openCalendarReminder(t('request.reminderTitle'), t('request.reminderDetails'))
-            }
-            className={TEXT_CLASS}
-          >
-            {t('request.remind')}
-          </button>
-        )}
-      </div>
     </section>
   );
 }

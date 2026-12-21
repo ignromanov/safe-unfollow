@@ -2,10 +2,12 @@ import type React from 'react';
 import { Loader2, Upload } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import { POINTER_ONLY, TOUCH_ONLY } from '@/components/guide/ExportPath';
+import { FILE_INPUT_ID } from './FileButton';
+
 export type DragValidation = 'none' | 'valid' | 'invalid';
 
 interface DesktopDropZoneProps {
-  fileInputRef: React.RefObject<HTMLInputElement>;
   isProcessing: boolean;
   isDragOver: boolean;
   dragValidation: DragValidation;
@@ -18,7 +20,6 @@ interface DesktopDropZoneProps {
 
 /** Desktop: full drag-and-drop zone with validation feedback */
 export function DesktopDropZone({
-  fileInputRef,
   isProcessing,
   isDragOver,
   dragValidation,
@@ -32,7 +33,7 @@ export function DesktopDropZone({
 
   return (
     <label
-      htmlFor="upload-file-input"
+      htmlFor={FILE_INPUT_ID}
       onDrop={onDrop}
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
@@ -44,8 +45,7 @@ export function DesktopDropZone({
       `}
     >
       <input
-        ref={fileInputRef}
-        id="upload-file-input"
+        id={FILE_INPUT_ID}
         type="file"
         accept=".zip"
         onChange={onFileInput}
@@ -95,8 +95,16 @@ export function DesktopDropZone({
           <h3 className="mb-4 font-display text-xl font-bold text-foreground md:text-4xl">
             {t('zone.dropHere')}
           </h3>
-          <p className="mx-auto mb-8 max-w-sm text-sm font-medium text-muted-foreground md:text-lg">
+          {/* Prerendered before the device is known, and read on a tablet too: CSS picks the verb. */}
+          <p
+            className={`mx-auto mb-8 max-w-sm text-sm font-medium text-muted-foreground md:text-lg ${POINTER_ONLY}`}
+          >
             {t('zone.orBrowse')}
+          </p>
+          <p
+            className={`mx-auto mb-8 max-w-sm text-sm font-medium text-muted-foreground md:text-lg ${TOUCH_ONLY}`}
+          >
+            {t('zone.tapToSelect')}
           </p>
         </div>
       )}

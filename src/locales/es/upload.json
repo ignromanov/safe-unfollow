@@ -3,7 +3,7 @@
     "title": "Sube tu ZIP de Instagram",
     "description": "Descubre quién dejó de seguirte. Sin login, sin cuenta.",
     "dropHere": "Arrastra tu archivo ZIP de Instagram aquí",
-    "orBrowse": "O toca para buscar en tu almacenamiento local.",
+    "orBrowse": "O haz clic para elegir el archivo.",
     "processing": "Analizando localmente...",
     "processingHint": "Procesar conjuntos de datos grandes (hasta 1M+) puede tomar un momento.",
     "cancelUpload": "Cancelar la subida",
@@ -15,11 +15,6 @@
     "processingAria": "Procesando tu archivo, espera...",
     "tapToSelect": "Toca para seleccionar tu archivo ZIP",
     "notZipWarning": "Esto no parece ser un archivo .zip"
-  },
-  "errors": {
-    "commonTitle": "Error más común",
-    "commonHint": "Si faltan cuentas, lo más probable es que la exportación solo abarque el último año. Cambia <strong>Intervalo de fechas</strong> a <strong>Desde el principio</strong> y pide el archivo otra vez.",
-    "learnFix": "Aprende cómo solucionarlo"
   },
   "diagnostic": {
     "howToFix": "Cómo solucionar esto",

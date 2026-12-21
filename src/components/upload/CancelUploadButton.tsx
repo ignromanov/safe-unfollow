@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface CancelUploadButtonProps {
@@ -20,6 +21,14 @@ interface CancelUploadButtonProps {
  */
 export function CancelUploadButton({ isProcessing, onCancel }: CancelUploadButtonProps) {
   const { t } = useTranslation('upload');
+  const ref = useRef<HTMLButtonElement>(null);
+
+  // The control that was pressed turns into progress and its input is disabled, so focus would
+  // fall to <body>. Cancel is the one thing left to do here.
+  const shown = isProcessing && Boolean(onCancel);
+  useEffect(() => {
+    if (shown) ref.current?.focus();
+  }, [shown]);
 
   if (!isProcessing || !onCancel) {
     return null;
@@ -27,6 +36,7 @@ export function CancelUploadButton({ isProcessing, onCancel }: CancelUploadButto
 
   return (
     <button
+      ref={ref}
       type="button"
       onClick={onCancel}
       className="mx-auto min-h-11 rounded-xl border border-border px-6 py-2.5 text-sm font-semibold text-zinc-600 transition-colors hover:border-red-400 hover:text-red-600 dark:text-zinc-300 dark:hover:text-red-400"

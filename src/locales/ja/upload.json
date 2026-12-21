@@ -3,7 +3,7 @@
     "title": "Instagram ZIPをアップロード",
     "description": "誰がフォローを外したか確認。ログインもアカウントも不要。",
     "dropHere": "Instagram ZIPファイルをここにドロップ",
-    "orBrowse": "またはタップしてローカルストレージを参照",
+    "orBrowse": "またはクリックしてファイルを選択",
     "processing": "ローカルで分析中...",
     "processingHint": "大規模データセット（100万件以上）の処理には少し時間がかかることがあります。",
     "cancelUpload": "アップロードをキャンセル",
@@ -15,11 +15,6 @@
     "processingAria": "ファイルを処理中です、お待ちください...",
     "tapToSelect": "タップしてZIPファイルを選択",
     "notZipWarning": "これは.zipファイルではないようです"
-  },
-  "errors": {
-    "commonTitle": "よくあるエラー",
-    "commonHint": "足りないアカウントがある場合、エクスポートの対象が過去1年間だけになっている可能性が高いです。<strong>期間</strong>を<strong>全期間</strong>に変更して、もう一度リクエストしてください。",
-    "learnFix": "修正方法を見る"
   },
   "diagnostic": {
     "howToFix": "修正方法",

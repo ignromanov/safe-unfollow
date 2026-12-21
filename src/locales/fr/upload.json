@@ -3,7 +3,7 @@
     "title": "Téléversez votre ZIP Instagram",
     "description": "Voyez qui s'est désabonné. Sans connexion, sans compte.",
     "dropHere": "Déposez votre fichier ZIP Instagram ici",
-    "orBrowse": "Ou appuyez pour parcourir votre stockage local.",
+    "orBrowse": "Ou cliquez pour choisir le fichier.",
     "processing": "Analyse locale en cours...",
     "processingHint": "Le traitement de grands ensembles de données (jusqu'à 1M+) peut prendre un moment.",
     "cancelUpload": "Annuler le téléversement",
@@ -15,11 +15,6 @@
     "processingAria": "Traitement de votre fichier, veuillez patienter...",
     "tapToSelect": "Appuyez pour sélectionner votre fichier ZIP",
     "notZipWarning": "Ceci ne semble pas être un fichier .zip"
-  },
-  "errors": {
-    "commonTitle": "Erreur la plus courante",
-    "commonHint": "S'il manque des comptes, l'exportation ne couvre probablement que la dernière année. Réglez <strong>Plage de dates</strong> sur <strong>Depuis le début</strong> et demandez à nouveau le fichier.",
-    "learnFix": "Apprenez comment corriger cela"
   },
   "diagnostic": {
     "howToFix": "Comment corriger cela",

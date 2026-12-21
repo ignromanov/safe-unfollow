@@ -3,7 +3,7 @@
     "title": "Upload Your Instagram ZIP",
     "description": "See who unfollowed you. No login, no account.",
     "dropHere": "Drop your Instagram ZIP file here",
-    "orBrowse": "Or tap to browse your local storage.",
+    "orBrowse": "Or click to choose the file.",
     "processing": "Analyzing locally...",
     "processingHint": "Processing large datasets (up to 1M+) can take a moment.",
     "cancelUpload": "Cancel upload",
@@ -15,11 +15,6 @@
     "processingAria": "Processing your file, please wait...",
     "tapToSelect": "Tap to select your ZIP file",
     "notZipWarning": "This does not look like a .zip file"
-  },
-  "errors": {
-    "commonTitle": "Most Common Error",
-    "commonHint": "If accounts are missing, the export probably covers only the last year. Set <strong>Date range</strong> to <strong>All time</strong> and request it again.",
-    "learnFix": "Learn how to fix"
   },
   "diagnostic": {
     "howToFix": "How to fix this",
