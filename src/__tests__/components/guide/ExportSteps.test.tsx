@@ -130,6 +130,13 @@ describe('ExportSteps', () => {
     expect(img).toHaveAttribute('width', '68');
     expect(img).toHaveAttribute('height', '68');
     expect(img).toHaveClass('absolute', '[@media(max-height:600px)]:hidden');
+    // Step 4 is as tall as Pip, so he never reaches up over step 3. Not on short screens, where he is hidden.
+    expect(step4).toHaveClass('min-h-[59px]', '[@media(max-height:600px)]:min-h-0');
+  });
+
+  it('leaves step 4 its own height without Pip', () => {
+    render(<ExportSteps variant="app" />);
+    expect(screen.getAllByRole('listitem')[3]).not.toHaveClass('min-h-[59px]');
   });
 });
 

@@ -93,7 +93,10 @@ export function ExportSteps({ variant, current = null, pip = false }: ExportStep
             'relative flex gap-3',
             LINE,
             // The last stretch runs into the brand colour of the logo it ends on.
-            step === 'startExport' && 'before:bg-linear-to-b before:from-border before:to-brand-mid'
+            step === 'startExport' &&
+              'before:bg-linear-to-b before:from-border before:to-brand-mid',
+            // As tall as Pip (68 px, 9 px of him below the row), so he never reaches up over step 3.
+            pip && step === 'startExport' && 'min-h-[59px] [@media(max-height:600px)]:min-h-0'
           )}
         >
           <span
