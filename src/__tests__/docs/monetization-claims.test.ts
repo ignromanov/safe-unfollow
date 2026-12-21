@@ -1,9 +1,12 @@
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 
 import { describe, expect, it } from 'vitest';
 
+import { PrivacyPolicy } from '@/components/PrivacyPolicy';
 import { SUPPORTED_LANGUAGES } from '@/config/languages';
 
 import { shippedNoindexRoutes } from '../../../scripts/noindex-routes';
@@ -44,6 +47,96 @@ const LLMS_TXT_TEXT = LLMS_TXT_EXISTS ? readFileSync(LLMS_TXT_PATH, 'utf-8') : '
  * checks that should see it, not to `DOCS` — it carries no front matter and is not a docs page.
  */
 const README_TEXT = readFileSync(join(process.cwd(), 'README.md'), 'utf-8');
+
+/**
+ * Extract rendered block text from static HTML so Prettier line-wrapping in JSX
+ * cannot move a qualifier outside `qualificationWindow()` (GH#232).
+ *
+ * Each leaf block element becomes its own line. When a `<p>` ends with `:` and is
+ * immediately followed by a `<ul>` or `<ol>`, its line also carries the list items
+ * joined with `; ` so intro clauses like "we never collect:" keep their stated
+ * subjects, while every `<li>` is still emitted separately on its own line so no
+ * item can shield a blanket claim in a sibling item.
+ */
+const BLOCK_ELEMENT_TAGS = new Set([
+  'H1',
+  'H2',
+  'H3',
+  'H4',
+  'H5',
+  'H6',
+  'P',
+  'LI',
+  'DT',
+  'DD',
+  'BLOCKQUOTE',
+  'TD',
+  'TH',
+  'BUTTON',
+]);
+
+const CONTAINER_TAGS = new Set([
+  'ARTICLE',
+  'SECTION',
+  'HEADER',
+  'FOOTER',
+  'MAIN',
+  'ASIDE',
+  'NAV',
+  'DIV',
+  'UL',
+  'OL',
+  'DL',
+]);
+
+function extractRenderedBlocks(html: string): string {
+  const root = document.createElement('div');
+  root.innerHTML = html;
+  const lines: string[] = [];
+
+  const hasBlockDescendant = (el: Element): boolean =>
+    Array.from(el.children).some(
+      child =>
+        BLOCK_ELEMENT_TAGS.has(child.tagName) ||
+        CONTAINER_TAGS.has(child.tagName) ||
+        hasBlockDescendant(child),
+    );
+
+  const walk = (node: Element): void => {
+    for (const child of Array.from(node.children)) {
+      if (BLOCK_ELEMENT_TAGS.has(child.tagName)) {
+        const text = collapse(child.textContent ?? '');
+        if (!text) continue;
+
+        if (
+          child.tagName === 'P' &&
+          text.endsWith(':') &&
+          child.nextElementSibling &&
+          (child.nextElementSibling.tagName === 'UL' || child.nextElementSibling.tagName === 'OL')
+        ) {
+          const items = Array.from(child.nextElementSibling.querySelectorAll(':scope > li'))
+            .map(li => collapse(li.textContent ?? ''))
+            .filter(Boolean);
+          lines.push(items.length > 0 ? `${text} ${items.join('; ')}` : text);
+        } else {
+          lines.push(text);
+        }
+      } else if (hasBlockDescendant(child)) {
+        walk(child);
+      } else {
+        const text = collapse(child.textContent ?? '');
+        if (text) lines.push(text);
+      }
+    }
+  };
+
+  walk(root);
+  return lines.join('\n');
+}
+
+const PRIVACY_POLICY_TEXT = extractRenderedBlocks(
+  renderToStaticMarkup(createElement(PrivacyPolicy, { onBack: () => {} })),
+);
 
 /**
  * Claims that were true when written and stopped being true without anyone
@@ -181,9 +274,9 @@ const README_TEXT = readFileSync(join(process.cwd(), 'README.md'), 'utf-8');
 // logging — and every pattern below read straight past it, because a table cell
 // carries no verb and none of the five words above appears in it. The gate was not
 // wrong about the sentence; it never saw a sentence.
-const NEGATION = '\\b(?:no|none|not|without|zero|never)\\b';
-const GAP = '[^.\\n]{0,60}';
-const PHRASE_GAP = '[^.\\n]{0,20}';
+const NEGATION = '\\b(?:no|none|not|nothing|without|zero|never)\\b';
+const GAP = '[^.\\n|]{0,60}';
+const PHRASE_GAP = '[^.\\n|]{0,20}';
 
 interface BannedEntry {
   readonly pattern: RegExp;
@@ -246,11 +339,22 @@ interface BannedEntry {
  * that is what happened for three weeks before this file existed. When the
  * two costs conflict, this check is built to pay the cheap one.
  */
+/**
+ * Window used to check whether a match carrying `qualifiedBy` is scoped.
+ * Bounded backward to the start of the match's own sentence or table cell
+ * (last `.`, `?`, `!`, `\n`, or `|`) and forward to the end of its sentence
+ * plus at most one following sentence, never crossing `\n` or `|`.
+ */
 function qualificationWindow(text: string, matchIndex: number): string {
-  const line = text.slice(matchIndex).split('\n')[0];
-  const periodIndexes = [...line.matchAll(/\./g)].map(match => match.index ?? -1);
-  const cutoff = periodIndexes[1] === undefined ? line.length : periodIndexes[1] + 1;
-  return line.slice(0, cutoff);
+  const before = text.slice(0, matchIndex);
+  const sentenceStart =
+    Math.max(...['.', '?', '!', '\n', '|'].map(mark => before.lastIndexOf(mark))) + 1;
+  const after = text.slice(matchIndex);
+  const cellEnd = after.search(/[\n|]/);
+  const tail = cellEnd === -1 ? after : after.slice(0, cellEnd);
+  const periodIndexes = [...tail.matchAll(/\./g)].map(match => match.index ?? -1);
+  const cutoff = periodIndexes[1] === undefined ? tail.length : periodIndexes[1] + 1;
+  return text.slice(sentenceStart, matchIndex) + tail.slice(0, cutoff);
 }
 
 const QUALIFIER_DISCLOSURE = /\$\d+|one[- ]time|paid (?:item|unlock|feature)/i;
@@ -258,10 +362,15 @@ const QUALIFIER_SUBJECT = /\b(?:your|the|this) (?:zip|export|file|instagram data
 const QUALIFIER_BOUND = new RegExp(`${QUALIFIER_DISCLOSURE.source}|${QUALIFIER_SUBJECT.source}`, 'i');
 
 function isOffendingMatch(text: string, entry: BannedEntry): boolean {
-  const match = entry.pattern.exec(text);
-  if (!match) return false;
-  if (!entry.qualifiedBy) return true;
-  return !entry.qualifiedBy.test(qualificationWindow(text, match.index));
+  const flags = entry.pattern.flags.includes('g') ? entry.pattern.flags : `${entry.pattern.flags}g`;
+  const globalPattern = new RegExp(entry.pattern.source, flags);
+  for (const match of text.matchAll(globalPattern)) {
+    if (!entry.qualifiedBy) return true;
+    if (!entry.qualifiedBy.test(qualificationWindow(text, match.index ?? 0))) {
+      return true;
+    }
+  }
+  return false;
 }
 
 const BANNED: BannedEntry[] = [
@@ -270,13 +379,17 @@ const BANNED: BannedEntry[] = [
     pattern: new RegExp(`${NEGATION}${GAP}\\bpremium\\b${GAP}\\bfeatures?\\b`, 'i'),
     why: 'the export is a paid feature',
   },
-  { pattern: new RegExp(`${NEGATION}${GAP}\\bads\\b`, 'i'), why: 'AdSense units ship on /upload and /results' },
+  {
+    pattern: new RegExp(`${NEGATION}${GAP}\\bads\\b`, 'i'),
+    why: 'AdSense units ship on /upload and /results',
+    qualifiedBy: /\bblocker\b/i,
+  },
   {
     pattern: new RegExp(`${NEGATION}${GAP}\\bsponsored\\b${GAP}\\bcontent\\b`, 'i'),
     why: 'the AdSense units on /upload and /results are sponsored content',
   },
   {
-    pattern: /\bnothing\b[^.\n]{0,25}\bleaves?\b/i,
+    pattern: /\bnothing\b[^.\n|]{0,25}\bleaves?\b/i,
     why: 'the export never leaves the browser, but Umami events and ad requests do — name the subject',
   },
   { pattern: /remains completely free/i, why: 'the file export is paid' },
@@ -298,7 +411,10 @@ const BANNED: BannedEntry[] = [
   {
     pattern: new RegExp(`${NEGATION}${GAP}\\blogs?\\b`, 'i'),
     why: 'Cloudflare keeps access logs and Umami logs every event',
-    qualifiedBy: QUALIFIER_BOUND,
+    qualifiedBy: new RegExp(
+      `${QUALIFIER_BOUND.source}|\\b(?:read|access|inspect)\\s+those\\s+logs\\b`,
+      'i',
+    ),
   },
   {
     pattern: new RegExp(`${NEGATION}${GAP}\\bdatabases?\\b`, 'i'),
@@ -365,7 +481,10 @@ const BANNED: BannedEntry[] = [
   {
     pattern: new RegExp(`${NEGATION}${GAP}\\bcollect(?:s|ed|ion|ing)?\\b`, 'i'),
     why: 'account_count leaves from eight call sites and file_size_mb from two — that is collection',
-    qualifiedBy: QUALIFIER_BOUND,
+    qualifiedBy: new RegExp(
+      `${QUALIFIER_BOUND.source}|\\b(?:personal (?:information|data)|information from children|data we do not collect)\\b`,
+      'i',
+    ),
   },
   {
     pattern: /\b(?:ads?|advertising|tracking|analytics)\b[^\n]{0,60}\b(?:none|nothing)\b/i,
@@ -791,6 +910,7 @@ describe('no page or bundle says the app works offline without saying what has t
   const subjects = [
     ...DOCS,
     { name: 'README.md', text: README_TEXT },
+    { name: 'src/components/PrivacyPolicy.tsx', text: PRIVACY_POLICY_TEXT },
     ...(LLMS_TXT_EXISTS ? [{ name: 'public/llms.txt', text: LLMS_TXT_TEXT }] : []),
     ...EN_LOCALE_FILES.map(file => ({
       name: `src/locales/en/${file.name}`,
@@ -879,6 +999,7 @@ describe('a sentence that locates the ads names the upload screen exactly when i
   const subjects = [
     ...DOCS,
     { name: 'README.md', text: README_TEXT },
+    { name: 'src/components/PrivacyPolicy.tsx', text: PRIVACY_POLICY_TEXT },
     { name: '_includes/faq-schema.html', text: readFileSync(FAQ_SCHEMA, 'utf-8') },
     ...(LLMS_TXT_EXISTS ? [{ name: 'public/llms.txt', text: LLMS_TXT_TEXT }] : []),
     ...EN_LOCALE_FILES.map(file => ({
@@ -1416,4 +1537,129 @@ describe('llms.txt states nothing the docs corpus may not state', () => {
     );
     expect(offenders, `llms.txt links to noindexed page(s): ${offenders.join(', ')}`).toEqual([]);
   });
+});
+
+describe('isOffendingMatch detector invariants (GH#225, GH#232)', () => {
+  const serversEntry = BANNED.find(entry => entry.pattern.source.includes('servers?'))!;
+
+  it('clears a qualified claim when it appears alone', () => {
+    expect(isOffendingMatch('No server receives your Instagram export.', serversEntry)).toBe(false);
+  });
+
+  it('catches a blanket claim when it appears alone', () => {
+    expect(isOffendingMatch('There are no servers anywhere in this stack.', serversEntry)).toBe(
+      true,
+    );
+  });
+
+  it('still catches a blanket claim after a qualified claim in the same document (GH#225)', () => {
+    const doc = [
+      'No server receives your Instagram export.',
+      'There are no servers anywhere in this stack.',
+    ].join('\n');
+    expect(isOffendingMatch(doc, serversEntry)).toBe(true);
+  });
+
+  it('does not bridge a negation and noun across a markdown table cell boundary (GH#225)', () => {
+    const row = '| 🔒 100% local (no upload) | ⚠️ Upload to cloud servers |';
+    expect(isOffendingMatch(row, serversEntry)).toBe(false);
+  });
+
+  it('does not let a qualifier in a neighbouring table cell excuse a blanket cell (GH#225)', () => {
+    expect(isOffendingMatch('| Your export stays local | No servers |', serversEntry)).toBe(true);
+    expect(isOffendingMatch('| No servers | Your export stays local |', serversEntry)).toBe(true);
+  });
+
+  it('treats "nothing" as a negation (GH#232)', () => {
+    expect(isOffendingMatch('Nothing is uploaded to any server.', serversEntry)).toBe(true);
+  });
+
+  it('accepts a subject-first qualified sentence when the subject precedes the negation', () => {
+    expect(isOffendingMatch('Your export is never uploaded to any server.', serversEntry)).toBe(
+      false,
+    );
+    expect(
+      isOffendingMatch('| **Claim** | The export is never sent to a server. |', serversEntry),
+    ).toBe(false);
+  });
+
+  it('does not let a subject in a preceding sentence qualify a blanket next sentence', () => {
+    expect(
+      isOffendingMatch('Your export stays local. No servers are used.', serversEntry),
+    ).toBe(true);
+  });
+});
+
+describe('canonical PrivacyPolicy.tsx claims (GH#232)', () => {
+  const entryFor = (fragment: string): BannedEntry => {
+    const found = BANNED.find(entry => entry.pattern.source.includes(fragment));
+    expect(found, `BANNED entry containing ${fragment} not found`).toBeDefined();
+    return found!;
+  };
+
+  it('extracts rendered policy text', () => {
+    expect(PRIVACY_POLICY_TEXT.length).toBeGreaterThan(2000);
+  });
+
+  it('keeps a Prettier-wrapped qualified JSX paragraph green', () => {
+    const text = extractRenderedBlocks(
+      '<p>no server receives your\n    Instagram export</p>',
+    );
+    expect(isOffendingMatch(text, entryFor('servers?'))).toBe(false);
+  });
+
+  it('catches injected blanket ads and paywall claims', () => {
+    const text = extractRenderedBlocks('<p>we show no ads and there is no paywall</p>');
+    expect(isOffendingMatch(text, entryFor('\\bads\\b'))).toBe(true);
+    expect(isOffendingMatch(text, entryFor('paywalls?'))).toBe(true);
+  });
+
+  it('catches injected "Nothing is uploaded to any server."', () => {
+    const text = extractRenderedBlocks('<p>Nothing is uploaded to any server.</p>');
+    expect(isOffendingMatch(text, entryFor('servers?'))).toBe(true);
+  });
+
+  it('catches injected blanket collect and logs claims', () => {
+    expect(
+      isOffendingMatch(extractRenderedBlocks('<p>We never collect data.</p>'), entryFor('collect')),
+    ).toBe(true);
+    expect(
+      isOffendingMatch(extractRenderedBlocks('<p>We keep zero logs.</p>'), entryFor('logs?')),
+    ).toBe(true);
+  });
+
+  it('still checks each list item independently and flags unqualified collect lists', () => {
+    const withBlanketSibling = extractRenderedBlocks(
+      '<p>We never collect:</p><ul><li>Any content from your Instagram export</li><li>We show no ads</li></ul>',
+    );
+    expect(isOffendingMatch(withBlanketSibling, entryFor('\\bads\\b'))).toBe(true);
+
+    const unqualifiedCollect = extractRenderedBlocks(
+      '<p>We never collect:</p><ul><li>analytics</li></ul>',
+    );
+    expect(isOffendingMatch(unqualifiedCollect, entryFor('collect'))).toBe(true);
+  });
+
+  it('captures text placed directly inside a bare div', () => {
+    const bareDiv = extractRenderedBlocks('<div>we show no ads here</div>');
+    expect(isOffendingMatch(bareDiv, entryFor('\\bads\\b'))).toBe(true);
+  });
+
+  for (const entry of BANNED) {
+    it(`PrivacyPolicy.tsx never claims ${String(entry.pattern)} — ${entry.why}`, () => {
+      expect(isOffendingMatch(PRIVACY_POLICY_TEXT, entry), entry.why).toBe(false);
+    });
+  }
+
+  for (const { pattern, why } of BANNED_PRIVACY) {
+    it(`PrivacyPolicy.tsx never claims ${String(pattern)} — ${why}`, () => {
+      expect(pattern.test(PRIVACY_POLICY_TEXT), why).toBe(false);
+    });
+  }
+
+  for (const entry of PERFORMANCE_BANNED) {
+    it(`PrivacyPolicy.tsx never claims ${String(entry.pattern)} — ${entry.why}`, () => {
+      expect(entry.pattern.test(PRIVACY_POLICY_TEXT), entry.why).toBe(false);
+    });
+  }
 });
