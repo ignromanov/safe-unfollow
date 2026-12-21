@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.2] - 2026-12-21
+
+### Changed
+
+- **One-screen export guide** (#428). The eight-section guide is now four steps on one
+  screen, the same on the landing page and on `/upload`. It asks for the full export and
+  one setting: Date range set to All time. `/upload` shows one upload panel in every
+  state, chosen before the first paint, so the old drop zone no longer flashes first. If you
+  tell us you requested your export, this browser remembers it for 4 days and `/upload`
+  shows where the file will appear, then a "your file is ready" panel when you come back.
+  The rotating tips and the chips block are gone, and the "Open Meta account" button is
+  now outlined. Old `?step=` links still work.
+- The Privacy Policy now names every list the browser reads from the export, the part of the
+  ZIP used for the fingerprint, and the record of your file request (#428), and says what an
+  error event contains when a page fails (#429).
+- The parser now counts every entry in the file when it tells you how many accounts could
+  not be read, not only the distinct ones (#427).
+- Records of files you opened more than 7 days ago, and half-written ones, are removed from
+  this browser's storage (#427).
+- Retrying the sample after a failed load no longer throws an unhandled error (#427).
+- Updated dependencies (#430, #431, #432). Removed the unused `tailwindcss-animate`
+  package and a dead copy of the badge styles (#427).
+
+### Fixed
+
+- Text taken from your archive no longer goes into error events or into the GitHub issue
+  and copied error details. Parser messages now name a file without its folders and quote
+  nothing from it (#429).
+
+### Analytics
+
+- `loading_tip_impression` is no longer sent, because the tips were removed (#428).
+- `guide_requested` (with its source) and `upload_link_send` (with its method) are new,
+  and Instagram links from the app now count as their own link type, `instagram_app` (#428).
+- `upload_error_*` events no longer carry `error_message`. Their names, `file_size_mb`
+  and `format` are unchanged (#429).
+
 ## [1.9.1] - 2026-12-17
 
 ### Added
