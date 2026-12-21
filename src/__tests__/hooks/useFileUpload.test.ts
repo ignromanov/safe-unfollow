@@ -1015,7 +1015,6 @@ describe('useFileUpload', () => {
       });
       expect(analytics.uploadErrorByCode).toHaveBeenCalledWith(
         'UPLOAD_CANCELLED',
-        undefined,
         expect.any(Number)
       );
       expect(remembered()).toEqual({ request: true, question: true });
