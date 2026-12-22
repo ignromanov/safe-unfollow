@@ -8,8 +8,7 @@ import {
   createLanguagePrefixRegex,
   type SupportedLanguage,
 } from '../src/config/languages.js';
-import { INTENT_PATHS } from '../src/config/intent-pages.js';
-import { LEGAL_PATHS } from '../src/config/legal-pages.js';
+import { isEnglishOnlyPath } from '../src/config/english-only-paths.js';
 import { shippedNoindexRoutes, type NoindexRoutes } from '../scripts/noindex-routes.js';
 import { WEBSITE_ID } from '../src/config/entity.js';
 import {
@@ -380,7 +379,7 @@ export async function injectLocalizedMeta(
   // Pages that exist in English only advertise no alternates. Emitting the full
   // SUPPORTED_LANGUAGES list here would name nine URLs no build emits — the same defect
   // scripts/generate-sitemap.ts records at its EXCLUDE_PATTERNS comment, from the other end.
-  const englishOnly = INTENT_PATHS.includes(basePath) || LEGAL_PATHS.includes(basePath);
+  const englishOnly = isEnglishOnlyPath(basePath);
 
   // Generate hreflang links
   const hreflangLinks = englishOnly

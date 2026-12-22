@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 
 import { describe, it, expect } from 'vitest';
 
-import { ENGLISH_ONLY_PATHS } from '@/config/english-only-paths';
+import { ENGLISH_ONLY_PREFIXES } from '@/config/english-only-paths';
 import { NON_ENGLISH_LANGUAGES } from '@/config/languages';
 import { FUNDING_CHOICES_SCRIPT_SRC, GA4_MEASUREMENT_ID, GA4_SCRIPT_ID } from '@/lib/ga4-loader';
 import { TRACKING_OPT_OUT_KEY } from '@/lib/stats/constants';
@@ -72,7 +72,26 @@ describe('index.html language redirect', () => {
       .split(',')
       .map(s => s.trim().replace(/^'|'$/g, ''))
       .filter(Boolean);
-    expect([...listed].sort()).toEqual([...ENGLISH_ONLY_PATHS].sort());
+    expect([...listed].sort()).toEqual([...ENGLISH_ONLY_PREFIXES].sort());
+  });
+
+  it('redirects a stored language everywhere except on and below an English-only prefix', () => {
+    const body = redirectScript.replace(/<\/?script>/g, '');
+    const landing = (pathname: string): string => {
+      const location = { pathname, search: '?utm_source=x', hash: '#h', href: 'stayed' };
+      const localStorage = { getItem: () => '{"state":{"language":"es"}}' };
+      new Function('location', 'localStorage', body)(location, localStorage);
+      return location.href;
+    };
+
+    for (const prefix of ENGLISH_ONLY_PREFIXES) {
+      expect(landing(prefix), prefix).toBe('stayed');
+      expect(landing(`${prefix}/`), `${prefix}/`).toBe('stayed');
+    }
+    expect(landing('/docs/faq')).toBe('stayed');
+    // The controls: a localized page, and a path that only shares a prefix's first letters.
+    expect(landing('/upload')).toBe('/es/upload?utm_source=x#h');
+    expect(landing('/docsearch')).toBe('/es/docsearch?utm_source=x#h');
   });
 
   it('never guesses a language from the browser', () => {

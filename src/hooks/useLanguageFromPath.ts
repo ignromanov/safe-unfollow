@@ -7,7 +7,6 @@ import {
   getLocaleCode,
   detectLanguageFromPathname,
 } from '@/config/languages';
-import { INTENT_PATHS } from '@/config/intent-pages';
 import { isEnglishOnlyPath } from '@/config/english-only-paths';
 
 const BASE_URL = 'https://safeunfollow.app';
@@ -59,7 +58,7 @@ function updateHreflangTags(currentPath: string, cache: Map<string, HTMLLinkElem
   //
   // Matched against the full path rather than the locale-stripped one: /ru/<slug> is not one of
   // these routes, it is that locale's NotFoundPage, and it keeps the normal alternates.
-  if (INTENT_PATHS.includes(currentPath)) {
+  if (isEnglishOnlyPath(currentPath)) {
     cache.forEach(link => link.remove());
     cache.clear();
     return;

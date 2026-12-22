@@ -157,6 +157,37 @@ describe('LanguageSwitcher', () => {
     expect(window.location.href).toBe('/es/sample');
   });
 
+  // These pages have no locale copy: /es/<page> is a 404, or a 308 straight back.
+  it.each(['/instagram-mutual-followers', '/docs/faq', '/privacy'])(
+    'opens the home page of the chosen language from the English-only %s',
+    async pathname => {
+      const user = userEvent.setup();
+      mockUseLocation.mockReturnValue({ pathname });
+      delete (window as any).location;
+      (window as any).location = { href: '', pathname };
+
+      render(<LanguageSwitcher />);
+      await openDropdown();
+      await user.click(await screen.findByText('Español'));
+
+      expect(store.persistLanguageSync).toHaveBeenCalledWith('es');
+      expect(window.location.href).toBe('/es');
+    }
+  );
+
+  it('stays on an English-only page when English is chosen', async () => {
+    const user = userEvent.setup();
+    mockUseLocation.mockReturnValue({ pathname: '/docs/faq' });
+    delete (window as any).location;
+    (window as any).location = { href: '', pathname: '/docs/faq' };
+
+    render(<LanguageSwitcher />);
+    await openDropdown();
+    await user.click(await screen.findByText('English'));
+
+    expect(window.location.href).toBe('/docs/faq');
+  });
+
   it('should call analytics.languageChange when language is selected', async () => {
     const user = userEvent.setup();
     render(<LanguageSwitcher />);

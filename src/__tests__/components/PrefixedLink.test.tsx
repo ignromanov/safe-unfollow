@@ -57,6 +57,21 @@ describe('PrefixedLink', () => {
     }
   });
 
+  it('never prefixes an article: the docs and the intent pages exist in English only', () => {
+    renderWithRouter(
+      <>
+        <PrefixedLink to="/docs/faq#login">FAQ</PrefixedLink>
+        <PrefixedLink to="/instagram-mutual-followers">Mutuals</PrefixedLink>
+      </>,
+      { initialEntries: ['/es/upload'] }
+    );
+    expect(screen.getByRole('link', { name: 'FAQ' })).toHaveAttribute('href', '/docs/faq#login');
+    expect(screen.getByRole('link', { name: 'Mutuals' })).toHaveAttribute(
+      'href',
+      '/instagram-mutual-followers'
+    );
+  });
+
   it('emits no trailing slash for the home link under a language prefix', () => {
     // `'/ru' + '/'` would be `/ru/`, and wrangler.jsonc drops trailing slashes — the
     // browser would be redirected to `/ru`, costing a round trip in exactly the

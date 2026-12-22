@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { ENGLISH_ONLY_PREFIXES } from '@/config/english-only-paths';
 import {
   dismissLocaleHint,
   isLocaleHintDismissed,
@@ -57,14 +58,16 @@ describe('localeHintHref', () => {
     expect(localeHintHref('/ru', 'en')).toBe('/');
   });
 
-  // The intent pages are English-only (routes.tsx), so /pt/<slug> would be a 404.
-  it('sends an English-only page to the target language’s home', () => {
-    expect(localeHintHref('/who-doesnt-follow-me-back', 'id')).toBe('/id');
+  it('offers nothing on a page the hint does not belong on', () => {
+    for (const path of ['/results', '/pt/results', '/sample']) {
+      expect(localeHintHref(path, 'pt')).toBeNull();
+    }
   });
 
-  it('offers nothing on a page the hint does not belong on', () => {
-    for (const path of ['/results', '/pt/results', '/sample', '/privacy', '/docs/faq']) {
-      expect(localeHintHref(path, 'pt')).toBeNull();
+  // The hint says "This page is available in <language>", which is false on these pages.
+  it('offers nothing on an English-only page', () => {
+    for (const path of ENGLISH_ONLY_PREFIXES) {
+      expect(localeHintHref(path, 'pt'), path).toBeNull();
     }
   });
 });

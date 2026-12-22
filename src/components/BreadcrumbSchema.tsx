@@ -6,6 +6,7 @@ import {
   detectLanguageFromPathname,
 } from '@/config/languages';
 import { INTENT_PAGES } from '@/config/intent-pages';
+import { COMPONENT_ARTICLES } from '@/content/articles';
 
 const BREADCRUMB_NAMES: Record<string, string> = {
   '/': 'Home',
@@ -22,7 +23,10 @@ const BREADCRUMB_NAMES: Record<string, string> = {
  * so it gets no trail.
  */
 const INTENT_NAMES: Record<string, string> = Object.fromEntries(
-  INTENT_PAGES.map(page => [`/${page.slug}`, page.h1])
+  COMPONENT_ARTICLES.map(({ path, source }) => [
+    path,
+    INTENT_PAGES.find(page => page.slug === source)!.h1,
+  ])
 );
 
 const BASE_URL = 'https://safeunfollow.app';
