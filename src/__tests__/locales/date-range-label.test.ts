@@ -1,0 +1,46 @@
+/// <reference types="vite/client" />
+import { describe, expect, it } from 'vitest';
+import { SUPPORTED_LANGUAGES } from '@/config/languages';
+
+type Tree = { [key: string]: string | Tree };
+
+const FILES = import.meta.glob<Tree>('../../locales/*/*.json', { eager: true, import: 'default' });
+
+const flatten = (tree: Tree, prefix: string): [string, string][] =>
+  Object.entries(tree).flatMap(([k, v]) =>
+    typeof v === 'string' ? [[prefix + k, v] as [string, string]] : flatten(v, `${prefix}${k}.`)
+  );
+
+const copyOf = (lang: string): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(FILES)
+      .filter(([path]) => path.includes(`/locales/${lang}/`))
+      .flatMap(([path, tree]) => flatten(tree, `${path.split('/').pop()!.replace('.json', '')}:`))
+  );
+
+// The guide holds the label Instagram shows for its "All time" date range.
+const LABEL_KEY = 'wizard:guide.dateRange.to';
+
+// Derived from en, so new copy that names the option is gated without editing this file.
+const en = copyOf('en');
+const KEYS = Object.keys(en).filter(k => k !== LABEL_KEY && en[k].includes(en[LABEL_KEY]));
+
+describe('the "All time" option has one name per language', () => {
+  it('finds the on-page caveats and the report caveats', () => {
+    expect(KEYS).toEqual(
+      expect.arrayContaining([
+        'results:caveat.truncated.followers.body',
+        'results:caveat.truncated.following.body',
+        'results:export.report.caveat.truncatedFollowers',
+        'results:export.report.caveat.truncatedFollowing',
+      ])
+    );
+  });
+
+  it.each(SUPPORTED_LANGUAGES)('%s names it as the guide does', lang => {
+    const copy = copyOf(lang);
+    const label = copy[LABEL_KEY];
+    expect(label).toMatch(/\S/);
+    expect(KEYS.filter(k => !copy[k]?.includes(label))).toEqual([]);
+  });
+});
