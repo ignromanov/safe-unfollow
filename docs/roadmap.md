@@ -3,7 +3,7 @@ layout: default
 title: "SafeUnfollow Roadmap: Planned Features"
 description: 'What SafeUnfollow does today and what is planned next: comparing two exports over time, more parsed lists, and export options.'
 permalink: /roadmap/
-last_updated: 2026-12-21
+last_updated: 2026-12-22
 ---
 
 # Roadmap
@@ -134,6 +134,9 @@ each third party does and does not receive.
 
 Every version since v1.6.0 is also archived on Zenodo, under the concept DOI
 [10.5281/zenodo.22663615](https://doi.org/10.5281/zenodo.22663615).
+
+### v1.9.3 (December 22, 2026)
+- **Both Pro passes in view** — The Pro screen shows the 30-day and 1-year passes side by side above the pay button, with the 30-day pass selected first
 
 ### v1.9.2 (December 21, 2026)
 - **One-screen export guide** — Four steps on one screen, the same on the landing page and on the upload page, which now shows a single upload panel without a flash of the old one
