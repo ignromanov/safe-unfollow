@@ -8,7 +8,7 @@ last_updated: 2026-12-01
 
 # Technical Specification
 
-**Version:** 1.9.2
+**Version:** 1.9.3
 
 ## 1. Project Overview
 
@@ -380,4 +380,4 @@ npm run code:check   # lint:strict + type-check
 
 ---
 
-*This specification reflects v1.9.2 architecture. See CHANGELOG.md for version history.*
+*This specification reflects v1.9.3 architecture. See CHANGELOG.md for version history.*
