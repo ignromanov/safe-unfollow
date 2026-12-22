@@ -415,13 +415,14 @@
     }
 
     /* A phone squeezes three columns to two words a line before it lets the table scroll. Here a
-       column takes the width of its text up to 14rem, and the row label stays while the rest moves. */
+       column takes the width of its text up to 11rem, which leaves the edge of the next one in sight
+       at 360px, and the row label stays while the rest moves. */
     @media (width < 48rem) {
       table:has(th:nth-child(3)) {
         width: max-content;
         min-width: 100%;
         :is(th, td) {
-          max-width: 14rem;
+          max-width: 11rem;
         }
         :is(th, td):first-child {
           position: sticky;
