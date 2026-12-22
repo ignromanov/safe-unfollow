@@ -116,7 +116,8 @@ const LANGUAGE_PREFIX = createLanguagePrefixRegex();
 /**
  * The entity graph, one `@graph` in one script:
  *   - Organization + Person (founder) on every indexable route;
- *   - WebSite + SoftwareApplication on `/` and each `/:lang` home only;
+ *   - WebSite on `/`, each `/:lang` home and the docs, which engines are sent to by llms.txt;
+ *   - SoftwareApplication on the home pages only;
  *   - nothing on `/results`, `/sample` and their locale variants.
  * Placement is lumen-cro's call, `.claude/plans/2026-11-09-seo-aeo-geo/plan/01-entity-schema.md`.
  */
@@ -150,7 +151,7 @@ export function OrganizationSchema() {
 
   const graph: object[] = [organization, founder];
 
-  if (basePath === '/') {
+  if (/^\/(docs(\/|$)|$)/.test(basePath)) {
     // Google still reads WebSite for the site name shown above a result. No SearchAction: the
     // sitelinks search box was retired in November 2024.
     graph.push({
@@ -161,6 +162,9 @@ export function OrganizationSchema() {
       url: `${BASE_URL}/`,
       publisher: { '@id': ORGANIZATION_ID },
     });
+  }
+
+  if (basePath === '/') {
     graph.push({
       '@type': 'SoftwareApplication',
       '@id': SOFTWARE_ID,

@@ -9,6 +9,9 @@ import {
   type SupportedLanguage,
 } from '../src/config/languages.js';
 import { isEnglishOnlyPath } from '../src/config/english-only-paths.js';
+import { articleTrail } from '../src/content/article-trail.js';
+import { MARKDOWN_ARTICLES } from '../src/content/articles.js';
+import { renderMarkdown } from './markdown.js';
 import { shippedNoindexRoutes, type NoindexRoutes } from '../scripts/noindex-routes.js';
 import { WEBSITE_ID } from '../src/config/entity.js';
 import {
@@ -248,6 +251,7 @@ function previewImageTags(page: {
   title: string | undefined;
   lang: string;
   withWebPage: boolean;
+  article: ArticleMeta | undefined;
 }): string {
   const alts = `
     <meta property="og:image:alt" content="${escapeHtml(SOCIAL_CARD_ALT)}"/>
@@ -261,12 +265,15 @@ function previewImageTags(page: {
         `WebPage node would have no name. Add one to src/locales/${page.lang}/meta.json.`
     );
   }
-  const node = jsonLdForHead({
+  const { article } = page;
+  const webPage = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    '@id': `${page.canonicalUrl}#webpage`,
+    // The docs have published their WebPage under the bare canonical since 2026-09-04.
+    '@id': article ? page.canonicalUrl : `${page.canonicalUrl}#webpage`,
     url: page.canonicalUrl,
     name: page.title,
+    ...(article && { description: article.description, dateModified: article.last_updated }),
     inLanguage: page.lang,
     isPartOf: { '@id': WEBSITE_ID },
     primaryImageOfPage: {
@@ -275,8 +282,69 @@ function previewImageTags(page: {
       width: SEARCH_IMAGE_WIDTH,
       height: SEARCH_IMAGE_HEIGHT,
     },
-  });
-  return `${alts}\n    <script type="application/ld+json">${node}</script>`;
+  };
+  return [webPage, ...(article ? articleNodes(article) : [])].reduce(
+    (tags, node) =>
+      `${tags}\n    <script type="application/ld+json">${jsonLdForHead(node)}</script>`,
+    alts
+  );
+}
+
+interface ArticleMeta {
+  path: string;
+  title: string;
+  description: string;
+  last_updated: string;
+  faq: Record<string, unknown> | undefined;
+}
+
+/** Front matter of the markdown article at this address, or undefined for any other page. */
+function readArticle(route: string, rootDir: string): ArticleMeta | undefined {
+  const entry = MARKDOWN_ARTICLES.find(({ path: articlePath }) => articlePath === route);
+  if (!entry) return undefined;
+  const docsDir = path.join(rootDir, 'docs');
+  const { attributes } = renderMarkdown(
+    fs.readFileSync(path.join(docsDir, entry.source), 'utf-8'),
+    entry.source
+  );
+  const field = (name: string): string => {
+    const value = attributes[name];
+    if (typeof value !== 'string' || !value) {
+      throw new Error(`ssg-meta-injector: docs/${entry.source} has no ${name}`);
+    }
+    return value;
+  };
+  return {
+    path: entry.path,
+    title: field('title'),
+    description: field('description'),
+    last_updated: field('last_updated'),
+    faq: attributes.faq_schema
+      ? readFaqSchema(path.join(docsDir, '_includes', `${attributes.faq_schema}.html`))
+      : undefined,
+  };
+}
+
+/** The FAQPage node, still stored as the <script> Jekyll includes. */
+function readFaqSchema(file: string): Record<string, unknown> {
+  const script = /<script[^>]*>([\s\S]*?)<\/script>/.exec(fs.readFileSync(file, 'utf-8'));
+  if (!script) throw new Error(`ssg-meta-injector: no JSON-LD in ${file}`);
+  return JSON.parse(script[1]) as Record<string, unknown>;
+}
+
+/** The JSON-LD only an article has. Not a component: the FAQ text would ship in its chunk too. */
+function articleNodes({ path: articlePath, title, faq }: ArticleMeta): Record<string, unknown>[] {
+  const trail = articleTrail(articlePath);
+  const breadcrumbs = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    // The last item is the page itself, which Google wants without an `item` URL.
+    itemListElement: [
+      ...trail.map(section => ({ name: section.name, item: `${BASE_URL}${section.path}` })),
+      { name: title },
+    ].map((item, i) => ({ '@type': 'ListItem', position: i + 1, ...item })),
+  };
+  return [...(trail.length > 0 ? [breadcrumbs] : []), ...(faq ? [faq] : [])];
 }
 
 /** JSON for an inline <script>: `<` is escaped so a string can never close the tag. */
@@ -369,7 +437,10 @@ export async function injectLocalizedMeta(
   const currentLang = langMatch ? langMatch[1] : 'en';
 
   // Load localized meta tags (with special handling for 404)
-  const metaTags = loadMetaJson(currentLang, rootDir, normalizedRoute);
+  const article = readArticle(normalizedRoute, rootDir);
+  const metaTags: Record<string, string> = article
+    ? { title: article.title, description: article.description }
+    : loadMetaJson(currentLang, rootDir, normalizedRoute);
   const escapedTitle = escapeHtml(metaTags.title || 'Instagram Unfollowers');
   const escapedDescription = escapeHtml(metaTags.description || '');
   const escapedOgTitle = escapeHtml(metaTags.ogTitle || metaTags.title || '');
@@ -424,6 +495,7 @@ export async function injectLocalizedMeta(
     lang: currentLang,
     // A noindex page has no thumbnail to steer; the 404 page is nobody's landing page.
     withWebPage: isLandingPage(noindexRoutes, basePath, normalizedRoute),
+    article,
   });
 
   // SEO tags to inject before </head>
