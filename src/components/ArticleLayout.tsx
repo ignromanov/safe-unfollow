@@ -8,6 +8,12 @@ import { relatedArticles } from '@/content/related-articles';
 const LINK_CLASS =
   'font-semibold underline decoration-primary/50 underline-offset-4 hover:decoration-primary';
 
+/** The page that explains how to get a ZIP has nothing more to say about it, so it offers a look. */
+const noZipYet = (path: string) =>
+  path === '/docs/instagram-export'
+    ? { to: '/sample', label: 'No ZIP yet? Try it with sample data' }
+    : { to: '/upload?guide=1', label: 'No ZIP yet? See how to get it' };
+
 /** UTC, or a reader west of Greenwich would hydrate a different day than was prerendered. */
 const UPDATED = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 
@@ -39,7 +45,7 @@ export function ArticleLayout({ path, title, lastUpdated, html }: ArticleLayoutP
   }, [title]);
 
   return (
-    <div className="mx-auto w-full max-w-3xl py-8 md:py-12">
+    <div className="docs-page mx-auto w-full max-w-3xl py-8 md:py-12">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-sm text-muted-foreground">
         <Breadcrumb path={path} />
         <p>
@@ -49,7 +55,12 @@ export function ArticleLayout({ path, title, lastUpdated, html }: ArticleLayoutP
 
       <article className="docs-prose" dangerouslySetInnerHTML={{ __html: html }} />
 
-      <UploadCard to="/upload" label="Upload your export" />
+      <UploadCard
+        to="/upload"
+        label="Upload your export"
+        text="Upload the ZIP you downloaded from Instagram. Your file never leaves your browser."
+        otherwise={noZipYet(path)}
+      />
 
       {related.length > 0 && (
         <nav aria-labelledby="related-heading" className="mt-16 border-t border-border pt-8">

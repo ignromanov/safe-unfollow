@@ -49,6 +49,14 @@ describe('ArticleLayout', () => {
     ).toHaveLength(3);
   });
 
+  it.each([
+    ['/docs/faq', 'No ZIP yet? See how to get it', '/upload?guide=1'],
+    ['/docs/instagram-export', 'No ZIP yet? Try it with sample data', '/sample'],
+  ])('offers a reader of %s with no ZIP another step', (path, name, href) => {
+    show(path);
+    expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
+  });
+
   it('mounts no ad unit (velum-cdpo, 2026-12-22)', () => {
     show('/docs/faq');
     expect(screen.queryByTestId('ad-unit')).toBeNull();
