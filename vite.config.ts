@@ -13,6 +13,7 @@ import {
   scrubPreviewEnv,
   sourceUrl,
 } from "./vite/build-env";
+import { markdownPlugin } from "./vite/markdown";
 import { pwaConfig } from "./vite/pwa-config";
 import { injectLocalizedMeta } from "./vite/ssg-meta-injector";
 import pkg from "./package.json";
@@ -45,6 +46,7 @@ export default defineConfig({
     ),
   },
   plugins: [
+    markdownPlugin(),
     react(),
     VitePWA(pwaConfig),
     {
