@@ -76,8 +76,7 @@ export function LanguageSwitcher() {
 
     // Full page reload to get correct SSG HTML for new language
     const basePath = getPathWithoutLang(location.pathname);
-    // An English-only page has no copy in `lang`, so the choice opens that language's home page,
-    // where the locale hint sends the same reader (lib/locale-hint.ts).
+    // An English-only page has no copy in `lang`, so the choice opens that language's home page.
     const localizedPath = basePath === '/' || isEnglishOnlyPath(basePath) ? '' : basePath;
     const newPath = lang === 'en' ? basePath : `/${lang}${localizedPath}`;
 

@@ -13,7 +13,6 @@ import {
   createLanguagePrefixRegex,
   type SupportedLanguage,
 } from '@/config/languages';
-import { COMPONENT_ARTICLES } from '@/content/articles';
 
 /** Chrome's page translator adds one of these to <html> and sets its `lang` to the target. */
 const TRANSLATED_CLASS = /\btranslated-(ltr|rtl)\b/;
@@ -33,7 +32,7 @@ export function translationTarget(
   return target !== undefined && target !== pageLang ? target : null;
 }
 
-/** Pages that exist in every language. Every other hint page is English-only. */
+/** The hint pages: each one exists in every language, which is what the hint says of it. */
 const LOCALIZED_PAGES = new Set(['/', '/upload']);
 
 /**
@@ -46,7 +45,6 @@ export function localeHintHref(pathname: string, target: SupportedLanguage): str
   const base = pathname.replace(createLanguagePrefixRegex(), '/').replace(/(.)\/$/, '$1');
   const prefix = target === DEFAULT_LANGUAGE ? '' : `/${target}`;
   if (LOCALIZED_PAGES.has(base)) return base === '/' ? prefix || '/' : `${prefix}${base}`;
-  if (COMPONENT_ARTICLES.some(article => article.path === base)) return prefix || base;
   return null;
 }
 
