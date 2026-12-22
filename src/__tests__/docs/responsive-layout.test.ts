@@ -49,7 +49,7 @@ const IMAGES = DOCS.flatMap(doc =>
   [...doc.text.matchAll(/!\[[^\]]*\]\((\/docs\/([^)]+))\)(\{:[^}]*\})?/g)].map(m => ({
     page: doc.name,
     url: m[1],
-    file: join(DOCS_ROOT, m[2]),
+    file: join(process.cwd(), 'public', 'docs', m[2]),
     ial: m[3] ?? '',
   })),
 );
