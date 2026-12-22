@@ -91,12 +91,12 @@
     "truncated": {
       "followers": {
         "title": "Tu lista de seguidores parece incompleta.",
-        "body": "Empieza mucho después que tu lista de seguidos, que es lo que ocurre cuando se solicita una exportación con un rango de fechas limitado. Si elegiste uno, pide tus datos a Instagram de nuevo con el rango de fechas en \"Todo el tiempo\". Los recuentos marcados abajo están afectados: unos son demasiado altos y otros demasiado bajos.",
+        "body": "Empieza mucho después que tu lista de seguidos, que es lo que ocurre cuando se solicita una exportación con un rango de fechas limitado. Si elegiste uno, pide tus datos a Instagram de nuevo con el rango de fechas en \"Desde el principio\". Los recuentos marcados abajo están afectados: unos son demasiado altos y otros demasiado bajos.",
         "chipHint": "Calculado a partir de una lista de seguidores que parece incompleta."
       },
       "following": {
         "title": "Tu lista de seguidos parece incompleta.",
-        "body": "Empieza mucho después que tu lista de seguidores, que es lo que ocurre cuando se solicita una exportación con un rango de fechas limitado. Si elegiste uno, pide tus datos a Instagram de nuevo con el rango de fechas en \"Todo el tiempo\". Los recuentos marcados abajo están afectados: unos son demasiado altos y otros demasiado bajos.",
+        "body": "Empieza mucho después que tu lista de seguidores, que es lo que ocurre cuando se solicita una exportación con un rango de fechas limitado. Si elegiste uno, pide tus datos a Instagram de nuevo con el rango de fechas en \"Desde el principio\". Los recuentos marcados abajo están afectados: unos son demasiado altos y otros demasiado bajos.",
         "chipHint": "Calculado a partir de una lista de seguidos que parece incompleta."
       }
     }
@@ -288,8 +288,8 @@
       "footer": "Hecho con SafeUnfollow",
       "caveat": {
         "followRequests": "Puede que falten solicitudes de seguimiento. No pudimos leer un archivo de solicitudes de seguimiento de tu exportación, así que las cuentas que solo aparecen en tus solicitudes pueden faltar en «Otras». Las demás secciones no se ven afectadas.",
-        "truncatedFollowers": "Tu lista de seguidores parece incompleta. Empieza mucho después que tu lista de seguidos, que es lo que ocurre cuando se solicita una exportación con un rango de fechas limitado. Si elegiste uno, pide tus datos a Instagram de nuevo con el rango de fechas en \"Todo el tiempo\". Algunas cuentas de «No te siguen de vuelta», «No sigues de vuelta» y «Mutuos» pueden estar en la sección equivocada o faltar, así que esos recuentos pueden ser demasiado altos o demasiado bajos.",
-        "truncatedFollowing": "Tu lista de seguidos parece incompleta. Empieza mucho después que tu lista de seguidores, que es lo que ocurre cuando se solicita una exportación con un rango de fechas limitado. Si elegiste uno, pide tus datos a Instagram de nuevo con el rango de fechas en \"Todo el tiempo\". Algunas cuentas de «No te siguen de vuelta», «No sigues de vuelta» y «Mutuos» pueden estar en la sección equivocada o faltar, así que esos recuentos pueden ser demasiado altos o demasiado bajos.",
+        "truncatedFollowers": "Tu lista de seguidores parece incompleta. Empieza mucho después que tu lista de seguidos, que es lo que ocurre cuando se solicita una exportación con un rango de fechas limitado. Si elegiste uno, pide tus datos a Instagram de nuevo con el rango de fechas en \"Desde el principio\". Algunas cuentas de «No te siguen de vuelta», «No sigues de vuelta» y «Mutuos» pueden estar en la sección equivocada o faltar, así que esos recuentos pueden ser demasiado altos o demasiado bajos.",
+        "truncatedFollowing": "Tu lista de seguidos parece incompleta. Empieza mucho después que tu lista de seguidores, que es lo que ocurre cuando se solicita una exportación con un rango de fechas limitado. Si elegiste uno, pide tus datos a Instagram de nuevo con el rango de fechas en \"Desde el principio\". Algunas cuentas de «No te siguen de vuelta», «No sigues de vuelta» y «Mutuos» pueden estar en la sección equivocada o faltar, así que esos recuentos pueden ser demasiado altos o demasiado bajos.",
         "datesStale": "Este informe no tiene fechas de seguimiento: la exportación se abrió antes de que SafeUnfollow las conservara. Vuelve a abrir el mismo ZIP de Instagram en SafeUnfollow y exporta un informe nuevo."
       },
       "explain": {

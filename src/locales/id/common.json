@@ -94,12 +94,12 @@
       "soonTag": "segera",
       "soon": {
         "suggestions": {
-          "title": "“Siapa yang lebih dulu berhenti Anda ikuti”",
+          "title": "“Siapa yang sebaiknya Anda unfollow lebih dulu”",
           "hint": "Daftar singkat yang diurutkan dari ekspor Anda sendiri, dihitung di browser ini."
         },
         "smart_lists": {
           "title": "Daftar siap pakai",
-          "hint": "Kelompok yang dibuat dari ekspor Anda sendiri, misalnya bertahun-tahun mengikuti tanpa diikuti balik, atau permintaan yang tertunda lebih dari setahun."
+          "hint": "Kelompok yang dibuat dari ekspor Anda sendiri, misalnya akun yang sudah bertahun-tahun Anda ikuti tetapi tidak mengikuti balik, atau permintaan yang tertunda lebih dari setahun."
         },
         "date_sort": {
           "title": "Urutkan menurut tanggal mengikuti",
@@ -116,7 +116,7 @@
       "refund": "Berubah pikiran? Kirim email ke {{email}} dalam 14 hari dan kami kembalikan uang Anda sepenuhnya.",
       "pay": "Dapatkan Pro {{pass}} · {{price}}",
       "opening": "Membuka pembayaran…",
-      "failed": "Pembayaran tidak terbuka — coba lagi",
+      "failed": "Halaman pembayaran gagal dibuka — coba lagi",
       "failedCause": "Halaman pembayaran tidak termuat. Periksa koneksi Anda dan coba lagi.",
       "handoff": {
         "export": "Ekspor Instagram Anda tetap di browser ini. Halaman pembayaran tidak pernah melihatnya.",
@@ -130,13 +130,13 @@
         "export": "Laporan gratis Anda memuat semua jumlah, tetapi hanya mencantumkan 10 akun pertama.",
         "ads": "Selama Pro aktif, skrip iklan dan Google Analytics tidak dimuat di browser ini.",
         "expired": "Pilih paket untuk membuka ekspor lengkap dan menyembunyikan iklan di browser ini lagi.",
-        "quota": "Versi gratis mencakup {{limit}} tindakan Instagram per hari. Pro menghapus batas harian dan membuka ekspor lengkap."
+        "quota": "Versi gratis mencakup {{limit}} aksi Instagram per hari. Pro menghapus batas harian dan membuka ekspor lengkap."
       },
       "givesHeading": "Yang Anda dapat dari Pro",
       "nowWithPro": "sekarang · dengan Pro",
       "includedDetail": {
         "export": "Laporan, CSV, atau JSON",
-        "cleanup": "Tanda tersimpan, paling lama dulu",
+        "cleanup": "Tanda tersimpan, paling lama diikuti dulu",
         "adFree": "Tidak dimuat selama Pro aktif"
       },
       "value": {
@@ -147,7 +147,7 @@
         "adsNow": "Aktif",
         "adsPro": "Nonaktif"
       },
-      "handoffNote": "Halaman itu menerima negara, bahasa, perangkat, dan alamat untuk kembali ke sini. Kartu dan metode pembayaran lokal ditampilkan di halaman berikutnya.",
+      "handoffNote": "Halaman itu menerima data negara, bahasa, dan perangkat Anda, serta alamat untuk kembali ke sini. Kartu dan metode pembayaran lokal ditampilkan di halaman berikutnya.",
       "summaryTerms": "Sekali bayar, tanpa perpanjangan otomatis",
       "notNow": "Nanti saja",
       "soonSummary": "Fitur lain segera hadir"

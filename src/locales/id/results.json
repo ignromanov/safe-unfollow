@@ -204,9 +204,9 @@
       "submit": "Aktifkan Pro",
       "retry": "Coba lagi",
       "havePurchase": "Sudah membeli? Masukkan kunci Anda",
-      "errorFormat": "Itu bukan kunci lisensi yang valid. Periksa kunci di email pembelian Anda.",
+      "errorFormat": "Ini sepertinya bukan kunci lisensi. Periksa kunci di email pembelian Anda.",
       "errorNotFound": "Kami tidak menemukan kunci lisensi ini. Periksa kunci di email pembelian Anda.",
-      "errorGeneric": "Pemeriksaan kunci tidak dapat dihubungi. Periksa koneksi Anda dan coba lagi.",
+      "errorGeneric": "Tidak dapat memeriksa kunci Anda. Periksa koneksi Anda dan coba lagi.",
       "successTitle": "Pro aktif",
       "successBody": {
         "export": "Ekspor lengkap terbuka di browser ini, dan iklan tetap tersembunyi selama Pro aktif.",
@@ -222,12 +222,12 @@
       "enterManually": "Masukkan kunci secara manual",
       "blockedTitle": "Ketiga browser sudah terpakai",
       "blockedBody": "Kunci Anda sudah aktif di tiga browser. Pembelian Anda tidak bermasalah — hanya saja browser ini tidak bisa menjadi yang keempat.",
-      "blockedAction": "Kirim email ke {{email}} beserta kunci Anda. Kalau kami tidak bisa membebaskan satu browser, kami kembalikan dana Anda sepenuhnya.",
+      "blockedAction": "Kirim email ke {{email}} beserta kunci Anda. Jika kami tidak bisa membebaskan satu browser, kami kembalikan dana Anda sepenuhnya.",
       "revokedTitle": "Kunci ini sudah tidak aktif",
-      "revokedBody": "Kunci ini dinonaktifkan atau dananya sudah dikembalikan. Kalau ini di luar dugaan, kirim email ke {{email}} beserta kuncinya — hanya itu yang kami perlukan.",
-      "emailSupport": "Email ke dukungan",
+      "revokedBody": "Kunci ini dinonaktifkan atau dananya sudah dikembalikan. Jika ini di luar dugaan, kirim email ke {{email}} beserta kuncinya — hanya itu yang kami perlukan.",
+      "emailSupport": "Kirim email ke dukungan",
       "paste": "Tempel",
-      "cantFindKey": "Tidak menemukan kunci Anda? Buka halaman pembelian",
+      "cantFindKey": "Tidak menemukan kunci Anda? Buka halaman pembelian Anda",
       "saveKey": "Salin kunci",
       "keyCopied": "Disalin",
       "keyInputLabel": "Kunci",
@@ -244,7 +244,7 @@
       "itemExport": "Ekspor lengkap: laporan, CSV, atau JSON, sesering yang Anda mau",
       "itemCleanup": "Antrean pembersihan dengan tanda tersimpan dan tanpa batas harian",
       "itemAds": "Iklan di halaman ini sudah disembunyikan. Setelah halaman dimuat ulang, skrip iklan dan Google Analytics tidak dimuat sama sekali.",
-      "openPortal": "Buka halaman pembelian",
+      "openPortal": "Buka halaman pembelian Anda",
       "planMeta": "{{plan}} · di browser ini"
     },
     "dialog": {
@@ -270,7 +270,7 @@
       "error": "Ekspor gagal. Silakan coba lagi.",
       "recommended": "Disarankan",
       "download": "Unduh",
-      "downloadSample": "Unduh {{rows}} pertama gratis",
+      "downloadSample": "Unduh {{rows}} akun pertama gratis",
       "upgrade": "Dapatkan ekspor lengkap dengan Pro",
       "savedSampleBody": "{{filename}} — {{rows}} akun pertama dari {{total}}."
     },
@@ -288,8 +288,8 @@
       "footer": "Dibuat dengan SafeUnfollow",
       "caveat": {
         "followRequests": "Sebagian permintaan mengikuti mungkin tidak tampil. Kami tidak dapat membaca file permintaan mengikuti di ekspor Anda, jadi akun yang hanya ada di daftar permintaan Anda mungkin tidak tercantum di “Lainnya”. Bagian lain tidak terpengaruh.",
-        "truncatedFollowers": "Daftar pengikut Anda tampak tidak lengkap. Daftar ini dimulai jauh setelah daftar yang Anda ikuti, dan itulah yang terjadi ketika ekspor diminta untuk rentang tanggal terbatas. Jika Anda memilih rentang tanggal, minta data Anda lagi ke Instagram dengan rentang tanggal diatur ke \"Sepanjang waktu\". Sebagian akun di “Tidak mengikuti balik”, “Tidak Anda ikuti balik”, dan “Saling mengikuti” mungkin berada di bagian yang salah atau tidak tercantum, jadi jumlahnya bisa terlalu tinggi atau terlalu rendah.",
-        "truncatedFollowing": "Daftar yang Anda ikuti tampak tidak lengkap. Daftar ini dimulai jauh setelah daftar pengikut Anda, dan itulah yang terjadi ketika ekspor diminta untuk rentang tanggal terbatas. Jika Anda memilih rentang tanggal, minta data Anda lagi ke Instagram dengan rentang tanggal diatur ke \"Sepanjang waktu\". Sebagian akun di “Tidak mengikuti balik”, “Tidak Anda ikuti balik”, dan “Saling mengikuti” mungkin berada di bagian yang salah atau tidak tercantum, jadi jumlahnya bisa terlalu tinggi atau terlalu rendah.",
+        "truncatedFollowers": "Daftar pengikut Anda tampak tidak lengkap. Daftar ini dimulai jauh setelah daftar yang Anda ikuti, dan itulah yang terjadi ketika ekspor diminta untuk rentang tanggal terbatas. Jika Anda memilih rentang tanggal, minta data Anda lagi ke Instagram dengan rentang tanggal diatur ke “Sepanjang waktu”. Sebagian akun di “Tidak mengikuti balik”, “Tidak Anda ikuti balik”, dan “Saling mengikuti” mungkin berada di bagian yang salah atau tidak tercantum, jadi jumlahnya bisa terlalu tinggi atau terlalu rendah.",
+        "truncatedFollowing": "Daftar yang Anda ikuti tampak tidak lengkap. Daftar ini dimulai jauh setelah daftar pengikut Anda, dan itulah yang terjadi ketika ekspor diminta untuk rentang tanggal terbatas. Jika Anda memilih rentang tanggal, minta data Anda lagi ke Instagram dengan rentang tanggal diatur ke “Sepanjang waktu”. Sebagian akun di “Tidak mengikuti balik”, “Tidak Anda ikuti balik”, dan “Saling mengikuti” mungkin berada di bagian yang salah atau tidak tercantum, jadi jumlahnya bisa terlalu tinggi atau terlalu rendah.",
         "datesStale": "Laporan ini tidak memuat tanggal mengikuti: ekspor ini dibuka sebelum SafeUnfollow mulai mencatatnya. Buka lagi ZIP Instagram yang sama di SafeUnfollow, lalu ekspor laporan baru."
       },
       "explain": {

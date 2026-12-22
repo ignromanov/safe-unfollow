@@ -91,12 +91,12 @@
     "truncated": {
       "followers": {
         "title": "A sua lista de seguidores parece incompleta.",
-        "body": "Ela começa muito depois da sua lista de seguindo, que é o que acontece quando uma exportação é pedida para um período limitado. Se você escolheu um período, peça os seus dados ao Instagram de novo com o período definido como \"Todo o período\". As contagens marcadas abaixo estão afetadas: algumas estão altas demais e outras baixas demais.",
+        "body": "Ela começa muito depois da sua lista de seguindo, que é o que acontece quando uma exportação é pedida para um período limitado. Se você escolheu um período, peça os seus dados ao Instagram de novo com o período definido como \"Desde o início\". As contagens marcadas abaixo estão afetadas: algumas estão altas demais e outras baixas demais.",
         "chipHint": "Calculado a partir de uma lista de seguidores que parece incompleta."
       },
       "following": {
         "title": "A sua lista de seguindo parece incompleta.",
-        "body": "Ela começa muito depois da sua lista de seguidores, que é o que acontece quando uma exportação é pedida para um período limitado. Se você escolheu um período, peça os seus dados ao Instagram de novo com o período definido como \"Todo o período\". As contagens marcadas abaixo estão afetadas: algumas estão altas demais e outras baixas demais.",
+        "body": "Ela começa muito depois da sua lista de seguidores, que é o que acontece quando uma exportação é pedida para um período limitado. Se você escolheu um período, peça os seus dados ao Instagram de novo com o período definido como \"Desde o início\". As contagens marcadas abaixo estão afetadas: algumas estão altas demais e outras baixas demais.",
         "chipHint": "Calculado a partir de uma lista de seguindo que parece incompleta."
       }
     }
@@ -206,7 +206,7 @@
       "havePurchase": "Já comprou? Digite sua chave",
       "errorFormat": "Isso não parece uma chave de licença. Verifique a chave no seu e-mail de compra.",
       "errorNotFound": "Não encontramos essa chave de licença. Verifique a chave no seu e-mail de compra.",
-      "errorGeneric": "Não foi possível acessar a verificação da chave. Verifique sua conexão e tente de novo.",
+      "errorGeneric": "Não conseguimos verificar a chave. Verifique sua conexão e tente de novo.",
       "successTitle": "O Pro está ativo",
       "successBody": {
         "export": "A exportação completa está liberada neste navegador, e os anúncios ficam ocultos enquanto o Pro estiver ativo.",
@@ -221,13 +221,13 @@
       "done": "Concluído",
       "enterManually": "Digitar a chave manualmente",
       "blockedTitle": "Os 3 navegadores estão em uso",
-      "blockedBody": "Sua chave já está ativa em três navegadores. Sua compra está certa — só que este não pode ser o quarto.",
+      "blockedBody": "Sua chave já está ativa em três navegadores. Está tudo certo com sua compra — só que este navegador não pode ser o quarto.",
       "blockedAction": "Escreva para {{email}} com sua chave. Se não conseguirmos liberar um navegador, reembolsamos sua compra integralmente.",
       "revokedTitle": "Esta chave não está mais ativa",
-      "revokedBody": "Ela foi desativada ou reembolsada. Se isso for inesperado, escreva para {{email}} com a chave — é só disso que precisamos.",
+      "revokedBody": "Ela foi desativada ou a compra foi reembolsada. Se você não esperava por isso, escreva para {{email}} com a chave — é só disso que precisamos.",
       "emailSupport": "Escrever ao suporte",
       "paste": "Colar",
-      "cantFindKey": "Não encontra sua chave? Abra sua página de compra",
+      "cantFindKey": "Não encontra sua chave? Abra a página da sua compra",
       "saveKey": "Copiar chave",
       "keyCopied": "Copiada",
       "keyInputLabel": "Chave",
@@ -243,8 +243,8 @@
       "planLifetime": "Sem data de término",
       "itemExport": "Exportação completa: relatório, CSV ou JSON, quantas vezes quiser",
       "itemCleanup": "Fila de limpeza com marcações salvas e sem limite diário",
-      "itemAds": "Os anúncios desta página já estão ocultos. Após recarregar a página, os scripts de anúncios e o Google Analytics não carregam de jeito nenhum.",
-      "openPortal": "Abrir a página de compra",
+      "itemAds": "Os anúncios desta página já estão ocultos. Após recarregar a página, os scripts de anúncios e o Google Analytics nem chegam a carregar.",
+      "openPortal": "Abrir a página da sua compra",
       "planMeta": "{{plan}} · neste navegador"
     },
     "dialog": {
@@ -252,7 +252,7 @@
       "rowCount": "{{count}} contas serão exportadas",
       "csv": "Planilha (CSV)",
       "json": "JSON",
-      "csvHint": "Abre no Excel, Google Sheets e Numbers",
+      "csvHint": "Abre no Excel, no Google Planilhas e no Numbers",
       "jsonHint": "Para scripts e suas próprias ferramentas",
       "html": "Relatório (HTML)",
       "htmlHint": "Abre no navegador do celular ou do computador. Imprima para salvar em PDF.",
@@ -283,14 +283,14 @@
       "scopeSearched": "{{count}} de {{total}} contas",
       "searchNarrowed": "Restringido por uma busca",
       "other": "Outras",
-      "ceilingTop": "Este relatório para em {{max}} contas. A exportação CSV tem a lista completa.",
+      "ceilingTop": "Este relatório lista até {{max}} contas. A exportação CSV tem a lista completa.",
       "ceilingSection": "Na exportação CSV: {{count}} linhas",
       "footer": "Feito com SafeUnfollow",
       "caveat": {
         "followRequests": "Algumas solicitações de seguir podem estar faltando. Não conseguimos ler um arquivo de solicitações de seguir da sua exportação, então contas que só aparecem nas suas solicitações podem faltar em “Outras”. As demais seções não são afetadas.",
-        "truncatedFollowers": "A sua lista de seguidores parece incompleta. Ela começa muito depois da sua lista de quem você segue, que é o que acontece quando uma exportação é pedida para um período limitado. Se você escolheu um período, peça os seus dados ao Instagram de novo com o período definido como \"Todo o período\". Algumas contas em “Não te seguem de volta”, “Você não segue de volta” e “Mútuos” podem estar na seção errada ou faltar, então essas contagens podem estar altas ou baixas demais.",
-        "truncatedFollowing": "A sua lista de quem você segue parece incompleta. Ela começa muito depois da sua lista de seguidores, que é o que acontece quando uma exportação é pedida para um período limitado. Se você escolheu um período, peça os seus dados ao Instagram de novo com o período definido como \"Todo o período\". Algumas contas em “Não te seguem de volta”, “Você não segue de volta” e “Mútuos” podem estar na seção errada ou faltar, então essas contagens podem estar altas ou baixas demais.",
-        "datesStale": "Este relatório não tem datas: a exportação foi aberta antes de o SafeUnfollow guardá-las. Abra o mesmo ZIP do Instagram no SafeUnfollow de novo e exporte um relatório novo."
+        "truncatedFollowers": "A sua lista de seguidores parece incompleta. Ela começa muito depois da sua lista de quem você segue, que é o que acontece quando uma exportação é pedida para um período limitado. Se você escolheu um período, peça os seus dados ao Instagram de novo com o período definido como \"Desde o início\". Algumas contas em “Não te seguem de volta”, “Você não segue de volta” e “Mútuos” podem estar na seção errada ou faltar, então essas contagens podem estar altas ou baixas demais.",
+        "truncatedFollowing": "A sua lista de quem você segue parece incompleta. Ela começa muito depois da sua lista de seguidores, que é o que acontece quando uma exportação é pedida para um período limitado. Se você escolheu um período, peça os seus dados ao Instagram de novo com o período definido como \"Desde o início\". Algumas contas em “Não te seguem de volta”, “Você não segue de volta” e “Mútuos” podem estar na seção errada ou faltar, então essas contagens podem estar altas ou baixas demais.",
+        "datesStale": "Este relatório não tem as datas de seguimento: a exportação foi aberta antes de o SafeUnfollow começar a salvá-las. Abra o mesmo ZIP do Instagram no SafeUnfollow de novo e exporte um relatório novo."
       },
       "explain": {
         "notFollowingBack": "Você segue essas contas. Elas não seguem você.",
