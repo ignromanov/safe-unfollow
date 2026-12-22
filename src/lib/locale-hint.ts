@@ -13,7 +13,7 @@ import {
   createLanguagePrefixRegex,
   type SupportedLanguage,
 } from '@/config/languages';
-import { INTENT_PATHS } from '@/config/intent-pages';
+import { COMPONENT_ARTICLES } from '@/content/articles';
 
 /** Chrome's page translator adds one of these to <html> and sets its `lang` to the target. */
 const TRANSLATED_CLASS = /\btranslated-(ltr|rtl)\b/;
@@ -46,7 +46,7 @@ export function localeHintHref(pathname: string, target: SupportedLanguage): str
   const base = pathname.replace(createLanguagePrefixRegex(), '/').replace(/(.)\/$/, '$1');
   const prefix = target === DEFAULT_LANGUAGE ? '' : `/${target}`;
   if (LOCALIZED_PAGES.has(base)) return base === '/' ? prefix || '/' : `${prefix}${base}`;
-  if (INTENT_PATHS.includes(base)) return prefix || base;
+  if (COMPONENT_ARTICLES.some(article => article.path === base)) return prefix || base;
   return null;
 }
 

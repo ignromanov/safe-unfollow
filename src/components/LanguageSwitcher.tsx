@@ -3,6 +3,7 @@ import { Check, Globe, ChevronDown } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { persistLanguageSync } from '@/lib/store';
 import { SUPPORTED_LANGUAGES, LANGUAGE_NAMES, type SupportedLanguage } from '@/locales';
+import { isEnglishOnlyPath } from '@/config/english-only-paths';
 import { detectLanguageFromPathname } from '@/config/languages';
 import { analytics } from '@/lib/analytics';
 import { useTranslation } from 'react-i18next';
@@ -75,7 +76,10 @@ export function LanguageSwitcher() {
 
     // Full page reload to get correct SSG HTML for new language
     const basePath = getPathWithoutLang(location.pathname);
-    const newPath = lang === 'en' ? basePath : `/${lang}${basePath === '/' ? '' : basePath}`;
+    // An English-only page has no copy in `lang`, so the choice opens that language's home page,
+    // where the locale hint sends the same reader (lib/locale-hint.ts).
+    const localizedPath = basePath === '/' || isEnglishOnlyPath(basePath) ? '' : basePath;
+    const newPath = lang === 'en' ? basePath : `/${lang}${localizedPath}`;
 
     window.location.href = newPath || '/';
   };

@@ -22,8 +22,7 @@ import {
   SUPPORTED_LANGUAGES,
   type SupportedLanguage,
 } from "../src/config/languages";
-import { INTENT_PATHS } from "../src/config/intent-pages";
-import { LEGAL_PATHS } from "../src/config/legal-pages";
+import { isEnglishOnlyPath } from "../src/config/english-only-paths";
 import { shippedNoindexRoutes } from "./noindex-routes";
 import { docsLastUpdated, docsPaths } from "./docs-paths";
 import { citationReleaseDate } from "../vite/build-env";
@@ -83,19 +82,12 @@ const ROUTE_CONFIG: Record<string, { priority: number; changefreq: string }> = {
 };
 
 // The Jekyll docs pages. Built separately, served at /docs/*, and never scanned out of dist/ —
-// so this list is both "suppress hreflang" and "add to the sitemap", and the loop below is the
-// second job.
+// so the loop below adds them. Their missing hreflang comes from isEnglishOnlyPath.
 //
 // Read from the docs sources rather than typed here. They are absent from dist/ at this point,
 // but present in the working tree, so the one thing that cannot be discovered by scanning the
 // build can still be derived instead of copied — see scripts/docs-paths.ts and GH#187.
 const DOCS_PATHS = docsPaths(resolve(process.cwd(), "docs"));
-
-// Every path served in English only. The intent pages ARE scanned out of dist/ — they are
-// prerendered app routes — so they need the hreflang half and must not join the loop below,
-// which would be a second reason for them to be in the sitemap. The legal pages joined them in
-// v1.7.0: their locale copies are 308s now (src/config/legal-pages.ts).
-const ENGLISH_ONLY_PATHS = [...DOCS_PATHS, ...INTENT_PATHS, ...LEGAL_PATHS];
 
 const DEFAULT_CONFIG = { priority: 0.7, changefreq: "monthly" };
 
@@ -216,17 +208,8 @@ function getRouteConfig(
 }
 
 /**
- * Check if path is English-only (no i18n versions)
- */
-function isEnglishOnlyPath(basePath: string): boolean {
-  return ENGLISH_ONLY_PATHS.some(
-    (p) => basePath === p || basePath.startsWith(p + "/")
-  );
-}
-
-/**
  * Generate hreflang links for a base path
- * Returns empty string for English-only paths (docs)
+ * Returns empty string for English-only paths
  */
 function generateHreflangLinks(basePath: string): string {
   // No hreflang for English-only pages

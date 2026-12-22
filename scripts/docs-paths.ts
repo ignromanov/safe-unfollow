@@ -81,7 +81,7 @@ function permalinkOf(file: string, docsDir: string): string {
 }
 
 /** A page's served base path and its source file. */
-function docsPages(docsDir: string): Array<{ path: string; file: string }> {
+export function docsPages(docsDir: string): Array<{ path: string; file: string }> {
   const config = BASEURL.exec(readFileSync(resolve(docsDir, "_config.yml"), "utf-8"));
   const baseurl = config ? unquote(config[1]!) : "";
   if (baseurl === "") {

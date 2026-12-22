@@ -1057,7 +1057,7 @@ describe('useLanguageFromPath', () => {
     });
   });
 
-  describe('English-only intent routes', () => {
+  describe('English-only routes', () => {
     // updateHreflangTags CLEARS the head and rebuilds it, so what Googlebot sees post-hydration
     // can drift from dist/ and sitemap.xml unless this hook is taught the same exclusion.
     const hreflangs = () =>
@@ -1065,25 +1065,28 @@ describe('useLanguageFromPath', () => {
         el.getAttribute('hreflang')
       );
 
-    it('advertises no alternates on an English-only intent route', () => {
-      mockUseLocation.mockReturnValue({
-        pathname: '/who-doesnt-follow-me-back',
-        search: '',
-        hash: '',
-        state: null,
-        key: 'default',
-      });
+    it.each(['/who-doesnt-follow-me-back', '/who-doesnt-follow-me-back/', '/privacy', '/docs/faq'])(
+      'advertises no alternates on the English-only %s',
+      pathname => {
+        mockUseLocation.mockReturnValue({
+          pathname,
+          search: '',
+          hash: '',
+          state: null,
+          key: 'default',
+        });
 
-      mockUseAppStore.mockReturnValue({
-        language: 'en' as SupportedLanguage,
-        setLanguage: mockSetLanguage,
-      });
+        mockUseAppStore.mockReturnValue({
+          language: 'en' as SupportedLanguage,
+          setLanguage: mockSetLanguage,
+        });
 
-      renderHook(() => useLanguageFromPath());
-      vi.runAllTimers();
+        renderHook(() => useLanguageFromPath());
+        vi.runAllTimers();
 
-      expect(hreflangs()).toEqual([]);
-    });
+        expect(hreflangs()).toEqual([]);
+      }
+    );
 
     it('removes the alternates left by a previous route when navigating into one', () => {
       mockUseLocation.mockReturnValue({
