@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 
 import { PrivacyPolicy } from '@/components/PrivacyPolicy';
 import { SUPPORTED_LANGUAGES } from '@/config/languages';
+import { formatPassPrice } from '@/lib/export/pro-plans';
 
 import { docsPaths } from '../../../scripts/docs-paths';
 import { shippedNoindexRoutes } from '../../../scripts/noindex-routes';
@@ -522,6 +523,10 @@ const BANNED_PRIVACY = [
     why: 'Umami receives the size of the export and the pages in order (velum-cdpo, 2026-12-22)',
   },
   { pattern: /GDPR[- ]compliant/i, why: 'nobody has assessed it (velum-cdpo, 2026-12-22)' },
+  {
+    pattern: /\byour data never leaves\b/i,
+    why: 'the export stays, but its account count and file size reach Umami (velum-cdpo, 2026-12-22)',
+  },
 ];
 
 /**
@@ -540,6 +545,7 @@ const BANNED_PRIVACY = [
  * keep complete; the ceiling still sits well under the 5,089-byte copy it exists to stop.
  */
 const CANONICAL_PRIVACY_URL = /safeunfollow\.app\/privacy/;
+const OWN_PRICE = `${formatPassPrice('month', 'en')} for 30 days or ${formatPassPrice('year', 'en')} for a year`;
 const COMPARE_DOCS = DOCS.filter(doc => /^compare[\\/]/.test(doc.name));
 
 const DOCS_PRIVACY_MAX_BYTES = 3800;
@@ -1144,14 +1150,9 @@ describe('docs monetization claims', () => {
   // competitor's monthly fee. A reader comparing prices there must be able to
   // see ours, not discover it at a checkout.
   //
-  // This assertion used to require `/\$7/` — a fact that stopped being true when #165/#166
-  // made the export price per-country, and the ruling of 2026-09-01 bans a numeral for our
-  // own price in published copy (an Indonesian or Indian reader is never shown "$7"). That
-  // old assertion is exactly the failure this file's own opening comment describes, one
-  // level up: a gate that holds a stale fact in place is indistinguishable from a correct
-  // gate until you know the fact moved, and it is *worse* than a missing gate because it
-  // actively blocks the correction — `docs/roadmap.md` and two `docs/compare/*.md` pages
-  // could not be fixed until this line was.
+  // From 2026-09-01 to 2026-12-22 our own numeral was banned here, because the export price
+  // depended on the country. Since v1.8.0 there is one list price, so the pages state it, and
+  // the amounts are read from `pro-plans.ts`: a price change turns every stale page red.
   //
   // The subject set was `/\|\s*\*\*Price\*\*\s*\|/` until 2026-09-03 and broke on task 04, which
   // split that row into "Free" and "Paid" on three pages. A row label is a proxy for "this page
@@ -1159,12 +1160,23 @@ describe('docs monetization claims', () => {
   // there — the same shape as the stale fact above, one level milder. The directory is the real
   // subject: every page under `docs/compare/` sells the comparison, so every one of them owes the
   // reader our terms. Derived, so a new page is covered the day it lands.
-  it('discloses the export price on every comparison page, without naming our own numeral', () => {
+  it('states both Pro prices on every comparison page', () => {
     expect(COMPARE_DOCS.length, 'comparison pages found').toBeGreaterThan(1);
     for (const doc of COMPARE_DOCS) {
       expect(doc.text, `${doc.name} discloses the export is a one-time purchase`).toMatch(/one-time/i);
-      expect(doc.text, `${doc.name} must not name our own price as a numeral`).not.toMatch(/\$\s?7\b/);
+      expect(doc.text, `${doc.name} states the current Pro prices`).toContain(OWN_PRICE);
     }
+  });
+
+  it('states no other Pro price anywhere in the docs or llms.txt', () => {
+    const stated = [...DOCS, { name: 'llms.txt', text: LLMS_TXT_TEXT }].flatMap(doc =>
+      [...doc.text.matchAll(/\$[\d.]+ for 30 days(?: or \$[\d.]+ for a year)?/g)].map(m => ({
+        name: doc.name,
+        price: m[0],
+      })),
+    );
+    expect(stated.length).toBeGreaterThan(COMPARE_DOCS.length);
+    expect(stated.filter(({ price }) => price !== OWN_PRICE)).toEqual([]);
   });
 
   it('never states a language count other than SUPPORTED_LANGUAGES.length', () => {
@@ -1287,7 +1299,8 @@ describe('comparison pages state facts about others with an expiry', () => {
       // meta tag dates the search snippet and not the table the reader is
       // reading. Found the first time this gate was proved red — it passed on a
       // page whose visible copy carried no date at all.
-      const body = doc.text.replace(/^---\n[\s\S]*?\n---\n/, '');
+      // Our own price is read from the code, so only a rival's amount needs a date.
+      const body = doc.text.replace(/^---\n[\s\S]*?\n---\n/, '').split(OWN_PRICE).join('');
       if (!CURRENCY_AMOUNT.test(body)) return;
 
       expect(
@@ -1400,6 +1413,7 @@ const BANNED_KNOWN_VIOLATIONS = [
   'No network requests after the page has finished loading.',
   'The site itself does load anonymous page analytics.',
   'Usage statistics (no personal data, GDPR-compliant).',
+  'All processing happens locally, so your data never leaves your device.',
   'This was tested and verified against a real 1,000,000-account export.',
   'Filtering completes in <5ms even at full scale.',
   'Search runs at sub-5ms latency.',

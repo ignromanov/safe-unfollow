@@ -10,7 +10,10 @@ import liveHeadingIds from './fixtures/docs-heading-ids.json';
 
 const DOCS_DIR = resolve(__dirname, '../../../docs');
 
-/** The heading ids production served on 2026-12-22, by page. Published links point at them. */
+/**
+ * The heading ids production served on 2026-12-22, by page. Published links point at them. The
+ * closing "Try it" sections of the comparison pages are left out: the end card replaced them.
+ */
 const LIVE: Record<string, string[]> = liveHeadingIds;
 
 function sourceOf(path: string): string {

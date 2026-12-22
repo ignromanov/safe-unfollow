@@ -1,5 +1,5 @@
 ---
-title: "Privacy Policy — Your Data Never Leaves Your Device"
+title: "Privacy: Your Instagram Export Never Leaves Your Browser"
 description: 'Where to read the SafeUnfollow privacy policy, and the short version — your Instagram export is processed in your browser and never uploaded.'
 last_updated: 2026-12-22
 ---

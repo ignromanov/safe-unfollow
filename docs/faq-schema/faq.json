@@ -48,7 +48,7 @@
       "name": "What file formats are supported?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Input: Instagram Data Download ZIP files (JSON or HTML). Output: A free sample of the first 10 accounts in the format you choose, then Pro for the full list as a readable report, CSV or JSON. Pro is a one-time payment for 30 days or a year, with the price shown in your currency before you pay."
+        "text": "Input: Instagram Data Download ZIP files (JSON or HTML). Output: A free sample of the first 10 accounts in the format you choose, then Pro for the full list as a readable report, CSV or JSON. Pro is a one-time payment: $7.99 for 30 days or $19.99 for a year, shown in your currency at checkout."
       }
     },
     {
@@ -144,7 +144,7 @@
       "name": "Is there a roadmap for new features?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes! See Project Roadmap for upcoming features. Already live: ✅ PWA support — install as an app from the browser menu. ✅ 10 languages — including Arabic with RTL support. ✅ 3-way theme — light/dark/system."
+        "text": "Yes! See Project Roadmap for upcoming features. Already live: PWA support — install as an app from the browser menu. 10 languages — including Arabic with RTL support. 3-way theme — light/dark/system."
       }
     },
     {
@@ -168,7 +168,7 @@
       "name": "Can I export my results?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. Export ships today: choose a format and download the first 10 accounts free, or get the full list with Pro, a one-time payment for 30 days or a year that never renews. The paid export comes as CSV, JSON, or an HTML report you can open in a browser and print to PDF."
+        "text": "Yes. Export ships today: choose a format and download the first 10 accounts free, or get the full list with Pro, a one-time payment that never renews: $7.99 for 30 days or $19.99 for a year. The paid export comes as CSV, JSON, or an HTML report you can open in a browser and print to PDF."
       }
     },
     {
@@ -184,7 +184,7 @@
       "name": "Why does the app need JavaScript?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The app processes your Instagram data entirely in your browser using JavaScript. This ensures your data never leaves your device and provides the best privacy protection."
+        "text": "The app reads your Instagram export in your browser, and it needs JavaScript to do that. Your Instagram export never leaves your browser."
       }
     },
     {
@@ -200,7 +200,7 @@
       "name": "Is my data stored anywhere?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Your Instagram data is stored locally in your browser's IndexedDB for fast access. It never leaves your device. You can clear data anytime by clearing browser data or uploading a new file."
+        "text": "The accounts from your Instagram export are stored in your browser's IndexedDB for fast access. Your Instagram export never leaves your browser. You can clear data anytime by clearing browser data or uploading a new file."
       }
     },
     {
