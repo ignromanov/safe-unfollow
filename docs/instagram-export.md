@@ -1,7 +1,7 @@
 ---
 title: "Instagram Data Export: ZIP Guide, followers_1.html and .json"
 description: "How to request your Instagram data export as a ZIP, and what followers_1.html, followers_1.json and recently_unfollowed_profiles hold. JSON and HTML both work."
-last_updated: 2026-12-20
+last_updated: 2026-12-22
 ---
 
 # How to Download Your Instagram Data as a ZIP (JSON or HTML)
@@ -207,7 +207,7 @@ If your archive has a different folder structure, the tracker will try to locate
 **Problem**: This is an HTML export, and the tracker could not find your follower lists inside it.
 **Solution**: Request the export again with two changes: Format › JSON and Date range › All time. Leave the rest as it is.
 
-### "No Data Found" Error
+### "No Follower Data Found" or "Incomplete Export" Error {: #no-data-found-error}
 **Problem**: The ZIP doesn't contain follower/following data files.
 **Solutions**:
 1. Request the export again: leave all information selected and set Date range to "All time"
@@ -230,18 +230,7 @@ If your archive has a different folder structure, the tracker will try to locate
 
 ### Processing Time by Account Size
 
-| Account Size | Filter Speed | Search Speed |
-|-------------|-------------|-------------|
-| Under 1,000 followers | < 1ms | < 1ms |
-| 1,000-10,000 followers | ~2ms | < 1ms |
-| 10,000-100,000 followers | ~3ms | ~1ms |
-| 100,000-1,000,000+ followers | ~5ms | ~2ms |
-
-⚠️ Filter speed and search speed are design targets, not measurements — no benchmark harness
-exists in this repo, and the only 1M-scale test mocks IndexedDB entirely and asserts a 500ms
-ceiling.
-
-One end-to-end figure is measured: SafeUnfollow was tested on a synthetic export of 1,000,000
+SafeUnfollow was tested on a synthetic export of 1,000,000
 accounts, about 21 seconds from choosing the file to results, in desktop Chrome (November 2026).
 That was one desktop run, and no phone has been tested at that size.
 

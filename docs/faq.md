@@ -1,7 +1,7 @@
 ---
 title: "SafeUnfollow FAQ: Free Instagram Unfollow Tracker, No Login"
 description: 'Answers to common questions about SafeUnfollow, the Instagram unfollow tracker: how it works without login, why it''s free, and how your data stays private.'
-last_updated: 2026-12-20
+last_updated: 2026-12-22
 faq_schema: faq-schema/faq.json
 ---
 
@@ -60,9 +60,6 @@ SafeUnfollow is built for very large exports:
 - **Tested on a synthetic export of 1,000,000 accounts**: about 21 seconds from choosing the file to results, in desktop Chrome (November 2026). One desktop run; no phone has been tested at that size
 - **Filter speed**: stays interactive for any badge combination, even at 1M accounts
 - **Search speed**: near-instant with trigram/prefix indexes
-- **Storage**: ~5 MB for 1M accounts (design target, ~40x compression)
-- **Memory**: ~5 MB runtime usage (design target)
-
 ## Comparison
 
 ### Why is this better than paid services?
@@ -78,10 +75,11 @@ Instagram doesn't provide unfollow tracking features. SafeUnfollow fills that ga
 ## Troubleshooting
 
 ### The app shows "No data found" - what should I do?
-1. **The format is not the cause.** Both JSON and HTML exports have been read since August 2026 — upload the file you already have rather than requesting a new one.
-2. Request the export again: leave all information selected and set Date range to "All time"
-3. Verify the ZIP contains a `connections/followers_and_following/` folder, holding either `following.json` or `following.html`
-4. Try the "Load sample" button to test the app functionality
+The app calls this "No Follower Data Found" or "Incomplete Export": it opened your ZIP but did not find your follower lists.
+1. Upload the file you already have first: both JSON and HTML are read. If the app says it could not read an HTML export, request it again with Format set to JSON.
+2. If follower lists are missing, request the export again: leave all information selected and set Date range to "All time".
+3. Verify the ZIP contains a `connections/followers_and_following/` folder, holding either `following.json` or `following.html`.
+4. Open the [sample data](https://safeunfollow.app/sample) to check that the app works in your browser.
 
 ### My download is taking too long to process
 - Large archives (20k+ accounts) may take 5-10 seconds to process

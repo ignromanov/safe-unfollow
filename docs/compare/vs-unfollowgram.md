@@ -1,12 +1,12 @@
 ---
 title: 'SafeUnfollow vs Unfollowgram: Unfollow Tracker Compared'
-description: 'Unfollowgram''s site was serving a maintenance page on 2026-09-03. Here is a tracker that needs no Instagram login and reads the official export instead.'
-last_updated: 2026-12-20
+description: 'Unfollowgram''s site showed no working tracker on 2026-12-22. Here is one that needs no Instagram login and reads the official export instead.'
+last_updated: 2026-12-22
 ---
 
 # SafeUnfollow vs Unfollowgram
 
-**Checked 2026-09-03:** `unfollowgram.com` redirects to a maintenance page reading "Service Unavailable — this service is currently unavailable." We cannot see its current features, plans or prices, so this page does not state them. Check the site yourself before relying on anything written about it anywhere, including here.
+**Checked 2026-12-22:** `unfollowgram.com` still says "Service Unavailable" and now describes itself as a place for people who want less social media. We found no follower tracker, plans or prices there, so this page states none. Check the site yourself before relying on anything written about it anywhere, including here.
 
 If you arrived looking for Unfollowgram, what follows is what SafeUnfollow does and how to verify it.
 

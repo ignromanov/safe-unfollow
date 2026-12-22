@@ -46,7 +46,7 @@ A privacy-focused, local web application that analyzes Instagram Data Download (
 ### Data Storage & Processing
 | Technology | Purpose |
 |------------|---------|
-| **IndexedDB v2** | Columnar storage with 40x compression |
+| **IndexedDB v2** | Columnar storage (design target: ~40x smaller than row-based) |
 | **FastBitSet.js** | Bitwise filtering, 1 bit per account per badge (design target: ~32x vs boolean arrays) |
 | **Comlink** | Type-safe Web Worker communication |
 | **TanStack Virtual** | Virtual scrolling, renders only the visible window (design target: 60 FPS at 1M+ items) |
@@ -56,9 +56,8 @@ A privacy-focused, local web application that analyzes Instagram Data Download (
 | Technology | Purpose |
 |------------|---------|
 | **Cloudflare Workers** | Static-asset hosting (`wrangler.jsonc`, `public/_headers`, `public/_redirects`) |
-| **vite-plugin-pwa** | PWA with 176 precached assets |
+| **vite-plugin-pwa** | Installable PWA; precaches icons only (see §11) |
 | **@fontsource** | Self-hosted fonts (Inter, Plus Jakarta Sans) |
-| **@vercel/og** | Dynamic OG image generation |
 
 ### Testing & Quality
 | Technology | Purpose |
@@ -104,7 +103,7 @@ interface AppState {
 - ❌ NO account data arrays in store
 - ❌ NO arrays >10 items
 - ❌ NO parsed data of any kind
-- ❌ NO language state (URL is source of truth)
+- ⚠️ `language` is a saved preference only; the URL decides what renders
 - ✅ If store >1KB, architecture is broken
 
 ### Language Detection (URL as Source of Truth)
@@ -131,7 +130,7 @@ export function detectLanguageFromUrl(): SupportedLanguage {
 | **files** | File metadata registry | `hash` |
 | **columns** | Username/href as packed Uint8Arrays | `${hash}:${column}` |
 | **bitsets** | Badge presence (1-bit per account) | `${hash}:${badge}` |
-| **timestamps** | Sparse time data for temporal badges | `${hash}:timestamps` |
+| **timestamps** | Declared and unused; follow dates are stored in **columns** | — |
 | **indexes** | Trigram/prefix search indexes (3-day TTL) | `${hash}:search` |
 
 ### Data Flow
@@ -140,12 +139,11 @@ Upload ZIP
     ↓
 Parse Worker (Web Worker)
     ├── Extract ZIP (JSZip)
-    ├── Parse JSON files
-    └── Emit 10k account chunks
+    └── Parse JSON or HTML files
     ↓
 IndexedDB Service
     ├── Pack columns (Uint8Array)
-    └── Update bitsets (FastBitSet)
+    └── Write columns and bitsets in one transaction
     ↓
 Background: Build search indexes (trigram + prefix)
     ↓
@@ -205,8 +203,8 @@ Each row is a claim we make elsewhere, with how it was established and what it d
 | Every badge and filter is free at any export size | Only saving the full list as a file is paid | `src/lib/export/` | current | Exporting the full list takes Pro, a one-time payment for 30 days or a year at one price worldwide, shown in the buyer's currency |
 
 ### Optimization Strategies
-- **Columnar storage**: 40x space reduction vs row-based
-- **BitSet filtering**: 32x faster than boolean arrays
+- **Columnar storage**: packed columns instead of rows (design target: ~40x smaller)
+- **BitSet filtering**: 1 bit per account per badge (design target: ~32x vs boolean arrays)
 - **Web Workers**: Filter operations off main thread
 - **Virtual scrolling**: Render only ~20 visible items
 - **LRU caching**: 500 accounts per slice, 20 slices max
@@ -331,9 +329,8 @@ connections/followers_and_following/
 
 ### Client-Side Security
 - **Input validation**: Sanitize all user inputs
-- **XSS prevention**: No dynamic HTML injection
-- **Content Security Policy**: Strict CSP headers
-- **Subresource Integrity**: For CDN resources
+- **XSS prevention**: HTML is injected only from this repository's own markdown, rendered at build time
+- **Content Security Policy**: A CSP header limits which hosts scripts, frames and requests can use
 
 ### Data Privacy
 - **The export is never transmitted**: parsing and filtering run entirely in the browser
@@ -354,11 +351,11 @@ connections/followers_and_following/
 ### Manifest
 ```json
 {
-  "name": "Instagram Unfollow Tracker",
-  "short_name": "Instagram Unfollow Tracker",
+  "name": "SafeUnfollow.app",
+  "short_name": "SafeUnfollow",
   "start_url": "/",
   "display": "standalone",
-  "theme_color": "#000000"
+  "theme_color": "#4E7EF5"
 }
 ```
 
