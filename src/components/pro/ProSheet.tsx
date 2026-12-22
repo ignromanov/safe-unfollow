@@ -71,10 +71,10 @@ export interface ProSheetProps {
 /**
  * The one Pro screen (v1.8 · 06, extended in v1.9). Layout from the design
  * system's ProPaywallSheet and, while the payment page opens, ProCheckout step 1:
- * three things Pro includes now, three greyed "soon" rows, two passes with the
- * 1-year pass preselected. No dates, timers, struck-through prices or rival
- * comparison (the card's rival line waits for lumen-cro). Only `openProSheet`
- * mounts it.
+ * three things Pro includes now, three greyed "soon" rows, and two passes pinned
+ * with the pay button, the 30-day pass preselected. No dates, timers, struck-through
+ * prices or rival comparison (the card's rival line waits for lumen-cro). Only
+ * `openProSheet` mounts it.
  */
 /** Where "Already purchased?" / "Enter another key" stands while its dialog loads. */
 export type ManualEntryState = 'idle' | 'loading' | 'failed';
@@ -168,7 +168,9 @@ export function ProSheet({
           <DialogTitle className="font-display text-2xl leading-[1.25] font-extrabold text-balance">
             {t(TITLE_KEY[source])}
           </DialogTitle>
-          <DialogDescription className="text-sm leading-relaxed">
+          {/* Read out, not drawn: the title and the lead benefit row already say it, and
+              its lines pushed the rows below the fold on a phone. */}
+          <DialogDescription className="sr-only">
             {source === 'quota'
               ? t(SUBTITLE_KEY.quota, { limit: effectiveDailyLimit })
               : t(SUBTITLE_KEY[source])}
@@ -181,14 +183,10 @@ export function ProSheet({
           <>
             <ProBenefitRows source={source} rowCount={rowCount} dailyLimit={effectiveDailyLimit} />
             <ProSoonList expanded={expanded} onToggle={toggleSoon} onOpen={countSoonOpen} />
-            <ProPassPicker plan={plan} onChange={choosePlan} />
-            {/* Terms and currency as one caption under the passes they qualify. */}
             <p className="text-center text-xs leading-snug text-muted-foreground">
-              {t('pro.sheet.terms')} {t('pro.sheet.currencyNote')}
+              {t('pro.sheet.currencyNote')}
             </p>
             <RefundLine />
-            {/* Right above the pinned bar, so it is in view whenever pay is reached
-                by scrolling; on a 390x844 phone nothing scrolls at all. */}
             <p className="flex gap-2 text-xs leading-snug">
               <ShieldCheck className="mt-px size-4.5 shrink-0 text-success" aria-hidden="true" />
               <span>{t(HANDOFF_KEY[proPurposeOf(source)])}</span>
@@ -196,16 +194,23 @@ export function ProSheet({
           </>
         )}
 
-        {/* Pinned (ProPaywallSheet's open decision, taken): when the sheet has to
-            scroll, the pay button (with the pass and price in its label) and the
-            key link stay on screen. Measured with Chromium: the content fits a
-            390x844 phone with no scroll; at 375x667 it cannot without dropping
-            content, so pay stays in view instead. Kept to the button and the link
-            so the bar leaves room for the passes. Sticky bottom is measured from the
-            scrollport's padding edge, so the bar's offset and negative margin equal
-            the sheet's bottom padding: stuck, it reaches the edge and nothing shows
-            under it. Its own padding is smaller: the 44px key link carries the air. */}
+        {/* Pinned: the passes, their terms, pay and the key link stay on screen when the
+            sheet scrolls. The passes belong here because a real phone always scrolls:
+            browser bars take the height a bare 390x844 viewport has, and the choice
+            used to sit under the fold beside a button that named one price.
+            Sticky bottom is measured from the scrollport's padding edge, so the bar's
+            offset and negative margin equal the sheet's bottom padding: stuck, it
+            reaches the edge and nothing shows under it. Its own padding is smaller:
+            the 44px key link carries the air. */}
         <div className="sticky -bottom-[calc(1.75rem+env(safe-area-inset-bottom))] -mx-5 -mb-[calc(1.75rem+env(safe-area-inset-bottom))] flex flex-col gap-1 border-t border-border bg-card px-5 pt-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-2">
+          {isOpening ? null : (
+            <div className="flex flex-col gap-1.5 pb-2">
+              <ProPassPicker plan={plan} onChange={choosePlan} />
+              <p className="text-center text-xs leading-snug text-muted-foreground">
+                {t('pro.sheet.terms')}
+              </p>
+            </div>
+          )}
           <WrapButton
             size="lg"
             onClick={() => startCheckout(i18n.language, plan, source, rowCount, afterSave)}

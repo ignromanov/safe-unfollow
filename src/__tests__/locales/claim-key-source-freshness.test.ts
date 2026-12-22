@@ -214,13 +214,6 @@ const CLAIM_KEYS: readonly ClaimKey[] = [
     en: 'Not loaded while Pro is on',
   },
   {
-    ns: 'common',
-    path: ['pro', 'sheet', 'plan', 'yearNote'],
-    why: 'what the year pass buys: re-export for a year, and features that have not shipped yet',
-    reviewed: '2026-12-01',
-    en: 'Export again any time for a year. New features join as they ship.',
-  },
-  {
     ns: 'results',
     path: ['export', 'license', 'keyNote'],
     why: 'restates the entitlement scope beside the key the buyer has just been given',

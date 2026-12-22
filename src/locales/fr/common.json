@@ -109,9 +109,7 @@
       "planLegend": "Choisissez un pass",
       "plan": {
         "month": "30 jours",
-        "year": "1 an",
-        "yearNote": "Exportez à nouveau quand vous voulez pendant un an. Les nouvelles fonctions s’ajoutent à leur sortie.",
-        "monthNote": "Suffit pour un export"
+        "year": "1 an"
       },
       "currencyNote": "Au paiement, le montant s’affiche dans votre devise.",
       "terms": "Paiement unique. Sans renouvellement automatique. Sans connexion à Instagram.",

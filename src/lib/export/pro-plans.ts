@@ -22,7 +22,7 @@ export type ProSheetSource = (typeof PRO_SHEET_SOURCES)[number];
 export const PASS_PRICE_USD: Readonly<Record<PassPlan, number>> = { month: 7.99, year: 19.99 };
 
 /** The pass the Pro sheet preselects. */
-export const DEFAULT_PASS: PassPlan = 'year';
+export const DEFAULT_PASS: PassPlan = 'month';
 
 /**
  * A pass price spelled the way the reader's language writes dollars: `$7.99`

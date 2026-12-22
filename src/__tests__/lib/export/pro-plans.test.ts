@@ -70,8 +70,8 @@ describe('export/pro-plans', () => {
       expect(PASS_PRICE_USD).toEqual({ month: 7.99, year: 19.99 });
     });
 
-    it('preselects the 1-year pass', () => {
-      expect(DEFAULT_PASS).toBe('year');
+    it('preselects the 30-day pass', () => {
+      expect(DEFAULT_PASS).toBe('month');
     });
 
     it('formats the English price the way the design draws it', () => {

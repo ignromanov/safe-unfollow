@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.3] - 2026-12-22
+
+### Changed
+
+- **Both Pro passes are on screen when the Pro sheet opens.** On a phone the choice
+  between 30 days and 1 year sat below the fold, so the pay button showed one price and
+  no sign of the other. The two passes are now side by side right above the button, and the
+  30-day pass is selected first.
+
 ## [1.9.2] - 2026-12-21
 
 ### Changed
