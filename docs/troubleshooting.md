@@ -1,7 +1,7 @@
 ---
 title: 'Fix Instagram Upload Errors: JSON, HTML and Wrong File'
-description: 'Solve common Instagram data upload errors. Fix JSON vs HTML format issues, wrong file structure, and "no data found" errors step by step.'
-last_updated: 2026-12-20
+description: 'Solve common Instagram data upload errors. Fix JSON vs HTML format issues, wrong file structure, and missing follower data step by step.'
+last_updated: 2026-12-22
 ---
 
 # Troubleshooting Guide
@@ -10,11 +10,11 @@ last_updated: 2026-12-20
 
 ### Upload Issues
 
-#### "No data found" Error
-**Problem**: The app shows "No data found" after uploading your ZIP file.
+#### "No Follower Data Found" or "Incomplete Export" {: #no-data-found-error}
+**Problem**: The app opened your ZIP file but did not find your follower lists in it.
 
 **Solutions**:
-1. **The format is not the cause**: both JSON and HTML exports have been read since August 2026. If you already have an export, upload it — do not request a new one to change its format.
+1. **Keep the format you have**: Upload the file you already have first: both JSON and HTML are read. If the app says it could not read an HTML export, request it again with Format set to JSON.
 2. **Check what was exported**: The export needs "Followers and following". Leave all information selected when you request it
 3. **Check file structure**: Your ZIP should contain files like:
    ```
@@ -23,17 +23,15 @@ last_updated: 2026-12-20
    ├── followers_1.json
    └── followers_2.json (if you have many followers)
    ```
-4. **Try sample data**: Click "Load sample" to test if the app works
+4. **Try sample data**: Open the [sample](https://safeunfollow.app/sample) to test if the app works
 5. **Request a new export**: Leave all information selected and set Date range to "All time"
 
-#### "Invalid file format" Error
-**Problem**: The app rejects your ZIP file.
+#### "Not a ZIP File" {: #invalid-file-format-error}
+**Problem**: The app rejects the file you chose.
 
 **Solutions**:
-1. **Check file extension**: Ensure the file ends with `.zip`
-2. **Verify file integrity**: Try re-downloading the ZIP from Instagram
-3. **Check file size**: Very large files (>100MB) may cause issues
-4. **Browser compatibility**: Try a different browser (Chrome recommended)
+1. **Choose the `.zip` itself**: A folder, or a single `.html` or `.json` file from it, will not work
+2. **Download it again**: In Instagram, open Export your information › Available downloads › Download. The file stays there for 4 days
 
 #### Upload takes too long
 **Problem**: The upload process seems to hang or take forever.
@@ -55,8 +53,8 @@ last_updated: 2026-12-20
 3. **Close other tabs**: Free up memory and CPU resources
 4. **Wait patiently**: Processing 50k accounts can take up to 10 seconds
 
-#### "Out of memory" Error
-**Problem**: Browser runs out of memory during processing.
+#### "File Too Large" or "Processing Crashed" {: #out-of-memory-error}
+**Problem**: The export is too large for this device, or the browser ran out of memory.
 
 **Solutions**:
 1. **Close other tabs**: Free up browser memory
@@ -98,7 +96,7 @@ last_updated: 2026-12-20
 
 **Solutions**:
 1. **Refresh page**: Try reloading the page
-2. **Clear cache**: Clear browser cache and cookies
+2. **Clear cached files only**: Clearing cookies and site data also deletes your saved results, cleanup marks and Pro activation in this browser
 3. **Try different browser**: Test in Chrome, Firefox, or Safari
 4. **Check JavaScript**: Ensure JavaScript is enabled
 5. **Disable extensions**: Try disabling browser extensions
@@ -110,8 +108,8 @@ last_updated: 2026-12-20
 
 **Solutions**:
 1. **Update Chrome**: Ensure you're using Chrome 90+
-2. **Clear cache**: Clear browsing data
-3. **Disable extensions**: Try incognito mode
+2. **Clear cached files**: Keep cookies and site data, or your saved results are deleted
+3. **Disable extensions**: Turn them off and reload the page
 4. **Check settings**: Ensure JavaScript is enabled
 
 #### Firefox Issues
@@ -119,8 +117,8 @@ last_updated: 2026-12-20
 
 **Solutions**:
 1. **Update Firefox**: Ensure you're using Firefox 88+
-2. **Clear cache**: Clear browsing data
-3. **Disable extensions**: Try private browsing mode
+2. **Clear cached files**: Keep cookies and site data, or your saved results are deleted
+3. **Disable extensions**: Turn them off and reload the page
 4. **Check settings**: Ensure JavaScript is enabled
 
 #### Safari Issues
@@ -128,18 +126,16 @@ last_updated: 2026-12-20
 
 **Solutions**:
 1. **Update Safari**: Ensure you're using Safari 14+
-2. **Clear cache**: Clear browsing data
-3. **Check settings**: Ensure JavaScript is enabled
-4. **Try Chrome**: Safari may have compatibility issues
+2. **Check settings**: Ensure JavaScript is enabled
+3. **Try another browser**: If it works there, please report the Safari problem
 
 #### Mobile Browser Issues
 **Problem**: App doesn't work well on mobile.
 
 **Solutions**:
-1. **Use desktop**: Mobile browsers have limitations
-2. **Try Chrome Mobile**: Best mobile browser support
-3. **Check memory**: Close other apps to free up memory
-4. **Wait longer**: Mobile processing may be slower
+1. **Update the browser**: Use a current version of Safari or Chrome
+2. **Free up memory**: Close other apps and tabs
+3. **Use a computer for a very large export**: It has more memory than a phone
 
 ### Data Issues
 
@@ -168,7 +164,7 @@ last_updated: 2026-12-20
 1. **Try JSON**: Request the export again with Format set to JSON and Date range set to "All time"
 2. **Leave the rest as it is**: The export needs your follower lists, and they are included by default
 3. **Upload the original ZIP**: Do not unpack or rename the files inside
-4. **Report issue**: File a bug report with sample data
+4. **Report issue**: File a bug report. Describe the problem and do not attach your export, because reports are public
 
 ## Getting Help
 
@@ -206,14 +202,12 @@ Report issues if:
 1. **Use recent exports**: Download fresh data for accurate results
 2. **Complete data**: Set Date range to "All time" when you request the export
 3. **Either format**: JSON and HTML exports are both read, so you can leave the format as it is
-4. **Desktop browser**: Use Chrome or Firefox on desktop
-5. **Close other tabs**: Free up memory for better performance
+4. **Close other tabs**: Free up memory for better performance
 
 ### Regular Maintenance
-1. **Clear browser cache**: Regularly clear browsing data
-2. **Update browser**: Keep your browser updated
-3. **Check extensions**: Disable problematic extensions
-4. **Monitor memory**: Close unused tabs and applications
+1. **Update browser**: Keep your browser updated
+2. **Check extensions**: Disable problematic extensions
+3. **Monitor memory**: Close unused tabs and applications
 
 ---
 

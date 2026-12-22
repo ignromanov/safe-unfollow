@@ -1,7 +1,7 @@
 ---
 title: "How to Use SafeUnfollow: Instagram Unfollow Tracker Guide"
 description: 'Complete guide to SafeUnfollow, the Instagram unfollow tracker. Upload your ZIP file, filter unfollowers, search accounts and read the badges. Free and private.'
-last_updated: 2026-12-20
+last_updated: 2026-12-22
 ---
 
 # User Guide
@@ -32,9 +32,9 @@ SafeUnfollow is a privacy-focused tool that analyzes your Instagram data export 
 **📖 Detailed instructions**: See [Instagram Export Guide](/docs/instagram-export)
 
 ### Step 2: Upload Your Data
-1. Open [SafeUnfollow](https://safeunfollow.app)
-2. Click "Upload ZIP" or drag & drop your ZIP file
-3. Wait for processing to complete (usually 1-3 seconds)
+1. Open the [upload page](https://safeunfollow.app/upload)
+2. Press "Upload the ZIP", or drop the file there on a computer
+3. Wait for processing to complete (usually under 5 seconds)
 4. Your data is now ready for analysis!
 
 ![Upload your Instagram data](/docs/assets/upload-zip.png){: width="1024" height="640" loading="lazy" decoding="async"}
@@ -58,7 +58,7 @@ SafeUnfollow is a privacy-focused tool that analyzes your Instagram data export 
 - **Not following back**: You follow them, they don't follow you
 - **Not followed back**: They follow you, you don't follow them
 - **Close friends**: Marked as close friends in Instagram
-- **Pending**: Follow requests waiting for approval
+- **Pending**: Follow requests you sent that have no answer yet
 - **Restricted**: Accounts you've restricted
 - **Unfollowed by you**: Accounts you unfollowed recently
 
@@ -71,9 +71,8 @@ SafeUnfollow is a privacy-focused tool that analyzes your Instagram data export 
 
 ### Filtering
 - **Single filter**: Click any badge to see only those accounts
-- **Multiple filters**: Hold Ctrl/Cmd and click multiple badges
-- **Select All**: Click to select all available filters
-- **Clear All**: Click to clear all selected filters
+- **Multiple filters**: Click more badges to add them, click one again to remove it
+- **Reset**: Click to clear all selected filters
 
 ### Search
 - **Real-time search**: Results update as you type
@@ -82,9 +81,7 @@ SafeUnfollow is a privacy-focused tool that analyzes your Instagram data export 
 - **Clear search**: Click the X to clear search results
 
 ### Sorting
-- **By username**: Alphabetical order (A-Z or Z-A)
-- **By date**: When the account was added (if available)
-- **Default**: Original order from Instagram export
+- **By username**: Alphabetical order, A to Z by default. The sort button switches it to Z to A
 
 ## Tips for Best Results
 
@@ -101,12 +98,12 @@ SafeUnfollow is a privacy-focused tool that analyzes your Instagram data export 
 ### Privacy
 - **Keep data secure**: Don't share your ZIP file with others
 - **Delete when done**: Remove the ZIP file after analysis
-- **Use incognito**: Consider using private browsing mode
+- **Use a normal window**: Private browsing can limit the storage the app needs, and your results disappear when you close it
 
 ## Troubleshooting
 
 ### Common Issues
-- **"No data found"**: Check that you selected "Followers and following" when creating the export
+- **"No Follower Data Found"**: Check that you selected "Followers and following" when creating the export
 - **Slow processing**: Close other browser tabs and use desktop browser
 - **Missing accounts**: Instagram may split large follower lists into multiple files
 
@@ -126,13 +123,13 @@ SafeUnfollow is a privacy-focused tool that analyzes your Instagram data export 
 ### Best Practices
 - **Secure storage**: Keep your ZIP file in a secure location
 - **Regular cleanup**: Delete old exports when no longer needed
-- **Browser security**: Use updated browsers and clear data regularly
+- **Browser security**: Use an up-to-date browser
 
 **📖 More details**: See [Privacy Policy](/docs/privacy)
 
 ## What's Next?
 
-### Already Live (v1.5.0)
+### Already Live {: #already-live-v150}
 - ✅ **PWA Support**: Install as an app from the browser menu
 - ✅ **10 Languages**: EN, ES, RU, DE, PT, TR, ID, JA, AR (RTL), FR
 - ✅ **3-way Theme**: Light / Dark / System
@@ -140,7 +137,7 @@ SafeUnfollow is a privacy-focused tool that analyzes your Instagram data export 
 - ✅ **File Export**: A free sample of the first 10 accounts in any format, then Pro (a one-time payment for 30 days or a year) for the full list as a readable report, CSV or JSON
 
 ### Upcoming Features
-- 🔄 **Historical Tracking**: Compare multiple exports (v1.7)
+- 🔄 **Historical Tracking**: Compare multiple exports
 
 **📖 Full roadmap**: See [Project Roadmap](/docs/roadmap)
 

@@ -574,16 +574,16 @@ const PERFORMANCE_BANNED: BannedEntry[] = [
 /**
  * A published figure and the caveat that makes it honest belong in one gate.
  *
- * `/docs/roadmap` and `/docs/instagram-export` print the same two metrics — filter speed and
- * search speed at 1M accounts — and until this gate only one of them said they are design
- * targets. `.claude/CLAUDE.md` -> "Performance Targets" forbids restating one as achieved, and
+ * `/docs/roadmap` and the README print the same two metrics, filter speed and search speed at
+ * 1M accounts. `/docs/instagram-export` printed them too until 2026-12-22, when its table was
+ * removed: a quoted table loses the caveat under it. `.claude/CLAUDE.md` -> "Performance Targets" forbids restating one as achieved, and
  * a table with a millisecond column and no caveat is exactly that restatement, in the form a
  * reader is most likely to quote back.
  *
  * The clause is READ from roadmap.md rather than written here, so the two pages cannot drift
  * apart the way the tech-spec's own wording already has. Only the sentence both pages can
- * truthfully make is compared: roadmap's paragraph ends with a sentence about its Languages and
- * Tests rows, which instagram-export does not have.
+ * truthfully make is compared: roadmap's paragraph ends with a link to what has been measured,
+ * which the README does not have.
  *
  * Subjects are derived from two conditions, not listed: a page must name the metrics AND print
  * a millisecond figure. `faq.md` names them without a number ("stays interactive") and is
@@ -625,7 +625,6 @@ describe('a page that prints these two metrics says they are targets', () => {
     // a rule that no longer matches anything keeps reporting green.
     expect(subjects.map(doc => doc.name).sort()).toEqual([
       'README.md',
-      'instagram-export.md',
       'roadmap.md',
     ]);
   });

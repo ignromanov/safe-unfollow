@@ -214,18 +214,17 @@ Every version since v1.6.0 is also archived on Zenodo, under the concept DOI
 
 ## Performance Targets
 
-| Metric | v0.9 | v1.5.0 target | Improvement |
-|--------|------|--------|-------------|
-| Accounts supported | 50k | 1M+ | 20x |
-| Filter speed (1M) | 150ms | ~5ms | 30x |
-| Search speed | 3000ms | ~2ms | 1500x |
-| Storage (1M) | 200 MB | 5 MB | 40x |
-| Memory (1M) | 100 MB | 5 MB | 20x |
-| Languages | 1 | 10 | 10x |
+| Metric | v0.9 | v1.5.0 target |
+|--------|------|--------|
+| Accounts supported | 50k | 1M+ |
+| Filter speed (1M) | 150ms | ~5ms |
+| Search speed | 3000ms | ~2ms |
+| Storage (1M) | 200 MB | 5 MB |
+| Memory (1M) | 100 MB | 5 MB |
 
 ⚠️ Filter speed and search speed are design targets, not measurements — no benchmark harness
 exists in this repo, and the only 1M-scale test mocks IndexedDB entirely and asserts a 500ms
-ceiling. Languages and Tests are real, measured counts.
+ceiling. What has been measured is listed in the [technical specification](/docs/tech-spec#what-has-been-measured-or-shipped).
 
 ---
 

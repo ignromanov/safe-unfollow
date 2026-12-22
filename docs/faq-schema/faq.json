@@ -80,7 +80,7 @@
       "name": "How many accounts can it handle?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "SafeUnfollow is built for very large exports: 1,000,000+ accounts — built and unit-tested for exports of 1,000,000+ accounts. Tested on a synthetic export of 1,000,000 accounts: about 21 seconds from choosing the file to results, in desktop Chrome (November 2026). One desktop run; no phone has been tested at that size. Filter speed: stays interactive for any badge combination, even at 1M accounts. Search speed: near-instant with trigram/prefix indexes. Storage: ~5 MB for 1M accounts (design target, ~40x compression). Memory: ~5 MB runtime usage (design target)."
+        "text": "SafeUnfollow is built for very large exports: 1,000,000+ accounts — built and unit-tested for exports of 1,000,000+ accounts. Tested on a synthetic export of 1,000,000 accounts: about 21 seconds from choosing the file to results, in desktop Chrome (November 2026). One desktop run; no phone has been tested at that size. Filter speed: stays interactive for any badge combination, even at 1M accounts. Search speed: near-instant with trigram/prefix indexes."
       }
     },
     {
@@ -104,7 +104,7 @@
       "name": "The app shows \"No data found\" - what should I do?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "1. The format is not the cause. Both JSON and HTML exports have been read since August 2026 — upload the file you already have rather than requesting a new one. 2. Request the export again: leave all information selected and set Date range to \"All time\" 3. Verify the ZIP contains a connections/followers_and_following/ folder, holding either following.json or following.html 4. Try the \"Load sample\" button to test the app functionality"
+        "text": "The app calls this \"No Follower Data Found\" or \"Incomplete Export\": it opened your ZIP but did not find your follower lists. 1. Upload the file you already have first: both JSON and HTML are read. If the app says it could not read an HTML export, request it again with Format set to JSON. 2. If follower lists are missing, request the export again: leave all information selected and set Date range to \"All time\". 3. Verify the ZIP contains a connections/followers_and_following/ folder, holding either following.json or following.html. 4. Open the sample data to check that the app works in your browser."
       }
     },
     {

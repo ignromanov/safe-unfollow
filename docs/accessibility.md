@@ -1,14 +1,14 @@
 ---
 title: "Accessibility: Screen Reader, Keyboard and RTL Support"
-description: 'Accessibility in the unfollow tracker: full keyboard navigation, screen reader support, RTL languages, WCAG 2.1 AA, and high contrast mode.'
-last_updated: 2026-03-05
+description: 'Accessibility in the unfollow tracker: keyboard navigation, screen reader support, right-to-left Arabic, light and dark themes, and a WCAG 2.1 AA goal.'
+last_updated: 2026-12-22
 ---
 
 # Accessibility Guide
 
 ## Our Accessibility Commitment
 
-SafeUnfollow is designed to be accessible to all users, including those with disabilities. We follow WCAG 2.1 AA guidelines and implement best practices for inclusive design.
+SafeUnfollow is designed to be accessible to all users, including those with disabilities. We aim for WCAG 2.1 AA, and automated tests check text contrast against it.
 
 ## Supported Accessibility Features
 
@@ -20,23 +20,22 @@ SafeUnfollow is designed to be accessible to all users, including those with dis
 - **Focus indicators**: Clear visual focus indicators on all interactive elements
 
 ### Screen Reader Support
-- **ARIA labels**: All interactive elements have descriptive labels
+- **ARIA labels**: Buttons, filters and inputs carry descriptive labels
 - **Semantic HTML**: Proper heading structure and landmarks
 - **Alt text**: Descriptive text for all images and icons
 - **Live regions**: Dynamic content updates are announced
 - **Role attributes**: Clear roles for custom components
 
 ### Visual Accessibility
-- **High contrast**: Support for high contrast themes
+- **Themes**: Light and dark, with text contrast checked by automated tests
 - **Color independence**: Information not conveyed by color alone
 - **Scalable text**: Text scales with browser zoom settings
 - **Focus indicators**: Clear visual focus indicators
 - **Responsive design**: Works on all screen sizes
 
 ### Motor Accessibility
-- **Large click targets**: Buttons and links are at least 44px
+- **Large touch targets**: Main controls are at least 44px on phones
 - **Drag & drop alternatives**: File input button as alternative
-- **Keyboard shortcuts**: Common actions available via keyboard
 - **No time limits**: No time-based interactions that can't be extended
 
 ## How to Use Accessibility Features

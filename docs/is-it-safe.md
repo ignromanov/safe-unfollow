@@ -20,7 +20,7 @@ A tracker you log into has to keep a password that works on your account, then u
 
 ## The safe route already exists
 
-Meta built it on purpose. You ask for your data, Meta sends you a ZIP, and a tool that reads that file needs no access to your account at all — no password to store, nothing to revoke, nothing to leak. [How to request the export](/docs/instagram-export) takes about four taps.
+Meta built it on purpose. You ask for your data, Meta sends you a ZIP, and a tool that reads that file needs no access to your account at all — no password to store, nothing to revoke, nothing to leak. [How to request the export](/docs/instagram-export) takes five steps.
 
 So a tracker is safe when three things are true at once: it never asks for your password, it reads only that export, and the file stays on your device.
 
