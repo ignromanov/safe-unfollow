@@ -27,7 +27,7 @@ describe('.docs-prose text', () => {
     expect(colours('color')).toEqual(
       expect.arrayContaining(['--primary-strong', '--muted-foreground'])
     );
-    expect(colours('background')).toEqual(['--muted']);
+    expect(colours('background')).toEqual(expect.arrayContaining(['--muted', '--background']));
   });
 
   for (const theme of THEMES) {

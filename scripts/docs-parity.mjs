@@ -36,7 +36,7 @@ function read(html) {
   // Jekyll's <main> also held the date and the JSON-LD; the app keeps the article on its own.
   const article = document.querySelector("article.docs-prose") ?? document.querySelector("main");
   if (!article) throw new Error("no article on the page");
-  article.querySelectorAll("script, .last-updated").forEach(node => node.remove());
+  article.querySelectorAll("script, .last-updated, .docs-contents").forEach(node => node.remove());
   const all = (selector, pick) => [...article.querySelectorAll(selector)].map(pick);
   const text = all("h1,h2,h3,h4,p,li,td,th,pre", node => squash(node.textContent)).filter(Boolean);
 

@@ -26,17 +26,36 @@ export function CtaLink({
   );
 }
 
+interface UploadCardProps {
+  to: string;
+  label: string;
+  text?: string;
+  /** For a reader who has no ZIP yet. */
+  otherwise?: { to: string; label: string };
+}
+
 /** The closing action of every article, where the reading ends. */
-export function UploadCard({ to, label }: { to: string; label: string }) {
+export function UploadCard({
+  to,
+  label,
+  text = 'Drop in the ZIP Instagram sent you. Your file never leaves your browser.',
+  otherwise,
+}: UploadCardProps) {
   return (
     <div className="mt-14 rounded-4xl border border-border bg-card px-6 py-7 flex flex-wrap items-center justify-between gap-5">
       <div className="flex flex-col gap-1 max-w-sm">
         <span className="font-display text-xl font-extrabold tracking-tight">
           Ready to read your own list?
         </span>
-        <span className="text-sm text-muted-foreground">
-          Drop in the ZIP Instagram sent you. Your file never leaves your browser.
-        </span>
+        <span className="text-sm text-muted-foreground">{text}</span>
+        {otherwise && (
+          <PrefixedLink
+            to={otherwise.to}
+            className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-primary-strong underline decoration-primary/50 underline-offset-4 hover:decoration-primary"
+          >
+            {otherwise.label}
+          </PrefixedLink>
+        )}
       </div>
       <CtaLink to={to} label={label} />
     </div>

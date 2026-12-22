@@ -3,10 +3,10 @@ declare module '*.md' {
   export interface DocFrontMatter {
     title: string;
     description: string;
-    permalink: string;
     /** YYYY-MM-DD as written, never a Date. */
     last_updated: string;
-    faq_schema?: 'faq-schema' | 'faq-page-schema';
+    /** A JSON-LD file, relative to `docs/`. */
+    faq_schema?: string;
   }
 
   const doc: { html: string; attributes: DocFrontMatter };
