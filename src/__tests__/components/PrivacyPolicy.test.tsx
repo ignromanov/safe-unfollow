@@ -39,7 +39,7 @@ describe('PrivacyPolicy Component', () => {
     it('should render the last updated date', () => {
       render(<PrivacyPolicy onBack={mockOnBack} />);
 
-      expect(screen.getByText(/last updated: december 21, 2026/i)).toBeInTheDocument();
+      expect(screen.getByText(/last updated: december 22, 2026/i)).toBeInTheDocument();
     });
   });
 

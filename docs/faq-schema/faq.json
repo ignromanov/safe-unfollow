@@ -1,16 +1,3 @@
-{%- comment -%}
-  FAQPage for /docs/faq. GENERATED from faq.md: every `name` is a verbatim `### `
-  heading and every `text` is that heading's own body, flattened the way
-  `responsive-layout.test.ts` flattens it. Edit faq.md, then regenerate; the gate
-  re-derives both sides from the page and goes red if this file is stale.
-
-  Every visible question is marked up (operator ruling 2026-11-09: the markup is
-  read by AI agents, not only by Google, whose FAQ rich results ended 2026-05-07).
-  One exception: "Is it safe? Where do my data go?" — /docs/is-it-safe is a whole
-  page on that query with its own FAQPage, and two of our URLs competing for it is
-  the cannibalisation this omission avoids.
-{%- endcomment -%}
-<script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -266,4 +253,3 @@
     }
   ]
 }
-</script>

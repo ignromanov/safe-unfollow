@@ -24,7 +24,7 @@ import {
 } from "../src/config/languages";
 import { isEnglishOnlyPath } from "../src/config/english-only-paths";
 import { shippedNoindexRoutes } from "./noindex-routes";
-import { docsLastUpdated, docsPaths } from "./docs-paths";
+import { docsLastUpdated } from "./docs-paths";
 import { citationReleaseDate } from "../vite/build-env";
 
 // Configuration
@@ -80,14 +80,6 @@ const ROUTE_CONFIG: Record<string, { priority: number; changefreq: string }> = {
   "/docs/compare/vs-unfollowgram": { priority: 0.6, changefreq: "monthly" },
   "/docs/compare/vs-followers-app": { priority: 0.6, changefreq: "monthly" },
 };
-
-// The Jekyll docs pages. Built separately, served at /docs/*, and never scanned out of dist/ —
-// so the loop below adds them. Their missing hreflang comes from isEnglishOnlyPath.
-//
-// Read from the docs sources rather than typed here. They are absent from dist/ at this point,
-// but present in the working tree, so the one thing that cannot be discovered by scanning the
-// build can still be derived instead of copied — see scripts/docs-paths.ts and GH#187.
-const DOCS_PATHS = docsPaths(resolve(process.cwd(), "docs"));
 
 const DEFAULT_CONFIG = { priority: 0.7, changefreq: "monthly" };
 
@@ -294,17 +286,6 @@ function main(): void {
     }
   }
 
-  // Add docs pages (English only, hosted via GitHub Pages/Jekyll)
-  // These are built separately and served at /docs/*
-  for (const docsPath of DOCS_PATHS) {
-    const url = buildUrl(docsPath, "en");
-    const key = `en:${docsPath}`;
-    if (!basePathsSet.has(key)) {
-      basePathsSet.add(key);
-      urlEntries.push({ url, basePath: docsPath, lang: "en" });
-    }
-  }
-
   // Sort: English first, then by path
   urlEntries.sort((a, b) => {
     if (a.lang === "en" && b.lang !== "en") return -1;
@@ -340,7 +321,7 @@ ${entries.join("\n\n")}
 
   // Summary
   const basePaths = new Set(urlEntries.map((e) => e.basePath));
-  const docsCount = DOCS_PATHS.length;
+  const docsCount = docsDates.size;
   console.log(`✅ Sitemap generated: dist/sitemap.xml`);
   console.log(`   Total URLs: ${urlEntries.length}`);
   console.log(`   - Static pages: ${urlEntries.length - docsCount}`);

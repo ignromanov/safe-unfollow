@@ -1,8 +1,6 @@
 ---
-layout: default
 title: "Instagram Data Export: ZIP Guide, followers_1.html and .json"
 description: "How to request your Instagram data export as a ZIP, and what followers_1.html, followers_1.json and recently_unfollowed_profiles hold. JSON and HTML both work."
-permalink: /instagram-export/
 last_updated: 2026-12-20
 ---
 

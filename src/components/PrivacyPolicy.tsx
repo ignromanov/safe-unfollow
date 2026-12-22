@@ -29,7 +29,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
           </div>
           <h1 className="text-4xl md:text-5xl font-display font-bold">Privacy Policy</h1>
         </div>
-        <p className="text-muted-foreground text-lg">Last updated: December 21, 2026</p>
+        <p className="text-muted-foreground text-lg">Last updated: December 22, 2026</p>
       </header>
 
       {/* Content */}
@@ -128,10 +128,10 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
           </p>
           <ul className="list-disc list-inside space-y-2 text-muted-foreground ms-4">
             <li>
-              <strong className="text-foreground">On every visit:</strong> the pages you view and in
-              what order, your device type, browser and operating system, screen size and language,
-              your country (estimated from your IP address, which is not stored), and the site or
-              campaign that referred you.
+              <strong className="text-foreground">On every visit:</strong> the pages you view,
+              including the documentation, and in what order, your device type, browser and
+              operating system, screen size and language, your country (estimated from your IP
+              address, which is not stored), and the site or campaign that referred you.
             </li>
             <li>
               <strong className="text-foreground">How you use the app:</strong> which screens,

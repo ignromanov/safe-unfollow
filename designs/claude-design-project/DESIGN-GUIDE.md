@@ -35,7 +35,7 @@ digits. 80% of users have fewer than 3,000 accounts; 6% are influencers with 10,
 follower history on their servers, charge $5–10/month, and cap at 10k–100k accounts.
 Every design decision should make the opposite of each of those legible at a glance.
 
-**Surfaces**: one React SPA (hero → guide wizard → upload → results), a Jekyll docs site,
+**Surfaces**: one React SPA (hero → guide wizard → upload → results), docs pages at /docs,
 and an SEO/OG image endpoint. There is no dashboard, no admin, no logged-in state.
 
 ### What the constitution costs the design

@@ -75,14 +75,13 @@ function copiedFromPublic(): Set<string> {
 }
 
 /**
- * Every prerendered page: walked, never enumerated. dist/docs is Jekyll's output, built
- * by a separate command that this injector never touches.
+ * Every prerendered page: walked, never enumerated.
  */
 function prerenderedPages(): string[] {
   const copied = copiedFromPublic();
   return walkHtml(dist)
     .map(f => toPosix(relative(dist, f)))
-    .filter(rel => !rel.startsWith('docs/') && !copied.has(rel))
+    .filter(rel => !copied.has(rel))
     .sort();
 }
 

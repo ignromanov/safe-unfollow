@@ -1,8 +1,6 @@
 ---
-layout: default
 title: "SafeUnfollow Roadmap: Planned Features"
 description: 'What SafeUnfollow does today and what is planned next: comparing two exports over time, more parsed lists, and export options.'
-permalink: /roadmap/
 last_updated: 2026-12-22
 ---
 
@@ -56,7 +54,7 @@ Release notes for each version are in the [CHANGELOG](https://github.com/ignroma
 - ✅ **Open source** — AGPL-3.0 license, full transparency
 
 ### Analytics (Privacy-Respecting)
-- ✅ **Umami Analytics** — Anonymous usage statistics (no personal data, GDPR-compliant)
+- ✅ **Umami Analytics** — Self-hosted usage statistics that never receive usernames or your export file
 
 ### Data Export
 - ✅ **CSV, JSON and HTML report export** — a free sample of the first 10 accounts in any format, then Pro for the full list (a one-time payment for 30 days or a year)

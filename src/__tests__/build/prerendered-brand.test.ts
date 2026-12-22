@@ -26,15 +26,15 @@ function walkHtml(dir: string): string[] {
 const toPosix = (path: string) => path.split(sep).join('/');
 
 /**
- * Pages the injector wrote: not docs (Jekyll's), and not files `public/` ships verbatim, such as
- * the search-console verification pages. Derived from `public/`, not listed.
+ * Pages the injector wrote, so not files `public/` ships verbatim, such as the search-console
+ * verification pages. Derived from `public/`, not listed.
  */
 function htmlFiles(): string[] {
   const publicDir = join(root, 'public');
   const copied = new Set(walkHtml(publicDir).map(f => toPosix(relative(publicDir, f))));
   return walkHtml(dist).filter(f => {
     const rel = toPosix(relative(dist, f));
-    return !rel.startsWith('docs/') && !copied.has(rel);
+    return !copied.has(rel);
   });
 }
 

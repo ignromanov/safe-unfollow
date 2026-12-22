@@ -1,12 +1,9 @@
 ---
-layout: default
 title: 'Is an Unfollowers Tracker Safe? What to Check First'
 description: 'No login, no password. Your export stays in the browser, and the code that reads it is open source on GitHub.'
-permalink: /is-it-safe/
-last_updated: 2026-12-01
+last_updated: 2026-12-22
+faq_schema: faq-schema/is-it-safe.json
 ---
-
-{% include faq-schema.html %}
 
 # Is the unfollowers tracker legit?
 
@@ -37,7 +34,7 @@ Five claims. Each one links to the thing that proves it.
 4. **These claims are checked automatically.** A test in that repository reads this very page and refuses to release a version where we have promised something sweeping about ads, servers or tracking.
 5. **It is archived.** Every release is deposited on [Zenodo under one DOI](https://doi.org/10.5281/zenodo.22663615), so the code that read your file stays open to inspection even if this site goes away.
 
-And the other direction, stated plainly, because a page like this is worth nothing if it only lists the flattering half: what *does* leave your browser is analytics and ad requests. Our analytics record page views and your export's account count and file size, never a username. Google ads load on the upload and results screens. Our code never sends the export to a server, so none of them receives your Instagram archive.
+And the other direction, stated plainly, because a page like this is worth nothing if it only lists the flattering half: what *does* leave your browser is analytics and ad requests. Our analytics record page views and your export's account count and file size, never a username. Our ad units are on the home, upload and results screens, and once Google's ad script has started it can place ads on any screen. Our code never sends the export to a server, so none of them receives your Instagram archive.
 
 ### The evidence for claim 2
 

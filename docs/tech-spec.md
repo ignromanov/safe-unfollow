@@ -1,9 +1,7 @@
 ---
-layout: default
 title: "How SafeUnfollow Works: Unfollow Tracker Architecture"
 description: 'How the tracker works: 100% local processing, IndexedDB columnar storage, BitSet filtering, and how it is built to hold 1M+ accounts.'
-permalink: /tech-spec/
-last_updated: 2026-12-01
+last_updated: 2026-12-22
 ---
 
 # Technical Specification
@@ -339,7 +337,7 @@ connections/followers_and_following/
 
 ### Data Privacy
 - **The export is never transmitted**: parsing and filtering run entirely in the browser
-- **Optional analytics**: Self-hosted Umami (no personal data) and pageview-only Google Analytics 4 (Google Signals off)
+- **Optional analytics**: Self-hosted Umami (never receives usernames or the export file) and pageview-only Google Analytics 4 (Google Signals off)
 - **Cookies**: theme preference, Google Analytics `_ga` visit cookies (consent-gated in EEA/UK/CH and cleared on opt-out), and — once the visitor consents — Google's advertising and
   consent cookies. None of them can reach the Instagram export, which never leaves the device
 - **Secure defaults**: Privacy-first configuration

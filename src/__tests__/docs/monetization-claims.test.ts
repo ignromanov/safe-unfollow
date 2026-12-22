@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { PrivacyPolicy } from '@/components/PrivacyPolicy';
 import { SUPPORTED_LANGUAGES } from '@/config/languages';
 
+import { docsPaths } from '../../../scripts/docs-paths';
 import { shippedNoindexRoutes } from '../../../scripts/noindex-routes';
 
 const DOCS_ROOT = join(process.cwd(), 'docs');
@@ -516,12 +517,17 @@ const BANNED_PRIVACY = [
   { pattern: /no tracking cookies?/i, why: 'AdSense sets ad cookies once consent is given' },
   { pattern: /no data sharing/i, why: 'Umami receives events, AdSense receives ad requests' },
   { pattern: /no network requests? after/i, why: 'ad fills, /api/batch and the licence API all run after load' },
+  {
+    pattern: /\banonymous\b[^.\n]{0,20}\b(?:analytics|statistics)\b/i,
+    why: 'Umami receives the size of the export and the pages in order (velum-cdpo, 2026-12-22)',
+  },
+  { pattern: /GDPR[- ]compliant/i, why: 'nobody has assessed it (velum-cdpo, 2026-12-22)' },
 ];
 
 /**
  * Two privacy policies on one origin drifted apart twice: PR #15 (AdSense) and PR #11
- * (Dodo, affiliates) both updated the React page at /privacy and left this Jekyll copy
- * at /docs/privacy/ asserting the opposite — same domain, opposite claims, both indexed.
+ * (Dodo, affiliates) both updated the React page at /privacy and left the docs copy
+ * at /docs/privacy asserting the opposite — same domain, opposite claims, both indexed.
  *
  * The fix was to stop having two, so the ceiling below is the actual guard: a page that
  * points at the canonical policy cannot drift from it, and a page that restates the
@@ -952,7 +958,7 @@ describe('no page or bundle says the app works offline without saying what has t
  * A sentence that says where the ads are names every screen that carries one of ours.
  *
  * Until PR #284 our units sat on `/results` only, and five public sentences said so —
- * `is-it-safe.md`, the FAQ JSON-LD in `_includes/faq-schema.html`, two comparison pages and
+ * `is-it-safe.md`, the FAQ JSON-LD in `faq-schema/is-it-safe.json`, two comparison pages and
  * the AdSense row of `privacy.md`. PR #284 put a unit on `/upload`, the screen where the export
  * is read, and nothing here could see that any of the five had just gone false: they are
  * true-when-written inventories, the exact class this file's opening comment describes.
@@ -995,12 +1001,12 @@ describe('a sentence that locates the ads names the upload screen exactly when i
     expect(AD_LOCATION_KNOWN_VIOLATIONS.filter(text => offences(text).length === 0)).toEqual([]);
   });
 
-  const FAQ_SCHEMA = join(DOCS_ROOT, '_includes', 'faq-schema.html');
+  const FAQ_SCHEMA = join(DOCS_ROOT, 'faq-schema', 'is-it-safe.json');
   const subjects = [
     ...DOCS,
     { name: 'README.md', text: README_TEXT },
     { name: 'src/components/PrivacyPolicy.tsx', text: PRIVACY_POLICY_TEXT },
-    { name: '_includes/faq-schema.html', text: readFileSync(FAQ_SCHEMA, 'utf-8') },
+    { name: 'faq-schema/is-it-safe.json', text: readFileSync(FAQ_SCHEMA, 'utf-8') },
     ...(LLMS_TXT_EXISTS ? [{ name: 'public/llms.txt', text: LLMS_TXT_TEXT }] : []),
     ...EN_LOCALE_FILES.map(file => ({
       name: `src/locales/en/${file.name}`,
@@ -1327,19 +1333,9 @@ function extractDocsLinks(text: string): string[] {
   );
 }
 
-function docsPermalinks(): Set<string> {
-  return new Set(
-    DOCS.map(doc => {
-      const raw = /^permalink:\s*(.*)$/m.exec(doc.text)?.[1]?.trim() ?? '';
-      const clean = raw.replace(/^['"]|['"]$/g, '');
-      return `/docs${clean}`.replace(/\/$/, '') || '/docs';
-    }),
-  );
-}
-
 function missingLinks(links: string[]): string[] {
-  const permalinks = docsPermalinks();
-  return links.filter(link => !permalinks.has(link.replace(/\/$/, '')));
+  const built = docsPaths(DOCS_ROOT);
+  return links.filter(link => !built.includes(link.replace(/\/$/, '')));
 }
 
 function trailingSlashLinks(text: string): string[] {
@@ -1403,6 +1399,8 @@ const BANNED_KNOWN_VIOLATIONS = [
   'We set no tracking cookies, ever.',
   'There is no data sharing with anyone, full stop.',
   'No network requests after the page has finished loading.',
+  'The site itself does load anonymous page analytics.',
+  'Usage statistics (no personal data, GDPR-compliant).',
   'This was tested and verified against a real 1,000,000-account export.',
   'Filtering completes in <5ms even at full scale.',
   'Search runs at sub-5ms latency.',
@@ -1440,13 +1438,13 @@ describe('llms.txt states nothing the docs corpus may not state', () => {
     expect(falsePositives, `these patterns fired on innocent copy`).toEqual([]);
   });
 
-  it('the link-permalink check can reject a link to a page nothing builds', () => {
+  it('the docs-link check can reject a link to a page nothing builds', () => {
     expect(missingLinks(['/docs/this-page-does-not-exist'])).toEqual([
       '/docs/this-page-does-not-exist',
     ]);
   });
 
-  it('the link-permalink check accepts a link this repository does build', () => {
+  it('the docs-link check accepts a link this repository does build', () => {
     expect(missingLinks(['/docs/faq'])).toEqual([]);
   });
 

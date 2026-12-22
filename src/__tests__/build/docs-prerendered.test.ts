@@ -28,6 +28,13 @@ describeDist('the docs are prerendered', built, () => {
     }
   );
 
+  it('mounts none of our ad units, whose scroll into view starts the Google script', () => {
+    // Velum's ruling of 2026-12-22. The home page is the control: it does reserve a unit.
+    const unit = /data-ad-name|data-[a-z]+-ad-reserve/;
+    expect(readFileSync(join(dist, 'index.html'), 'utf-8')).toMatch(unit);
+    expect(MARKDOWN_ARTICLES.filter(({ path }) => unit.test(read(path)))).toEqual([]);
+  });
+
   it('keeps the article text out of the entry chunk', () => {
     const entry = /src="\/(assets\/app-[^"]+\.js)"/.exec(read('/docs/faq'))![1]!;
     expect(readFileSync(join(dist, entry), 'utf-8')).not.toContain('docs-prose');

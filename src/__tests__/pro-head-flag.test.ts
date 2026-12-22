@@ -8,13 +8,12 @@ import { OFFLINE_GRACE_MS, isProActive, resetUnlockCache } from '@/lib/export/un
 /**
  * The Pro flag script in `<head>` (task 08) runs before the bundle and decides, on its own copy of
  * the rule, whether GA4, Funding Choices and AdSense may load. `isProActive()` is the rule the app
- * uses everywhere else. Two copies of one rule drift silently, so every fixture is run through both
- * — and through both heads, because `/docs/*` is a Jekyll layout carrying its own copy.
+ * uses everywhere else. Two copies of one rule drift silently, so every fixture is run through both.
+ * `build/pro-flag-prerendered.test.ts` checks that every built page, docs included, carries it.
  */
 const ROOT = resolve(__dirname, '../..');
 const HEADS = {
   'index.html': readFileSync(resolve(ROOT, 'index.html'), 'utf-8'),
-  'docs/_layouts/default.html': readFileSync(resolve(ROOT, 'docs/_layouts/default.html'), 'utf-8'),
 } as const;
 type Head = keyof typeof HEADS;
 const HEAD_NAMES = Object.keys(HEADS) as Head[];
@@ -112,12 +111,6 @@ describe('Pro flag in <head>', () => {
       expect(html.indexOf('id="su-pro-flag"')).toBeGreaterThan(-1);
       expect(html.indexOf('id="su-pro-flag"')).toBeLessThan(html.indexOf('G-JQFNBYQQXZ'));
     });
-  });
-
-  it('both heads carry the same script', () => {
-    expect(inlineScriptById(HEADS['docs/_layouts/default.html'], 'su-pro-flag').trim()).toBe(
-      inlineScriptById(HEADS['index.html'], 'su-pro-flag').trim()
-    );
   });
 
   it('writes the grace window as the literal OFFLINE_GRACE_MS', () => {

@@ -51,7 +51,7 @@ describe('markdown articles', () => {
     expect(attributes.last_updated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
-  it('renders the tech-spec tables that Jekyll published as raw text', () => {
+  it('renders the tech-spec tables as tables', () => {
     const doc = parse(render('/docs/tech-spec').html);
     const headers = Array.from(
       doc.querySelectorAll('table'),
@@ -75,19 +75,15 @@ describe('markdown articles', () => {
     expect(img.getAttribute('loading')).toBe('lazy');
   });
 
-  it('turns the FAQ include into an attribute', () => {
-    expect(render('/docs/faq').attributes.faq_schema).toBe('faq-page-schema');
-    expect(render('/docs/is-it-safe').attributes.faq_schema).toBe('faq-schema');
-    expect(render('/docs').attributes.faq_schema).toBeUndefined();
-  });
-
-  it('refuses Liquid it does not know, and a file with no front matter', () => {
-    expect(() => renderMarkdown(page('{% include other.html %}'), 'a.md')).toThrow(/Liquid/);
-    expect(() => renderMarkdown(page('{{ site.url }}'), 'a.md')).toThrow(/Liquid/);
+  it('refuses template syntax, and a file with no front matter', () => {
+    expect(() => renderMarkdown(page('{% include other.html %}'), 'a.md')).toThrow(
+      /template syntax/
+    );
+    expect(() => renderMarkdown(page('{{ site.url }}'), 'a.md')).toThrow(/template syntax/);
     expect(() => renderMarkdown('# Hello', 'a.md')).toThrow(/front matter/);
   });
 
-  it('numbers a repeated heading the way kramdown does', () => {
+  it('numbers a repeated heading with a suffix', () => {
     const { html } = renderMarkdown(page('## Same\n\n## Same\n'), 'a.md');
     expect(Array.from(parse(html).querySelectorAll('h2'), h => h.id)).toEqual(['same', 'same-1']);
   });

@@ -7,7 +7,7 @@ import { SUPPORTED_LANGUAGES } from '@/config/languages';
  * homepage and `routes[path].title` for every other prerendered page. A title past the SERP
  * budget is truncated by Google, and the truncation lands on the tail, which is where a brand
  * token sits. The budget is a heuristic (Google measures pixels, ~600px), and 60 characters is
- * the figure the docs gate (`serp-presentation.test.ts`) already holds the Jekyll pages to;
+ * the figure the docs gate (`serp-presentation.test.ts`) already holds the docs pages to;
  * the app pages had no gate at all until 2026-09-08, and one shipped title was over it.
  *
  * The entity test is the second half of one edit: the homepage title gained the brand token

@@ -1,8 +1,6 @@
 ---
-layout: default
 title: "How to Use SafeUnfollow: Instagram Unfollow Tracker Guide"
 description: 'Complete guide to SafeUnfollow, the Instagram unfollow tracker. Upload your ZIP file, filter unfollowers, search accounts and read the badges. Free and private.'
-permalink: /user-guide/
 last_updated: 2026-12-20
 ---
 

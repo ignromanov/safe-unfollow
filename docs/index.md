@@ -1,8 +1,6 @@
 ---
-layout: default
 title: 'How to Find Instagram Unfollowers - Complete Guide'
 description: 'Step-by-step guide to find who unfollowed you on Instagram using the free data export. No login, and your export never leaves the browser.'
-permalink: /
 last_updated: 2026-12-22
 ---
 

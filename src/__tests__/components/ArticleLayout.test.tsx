@@ -2,12 +2,14 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { ArticleLayout } from '@/components/ArticleLayout';
 import { ARTICLES, MARKDOWN_ARTICLES } from '@/content/articles';
 import { relatedArticles } from '@/content/related-articles';
 import { renderWithRouter } from '@/__tests__/test-utils';
+
+vi.mock('@/components/ads/AdSlot', () => ({ AdSlot: () => <div data-testid="ad-unit" /> }));
 
 const show = (path: string) =>
   renderWithRouter(
@@ -45,6 +47,11 @@ describe('ArticleLayout', () => {
     expect(
       within(screen.getByRole('navigation', { name: 'Read next' })).getAllByRole('link')
     ).toHaveLength(3);
+  });
+
+  it('mounts no ad unit (velum-cdpo, 2026-12-22)', () => {
+    show('/docs/faq');
+    expect(screen.queryByTestId('ad-unit')).toBeNull();
   });
 
   it('names the tab, and gives the name back when the reader leaves', () => {

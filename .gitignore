@@ -144,6 +144,9 @@ umami-backup-*.sql.gz
 # module needs a line here, or it is invisible to `git status` and CI never sees it.
 !scripts/docs-paths.ts
 
+# Compares the built docs with production (npm run build, then node scripts/docs-parity.mjs)
+!scripts/docs-parity.mjs
+
 # Entry-bundle budget guard must ship despite the scripts/ ignore above (npm run perf:budget)
 !scripts/assert-entry-budget.mjs
 

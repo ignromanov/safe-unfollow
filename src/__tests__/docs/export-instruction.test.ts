@@ -11,7 +11,7 @@ const SURFACES = [
   'docs/user-guide.md',
   'docs/troubleshooting.md',
   'docs/faq.md',
-  'docs/_includes/faq-page-schema.html',
+  'docs/faq-schema/faq.json',
   'README.md',
 ];
 

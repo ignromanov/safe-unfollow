@@ -23,6 +23,7 @@ function load(path: string, source: string) {
     .flatMap(block => (block['@graph'] as Node[] | undefined) ?? [block]);
   return {
     doc,
+    types: nodes.map(node => node['@type'] as string),
     ofType: (type: string) => nodes.filter(node => node['@type'] === type),
     meta: (key: string) =>
       [...doc.querySelectorAll(`meta[name="${key}"], meta[property="${key}"]`)].map(tag =>
@@ -44,6 +45,7 @@ describeDist('docs heads', built, () => {
       expect(meta(key), key).toEqual([front.description]);
     }
     expect(meta('og:url')).toEqual([ORIGIN + path]);
+    expect(meta('twitter:card')).toEqual(['summary_large_image']);
     expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(ORIGIN + path);
   });
 
@@ -58,6 +60,12 @@ describeDist('docs heads', built, () => {
       description: front.description,
       dateModified: front.last_updated,
     });
+  });
+
+  it.each(PAGES)('%s carries no other kind of node', (path, source) => {
+    // HowTo, TechArticle and speakable were weighed for the docs and left out on purpose.
+    const allowed = ['WebPage', 'WebSite', 'Organization', 'Person', 'BreadcrumbList', 'FAQPage'];
+    expect(load(path, source).types.filter(type => !allowed.includes(type))).toEqual([]);
   });
 
   it.each(PAGES)('%s names its place in the docs', (path, source) => {

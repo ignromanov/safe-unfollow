@@ -19,7 +19,6 @@ const read = (...p: string[]) => readFileSync(join(ROOT, ...p), 'utf-8');
 
 const LLMS = read('public', 'llms.txt');
 const FAQ_MD = read('docs', 'faq.md');
-const CONFIG = read('docs', '_config.yml');
 
 function notAffiliatedAnswer(lang: string): string {
   const faq = JSON.parse(read('src', 'locales', lang, 'faq.json')) as {
@@ -47,7 +46,6 @@ describe('the non-affiliation sentence has one source', () => {
     const copies: Record<string, string> = {
       'public/llms.txt': LLMS,
       'docs/faq.md': FAQ_MD,
-      'docs/_config.yml': CONFIG,
       'en/faq.json notAffiliated': notAffiliatedAnswer('en'),
     };
     for (const [where, text] of Object.entries(copies)) {

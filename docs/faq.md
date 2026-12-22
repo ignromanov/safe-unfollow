@@ -1,12 +1,9 @@
 ---
-layout: default
 title: "SafeUnfollow FAQ: Free Instagram Unfollow Tracker, No Login"
 description: 'Answers to common questions about SafeUnfollow, the Instagram unfollow tracker: how it works without login, why it''s free, and how your data stays private.'
-permalink: /faq/
 last_updated: 2026-12-20
+faq_schema: faq-schema/faq.json
 ---
-
-{% include faq-page-schema.html %}
 
 # FAQ
 

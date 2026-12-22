@@ -51,7 +51,7 @@ function prerenderedPages(): string[] {
   const copied = copiedFromPublic();
   return walkHtml(dist)
     .map(f => toPosix(relative(dist, f)))
-    .filter(rel => !rel.startsWith('docs/') && !copied.has(rel))
+    .filter(rel => !copied.has(rel))
     .sort();
 }
 

@@ -320,16 +320,12 @@ function readArticle(route: string, rootDir: string): ArticleMeta | undefined {
     description: field('description'),
     last_updated: field('last_updated'),
     faq: attributes.faq_schema
-      ? readFaqSchema(path.join(docsDir, '_includes', `${attributes.faq_schema}.html`))
+      ? (JSON.parse(fs.readFileSync(path.join(docsDir, field('faq_schema')), 'utf-8')) as Record<
+          string,
+          unknown
+        >)
       : undefined,
   };
-}
-
-/** The FAQPage node, still stored as the <script> Jekyll includes. */
-function readFaqSchema(file: string): Record<string, unknown> {
-  const script = /<script[^>]*>([\s\S]*?)<\/script>/.exec(fs.readFileSync(file, 'utf-8'));
-  if (!script) throw new Error(`ssg-meta-injector: no JSON-LD in ${file}`);
-  return JSON.parse(script[1]) as Record<string, unknown>;
 }
 
 /** The JSON-LD only an article has. Not a component: the FAQ text would ship in its chunk too. */

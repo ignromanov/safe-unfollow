@@ -10,6 +10,9 @@ import { OrganizationSchema } from '@/components/OrganizationSchema';
 import { INTENT_PAGES } from '@/config/intent-pages';
 import { Component as IntentPage } from '@/pages/IntentPage';
 
+import { MARKDOWN_ARTICLES } from '@/content/articles';
+
+import { renderMarkdown } from '../../../vite/markdown';
 import { renderWithRouter } from '../test-utils';
 
 /**
@@ -41,7 +44,8 @@ import { renderWithRouter } from '../test-utils';
  * JSON-LD of the four components that emit it, not the source text. That is
  * deliberate — it is what actually ships, it follows the claim through `t()` into
  * the locale bundles, and it will cover a fifth emitter the moment one is added to
- * the list below. It does not police prose, `docs/`, or the README; a latency
+ * the list below, plus the docs titles and descriptions, which the build writes into the
+ * WebPage node. It does not police prose, the docs' body text, or the README; a latency
  * figure there can carry its own caveat and `monetization-claims.test.ts` and
  * `architecture-facts.test.ts` own that ground.
  */
@@ -226,5 +230,12 @@ describe('shipped structured data states no unmeasured performance figure', () =
         'targets, never restated as achieved), and JSON-LD cannot carry the caveat that ' +
         'would make it honest'
     ).toEqual([]);
+  });
+
+  it.each(MARKDOWN_ARTICLES)('docs/$source puts no latency figure in its head', ({ source }) => {
+    const text = readFileSync(join(process.cwd(), 'docs', source), 'utf-8');
+    const { title, description } = renderMarkdown(text, source).attributes;
+    expect(title).toBeTruthy();
+    expect(`${title} ${description}`).not.toMatch(LATENCY_CLAIM);
   });
 });

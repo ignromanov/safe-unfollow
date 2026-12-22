@@ -1,9 +1,7 @@
 ---
-layout: default
 title: 'SafeUnfollow vs Followers App: Login vs the Export File'
 description: '"Followers App" names several products, so this page states no prices. It compares the data paths: an app that watches your account, or a file you download.'
-permalink: /compare/vs-followers-app/
-last_updated: 2026-12-01
+last_updated: 2026-12-22
 ---
 
 # SafeUnfollow vs Followers App
@@ -34,7 +32,7 @@ SafeUnfollow is the second kind. If real-time alerts are what you actually want,
 | **Platform** | Any browser, desktop or mobile; installable as a PWA |
 | **Source code** | Published under the AGPL-3.0 license |
 
-The site itself is not silent on the network — it loads anonymous page analytics, and the upload and results pages carry ads. [What the rest of the site loads is set out on the privacy page](/docs/privacy). The export is the part that stays on your device.
+The site itself is not silent on the network — it runs analytics, and the home, upload and results pages carry ads. [What the rest of the site loads is set out on the privacy page](/docs/privacy). The export is the part that stays on your device.
 
 ## Choosing Between Them
 
