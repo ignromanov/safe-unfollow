@@ -93,37 +93,28 @@ export function Footer() {
             >
               {t('footer.termsOfService')}
             </PrefixedLink>
-            <a
-              href="https://safeunfollow.app/docs"
-              target="_blank"
-              rel="noopener noreferrer"
+            <PrefixedLink
+              to="/docs"
               className="hover:text-primary-strong transition-colors min-h-11 md:min-h-0 inline-flex items-center gap-1.5 py-2 px-1 cursor-pointer"
               onClick={() => analytics.linkClick('docs')}
             >
               <BookOpen size={14} aria-hidden="true" />
               {t('footer.docs')}
-              <NewTabHint />
-            </a>
-            <a
-              href="https://safeunfollow.app/docs/troubleshooting"
-              target="_blank"
-              rel="noopener noreferrer"
+            </PrefixedLink>
+            <PrefixedLink
+              to="/docs/troubleshooting"
               className="hover:text-primary-strong transition-colors min-h-11 md:min-h-0 inline-flex items-center py-2 px-1 cursor-pointer"
               onClick={() => analytics.linkClick('docs-troubleshooting')}
             >
               {t('footer.troubleshooting')}
-              <NewTabHint />
-            </a>
-            <a
-              href="https://safeunfollow.app/docs/accessibility"
-              target="_blank"
-              rel="noopener noreferrer"
+            </PrefixedLink>
+            <PrefixedLink
+              to="/docs/accessibility"
               className="hover:text-primary-strong transition-colors min-h-11 md:min-h-0 inline-flex items-center py-2 px-1 cursor-pointer"
               onClick={() => analytics.linkClick('docs-accessibility')}
             >
               {t('footer.accessibility')}
-              <NewTabHint />
-            </a>
+            </PrefixedLink>
             <a
               href="mailto:hello@safeunfollow.app"
               className="hover:text-primary-strong transition-colors min-h-11 md:min-h-0 inline-flex items-center py-2 px-1 cursor-pointer"

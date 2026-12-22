@@ -61,6 +61,14 @@ describe('markdown articles', () => {
     expect(doc.body.textContent).not.toMatch(/\|\s*[-—–]{2,}/);
   });
 
+  it('lets a wide table and a code block scroll by keyboard', () => {
+    const doc = parse(
+      renderMarkdown(page('| A |\n|---|\n| b |\n\n```json\n{}\n```\n'), 'a.md').html
+    );
+    expect(doc.querySelector('.table-scroll[tabindex="0"] > table td')?.textContent).toBe('b');
+    expect(doc.querySelector('pre[tabindex="0"] > code')?.textContent).toBe('{}\n');
+  });
+
   it('carries image attributes through', () => {
     const img = parse(render('/docs/user-guide').html).querySelector('img')!;
     expect(img.getAttribute('width')).toBe('1024');

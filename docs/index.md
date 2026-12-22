@@ -3,7 +3,7 @@ layout: default
 title: 'How to Find Instagram Unfollowers - Complete Guide'
 description: 'Step-by-step guide to find who unfollowed you on Instagram using the free data export. No login, and your export never leaves the browser.'
 permalink: /
-last_updated: 2026-12-01
+last_updated: 2026-12-22
 ---
 
 # Documentation
@@ -30,7 +30,7 @@ Welcome to the complete documentation for SafeUnfollow, a privacy-focused tool f
 - **[Privacy Policy](/docs/privacy)** - Data handling principles and privacy commitment
 - **[Accessibility](/docs/accessibility)** - Accessibility features and support
 - **[Is It Safe?](/docs/is-it-safe)** - Five checkable facts, and a two-minute test for any tracker
-- **[Alternatives Compared](/docs/compare)** - How SafeUnfollow differs from the trackers you meet in the same search results
+- **[Alternatives Compared](/docs/compare)** - How SafeUnfollow differs from the trackers you meet in the same search results: [followsback.com](/docs/compare/vs-followsback), [Followers App](/docs/compare/vs-followers-app) and [Unfollowgram](/docs/compare/vs-unfollowgram)
 
 ## Technical Information
 

@@ -30,6 +30,14 @@ const markdown = new MarkdownIt({ html: true, typographer: true, quotes: '“”
   .use(attrs, { leftDelimiter: '{:', rightDelimiter: '}' })
   .use(anchor, { slugify: headingId, tabIndex: false });
 
+// A wide table or code block scrolls inside itself, not the page, and a scroller needs keyboard
+// access. The table keeps its own `display`, so screen readers still read it as a table.
+markdown.renderer.rules.table_open = () =>
+  '<div class="table-scroll" role="group" aria-label="Table" tabindex="0"><table>\n';
+markdown.renderer.rules.table_close = () => '</table></div>\n';
+const fence = markdown.renderer.rules.fence!;
+markdown.renderer.rules.fence = (...args) => fence(...args).replace(/^<pre/, '<pre tabindex="0"');
+
 export interface RenderedMarkdown {
   html: string;
   attributes: Record<string, unknown>;

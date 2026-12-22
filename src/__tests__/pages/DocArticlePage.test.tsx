@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { renderWithRouter } from '@/__tests__/test-utils';
 import { MARKDOWN_ARTICLES } from '@/content/articles';
 import { loadDocArticle } from '@/pages/DocArticlePage';
 import { routes } from '@/routes';
@@ -8,7 +9,7 @@ import { routes } from '@/routes';
 describe('DocArticlePage', () => {
   it('shows the text of the article it was asked for', async () => {
     const Faq = await loadDocArticle('faq.md');
-    render(<Faq />);
+    renderWithRouter(<Faq />, { initialEntries: ['/docs/faq'] });
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/FAQ|Questions/i);
     expect(screen.getByRole('article')).not.toHaveTextContent('last_updated');
   });

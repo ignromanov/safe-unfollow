@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import type { RelationshipSkew } from '@/core/types';
+import { useLanguagePrefix } from '@/hooks/useLanguagePrefix';
 import { CaveatAlert } from './CaveatAlert';
+import { PrefixedLink } from './PrefixedLink';
 
 /**
  * Says out loud that four counts on this page are wrong, because one of the two
@@ -47,13 +49,27 @@ import { CaveatAlert } from './CaveatAlert';
  */
 export function TruncatedFileCaveat({ truncated }: { truncated: RelationshipSkew }) {
   const { t } = useTranslation('results');
+  // The article exists in English only, so only the English interface links to it.
+  const isEnglish = useLanguagePrefix() === '';
 
   if (truncated !== 'followers' && truncated !== 'following') return null;
 
   return (
     <CaveatAlert
       title={t(`caveat.truncated.${truncated}.title`)}
-      body={t(`caveat.truncated.${truncated}.body`)}
+      body={
+        <>
+          {t(`caveat.truncated.${truncated}.body`)}
+          {isEnglish && (
+            <PrefixedLink
+              to="/docs/instagram-export#step-3-set-date-range-to-all-time"
+              className="mt-2 block w-fit font-semibold underline underline-offset-4"
+            >
+              How to set the date range
+            </PrefixedLink>
+          )}
+        </>
+      }
     />
   );
 }
