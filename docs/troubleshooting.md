@@ -6,9 +6,11 @@ last_updated: 2026-12-22
 
 # Troubleshooting Guide
 
-## Common Issues & Solutions
+Find the error by the name the app shows, then follow the steps under it. If you have no export yet, start with the [export guide](/docs/instagram-export).
 
-### Upload Issues
+## Common issues & solutions
+
+### Upload issues
 
 #### "No Follower Data Found" or "Incomplete Export" {: #no-data-found-error}
 **Problem**: The app opened your ZIP file but did not find your follower lists in it.
@@ -42,7 +44,7 @@ last_updated: 2026-12-22
 3. **Use desktop browser**: Mobile browsers may be slower
 4. **Check internet connection**: Ensure stable connection for initial page load
 
-### Processing Issues
+### Processing issues
 
 #### Slow processing
 **Problem**: The app takes a long time to process your data.
@@ -71,7 +73,7 @@ last_updated: 2026-12-22
 3. **Account status**: Some accounts may have been deleted or made private
 4. **Export timing**: The data is a snapshot from when you requested it
 
-### Display Issues
+### Display issues
 
 #### Accounts not showing
 **Problem**: Expected accounts don't appear in the results.
@@ -101,9 +103,9 @@ last_updated: 2026-12-22
 4. **Check JavaScript**: Ensure JavaScript is enabled
 5. **Disable extensions**: Try disabling browser extensions
 
-### Browser-Specific Issues
+### Browser-specific issues
 
-#### Chrome Issues
+#### Chrome issues
 **Problem**: App doesn't work properly in Chrome.
 
 **Solutions**:
@@ -112,7 +114,7 @@ last_updated: 2026-12-22
 3. **Disable extensions**: Turn them off and reload the page
 4. **Check settings**: Ensure JavaScript is enabled
 
-#### Firefox Issues
+#### Firefox issues
 **Problem**: App doesn't work properly in Firefox.
 
 **Solutions**:
@@ -121,7 +123,7 @@ last_updated: 2026-12-22
 3. **Disable extensions**: Turn them off and reload the page
 4. **Check settings**: Ensure JavaScript is enabled
 
-#### Safari Issues
+#### Safari issues
 **Problem**: App doesn't work properly in Safari.
 
 **Solutions**:
@@ -129,7 +131,7 @@ last_updated: 2026-12-22
 2. **Check settings**: Ensure JavaScript is enabled
 3. **Try another browser**: If it works there, please report the Safari problem
 
-#### Mobile Browser Issues
+#### Mobile browser issues
 **Problem**: App doesn't work well on mobile.
 
 **Solutions**:
@@ -137,7 +139,7 @@ last_updated: 2026-12-22
 2. **Free up memory**: Close other apps and tabs
 3. **Use a computer for a very large export**: It has more memory than a phone
 
-### Data Issues
+### Data issues
 
 #### Missing follower files
 **Problem**: Some follower files are missing from the export.
@@ -166,16 +168,16 @@ last_updated: 2026-12-22
 3. **Upload the original ZIP**: Do not unpack or rename the files inside
 4. **Report issue**: File a bug report. Describe the problem and do not attach your export, because reports are public
 
-## Getting Help
+## Getting help
 
-### When to Report Issues
+### When to report issues
 Report issues if:
 - The app crashes or shows errors
 - Data is clearly incorrect
 - The interface doesn't work properly
 - You've tried all troubleshooting steps
 
-### How to Report Issues
+### How to report issues
 1. **GitHub Issues**: [Create an issue](https://github.com/ignromanov/safe-unfollow/issues)
 2. **Include details**:
    - Browser and version
@@ -184,27 +186,27 @@ Report issues if:
    - Expected vs actual behavior
    - Screenshots if helpful
 
-### What Information to Include
+### What information to include
 - **Browser**: Chrome 95, Firefox 94, etc.
 - **OS**: Windows 11, macOS 12, etc.
 - **Account size**: Approximate number of followers/following
 - **Error messages**: Exact error text
 - **Steps**: What you did before the issue occurred
 
-### Community Support
+### Community support
 - **GitHub Discussions**: [Ask questions](https://github.com/ignromanov/safe-unfollow/discussions)
 - **FAQ**: Check [Frequently Asked Questions](/docs/faq)
 - **User Guide**: See [User Guide](/docs/user-guide)
 
-## Prevention Tips
+## Prevention tips
 
-### Best Practices
+### Best practices
 1. **Use recent exports**: Download fresh data for accurate results
 2. **Complete data**: Set Date range to "All time" when you request the export
 3. **Either format**: JSON and HTML exports are both read, so you can leave the format as it is
 4. **Close other tabs**: Free up memory for better performance
 
-### Regular Maintenance
+### Regular maintenance
 1. **Update browser**: Keep your browser updated
 2. **Check extensions**: Disable problematic extensions
 3. **Monitor memory**: Close unused tabs and applications

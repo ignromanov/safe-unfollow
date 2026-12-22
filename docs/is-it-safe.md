@@ -48,7 +48,7 @@ And the other direction, stated plainly, because a page like this is worth nothi
 
 ## What it costs, and where the catch would be
 
-The analysis is free in full — every badge, every filter, every account, however large your following. No account, no subscription, no trial that ends. The one paid item is Pro: a one-time payment for 30 days or a year that unlocks saving your full list as CSV, JSON or an HTML report and stops ad scripts from loading. It never renews, and the price is shown in your currency before you pay.
+The analysis is free in full — every badge, every filter, every account, however large your following. No account, no subscription, no trial that ends. The one paid item is Pro: a one-time payment, $7.99 for 30 days or $19.99 for a year, that unlocks saving your full list as CSV, JSON or an HTML report and stops ad scripts from loading. It never renews, and checkout shows the price in your currency.
 
 Size is not the catch either. It is built and unit-tested for exports of a million accounts, and it was tested on a synthetic export of 1,000,000 accounts: about 21 seconds from choosing the file to results, in desktop Chrome (November 2026). That was one desktop run, and no phone has been tested at that size.
 
