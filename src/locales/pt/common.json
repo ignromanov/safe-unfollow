@@ -75,7 +75,7 @@
   "pro": {
     "header": {
       "button": "Pro",
-      "activeAria": "Pro está ativo, abrir Seu Pro"
+      "activeAria": "O Pro está ativo, abrir Seu Pro"
     },
     "sheet": {
       "title": {
@@ -94,12 +94,12 @@
       "soonTag": "em breve",
       "soon": {
         "suggestions": {
-          "title": "“Quem deixar de seguir primeiro”",
+          "title": "“Quem você pode deixar de seguir primeiro”",
           "hint": "Uma lista curta ordenada a partir da sua própria exportação, calculada neste navegador."
         },
         "smart_lists": {
           "title": "Listas prontas",
-          "hint": "Grupos montados a partir da sua própria exportação, como anos seguindo quem não segue você de volta ou solicitações pendentes há mais de um ano."
+          "hint": "Grupos montados a partir da sua própria exportação, como contas que você segue há anos e que não seguem você de volta, ou solicitações pendentes há mais de um ano."
         },
         "date_sort": {
           "title": "Ordenar pela data em que seguiu",
@@ -136,7 +136,7 @@
       "nowWithPro": "agora · com Pro",
       "includedDetail": {
         "export": "Relatório, CSV ou JSON",
-        "cleanup": "Marcações salvas, mais antigas primeiro",
+        "cleanup": "Marcações salvas, follows mais antigos primeiro",
         "adFree": "Não carregam enquanto o Pro está ativo"
       },
       "value": {
@@ -144,8 +144,8 @@
         "exportPro": "Todas",
         "cleanupNow": "{{limit}} / dia",
         "cleanupPro": "Sem limite",
-        "adsNow": "Sim",
-        "adsPro": "Não"
+        "adsNow": "Ativos",
+        "adsPro": "Desativados"
       },
       "handoffNote": "Ela recebe seu país, idioma, dispositivo e um endereço de retorno. Cartões e métodos locais aparecem na próxima página.",
       "summaryTerms": "Um pagamento, sem renovação automática",
