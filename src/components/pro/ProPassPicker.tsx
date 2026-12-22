@@ -10,21 +10,22 @@ export interface ProPassPickerProps {
 }
 
 /**
- * PassPicker (design system): two 60px rows on `card`. Unselected: 1px `border`,
- * dot ring in `muted-foreground`. Selected: the 2px gradient outline from ProChip,
- * dot in `brand-mid`; the light runs round the new row once. Label 15px 700, price in the display face 17px 800. Native
- * radios, so arrow keys move the selection and the group is a fieldset.
+ * Two tiles side by side on `card`, compact enough to stay pinned with the pay button.
+ * Unselected: 1px `border`, dot ring in `muted-foreground`. Selected: the 2px gradient
+ * outline from ProChip, dot in `brand-mid`; the light runs round the new tile once.
+ * Label over price, price in the display face. Native radios, so arrow keys move the
+ * selection and the group is a fieldset.
  */
 export function ProPassPicker({ plan, onChange }: ProPassPickerProps) {
   const { t, i18n } = useTranslation('common');
 
   return (
-    <fieldset className="flex flex-col gap-2">
+    <fieldset className="grid min-w-0 grid-cols-2 gap-2">
       <legend className="sr-only">{t('pro.sheet.planLegend')}</legend>
       {PASSES.map(pass => (
         <label
           key={pass}
-          className="flex min-h-15 cursor-pointer items-center gap-3 rounded-2xl border border-border bg-card px-4 py-2 [--pro-ground:var(--card)] has-[:checked]:pro-outline has-[:checked]:pro-run-once has-[:checked]:border-2 has-[:checked]:px-[15px] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
+          className="flex min-h-14 min-w-0 cursor-pointer items-center gap-2.5 rounded-2xl border border-border bg-card px-3 py-1.5 [--pro-ground:var(--card)] has-[:checked]:pro-outline has-[:checked]:pro-run-once has-[:checked]:border-2 has-[:checked]:px-[11px] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
         >
           <input
             type="radio"
@@ -35,13 +36,10 @@ export function ProPassPicker({ plan, onChange }: ProPassPickerProps) {
             className="size-5 shrink-0 cursor-pointer appearance-none rounded-full border-2 border-muted-foreground outline-none checked:border-brand-mid checked:bg-[radial-gradient(circle,var(--brand-mid)_5px,transparent_5.5px)]"
           />
           <span className="flex min-w-0 grow flex-col">
-            <span className="text-base leading-5 font-bold">{t(`pro.sheet.plan.${pass}`)}</span>
-            <span className="text-xs leading-snug text-muted-foreground">
-              {t(pass === 'year' ? 'pro.sheet.plan.yearNote' : 'pro.sheet.plan.monthNote')}
+            <span className="text-sm leading-5 font-semibold">{t(`pro.sheet.plan.${pass}`)}</span>
+            <span className="font-display text-lg leading-6 font-extrabold tabular-nums">
+              {formatPassPrice(pass, i18n.language)}
             </span>
-          </span>
-          <span className="font-display shrink-0 text-lg font-extrabold tabular-nums">
-            {formatPassPrice(pass, i18n.language)}
           </span>
         </label>
       ))}

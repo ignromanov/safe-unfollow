@@ -144,27 +144,28 @@ describe('ProSheet', () => {
     expect(vi.mocked(proTelemetry.featureInterest)).toHaveBeenCalledTimes(1);
   });
 
-  it('preselects the 1-year pass and prices both from formatPassPrice', () => {
+  it('preselects the 30-day pass and prices both from formatPassPrice', () => {
     renderSheet();
 
     const month = screen.getByRole('radio', { name: new RegExp(S.plan.month) });
     const year = screen.getByRole('radio', { name: new RegExp(S.plan.year) });
-    expect(year).toBeChecked();
-    expect(month).not.toBeChecked();
+    expect(month).toBeChecked();
+    expect(year).not.toBeChecked();
     expect(screen.getByText(formatPassPrice('month', 'en'))).toBeInTheDocument();
     expect(screen.getByText(formatPassPrice('year', 'en'))).toBeInTheDocument();
-    expect(screen.getByText(`${S.terms} ${S.currencyNote}`)).toBeInTheDocument();
+    expect(screen.getByText(S.terms)).toBeInTheDocument();
+    expect(screen.getByText(S.currencyNote)).toBeInTheDocument();
   });
 
   it('reports a pass choice and pays for the chosen pass', async () => {
     const user = userEvent.setup();
     renderSheet({ source: 'export', rowCount: 8930 });
 
-    await user.click(screen.getByRole('radio', { name: new RegExp(S.plan.month) }));
-    expect(vi.mocked(proTelemetry.planSelect)).toHaveBeenCalledWith('month');
+    await user.click(screen.getByRole('radio', { name: new RegExp(S.plan.year) }));
+    expect(vi.mocked(proTelemetry.planSelect)).toHaveBeenCalledWith('year');
 
     await user.click(screen.getByRole('button', { name: PAY }));
-    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'month', 'export', 8930, undefined);
+    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'year', 'export', 8930, undefined);
   });
 
   // Review Focus 1: from the header there is no list, so no row count anywhere.
@@ -174,7 +175,7 @@ describe('ProSheet', () => {
 
     await user.click(screen.getByRole('button', { name: PAY }));
 
-    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'year', 'header', undefined, undefined);
+    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'month', 'header', undefined, undefined);
     expect(vi.mocked(proTelemetry.paywallView)).toHaveBeenCalledWith(
       'en',
       'header',
@@ -267,7 +268,7 @@ describe('ProSheet', () => {
     expect(vi.mocked(proTelemetry.paywallDismiss)).toHaveBeenCalledWith(
       'en',
       'export',
-      'year',
+      'month',
       expect.any(Number),
       42,
       undefined
@@ -287,7 +288,7 @@ describe('ProSheet', () => {
     expect(vi.mocked(proTelemetry.paywallDismiss)).toHaveBeenCalledWith(
       'en',
       'export',
-      'year',
+      'month',
       expect.any(Number),
       42,
       true
@@ -299,7 +300,7 @@ describe('ProSheet', () => {
     const now = vi.spyOn(performance, 'now').mockReturnValue(1_000);
     try {
       renderSheet({ source: 'quota' });
-      await user.click(screen.getByRole('radio', { name: new RegExp(S.plan.month) }));
+      await user.click(screen.getByRole('radio', { name: new RegExp(S.plan.year) }));
       now.mockReturnValue(5_200);
       await user.click(screen.getByRole('button', { name: S.close }));
     } finally {
@@ -309,7 +310,7 @@ describe('ProSheet', () => {
     expect(vi.mocked(proTelemetry.paywallDismiss)).toHaveBeenCalledExactlyOnceWith(
       'en',
       'quota',
-      'month',
+      'year',
       4_200,
       undefined,
       undefined
@@ -323,7 +324,7 @@ describe('ProSheet', () => {
 
     await user.click(screen.getByRole('button', { name: PAY }));
 
-    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'year', 'export', 42, true);
+    expect(hook.startCheckout).toHaveBeenCalledWith('en', 'month', 'export', 42, true);
   });
 
   // Review Focus 3: entering a key is a purchase path, not a refusal.
@@ -351,26 +352,27 @@ describe('ProSheet', () => {
     const user = userEvent.setup();
     renderSheet();
 
-    expect(screen.getByRole('button', { name: payLabel('year') })).toBeInTheDocument();
-    await user.click(screen.getByRole('radio', { name: new RegExp(S.plan.month) }));
     expect(screen.getByRole('button', { name: payLabel('month') })).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: new RegExp(S.plan.year) }));
+    expect(screen.getByRole('button', { name: payLabel('year') })).toBeInTheDocument();
   });
 
-  // PR #344 order: passes, then the pay button, then the fine print and the key link.
-  // The pinned bar holds pay and the key link; terms, currency and the trust line
-  // sit right above it, so they are read on the way to pay (measured: the whole
-  // sheet fits 390x844; at 375x667 the body scrolls under the bar).
-  it('pins pay and the key link, with terms and the trust line right above them', () => {
+  // The passes are pinned with pay: under the fold, a phone showed one price on the
+  // button and no sign that there was a choice (v1.9.2, iPhone with browser bars).
+  it('pins both passes, the terms, pay and the key link; the trust line scrolls above', () => {
     renderSheet();
 
     const pay = screen.getByRole('button', { name: PAY });
     const bar = pay.parentElement as HTMLElement;
     expect(bar.className).toContain('sticky');
     expect(bar).toContainElement(screen.getByRole('button', { name: S.havePurchase }));
-    for (const node of [
-      screen.getByText(`${S.terms} ${S.currencyNote}`),
-      screen.getByText(S.handoff.export),
-    ]) {
+    const passes = screen.getAllByRole('radio');
+    expect(passes).toHaveLength(2);
+    for (const node of [...passes, screen.getByText(S.terms)]) {
+      expect(bar).toContainElement(node);
+      expect(node.compareDocumentPosition(pay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    for (const node of [screen.getByText(S.currencyNote), screen.getByText(S.handoff.export)]) {
       expect(bar).not.toContainElement(node);
       expect(node.compareDocumentPosition(pay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }

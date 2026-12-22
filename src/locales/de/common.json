@@ -109,9 +109,7 @@
       "planLegend": "Pass wählen",
       "plan": {
         "month": "30 Tage",
-        "year": "1 Jahr",
-        "yearNote": "Ein Jahr lang jederzeit neu exportieren. Neue Funktionen kommen dazu, sobald sie erscheinen.",
-        "monthNote": "Reicht für einen Export"
+        "year": "1 Jahr"
       },
       "currencyNote": "Beim Bezahlen wird der Betrag in deiner Währung angezeigt.",
       "terms": "Einmalige Zahlung. Keine automatische Verlängerung. Kein Instagram-Login.",
