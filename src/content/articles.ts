@@ -8,9 +8,6 @@
  *
  * IMPORTANT: no `@/` imports. scripts/generate-sitemap.ts reaches this file under tsx, outside
  * Vite, where the alias does not resolve.
- *
- * The two lists are separate exports because the entry chunk needs only COMPONENT_ARTICLES, and the
- * markdown list would not fit the entry budget. Runtime modules should not import ARTICLES.
  */
 import { INTENT_PATHS } from '../config/intent-pages';
 
@@ -31,25 +28,31 @@ export const COMPONENT_ARTICLES: readonly ArticleEntry[] = INTENT_PATHS.map(path
   source: path.slice(1),
 }));
 
-export const MARKDOWN_ARTICLES: readonly ArticleEntry[] = [
-  { path: '/docs', kind: 'markdown', source: 'index.md' },
-  { path: '/docs/accessibility', kind: 'markdown', source: 'accessibility.md' },
-  { path: '/docs/compare', kind: 'markdown', source: 'compare/index.md' },
-  {
-    path: '/docs/compare/vs-followers-app',
-    kind: 'markdown',
-    source: 'compare/vs-followers-app.md',
-  },
-  { path: '/docs/compare/vs-followsback', kind: 'markdown', source: 'compare/vs-followsback.md' },
-  { path: '/docs/compare/vs-unfollowgram', kind: 'markdown', source: 'compare/vs-unfollowgram.md' },
-  { path: '/docs/faq', kind: 'markdown', source: 'faq.md' },
-  { path: '/docs/instagram-export', kind: 'markdown', source: 'instagram-export.md' },
-  { path: '/docs/is-it-safe', kind: 'markdown', source: 'is-it-safe.md' },
-  { path: '/docs/privacy', kind: 'markdown', source: 'privacy.md' },
-  { path: '/docs/roadmap', kind: 'markdown', source: 'roadmap.md' },
-  { path: '/docs/tech-spec', kind: 'markdown', source: 'tech-spec.md' },
-  { path: '/docs/troubleshooting', kind: 'markdown', source: 'troubleshooting.md' },
-  { path: '/docs/user-guide', kind: 'markdown', source: 'user-guide.md' },
+/**
+ * The docs pages, as file names under `docs/` without `.md`. The route table puts this list in the
+ * entry chunk, whose size is capped (`perf:budget`), so the address is derived and not written.
+ */
+const DOCS_FILES = [
+  'index',
+  'accessibility',
+  'compare/index',
+  'compare/vs-followers-app',
+  'compare/vs-followsback',
+  'compare/vs-unfollowgram',
+  'faq',
+  'instagram-export',
+  'is-it-safe',
+  'privacy',
+  'roadmap',
+  'tech-spec',
+  'troubleshooting',
+  'user-guide',
 ];
+
+export const MARKDOWN_ARTICLES: readonly ArticleEntry[] = DOCS_FILES.map(name => ({
+  path: `/docs/${name}`.replace(/\/index$/, ''),
+  kind: 'markdown',
+  source: `${name}.md`,
+}));
 
 export const ARTICLES: readonly ArticleEntry[] = [...MARKDOWN_ARTICLES, ...COMPONENT_ARTICLES];

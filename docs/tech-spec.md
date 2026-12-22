@@ -308,7 +308,7 @@ connections/followers_and_following/
 - **Set B**: Usernames who follow you (from `followers_*.json`)
 - **Not following back**: A − B
 - **Not followed back**: B − A
-- **Mutuals**: A ∩ B
+- **Mutuals**: `A ∩ B`
 
 ---
 

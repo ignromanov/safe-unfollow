@@ -265,6 +265,6 @@ Your Instagram data export contains personal information. Here's how we handle i
 
 ## Ready to Analyze?
 
-1. **Already have your ZIP (JSON or HTML)?** → [Upload it now](https://safeunfollow.app/upload)
-2. **Need help downloading?** → [Follow our step-by-step guide](https://safeunfollow.app/upload?guide=1)
-3. **Want to try first?** → [Load sample data](https://safeunfollow.app/sample)
+1. **Already have your ZIP (JSON or HTML)?** [Upload it now](https://safeunfollow.app/upload)
+2. **Need help downloading?** [Follow our step-by-step guide](https://safeunfollow.app/upload?guide=1)
+3. **Want to try first?** [Load sample data](https://safeunfollow.app/sample)

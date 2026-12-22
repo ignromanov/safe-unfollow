@@ -66,12 +66,12 @@ SafeUnfollow is designed to be accessible to all users, including those with dis
 
 ### Chrome
 - **ChromeVox**: Built-in screen reader support
-- **High contrast**: Enable in Settings → Appearance
+- **High contrast**: Enable in Settings > Appearance
 - **Zoom**: Ctrl + Plus/Minus or Ctrl + Mouse wheel
 
 ### Firefox
 - **NVDA/JAWS**: Full screen reader compatibility
-- **High contrast**: Enable in Settings → General
+- **High contrast**: Enable in Settings > General
 - **Zoom**: Ctrl + Plus/Minus or Ctrl + Mouse wheel
 
 ### Safari
@@ -81,7 +81,7 @@ SafeUnfollow is designed to be accessible to all users, including those with dis
 
 ### Edge
 - **Narrator**: Built-in screen reader support
-- **High contrast**: Enable in Settings → Ease of Access
+- **High contrast**: Enable in Settings > Ease of Access
 - **Zoom**: Ctrl + Plus/Minus or Ctrl + Mouse wheel
 
 ## Testing Accessibility

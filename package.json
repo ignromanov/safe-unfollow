@@ -56,7 +56,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "code:check": "npm run lint:strict && npm run type-check",
-    "perf:budget": "node scripts/assert-entry-budget.mjs 364400",
+    "perf:budget": "node scripts/assert-entry-budget.mjs 367500",
     "prepare": "husky"
   },
   "lint-staged": {

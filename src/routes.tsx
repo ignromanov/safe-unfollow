@@ -3,6 +3,7 @@ import { Layout } from '@/components/Layout';
 import { RouteErrorPage } from '@/components/RouteErrorPage';
 import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '@/locales';
 import { INTENT_PAGES } from '@/config/intent-pages';
+import { MARKDOWN_ARTICLES } from '@/content/articles';
 
 // Static: the landing page is the primary entry route, so keeping it in the entry chunk avoids
 // splitting its shared icons/Hero into micro-chunks and lets `/` hydrate from just two JS files
@@ -32,6 +33,7 @@ const loadNotFoundPage = () => import('./pages/NotFoundPage');
 const loadPrivacyPage = () => import('./pages/PrivacyPage');
 const loadTermsPage = () => import('./pages/TermsPage');
 const loadIntentPageModule = () => import('./pages/IntentPage');
+const loadDocArticlePageModule = () => import('./pages/DocArticlePage');
 
 /**
  * Factory for page children — each parent route needs its own object references
@@ -86,6 +88,17 @@ function createIntentPageChildren(): RouteRecord[] {
   }));
 }
 
+/** The docs, English only like the intent pages. One route each, so each one is prerendered. */
+function createDocsPageChildren(): RouteRecord[] {
+  return MARKDOWN_ARTICLES.map(({ path, source }) => ({
+    path: path.slice(1),
+    lazy: async () => {
+      const { loadDocArticle } = await loadDocArticlePageModule();
+      return { Component: await loadDocArticle(source) };
+    },
+  }));
+}
+
 /**
  * Route definitions for SSG prerendering
  *
@@ -95,7 +108,7 @@ function createIntentPageChildren(): RouteRecord[] {
  * - /results
  * - /sample
  * - /404
- * plus, in English only, /privacy, /terms and the intent pages.
+ * plus, in English only, /privacy, /terms, the intent pages and the docs.
  *
  * The `*` catch-all is stripped by vite-react-ssg (it skips any path containing
  * ':' or '*'). The prerendered count is not restated here: count the HTML under dist/.
@@ -127,6 +140,7 @@ export const routes: RouteRecord[] = [
     children: [
       ...createIntentPageChildren(),
       ...createLegalPageChildren(),
+      ...createDocsPageChildren(),
       ...createPageChildren(),
     ],
   },
