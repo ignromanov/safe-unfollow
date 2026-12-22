@@ -109,9 +109,7 @@
       "planLegend": "Pilih paket",
       "plan": {
         "month": "30 hari",
-        "year": "1 tahun",
-        "yearNote": "Ekspor lagi kapan saja selama setahun. Fitur baru ikut masuk begitu dirilis.",
-        "monthNote": "Cukup untuk satu ekspor"
+        "year": "1 tahun"
       },
       "currencyNote": "Saat pembayaran, jumlahnya ditampilkan dalam mata uang Anda.",
       "terms": "Sekali bayar. Tanpa perpanjangan otomatis. Tanpa login Instagram.",
