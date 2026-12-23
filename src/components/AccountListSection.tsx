@@ -26,6 +26,8 @@ import type { BadgeKey, BadgeMap } from '@/core/types';
 import { BADGE_ORDER } from '@/core/badges';
 import { RESCUE_PLAN_BANNER_ENABLED } from '@/config/feature-flags';
 import { useAccountFiltering } from '@/hooks/useAccountFiltering';
+import { useBadgeCounts } from '@/hooks/useBadgeCounts';
+import { useResultsSelection } from '@/hooks/useResultsSelection';
 import { useCleanupQueue } from '@/hooks/useCleanupQueue';
 import { useUploadCaveats } from '@/hooks/useUploadCaveats';
 import type { UploadCaveatsState } from '@/hooks/useUploadCaveats';
@@ -116,16 +118,43 @@ function describeSelection({
   };
 }
 
+/** Stands in until it is known which list is open: nothing is filtered and none is named. */
+const UNDECIDED = new Set<BadgeKey>();
+
+/**
+ * Which list is open, and the counts that decide it. Until `ready` the file hash is withheld
+ * from the filtering hook: an answer for "everyone" computed meanwhile would be shown as the
+ * previous list while the real one loads.
+ */
+function useOpenList(fileHash: string) {
+  const counts = useBadgeCounts(fileHash);
+  const selection = useResultsSelection(fileHash, counts.filterCounts, counts.countsStatus);
+  return {
+    ...counts,
+    ...selection,
+    filters: selection.ready ? selection.filters : UNDECIDED,
+    filteringHash: selection.ready ? fileHash : null,
+  };
+}
+
 /**
  * What the page may say about this file yet. Nothing — no caveat, no stale-dates hint, no date
  * line — until both the counts and the caveat record have been read: a caveat that appears a
  * second after the numbers it qualifies reads as a change in the data. Outside the component
  * for the same `complexity` budget as `describeSelection`.
  */
-function readiness(countsStatus: CountsStatus, caveats: UploadCaveatsState, isSample: boolean) {
-  const initialReady = countsStatus !== 'loading' && caveats.isRead;
+function readiness(
+  countsStatus: CountsStatus,
+  caveats: UploadCaveatsState,
+  isSample: boolean,
+  selectionReady: boolean,
+  listStatus: ListStatus
+) {
+  const initialReady = selectionReady && countsStatus !== 'loading' && caveats.isRead;
   return {
     initialReady,
+    // Before the list is chosen the indices are `null`, which would export everyone.
+    exportBlocked: !selectionReady || listStatus !== 'ready',
     cleanupEnabled: !isSample && initialReady,
     followRequestsUnreadable: initialReady && caveats.followRequestsUnreadable,
     truncatedRelationshipFile: initialReady
@@ -296,12 +325,19 @@ export function AccountListSection({
 }: AccountListSectionProps) {
   const { t, i18n } = useTranslation('results');
   const {
+    filters,
+    filteringHash,
+    isDefault,
+    ready,
+    setFilters,
+    filterCounts,
+    countsStatus,
+    retryCounts,
+  } = useOpenList(fileHash);
+  const {
     query,
     setQuery,
     filteredIndices,
-    filters,
-    setFilters,
-    filterCounts,
     candidateCounts,
     candidateCountsFor,
     resultKey,
@@ -309,11 +345,9 @@ export function AccountListSection({
     isFiltering,
     totalCount,
     hasLoadedData,
-    countsStatus,
-    retryCounts,
     listStatus,
     retryEngines,
-  } = useAccountFiltering({ fileHash, accountCount });
+  } = useAccountFiltering({ fileHash: filteringHash, accountCount, filters });
 
   // Two independent reasons a count on this page can be wrong: a
   // follow-requests file we could not read (GH#41), and a required file that
@@ -327,7 +361,8 @@ export function AccountListSection({
     truncatedRelationshipFile,
     dateZones,
     datesStale,
-  } = readiness(countsStatus, caveats, isSample);
+    exportBlocked,
+  } = readiness(countsStatus, caveats, isSample, ready, listStatus);
 
   const cleanup = useCleanupQueue({
     fileHash,
@@ -429,6 +464,8 @@ export function AccountListSection({
   // to sit here lives in the hook now, ahead of the resolution it feeds.
   useFilterSteps({
     filters,
+    isDefaultSelection: isDefault,
+    selectionReady: ready,
     query,
     hasLoadedData,
     isFiltering,
@@ -664,7 +701,7 @@ export function AccountListSection({
                 totalCount={totalCount}
                 filters={BADGE_ORDER.filter(badge => filters.has(badge))}
                 searchApplied={query.trim() !== ''}
-                blocked={listStatus !== 'ready'}
+                blocked={exportBlocked}
               />
             )}
           </div>

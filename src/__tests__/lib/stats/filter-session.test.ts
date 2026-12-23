@@ -19,6 +19,58 @@ import type { BadgeKey } from '@/core/types';
 describe('filter session accumulator', () => {
   beforeEach(() => resetFilterSession());
 
+  it('records the default arrival without counting it as an arrival filter', () => {
+    recordArrival(['notFollowingBack'], null, 'default');
+    resolvePendingStep(150, false);
+    expect(drainFilterSteps()).toEqual([]); // untouched visit: nothing is sent
+    expect(buildFilterSummary()).toBeNull();
+
+    recordToggle(
+      'unfollowed',
+      'enable',
+      new Set<BadgeKey>(['unfollowed']),
+      'list',
+      new Set<BadgeKey>(['notFollowingBack'])
+    );
+
+    const [arrival] = drainFilterSteps();
+    expect(arrival).toMatchObject({ step: 0, source: 'default', combination: 'notFollowingBack' });
+    expect(buildFilterSummary()?.arrivedWith).toBe(0);
+    expect(buildFilterSummary()?.maxActive).toBe(1);
+  });
+
+  it('counts a ?from= source on a default arrival as worth a row', () => {
+    recordArrival(['notFollowingBack'], 'pending-requests', 'default');
+
+    expect(buildFilterSummary()).toMatchObject({ arrivedWith: 0, maxActive: 0 });
+  });
+
+  it('names the control that led to everyone', () => {
+    recordClearAll('list');
+
+    expect(resolvePendingStep(1180, false)).toMatchObject({
+      action: 'clear_all',
+      source: 'list',
+      combination: '',
+    });
+  });
+
+  it.each(['list', 'search_empty'] as const)(
+    'sends the default arrival and a first press of %s',
+    source => {
+      recordArrival(['notFollowingBack'], null, 'default');
+      resolvePendingStep(150, false);
+
+      recordClearAll(source);
+      resolvePendingStep(1180, false);
+
+      expect(drainFilterSteps().map(step => [step.action, step.source])).toEqual([
+        ['arrival', 'default'],
+        ['clear_all', source],
+      ]);
+    }
+  );
+
   it('should return null when the reader never filtered', () => {
     expect(buildFilterSummary()).toBeNull();
   });

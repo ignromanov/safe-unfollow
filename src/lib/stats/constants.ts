@@ -276,16 +276,17 @@ export type FilterAction = 'enable' | 'disable';
  * cards mutated the same filter set as the chips and emitted nothing, so a
  * default value here is how that blind spot returns.
  */
-export type FilterSource = 'chip' | 'stat_card';
+export type FilterSource = 'chip' | 'stat_card' | 'list' | 'search_empty';
 
 /** A `filter_step` action: a toggle, the clear-all control, or step 0. */
 export type FilterStepAction = FilterAction | 'clear_all' | 'arrival';
 
 /**
- * Where a `filter_step` came from. `url` and `persisted` occur only on step 0;
- * `none` is an arrival with nothing applied, or clear-all.
+ * Where a `filter_step` came from. `url`, `persisted` and `default` occur only on
+ * step 0; `default` is the list we opened ourselves. `none` is an arrival with
+ * nothing applied, or a clear-all from the applied row or the empty list.
  */
-export type FilterStepSource = FilterSource | 'url' | 'persisted' | 'none';
+export type FilterStepSource = FilterSource | 'url' | 'persisted' | 'default' | 'none';
 
 /** The `filter_anomaly` kinds. Each fires at most once per filtering session. */
 export type FilterAnomalyKind = 'predicted_mismatch' | 'card_vs_list' | 'filter_failed';

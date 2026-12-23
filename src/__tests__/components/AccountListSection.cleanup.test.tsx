@@ -173,6 +173,8 @@ describe('AccountListSection cleanup queue integration', () => {
       { timeout: 5000 }
     );
     expect(invites).toHaveLength(2);
+    // The list is filtered after the counts are read; until then the feed is its skeleton.
+    expect(await screen.findByText('Showing 3 of 4 — Not following back')).toBeInTheDocument();
     const feed = screen.getByRole('feed');
     const [sidebarInvite, invite] = invites as [HTMLElement, HTMLElement];
     expect(sidebarInvite.className).toMatch(/(^| )hidden( |$)/);
@@ -188,7 +190,6 @@ describe('AccountListSection cleanup queue integration', () => {
       '/cleanup'
     );
     expect(screen.queryByRole('link', { name: /Open in Instagram/i })).not.toBeInTheDocument();
-    expect(screen.getByText('Showing 4 accounts')).toBeInTheDocument();
     await waitFor(() => {
       expect(within(feed).getByText('@oldest_unfollower')).toBeInTheDocument();
     });
@@ -212,8 +213,8 @@ describe('AccountListSection cleanup queue integration', () => {
     await waitFor(
       () => {
         expect(within(feed).queryByText('@oldest_unfollower')).not.toBeInTheDocument();
-        expect(screen.getByText('Showing 3 of 4 accounts')).toBeInTheDocument();
-        expect(screen.getByText('Accounts (3)')).toBeInTheDocument();
+        expect(screen.getByText('Showing 2 of 4 — Not following back')).toBeInTheDocument();
+        expect(screen.getByText('Accounts (2)')).toBeInTheDocument();
       },
       { timeout: 4000 }
     );
@@ -227,7 +228,7 @@ describe('AccountListSection cleanup queue integration', () => {
     // 4. Show marked rows from the header: the row comes back with its chip and a sibling Undo.
     await user.click(pill);
     await waitFor(() => {
-      expect(screen.getByText('Showing 4 accounts')).toBeInTheDocument();
+      expect(screen.getByText('Showing 3 of 4 — Not following back')).toBeInTheDocument();
     });
     const article = within(feed)
       .getAllByRole('article')
@@ -325,7 +326,7 @@ describe('AccountListSection cleanup queue integration', () => {
     );
 
     // Wait for hidden-marked overlay to take effect: 2 of 4 visible in the list
-    await screen.findByText('Showing 2 of 4 accounts', undefined, { timeout: 5000 });
+    await screen.findByText('Showing 2 of 4 — Not following back', undefined, { timeout: 5000 });
     expect(
       screen.getByRole('button', { name: '2 marked — show them in the list' })
     ).toHaveAttribute('aria-pressed', 'false');

@@ -1,7 +1,7 @@
 import { vi, beforeEach } from 'vitest';
 import type { ReactElement } from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { render, screen, fireEvent, within } from '@tests/utils/testUtils';
+import { act, render, screen, fireEvent, within } from '@tests/utils/testUtils';
 import { renderWithRouter } from '@/__tests__/test-utils';
 import resultsEN from '@/locales/en/results.json';
 import { createI18nMock } from '@/__tests__/utils/mockI18n';
@@ -11,8 +11,11 @@ vi.mock('react-i18next', () => createI18nMock(resultsEN));
 import { AccountListSection } from '@/components/AccountListSection';
 import type { BadgeKey } from '@/core/types';
 import { useAccountFiltering } from '@/hooks/useAccountFiltering';
+import { useBadgeCounts } from '@/hooks/useBadgeCounts';
 import { useUploadCaveats } from '@/hooks/useUploadCaveats';
 import { analytics } from '@/lib/analytics';
+import { forgetReaderActed, markReaderActed } from '@/lib/results/reader-acted';
+import { useAppStore } from '@/lib/store';
 import { flushEvents } from '@/lib/stats/queue';
 import { filterTelemetry } from '@/lib/stats/filter-step-events';
 import {
@@ -25,6 +28,8 @@ import {
 
 // Mock the useAccountFiltering hook
 vi.mock('@/hooks/useAccountFiltering');
+
+vi.mock('@/hooks/useBadgeCounts');
 
 // The real queue, with `flushEvents` observable: the step hook must flush AFTER
 // queueing its step on the way out, because `Layout`'s own flush listener was
@@ -151,6 +156,8 @@ vi.mock('@/components/RescuePlanBanner', () => ({
 
 const mockUseAccountFiltering = vi.mocked(useAccountFiltering);
 const mockUseUploadCaveats = vi.mocked(useUploadCaveats);
+const mockUseBadgeCounts = vi.mocked(useBadgeCounts);
+const realSetFilters = useAppStore.getState().setFilters;
 
 /** Both caveats quiet unless a test says otherwise. */
 const caveats = (overrides: Partial<ReturnType<typeof useUploadCaveats>> = {}) => ({
@@ -238,13 +245,34 @@ describe('AccountListSection', () => {
   // so this is documentation as much as typing.
   const createBaseShape = () => ({ filters: new Set<BadgeKey>(), query: '' });
 
+  /**
+   * One description of a page state, handed to its three sources: the filtering hook, the
+   * counts hook and the store, which holds the reader's own selection.
+   */
+  const show = (value: ReturnType<typeof createMockReturnValue>) => {
+    mockUseAccountFiltering.mockReturnValue(value);
+    mockUseBadgeCounts.mockReturnValue({
+      filterCounts: value.filterCounts,
+      countsStatus: value.countsStatus,
+      retryCounts: value.retryCounts,
+    });
+    act(() => useAppStore.setState({ filters: value.filters, setFilters: mockSetFilters }));
+  };
+
+  /** For tests about an empty selection: the reader chose everyone, so no default applies. */
+  const choseEveryone = () => markReaderActed(defaultProps.fileHash);
+
+  /** The sheet trigger on arrival, where the one filter applied is the default list. */
+  const defaultTrigger = resultsEN.filters.openSheetWithCount.replace('{{count}}', '1');
+
   beforeEach(() => {
+    forgetReaderActed();
     vi.clearAllMocks();
     // Module state shared by every test in this file, and by every other file
     // in the run that touches it. Steps survive a reset by design, so drain too.
     resetFilterSession();
     drainFilterSteps();
-    mockUseAccountFiltering.mockReturnValue(createMockReturnValue());
+    show(createMockReturnValue());
     mockUseUploadCaveats.mockReturnValue(caveats());
   });
 
@@ -264,7 +292,7 @@ describe('AccountListSection', () => {
    * context exactly as it has one in `routes.tsx`.
    */
   const renderWithFilters = (filters: Set<BadgeKey>, overrides: object = {}) => {
-    mockUseAccountFiltering.mockReturnValue(createMockReturnValue({ filters, ...overrides }));
+    show(createMockReturnValue({ filters, ...overrides }));
     return renderWithRouter(<AccountListSection {...defaultProps} />);
   };
 
@@ -458,7 +486,7 @@ describe('AccountListSection', () => {
 
     expect(screen.getByText(resultsEN.header.title)).toBeInTheDocument();
     expect(screen.getByPlaceholderText(resultsEN.search.placeholder)).toBeInTheDocument();
-    expect(screen.getByText(resultsEN.filters.openSheet)).toBeInTheDocument();
+    expect(screen.getByText(defaultTrigger)).toBeInTheDocument();
     expect(screen.getByTestId('account-list')).toBeInTheDocument();
   });
 
@@ -473,7 +501,7 @@ describe('AccountListSection', () => {
    */
   it('gives the filter sheet a visible heading, not only an accessible name', () => {
     renderWithRouter(<AccountListSection {...defaultProps} />);
-    fireEvent.click(screen.getByText(resultsEN.filters.openSheet));
+    fireEvent.click(screen.getByText(defaultTrigger));
 
     const dialog = screen.getByRole('dialog');
     const labelledBy = dialog.getAttribute('aria-labelledby');
@@ -501,9 +529,7 @@ describe('AccountListSection', () => {
   });
 
   it('records the toggle as a disable when the card is already active', () => {
-    mockUseAccountFiltering.mockReturnValue(
-      createMockReturnValue({ filters: new Set<BadgeKey>(['unfollowed']) })
-    );
+    show(createMockReturnValue({ filters: new Set<BadgeKey>(['unfollowed']) }));
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
     fireEvent.click(within(screen.getByTestId('stat-card-unfollowed')).getByRole('button'));
@@ -524,9 +550,7 @@ describe('AccountListSection', () => {
    * or silences it, and no gate outside this test would see it.
    */
   it('should emit exactly one filter_clear_all when the applied row is reset', () => {
-    mockUseAccountFiltering.mockReturnValue(
-      createMockReturnValue({ filters: new Set<BadgeKey>(['unfollowed', 'pending']) })
-    );
+    show(createMockReturnValue({ filters: new Set<BadgeKey>(['unfollowed', 'pending']) }));
     const filterClearAll = vi.spyOn(analytics, 'filterClearAll');
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
@@ -537,9 +561,7 @@ describe('AccountListSection', () => {
   });
 
   it('should report a removal from the applied row as a chip disable', () => {
-    mockUseAccountFiltering.mockReturnValue(
-      createMockReturnValue({ filters: new Set<BadgeKey>(['unfollowed', 'pending']) })
-    );
+    show(createMockReturnValue({ filters: new Set<BadgeKey>(['unfollowed', 'pending']) }));
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
     fireEvent.click(
@@ -556,9 +578,7 @@ describe('AccountListSection', () => {
   });
 
   it('should count the applied filters on the sheet trigger', () => {
-    mockUseAccountFiltering.mockReturnValue(
-      createMockReturnValue({ filters: new Set<BadgeKey>(['unfollowed', 'pending']) })
-    );
+    show(createMockReturnValue({ filters: new Set<BadgeKey>(['unfollowed', 'pending']) }));
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
     expect(
@@ -567,6 +587,7 @@ describe('AccountListSection', () => {
   });
 
   it('should name the trigger without a count when nothing is applied', () => {
+    choseEveryone();
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
     expect(screen.getByText(resultsEN.filters.openSheet)).toBeInTheDocument();
@@ -582,7 +603,7 @@ describe('AccountListSection', () => {
    */
   it('should hand FilterChips the contextual counts, not the all-time ones', () => {
     renderWithRouter(<AccountListSection {...defaultProps} />);
-    fireEvent.click(screen.getByText(resultsEN.filters.openSheet));
+    fireEvent.click(screen.getByText(defaultTrigger));
 
     // 42 is candidateCounts.followers; 15 is filterCounts.followers.
     expect(screen.getByTestId('candidate-followers')).toHaveTextContent('42');
@@ -596,9 +617,9 @@ describe('AccountListSection', () => {
    * option space on arrival.
    */
   it('should pass a null candidateCounts through without a fallback', () => {
-    mockUseAccountFiltering.mockReturnValue(createMockReturnValue({ candidateCounts: null }));
+    show(createMockReturnValue({ candidateCounts: null }));
     renderWithRouter(<AccountListSection {...defaultProps} />);
-    fireEvent.click(screen.getByText(resultsEN.filters.openSheet));
+    fireEvent.click(screen.getByText(defaultTrigger));
 
     expect(screen.getByTestId('candidate-followers')).toHaveTextContent('null');
   });
@@ -671,7 +692,7 @@ describe('AccountListSection', () => {
   });
 
   it('should update search input value from hook', () => {
-    mockUseAccountFiltering.mockReturnValue(
+    show(
       createMockReturnValue({
         query: 'alice',
         filteredIndices: [0, 1], // 2 indices
@@ -688,9 +709,7 @@ describe('AccountListSection', () => {
 
   // The clear button unmounts as the query empties; focus must not fall to <body>.
   it('should move focus to the search input when the query is cleared', () => {
-    mockUseAccountFiltering.mockReturnValue(
-      createMockReturnValue({ query: 'alice', filteredIndices: [0, 1] })
-    );
+    show(createMockReturnValue({ query: 'alice', filteredIndices: [0, 1] }));
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
     fireEvent.click(screen.getByRole('button', { name: resultsEN.search.clearAriaLabel }));
@@ -702,7 +721,7 @@ describe('AccountListSection', () => {
   it('should pass filters to FilterChips', () => {
     const selectedFilters = new Set<BadgeKey>(['following', 'followers']);
 
-    mockUseAccountFiltering.mockReturnValue(
+    show(
       createMockReturnValue({
         filters: selectedFilters,
       })
@@ -726,7 +745,7 @@ describe('AccountListSection', () => {
   it('should handle filter changes from FilterChips', () => {
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
-    fireEvent.click(screen.getByText(resultsEN.filters.openSheet));
+    fireEvent.click(screen.getByText(defaultTrigger));
 
     const toggleButton = screen.getByText('Toggle Following');
     fireEvent.click(toggleButton);
@@ -737,7 +756,7 @@ describe('AccountListSection', () => {
   it('should pass filtered indices to AccountList', () => {
     const filteredIndices = [0, 1, 2]; // 3 indices
 
-    mockUseAccountFiltering.mockReturnValue(
+    show(
       createMockReturnValue({
         filteredIndices,
       })
@@ -750,7 +769,7 @@ describe('AccountListSection', () => {
   });
 
   it('should handle empty filtered results', () => {
-    mockUseAccountFiltering.mockReturnValue(
+    show(
       createMockReturnValue({
         query: 'nonexistent',
         filteredIndices: [],
@@ -766,7 +785,7 @@ describe('AccountListSection', () => {
   it('should handle sort order toggle', () => {
     const filteredIndices = [0, 1, 2, 3, 4];
 
-    mockUseAccountFiltering.mockReturnValue(
+    show(
       createMockReturnValue({
         filteredIndices,
       })
@@ -789,6 +808,7 @@ describe('AccountListSection', () => {
     expect(mockUseAccountFiltering).toHaveBeenCalledWith({
       fileHash: 'test-hash-123',
       accountCount: 21,
+      filters: new Set(['notFollowingBack']),
     });
   });
 
@@ -813,7 +833,7 @@ describe('AccountListSection', () => {
       dismissed: 0,
     };
 
-    mockUseAccountFiltering.mockReturnValue(
+    show(
       createMockReturnValue({
         filteredIndices: [],
         filterCounts: emptyFilterCounts,
@@ -876,7 +896,7 @@ describe('AccountListSection', () => {
 
         // The option space is portalled into a sheet, so it is no longer a node
         // in this column. The trigger is, and it is what the reader sees here.
-        const filters = screen.getByText(resultsEN.filters.openSheet);
+        const filters = screen.getByText(defaultTrigger);
         const ad = container.querySelector('[data-ad-name="results"]') as HTMLElement;
         const list = container.querySelector('[data-testid="account-list"]') as HTMLElement;
 
@@ -1014,9 +1034,7 @@ describe('AccountListSection', () => {
       const barTop = topOffsetPx(bar!, '');
       expect(barTop, 'ABSENT: the sticky search bar declares no top offset').not.toBeNull();
 
-      const card = screen
-        .getByText(resultsEN.filters.openSheet)
-        .closest('.bg-card') as HTMLElement | null;
+      const card = screen.getByText(defaultTrigger).closest('.bg-card') as HTMLElement | null;
       expect(card, 'ABSENT: no filter card around the sheet trigger').not.toBeNull();
 
       const floor = barTop! + SEARCH_BAR_HEIGHT_PX;
@@ -1100,6 +1118,7 @@ describe('AccountListSection', () => {
     });
 
     it('should not render a dangling separator when nothing is applied', async () => {
+      choseEveryone();
       renderWithFilters(new Set<BadgeKey>());
 
       expect(
@@ -1210,9 +1229,7 @@ describe('AccountListSection', () => {
     });
 
     it('falls back to the persisted selection when the url carries no filter', () => {
-      mockUseAccountFiltering.mockReturnValue(
-        createMockReturnValue({ filters: new Set<BadgeKey>(['unfollowed', 'pending']) })
-      );
+      show(createMockReturnValue({ filters: new Set<BadgeKey>(['unfollowed', 'pending']) }));
 
       renderWithRouter(<AccountListSection {...defaultProps} />, {
         initialEntries: ['/results'],
@@ -1246,9 +1263,7 @@ describe('AccountListSection', () => {
     });
 
     it('records an applied-row removal as a chip disable and does not rank it', () => {
-      mockUseAccountFiltering.mockReturnValue(
-        createMockReturnValue({ filters: new Set<BadgeKey>(['unfollowed', 'pending']) })
-      );
+      show(createMockReturnValue({ filters: new Set<BadgeKey>(['unfollowed', 'pending']) }));
       renderWithRouter(<AccountListSection {...defaultProps} />);
 
       fireEvent.click(
@@ -1266,7 +1281,7 @@ describe('AccountListSection', () => {
 
     it('records and emits the moment a filtered list comes back empty', () => {
       const summarySpy = vi.spyOn(analytics, 'filterSessionSummary');
-      mockUseAccountFiltering.mockReturnValue(
+      show(
         createMockReturnValue({
           filters: new Set<BadgeKey>(['pending']),
           filteredIndices: [],
@@ -1287,7 +1302,7 @@ describe('AccountListSection', () => {
     });
 
     it('does not claim an empty result while the filter is still resolving', () => {
-      mockUseAccountFiltering.mockReturnValue(
+      show(
         createMockReturnValue({
           filters: new Set<BadgeKey>(['pending']),
           filteredIndices: [],
@@ -1320,10 +1335,12 @@ describe('AccountListSection', () => {
       spy.mock.calls.map(([a]) => (a as { kind: string }).kind);
 
     const mount = (overrides: Record<string, unknown> = {}) => {
-      mockUseAccountFiltering.mockReturnValue(createMockReturnValue(overrides));
+      // These start from the reader's own selection, empty unless a test gives one.
+      choseEveryone();
+      show(createMockReturnValue(overrides));
       const view = renderWithRouter(<AccountListSection {...defaultProps} />);
       const settle = (next: Record<string, unknown>) => {
-        mockUseAccountFiltering.mockReturnValue(createMockReturnValue(next));
+        show(createMockReturnValue(next));
         view.rerender(<AccountListSection {...defaultProps} />);
       };
       return { ...view, settle };
@@ -1547,11 +1564,81 @@ describe('AccountListSection', () => {
     });
   });
 
+  describe('default list', () => {
+    const lastFiltering = () => mockUseAccountFiltering.mock.lastCall![0];
+
+    /** A visit with nothing stored, on the real store, so a choice can be written back. */
+    const visit = (overrides: Record<string, unknown> = {}) => {
+      show(createMockReturnValue(overrides));
+      act(() => useAppStore.setState({ setFilters: realSetFilters }));
+      return renderWithRouter(<AccountListSection {...defaultProps} />);
+    };
+
+    const openList = ['notFollowingBack'];
+
+    it('opens on not following back and writes nothing to the store', () => {
+      visit();
+
+      expect([...lastFiltering().filters]).toEqual(openList);
+      expect(lastFiltering().fileHash).toBe(defaultProps.fileHash);
+      expect(useAppStore.getState().filters.size).toBe(0);
+    });
+
+    it('filters nothing and names no list until the counts are read', () => {
+      visit({ countsStatus: 'loading', filterCounts: {} });
+
+      expect(lastFiltering().fileHash).toBeNull();
+      expect(lastFiltering().filters.size).toBe(0);
+      expect(screen.queryByText(resultsEN.badges.notFollowingBack)).not.toBeInTheDocument();
+      expect(drainFilterSteps()).toEqual([]);
+      expect(buildFilterSummary()).toBeNull();
+    });
+
+    it('shows everyone once the reader resets the default, instead of snapping back', () => {
+      visit();
+
+      fireEvent.click(screen.getByRole('button', { name: resultsEN.filters.reset }));
+
+      expect(lastFiltering().filters.size).toBe(0);
+    });
+
+    it('sends the list we opened as step 0 once the reader acts on it', () => {
+      const stepSpy = vi.spyOn(filterTelemetry, 'step');
+      const view = visit({
+        filteredIndices: [0, 1, 2],
+        resultKey: resultKeyOf(['notFollowingBack'], ''),
+      });
+
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: resultsEN.filters.removeOne.replace('{{label}}', resultsEN.badges.notFollowingBack),
+        })
+      );
+      view.unmount();
+
+      expect(stepSpy.mock.calls[0]?.[0]).toMatchObject({
+        step: 0,
+        source: 'default',
+        combination: 'notFollowingBack',
+      });
+      expect(buildFilterSummary()?.arrivedWith ?? 0).toBe(0);
+    });
+
+    it('treats a change in the filter sheet as the reader choosing', () => {
+      visit();
+      fireEvent.click(screen.getByRole('button', { name: /filter/i, expanded: false }));
+      fireEvent.click(screen.getByRole('button', { name: 'Toggle Following' }));
+      expect([...lastFiltering().filters]).toEqual(['following']);
+
+      act(() => useAppStore.setState({ filters: new Set<BadgeKey>() }));
+
+      expect(lastFiltering().filters.size).toBe(0);
+    });
+  });
+
   describe('loading states', () => {
     it('should show four value skeletons and no zeros before counts are read', () => {
-      mockUseAccountFiltering.mockReturnValue(
-        createMockReturnValue({ countsStatus: 'loading', filterCounts: {} })
-      );
+      show(createMockReturnValue({ countsStatus: 'loading', filterCounts: {} }));
       renderThemedRouted(<AccountListSection {...defaultProps} />);
 
       const cards = screen.getAllByTestId(/^stat-card-/);
@@ -1578,7 +1665,7 @@ describe('AccountListSection', () => {
     });
 
     it('should show a count-line skeleton while the list is loading', () => {
-      mockUseAccountFiltering.mockReturnValue(createMockReturnValue({ listStatus: 'loading' }));
+      show(createMockReturnValue({ listStatus: 'loading' }));
       const { container } = renderThemedRouted(<AccountListSection {...defaultProps} />);
 
       expect(screen.getByTestId('count-line-skeleton')).toBeInTheDocument();
@@ -1587,15 +1674,13 @@ describe('AccountListSection', () => {
 
     it('should keep the previous count line while refreshing', () => {
       const filters = new Set<BadgeKey>(['following']);
-      mockUseAccountFiltering.mockReturnValue(
-        createMockReturnValue({ filters, filteredIndices: [1, 2, 3] })
-      );
+      show(createMockReturnValue({ filters, filteredIndices: [1, 2, 3] }));
       const { rerender } = renderThemedRouted(<AccountListSection {...defaultProps} />);
       const live = () => document.querySelector('[aria-live="polite"]')?.textContent;
       const before = live();
       expect(before).toMatch(/3/);
 
-      mockUseAccountFiltering.mockReturnValue(
+      show(
         createMockReturnValue({
           filters: new Set<BadgeKey>(['following', 'mutuals']),
           filteredIndices: [1, 2, 3],
@@ -1613,7 +1698,7 @@ describe('AccountListSection', () => {
     });
 
     it('should show a dash, not a running skeleton, when the list is in error', () => {
-      mockUseAccountFiltering.mockReturnValue(
+      show(
         createMockReturnValue({ filters: new Set<BadgeKey>(['following']), listStatus: 'error' })
       );
       const { container } = renderThemedRouted(<AccountListSection {...defaultProps} />);

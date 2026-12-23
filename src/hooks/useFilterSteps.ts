@@ -17,6 +17,10 @@ import { useEffect, useRef } from 'react';
 
 export interface UseFilterStepsOptions {
   filters: Set<BadgeKey>;
+  /** `useResultsSelection`: the list on screen is the one we opened, not the reader's. */
+  isDefaultSelection: boolean;
+  /** `useResultsSelection`: it is known which list is open. No arrival before that. */
+  selectionReady: boolean;
   query: string;
   hasLoadedData: boolean;
   isFiltering: boolean;
@@ -82,6 +86,16 @@ function sendSteps(totalCount: number): number {
   return steps.length;
 }
 
+function arrivalVia(
+  fromUrl: boolean,
+  isDefault: boolean,
+  arrived: number
+): 'url' | 'default' | 'persisted' | 'none' {
+  if (fromUrl) return 'url';
+  if (isDefault) return 'default';
+  return arrived > 0 ? 'persisted' : 'none';
+}
+
 /**
  * `filter_step` and `filter_anomaly` for the results page.
  *
@@ -92,6 +106,8 @@ function sendSteps(totalCount: number): number {
  */
 export function useFilterSteps({
   filters,
+  isDefaultSelection,
+  selectionReady,
   query,
   hasLoadedData,
   isFiltering,
@@ -126,13 +142,13 @@ export function useFilterSteps({
   // the data, step 0 must exist by the time resolution looks for it.
   const arrivalRecorded = useRef(false);
   useEffect(() => {
-    if (arrivalRecorded.current || !hasLoadedData) return;
+    if (arrivalRecorded.current || !hasLoadedData || !selectionReady) return;
     arrivalRecorded.current = true;
 
     const arrived = appliedUrlFilter ? [appliedUrlFilter] : [...filters];
-    const via = appliedUrlFilter ? 'url' : arrived.length > 0 ? 'persisted' : 'none';
+    const via = arrivalVia(Boolean(appliedUrlFilter), isDefaultSelection, arrived.length);
     recordArrival(arrived, readArrivalSource(search), via);
-  }, [hasLoadedData, filters, search, appliedUrlFilter]);
+  }, [hasLoadedData, selectionReady, isDefaultSelection, filters, search, appliedUrlFilter]);
 
   // Read by `recordToggle` at click time, which checks that these counts were
   // computed for the selection the reader was looking at when they clicked.

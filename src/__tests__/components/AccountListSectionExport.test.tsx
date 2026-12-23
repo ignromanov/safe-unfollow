@@ -9,11 +9,13 @@ vi.mock('react-i18next', () => createI18nMock(resultsEN));
 
 import { AccountListSection } from '@/components/AccountListSection';
 import { useAccountFiltering } from '@/hooks/useAccountFiltering';
+import { useBadgeCounts } from '@/hooks/useBadgeCounts';
 import { useProExport } from '@/hooks/useProExport';
 import { downloadBlob } from '@/lib/export/download';
 import { buildReportContext } from '@/lib/export/report-context';
 
 vi.mock('@/hooks/useAccountFiltering');
+vi.mock('@/hooks/useBadgeCounts');
 vi.mock('@/hooks/useProExport');
 vi.mock('@/lib/export/csv', () => ({ buildExportCsv: vi.fn(async () => new Blob(['csv'])) }));
 vi.mock('@/lib/export/download', () => ({ downloadBlob: vi.fn() }));
@@ -65,8 +67,11 @@ const defaultProps = {
 // Derived from the bundle, not typed out. Task 5 replaced the single
 // `header.showing` with three variants; this pair asserts the announcement
 // mechanics — one live region, visible, surviving the trigger's absence — not
-// the wording, and with no filters applied the line is `showingAll`.
-const stateLineText = resultsEN.header.showingAll.replace('{{total}}', '21');
+// the wording, and on arrival the line names the default list.
+const stateLineText = resultsEN.header.showingOne
+  .replace('{{filtered}}', '3')
+  .replace('{{total}}', '21')
+  .replace('{{filterName}}', resultsEN.badges.notFollowingBack);
 
 const filterCounts = {
   following: 10,
@@ -85,21 +90,21 @@ const filterCounts = {
 const createFilteringMock = () => ({
   query: '',
   setQuery: vi.fn(),
-  filteredIndices: null,
-  filters: new Set<never>(),
-  setFilters: vi.fn(),
-  filterCounts,
+  filteredIndices: [0, 1, 2],
   isFiltering: false,
   totalCount: 21,
   hasLoadedData: true,
   processingTime: 0,
-  countsStatus: 'ready',
-  retryCounts: vi.fn(),
   listStatus: 'ready',
   retryEngines: vi.fn(),
 });
 
 const triggerLabel = resultsEN.export.trigger;
+
+const mockCounts = (countsStatus: 'loading' | 'ready' = 'ready') =>
+  vi.mocked(useBadgeCounts).mockReturnValue({ filterCounts, countsStatus, retryCounts: vi.fn() });
+
+beforeEach(() => mockCounts());
 
 const enableExport = () =>
   mockUseProExport.mockReturnValue({ isEnabled: true, isUnlocked: false, startCheckout: vi.fn() });
@@ -250,7 +255,6 @@ describe('AccountListSection — export waits for the list it would export', () 
     const user = userEvent.setup();
     mockUseAccountFiltering.mockReturnValue({
       ...createFilteringMock(),
-      filters: new Set(['notFollowingBack']),
       listStatus: 'loading',
     } as never);
     renderWithRouter(<AccountListSection {...defaultProps} />);
@@ -261,5 +265,20 @@ describe('AccountListSection — export waits for the list it would export', () 
 
     expect(buildExportSpy).not.toHaveBeenCalled();
     expect(vi.mocked(downloadBlob)).not.toHaveBeenCalled();
+  });
+
+  // Before the counts are read no list is open, and `null` indices would export everyone.
+  it('should not export before it is known which list is open', () => {
+    mockCounts('loading');
+    mockUseAccountFiltering.mockReturnValue({
+      ...createFilteringMock(),
+      filteredIndices: null,
+    } as never);
+    renderWithRouter(<AccountListSection {...defaultProps} />);
+
+    expect(screen.getByRole('button', { name: triggerLabel })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
   });
 });

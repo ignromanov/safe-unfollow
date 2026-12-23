@@ -2,11 +2,9 @@ import type { BadgeKey } from '@/core/types';
 import { analytics } from '@/lib/analytics';
 import { IndexedDBFilterEngine } from '@/lib/filtering/IndexedDBFilterEngine';
 import { combinationOf, resultKeyOf } from '@/lib/stats/filter-session';
-import { useAppStore } from '@/lib/store';
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDebounce } from 'use-debounce';
 
-import { useBadgeCounts } from './useBadgeCounts';
 import { useFilterWorker } from './useFilterWorker';
 
 export type { CountsStatus } from './useBadgeCounts';
@@ -36,10 +34,12 @@ export const ENGINE_READY_DEADLINE_MS = 20_000;
 export interface UseAccountFilteringOptions {
   fileHash: string | null;
   accountCount: number;
+  /** The selection to filter by. Its identity decides when filtering runs again. */
+  filters: Set<BadgeKey>;
 }
 
 export function useAccountFiltering(options: UseAccountFilteringOptions) {
-  const { fileHash, accountCount: totalCount } = options;
+  const { fileHash, accountCount: totalCount, filters } = options;
 
   const [query, setQuery] = useState('');
   // null = "show all" (no filters active, no search query) — avoids 8MB array for 1M accounts
@@ -52,10 +52,6 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
   // selections in one render. `isFiltering` cannot carry this: it lags
   // `setFilters` by a render and clears before the transition lands.
   const [result, setResult] = useState<{ key: string; failed: boolean } | null>(null);
-
-  // Get filters from store (shared across all data sources)
-  const filters = useAppStore(s => s.filters);
-  const setStoreFilters = useAppStore(s => s.setFilters);
 
   // Convert filters Set to stable sorted array for comparison
   // We only recreate when size changes or content changes
@@ -325,11 +321,8 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
     filtersArray,
   ]);
 
-  const { filterCounts, countsStatus, retryCounts } = useBadgeCounts(fileHash);
-
-  // Per-option counts against the live selection, alongside the all-time counts
-  // above. Both are returned: filterCounts still feeds the stat cards, which are
-  // not part of a selection.
+  // Per-option counts against the live selection. The all-time counts, which are not
+  // part of a selection, come from `useBadgeCounts`.
   //
   // `null` is the "no count" state and is not the same as `{}` — an empty map
   // reads downstream as "every badge yields zero", which is a legitimate value
@@ -370,25 +363,11 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
       cancelled = true;
     };
     // `filtersArray` and not `filtersKey`: the body reads the array, and the
-    // two change together — it is memoized on the store's `filters` Set, which
-    // Zustand replaces only when the selection actually changes. Listing both
+    // two change together — it is memoized on the `filters` Set, which the
+    // caller replaces only when the selection actually changes. Listing both
     // was copied from the effect above, where the same pair is equally
     // redundant; that one is left alone as pre-existing.
   }, [fileHash, totalCount, filtersArray, isWorkerReady, isFallbackReady, workerCandidateCounts]);
-
-  const clearFilters = useCallback(() => {
-    // Cancel any pending filter requests
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-      abortControllerRef.current = null;
-    }
-
-    setQuery('');
-    setStoreFilters(new Set());
-    setFilteredIndices(null);
-    setIsFiltering(false);
-    isFilteringRef.current = false;
-  }, [setStoreFilters]);
 
   // Cleanup effect to properly unmount
   useEffect(() => {
@@ -429,20 +408,14 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
     query,
     setQuery,
     filteredIndices,
-    filters,
-    setFilters: setStoreFilters,
-    filterCounts,
     candidateCounts,
     candidateCountsFor,
     resultKey: result?.key ?? null,
     resultFailed: result?.failed ?? false,
     isFiltering,
     processingTime,
-    clearFilters,
     totalCount,
     hasLoadedData: totalCount > 0,
-    countsStatus,
-    retryCounts,
     listStatus,
     retryEngines,
   };

@@ -5,8 +5,11 @@ import { AnalyticsEvents } from './constants';
 import { trackBeacon } from './core';
 import { enqueueEvent } from './queue';
 
-/** Where the invitation stands: beside the filters on desktop, after the list in one column. */
-export type CleanupInviteSurface = 'filters' | 'list_end';
+/**
+ * Where the invitation stands: beside the filters on desktop, after the list in one column,
+ * or above the list.
+ */
+export type CleanupInviteSurface = 'filters' | 'list_end' | 'list_header';
 
 export type CleanupSessionCounts = Record<CleanupMarkState | 'later', number> & {
   fromQueue: number;

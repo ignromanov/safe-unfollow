@@ -189,18 +189,20 @@ export function resetFilterSession(): void {
 export function recordArrival(
   arrived: readonly BadgeKey[],
   source: string | null,
-  via: Extract<FilterStepSource, 'url' | 'persisted' | 'none'>
+  via: Extract<FilterStepSource, 'url' | 'persisted' | 'default' | 'none'>
 ): void {
-  state.arrivedWith = arrived.length;
+  // A list we opened is not a filter the reader arrived with.
+  const own = via === 'default' ? 0 : arrived.length;
+  state.arrivedWith = own;
   state.arrivedFrom = source;
-  state.maxActive = Math.max(state.maxActive, arrived.length);
+  state.maxActive = Math.max(state.maxActive, own);
   beginStep({
     badge: '',
     action: 'arrival',
     source: via,
     combination: combinationOf(arrived),
   });
-  if (arrived.length > 0 || source !== null) touch();
+  if (own > 0 || source !== null) touch();
 }
 
 /**
@@ -247,9 +249,13 @@ export function recordToggle(
 /**
  * A step only. The summary predates this event and is read across the deploy,
  * so what it counts does not change: clear-all was never a toggle there.
+ *
+ * A choice of everyone (`list`, `search_empty`) can be the first thing a reader does
+ * on the list we opened, so it makes the session worth a row and releases step 0.
  */
-export function recordClearAll(): void {
-  beginStep({ badge: '', action: 'clear_all', source: 'none', combination: '' });
+export function recordClearAll(source: 'none' | 'list' | 'search_empty' = 'none'): void {
+  if (source !== 'none') touch();
+  beginStep({ badge: '', action: 'clear_all', source, combination: '' });
 }
 
 /**
