@@ -40,6 +40,17 @@ describe('feedback block (all locales)', () => {
     }
   });
 
+  // The survey offer has an end date and a cap. A translation that drops either
+  // promises more than the form gives.
+  it('states the end date and the answer cap, in every supported language', () => {
+    for (const language of SUPPORTED_LANGUAGES) {
+      const body = String((bundleFor(language).feedback as Record<string, unknown>)?.body);
+
+      expect(body, `${language} feedback.body states the cap`).toContain('100');
+      expect(body, `${language} feedback.body states the end date`).toContain('28');
+    }
+  });
+
   // Velum's condition 3: the disclosure names where the answer goes, before the
   // act, in every language — not just English. "Tally" is the one word that
   // cannot be translated away without losing the claim.
