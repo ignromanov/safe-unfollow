@@ -1,16 +1,15 @@
 ---
-layout: default
 title: "SafeUnfollow FAQ: Free Instagram Unfollow Tracker, No Login"
 description: 'Answers to common questions about SafeUnfollow, the Instagram unfollow tracker: how it works without login, why it''s free, and how your data stays private.'
-permalink: /faq/
-last_updated: 2026-12-20
+last_updated: 2026-12-22
+faq_schema: faq-schema/faq.json
 ---
-
-{% include faq-page-schema.html %}
 
 # FAQ
 
-## Privacy & Security
+Short answers about privacy, supported files, accuracy and what Pro adds. If an upload failed, [Troubleshooting](/docs/troubleshooting) lists the errors by the names the app shows.
+
+## Privacy & security
 
 ### Is it safe? Where do my data go?
 **Your Instagram export never leaves your browser.** [Is an unfollowers tracker safe?](/docs/is-it-safe) is the full answer — five facts you can check for yourself, the last of which needs no trust in us at all. What the rest of the site loads is answered on [the privacy page](/docs/privacy).
@@ -40,7 +39,7 @@ Instagram may split followers into multiple files (`followers_1.json`, `follower
 
 ### What file formats are supported?
 - **Input**: Instagram Data Download ZIP files (JSON or HTML)
-- **Output**: A free sample of the first 10 accounts in the format you choose, then Pro for the full list as a readable report, CSV or JSON. Pro is a one-time payment for 30 days or a year, with the price shown in your currency before you pay
+- **Output**: A free sample of the first 10 accounts in the format you choose, then Pro for the full list as a readable report, CSV or JSON. Pro is a one-time payment: $7.99 for 30 days or $19.99 for a year, shown in your currency at checkout
 
 ## Technical
 
@@ -63,9 +62,6 @@ SafeUnfollow is built for very large exports:
 - **Tested on a synthetic export of 1,000,000 accounts**: about 21 seconds from choosing the file to results, in desktop Chrome (November 2026). One desktop run; no phone has been tested at that size
 - **Filter speed**: stays interactive for any badge combination, even at 1M accounts
 - **Search speed**: near-instant with trigram/prefix indexes
-- **Storage**: ~5 MB for 1M accounts (design target, ~40x compression)
-- **Memory**: ~5 MB runtime usage (design target)
-
 ## Comparison
 
 ### Why is this better than paid services?
@@ -81,10 +77,11 @@ Instagram doesn't provide unfollow tracking features. SafeUnfollow fills that ga
 ## Troubleshooting
 
 ### The app shows "No data found" - what should I do?
-1. **The format is not the cause.** Both JSON and HTML exports have been read since August 2026 — upload the file you already have rather than requesting a new one.
-2. Request the export again: leave all information selected and set Date range to "All time"
-3. Verify the ZIP contains a `connections/followers_and_following/` folder, holding either `following.json` or `following.html`
-4. Try the "Load sample" button to test the app functionality
+The app calls this "No Follower Data Found" or "Incomplete Export": it opened your ZIP but did not find your follower lists.
+1. Upload the file you already have first: both JSON and HTML are read. If the app says it could not read an HTML export, request it again with Format set to JSON.
+2. If follower lists are missing, request the export again: leave all information selected and set Date range to "All time".
+3. Verify the ZIP contains a `connections/followers_and_following/` folder, holding either `following.json` or `following.html`.
+4. Open the [sample data](https://safeunfollow.app/sample) to check that the app works in your browser.
 
 ### My download is taking too long to process
 - Large archives (20k+ accounts) may take 5-10 seconds to process
@@ -98,7 +95,7 @@ This is normal and expected:
 - Some accounts may have been deleted or made private since the export
 - The app shows the state at the time of your data export
 
-## Development & Support
+## Development & support
 
 ### How to contribute or report a bug?
 - **Issues**: [GitHub Issues](https://github.com/ignromanov/safe-unfollow/issues)
@@ -117,11 +114,11 @@ welcome.
 
 ### Is there a roadmap for new features?
 Yes! See [Project Roadmap](/docs/roadmap) for upcoming features. Already live:
-- ✅ **PWA support** — install as an app from the browser menu
-- ✅ **10 languages** — including Arabic with RTL support
-- ✅ **3-way theme** — light/dark/system
+- **PWA support** — install as an app from the browser menu
+- **10 languages** — including Arabic with RTL support
+- **3-way theme** — light/dark/system
 
-## Advanced Usage
+## Advanced usage
 
 ### Can I compare data from different time periods?
 Currently, the app analyzes one export at a time. Historical tracking with multiple data imports is planned; see the [roadmap](/docs/roadmap).
@@ -130,21 +127,21 @@ Currently, the app analyzes one export at a time. Historical tracking with multi
 SafeUnfollow's results match your Instagram data export exactly. The app shows the exact state of your followers/following at the time you downloaded the data.
 
 ### Can I export my results?
-Yes. Export ships today: choose a format and download the first 10 accounts free, or get the full list with Pro, a one-time payment for 30 days or a year that never renews. The paid export comes as CSV, JSON, or an HTML report you can open in a browser and print to PDF.
+Yes. Export ships today: choose a format and download the first 10 accounts free, or get the full list with Pro, a one-time payment that never renews: $7.99 for 30 days or $19.99 for a year. The paid export comes as CSV, JSON, or an HTML report you can open in a browser and print to PDF.
 
 ### Does the app work with private accounts?
 Yes, the app works with any Instagram account type (public, private, business). It only processes the follower/following data from your export.
 
-## Technical Questions
+## Technical questions
 
 ### Why does the app need JavaScript?
-The app processes your Instagram data entirely in your browser using JavaScript. This ensures your data never leaves your device and provides the best privacy protection.
+The app reads your Instagram export in your browser, and it needs JavaScript to do that. Your Instagram export never leaves your browser.
 
 ### What if Instagram changes their data format?
 The app is designed to handle various Instagram export formats. If Instagram changes their format, we'll update the app to support the new format.
 
 ### Is my data stored anywhere?
-Your Instagram data is stored locally in your browser's IndexedDB for fast access. It never leaves your device. You can clear data anytime by clearing browser data or uploading a new file.
+The accounts from your Instagram export are stored in your browser's IndexedDB for fast access. Your Instagram export never leaves your browser. You can clear data anytime by clearing browser data or uploading a new file.
 
 ### What languages are supported?
 The app is available in **10 languages**: English, Spanish, Russian, German, Portuguese, Turkish, Indonesian, Japanese, Arabic (with RTL support), and French. The app auto-detects your browser language.
@@ -152,7 +149,7 @@ The app is available in **10 languages**: English, Spanish, Russian, German, Por
 ### Can I install it as an app?
 **Yes!** The app is a PWA (Progressive Web App). Click "Install" in your browser to add it to your home screen.
 
-## Community & Support
+## Community & support
 
 ### How can I contribute to the project?
 - **Code contributions**: See [CONTRIBUTING.md](https://github.com/ignromanov/safe-unfollow/blob/main/CONTRIBUTING.md)

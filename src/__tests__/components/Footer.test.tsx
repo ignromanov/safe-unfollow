@@ -79,14 +79,18 @@ describe('Footer', () => {
     expect(contactLink).toHaveAttribute('href', 'mailto:hello@safeunfollow.app');
   });
 
-  it('should render Docs link', () => {
-    renderWithRouter(<Footer />);
+  it('opens the docs in the same tab, at their one English address', () => {
+    prefix.value = '/es';
+    renderWithRouter(<Footer />, { initialEntries: ['/es/upload'] });
 
-    const docsLink = screen.getByText(commonEN.footer.docs);
-    expect(docsLink).toBeInTheDocument();
-    expect(docsLink).toHaveAttribute('href', 'https://safeunfollow.app/docs');
-    expect(docsLink).toHaveAttribute('target', '_blank');
-    expect(docsLink).toHaveAttribute('rel', 'noopener noreferrer');
+    for (const [text, href] of [
+      [commonEN.footer.docs, '/docs'],
+      [commonEN.footer.troubleshooting, '/docs/troubleshooting'],
+      [commonEN.footer.accessibility, '/docs/accessibility'],
+    ] as const) {
+      expect(screen.getByText(text)).toHaveAttribute('href', href);
+      expect(screen.getByText(text)).not.toHaveAttribute('target');
+    }
   });
 
   it('should call analytics on Docs click', () => {

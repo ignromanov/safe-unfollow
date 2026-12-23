@@ -140,8 +140,7 @@
     <!-- Pro flag (v1.8 task 08). Runs before the GA4 / Funding Choices bootstrap below and applies
          the entitlement rule of isProActive() in src/lib/export/unlock.ts to the stored license:
          a Pro owner gets html.su-pro and window.__suPro, and then no GA4, CMP or AdSense loads.
-         docs/_layouts/default.html carries a byte-identical copy; src/__tests__/pro-head-flag.test.ts
-         runs both copies against isProActive() on the same records. -->
+         src/__tests__/pro-head-flag.test.ts runs this script and isProActive() on the same records. -->
     <script id="su-pro-flag">
       (function () {
         try {
@@ -345,7 +344,6 @@
 
     <!-- Twitter (replaced by SSG for each language) -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://safeunfollow.app/" />
     <meta name="twitter:title" content="Instagram Unfollowers — Free ZIP Upload, No Login" />
     <meta
       name="twitter:description"

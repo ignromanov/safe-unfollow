@@ -4,12 +4,16 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { docsPaths } from '../../../scripts/docs-paths';
-import { headingId, markdownPlugin, renderMarkdown } from '../../../vite/markdown';
+import { MARKDOWN_ARTICLES } from '../../content/articles';
+import { CONTENTS_LEVEL, headingId, markdownPlugin, renderMarkdown } from '../../../vite/markdown';
 import liveHeadingIds from './fixtures/docs-heading-ids.json';
 
 const DOCS_DIR = resolve(__dirname, '../../../docs');
 
-/** The heading ids production served on 2026-12-22, by page. Published links point at them. */
+/**
+ * The heading ids production served on 2026-12-22, by page. Published links point at them. The
+ * closing "Try it" sections of the comparison pages are left out: the end card replaced them.
+ */
 const LIVE: Record<string, string[]> = liveHeadingIds;
 
 function sourceOf(path: string): string {
@@ -51,7 +55,7 @@ describe('markdown articles', () => {
     expect(attributes.last_updated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
-  it('renders the tech-spec tables that Jekyll published as raw text', () => {
+  it('renders the tech-spec tables as tables', () => {
     const doc = parse(render('/docs/tech-spec').html);
     const headers = Array.from(
       doc.querySelectorAll('table'),
@@ -61,25 +65,60 @@ describe('markdown articles', () => {
     expect(doc.body.textContent).not.toMatch(/\|\s*[-—–]{2,}/);
   });
 
+  it('lets a wide table and a code block scroll by keyboard', () => {
+    const doc = parse(
+      renderMarkdown(page('| A |\n|---|\n| b |\n\n```json\n{}\n```\n'), 'a.md').html
+    );
+    expect(doc.querySelector('.table-scroll[tabindex="0"] > table td')?.textContent).toBe('b');
+    expect(doc.querySelector('pre[tabindex="0"] > code')?.textContent).toBe('{}\n');
+  });
+
   it('carries image attributes through', () => {
     const img = parse(render('/docs/user-guide').html).querySelector('img')!;
     expect(img.getAttribute('width')).toBe('1024');
     expect(img.getAttribute('loading')).toBe('lazy');
   });
 
-  it('turns the FAQ include into an attribute', () => {
-    expect(render('/docs/faq').attributes.faq_schema).toBe('faq-page-schema');
-    expect(render('/docs/is-it-safe').attributes.faq_schema).toBe('faq-schema');
-    expect(render('/docs').attributes.faq_schema).toBeUndefined();
+  describe('contents of a long page', () => {
+    const contents = (path: string) =>
+      Array.from(parse(render(path).html).querySelectorAll('.docs-contents a'), a => ({
+        id: decodeURIComponent(a.getAttribute('href')!.slice(1)),
+        text: a.textContent,
+      }));
+
+    it.each(Object.keys(CONTENTS_LEVEL))('%s lists its headings by the text they show', file => {
+      const path = `/docs/${file.replace(/\.md$/, '')}`;
+      expect(MARKDOWN_ARTICLES.map(article => article.source)).toContain(file);
+      const doc = parse(render(path).html);
+      const headings = Array.from(doc.querySelectorAll(`h${CONTENTS_LEVEL[file]}`), h => ({
+        id: h.id,
+        text: h.textContent,
+      }));
+      expect(headings.length).toBeGreaterThanOrEqual(8);
+      expect(contents(path)).toEqual(headings);
+    });
+
+    it('sits between the opening and the first section, closed', () => {
+      const doc = parse(render('/docs/instagram-export').html);
+      const nav = doc.querySelector('nav.docs-contents')!;
+      expect(nav.nextElementSibling).toBe(doc.querySelector('h2'));
+      expect(nav.querySelector('details')!.open).toBe(false);
+    });
+
+    it('leaves a short page without one', () => {
+      expect(contents('/docs/is-it-safe')).toEqual([]);
+    });
   });
 
-  it('refuses Liquid it does not know, and a file with no front matter', () => {
-    expect(() => renderMarkdown(page('{% include other.html %}'), 'a.md')).toThrow(/Liquid/);
-    expect(() => renderMarkdown(page('{{ site.url }}'), 'a.md')).toThrow(/Liquid/);
+  it('refuses template syntax, and a file with no front matter', () => {
+    expect(() => renderMarkdown(page('{% include other.html %}'), 'a.md')).toThrow(
+      /template syntax/
+    );
+    expect(() => renderMarkdown(page('{{ site.url }}'), 'a.md')).toThrow(/template syntax/);
     expect(() => renderMarkdown('# Hello', 'a.md')).toThrow(/front matter/);
   });
 
-  it('numbers a repeated heading the way kramdown does', () => {
+  it('numbers a repeated heading with a suffix', () => {
     const { html } = renderMarkdown(page('## Same\n\n## Same\n'), 'a.md');
     expect(Array.from(parse(html).querySelectorAll('h2'), h => h.id)).toEqual(['same', 'same-1']);
   });

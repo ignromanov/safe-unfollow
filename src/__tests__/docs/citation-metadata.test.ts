@@ -362,7 +362,7 @@ describe('.zenodo.json agrees with CITATION.cff', () => {
     // here would drift from the canonical node, so the site must not restate the iD.
     for (const a of authors) {
       expect(read('src/components/OrganizationSchema.tsx')).not.toContain(a.orcid);
-      expect(read('docs/_config.yml')).not.toContain(a.orcid);
+      expect(read('src/config/entity.ts')).not.toContain(a.orcid);
     }
   });
 

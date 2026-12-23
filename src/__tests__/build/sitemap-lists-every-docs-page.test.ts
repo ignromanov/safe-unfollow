@@ -8,14 +8,8 @@ import { describeDist } from '../utils/dist-gate';
 
 /**
  * `sitemap.xml` is the only thing that tells a crawler a `/docs/*` page exists, and until GH#187
- * nothing asserted that it lists any of them. The docs are built separately (`npm run build:all`:
- * `npm run build && cd docs && jekyll build`), so the generator cannot discover them by scanning
- * `dist/` and has to add them from a list — which is now derived from the sources rather than
- * typed out. This is the artefact-level half: that the derived list actually reaches the file.
- *
- * Why both this and `docs-paths.test.ts`: that suite proves the derivation is right, and it would
- * still pass if someone deleted the loop in `generate-sitemap.ts` that emits these entries. Only
- * the generated file proves both halves ran.
+ * nothing asserted that it lists any of them. The generator finds them by scanning `dist/`, so a
+ * page that was not prerendered would be missing here without any other sign.
  *
  * The comparison is an equality, not a subset, so it fails in both directions — a page missing
  * from the sitemap, and a `/docs/*` URL in the sitemap that no source declares (a deleted page

@@ -212,7 +212,8 @@ describeDist('built font assets resolve', built, () => {
     const verdict = new Map<number, boolean>();
     for (const page of html) {
       const text = readFileSync(join(dist, page), 'utf8')
-        .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g, ' ')
+        // `pre` and `code` are set in the system monospace stack, not in the body font.
+        .replace(/<(script|style|pre|code)\b[^>]*>[\s\S]*?<\/\1>/g, ' ')
         .replace(/<[^>]+>/g, ' ')
         .replace(/&[a-z]+;|&#\d+;/g, ' ');
       for (const ch of text.replace(/\s/g, '')) {

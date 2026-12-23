@@ -1,16 +1,14 @@
 ---
-layout: default
 title: 'SafeUnfollow vs Followers App: Login vs the Export File'
-description: '"Followers App" names several products, so this page states no prices. It compares the data paths: an app that watches your account, or a file you download.'
-permalink: /compare/vs-followers-app/
-last_updated: 2026-12-01
+description: '"Followers App" names several products, so we state none of their prices. We compare data paths: an app that watches your account, or a file you download.'
+last_updated: 2026-12-22
 ---
 
 # SafeUnfollow vs Followers App
 
 **A note on the name.** "Followers App" is used by several different products on iOS and Android, and they do not share prices, limits or data practices. We cannot tell which one you mean, so this page states none of those figures for it. What it can compare is the part that does not vary: **how a tracker gets your data**, because that choice decides everything else.
 
-## The Two Ways A Tracker Can Work
+## The two ways a tracker can work
 
 There are only two, and they have different consequences.
 
@@ -20,7 +18,7 @@ There are only two, and they have different consequences.
 
 SafeUnfollow is the second kind. If real-time alerts are what you actually want, the first kind is the right choice and we are not it.
 
-## What SafeUnfollow Is
+## What SafeUnfollow is
 
 | | **SafeUnfollow** |
 |---|---|
@@ -28,15 +26,15 @@ SafeUnfollow is the second kind. If real-time alerts are what you actually want,
 | **Instagram login** | Not required |
 | **Where the analysis runs** | In your browser — the export is parsed, stored and filtered on your device |
 | **Free** | The whole analysis — every badge, every filter, the complete list, at any account size |
-| **Paid** | Pro, a one-time pass for 30 days or a year that unlocks downloading your list as a file and never renews; price shown in your currency, with a free sample of the first rows before you pay |
+| **Paid** | Pro, a one-time pass that unlocks downloading your list as a file: $7.99 for 30 days or $19.99 for a year, shown in your currency at checkout. It never renews, and a free sample of the first rows comes first |
 | **Account size limit** | 1M+ by design — unit-tested at 1,000,000 accounts |
 | **Real-time alerts** | No |
 | **Platform** | Any browser, desktop or mobile; installable as a PWA |
 | **Source code** | Published under the AGPL-3.0 license |
 
-The site itself is not silent on the network — it loads anonymous page analytics, and the upload and results pages carry ads. [What the rest of the site loads is set out on the privacy page](/docs/privacy). The export is the part that stays on your device.
+The site itself is not silent on the network — it runs analytics, and the home, upload and results pages carry ads. [What the rest of the site loads is set out on the privacy page](/docs/privacy). The export is the part that stays on your device.
 
-## Choosing Between Them
+## Choosing between them
 
 | If you want | Choose |
 |---|---|
@@ -46,20 +44,14 @@ The site itself is not silent on the network — it loads anonymous page analyti
 | To download the result as a file | SafeUnfollow — one-time Pro pass, free sample first |
 | To read the code that touches your data | SafeUnfollow — [AGPL-3.0-licensed on GitHub](https://github.com/ignromanov/safe-unfollow) |
 
-## Check Any Of Them Yourself
+## Check any of them yourself
 
 Rather than take our word about any app, including ours: [how to check any unfollowers tracker in two minutes](/docs/is-it-safe). The last of the five questions needs no trust in anybody — open your browser's network panel, load your file, and watch whether your archive appears in any request.
 
-## Common Questions
+## Common questions
 
 **Is there an Instagram unfollow tracker that does not need my password?**
 Yes. SafeUnfollow reads Instagram's official data export, so there is no login step and nothing to revoke afterwards.
 
 **Do I need to install an app?**
 No. It runs in any browser and can be installed as a PWA if you want an icon. There is no browser extension, and nothing runs inside your Instagram session.
-
-## Try It
-
-**[Upload your export](https://safeunfollow.app/upload)** — the analysis runs in your browser and the file stays on your device.
-
-Not ready? **[Try it with sample data](https://safeunfollow.app/sample)** — nothing to upload. Or **[get your export first](https://safeunfollow.app/upload?guide=1)** — step-by-step.

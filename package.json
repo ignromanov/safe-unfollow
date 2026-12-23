@@ -30,7 +30,7 @@
     "build": "tsc -b && vite-react-ssg build && npm run generate:sitemap",
     "generate:sitemap": "tsx scripts/generate-sitemap.ts",
     "build:spa": "tsc -b && vite build",
-    "build:all": "npm run build && cd docs && bundle install && bundle exec jekyll build -d ../dist/docs",
+    "build:all": "npm run build",
     "test": "vitest run --reporter=verbose",
     "test:ui": "vitest --ui",
     "test:watch": "vitest --watch",
@@ -56,7 +56,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "code:check": "npm run lint:strict && npm run type-check",
-    "perf:budget": "node scripts/assert-entry-budget.mjs 364400",
+    "perf:budget": "node scripts/assert-entry-budget.mjs 367500",
     "prepare": "husky"
   },
   "lint-staged": {

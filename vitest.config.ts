@@ -6,6 +6,7 @@ import { defineConfig } from "vitest/config";
 
 import pkg from "./package.json";
 import { citationReleaseDate } from "./vite/build-env";
+import { markdownPlugin } from "./vite/markdown";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -25,7 +26,7 @@ export default defineConfig({
       citationReleaseDate(readFileSync(path.join(__dirname, "CITATION.cff"), "utf-8"))
     ),
   },
-  plugins: [react()],
+  plugins: [markdownPlugin(), react()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),

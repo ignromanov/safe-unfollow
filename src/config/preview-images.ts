@@ -12,8 +12,8 @@
  * `src/__tests__/assets/preview-image-pins.test.ts`. That test goes red when either one is
  * changed without the other.
  *
- * `index.html` and `docs/_layouts/default.html` cannot import this file and repeat the card
- * path; `preview-image-pins.test.ts` and `docs/serp-presentation.test.ts` keep them equal.
+ * `index.html` cannot import this file and repeats the card path; `preview-image-pins.test.ts`
+ * keeps them equal.
  */
 
 /** Social card: Facebook, WhatsApp, Telegram, X, LinkedIn, Slack, Discord. Text is allowed. */

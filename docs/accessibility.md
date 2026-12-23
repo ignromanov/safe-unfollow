@@ -1,77 +1,74 @@
 ---
-layout: default
 title: "Accessibility: Screen Reader, Keyboard and RTL Support"
-description: 'Accessibility in the unfollow tracker: full keyboard navigation, screen reader support, RTL languages, WCAG 2.1 AA, and high contrast mode.'
-permalink: /accessibility/
-last_updated: 2026-03-05
+description: 'Accessibility in the unfollow tracker: keyboard navigation, screen reader support, right-to-left Arabic, light and dark themes, and a WCAG 2.1 AA goal.'
+last_updated: 2026-12-22
 ---
 
 # Accessibility Guide
 
-## Our Accessibility Commitment
+## Our accessibility commitment
 
-SafeUnfollow is designed to be accessible to all users, including those with disabilities. We follow WCAG 2.1 AA guidelines and implement best practices for inclusive design.
+SafeUnfollow is designed to be accessible to all users, including those with disabilities. We aim for WCAG 2.1 AA, and automated tests check text contrast against it.
 
-## Supported Accessibility Features
+## Supported accessibility features
 
-### Keyboard Navigation
+### Keyboard navigation
 - **Tab navigation**: Use Tab to move through interactive elements
 - **Enter/Space**: Activate buttons and links
 - **Arrow keys**: Navigate through lists and menus
 - **Escape**: Close modals and clear search
 - **Focus indicators**: Clear visual focus indicators on all interactive elements
 
-### Screen Reader Support
-- **ARIA labels**: All interactive elements have descriptive labels
+### Screen reader support
+- **ARIA labels**: Buttons, filters and inputs carry descriptive labels
 - **Semantic HTML**: Proper heading structure and landmarks
 - **Alt text**: Descriptive text for all images and icons
 - **Live regions**: Dynamic content updates are announced
 - **Role attributes**: Clear roles for custom components
 
-### Visual Accessibility
-- **High contrast**: Support for high contrast themes
+### Visual accessibility
+- **Themes**: Light and dark, with text contrast checked by automated tests
 - **Color independence**: Information not conveyed by color alone
 - **Scalable text**: Text scales with browser zoom settings
 - **Focus indicators**: Clear visual focus indicators
 - **Responsive design**: Works on all screen sizes
 
-### Motor Accessibility
-- **Large click targets**: Buttons and links are at least 44px
+### Motor accessibility
+- **Large touch targets**: Main controls are at least 44px on phones
 - **Drag & drop alternatives**: File input button as alternative
-- **Keyboard shortcuts**: Common actions available via keyboard
 - **No time limits**: No time-based interactions that can't be extended
 
-## How to Use Accessibility Features
+## How to use accessibility features
 
-### Keyboard Navigation
+### Keyboard navigation
 1. **Navigate the interface**: Use Tab to move through elements
 2. **Activate buttons**: Press Enter or Space on focused buttons
 3. **Open profiles**: Press Enter on account cards to open Instagram
 4. **Use filters**: Tab to filter buttons and press Enter to toggle
 5. **Search**: Tab to search box and type to search
 
-### Screen Reader Usage
+### Screen reader usage
 1. **Navigate by headings**: Use screen reader heading navigation
 2. **Listen to labels**: All buttons and inputs have descriptive labels
 3. **Check live regions**: Dynamic updates are announced automatically
 4. **Use landmarks**: Navigate by main, navigation, and content landmarks
 
-### Visual Adjustments
+### Visual adjustments
 1. **Zoom the page**: Use Ctrl/Cmd + Plus to zoom in
 2. **High contrast mode**: Enable in your operating system
 3. **Dark mode**: Toggle dark theme for better contrast
 4. **Font size**: Adjust browser font size settings
 
-## Browser-Specific Accessibility
+## Browser-specific accessibility
 
 ### Chrome
 - **ChromeVox**: Built-in screen reader support
-- **High contrast**: Enable in Settings → Appearance
+- **High contrast**: Enable in Settings > Appearance
 - **Zoom**: Ctrl + Plus/Minus or Ctrl + Mouse wheel
 
 ### Firefox
 - **NVDA/JAWS**: Full screen reader compatibility
-- **High contrast**: Enable in Settings → General
+- **High contrast**: Enable in Settings > General
 - **Zoom**: Ctrl + Plus/Minus or Ctrl + Mouse wheel
 
 ### Safari
@@ -81,68 +78,68 @@ SafeUnfollow is designed to be accessible to all users, including those with dis
 
 ### Edge
 - **Narrator**: Built-in screen reader support
-- **High contrast**: Enable in Settings → Ease of Access
+- **High contrast**: Enable in Settings > Ease of Access
 - **Zoom**: Ctrl + Plus/Minus or Ctrl + Mouse wheel
 
-## Testing Accessibility
+## Testing accessibility
 
-### Automated Testing
+### Automated testing
 - **axe-core**: Automated accessibility testing
 - **Lighthouse**: Accessibility audit in Chrome DevTools
 - **WAVE**: Web accessibility evaluation tool
 
-### Manual Testing
+### Manual testing
 - **Keyboard only**: Test all functionality with keyboard only
 - **Screen reader**: Test with actual screen readers
 - **High contrast**: Test in high contrast mode
 - **Zoom**: Test at 200% zoom level
 
-## Known Limitations
+## Known limitations
 
-### Current Limitations
+### Current limitations
 - **Complex interactions**: Some advanced filtering may be challenging for screen readers
 - **Large datasets**: Very large follower lists may impact performance
 - **Mobile accessibility**: Some features work better on desktop
 
-### Planned Improvements
+### Planned improvements
 - **Better screen reader support**: Enhanced ARIA labels and descriptions
 - **Keyboard shortcuts**: More keyboard shortcuts for power users
 - **Mobile accessibility**: Improved mobile screen reader support
 - **Voice control**: Support for voice navigation
 
-## Reporting Accessibility Issues
+## Reporting accessibility issues
 
-### How to Report
+### How to report
 - **GitHub Issues**: [Report accessibility issues](https://github.com/ignromanov/safe-unfollow/issues)
 - **Label**: Use the "accessibility" label when reporting
 - **Details**: Include your browser, screen reader, and specific issue
 
-### What to Include
+### What to include
 - **Browser and version**: Which browser you're using
 - **Screen reader**: If using a screen reader, which one
 - **Steps to reproduce**: How to reproduce the issue
 - **Expected behavior**: What should happen
 - **Actual behavior**: What actually happens
 
-## Accessibility Resources
+## Accessibility resources
 
-### For Users
+### For users
 - [WebAIM Screen Reader Testing](https://webaim.org/articles/screenreader_testing/)
 - [Chrome Accessibility Features](https://support.google.com/chrome/answer/7031754)
 - [Firefox Accessibility Features](https://support.mozilla.org/en-US/kb/accessibility-features-firefox)
 
-### For Developers
+### For developers
 - [WCAG 2.1 Guidelines](https://www.w3.org/WAI/WCAG21/quickref/)
 - [ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/)
 - [WebAIM Resources](https://webaim.org/resources/)
 
-## Contact & Support
+## Contact & support
 
-### Accessibility Questions
+### Accessibility questions
 - **GitHub Issues**: [Ask accessibility questions](https://github.com/ignromanov/safe-unfollow/issues)
 - **Discussions**: [Community discussions](https://github.com/ignromanov/safe-unfollow/discussions)
 
-### Accessibility Testing
+### Accessibility testing
 We welcome feedback from users with disabilities. If you encounter accessibility barriers, please report them so we can improve the experience for everyone.
 
 ---

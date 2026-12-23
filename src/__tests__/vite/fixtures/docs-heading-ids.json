@@ -51,8 +51,7 @@
     "the-export-stays-in-your-browser",
     "built-for-large-accounts",
     "you-can-read-the-code",
-    "detailed-comparisons",
-    "ready-to-try"
+    "detailed-comparisons"
   ],
   "/docs/compare/vs-followers-app": [
     "safeunfollow-vs-followers-app",
@@ -60,8 +59,7 @@
     "what-safeunfollow-is",
     "choosing-between-them",
     "check-any-of-them-yourself",
-    "common-questions",
-    "try-it"
+    "common-questions"
   ],
   "/docs/compare/vs-followsback": [
     "safeunfollow-vs-followsbackcom",
@@ -73,15 +71,13 @@
     "where-followsback-is-the-better-choice",
     "where-safeunfollow-is-the-better-choice",
     "switching-takes-no-migration",
-    "common-questions",
-    "try-it"
+    "common-questions"
   ],
   "/docs/compare/vs-unfollowgram": [
     "safeunfollow-vs-unfollowgram",
     "what-safeunfollow-does-instead",
     "why-we-do-not-rate-other-trackers-here",
-    "common-questions",
-    "try-it"
+    "common-questions"
   ],
   "/docs/faq": [
     "faq",

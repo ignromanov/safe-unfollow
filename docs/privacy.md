@@ -1,9 +1,7 @@
 ---
-layout: default
-title: "Privacy Policy — Your Data Never Leaves Your Device"
+title: "Privacy: Your Instagram Export Never Leaves Your Browser"
 description: 'Where to read the SafeUnfollow privacy policy, and the short version — your Instagram export is processed in your browser and never uploaded.'
-permalink: /privacy/
-last_updated: 2026-12-15
+last_updated: 2026-12-22
 ---
 
 # Privacy Policy
@@ -26,7 +24,7 @@ handful of third parties, and the canonical policy names what each one receives:
 | Who | What they get | Where |
 |-----|---------------|-------|
 | Cloudflare | standard web server logs (IP, timestamp, requested URL) for the site and for our analytics server; nightly backups of the analytics database, deleted after 30 days | every page |
-| Umami | page views, product events, and your export's size: the file, the accounts in it and in each list. No usernames, never the export itself. Runs on our own server; location is stored as country only, records are kept 25 months | every page |
+| Umami | page views, product events, and your export's size: the file, the accounts in it and in each list. No usernames, never the export itself. Runs on our own server; location is stored as country only, records are kept 25 months | every page, this documentation included |
 | OVHcloud (Canada) | the disk our analytics server runs on — the Umami database lives there | every page |
 | Google Analytics 4 | page views, referral source, coarse location and `_ga` cookies (consent-gated in EEA/UK/CH; Google Signals off; cleared by "Don't Track Me"). Never receives anything from your export | every page; none with Pro |
 | Google AdSense | ad requests and advertising cookies, subject to your consent choice | the units we place are on `/`, `/upload` and `/results`; Google's own automatic placements can appear on any screen once its script has started; none with Pro |

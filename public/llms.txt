@@ -18,7 +18,7 @@
 ## What it costs
 
 - The analysis is free in full: every badge, every filter, every account, at any export size.
-- The full export (report, CSV or JSON) takes Pro: a one-time payment for 30 days or a year that never renews. A free sample of the first 10 accounts comes first.
+- The full export (report, CSV or JSON) takes Pro: a one-time payment, $7.99 for 30 days or $19.99 for a year (US dollars), that never renews. A free sample of the first 10 accounts comes first.
 - Some pages on safeunfollow.app show Google ads, and the site runs analytics (a self-hosted Umami and Google Analytics). The privacy policy names each one. Our code never passes your export to any of them.
 
 ## Documentation

@@ -1,5 +1,6 @@
-import { ArrowRight, User } from 'lucide-react';
+import { User } from 'lucide-react';
 import { PrefixedLink } from '@/components/PrefixedLink';
+import { CtaLink, UploadCard } from '@/components/UploadCta';
 import { BADGE_STYLES } from '@/constants/badge-styles';
 import { INTENT_PAGES } from '@/config/intent-pages';
 import type { IntentPageConfig, IntentSlug } from '@/config/intent-pages';
@@ -10,17 +11,6 @@ import { ORGANIZATION_ID, SOFTWARE_ID, WEBSITE_ID } from '@/config/entity';
 interface IntentPageProps {
   page: IntentPageConfig & { slug: IntentSlug };
 }
-
-/**
- * The house primary button, lifted from Hero.tsx rather than re-invented at a smaller size.
- *
- * `w-full sm:w-auto` is the same mobile rule the hero follows and matters more here: 85% of
- * traffic is a phone, and an inline-flex button at this label length wraps against the viewport
- * edge. --primary-foreground on --primary measures 5.00:1 light and 6.15:1 dark, so the button's
- * own label is the one thing on this page that is comfortably above AA.
- */
-const CTA_CLASS =
-  'cursor-pointer w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-8 md:px-10 py-4 text-base md:text-lg font-bold text-primary-foreground shadow-2xl shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all';
 
 /** Reading measure. 768px of 16px text is ~95 characters a line; 40rem is ~73. */
 const PROSE = 'max-w-[40rem]';
@@ -180,10 +170,7 @@ export function Component({ page }: IntentPageProps) {
       </section>
 
       <div className="mt-8 flex flex-col items-start gap-3">
-        <PrefixedLink to={ctaHref(page)} cta={page.slug} className={CTA_CLASS}>
-          {content.ctaLabel}
-          <ArrowRight size={20} aria-hidden="true" className="rtl:rotate-180" />
-        </PrefixedLink>
+        <CtaLink to={ctaHref(page)} cta={page.slug} label={content.ctaLabel} />
         {/* Restated at the point of the click because that is where the objection is, not where
             the paragraph is. "Free" and "nothing to install" are here because they are the
             modifiers the queries carry ("… online free", "… without app" — GSC, 2026-09-07
@@ -211,20 +198,7 @@ export function Component({ page }: IntentPageProps) {
           on the slug, so a second marked anchor would add clicks to this page's series with
           nothing to say which position produced them. Splitting the two positions needs its own
           value, which is a measurement decision rather than a layout one. */}
-      <div className="mt-14 rounded-4xl border border-border bg-card px-6 py-7 flex flex-wrap items-center justify-between gap-5">
-        <div className="flex flex-col gap-1 max-w-sm">
-          <span className="font-display text-xl font-extrabold tracking-tight">
-            Ready to read your own list?
-          </span>
-          <span className="text-sm text-muted-foreground">
-            Drop in the ZIP Instagram sent you. Your file never leaves your browser.
-          </span>
-        </div>
-        <PrefixedLink to={ctaHref(page)} className={CTA_CLASS}>
-          {content.ctaLabel}
-          <ArrowRight size={20} aria-hidden="true" className="rtl:rotate-180" />
-        </PrefixedLink>
-      </div>
+      <UploadCard to={ctaHref(page)} label={content.ctaLabel} />
 
       <nav aria-labelledby="other-questions-heading" className="mt-16 border-t border-border pt-8">
         <h2 id="other-questions-heading" className="font-display text-xl font-bold mb-4">
@@ -251,6 +225,15 @@ export function Component({ page }: IntentPageProps) {
             </li>
           ))}
         </ul>
+        <p className="mt-6 leading-relaxed text-muted-foreground">
+          Before you upload anything:{' '}
+          <PrefixedLink
+            to="/docs/is-it-safe"
+            className="font-semibold text-foreground underline decoration-primary/50 underline-offset-4 hover:decoration-primary"
+          >
+            Is an unfollowers tracker safe?
+          </PrefixedLink>
+        </p>
       </nav>
     </div>
   );

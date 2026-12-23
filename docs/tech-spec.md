@@ -1,21 +1,19 @@
 ---
-layout: default
 title: "How SafeUnfollow Works: Unfollow Tracker Architecture"
 description: 'How the tracker works: 100% local processing, IndexedDB columnar storage, BitSet filtering, and how it is built to hold 1M+ accounts.'
-permalink: /tech-spec/
-last_updated: 2026-12-01
+last_updated: 2026-12-22
 ---
 
 # Technical Specification
 
 **Version:** 1.9.3
 
-## 1. Project Overview
+## 1. Project overview
 
 ### Goal
 A privacy-focused, local web application that analyzes Instagram Data Download (ZIP) files to provide insights into follower relationships without requiring Instagram authentication or sending data to external servers.
 
-### Core Features
+### Core features
 - **Unfollow tracking**: Identify users you follow who don't follow back
 - **Follower analysis**: Find users who follow you but you don't follow back
 - **Smart badges**: Categorize accounts (mutuals, close friends, restricted, etc.)
@@ -23,7 +21,7 @@ A privacy-focused, local web application that analyzes Instagram Data Download (
 - **Advanced filtering**: BitSet-based filtering designed to stay interactive for any badge combination
 - **Direct profile links**: Click to open Instagram profiles in new tabs
 
-### Privacy Principles
+### Privacy principles
 - **100% local processing**: All data processing happens in the browser
 - **No Instagram login**: Uses official Instagram data export only
 - **Open source**: AGPL-3.0 license, full transparency and auditability
@@ -31,9 +29,9 @@ A privacy-focused, local web application that analyzes Instagram Data Download (
 
 ---
 
-## 2. Technical Architecture
+## 2. Technical architecture
 
-### Frontend Stack
+### Frontend stack
 | Technology | Purpose |
 |------------|---------|
 | **React 18** | UI framework with hooks and functional components |
@@ -45,24 +43,23 @@ A privacy-focused, local web application that analyzes Instagram Data Download (
 | **Zustand** | Lightweight state management (<1KB UI state only) |
 | **i18next** | Internationalization (10 languages) |
 
-### Data Storage & Processing
+### Data storage & processing
 | Technology | Purpose |
 |------------|---------|
-| **IndexedDB v2** | Columnar storage with 40x compression |
+| **IndexedDB v2** | Columnar storage (design target: ~40x smaller than row-based) |
 | **FastBitSet.js** | Bitwise filtering, 1 bit per account per badge (design target: ~32x vs boolean arrays) |
 | **Comlink** | Type-safe Web Worker communication |
 | **TanStack Virtual** | Virtual scrolling, renders only the visible window (design target: 60 FPS at 1M+ items) |
 | **Web Workers** | Filtering runs off the main thread via Comlink |
 
-### Build & Deployment
+### Build & deployment
 | Technology | Purpose |
 |------------|---------|
 | **Cloudflare Workers** | Static-asset hosting (`wrangler.jsonc`, `public/_headers`, `public/_redirects`) |
-| **vite-plugin-pwa** | PWA with 176 precached assets |
+| **vite-plugin-pwa** | Installable PWA; precaches icons only (see §11) |
 | **@fontsource** | Self-hosted fonts (Inter, Plus Jakarta Sans) |
-| **@vercel/og** | Dynamic OG image generation |
 
-### Testing & Quality
+### Testing & quality
 | Technology | Purpose |
 |------------|---------|
 | **Vitest** | Fast unit testing — `npm run test` reports the current count |
@@ -74,9 +71,9 @@ A privacy-focused, local web application that analyzes Instagram Data Download (
 
 ---
 
-## 3. State Management
+## 3. State management
 
-### Zustand Store (<1KB constraint)
+### Zustand store (<1KB constraint)
 ```typescript
 interface AppState {
   // Filter state
@@ -103,13 +100,13 @@ interface AppState {
 ```
 
 **Critical Constraints:**
-- ❌ NO account data arrays in store
-- ❌ NO arrays >10 items
-- ❌ NO parsed data of any kind
-- ❌ NO language state (URL is source of truth)
-- ✅ If store >1KB, architecture is broken
+- NO account data arrays in store
+- NO arrays >10 items
+- NO parsed data of any kind
+- `language` is a saved preference only; the URL decides what renders
+- If store >1KB, architecture is broken
 
-### Language Detection (URL as Source of Truth)
+### Language detection (URL as source of truth)
 ```typescript
 // src/config/languages.ts
 export const SUPPORTED_LANGUAGES = ['en', 'ar', 'de', 'es', 'fr', 'id', 'ja', 'pt', 'ru', 'tr'];
@@ -124,7 +121,7 @@ export function detectLanguageFromUrl(): SupportedLanguage {
 
 ---
 
-## 4. IndexedDB v2 Architecture
+## 4. IndexedDB v2 architecture
 
 ### Database: `instagram-tracker-v2`
 
@@ -133,28 +130,27 @@ export function detectLanguageFromUrl(): SupportedLanguage {
 | **files** | File metadata registry | `hash` |
 | **columns** | Username/href as packed Uint8Arrays | `${hash}:${column}` |
 | **bitsets** | Badge presence (1-bit per account) | `${hash}:${badge}` |
-| **timestamps** | Sparse time data for temporal badges | `${hash}:timestamps` |
+| **timestamps** | Declared and unused; follow dates are stored in **columns** | — |
 | **indexes** | Trigram/prefix search indexes (3-day TTL) | `${hash}:search` |
 
-### Data Flow
+### Data flow
 ```
 Upload ZIP
     ↓
 Parse Worker (Web Worker)
     ├── Extract ZIP (JSZip)
-    ├── Parse JSON files
-    └── Emit 10k account chunks
+    └── Parse JSON or HTML files
     ↓
 IndexedDB Service
     ├── Pack columns (Uint8Array)
-    └── Update bitsets (FastBitSet)
+    └── Write columns and bitsets in one transaction
     ↓
 Background: Build search indexes (trigram + prefix)
     ↓
 Zustand: uploadStatus = 'success'
 ```
 
-### Filter Flow (via Web Worker)
+### Filter flow (via Web Worker)
 ```
 FilterChips.onClick(badge)
     ↓
@@ -174,7 +170,7 @@ useAccountDataSource: lazy load accounts by indices
 
 ---
 
-## 5. Performance Specifications
+## 5. Performance specifications
 
 ### Benchmarks (1M accounts)
 
@@ -206,9 +202,9 @@ Each row is a claim we make elsewhere, with how it was established and what it d
 | Available in 10 languages | The locale list the build prerenders | `src/config/languages.ts` | current | Legal pages are in English only |
 | Every badge and filter is free at any export size | Only saving the full list as a file is paid | `src/lib/export/` | current | Exporting the full list takes Pro, a one-time payment for 30 days or a year at one price worldwide, shown in the buyer's currency |
 
-### Optimization Strategies
-- **Columnar storage**: 40x space reduction vs row-based
-- **BitSet filtering**: 32x faster than boolean arrays
+### Optimization strategies
+- **Columnar storage**: packed columns instead of rows (design target: ~40x smaller)
+- **BitSet filtering**: 1 bit per account per badge (design target: ~32x vs boolean arrays)
 - **Web Workers**: Filter operations off main thread
 - **Virtual scrolling**: Render only ~20 visible items
 - **LRU caching**: 500 accounts per slice, 20 slices max
@@ -218,7 +214,7 @@ Each row is a claim we make elsewhere, with how it was established and what it d
 
 ## 6. Internationalization (i18n)
 
-### Supported Languages (10)
+### Supported languages (10)
 
 | Language | Code | RTL | Locale |
 |----------|------|-----|--------|
@@ -230,10 +226,10 @@ Each row is a claim we make elsewhere, with how it was established and what it d
 | Türkçe | tr | — | tr_TR |
 | Bahasa Indonesia | id | — | id_ID |
 | 日本語 | ja | — | ja_JP |
-| العربية | ar | ✅ | ar_SA |
+| العربية | ar | Yes | ar_SA |
 | Français | fr | — | fr_FR |
 
-### SSG Architecture
+### SSG architecture
 - **Pre-rendered pages**: derived, never written down on this page. `src/routes.tsx` states the
   shape — the static routes, once per supported language — and
   `src/__tests__/docs/architecture-facts.test.ts` computes the number from it. The last audit found
@@ -246,7 +242,7 @@ Each row is a claim we make elsewhere, with how it was established and what it d
 
 ---
 
-## 7. File Structure
+## 7. File structure
 
 ```
 src/
@@ -290,9 +286,9 @@ src/
 
 ---
 
-## 8. Data Schema
+## 8. Data schema
 
-### Input Format (Instagram Data Download)
+### Input format (Instagram data download)
 ```
 connections/followers_and_following/
 ├── following.json              # Accounts you follow
@@ -303,24 +299,24 @@ connections/followers_and_following/
 └── restricted_profiles.json    # Restricted accounts (optional)
 ```
 
-### Core Calculations
+### Core calculations
 - **Set A**: Usernames you follow (from `following.json`)
 - **Set B**: Usernames who follow you (from `followers_*.json`)
 - **Not following back**: A − B
 - **Not followed back**: B − A
-- **Mutuals**: A ∩ B
+- **Mutuals**: `A ∩ B`
 
 ---
 
-## 9. Browser Compatibility
+## 9. Browser compatibility
 
-### Supported Browsers
+### Supported browsers
 - **Chrome**: 90+ (recommended)
 - **Firefox**: 88+
 - **Safari**: 14+
 - **Edge**: 90+
 
-### Required Features
+### Required features
 - ES2020+ support
 - IndexedDB
 - Web Workers
@@ -329,26 +325,25 @@ connections/followers_and_following/
 
 ---
 
-## 10. Security Considerations
+## 10. Security considerations
 
-### Client-Side Security
+### Client-side security
 - **Input validation**: Sanitize all user inputs
-- **XSS prevention**: No dynamic HTML injection
-- **Content Security Policy**: Strict CSP headers
-- **Subresource Integrity**: For CDN resources
+- **XSS prevention**: HTML is injected only from this repository's own markdown, rendered at build time
+- **Content Security Policy**: A CSP header limits which hosts scripts, frames and requests can use
 
-### Data Privacy
+### Data privacy
 - **The export is never transmitted**: parsing and filtering run entirely in the browser
-- **Optional analytics**: Self-hosted Umami (no personal data) and pageview-only Google Analytics 4 (Google Signals off)
+- **Optional analytics**: Self-hosted Umami (never receives usernames or the export file) and pageview-only Google Analytics 4 (Google Signals off)
 - **Cookies**: theme preference, Google Analytics `_ga` visit cookies (consent-gated in EEA/UK/CH and cleared on opt-out), and — once the visitor consents — Google's advertising and
   consent cookies. None of them can reach the Instagram export, which never leaves the device
 - **Secure defaults**: Privacy-first configuration
 
 ---
 
-## 11. PWA Configuration
+## 11. PWA configuration
 
-### Workbox Strategy
+### Workbox strategy
 - **Precache**: icons and the manifest only — `globPatterns` in `vite/pwa-config.ts` decides, and it deliberately excludes `assets/**`
 - **Runtime caching**: NetworkFirst for HTML pages (3 s timeout), StaleWhileRevalidate for JS/CSS/fonts once fetched
 - **Offline fallback**: none — a route keeps working with the network off only after it has already been opened and its chunks fetched; a cold start needs a connection
@@ -356,17 +351,17 @@ connections/followers_and_following/
 ### Manifest
 ```json
 {
-  "name": "Instagram Unfollow Tracker",
-  "short_name": "Instagram Unfollow Tracker",
+  "name": "SafeUnfollow.app",
+  "short_name": "SafeUnfollow",
   "start_url": "/",
   "display": "standalone",
-  "theme_color": "#000000"
+  "theme_color": "#4E7EF5"
 }
 ```
 
 ---
 
-## 12. Development Commands
+## 12. Development commands
 
 ```bash
 npm run dev          # Dev server (http://localhost:5173)

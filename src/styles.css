@@ -231,6 +231,227 @@
   }
 }
 
+/* Markdown articles (src/components/ArticleLayout.tsx). The preflight strips every element style, so
+   each element vite/markdown.ts emits is styled here. Text keeps a ~73-character measure; tables,
+   code and screenshots may use the full column. */
+@layer components {
+  .docs-page :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .docs-prose {
+    overflow-wrap: break-word;
+    > * {
+      max-width: 40rem;
+      margin-block: 1.25rem 0;
+    }
+    > :first-child {
+      margin-top: 0;
+    }
+    > :is(.table-scroll, pre, p:has(> img)) {
+      max-width: none;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      font-family:
+        'Plus Jakarta Sans Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+      font-weight: 700;
+      /* Clears the sticky header (h-16, md:h-20) when a link lands on the heading. */
+      scroll-margin-top: 6rem;
+    }
+    h1 {
+      font-size: 1.875rem;
+      font-weight: 800;
+    }
+    h2 {
+      margin-top: 3rem;
+      font-size: 1.5rem;
+    }
+    h3 {
+      margin-top: 2rem;
+      font-size: 1.1875rem;
+      letter-spacing: -0.02em;
+    }
+    h4 {
+      margin-top: 1.5rem;
+    }
+
+    ul {
+      list-style: disc;
+    }
+    ol {
+      list-style: decimal;
+    }
+    :is(ul, ol) {
+      padding-inline-start: 1.375rem;
+    }
+    li {
+      margin-top: 0.5rem;
+      &::marker {
+        color: var(--muted-foreground);
+      }
+      > :is(ul, ol, p + p) {
+        margin-top: 0.5rem;
+      }
+    }
+
+    a {
+      color: var(--primary-strong);
+      text-decoration: underline;
+      text-decoration-color: color-mix(in oklch, currentColor 45%, transparent);
+      text-underline-offset: 0.2em;
+      &:hover {
+        text-decoration-color: currentColor;
+      }
+    }
+    strong {
+      font-weight: 650;
+    }
+
+    code {
+      border-radius: 0.375rem;
+      background: var(--muted);
+      padding: 0.125rem 0.375rem;
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+    }
+    pre {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      background: var(--muted);
+      padding: 1rem 1.25rem;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      code {
+        padding: 0;
+        font-size: inherit;
+      }
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    table {
+      width: 100%;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+    :is(th, td) {
+      min-width: 7.5rem;
+      padding: 0.625rem 1rem;
+      text-align: start;
+      vertical-align: top;
+    }
+    th {
+      background: var(--muted);
+      font-weight: 650;
+    }
+    td {
+      border-top: 1px solid var(--border);
+    }
+    /* Markdown cannot leave a table's header out, only empty. */
+    thead:not(:has(th:not(:empty))) {
+      display: none;
+      + tbody tr:first-child td {
+        border-top: 0;
+      }
+    }
+
+    .docs-contents {
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      background: var(--card);
+      summary {
+        padding: 0.625rem 1rem;
+        border-radius: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      ul {
+        padding: 0 1rem 0.625rem;
+        list-style: none;
+      }
+      li {
+        margin: 0;
+      }
+      a {
+        display: block;
+        padding-block: 0.5625rem;
+        text-decoration: none;
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
+
+    blockquote {
+      border-inline-start: 3px solid var(--primary);
+      padding-inline-start: 1rem;
+      color: var(--muted-foreground);
+      > * + * {
+        margin-top: 0.75rem;
+      }
+    }
+    img {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    /* A caption is the emphasised line right under its image. */
+    p:has(> img) > em {
+      display: block;
+      margin-top: 0.75rem;
+      font-size: 0.875rem;
+      font-style: normal;
+      color: var(--muted-foreground);
+    }
+    hr {
+      margin-top: 3rem;
+    }
+
+    /* A phone squeezes three columns to two words a line before it lets the table scroll. Here a
+       column takes the width of its text up to 11rem, which leaves the edge of the next one in sight
+       at 360px, and the row label stays while the rest moves. */
+    @media (width < 48rem) {
+      table:has(th:nth-child(3)) {
+        width: max-content;
+        min-width: 100%;
+        :is(th, td) {
+          max-width: 11rem;
+        }
+        :is(th, td):first-child {
+          position: sticky;
+          inset-inline-start: 0;
+          min-width: 6.5rem;
+          max-width: 7.5rem;
+          background: var(--background);
+          box-shadow: 1px 0 0 var(--border);
+        }
+        th:first-child {
+          background: var(--muted);
+        }
+      }
+    }
+
+    @media (width >= 48rem) {
+      h1 {
+        font-size: 2.25rem;
+      }
+    }
+    /* Six columns need more than the article's column, and a desktop has the room beside it. */
+    @media (width >= 64rem) {
+      > .table-scroll:has(th:nth-child(6)) {
+        margin-inline: -4.5rem;
+      }
+    }
+  }
+}
+
 @layer utilities {
   /* V2 Display Typography */
   .font-display {

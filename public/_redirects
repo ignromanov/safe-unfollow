@@ -14,6 +14,9 @@
 # The privacy address entered in AdSense "Privacy & messaging", which Google's messages link to.
 /policy /privacy 308
 
+# The feed Jekyll published until v1.10 (docs are part of the app now, and have no feed).
+/docs/feed.xml /docs 308
+
 # The wizard routes (GH#102): the guide is a dialog on /upload now.
 /wizard /upload 308
 /ar/wizard /ar/upload 308

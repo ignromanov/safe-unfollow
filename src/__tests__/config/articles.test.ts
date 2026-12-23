@@ -10,7 +10,7 @@ import { docsPages } from '../../../scripts/docs-paths';
 const DOCS_DIR = resolve(__dirname, '../../../docs');
 
 describe('the article registry', () => {
-  it('lists every docs page at the address its front matter declares, and no other', () => {
+  it('lists every docs page on disk, and no other', () => {
     const onDisk = docsPages(DOCS_DIR).map(({ path, file }) => ({
       path,
       source: file.slice(DOCS_DIR.length + 1),

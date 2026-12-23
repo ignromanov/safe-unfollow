@@ -98,6 +98,15 @@ describe('_redirects wizard redirects', () => {
   });
 });
 
+describe('_redirects docs feed', () => {
+  it('sends the feed Jekyll published to the docs index', () => {
+    expect(redirects.find(rule => rule.source === '/docs/feed.xml')).toMatchObject({
+      destination: '/docs',
+      status: 308,
+    });
+  });
+});
+
 describe('_redirects localized legal pages', () => {
   it('every non-English /:lang/privacy and /:lang/terms redirects 308 to the English page', () => {
     // Plan 2026-11-09 task 08a (R5): the legal text is English-only, so a locale URL under its

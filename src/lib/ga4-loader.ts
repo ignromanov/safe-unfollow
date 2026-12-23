@@ -1,9 +1,8 @@
 /**
  * Google Analytics 4 (`gtag.js`) runtime helper & opt-out kill switch.
  *
- * Initial page-load bootstrap lives in `<head>` of `index.html` (and
- * `docs/_layouts/default.html`) so Google's tag scanner finds `G-JQFNBYQQXZ`
- * in static HTML and fast mobile visits fire before React hydration.
+ * Initial page-load bootstrap lives in `<head>` of `index.html` so Google's tag
+ * scanner finds `G-JQFNBYQQXZ` in static HTML and fast mobile visits fire before React hydration.
  *
  * Scope and privacy invariants:
  * 1. Runs ONLY on the production origin (`safeunfollow.app`), never on localhost or

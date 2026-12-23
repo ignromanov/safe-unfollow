@@ -27,8 +27,7 @@ const ZENODO_CONCEPT_DOI = '10.5281/zenodo.22663615';
  * Before 2026-09-07 the file minted three anonymous `Organization` nodes — the standalone one,
  * `author`, and `provider` — none of them the same node to a consumer building an entity graph.
  * Since v1.7.0 every node sits in one `@graph` on the same page, so a reference resolves inside
- * the document and needs no inline copy. `docs/_config.yml` builds the same ids from the same
- * site URL; `jekyll-structured-data.test.ts` keeps the two surfaces equal.
+ * the document and needs no inline copy.
  * `.claude/analytics/2026-09-07-entity-resolution/00-the-entity-defects.md` §3(a).
  */
 // The ids themselves live in `src/config/entity.ts`, shared with the other JSON-LD blocks.
@@ -96,8 +95,7 @@ const ORGANIZATION_DESCRIPTION =
  * negation list. The last sentence is velum-cdpo's licensed non-affiliation line, verbatim
  * (`plan/velum-verdicts.md` Q1/2b): it comes after the identity sentence, because engines drop
  * negations when they compress; it is plain text, never a link or a URL-typed field. The operator
- * confirms the fact before merge. `docs/_config.yml` carries the identical string, gated by
- * `jekyll-structured-data.test.ts`.
+ * confirms the fact before merge.
  */
 const DISAMBIGUATING_DESCRIPTION =
   'SafeUnfollow is the web app at safeunfollow.app. It reads the Instagram data export you ' +
@@ -116,7 +114,8 @@ const LANGUAGE_PREFIX = createLanguagePrefixRegex();
 /**
  * The entity graph, one `@graph` in one script:
  *   - Organization + Person (founder) on every indexable route;
- *   - WebSite + SoftwareApplication on `/` and each `/:lang` home only;
+ *   - WebSite on `/`, each `/:lang` home and the docs, which engines are sent to by llms.txt;
+ *   - SoftwareApplication on the home pages only;
  *   - nothing on `/results`, `/sample` and their locale variants.
  * Placement is lumen-cro's call, `.claude/plans/2026-11-09-seo-aeo-geo/plan/01-entity-schema.md`.
  */
@@ -150,7 +149,7 @@ export function OrganizationSchema() {
 
   const graph: object[] = [organization, founder];
 
-  if (basePath === '/') {
+  if (/^\/(docs(\/|$)|$)/.test(basePath)) {
     // Google still reads WebSite for the site name shown above a result. No SearchAction: the
     // sitelinks search box was retired in November 2024.
     graph.push({
@@ -161,6 +160,9 @@ export function OrganizationSchema() {
       url: `${BASE_URL}/`,
       publisher: { '@id': ORGANIZATION_ID },
     });
+  }
+
+  if (basePath === '/') {
     graph.push({
       '@type': 'SoftwareApplication',
       '@id': SOFTWARE_ID,

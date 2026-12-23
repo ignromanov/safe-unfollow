@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { docsPaths } from '../../../scripts/docs-paths';
 
 /**
- * `public/llms.txt` is what `docs/_config.yml` routes AI engines to, and it carried a hand-typed
+ * `public/llms.txt` is what AI engines are routed to, and it carried a hand-typed
  * copy of the same URL set the sitemap carries. GH#246 replaced the sitemap's copy with a
  * derivation; this one stayed hand-typed and had drifted to 10 of 14 pages (GH#248).
  *

@@ -8,7 +8,9 @@ import { describe, expect, it } from 'vitest';
 
 import { PrivacyPolicy } from '@/components/PrivacyPolicy';
 import { SUPPORTED_LANGUAGES } from '@/config/languages';
+import { formatPassPrice } from '@/lib/export/pro-plans';
 
+import { docsPaths } from '../../../scripts/docs-paths';
 import { shippedNoindexRoutes } from '../../../scripts/noindex-routes';
 
 const DOCS_ROOT = join(process.cwd(), 'docs');
@@ -516,12 +518,21 @@ const BANNED_PRIVACY = [
   { pattern: /no tracking cookies?/i, why: 'AdSense sets ad cookies once consent is given' },
   { pattern: /no data sharing/i, why: 'Umami receives events, AdSense receives ad requests' },
   { pattern: /no network requests? after/i, why: 'ad fills, /api/batch and the licence API all run after load' },
+  {
+    pattern: /\banonymous\b[^.\n]{0,20}\b(?:analytics|statistics)\b/i,
+    why: 'Umami receives the size of the export and the pages in order (velum-cdpo, 2026-12-22)',
+  },
+  { pattern: /GDPR[- ]compliant/i, why: 'nobody has assessed it (velum-cdpo, 2026-12-22)' },
+  {
+    pattern: /\byour data never leaves\b/i,
+    why: 'the export stays, but its account count and file size reach Umami (velum-cdpo, 2026-12-22)',
+  },
 ];
 
 /**
  * Two privacy policies on one origin drifted apart twice: PR #15 (AdSense) and PR #11
- * (Dodo, affiliates) both updated the React page at /privacy and left this Jekyll copy
- * at /docs/privacy/ asserting the opposite — same domain, opposite claims, both indexed.
+ * (Dodo, affiliates) both updated the React page at /privacy and left the docs copy
+ * at /docs/privacy asserting the opposite — same domain, opposite claims, both indexed.
  *
  * The fix was to stop having two, so the ceiling below is the actual guard: a page that
  * points at the canonical policy cannot drift from it, and a page that restates the
@@ -534,6 +545,7 @@ const BANNED_PRIVACY = [
  * keep complete; the ceiling still sits well under the 5,089-byte copy it exists to stop.
  */
 const CANONICAL_PRIVACY_URL = /safeunfollow\.app\/privacy/;
+const OWN_PRICE = `${formatPassPrice('month', 'en')} for 30 days or ${formatPassPrice('year', 'en')} for a year`;
 const COMPARE_DOCS = DOCS.filter(doc => /^compare[\\/]/.test(doc.name));
 
 const DOCS_PRIVACY_MAX_BYTES = 3800;
@@ -568,16 +580,16 @@ const PERFORMANCE_BANNED: BannedEntry[] = [
 /**
  * A published figure and the caveat that makes it honest belong in one gate.
  *
- * `/docs/roadmap` and `/docs/instagram-export` print the same two metrics — filter speed and
- * search speed at 1M accounts — and until this gate only one of them said they are design
- * targets. `.claude/CLAUDE.md` -> "Performance Targets" forbids restating one as achieved, and
+ * `/docs/roadmap` and the README print the same two metrics, filter speed and search speed at
+ * 1M accounts. `/docs/instagram-export` printed them too until 2026-12-22, when its table was
+ * removed: a quoted table loses the caveat under it. `.claude/CLAUDE.md` -> "Performance Targets" forbids restating one as achieved, and
  * a table with a millisecond column and no caveat is exactly that restatement, in the form a
  * reader is most likely to quote back.
  *
  * The clause is READ from roadmap.md rather than written here, so the two pages cannot drift
  * apart the way the tech-spec's own wording already has. Only the sentence both pages can
- * truthfully make is compared: roadmap's paragraph ends with a sentence about its Languages and
- * Tests rows, which instagram-export does not have.
+ * truthfully make is compared: roadmap's paragraph ends with a link to what has been measured,
+ * which the README does not have.
  *
  * Subjects are derived from two conditions, not listed: a page must name the metrics AND print
  * a millisecond figure. `faq.md` names them without a number ("stays interactive") and is
@@ -619,7 +631,6 @@ describe('a page that prints these two metrics says they are targets', () => {
     // a rule that no longer matches anything keeps reporting green.
     expect(subjects.map(doc => doc.name).sort()).toEqual([
       'README.md',
-      'instagram-export.md',
       'roadmap.md',
     ]);
   });
@@ -952,7 +963,7 @@ describe('no page or bundle says the app works offline without saying what has t
  * A sentence that says where the ads are names every screen that carries one of ours.
  *
  * Until PR #284 our units sat on `/results` only, and five public sentences said so —
- * `is-it-safe.md`, the FAQ JSON-LD in `_includes/faq-schema.html`, two comparison pages and
+ * `is-it-safe.md`, the FAQ JSON-LD in `faq-schema/is-it-safe.json`, two comparison pages and
  * the AdSense row of `privacy.md`. PR #284 put a unit on `/upload`, the screen where the export
  * is read, and nothing here could see that any of the five had just gone false: they are
  * true-when-written inventories, the exact class this file's opening comment describes.
@@ -995,12 +1006,12 @@ describe('a sentence that locates the ads names the upload screen exactly when i
     expect(AD_LOCATION_KNOWN_VIOLATIONS.filter(text => offences(text).length === 0)).toEqual([]);
   });
 
-  const FAQ_SCHEMA = join(DOCS_ROOT, '_includes', 'faq-schema.html');
+  const FAQ_SCHEMA = join(DOCS_ROOT, 'faq-schema', 'is-it-safe.json');
   const subjects = [
     ...DOCS,
     { name: 'README.md', text: README_TEXT },
     { name: 'src/components/PrivacyPolicy.tsx', text: PRIVACY_POLICY_TEXT },
-    { name: '_includes/faq-schema.html', text: readFileSync(FAQ_SCHEMA, 'utf-8') },
+    { name: 'faq-schema/is-it-safe.json', text: readFileSync(FAQ_SCHEMA, 'utf-8') },
     ...(LLMS_TXT_EXISTS ? [{ name: 'public/llms.txt', text: LLMS_TXT_TEXT }] : []),
     ...EN_LOCALE_FILES.map(file => ({
       name: `src/locales/en/${file.name}`,
@@ -1139,14 +1150,9 @@ describe('docs monetization claims', () => {
   // competitor's monthly fee. A reader comparing prices there must be able to
   // see ours, not discover it at a checkout.
   //
-  // This assertion used to require `/\$7/` — a fact that stopped being true when #165/#166
-  // made the export price per-country, and the ruling of 2026-09-01 bans a numeral for our
-  // own price in published copy (an Indonesian or Indian reader is never shown "$7"). That
-  // old assertion is exactly the failure this file's own opening comment describes, one
-  // level up: a gate that holds a stale fact in place is indistinguishable from a correct
-  // gate until you know the fact moved, and it is *worse* than a missing gate because it
-  // actively blocks the correction — `docs/roadmap.md` and two `docs/compare/*.md` pages
-  // could not be fixed until this line was.
+  // From 2026-09-01 to 2026-12-22 our own numeral was banned here, because the export price
+  // depended on the country. Since v1.8.0 there is one list price, so the pages state it, and
+  // the amounts are read from `pro-plans.ts`: a price change turns every stale page red.
   //
   // The subject set was `/\|\s*\*\*Price\*\*\s*\|/` until 2026-09-03 and broke on task 04, which
   // split that row into "Free" and "Paid" on three pages. A row label is a proxy for "this page
@@ -1154,12 +1160,23 @@ describe('docs monetization claims', () => {
   // there — the same shape as the stale fact above, one level milder. The directory is the real
   // subject: every page under `docs/compare/` sells the comparison, so every one of them owes the
   // reader our terms. Derived, so a new page is covered the day it lands.
-  it('discloses the export price on every comparison page, without naming our own numeral', () => {
+  it('states both Pro prices on every comparison page', () => {
     expect(COMPARE_DOCS.length, 'comparison pages found').toBeGreaterThan(1);
     for (const doc of COMPARE_DOCS) {
       expect(doc.text, `${doc.name} discloses the export is a one-time purchase`).toMatch(/one-time/i);
-      expect(doc.text, `${doc.name} must not name our own price as a numeral`).not.toMatch(/\$\s?7\b/);
+      expect(doc.text, `${doc.name} states the current Pro prices`).toContain(OWN_PRICE);
     }
+  });
+
+  it('states no other Pro price anywhere in the docs or llms.txt', () => {
+    const stated = [...DOCS, { name: 'llms.txt', text: LLMS_TXT_TEXT }].flatMap(doc =>
+      [...doc.text.matchAll(/\$[\d.]+ for 30 days(?: or \$[\d.]+ for a year)?/g)].map(m => ({
+        name: doc.name,
+        price: m[0],
+      })),
+    );
+    expect(stated.length).toBeGreaterThan(COMPARE_DOCS.length);
+    expect(stated.filter(({ price }) => price !== OWN_PRICE)).toEqual([]);
   });
 
   it('never states a language count other than SUPPORTED_LANGUAGES.length', () => {
@@ -1282,7 +1299,8 @@ describe('comparison pages state facts about others with an expiry', () => {
       // meta tag dates the search snippet and not the table the reader is
       // reading. Found the first time this gate was proved red — it passed on a
       // page whose visible copy carried no date at all.
-      const body = doc.text.replace(/^---\n[\s\S]*?\n---\n/, '');
+      // Our own price is read from the code, so only a rival's amount needs a date.
+      const body = doc.text.replace(/^---\n[\s\S]*?\n---\n/, '').split(OWN_PRICE).join('');
       if (!CURRENCY_AMOUNT.test(body)) return;
 
       expect(
@@ -1327,19 +1345,9 @@ function extractDocsLinks(text: string): string[] {
   );
 }
 
-function docsPermalinks(): Set<string> {
-  return new Set(
-    DOCS.map(doc => {
-      const raw = /^permalink:\s*(.*)$/m.exec(doc.text)?.[1]?.trim() ?? '';
-      const clean = raw.replace(/^['"]|['"]$/g, '');
-      return `/docs${clean}`.replace(/\/$/, '') || '/docs';
-    }),
-  );
-}
-
 function missingLinks(links: string[]): string[] {
-  const permalinks = docsPermalinks();
-  return links.filter(link => !permalinks.has(link.replace(/\/$/, '')));
+  const built = docsPaths(DOCS_ROOT);
+  return links.filter(link => !built.includes(link.replace(/\/$/, '')));
 }
 
 function trailingSlashLinks(text: string): string[] {
@@ -1403,6 +1411,9 @@ const BANNED_KNOWN_VIOLATIONS = [
   'We set no tracking cookies, ever.',
   'There is no data sharing with anyone, full stop.',
   'No network requests after the page has finished loading.',
+  'The site itself does load anonymous page analytics.',
+  'Usage statistics (no personal data, GDPR-compliant).',
+  'All processing happens locally, so your data never leaves your device.',
   'This was tested and verified against a real 1,000,000-account export.',
   'Filtering completes in <5ms even at full scale.',
   'Search runs at sub-5ms latency.',
@@ -1440,13 +1451,13 @@ describe('llms.txt states nothing the docs corpus may not state', () => {
     expect(falsePositives, `these patterns fired on innocent copy`).toEqual([]);
   });
 
-  it('the link-permalink check can reject a link to a page nothing builds', () => {
+  it('the docs-link check can reject a link to a page nothing builds', () => {
     expect(missingLinks(['/docs/this-page-does-not-exist'])).toEqual([
       '/docs/this-page-does-not-exist',
     ]);
   });
 
-  it('the link-permalink check accepts a link this repository does build', () => {
+  it('the docs-link check accepts a link this repository does build', () => {
     expect(missingLinks(['/docs/faq'])).toEqual([]);
   });
 
