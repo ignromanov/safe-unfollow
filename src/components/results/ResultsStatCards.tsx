@@ -47,6 +47,8 @@ interface ResultsStatCardsProps {
   filters: Set<BadgeKey>;
   onToggle: (badge: BadgeKey) => void;
   onRetry: () => void;
+  /** The open list is not known yet, so a press could not be taken. */
+  disabled: boolean;
 }
 
 /**
@@ -59,6 +61,7 @@ export function ResultsStatCards({
   filters,
   onToggle,
   onRetry,
+  disabled,
 }: ResultsStatCardsProps) {
   const { t } = useTranslation('results');
 
@@ -77,6 +80,7 @@ export function ResultsStatCards({
           badgeType={card.badge}
           isActive={filters.has(card.badge)}
           onClick={onToggle}
+          disabled={disabled}
         />
       ))}
     </div>

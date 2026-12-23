@@ -22,6 +22,7 @@ export interface StatCardProps {
   badgeType?: BadgeKey;
   isActive: boolean;
   onClick: (type: BadgeKey) => void;
+  disabled?: boolean;
 }
 
 function StatValue({
@@ -49,6 +50,7 @@ export const StatCard = memo(function StatCard({
   badgeType,
   isActive,
   onClick,
+  disabled,
 }: StatCardProps) {
   const { t, i18n } = useTranslation(['results', 'common']);
   const hintId = useId();
@@ -61,7 +63,7 @@ export const StatCard = memo(function StatCard({
       <button
         type="button"
         onClick={() => badgeType && onClick(badgeType)}
-        className={`p-5 md:p-6 rounded-3xl border transition-all flex flex-col items-start gap-3 md:gap-4 text-start group h-full w-full ${
+        className={`p-5 md:p-6 rounded-3xl border transition-all flex flex-col items-start gap-3 md:gap-4 text-start group h-full w-full disabled:opacity-60 disabled:cursor-default ${
           isActive
             ? 'bg-primary border-primary shadow-lg [@media(hover:hover)]:scale-[1.02]'
             : 'bg-card border-border hover:border-primary/50 shadow-sm'
@@ -73,7 +75,7 @@ export const StatCard = memo(function StatCard({
         })}
         aria-describedby={hint ? hintId : undefined}
         aria-pressed={isActive}
-        disabled={!badgeType}
+        disabled={!badgeType || disabled}
       >
         <div
           className={`p-2.5 rounded-xl transition-transform ${

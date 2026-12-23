@@ -430,8 +430,7 @@ export function AccountListSection({
   // only the filters.
   const handleClearFilters = () => {
     analytics.filterClearAll(filters.size);
-    recordClearAll();
-    setFilters(new Set());
+    setFilters(new Set(), recordClearAll);
     setQuery('');
     trackAction();
   };
@@ -439,8 +438,7 @@ export function AccountListSection({
   const handleRemoveFilter = (badgeType: BadgeKey) => {
     const newFilters = new Set(filters);
     newFilters.delete(badgeType);
-    recordToggle(badgeType, 'disable', newFilters, 'chip');
-    setFilters(newFilters);
+    setFilters(newFilters, () => recordToggle(badgeType, 'disable', newFilters, 'chip'));
     trackAction();
   };
 
@@ -454,8 +452,9 @@ export function AccountListSection({
       : new Set<BadgeKey>([badgeType]);
     const replaced = isActive ? new Set<BadgeKey>() : new Set(filters);
 
-    recordToggle(badgeType, action, newFilters, 'stat_card', replaced);
-    setFilters(newFilters);
+    setFilters(newFilters, () =>
+      recordToggle(badgeType, action, newFilters, 'stat_card', replaced)
+    );
     trackAction();
   };
 
@@ -566,6 +565,7 @@ export function AccountListSection({
         filters={filters}
         onToggle={handleStatCardClick}
         onRetry={retryCounts}
+        disabled={!ready}
       />
 
       {/* Between the "Not Following" stat card and the filter chips — the two

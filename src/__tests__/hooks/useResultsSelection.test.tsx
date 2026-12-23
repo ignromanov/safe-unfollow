@@ -1,9 +1,10 @@
 import type { BadgeKey } from '@/core/types';
 import type { CountsStatus } from '@/hooks/useBadgeCounts';
 import { useResultsSelection } from '@/hooks/useResultsSelection';
+import { hasReaderActed } from '@/lib/results/reader-acted';
 import { useAppStore } from '@/lib/store';
 import { act, renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const counts = { notFollowingBack: 150 } as Record<BadgeKey, number>;
 
@@ -66,6 +67,18 @@ describe('useResultsSelection', () => {
 
     expect(result.current).toMatchObject({ ready: true, isDefault: true });
     expect(result.current.filters.size).toBe(0);
+  });
+
+  // A press on a control that is already on screen must not count before we know what is open.
+  it('takes no choice until it is known which list is open', () => {
+    const record = vi.fn();
+    const { result } = renderHook(() => useResultsSelection('early', counts, 'loading'));
+
+    act(() => result.current.setFilters(new Set<BadgeKey>(['unfollowed']), record));
+
+    expect(record).not.toHaveBeenCalled();
+    expect(useAppStore.getState().filters.size).toBe(0);
+    expect(hasReaderActed('early')).toBe(false);
   });
 
   it('writes a chosen filter to the store', () => {

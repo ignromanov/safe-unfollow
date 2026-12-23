@@ -14,7 +14,7 @@ import { useAccountFiltering } from '@/hooks/useAccountFiltering';
 import { useBadgeCounts } from '@/hooks/useBadgeCounts';
 import { useUploadCaveats } from '@/hooks/useUploadCaveats';
 import { analytics } from '@/lib/analytics';
-import { forgetReaderActed, markReaderActed } from '@/lib/results/reader-acted';
+import { forgetReaderActed, hasReaderActed, markReaderActed } from '@/lib/results/reader-acted';
 import { useAppStore } from '@/lib/store';
 import { flushEvents } from '@/lib/stats/queue';
 import { filterTelemetry } from '@/lib/stats/filter-step-events';
@@ -132,15 +132,17 @@ vi.mock('@/components/StatCard', () => ({
     status,
     badgeType,
     onClick,
+    disabled,
   }: {
     label: string;
     value: number | null;
     status?: string;
     badgeType?: BadgeKey;
     onClick: (type: BadgeKey) => void;
+    disabled?: boolean;
   }) => (
     <div data-testid={`stat-card-${badgeType}`} data-status={status}>
-      <button onClick={() => badgeType && onClick(badgeType)} disabled={!badgeType}>
+      <button onClick={() => badgeType && onClick(badgeType)} disabled={!badgeType || disabled}>
         {label}: {value}
       </button>
     </div>
@@ -1592,6 +1594,37 @@ describe('AccountListSection', () => {
       expect(screen.queryByText(resultsEN.badges.notFollowingBack)).not.toBeInTheDocument();
       expect(drainFilterSteps()).toEqual([]);
       expect(buildFilterSummary()).toBeNull();
+    });
+
+    it('takes no card press before the list is known, so step 0 stays ours', () => {
+      const stepSpy = vi.spyOn(filterTelemetry, 'step');
+      const view = visit({ countsStatus: 'loading', filterCounts: {} });
+      const card = () => within(screen.getByTestId('stat-card-unfollowed')).getByRole('button');
+
+      expect(card()).toBeDisabled();
+      fireEvent.click(card());
+
+      expect(drainFilterSteps()).toEqual([]);
+      expect(buildFilterSummary()).toBeNull();
+      expect(useAppStore.getState().filters.size).toBe(0);
+      expect(hasReaderActed(defaultProps.fileHash)).toBe(false);
+
+      show(
+        createMockReturnValue({
+          filteredIndices: [0, 1, 2],
+          resultKey: resultKeyOf(['notFollowingBack'], ''),
+        })
+      );
+      act(() => useAppStore.setState({ setFilters: realSetFilters }));
+      view.rerender(<AccountListSection {...defaultProps} />);
+      fireEvent.click(card());
+      view.unmount();
+
+      expect(stepSpy.mock.calls[0]?.[0]).toMatchObject({
+        step: 0,
+        source: 'default',
+        combination: 'notFollowingBack',
+      });
     });
 
     it('shows everyone once the reader resets the default, instead of snapping back', () => {
