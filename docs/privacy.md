@@ -32,7 +32,7 @@ handful of third parties, and the canonical policy names what each one receives:
 | Google AdSense | ad requests and advertising cookies, subject to your consent choice | the units we place are on `/`, `/upload` and `/results`; Google's own automatic placements can appear on any screen once its script has started; none with Pro |
 | Google (Funding Choices) | your consent choice; on desktop, whether an ad blocker is stopping the ads | every page but `/sample`, not with Pro; the check needs consent in the EEA, UK and Switzerland |
 | Dodo Payments | your email if you buy Pro; your licence key and activation id on activation and checks; on the checkout link, your device class, language and country. Its reply names the buyer; we keep none | Pro only |
-| Tally | the feedback you type, plus your language, the page you sent it from and the site version — and only if you open the form | `/results`, on click |
+| Tally | the feedback or survey answers you type, plus your language, the page you sent it from and the site version — and only if you open the form | `/results`, on click |
 
 Ads run on this site (none with Pro), including `/upload`, where your export is read. Ads and
 Pro pay for the free analysis. None of them receives the export itself — it is never uploaded anywhere. Our own analytics do record measurements of it, and the canonical policy names them.

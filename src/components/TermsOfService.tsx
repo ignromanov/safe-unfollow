@@ -29,7 +29,7 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
           </div>
           <h1 className="text-4xl md:text-5xl font-display font-bold">Terms of Service</h1>
         </div>
-        <p className="text-muted-foreground text-lg">Last updated: December 2, 2026</p>
+        <p className="text-muted-foreground text-lg">Last updated: December 22, 2026</p>
       </header>
 
       {/* Content */}
@@ -122,6 +122,11 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
             Your license key is for your personal use. It activates Pro in up to 3 browsers on a
             30-day pass and up to 30 browsers on a one-year pass; each browser you activate uses
             one. Keep it private: anyone who has it can use your activations.
+          </p>
+          <p className="text-muted-foreground mt-4">
+            Sometimes we give out a free Pro key, for example to people who complete a survey. Such
+            a key is shared by everyone who receives it. It works until the date shown with it and
+            while it has activations left. Please use it in up to 3 browsers and do not pass it on.
           </p>
           <p className="text-muted-foreground mt-4">
             If Pro is not what you expected, email{' '}

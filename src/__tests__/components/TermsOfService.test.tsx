@@ -36,7 +36,7 @@ describe('TermsOfService', () => {
     it('should render last updated date', () => {
       render(<TermsOfService {...defaultProps} />);
 
-      expect(screen.getByText('Last updated: December 2, 2026')).toBeInTheDocument();
+      expect(screen.getByText('Last updated: December 22, 2026')).toBeInTheDocument();
     });
   });
 

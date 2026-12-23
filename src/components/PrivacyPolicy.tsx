@@ -273,9 +273,9 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             <li>Your Instagram username or profile</li>
             <li>Your followers or following lists</li>
             <li>Any content from your Instagram export</li>
-            <li>Your email address or personal information</li>
+            <li>Your email address, unless you give it to us: when you buy Pro or write to us</li>
             <li>Your IP address — our analytics never store it</li>
-            <li>Any data that could identify you personally</li>
+            <li>Your name, unless you give it to us in the same ways</li>
           </ul>
           <p className="text-muted-foreground mt-4">
             This describes what <strong className="text-foreground">we</strong> receive. Loading any
@@ -531,6 +531,16 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             opened — the script included: opening it loads Tally's widget, which then receives
             whatever you type, plus your language, the page you opened it from, and the site
             version.
+          </p>
+          <p className="text-muted-foreground mt-4">
+            From time to time the link opens a longer survey instead. It asks how you use the site,
+            roughly how many accounts you follow, your country, and whether we may quote you. You
+            choose every answer yourself; nothing is filled in from your export. Tally stores the
+            answers in Europe. We do not match them to our usage statistics, and we may use AI tools
+            to sort them. We delete the answers to the current survey from Tally by 20 April 2027,
+            and Tally removes deleted answers from its backups within 90 days. We keep totals and
+            the quotes you allowed. To have your answers deleted sooner or a quote taken down, write
+            to privacy@safeunfollow.app and include a line from your answer so we can find it.
           </p>
           <p className="text-muted-foreground mt-4">
             Tally uses Cloudflare Turnstile to check that whoever opened the form is not a bot, and
