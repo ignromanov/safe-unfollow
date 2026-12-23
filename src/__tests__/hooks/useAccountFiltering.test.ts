@@ -503,25 +503,6 @@ describe('useAccountFiltering', () => {
 
       unmount();
     });
-
-    it('should handle getBadgeStats errors', async () => {
-      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      vi.mocked(indexedDBService.getBadgeStats).mockRejectedValue(new Error('Stats failed'));
-
-      const { unmount } = renderHook(() =>
-        useAccountFiltering({
-          fileHash: mockFileMetadata.fileHash,
-          accountCount: mockFileMetadata.accountCount,
-        })
-      );
-
-      await waitFor(() => {
-        expect(consoleErrorSpy).toHaveBeenCalled();
-      });
-
-      consoleErrorSpy.mockRestore();
-      unmount();
-    });
   });
 
   describe('Cleanup', () => {
@@ -1068,90 +1049,6 @@ describe('useAccountFiltering', () => {
     });
   });
 
-  describe('Filter counts', () => {
-    it('should update filter counts when fileHash changes', async () => {
-      const { rerender, result, unmount } = renderHook(
-        ({ fileHash, accountCount }) =>
-          useAccountFiltering({
-            fileHash,
-            accountCount,
-          }),
-        {
-          initialProps: {
-            fileHash: mockFileMetadata.fileHash,
-            accountCount: mockFileMetadata.accountCount,
-          },
-        }
-      );
-
-      // Initial counts
-      await waitFor(() => {
-        expect(result.current.filterCounts).toEqual(mockFilterCounts);
-      });
-
-      // Change fileHash
-      const newFilterCounts: Record<BadgeKey, number> = {
-        ...mockFilterCounts,
-        following: 20,
-        followers: 15,
-      };
-
-      vi.mocked(indexedDBService.getBadgeStats).mockResolvedValue(newFilterCounts);
-
-      const newMockFilters = new Set<BadgeKey>();
-
-      vi.mocked(useAppStore).mockImplementation((selector: any) => {
-        const state = {
-          fileMetadata: {
-            ...mockFileMetadata,
-            fileHash: 'new-hash-789',
-          },
-          filters: newMockFilters,
-          setFilters: mockSetFilters,
-        };
-        return selector(state);
-      });
-
-      rerender({ fileHash: 'new-hash-789', accountCount: mockFileMetadata.accountCount });
-
-      // Should load new counts
-      await waitFor(() => {
-        expect(indexedDBService.getBadgeStats).toHaveBeenCalledWith('new-hash-789');
-        expect(result.current.filterCounts).toEqual(newFilterCounts);
-      });
-
-      unmount();
-    });
-
-    it('should not load counts when fileHash is null', async () => {
-      const mockEmptyFilters = new Set<BadgeKey>();
-
-      vi.mocked(useAppStore).mockImplementation((selector: any) => {
-        const state = {
-          fileMetadata: null,
-          filters: mockEmptyFilters,
-          setFilters: vi.fn(),
-        };
-        return selector(state);
-      });
-
-      const { unmount } = renderHook(() =>
-        useAccountFiltering({
-          fileHash: null,
-          accountCount: 0,
-        })
-      );
-
-      // Wait a bit to ensure no calls are made
-      await new Promise(resolve => setTimeout(resolve, 100));
-
-      // Should not call getBadgeStats when fileHash is null
-      expect(indexedDBService.getBadgeStats).not.toHaveBeenCalled();
-
-      unmount();
-    });
-  });
-
   describe('Debouncing', () => {
     it('should debounce search query changes', async () => {
       let debouncedValue = '';
@@ -1586,89 +1483,6 @@ describe('useAccountFiltering', () => {
         retry: vi.fn(),
         ...overrides,
       } as any);
-
-    it('should report counts loading until getBadgeStats resolves', async () => {
-      let resolveStats!: (v: Record<BadgeKey, number>) => void;
-      vi.mocked(indexedDBService.getBadgeStats).mockReturnValue(
-        new Promise(r => (resolveStats = r))
-      );
-
-      const { result } = renderHook(() => useAccountFiltering(opts));
-      expect(result.current.countsStatus).toBe('loading');
-
-      await act(async () => resolveStats(mockFilterCounts));
-      expect(result.current.countsStatus).toBe('ready');
-    });
-
-    it('should retry the counts read once before reporting error', async () => {
-      vi.mocked(indexedDBService.getBadgeStats)
-        .mockRejectedValueOnce(new Error('idb'))
-        .mockRejectedValueOnce(new Error('idb'));
-
-      const { result } = renderHook(() => useAccountFiltering(opts));
-
-      await waitFor(() => expect(result.current.countsStatus).toBe('error'));
-      expect(indexedDBService.getBadgeStats).toHaveBeenCalledTimes(2);
-    });
-
-    it('should recover on the silent retry when the second read succeeds', async () => {
-      vi.mocked(indexedDBService.getBadgeStats).mockRejectedValueOnce(new Error('idb'));
-
-      const { result } = renderHook(() => useAccountFiltering(opts));
-
-      await waitFor(() => expect(result.current.countsStatus).toBe('ready'));
-      expect(indexedDBService.getBadgeStats).toHaveBeenCalledTimes(2);
-      expect(result.current.filterCounts).toEqual(mockFilterCounts);
-    });
-
-    it('should read again on retryCounts', async () => {
-      vi.mocked(indexedDBService.getBadgeStats)
-        .mockRejectedValueOnce(new Error('idb'))
-        .mockRejectedValueOnce(new Error('idb'));
-      const { result } = renderHook(() => useAccountFiltering(opts));
-      await waitFor(() => expect(result.current.countsStatus).toBe('error'));
-
-      act(() => result.current.retryCounts());
-      expect(result.current.countsStatus).toBe('loading');
-
-      await waitFor(() => expect(result.current.countsStatus).toBe('ready'));
-    });
-
-    it('should not start a second read while a retry is in flight', async () => {
-      vi.mocked(indexedDBService.getBadgeStats)
-        .mockRejectedValueOnce(new Error('idb'))
-        .mockRejectedValueOnce(new Error('idb'));
-      const { result } = renderHook(() => useAccountFiltering(opts));
-      await waitFor(() => expect(result.current.countsStatus).toBe('error'));
-
-      act(() => {
-        result.current.retryCounts();
-        result.current.retryCounts();
-      });
-
-      await waitFor(() => expect(result.current.countsStatus).toBe('ready'));
-      expect(indexedDBService.getBadgeStats).toHaveBeenCalledTimes(3);
-    });
-
-    it('should reset countsStatus to loading when fileHash changes', async () => {
-      const { result, rerender } = renderHook(props => useAccountFiltering(props), {
-        initialProps: opts,
-      });
-      await waitFor(() => expect(result.current.countsStatus).toBe('ready'));
-
-      vi.mocked(indexedDBService.getBadgeStats).mockReturnValue(new Promise(() => {}));
-      rerender({ fileHash: 'other-hash', accountCount: 10 });
-
-      expect(result.current.countsStatus).toBe('loading');
-    });
-
-    it('should keep filterCounts at its initial empty map while loading', () => {
-      vi.mocked(indexedDBService.getBadgeStats).mockReturnValue(new Promise(() => {}));
-
-      const { result } = renderHook(() => useAccountFiltering(opts));
-
-      expect(result.current.filterCounts).toEqual({});
-    });
 
     it('should report list loading, not show-all, when a persisted filter waits for the engine', async () => {
       mockFilters = new Set<BadgeKey>(['notFollowingBack']);

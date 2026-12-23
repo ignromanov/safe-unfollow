@@ -1,0 +1,64 @@
+import type { BadgeKey } from '@/core/types';
+import { useResultsSelection } from '@/hooks/useResultsSelection';
+import { useAppStore } from '@/lib/store';
+import { act, renderHook } from '@testing-library/react';
+import { beforeEach, describe, expect, it } from 'vitest';
+
+const counts = { notFollowingBack: 150 } as Record<BadgeKey, number>;
+
+// Each test uses its own hash: the "reader acted" memory lives as long as the module.
+const open = (fileHash: string) => renderHook(() => useResultsSelection(fileHash, counts, 'ready'));
+
+describe('useResultsSelection', () => {
+  beforeEach(() => {
+    useAppStore.setState({ filters: new Set<BadgeKey>() });
+  });
+
+  it('does not write the default to the store', () => {
+    const { result } = open('untouched');
+
+    expect(result.current.filters).toEqual(new Set(['notFollowingBack']));
+    expect(useAppStore.getState().filters.size).toBe(0);
+  });
+
+  it('keeps the same filters set across renders', () => {
+    const { result, rerender } = open('stable');
+    const first = result.current.filters;
+
+    rerender();
+
+    expect(result.current.filters).toBe(first);
+  });
+
+  it('remembers everyone for this file across a remount', () => {
+    const first = open('chosen');
+    act(() => first.result.current.setFilters(new Set()));
+    expect(first.result.current.filters.size).toBe(0);
+    first.unmount();
+
+    const { result } = open('chosen');
+
+    expect(result.current.filters.size).toBe(0);
+    expect(result.current.isDefault).toBe(false);
+  });
+
+  it('starts from the default for another file', () => {
+    const first = open('file-a');
+    act(() => first.result.current.setFilters(new Set()));
+    first.unmount();
+
+    const { result } = open('file-b');
+
+    expect(result.current.isDefault).toBe(true);
+    expect(result.current.filters).toEqual(new Set(['notFollowingBack']));
+  });
+
+  it('writes a chosen filter to the store', () => {
+    const { result } = open('writes');
+
+    act(() => result.current.setFilters(new Set<BadgeKey>(['unfollowed'])));
+
+    expect(useAppStore.getState().filters).toEqual(new Set(['unfollowed']));
+    expect(result.current.filters).toEqual(new Set(['unfollowed']));
+  });
+});
