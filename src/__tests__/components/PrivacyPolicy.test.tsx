@@ -53,6 +53,17 @@ describe('PrivacyPolicy Component', () => {
       ).toBeInTheDocument();
     });
 
+    // guide_close (velum-cdpo, 2026-12-23).
+    it('should name the time on the export guide and the way it is closed', () => {
+      render(<PrivacyPolicy onBack={mockOnBack} />);
+
+      expect(
+        screen.getByText(
+          /how long you stay on the results, and roughly how long the export guide stays open \(a range such as “10–29 seconds”\) and how you close it\./i
+        )
+      ).toBeInTheDocument();
+    });
+
     it('should render the TL;DR summary section', () => {
       render(<PrivacyPolicy onBack={mockOnBack} />);
 

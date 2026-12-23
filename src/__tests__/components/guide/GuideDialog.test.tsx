@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -21,9 +21,12 @@ vi.mock('@/lib/analytics', () => ({
   analytics: { linkClick: vi.fn(), guideOpen: vi.fn() },
 }));
 
+vi.mock('@/lib/stats/guide-events', () => ({ guideTelemetry: { close: vi.fn() } }));
+
 import { GuideDialog } from '@/components/guide/GuideDialog';
 import { ACCOUNTS_CENTER_URL, INSTAGRAM_APP_URL } from '@/config/export-steps';
 import { analytics } from '@/lib/analytics';
+import { guideTelemetry } from '@/lib/stats/guide-events';
 
 const { guide } = wizardEN;
 
@@ -178,5 +181,68 @@ describe('GuideDialog', () => {
       ['error', 3],
       ['zone', undefined],
     ]);
+  });
+
+  describe('guide_close', () => {
+    let now = 0;
+
+    beforeEach(() => {
+      now = 1_000;
+      vi.spyOn(performance, 'now').mockImplementation(() => now);
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it.each<[string, () => Promise<unknown>]>([
+      ['instagram_app', () => userEvent.click(link(guide.openInstagram))],
+      ['meta_accounts', () => userEvent.click(link(guide.openInBrowser))],
+      [
+        'requested',
+        () => userEvent.click(screen.getByRole('button', { name: guide.alreadyRequested })),
+      ],
+      ['dismiss', () => userEvent.keyboard('{Escape}')],
+    ])('names the way out: %s', async (via, act) => {
+      const { rerender } = render(element());
+      await act();
+      expect(guideTelemetry.close).not.toHaveBeenCalled();
+
+      now = 13_000;
+      rerender(element({ open: false }));
+      expect(guideTelemetry.close).toHaveBeenCalledExactlyOnceWith('zone', via, 12_000);
+    });
+
+    it('takes a closing no control asked for as Back', () => {
+      const { rerender } = render(element());
+      rerender(element({ open: false }));
+      expect(guideTelemetry.close).toHaveBeenCalledExactlyOnceWith('zone', 'back', 0);
+    });
+
+    it('keeps the source and the start of the opening when the props change under it', () => {
+      const { rerender } = render(element({ source: 'error' }));
+      now = 5_000;
+      rerender(element({ source: 'error', step: 'dateRange' }));
+      now = 9_000;
+      // The hook reports 'url' from the moment the guide is closed.
+      rerender(element({ source: 'url', open: false }));
+      expect(guideTelemetry.close).toHaveBeenCalledExactlyOnceWith('error', 'back', 8_000);
+    });
+
+    it('starts the reason and the time again on the next opening', async () => {
+      const { rerender } = render(element());
+      await userEvent.keyboard('{Escape}');
+      rerender(element({ open: false }));
+
+      now = 100_000;
+      rerender(element({ source: 'waiting' }));
+      now = 104_000;
+      rerender(element({ source: 'waiting', open: false }));
+      rerender(element({ source: 'url', open: false }));
+      expect(vi.mocked(guideTelemetry.close).mock.calls).toEqual([
+        ['zone', 'dismiss', 0],
+        ['waiting', 'back', 4_000],
+      ]);
+    });
   });
 });

@@ -21,6 +21,7 @@ import {
 import type { GuideSource } from '@/hooks/useGuideDialog';
 import { analytics } from '@/lib/analytics';
 import type { LinkType } from '@/lib/stats/constants';
+import { guideTelemetry, type GuideCloseVia } from '@/lib/stats/guide-events';
 
 export interface GuideDialogProps {
   open: boolean;
@@ -35,6 +36,8 @@ export interface GuideDialogProps {
   onRequested: () => void;
   onClose: () => void;
 }
+
+type MetaLinkType = Extract<LinkType, GuideCloseVia>;
 
 const PRIMARY_CLASS =
   'inline-flex min-h-12 w-full cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 text-center text-sm font-bold text-primary-foreground shadow-lg transition-transform active:scale-95';
@@ -67,29 +70,56 @@ export function GuideDialog({
   // The portal sits outside the page's `dir`, so the panel sets its own.
   const dir = (RTL_LANGUAGES as readonly string[]).includes(i18n.language) ? 'rtl' : 'ltr';
 
-  // Once per opening, on the closed -> open edge. Starts false, not at `open`: this component is
-  // lazy and its first render is already an opening.
-  const wasOpenRef = useRef(false);
+  // The opening on screen, null while closed. Starts null, not at `open`: this component is lazy
+  // and its first render is already an opening. The source is kept because the hook reports 'url'
+  // again by the render in which the guide is closed.
+  const openingRef = useRef<{ source: GuideSource; at: number } | null>(null);
+  // Set by the controls, sent on the open -> closed edge: Back closes the guide through the
+  // address and runs no handler here, so an unmarked closing is a Back.
+  const closeViaRef = useRef<GuideCloseVia | null>(null);
   useEffect(() => {
-    if (open && !wasOpenRef.current) {
+    const opening = openingRef.current;
+    if (open && !opening) {
+      openingRef.current = { source, at: performance.now() };
+      closeViaRef.current = null;
       analytics.guideOpen(source, step ? exportStepNumber(step) : undefined);
+    } else if (!open && opening) {
+      openingRef.current = null;
+      guideTelemetry.close(
+        opening.source,
+        closeViaRef.current ?? 'back',
+        performance.now() - opening.at
+      );
     }
-    wasOpenRef.current = open;
   }, [open, source, step]);
+
+  // The first control wins: the guide stays on screen until the address changes, and a second tap
+  // in that window did not close it.
+  const markClose = (via: GuideCloseVia) => {
+    closeViaRef.current ??= via;
+  };
 
   // The reader's effect first, the count second: a throw from analytics must not cost them the
   // question that waits under this dialog.
-  const follow = (type: LinkType) => () => {
+  const follow = (type: MetaLinkType) => () => {
+    markClose(type);
     onMetaLink();
     analytics.linkClick(type);
   };
 
-  const primary: { href: string; label: string; type: LinkType } = isTouch
+  const primary: { href: string; label: string; type: MetaLinkType } = isTouch
     ? { href: INSTAGRAM_APP_URL, label: t('guide.openInstagram'), type: 'instagram_app' }
     : { href: ACCOUNTS_CENTER_URL, label: t('guide.openMeta'), type: 'meta_accounts' };
 
   return (
-    <Dialog open={open} onOpenChange={next => !next && onClose()}>
+    <Dialog
+      open={open}
+      onOpenChange={next => {
+        if (next) return;
+        markClose('dismiss');
+        onClose();
+      }}
+    >
       <DialogContent
         dir={dir}
         // Radix would focus the step list, the first focusable thing here, and draw its ring into
@@ -152,7 +182,14 @@ export function GuideDialog({
                 <NewTabHint />
               </a>
             )}
-            <button type="button" onClick={onRequested} className={TEXT_CLASS}>
+            <button
+              type="button"
+              onClick={() => {
+                markClose('requested');
+                onRequested();
+              }}
+              className={TEXT_CLASS}
+            >
               {t('guide.alreadyRequested')}
             </button>
           </div>
