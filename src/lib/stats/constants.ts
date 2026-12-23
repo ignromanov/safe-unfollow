@@ -64,6 +64,8 @@ export const AnalyticsEvents = {
   // The gesture that opened the guide dialog. See analytics.guideOpen for the
   // payload contract and why it is not a success metric.
   GUIDE_OPEN: 'guide_open',
+  // How the guide was closed and after how long. See guide-events.ts.
+  GUIDE_CLOSE: 'guide_close',
   // The reader says the file has been requested in Instagram.
   GUIDE_REQUESTED: 'guide_requested',
   // The reader sent themselves the address of /upload.
