@@ -1,3 +1,4 @@
+import { forgetReaderActed } from '@/lib/results/reader-acted';
 import { useAppStore } from '@/lib/store';
 import { useCallback } from 'react';
 
@@ -89,6 +90,7 @@ export function useDataManagement() {
 
     if (!deleted) return false;
 
+    forgetReaderActed();
     clearData();
     setUploadInfo({
       currentFileName: null,

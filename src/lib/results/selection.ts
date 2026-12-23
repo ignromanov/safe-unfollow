@@ -9,6 +9,9 @@ export interface ResultsSelection {
   ready: boolean;
 }
 
+const DEFAULT_FILTERS = new Set<BadgeKey>([DEFAULT_LIST]);
+const EVERYONE = new Set<BadgeKey>();
+
 export function resolveSelection({
   stored,
   acted,
@@ -25,7 +28,7 @@ export function resolveSelection({
   // Counts are kept from the previous file until new ones arrive, so only a ready zero counts.
   const isEmpty = countsStatus === 'ready' && defaultCount === 0;
   return {
-    filters: new Set(isEmpty ? [] : [DEFAULT_LIST]),
+    filters: isEmpty ? EVERYONE : DEFAULT_FILTERS,
     isDefault: true,
     ready: countsStatus !== 'loading',
   };

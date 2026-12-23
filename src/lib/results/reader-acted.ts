@@ -5,6 +5,10 @@ export function markReaderActed(fileHash: string): void {
   actedFiles.add(fileHash);
 }
 
+export function forgetReaderActed(): void {
+  actedFiles.clear();
+}
+
 export function hasReaderActed(fileHash: string): boolean {
   return actedFiles.has(fileHash);
 }

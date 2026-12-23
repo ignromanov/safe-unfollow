@@ -1,4 +1,5 @@
 import type { BadgeKey } from '@/core/types';
+import type { CountsStatus } from '@/hooks/useBadgeCounts';
 import { useResultsSelection } from '@/hooks/useResultsSelection';
 import { useAppStore } from '@/lib/store';
 import { act, renderHook } from '@testing-library/react';
@@ -51,6 +52,20 @@ describe('useResultsSelection', () => {
 
     expect(result.current.isDefault).toBe(true);
     expect(result.current.filters).toEqual(new Set(['notFollowingBack']));
+  });
+
+  it('ends on everyone when the counts arrive with an empty default list', () => {
+    const { result, rerender } = renderHook(
+      ({ status, value }: { status: CountsStatus; value: Record<BadgeKey, number> }) =>
+        useResultsSelection('zero', value, status),
+      { initialProps: { status: 'loading', value: {} as Record<BadgeKey, number> } }
+    );
+    expect(result.current.ready).toBe(false);
+
+    rerender({ status: 'ready', value: { notFollowingBack: 0 } as Record<BadgeKey, number> });
+
+    expect(result.current).toMatchObject({ ready: true, isDefault: true });
+    expect(result.current.filters.size).toBe(0);
   });
 
   it('writes a chosen filter to the store', () => {

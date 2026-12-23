@@ -52,6 +52,19 @@ describe('resolveSelection', () => {
       new Set(['notFollowingBack'])
     ));
 
+  // Filtering keys on the identity of the set, so a recompute must not look like a new selection.
+  it('hands out the same set for the default list and for everyone', () => {
+    const loading = resolveSelection({
+      ...base,
+      countsStatus: 'loading',
+      defaultCount: undefined,
+    });
+    expect(resolveSelection(base).filters).toBe(loading.filters);
+    expect(resolveSelection({ ...base, defaultCount: 0 }).filters).toBe(
+      resolveSelection({ ...base, defaultCount: 0 }).filters
+    );
+  });
+
   it('is ready with a stored filter while counts load', () =>
     expect(
       resolveSelection({

@@ -9,11 +9,6 @@ import { useDebounce } from 'use-debounce';
 import { useBadgeCounts } from './useBadgeCounts';
 import { useFilterWorker } from './useFilterWorker';
 
-/**
- * Options for useAccountFiltering hook
- * fileHash and accountCount are now passed as parameters
- * to support multiple data sources (user data vs sample data)
- */
 export type { CountsStatus } from './useBadgeCounts';
 
 /**
@@ -33,6 +28,11 @@ export type ListStatus = 'loading' | 'refreshing' | 'ready' | 'error';
  */
 export const ENGINE_READY_DEADLINE_MS = 20_000;
 
+/**
+ * Options for useAccountFiltering hook
+ * fileHash and accountCount are now passed as parameters
+ * to support multiple data sources (user data vs sample data)
+ */
 export interface UseAccountFilteringOptions {
   fileHash: string | null;
   accountCount: number;
