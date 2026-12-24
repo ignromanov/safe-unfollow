@@ -117,7 +117,7 @@ export function ResultsSkeleton({ isSample = false }: { isSample?: boolean }) {
   return (
     <div role="status" aria-busy="true" data-testid="results-skeleton" className={RESULTS_PAGE}>
       {/* The sample's banner: three lines of text on a phone, one from `sm`. */}
-      {isSample && <Skeleton className="mb-4 h-[106px] rounded-lg sm:h-[66px]" />}
+      {isSample && <Skeleton className="mb-4 h-[108px] rounded-lg sm:h-[68px]" />}
       <ResultsColumnsSkeleton isSample={isSample} />
     </div>
   );
