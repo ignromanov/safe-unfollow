@@ -56,18 +56,25 @@ describe('SkeletonLoader', () => {
       render(<AccountListSkeleton count={1} />);
 
       const row = screen.getByTestId('account-row-skeleton');
-      expect(row).toHaveClass('px-5', 'md:px-8', 'py-4', 'md:py-6');
-      // avatar at AccountItem's size
-      expect(row.querySelector('.w-11.h-11.rounded-2xl[data-skeleton]')).toBeInTheDocument();
+      expect(row).toHaveClass('px-4.5', 'md:px-7', 'py-3.5');
+      // tile at AccountItem's size
+      expect(row.querySelector('.size-11.rounded-2xl[data-skeleton]')).toBeInTheDocument();
     });
 
-    it('should render two badge pills per row', () => {
+    it('should render two text lines per row and no badge pills', () => {
       render(<AccountListSkeleton count={1} />);
 
-      const pills = screen
-        .getByTestId('account-row-skeleton')
-        .querySelectorAll('.rounded-lg[data-skeleton]');
-      expect(pills.length).toBe(2);
+      const row = screen.getByTestId('account-row-skeleton');
+      // tile, name, second line
+      expect(row.querySelectorAll('[data-skeleton]')).toHaveLength(3);
+    });
+
+    it('should draw the hairline above every row but the first', () => {
+      render(<AccountListSkeleton count={2} />);
+
+      const [first, second] = screen.getAllByTestId('account-row-skeleton');
+      expect(first).not.toHaveClass('before:bg-border');
+      expect(second).toHaveClass('before:bg-border');
     });
   });
 
@@ -153,21 +160,6 @@ describe('SkeletonLoader', () => {
         expect(root.classList.contains('animate-pulse')).toBe(false);
         unmount();
       }
-    });
-
-    it('should reserve the date line only when asked', () => {
-      const { unmount } = render(<AccountRowSkeleton />);
-      const without = screen
-        .getByTestId('account-row-skeleton')
-        .querySelectorAll('[data-skeleton]').length;
-      unmount();
-
-      render(<AccountRowSkeleton reserveDateLine />);
-      const withLine = screen
-        .getByTestId('account-row-skeleton')
-        .querySelectorAll('[data-skeleton]').length;
-
-      expect(withLine).toBe(without + 1);
     });
 
     it('should keep SkeletonItem rendering the row skeleton', () => {

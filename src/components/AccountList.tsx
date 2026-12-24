@@ -1,11 +1,11 @@
 import { useAccountDataSource } from '@/hooks/useAccountDataSource';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Ghost } from 'lucide-react';
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BadgeMap, DateZones } from '@/core/types';
 import { normalizeHandle, type CleanupMarkState } from '@/lib/cleanup/marks-db';
-import { createFollowDateFormatter, reservesDateLine } from '@/lib/follow-dates';
+import { createFollowDateFormatter } from '@/lib/follow-dates';
 import { AccountItem } from './AccountItem';
 import { estimateRowHeight } from './account-row-geometry';
 import { LIST_CARD, LOADING_ROWS } from './results/layout-class';
@@ -182,7 +182,6 @@ export const AccountList = memo(function AccountList({
 
   // Built once per language and once per render, so the memoised rows see stable props on scroll.
   const formatDate = useMemo(() => createFollowDateFormatter(i18n.language), [i18n.language]);
-  const reserveDateLine = reservesDateLine(dateZones);
 
   // Initialize data source for lazy loading (uses passed fileHash, not store)
   const { getAccount } = useAccountDataSource({
@@ -212,7 +211,7 @@ export const AccountList = memo(function AccountList({
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(min-width: 768px)').matches
   );
-  const rowEstimate = estimateRowHeight({ reserveDateLine, desktop });
+  const rowEstimate = estimateRowHeight({ desktop });
 
   const virtualizer = useVirtualizer({
     count: displayCount,
@@ -220,11 +219,6 @@ export const AccountList = memo(function AccountList({
     estimateSize: () => rowEstimate,
     overscan: 10,
   });
-
-  // Zones can resolve after the first paint; sizes cached for the old reserve state are stale.
-  useEffect(() => {
-    virtualizer.measure();
-  }, [rowEstimate, virtualizer]);
 
   const virtualItems = virtualizer.getVirtualItems();
 
@@ -238,7 +232,7 @@ export const AccountList = memo(function AccountList({
         <ListBar>{headerActions}</ListBar>
         <div role="feed" aria-busy="true" className="flex-grow overflow-hidden">
           {Array.from({ length: LOADING_ROWS }, (_, i) => (
-            <AccountRowSkeleton key={i} reserveDateLine={reserveDateLine} />
+            <AccountRowSkeleton key={i} first={i === 0} />
           ))}
         </div>
       </div>
@@ -317,7 +311,7 @@ export const AccountList = memo(function AccountList({
             if (!account) {
               return (
                 <div key={virtualItem.key} style={{ ...position, height: `${rowEstimate}px` }}>
-                  <SkeletonItem />
+                  <SkeletonItem first={virtualItem.index === 0} />
                 </div>
               );
             }
@@ -348,7 +342,6 @@ export const AccountList = memo(function AccountList({
                   onUndoMark={onUndoMark}
                   dateZones={dateZones}
                   formatDate={formatDate}
-                  reserveDateLine={reserveDateLine}
                 />
               </div>
             );

@@ -1,5 +1,5 @@
 import { AccountItem, type AccountItemProps } from '@/components/AccountItem';
-import { estimateRowHeight } from '@/components/account-row-geometry';
+import { LIST_VISUALS } from '@/components/results/list-visuals';
 import type { BadgeKey, BadgeMap, DateZones } from '@/core/types';
 import { createFollowDateFormatter } from '@/lib/follow-dates';
 import resultsEN from '@/locales/en/results.json';
@@ -17,7 +17,6 @@ const row = (badges: BadgeMap, over: Partial<AccountItemProps> = {}) =>
       totalCount={1}
       dateZones={Z}
       formatDate={fmt}
-      reserveDateLine
       {...over}
     />
   );
@@ -76,11 +75,11 @@ describe('AccountItem date line', () => {
     expect(container.querySelector('p')?.textContent).toBe('Following since Sep 30, 2024');
   });
 
-  it('promise 4: an undated row keeps an empty box; a pre-PR-2 row has no box and no digits', () => {
+  it('promise 4: an undated row has no date line and a pre-PR-2 file has no digits', () => {
     const undated = row({ following: true });
-    expect(undated.container.querySelector('p')?.textContent).toBe('');
+    expect(undated.container.querySelector('p')).toBeNull();
     undated.unmount();
-    const old = row({ following: 1727654400 }, { dateZones: null, reserveDateLine: false });
+    const old = row({ following: 1727654400 }, { dateZones: null });
     expect(old.container.querySelector('p')).toBeNull();
     expect(old.container.textContent).not.toMatch(/\d{4}/);
   });
@@ -106,7 +105,6 @@ describe('AccountItem under a page translator', () => {
         totalCount={1}
         dateZones={null}
         formatDate={fmt}
-        reserveDateLine={false}
       />
     );
     expect(screen.getByText('@some.friend')).toHaveAttribute('translate', 'no');
@@ -135,7 +133,7 @@ describe('AccountItem cleanup queue integration', () => {
     expect(onProfileOpen).toHaveBeenCalledWith('a', { notFollowingBack: true }, undefined);
   });
 
-  it('puts the mark chip first in the badge row and a sibling icon Undo outside the anchor, on one line', () => {
+  it('puts the mark chip first among the labels and a sibling icon Undo outside the anchor, on one line', () => {
     const onUndoMark = vi.fn();
     const { container } = row(
       { notFollowingBack: true },
@@ -144,7 +142,6 @@ describe('AccountItem cleanup queue integration', () => {
         markState: 'unfollowed',
         onUndoMark,
         dateZones: null,
-        reserveDateLine: false,
       }
     );
 
@@ -156,7 +153,7 @@ describe('AccountItem cleanup queue integration', () => {
     const chip = container.querySelector('[data-mark="unfollowed"]');
     expect(chip).toHaveTextContent('Unfollowed');
     expect(link).toContainElement(chip as HTMLElement);
-    // First chip of the badge row, before the relationship badges.
+    // First among the labels.
     expect(chip?.parentElement?.firstElementChild).toBe(chip);
 
     const undoBtn = screen.getByRole('button', { name: 'Undo @marked.user' });
@@ -164,7 +161,9 @@ describe('AccountItem cleanup queue integration', () => {
     expect(undoBtn).toHaveAttribute('type', 'button');
     expect(undoBtn.className).toMatch(/\bsize-11\b/);
     expect(undoBtn.closest('a')).toBeNull();
-    expect(container.querySelector('p')).toBeNull();
+    // No zones, so the second line says the relation and no date.
+    expect(container.querySelector('p')).toHaveTextContent(resultsEN.badges.notFollowingBack);
+    expect(container.querySelector('p')).not.toHaveTextContent(/\d/);
 
     fireEvent.click(undoBtn);
     expect(onUndoMark).toHaveBeenCalledWith('marked.user');
@@ -230,86 +229,125 @@ describe('AccountItem cleanup queue integration', () => {
   });
 });
 
-describe('AccountItem in an open list', () => {
-  const badges: BadgeMap = { following: 1727654400, notFollowingBack: true };
-  const name = (badge: keyof typeof resultsEN.badges) => resultsEN.badges[badge];
-
+describe('AccountItem two lines', () => {
+  const name = (badge: BadgeKey) => resultsEN.badges[badge];
   const mutual: BadgeMap = { following: 1727654400, followers: 1727654400, mutuals: true };
-  const drawn = (container: HTMLElement) =>
-    [...container.querySelectorAll('[data-slot="row-badges"] > span')].map(el => el.textContent);
+  const notBack: BadgeMap = { following: 1727654400, notFollowingBack: true };
+
+  const labels = (container: HTMLElement) =>
+    [...container.querySelectorAll('[data-slot="row-labels"] > span')].map(el => el.textContent);
+  const icon = (container: HTMLElement) => container.querySelector('[data-slot="row-relation"]');
+  const secondLine = (container: HTMLElement) => container.querySelector('p');
+
+  it('draws the relation icon beside the date in "all", with its name for screen readers', () => {
+    const { container } = row(notBack, { openList: 'all' });
+
+    expect(icon(container)).toHaveAttribute('aria-hidden', 'true');
+    for (const cls of LIST_VISUALS.notFollowingBack.colorClass.split(' ')) {
+      expect(icon(container)).toHaveClass(cls);
+    }
+    expect(screen.getByText(name('notFollowingBack'))).toHaveClass('sr-only');
+    expect(secondLine(container)).toHaveTextContent('Following since Sep 30, 2024');
+    expect(labels(container)).toEqual([]);
+  });
 
   it.each<[BadgeKey, BadgeMap]>([
-    ['notFollowingBack', badges],
+    ['notFollowingBack', notBack],
     ['notFollowedBack', { followers: 1727654400, notFollowedBack: true }],
     ['mutuals', mutual],
-  ])('hides what the open list %s implies, and keeps any other badge', (openList, implied) => {
-    const { container, unmount } = row(implied, { openList });
-    expect(drawn(container)).toEqual([]);
-    // The date is not a repeat: it stays.
-    expect(container).toHaveTextContent(/since/);
-    unmount();
+    ['pending', { pending: 1727654400 }],
+  ])('has no icon and no relation word in the list %s', (openList, badges) => {
+    const { container } = row(badges, { openList, dateZones: { ...Z, pending: 'local' } });
 
-    const other = row({ ...implied, close: 1 }, { openList });
-    expect(drawn(other.container)).toEqual([name('close')]);
+    expect(icon(container)).toBeNull();
+    expect(screen.queryByText(name(openList))).toBeNull();
+    expect(secondLine(container)).toHaveTextContent(/2024/);
   });
 
-  it('hides only its own badge in a list that implies nothing', () => {
+  it('draws the icon in Followers, where rows can differ', () => {
     const { container } = row(mutual, { openList: 'followers' });
 
-    expect(drawn(container)).toEqual([name('following'), name('mutuals')]);
+    expect(icon(container)).not.toBeNull();
+    expect(labels(container)).toEqual([]);
   });
 
-  it.each(['all', null] as const)('draws every badge when the open list is %s', openList => {
-    const { container } = row(mutual, { openList });
+  it('names the relation on an undated row in "all"', () => {
+    const { container } = row({ followers: true, notFollowedBack: true }, { openList: 'all' });
 
-    expect(drawn(container)).toEqual([name('following'), name('followers'), name('mutuals')]);
+    expect(icon(container)).not.toBeNull();
+    expect(secondLine(container)).toHaveTextContent(name('notFollowedBack'));
+    expect(screen.getByText(name('notFollowedBack'))).not.toHaveClass('sr-only');
   });
 
-  it('leaves out the badge line, not an empty one, when nothing else is known', () => {
+  it('has no second line on an undated row of a single list', () => {
+    const { container } = row(
+      { following: true, notFollowingBack: true },
+      { openList: 'notFollowingBack' }
+    );
+
+    expect(secondLine(container)).toBeNull();
+  });
+
+  it('keeps the rare badges as words, in sentence case and one weight', () => {
+    const { container } = row({ ...mutual, close: true, unfollowed: true }, { openList: 'all' });
+
+    expect(labels(container)).toEqual([name('close'), name('unfollowed')]);
+    for (const chip of container.querySelectorAll('[data-slot="row-labels"] > span')) {
+      expect(chip).toHaveClass('font-semibold');
+      expect(chip).not.toHaveClass('font-bold', 'uppercase', 'border');
+    }
+  });
+
+  it('draws no label box when there is nothing to put in it', () => {
     const { container } = row({ unfollowed: 1700000000 }, { openList: 'unfollowed' });
 
-    expect(screen.queryByText(name('unfollowed'))).toBeNull();
-    expect(container.querySelector('[data-slot="row-badges"]')).toBeNull();
+    expect(container.querySelector('[data-slot="row-labels"]')).toBeNull();
   });
 
-  it('keeps the line for a mark', () => {
+  it('keeps the labels box for a mark', () => {
     const { container } = row(
       { unfollowed: 1700000000 },
       { openList: 'unfollowed', markState: 'kept' }
     );
 
-    expect(container.querySelector('[data-slot="row-badges"] [data-mark="kept"]')).not.toBeNull();
+    expect(container.querySelector('[data-slot="row-labels"] > [data-mark="kept"]')).not.toBeNull();
+  });
+
+  it('puts labels under the text on phones and at the end of the row from md', () => {
+    const { container } = row({ ...mutual, close: true }, { openList: 'all' });
+
+    const box = container.querySelector('[data-slot="row-labels"]') as HTMLElement;
+    expect(box).toHaveClass('flex-wrap', 'mt-1.5', 'md:mt-0');
+    expect(box.parentElement).toHaveClass('flex-col', 'md:flex-row');
+    expect(box.parentElement?.lastElementChild).toBe(box);
+  });
+
+  it('draws the hairline above every row but the first', () => {
+    const first = row(notBack);
+    expect(screen.getByRole('article')).not.toHaveClass('before:bg-border');
+    first.unmount();
+
+    row(notBack, { index: 1, totalCount: 2 });
+    expect(screen.getByRole('article')).toHaveClass('before:bg-border');
+    expect(screen.getByRole('article')).not.toHaveClass('border-b', 'last:border-0');
+  });
+
+  it('shows where a row leads with an arrow that screen readers skip and RTL mirrors', () => {
+    const { container } = row(notBack);
+
+    const arrow = container.querySelector('[data-slot="row-arrow"]');
+    expect(arrow).toHaveAttribute('aria-hidden', 'true');
+    expect(arrow).toHaveClass('rtl:-scale-x-100');
   });
 
   it('still reports every badge of the account on a press', () => {
     const onAccountClick = vi.fn();
     const onProfileOpen = vi.fn();
-    row(badges, { openList: 'notFollowingBack', onAccountClick, onProfileOpen });
+    row(notBack, { openList: 'notFollowingBack', onAccountClick, onProfileOpen });
 
     fireEvent.click(screen.getByRole('link'));
 
     expect(onAccountClick).toHaveBeenCalledWith(['following', 'notFollowingBack']);
-    expect(onProfileOpen.mock.calls[0]![1]).toBe(badges);
-  });
-
-  // jsdom computes no layout, so the declared minimum is compared with the estimate. A row
-  // without the badge line is as high as its neighbours only because of this minimum.
-  it.each([true, false])('is as high as estimated without badges, dates reserved: %s', dated => {
-    const { container } = row(
-      { unfollowed: 1 },
-      { openList: 'unfollowed', reserveDateLine: dated }
-    );
-    const box = container.querySelector('[data-slot="row-body"]')!;
-    const link = screen.getByRole('link');
-    const px = (el: Element, pattern: RegExp) => {
-      const match = [...el.classList].map(c => pattern.exec(c)).find(Boolean);
-      if (!match) throw new Error(`no ${pattern} on ${el.className}`);
-      return Number(match[1]);
-    };
-
-    const mobile = px(box, /^min-h-\[(\d+)px\]$/) + 2 * 4 * px(link, /^py-(\d+)$/);
-    const desktop = px(box, /^md:min-h-\[(\d+)px\]$/) + 2 * 4 * px(link, /^md:py-(\d+)$/);
-    expect(mobile).toBe(estimateRowHeight({ reserveDateLine: dated, desktop: false }));
-    expect(desktop).toBe(estimateRowHeight({ reserveDateLine: dated, desktop: true }));
+    expect(onProfileOpen.mock.calls[0]![1]).toBe(notBack);
   });
 });

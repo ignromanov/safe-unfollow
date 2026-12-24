@@ -301,22 +301,25 @@ describe('AccountList Virtual List', () => {
       expect(loaded.style.transform).toBe('translateY(0px)');
     });
 
-    it.each([
-      [null, false],
-      [{ following: 'local' as const }, true],
-    ])('holds a skeleton at the estimate for dateZones=%j', (dateZones, reserveDateLine) => {
-      stubMatchMedia(false);
-      loadedAndSkeleton();
-      const { container } = render(
-        <AccountList {...defaultProps} dateZones={dateZones} accountIndices={null} hasLoadedData />
-      );
+    it.each([null, { following: 'local' as const }])(
+      'holds a skeleton at the estimate for dateZones=%j',
+      dateZones => {
+        stubMatchMedia(false);
+        loadedAndSkeleton();
+        const { container } = render(
+          <AccountList
+            {...defaultProps}
+            dateZones={dateZones}
+            accountIndices={null}
+            hasLoadedData
+          />
+        );
 
-      const { skeleton } = wrappers(container);
-      expect(skeleton.hasAttribute('data-index')).toBe(false);
-      expect(skeleton.style.height).toBe(
-        `${estimateRowHeight({ reserveDateLine, desktop: false })}px`
-      );
-    });
+        const { skeleton } = wrappers(container);
+        expect(skeleton.hasAttribute('data-index')).toBe(false);
+        expect(skeleton.style.height).toBe(`${estimateRowHeight({ desktop: false })}px`);
+      }
+    );
 
     it('sizes the skeleton for a desktop viewport', () => {
       stubMatchMedia(true);
@@ -326,30 +329,8 @@ describe('AccountList Virtual List', () => {
       );
 
       expect(wrappers(container).skeleton.style.height).toBe(
-        `${estimateRowHeight({ reserveDateLine: false, desktop: true })}px`
+        `${estimateRowHeight({ desktop: true })}px`
       );
-    });
-
-    it('drops cached sizes when the zones resolve and the estimate changes', () => {
-      stubMatchMedia(false);
-      loadedAndSkeleton();
-      const { container, rerender } = render(
-        <AccountList {...defaultProps} accountIndices={null} hasLoadedData />
-      );
-      expect(wrappers(container).skeleton.style.height).toBe('84px');
-      virtualizerStub.measure.mockClear();
-
-      rerender(
-        <AccountList
-          {...defaultProps}
-          dateZones={{ following: 'local' }}
-          accountIndices={null}
-          hasLoadedData
-        />
-      );
-
-      expect(wrappers(container).skeleton.style.height).toBe('104px');
-      expect(virtualizerStub.measure).toHaveBeenCalled();
     });
 
     it('renders when matchMedia does not exist (prerender, jsdom) and uses the mobile estimate', () => {
@@ -359,7 +340,7 @@ describe('AccountList Virtual List', () => {
         <AccountList {...defaultProps} accountIndices={null} hasLoadedData />
       );
 
-      expect(wrappers(container).skeleton.style.height).toBe('84px');
+      expect(wrappers(container).skeleton.style.height).toBe('72px');
     });
   });
 });
