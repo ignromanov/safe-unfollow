@@ -28,7 +28,7 @@ const renderActions = (overrides: Partial<Props> = {}) =>
         openList="notFollowingBack"
         truncated="not-applicable"
         cleanup={queue}
-        exportControls={<ExportStub />}
+        renderExport={look => <ExportStub {...look} />}
         {...overrides}
       />
     </MemoryRouter>

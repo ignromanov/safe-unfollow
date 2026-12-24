@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { namesTruncatedFile, type BadgeKey, type RelationshipSkew } from '@/core/types';
+import { namesTruncatedFile, type RelationshipSkew } from '@/core/types';
 import { ACCOUNT_LISTS, MAIN_LISTS, type ListId } from './list-visuals';
 import { useListEntry } from './use-list-entry';
 
@@ -28,10 +28,7 @@ export function ResultsHeading({
 }) {
   const { t } = useTranslation('results');
   const entry = useListEntry({
-    counts:
-      openList === null || count === null
-        ? null
-        : ({ [openList]: count } as Record<BadgeKey, number>),
+    counts: openList === null || count === null ? null : { [openList]: count },
     totalCount: count ?? 0,
     truncated,
   });
@@ -50,8 +47,8 @@ export function ResultsHeading({
   }
 
   return (
-    <div aria-live="polite" aria-atomic="true">
-      <h1 className="font-display text-[25px] leading-[1.15] font-extrabold tracking-[-0.03em] text-balance text-foreground lg:text-4xl lg:leading-[1.15] rtl:tracking-normal">
+    <div aria-live="polite">
+      <h1 className="font-display text-[25px] leading-[1.25] font-extrabold tracking-[-0.03em] text-balance text-foreground lg:text-4xl lg:leading-[1.25] rtl:tracking-normal">
         {title}
       </h1>
       {count !== null && mark !== null && (

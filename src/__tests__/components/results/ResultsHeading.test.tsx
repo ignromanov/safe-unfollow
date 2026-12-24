@@ -85,6 +85,8 @@ describe('ResultsHeading', () => {
     rerender(heading());
 
     expect(container.querySelector('[aria-live="polite"]')).toBe(region);
+    // Atomic would re-read the whole heading on every keystroke of a search.
+    expect(region).not.toHaveAttribute('aria-atomic');
     expect(region).toHaveTextContent(/^150 don’t follow you back$/);
   });
 });

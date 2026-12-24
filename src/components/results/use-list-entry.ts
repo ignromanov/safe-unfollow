@@ -17,7 +17,9 @@ export function useListEntry({
   counts,
   totalCount,
   truncated,
-}: Pick<ListPickerProps, 'counts' | 'totalCount' | 'truncated'>) {
+}: Pick<ListPickerProps, 'totalCount' | 'truncated'> & {
+  counts: Partial<Record<BadgeKey, number>> | null;
+}) {
   const { t, i18n } = useTranslation('results');
   const doubtful = badgesAffectedByTruncation(truncated);
 
@@ -28,7 +30,7 @@ export function useListEntry({
         : list === 'pending'
           ? t('lists.names.pending')
           : t(`badges.${list}`);
-    const count = counts === null ? null : list === 'all' ? totalCount : counts[list];
+    const count = counts === null ? null : list === 'all' ? totalCount : (counts[list] ?? null);
     if (count === null) return { name, count, mark: '', label: name };
 
     const approx = list !== 'all' && doubtful.has(list);
