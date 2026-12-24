@@ -60,6 +60,7 @@ const defaultProps = {
   totalCount: 42,
   filters: [],
   searchApplied: false,
+  listName: resultsEN.lists.all,
 };
 
 const triggerLabel = resultsEN.export.trigger;

@@ -22,6 +22,7 @@ import {
 } from './results/ResultsCleanupOverlay';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { ResultsExportControls } from './export/ResultsExportControls';
+import { useListName } from './results/use-list-entry';
 import type { BadgeKey, BadgeMap } from '@/core/types';
 import { BADGE_ORDER } from '@/core/badges';
 import { RESCUE_PLAN_BANNER_ENABLED } from '@/config/feature-flags';
@@ -493,6 +494,8 @@ export function AccountListSection({
     }
   }, [filters.size, hasLoadedData, isFiltering, rawDisplayCount, fireFilterSummary]);
 
+  const listName = useListName(filters);
+
   // The header chip's intro plays on the first results view of the tab session
   // only. Set after mount, so the prerender and the hydrated tree agree.
   const [proIntro, setProIntro] = useState(false);
@@ -701,6 +704,7 @@ export function AccountListSection({
                 totalCount={totalCount}
                 filters={BADGE_ORDER.filter(badge => filters.has(badge))}
                 searchApplied={query.trim() !== ''}
+                listName={listName}
                 blocked={exportBlocked}
               />
             )}

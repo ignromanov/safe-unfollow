@@ -41,6 +41,8 @@ export interface ResultsExportControlsProps {
   filters: BadgeKey[];
   /** Whether a search narrowed the list; the query text never travels */
   searchApplied: boolean;
+  /** The open list as its heading names it, for the dialog to say what it exports. */
+  listName: string;
   /**
    * `indices` is not the answer for the current selection yet (`null` would export every
    * account). The trigger stays focusable but does nothing: no build, no paywall, no event.
@@ -72,6 +74,7 @@ export function ResultsExportControls({
   totalCount,
   filters,
   searchApplied,
+  listName,
   blocked = false,
   variant = 'default',
   fullWidth = false,
@@ -84,6 +87,8 @@ export function ResultsExportControls({
   const isUnlocked = pro.isUnlocked || edition === 'local';
   const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
   const [hasError, setHasError] = useState(false);
+  // "Export everyone" holds for one opening of the dialog only.
+  const [wholeFile, setWholeFile] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   // Above the early return by necessity: hooks placed after it would change in
@@ -134,7 +139,10 @@ export function ResultsExportControls({
 
   if (!isEnabled) return null;
 
-  const rowCount = indices === null ? totalCount : indices.length;
+  const scope = wholeFile
+    ? { indices: null, filters: [], searchApplied: false, listName: t('lists.all') }
+    : { indices, filters, searchApplied, listName };
+  const rowCount = scope.indices === null ? totalCount : scope.indices.length;
 
   // Warm the chunk on intent. The builders are not warmed here: they run in the
   // export worker, which `useExportWorker` creates on the first build.
@@ -149,9 +157,14 @@ export function ResultsExportControls({
   // is short enough to hand over whole (`small`) or is cut to the free rows (`free`).
   const mode = isUnlocked
     ? 'pro'
-    : freeSampleLimit(indices, totalCount) === null
+    : freeSampleLimit(scope.indices, totalCount) === null
       ? 'small'
       : 'free';
+
+  const handleOpenChange = (open: boolean): void => {
+    setIsExportDialogOpen(open);
+    if (!open) setWholeFile(false);
+  };
 
   const handleDownloadClick = (): void => {
     if (blocked) return;
@@ -244,14 +257,13 @@ export function ResultsExportControls({
             <>
               <ExportDialog
                 open={isExportDialogOpen}
-                onOpenChange={setIsExportDialogOpen}
+                onOpenChange={handleOpenChange}
                 fileHash={fileHash}
-                indices={indices}
+                {...scope}
                 rowCount={rowCount}
                 totalCount={totalCount}
-                filters={filters}
-                searchApplied={searchApplied}
                 mode={mode}
+                onExportEveryone={scope.indices === null ? undefined : () => setWholeFile(true)}
                 onUpgrade={handleUpgrade}
                 onUpgradeFromReceipt={handleUpgradeFromReceipt}
               />

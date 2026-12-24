@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { badgesAffectedByTruncation } from '@/core/badges';
 import type { BadgeKey, RelationshipSkew } from '@/core/types';
+import { openListOf } from '@/lib/results/open-list';
 import type { ListId } from './list-visuals';
 
 export interface ListPickerProps {
@@ -37,4 +38,12 @@ export function useListEntry({
     const spoken = approx ? t('lists.approx', { count }) : count.toLocaleString(i18n.language);
     return { name, count, mark: approx ? '≈' : '', label: `${name}, ${spoken}` };
   };
+}
+
+/** The name of what the selection shows: one list, or "2 filters". */
+export function useListName(filters: ReadonlySet<BadgeKey>): string {
+  const { t } = useTranslation('results');
+  const entry = useListEntry({ counts: null, totalCount: 0, truncated: 'not-applicable' });
+  const openList = openListOf(filters);
+  return openList === null ? t('lists.filters', { count: filters.size }) : entry(openList).name;
 }

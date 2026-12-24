@@ -94,6 +94,7 @@ const defaultProps = {
   totalCount: 100,
   filters: [] as BadgeKey[],
   searchApplied: false,
+  listName: resultsEN.lists.all,
   mode: 'pro' as const,
   onUpgrade: vi.fn(),
   onUpgradeFromReceipt: vi.fn(),

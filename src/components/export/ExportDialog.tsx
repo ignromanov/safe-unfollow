@@ -2,6 +2,7 @@ import { CircleAlert, Download, FileJson, FileSpreadsheet, FileText, Loader2 } f
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BadgeKey } from '@/core/types';
+import { Button } from '@/components/ui/button';
 import { WrapButton } from '@/components/ui/wrap-button';
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
@@ -55,6 +56,10 @@ export interface ExportDialogProps {
   filters: BadgeKey[];
   /** Whether a search narrowed the list. The query text itself never crosses. */
   searchApplied: boolean;
+  /** What the list to be exported is called, said above the formats. */
+  listName: string;
+  /** Switches this opening to the whole file; absent when that is already what it holds. */
+  onExportEveryone?: () => void;
   mode: ExportDialogMode;
   /** "Full file — with Pro", carrying the format the reader had chosen. `free` only. */
   onUpgrade: (format: ExportFormat) => void;
@@ -196,13 +201,33 @@ function visibleReceipt<T extends { sample: boolean }>(
   return saved.sample && mode === 'pro' ? null : saved;
 }
 
-function ChoiceHeader({ mode, rowCount }: { mode: ExportDialogMode; rowCount: number }) {
+function ChoiceHeader({
+  mode,
+  rowCount,
+  listName,
+  onExportEveryone,
+}: Pick<ExportDialogProps, 'mode' | 'rowCount' | 'listName' | 'onExportEveryone'>) {
   const { t, i18n } = useTranslation('results');
   // Only the title clears the close button; the scope bar spans the full width,
   // flush with the format cards below it.
   return (
     <DialogHeader className="text-start gap-4">
       <DialogTitle className="pe-8">{t('export.dialog.title')}</DialogTitle>
+      <div className="flex flex-col items-start">
+        {/* Live: the press on "everyone" rewrites it and removes the button itself. */}
+        <p aria-live="polite" className="text-sm font-semibold text-foreground">
+          {t('export.dialog.scope', { list: listName, count: rowCount })}
+        </p>
+        {onExportEveryone ? (
+          <Button
+            variant="link"
+            className="h-auto min-h-11 whitespace-normal px-0 text-start sm:h-auto"
+            onClick={onExportEveryone}
+          >
+            {t('export.dialog.everyone')}
+          </Button>
+        ) : null}
+      </div>
       {mode === 'small' ? (
         // A short view is handed over whole: no rest to show, so no bar, only the count.
         <DialogDescription>
@@ -269,6 +294,8 @@ export function ExportDialog({
   totalCount,
   filters,
   searchApplied,
+  listName,
+  onExportEveryone,
   mode,
   onUpgrade,
   onUpgradeFromReceipt,
@@ -418,7 +445,14 @@ export function ExportDialog({
       {/* `text-start` everywhere in this flow, overriding DialogHeader's
           `text-center sm:text-start`. Below 640px — 85% of sessions — the base rule
           centred this title while every body under it was left-aligned. */}
-      {view === 'idle' ? <ChoiceHeader mode={mode} rowCount={rowCount} /> : null}
+      {view === 'idle' ? (
+        <ChoiceHeader
+          mode={mode}
+          rowCount={rowCount}
+          listName={listName}
+          onExportEveryone={onExportEveryone}
+        />
+      ) : null}
 
       {view === 'building' ? <BuildingScreen progress={progress} total={fileRows} /> : null}
 
