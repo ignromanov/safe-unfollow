@@ -26,7 +26,9 @@
   },
   "sort": {
     "asc": "Ordenar A›Z",
-    "desc": "Ordenar Z›A"
+    "desc": "Ordenar Z›A",
+    "azLabel": "De la A a la Z",
+    "zaLabel": "De la Z a la A"
   },
   "stats": {
     "followers": "Seguidores",
@@ -70,6 +72,58 @@
       "dismissed": "Sugerencias que descartaste"
     }
   },
+  "lists": {
+    "railLabel": "Tus listas",
+    "choose": "Elige una lista",
+    "allLists": "Todas las listas",
+    "all": "Todas las cuentas del archivo",
+    "groups": {
+      "main": "Listas principales",
+      "accounts": "Todas las cuentas"
+    },
+    "combine": "Combinar filtros",
+    "approx_one": "aproximadamente {{count, number}}",
+    "approx_many": "aproximadamente {{count, number}}",
+    "approx_other": "aproximadamente {{count, number}}",
+    "accounts_one": "{{count, number}} cuenta",
+    "accounts_many": "{{count, number}} de cuentas",
+    "accounts_other": "{{count, number}} cuentas",
+    "matches": "{{matches, number}} de {{total, number}}",
+    "filters_one": "{{count, number}} filtro",
+    "filters_many": "{{count, number}} de filtros",
+    "filters_other": "{{count, number}} filtros",
+    "countsFailed": "No se pudieron cargar los recuentos.",
+    "retry": "Inténtalo de nuevo",
+    "names": {
+      "pending": "Solicitudes pendientes"
+    },
+    "headline": {
+      "notFollowingBack_one": "{{count, number}} no te sigue de vuelta",
+      "notFollowingBack_many": "{{count, number}} no te siguen de vuelta",
+      "notFollowingBack_other": "{{count, number}} no te siguen de vuelta",
+      "unfollowed_one": "Dejaste de seguir a {{count, number}}",
+      "unfollowed_many": "Dejaste de seguir a {{count, number}}",
+      "unfollowed_other": "Dejaste de seguir a {{count, number}}",
+      "notFollowedBack_one": "No sigues de vuelta a {{count, number}}",
+      "notFollowedBack_many": "No sigues de vuelta a {{count, number}}",
+      "notFollowedBack_other": "No sigues de vuelta a {{count, number}}",
+      "mutuals_one": "Tú y {{count, number}} se siguen",
+      "mutuals_many": "Tú y {{count, number}} se siguen",
+      "mutuals_other": "Tú y {{count, number}} se siguen",
+      "pending_one": "{{count, number}} aún no ha respondido",
+      "pending_many": "{{count, number}} aún no han respondido",
+      "pending_other": "{{count, number}} aún no han respondido",
+      "followers_one": "Te sigue {{count, number}} persona",
+      "followers_many": "Te siguen {{count, number}} de personas",
+      "followers_other": "Te siguen {{count, number}} personas",
+      "following_one": "Sigues a {{count, number}} persona",
+      "following_many": "Sigues a {{count, number}} de personas",
+      "following_other": "Sigues a {{count, number}} personas",
+      "all_one": "{{count, number}} cuenta en este archivo",
+      "all_many": "{{count, number}} de cuentas en este archivo",
+      "all_other": "{{count, number}} cuentas en este archivo"
+    }
+  },
   "badges": {
     "followers": "Seguidores",
     "following": "Siguiendo",
@@ -92,19 +146,28 @@
       "followers": {
         "title": "Tu lista de seguidores parece incompleta.",
         "body": "Empieza mucho después que tu lista de seguidos, que es lo que ocurre cuando se solicita una exportación con un rango de fechas limitado. Si elegiste uno, pide tus datos a Instagram de nuevo con el rango de fechas en \"Desde el principio\". Los recuentos marcados abajo están afectados: unos son demasiado altos y otros demasiado bajos.",
-        "chipHint": "Calculado a partir de una lista de seguidores que parece incompleta."
+        "chipHint": "Calculado a partir de una lista de seguidores que parece incompleta.",
+        "short": "Los recuentos con ≈ pueden no ser exactos. Algunas cuentas de «No te siguen de vuelta» quizá sí te siguen."
       },
       "following": {
         "title": "Tu lista de seguidos parece incompleta.",
         "body": "Empieza mucho después que tu lista de seguidores, que es lo que ocurre cuando se solicita una exportación con un rango de fechas limitado. Si elegiste uno, pide tus datos a Instagram de nuevo con el rango de fechas en \"Desde el principio\". Los recuentos marcados abajo están afectados: unos son demasiado altos y otros demasiado bajos.",
-        "chipHint": "Calculado a partir de una lista de seguidos que parece incompleta."
-      }
+        "chipHint": "Calculado a partir de una lista de seguidos que parece incompleta.",
+        "short": "Los recuentos con ≈ pueden ser demasiado altos o demasiado bajos."
+      },
+      "cleanupShort": "Algunas de estas cuentas quizá sí te siguen. Compruébalo antes de dejar de seguirlas.",
+      "cleanupShortFollowing": "Es posible que falten cuentas en esta cola.",
+      "more": "Por qué pasa y cómo solucionarlo"
     }
   },
   "empty": {
     "noUsers": "No se encontraron usuarios",
     "resetFilters": "Restablecer filtros",
-    "filteredTitle": "No hay cuentas con el filtro «{{filterName}}»"
+    "filteredTitle": "No hay cuentas con el filtro «{{filterName}}»",
+    "searchTitle": "Sin resultados en «{{list}}»",
+    "showAllMatches_one": "Mostrar {{count, number}} resultado en todo el archivo",
+    "showAllMatches_many": "Mostrar {{count, number}} de resultados en todo el archivo",
+    "showAllMatches_other": "Mostrar {{count, number}} resultados en todo el archivo"
   },
   "list": {
     "header": "Cuentas ({{count, number}})",
@@ -272,7 +335,11 @@
       "download": "Descargar",
       "downloadSample": "Descargar las primeras {{rows}} gratis",
       "upgrade": "Obtener la exportación completa con Pro",
-      "savedSampleBody": "{{filename}}: las primeras {{rows}} de {{total}} cuentas."
+      "savedSampleBody": "{{filename}}: las primeras {{rows}} de {{total}} cuentas.",
+      "scope_one": "{{list}}, {{count, number}} cuenta",
+      "scope_many": "{{list}}, {{count, number}} de cuentas",
+      "scope_other": "{{list}}, {{count, number}} cuentas",
+      "everyone": "Exportar todas las cuentas del archivo"
     },
     "report": {
       "title": "Informe de SafeUnfollow",
@@ -411,6 +478,10 @@
       "intro": "Una cuenta a la vez, empezando por los seguimientos más antiguos. Abre el perfil en Instagram, hazlo allí y cuéntanos aquí qué hiciste.",
       "back": "Volver a los resultados",
       "empty": "Todas las cuentas que sigues te siguen: no hay nada que revisar."
+    },
+    "start": {
+      "open": "Empezar la limpieza",
+      "continue": "Seguir con la limpieza"
     }
   }
 }

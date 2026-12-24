@@ -26,7 +26,9 @@
   },
   "sort": {
     "asc": "A›Z順",
-    "desc": "Z›A順"
+    "desc": "Z›A順",
+    "azLabel": "A〜Z順",
+    "zaLabel": "Z〜A順"
   },
   "stats": {
     "followers": "フォロワー",
@@ -70,6 +72,36 @@
       "dismissed": "非表示にしたおすすめ"
     }
   },
+  "lists": {
+    "railLabel": "リスト",
+    "choose": "リストを選択",
+    "allLists": "すべてのリスト",
+    "all": "このファイルの全アカウント",
+    "groups": {
+      "main": "主なリスト",
+      "accounts": "すべてのアカウント"
+    },
+    "combine": "フィルタを組み合わせる",
+    "approx_other": "約{{count, number}}",
+    "accounts_other": "{{count, number}}件のアカウント",
+    "matches": "{{total, number}}件中{{matches, number}}件",
+    "filters_other": "フィルタ{{count, number}}件",
+    "countsFailed": "件数を読み込めませんでした。",
+    "retry": "もう一度お試しください",
+    "names": {
+      "pending": "リクエスト中"
+    },
+    "headline": {
+      "notFollowingBack_other": "フォローバックなし {{count, number}}人",
+      "unfollowed_other": "最近{{count, number}}人をフォロー解除",
+      "notFollowedBack_other": "自分が未フォロー {{count, number}}人",
+      "mutuals_other": "{{count, number}}人と相互フォロー",
+      "pending_other": "{{count, number}}人からまだ返答なし",
+      "followers_other": "フォロワーは{{count, number}}人",
+      "following_other": "{{count, number}}人をフォロー中",
+      "all_other": "このファイルに{{count, number}}件"
+    }
+  },
   "badges": {
     "followers": "フォロワー",
     "following": "フォロー中",
@@ -92,19 +124,26 @@
       "followers": {
         "title": "フォロワーのリストが不完全に見えます。",
         "body": "フォロー中のリストよりもかなり後から始まっています。これは、期間を限定してエクスポートを申請したときに起こります。期間を選んだ場合は、日付範囲を「全期間」に設定して、Instagram にもう一度データを申請してください。下で印の付いた件数が影響を受けています。多すぎるものと少なすぎるものがあります。",
-        "chipHint": "不完全に見えるフォロワーのリストから集計しています。"
+        "chipHint": "不完全に見えるフォロワーのリストから集計しています。",
+        "short": "≈の付いた件数は正確でない可能性があります。「フォローバックなし」の中に、実際はあなたをフォローしている人がいるかもしれません。"
       },
       "following": {
         "title": "フォロー中のリストが不完全に見えます。",
         "body": "フォロワーのリストよりもかなり後から始まっています。これは、期間を限定してエクスポートを申請したときに起こります。期間を選んだ場合は、日付範囲を「全期間」に設定して、Instagram にもう一度データを申請してください。下で印の付いた件数が影響を受けています。多すぎるものと少なすぎるものがあります。",
-        "chipHint": "不完全に見えるフォロー中のリストから集計しています。"
-      }
+        "chipHint": "不完全に見えるフォロー中のリストから集計しています。",
+        "short": "≈の付いた件数は、多すぎるか少なすぎる可能性があります。"
+      },
+      "cleanupShort": "この中に、実際はあなたをフォローしている人がいるかもしれません。解除する前に確認してください。",
+      "cleanupShortFollowing": "このキューに含まれていないアカウントがあるかもしれません。",
+      "more": "原因と直し方"
     }
   },
   "empty": {
     "noUsers": "ユーザーが見つかりません",
     "resetFilters": "フィルタをリセット",
-    "filteredTitle": "「{{filterName}}」に該当するアカウントはありません"
+    "filteredTitle": "「{{filterName}}」に該当するアカウントはありません",
+    "searchTitle": "「{{list}}」に一致する結果はありません",
+    "showAllMatches_other": "ファイル全体の{{count, number}}件を表示"
   },
   "list": {
     "header": "アカウント ({{count, number}})",
@@ -272,7 +311,9 @@
       "download": "ダウンロード",
       "downloadSample": "最初の{{rows}}件を無料でダウンロード",
       "upgrade": "Proで完全版のエクスポートを入手",
-      "savedSampleBody": "{{filename}} — {{total}}件のうち最初の{{rows}}件。"
+      "savedSampleBody": "{{filename}} — {{total}}件のうち最初の{{rows}}件。",
+      "scope_other": "{{list}}・{{count, number}}件",
+      "everyone": "このファイルの全アカウントをエクスポート"
     },
     "report": {
       "title": "SafeUnfollow レポート",
@@ -411,6 +452,10 @@
       "intro": "1件ずつ、古いフォローから順に表示します。Instagram でプロフィールを開いて操作し、ここで何をしたか記録してください。",
       "back": "結果に戻る",
       "empty": "フォローしている全員がフォローバックしています。確認するアカウントはありません。"
+    },
+    "start": {
+      "open": "整理を始める",
+      "continue": "整理を続ける"
     }
   }
 }

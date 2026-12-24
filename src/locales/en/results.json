@@ -26,7 +26,9 @@
   },
   "sort": {
     "asc": "Sort A›Z",
-    "desc": "Sort Z›A"
+    "desc": "Sort Z›A",
+    "azLabel": "A to Z",
+    "zaLabel": "Z to A"
   },
   "stats": {
     "followers": "Followers",
@@ -70,6 +72,47 @@
       "dismissed": "Suggestions you dismissed"
     }
   },
+  "lists": {
+    "railLabel": "Your lists",
+    "choose": "Choose a list",
+    "allLists": "All lists",
+    "all": "Everyone in this file",
+    "groups": {
+      "main": "Main lists",
+      "accounts": "All accounts"
+    },
+    "combine": "Combine filters",
+    "approx_one": "about {{count, number}}",
+    "approx_other": "about {{count, number}}",
+    "accounts_one": "{{count, number}} account",
+    "accounts_other": "{{count, number}} accounts",
+    "matches": "{{matches, number}} of {{total, number}}",
+    "filters_one": "{{count, number}} filter",
+    "filters_other": "{{count, number}} filters",
+    "countsFailed": "Couldn’t load the counts.",
+    "retry": "Try again",
+    "names": {
+      "pending": "Pending requests"
+    },
+    "headline": {
+      "notFollowingBack_one": "{{count, number}} doesn’t follow you back",
+      "notFollowingBack_other": "{{count, number}} don’t follow you back",
+      "unfollowed_one": "You unfollowed {{count, number}} recently",
+      "unfollowed_other": "You unfollowed {{count, number}} recently",
+      "notFollowedBack_one": "{{count, number}} you don’t follow back",
+      "notFollowedBack_other": "{{count, number}} you don’t follow back",
+      "mutuals_one": "You and {{count, number}} are mutuals",
+      "mutuals_other": "You and {{count, number}} are mutuals",
+      "pending_one": "{{count, number}} hasn’t answered yet",
+      "pending_other": "{{count, number}} haven’t answered yet",
+      "followers_one": "{{count, number}} person follows you",
+      "followers_other": "{{count, number}} people follow you",
+      "following_one": "You follow {{count, number}} person",
+      "following_other": "You follow {{count, number}} people",
+      "all_one": "{{count, number}} account in this file",
+      "all_other": "{{count, number}} accounts in this file"
+    }
+  },
   "badges": {
     "followers": "Followers",
     "following": "Following",
@@ -92,19 +135,27 @@
       "followers": {
         "title": "Your followers list looks incomplete.",
         "body": "It begins long after your following list does, which is what happens when an export is requested for a limited date range. If you chose one, ask Instagram for your data again with the date range set to “All time”. The counts marked below are affected: some are too high, some too low.",
-        "chipHint": "Counted from a followers list that looks incomplete."
+        "chipHint": "Counted from a followers list that looks incomplete.",
+        "short": "Counts marked ≈ may be off. Some accounts in “Not following back” may follow you."
       },
       "following": {
         "title": "Your following list looks incomplete.",
         "body": "It begins long after your followers list does, which is what happens when an export is requested for a limited date range. If you chose one, ask Instagram for your data again with the date range set to “All time”. The counts marked below are affected: some are too high, some too low.",
-        "chipHint": "Counted from a following list that looks incomplete."
-      }
+        "chipHint": "Counted from a following list that looks incomplete.",
+        "short": "Counts marked ≈ may be too high or too low."
+      },
+      "cleanupShort": "Some people here may follow you back. Check before you unfollow.",
+      "cleanupShortFollowing": "Some accounts may be missing from this queue.",
+      "more": "Why, and how to fix it"
     }
   },
   "empty": {
     "noUsers": "No users found",
     "resetFilters": "Reset Filters",
-    "filteredTitle": "No accounts match the \"{{filterName}}\" filter"
+    "filteredTitle": "No accounts match the \"{{filterName}}\" filter",
+    "searchTitle": "No matches in {{list}}",
+    "showAllMatches_one": "Show {{count, number}} match in the whole file",
+    "showAllMatches_other": "Show {{count, number}} matches in the whole file"
   },
   "list": {
     "header": "Accounts ({{count, number}})",
@@ -272,7 +323,10 @@
       "download": "Download",
       "downloadSample": "Download the first {{rows}} free",
       "upgrade": "Get the full export with Pro",
-      "savedSampleBody": "{{filename}} — the first {{rows}} of {{total}} accounts."
+      "savedSampleBody": "{{filename}} — the first {{rows}} of {{total}} accounts.",
+      "scope_one": "{{list}}, {{count, number}} account",
+      "scope_other": "{{list}}, {{count, number}} accounts",
+      "everyone": "Export everyone in this file"
     },
     "report": {
       "title": "SafeUnfollow report",
@@ -411,6 +465,10 @@
       "intro": "One account at a time, oldest follow first. Open the profile in Instagram, do it there, then tell us here what you did.",
       "back": "Back to results",
       "empty": "Everyone you follow follows you back: there is no one to review."
+    },
+    "start": {
+      "open": "Start cleanup",
+      "continue": "Continue cleanup"
     }
   }
 }

@@ -26,7 +26,9 @@
   },
   "sort": {
     "asc": "Urut A›Z",
-    "desc": "Urut Z›A"
+    "desc": "Urut Z›A",
+    "azLabel": "A ke Z",
+    "zaLabel": "Z ke A"
   },
   "stats": {
     "followers": "Pengikut",
@@ -70,6 +72,36 @@
       "dismissed": "Saran yang Anda tolak"
     }
   },
+  "lists": {
+    "railLabel": "Daftar Anda",
+    "choose": "Pilih daftar",
+    "allLists": "Semua daftar",
+    "all": "Semua akun di file ini",
+    "groups": {
+      "main": "Daftar utama",
+      "accounts": "Semua akun"
+    },
+    "combine": "Gabungkan filter",
+    "approx_other": "sekitar {{count, number}}",
+    "accounts_other": "{{count, number}} akun",
+    "matches": "{{matches, number}} dari {{total, number}}",
+    "filters_other": "{{count, number}} filter",
+    "countsFailed": "Jumlahnya tidak dapat dimuat.",
+    "retry": "Coba lagi",
+    "names": {
+      "pending": "Permintaan tertunda"
+    },
+    "headline": {
+      "notFollowingBack_other": "{{count, number}} tidak mengikuti balik",
+      "unfollowed_other": "{{count, number}} baru Anda unfollow",
+      "notFollowedBack_other": "{{count, number}} tidak Anda ikuti balik",
+      "mutuals_other": "{{count, number}} akun saling mengikuti",
+      "pending_other": "{{count, number}} belum menjawab",
+      "followers_other": "{{count, number}} orang mengikuti Anda",
+      "following_other": "Anda mengikuti {{count, number}} orang",
+      "all_other": "{{count, number}} akun di file ini"
+    }
+  },
   "badges": {
     "followers": "Pengikut",
     "following": "Mengikuti",
@@ -92,19 +124,26 @@
       "followers": {
         "title": "Daftar pengikut Anda tampak tidak lengkap.",
         "body": "Daftar ini dimulai jauh setelah daftar yang Anda ikuti, dan itulah yang terjadi ketika ekspor diminta untuk rentang tanggal terbatas. Jika Anda memilih rentang tanggal, minta data Anda lagi ke Instagram dengan rentang tanggal diatur ke \"Sepanjang waktu\". Jumlah yang ditandai di bawah ini terpengaruh: sebagian terlalu tinggi, sebagian terlalu rendah.",
-        "chipHint": "Dihitung dari daftar pengikut yang tampak tidak lengkap."
+        "chipHint": "Dihitung dari daftar pengikut yang tampak tidak lengkap.",
+        "short": "Jumlah bertanda ≈ mungkin tidak tepat. Sebagian akun di \"Tidak mengikuti balik\" mungkin mengikuti Anda."
       },
       "following": {
         "title": "Daftar yang Anda ikuti tampak tidak lengkap.",
         "body": "Daftar ini dimulai jauh setelah daftar pengikut Anda, dan itulah yang terjadi ketika ekspor diminta untuk rentang tanggal terbatas. Jika Anda memilih rentang tanggal, minta data Anda lagi ke Instagram dengan rentang tanggal diatur ke \"Sepanjang waktu\". Jumlah yang ditandai di bawah ini terpengaruh: sebagian terlalu tinggi, sebagian terlalu rendah.",
-        "chipHint": "Dihitung dari daftar yang Anda ikuti yang tampak tidak lengkap."
-      }
+        "chipHint": "Dihitung dari daftar yang Anda ikuti yang tampak tidak lengkap.",
+        "short": "Jumlah bertanda ≈ mungkin terlalu tinggi atau terlalu rendah."
+      },
+      "cleanupShort": "Sebagian akun di sini mungkin mengikuti Anda. Periksa dulu sebelum unfollow.",
+      "cleanupShortFollowing": "Mungkin ada akun yang tidak masuk ke antrean ini.",
+      "more": "Penyebab dan cara memperbaikinya"
     }
   },
   "empty": {
     "noUsers": "Tidak ada pengguna ditemukan",
     "resetFilters": "Reset Filter",
-    "filteredTitle": "Tidak ada akun dengan filter \"{{filterName}}\""
+    "filteredTitle": "Tidak ada akun dengan filter \"{{filterName}}\"",
+    "searchTitle": "Tidak ada hasil di \"{{list}}\"",
+    "showAllMatches_other": "Tampilkan {{count, number}} hasil di seluruh file"
   },
   "list": {
     "header": "Akun ({{count, number}})",
@@ -272,7 +311,9 @@
       "download": "Unduh",
       "downloadSample": "Unduh {{rows}} akun pertama gratis",
       "upgrade": "Dapatkan ekspor lengkap dengan Pro",
-      "savedSampleBody": "{{filename}} — {{rows}} akun pertama dari {{total}}."
+      "savedSampleBody": "{{filename}} — {{rows}} akun pertama dari {{total}}.",
+      "scope_other": "{{list}}, {{count, number}} akun",
+      "everyone": "Ekspor semua akun di file ini"
     },
     "report": {
       "title": "Laporan SafeUnfollow",
@@ -411,6 +452,10 @@
       "intro": "Satu akun setiap kali, mulai dari yang paling lama diikuti. Buka profilnya di Instagram, lakukan di sana, lalu beri tahu kami di sini apa yang Anda lakukan.",
       "back": "Kembali ke hasil",
       "empty": "Semua akun yang Anda ikuti mengikuti balik: tidak ada yang perlu diperiksa."
+    },
+    "start": {
+      "open": "Mulai pembersihan",
+      "continue": "Lanjutkan pembersihan"
     }
   }
 }

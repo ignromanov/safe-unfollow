@@ -26,7 +26,9 @@
   },
   "sort": {
     "asc": "Sortieren A›Z",
-    "desc": "Sortieren Z›A"
+    "desc": "Sortieren Z›A",
+    "azLabel": "A bis Z",
+    "zaLabel": "Z bis A"
   },
   "stats": {
     "followers": "Follower",
@@ -70,6 +72,47 @@
       "dismissed": "Vorschläge, die du abgelehnt hast"
     }
   },
+  "lists": {
+    "railLabel": "Deine Listen",
+    "choose": "Liste wählen",
+    "allLists": "Alle Listen",
+    "all": "Alle Konten in dieser Datei",
+    "groups": {
+      "main": "Hauptlisten",
+      "accounts": "Alle Konten"
+    },
+    "combine": "Filter kombinieren",
+    "approx_one": "etwa {{count, number}}",
+    "approx_other": "etwa {{count, number}}",
+    "accounts_one": "{{count, number}} Konto",
+    "accounts_other": "{{count, number}} Konten",
+    "matches": "{{matches, number}} von {{total, number}}",
+    "filters_one": "{{count, number}} Filter",
+    "filters_other": "{{count, number}} Filter",
+    "countsFailed": "Die Zahlen konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "names": {
+      "pending": "Ausstehende Anfragen"
+    },
+    "headline": {
+      "notFollowingBack_one": "{{count, number}} folgt dir nicht zurück",
+      "notFollowingBack_other": "{{count, number}} folgen dir nicht zurück",
+      "unfollowed_one": "Kürzlich {{count, number}} entfolgt",
+      "unfollowed_other": "Kürzlich {{count, number}} entfolgt",
+      "notFollowedBack_one": "Du folgst {{count, number}} nicht zurück",
+      "notFollowedBack_other": "Du folgst {{count, number}} nicht zurück",
+      "mutuals_one": "Du und {{count, number}} folgt euch",
+      "mutuals_other": "Du und {{count, number}} folgt euch",
+      "pending_one": "{{count, number}} noch ohne Antwort",
+      "pending_other": "{{count, number}} noch ohne Antwort",
+      "followers_one": "{{count, number}} Person folgt dir",
+      "followers_other": "{{count, number}} Personen folgen dir",
+      "following_one": "Du folgst {{count, number}} Person",
+      "following_other": "Du folgst {{count, number}} Personen",
+      "all_one": "{{count, number}} Konto in dieser Datei",
+      "all_other": "{{count, number}} Konten in dieser Datei"
+    }
+  },
   "badges": {
     "followers": "Follower",
     "following": "Folge ich",
@@ -92,19 +135,27 @@
       "followers": {
         "title": "Deine Follower-Liste wirkt unvollständig.",
         "body": "Sie beginnt deutlich später als deine Gefolgt-Liste, und genau das passiert, wenn ein Export für einen begrenzten Zeitraum angefordert wird. Falls du einen Zeitraum gewählt hast, fordere deine Daten bei Instagram erneut an und setze den Zeitraum auf \"Gesamter Zeitraum\". Die unten markierten Zahlen sind betroffen: manche sind zu hoch, manche zu niedrig.",
-        "chipHint": "Aus einer Follower-Liste berechnet, die unvollständig wirkt."
+        "chipHint": "Aus einer Follower-Liste berechnet, die unvollständig wirkt.",
+        "short": "Zahlen mit ≈ können abweichen. Einige Konten in „Folgt dir nicht zurück“ folgen dir vielleicht doch."
       },
       "following": {
         "title": "Deine Gefolgt-Liste wirkt unvollständig.",
         "body": "Sie beginnt deutlich später als deine Follower-Liste, und genau das passiert, wenn ein Export für einen begrenzten Zeitraum angefordert wird. Falls du einen Zeitraum gewählt hast, fordere deine Daten bei Instagram erneut an und setze den Zeitraum auf \"Gesamter Zeitraum\". Die unten markierten Zahlen sind betroffen: manche sind zu hoch, manche zu niedrig.",
-        "chipHint": "Aus einer Gefolgt-Liste berechnet, die unvollständig wirkt."
-      }
+        "chipHint": "Aus einer Gefolgt-Liste berechnet, die unvollständig wirkt.",
+        "short": "Zahlen mit ≈ können zu hoch oder zu niedrig sein."
+      },
+      "cleanupShort": "Einige dieser Konten folgen dir vielleicht doch. Prüf das, bevor du entfolgst.",
+      "cleanupShortFollowing": "In dieser Aufräumliste fehlen vielleicht Konten.",
+      "more": "Warum das so ist und was hilft"
     }
   },
   "empty": {
     "noUsers": "Keine Benutzer gefunden",
     "resetFilters": "Filter zurücksetzen",
-    "filteredTitle": "Keine Accounts mit dem Filter „{{filterName}}“"
+    "filteredTitle": "Keine Accounts mit dem Filter „{{filterName}}“",
+    "searchTitle": "Keine Treffer in „{{list}}“",
+    "showAllMatches_one": "{{count, number}} Treffer in der ganzen Datei anzeigen",
+    "showAllMatches_other": "{{count, number}} Treffer in der ganzen Datei anzeigen"
   },
   "list": {
     "header": "Konten ({{count, number}})",
@@ -272,7 +323,10 @@
       "download": "Herunterladen",
       "downloadSample": "Die ersten {{rows}} kostenlos herunterladen",
       "upgrade": "Vollständigen Export mit Pro holen",
-      "savedSampleBody": "{{filename}} — die ersten {{rows}} von {{total}} Konten."
+      "savedSampleBody": "{{filename}} — die ersten {{rows}} von {{total}} Konten.",
+      "scope_one": "{{list}}, {{count, number}} Konto",
+      "scope_other": "{{list}}, {{count, number}} Konten",
+      "everyone": "Alle Konten dieser Datei exportieren"
     },
     "report": {
       "title": "SafeUnfollow-Bericht",
@@ -411,6 +465,10 @@
       "intro": "Ein Konto nach dem anderen, die ältesten Follows zuerst. Öffne das Profil in Instagram, erledige es dort und sag hier, was du getan hast.",
       "back": "Zurück zu den Ergebnissen",
       "empty": "Alle, denen du folgst, folgen dir zurück: Es gibt niemanden zu prüfen."
+    },
+    "start": {
+      "open": "Aufräumen starten",
+      "continue": "Aufräumen fortsetzen"
     }
   }
 }
