@@ -17,7 +17,7 @@
     "toSeeReal": "um deine echten Follower zu sehen."
   },
   "search": {
-    "placeholder": "Benutzernamen suchen...",
+    "placeholder": "Nutzer suchen...",
     "ariaLabel": "Accounts nach Benutzername suchen",
     "clearAriaLabel": "Suche löschen",
     "resultsCount": "Zeige {{result}} von {{total}}",

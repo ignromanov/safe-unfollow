@@ -17,7 +17,7 @@
     "toSeeReal": "para ver tus seguidores reales."
   },
   "search": {
-    "placeholder": "Buscar nombres de usuario...",
+    "placeholder": "Buscar usuarios...",
     "ariaLabel": "Buscar cuentas por nombre de usuario",
     "clearAriaLabel": "Limpiar búsqueda",
     "resultsCount": "Mostrando {{result}} de {{total}}",

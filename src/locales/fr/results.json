@@ -17,7 +17,7 @@
     "toSeeReal": "pour voir vos vrais abonnés."
   },
   "search": {
-    "placeholder": "Rechercher des noms d'utilisateur...",
+    "placeholder": "Rechercher un nom...",
     "ariaLabel": "Rechercher des comptes par nom d'utilisateur",
     "clearAriaLabel": "Effacer la recherche",
     "resultsCount": "Affichage de {{result}} sur {{total}}",

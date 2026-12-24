@@ -22,6 +22,7 @@ import { ResultsFilterSheet } from './results/ResultsFilterSheet';
 import { ResultsHeading } from './results/ResultsHeading';
 import { ResultsLoadingStatus } from './results/ResultsLoadingStatus';
 import { ResultsRescueBanner } from './results/ResultsRescueBanner';
+import { SearchMatches } from './results/SearchMatches';
 import { ResultsColumns } from './ResultsSkeleton';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Button } from './ui/button';
@@ -38,6 +39,7 @@ import { useUploadCaveats } from '@/hooks/useUploadCaveats';
 import type { UploadCaveatsState } from '@/hooks/useUploadCaveats';
 import type { CountsStatus } from '@/hooks/useAccountFiltering';
 import { useHeadingCounts } from '@/hooks/useHeadingCounts';
+import { useHeadingFocus } from '@/hooks/useHeadingFocus';
 import { useListChoices } from '@/hooks/useListChoices';
 import { useOpenList } from '@/hooks/useOpenList';
 import { useRowsStatus } from '@/hooks/useRowsStatus';
@@ -166,7 +168,9 @@ function SearchSortBar({
             autoCapitalize="none"
             inputMode="search"
             className={cn(
-              'w-full ps-11 pe-12 rounded-2xl border border-input bg-card focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/80 outline-none transition-all font-semibold text-base sm:text-sm shadow-sm',
+              'w-full ps-11 rounded-2xl border border-input bg-card placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/80 outline-none transition-all font-semibold text-base sm:text-sm shadow-sm',
+              // Room for the clear button only while it is there: the placeholder needs the width.
+              query ? 'pe-12' : 'pe-4',
               RESULTS_FIELD_HEIGHT
             )}
           />
@@ -431,6 +435,7 @@ export function AccountListSection({
 
   const openList = openListOf(filters);
   const listOfRows = useListOfRows(openList, settled);
+  const { titleRef, landed, landOnHeading } = useHeadingFocus(openList);
   const counts = countsStatus === 'ready' ? filterCounts : null;
   const { filterCount, count, matches } = useHeadingCounts({
     filters,
@@ -491,10 +496,11 @@ export function AccountListSection({
             openList={openList}
             filterCount={filterCount}
             count={count}
-            matches={matches}
             truncated={truncatedRelationshipFile}
+            titleRef={titleRef}
           />
         }
+        headingFocused={landed}
         belowHeading={
           <>
             {countsStatus === 'error' && (
@@ -536,6 +542,7 @@ export function AccountListSection({
           onToggleSort={() => setSortOrder(prev => (prev === 'asc' ? 'desc' : 'asc'))}
           t={t}
         />
+        <SearchMatches count={count} matches={matches} />
 
         {/* A box of its own: in the flex column the card would stretch to the sidebar. */}
         <div>
@@ -552,7 +559,14 @@ export function AccountListSection({
             onClearFilters={resetAll}
             emptySearch={
               wholeFilePending || wholeFileMatches !== null
-                ? { listName, matches: wholeFileMatches, onShowAll: searchWholeFile }
+                ? {
+                    listName,
+                    matches: wholeFileMatches,
+                    onShowAll: () => {
+                      searchWholeFile();
+                      landOnHeading();
+                    },
+                  }
                 : undefined
             }
             onAccountClick={trackClick}

@@ -645,6 +645,26 @@ describe('AccountListSection', () => {
     expect(searchInput.value).toBe('alice');
   });
 
+  it('reserves room for the clear button only while it is there', () => {
+    const view = renderWithRouter(<AccountListSection {...defaultProps} />);
+    const field = () => screen.getByPlaceholderText(resultsEN.search.placeholder);
+    expect(field()).toHaveClass('pe-4');
+
+    show(createMockReturnValue({ query: 'alice', filteredIndices: [0, 1] }));
+    view.rerender(<AccountListSection {...defaultProps} />);
+    expect(field()).toHaveClass('pe-12');
+  });
+
+  // The pair is measured in muted-text-contrast.test.ts: 4.5:1 or better on --card.
+  it('writes the search placeholder in the measured muted colour, on the card', () => {
+    renderWithRouter(<AccountListSection {...defaultProps} />);
+
+    expect(screen.getByPlaceholderText(resultsEN.search.placeholder)).toHaveClass(
+      'placeholder:text-muted-foreground',
+      'bg-card'
+    );
+  });
+
   // The clear button unmounts as the query empties; focus must not fall to <body>.
   it('should move focus to the search input when the query is cleared', () => {
     show(createMockReturnValue({ query: 'alice', filteredIndices: [0, 1] }));
@@ -1001,7 +1021,13 @@ describe('AccountListSection', () => {
       view.rerender(<AccountListSection {...defaultProps} />);
 
       expect(heading()).toHaveTextContent('15 people follow you');
-      expect(screen.getByText('2 of 15')).toBeInTheDocument();
+      // Below the field, which stays where it is while the reader types.
+      const field = screen.getByPlaceholderText(resultsEN.search.placeholder);
+      const line = screen.getByText('2 of 15');
+      expect(field.compareDocumentPosition(line)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(line.compareDocumentPosition(screen.getByTestId('account-list'))).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING
+      );
     });
 
     it('should not name a relationship on an incomplete export, and mark the count', () => {
@@ -1610,6 +1636,26 @@ describe('AccountListSection', () => {
       });
     });
 
+    it('hands focus to the heading, which is then read from there and not announced as well', () => {
+      const view = visit({ query: 'ann', filteredIndices: [], wholeFileMatches: 4 });
+      const region = () => heading().closest('[aria-live]');
+      expect(region()).toHaveAttribute('aria-live', 'polite');
+
+      fireEvent.click(screen.getByText('Not following back: 4'));
+
+      expect(heading()).toHaveTextContent('21 accounts in this file');
+      expect(heading()).toHaveFocus();
+      expect(region()).toHaveAttribute('aria-live', 'off');
+
+      // The next list is announced again.
+      choose('unfollowed');
+      expect(heading()).toHaveTextContent('You unfollowed 4 recently');
+      expect(region()).toHaveAttribute('aria-live', 'polite');
+      choose('all');
+      expect(region()).toHaveAttribute('aria-live', 'polite');
+      view.unmount();
+    });
+
     it('says the whole file is still being searched, and offers nothing without a search', () => {
       const view = visit({ query: 'ann', filteredIndices: [], wholeFilePending: true });
       expect(screen.getByText('Not following back: null')).toBeInTheDocument();
@@ -1798,9 +1844,11 @@ describe('AccountListSection', () => {
       show(createMockReturnValue());
       rerender(<AccountListSection {...defaultProps} />);
 
-      expect(regions()).toHaveLength(1);
       expect(regions()[0]).toBe(region);
       expect(region).toHaveTextContent(/^3 don’t follow you back$/);
+      // The other one is for the matches of a search, and silent without one.
+      expect(regions()).toHaveLength(2);
+      expect(regions()[1]).toBeEmptyDOMElement();
 
       // Later renders with the same answer change nothing in it, so nothing is said again.
       const changes: MutationRecord[] = [];

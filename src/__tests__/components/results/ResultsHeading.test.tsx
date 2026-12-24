@@ -12,7 +12,6 @@ const heading = (overrides: Partial<Props> = {}) => (
     openList="notFollowingBack"
     filterCount={1}
     count={150}
-    matches={null}
     truncated="not-applicable"
     {...overrides}
   />
@@ -65,17 +64,28 @@ describe('ResultsHeading', () => {
   });
 
   it('gives only the name while the count is unknown', () => {
-    render(heading({ count: null, matches: 4 }));
+    render(heading({ count: null }));
 
     expect(h1()).toHaveTextContent(/^Not following back$/);
     expect(screen.queryByText(/account|of/)).toBeNull();
   });
 
-  it('adds how many match during a search', () => {
-    render(heading({ matches: 12 }));
+  it('keeps the place of a combination’s count until it is known, so nothing below it moves', () => {
+    const { container, rerender } = render(heading({ openList: null, filterCount: 2, count: 12 }));
+    const line = () => container.querySelector('p')!;
+    const { className } = line();
 
-    expect(h1()).toHaveTextContent('150 don’t follow you back');
-    expect(screen.getByText('12 of 150')).toBeInTheDocument();
+    rerender(heading({ openList: null, filterCount: 2, count: null }));
+
+    expect(line()).toHaveClass(...className.split(' '));
+    expect(line()).toHaveAttribute('aria-hidden', 'true');
+    expect(line()).toHaveTextContent(/^$/);
+  });
+
+  it('can take focus from a script, but is no tab stop', () => {
+    render(heading());
+
+    expect(h1()).toHaveAttribute('tabindex', '-1');
   });
 
   it('has no live region of its own: one that mounts with its text announces nothing', () => {

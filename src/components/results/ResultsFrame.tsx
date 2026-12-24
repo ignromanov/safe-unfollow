@@ -5,6 +5,8 @@ export interface ResultsFrameProps {
   sidebar: ReactNode;
   rail: ReactNode;
   heading: ReactNode;
+  /** The heading has the focus and is read from there: its live region stays silent. */
+  headingFocused?: boolean;
   /** Under the heading, outside its live region. */
   belowHeading?: ReactNode;
   actions: ReactNode;
@@ -22,6 +24,7 @@ export function ResultsFrame({
   sidebar,
   rail,
   heading,
+  headingFocused = false,
   belowHeading,
   actions,
   children,
@@ -34,7 +37,7 @@ export function ResultsFrame({
         <div className={RESULTS_RAIL}>{rail}</div>
         <div className={RESULTS_TOP}>
           <div className="min-w-0">
-            <div aria-live="polite">{heading}</div>
+            <div aria-live={headingFocused ? 'off' : 'polite'}>{heading}</div>
             {belowHeading}
           </div>
           {actions}

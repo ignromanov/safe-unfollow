@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { namesTruncatedFile, type RelationshipSkew } from '@/core/types';
 import { ACCOUNT_LISTS, MAIN_LISTS, type ListId } from './list-visuals';
@@ -15,16 +16,16 @@ export function ResultsHeading({
   openList,
   filterCount,
   count,
-  matches,
   truncated,
+  titleRef,
 }: {
   /** `null`: several filters are combined. */
   openList: ListId | null;
   filterCount: number;
   count: number | null;
-  /** Set only while a search is on. */
-  matches: number | null;
   truncated: RelationshipSkew;
+  /** Takes focus when the control that changed the list is gone with it. */
+  titleRef?: Ref<HTMLHeadingElement>;
 }) {
   const { t } = useTranslation('results');
   const entry = useListEntry({
@@ -49,7 +50,11 @@ export function ResultsHeading({
   return (
     // No live region here: the one in `ResultsFrame` was there before this text.
     <div>
-      <h1 className="font-display text-[25px] leading-[1.25] font-extrabold tracking-[-0.03em] text-balance text-foreground lg:text-4xl lg:leading-[1.25] rtl:tracking-normal">
+      <h1
+        ref={titleRef}
+        tabIndex={-1}
+        className="scroll-mt-24 rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/80 font-display text-[25px] leading-[1.25] font-extrabold tracking-[-0.03em] text-balance text-foreground lg:text-4xl lg:leading-[1.25] rtl:tracking-normal"
+      >
         {title}
       </h1>
       {count !== null && mark !== null && (
@@ -58,8 +63,12 @@ export function ResultsHeading({
           {t('lists.accounts', { count })}
         </p>
       )}
-      {count !== null && matches !== null && (
-        <p className={SUBLINE}>{t('lists.matches', { matches, total: count })}</p>
+      {/* A combination first seen with a search on has no size yet: its line keeps its place, or
+          clearing the search would push the field down. */}
+      {openList === null && count === null && (
+        <p aria-hidden="true" className={SUBLINE}>
+          &nbsp;
+        </p>
       )}
     </div>
   );
