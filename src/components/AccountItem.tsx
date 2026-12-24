@@ -12,13 +12,26 @@ import { buttonVariants } from '@/components/ui/button';
 import type { ListId } from '@/components/results/list-visuals';
 import { cn } from '@/lib/utils';
 
+/** Badges that everyone in a list has by its definition, besides the list's own. */
+const IMPLIED_BADGES: Partial<Record<ListId, readonly BadgeKey[]>> = {
+  notFollowingBack: ['following'],
+  notFollowedBack: ['followers'],
+  mutuals: ['following', 'followers'],
+};
+
+/** Whether the open list already says this about every row. */
+function saidByList(openList: ListId | null | undefined, badge: BadgeKey): boolean {
+  if (!openList) return false;
+  return badge === openList || (IMPLIED_BADGES[openList]?.includes(badge) ?? false);
+}
+
 export interface AccountItemProps {
   account: AccountBadges;
   index: number;
   /** Position of the account in the file's columns (not in the filtered list). */
   accountIndex?: number;
   totalCount: number;
-  /** The list these rows are of. Its own badge would say the same in every row, so it is not drawn. */
+  /** The list these rows are of. Its own badge and those it implies would repeat in every row, so they are not drawn. */
   openList?: ListId | null;
   onAccountClick?: (badges: string[]) => void;
   /** Arms the return question; the badges decide which Instagram actions it offers. */
@@ -60,7 +73,7 @@ export const AccountItem = memo(function AccountItem({
   };
 
   const shownBadges = Object.entries(account.badges).filter(
-    ([badgeKey, hasBadge]) => hasBadge && badgeKey !== openList
+    ([badgeKey, hasBadge]) => hasBadge && !saidByList(openList, badgeKey as BadgeKey)
   );
   const hasBadgeLine = shownBadges.length > 0 || markState !== undefined;
 

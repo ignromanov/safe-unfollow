@@ -1,6 +1,6 @@
 import { AccountItem, type AccountItemProps } from '@/components/AccountItem';
 import { estimateRowHeight } from '@/components/account-row-geometry';
-import type { BadgeMap, DateZones } from '@/core/types';
+import type { BadgeKey, BadgeMap, DateZones } from '@/core/types';
 import { createFollowDateFormatter } from '@/lib/follow-dates';
 import resultsEN from '@/locales/en/results.json';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -234,18 +234,35 @@ describe('AccountItem in an open list', () => {
   const badges: BadgeMap = { following: 1727654400, notFollowingBack: true };
   const name = (badge: keyof typeof resultsEN.badges) => resultsEN.badges[badge];
 
-  it('does not repeat the badge of the one open list, and keeps the others', () => {
-    row(badges, { openList: 'notFollowingBack' });
+  const mutual: BadgeMap = { following: 1727654400, followers: 1727654400, mutuals: true };
+  const drawn = (container: HTMLElement) =>
+    [...container.querySelectorAll('[data-slot="row-badges"] > span')].map(el => el.textContent);
 
-    expect(screen.queryByText(name('notFollowingBack'))).toBeNull();
-    expect(screen.getByText(name('following'))).toBeInTheDocument();
+  it.each<[BadgeKey, BadgeMap]>([
+    ['notFollowingBack', badges],
+    ['notFollowedBack', { followers: 1727654400, notFollowedBack: true }],
+    ['mutuals', mutual],
+  ])('hides what the open list %s implies, and keeps any other badge', (openList, implied) => {
+    const { container, unmount } = row(implied, { openList });
+    expect(drawn(container)).toEqual([]);
+    // The date is not a repeat: it stays.
+    expect(container).toHaveTextContent(/since/);
+    unmount();
+
+    const other = row({ ...implied, close: 1 }, { openList });
+    expect(drawn(other.container)).toEqual([name('close')]);
+  });
+
+  it('hides only its own badge in a list that implies nothing', () => {
+    const { container } = row(mutual, { openList: 'followers' });
+
+    expect(drawn(container)).toEqual([name('following'), name('mutuals')]);
   });
 
   it.each(['all', null] as const)('draws every badge when the open list is %s', openList => {
-    row(badges, { openList });
+    const { container } = row(mutual, { openList });
 
-    expect(screen.getByText(name('notFollowingBack'))).toBeInTheDocument();
-    expect(screen.getByText(name('following'))).toBeInTheDocument();
+    expect(drawn(container)).toEqual([name('following'), name('followers'), name('mutuals')]);
   });
 
   it('leaves out the badge line, not an empty one, when nothing else is known', () => {

@@ -38,7 +38,7 @@ export interface AccountListProps {
   listStatus: ListStatus;
   /** Re-runs the filter engines; the error panel's one control. */
   onRetry?: () => void;
-  /** The list the rows on screen are of; its own badge is not repeated in them. */
+  /** The list the rows on screen are of; its own badge and those it implies are not repeated in them. */
   openList?: ListId | null;
   /** The single applied filter, or undefined when zero or several are applied. */
   activeFilter?: { label: string };

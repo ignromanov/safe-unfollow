@@ -176,8 +176,9 @@ describe('AccountListSection cleanup queue integration', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('3 don’t follow you back');
     const feed = await screen.findByRole('feed', { name: 'Accounts (3)' });
     expect(start.compareDocumentPosition(feed) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // Real rows: the open list's own badge is not repeated in them, the others stay.
-    expect(await within(feed).findAllByText('Following')).toHaveLength(3);
+    // Real rows: what the open list already says about everyone in it is not repeated.
+    expect(await within(feed).findAllByRole('article')).toHaveLength(3);
+    expect(within(feed).queryByText('Following')).not.toBeInTheDocument();
     expect(within(feed).queryByText('Not following back')).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Open in Instagram/i })).not.toBeInTheDocument();
     await waitFor(() => {
