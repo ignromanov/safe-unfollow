@@ -100,6 +100,7 @@ vi.mock('@/components/AccountList', () => ({
     dateZones,
     onClearFilters,
     emptySearch,
+    openList,
   }: {
     accountIndices: number[] | null;
     accountCount: number;
@@ -108,12 +109,14 @@ vi.mock('@/components/AccountList', () => ({
     dateZones?: Record<string, string> | null;
     onClearFilters?: () => void;
     emptySearch?: { listName: string; matches: number | null; onShowAll: () => void };
+    openList: string | null;
   }) => {
     const count = accountIndices === null ? accountCount : accountIndices.length;
     return (
       <div data-testid="account-list">
         <p>Accounts ({count})</p>
         <p data-testid="active-filter-label">{activeFilter ? activeFilter.label : 'undefined'}</p>
+        <p data-testid="rows-list">{String(openList)}</p>
         <p data-testid="search-active">{String(searchActive)}</p>
         <p data-testid="date-zones">{JSON.stringify(dateZones)}</p>
         <button onClick={onClearFilters}>Reset the empty list</button>
@@ -1655,6 +1658,48 @@ describe('AccountListSection', () => {
       show(createMockReturnValue({ ...empty, filters: unfollowed }));
       view.rerender(<AccountListSection {...defaultProps} />);
       expect(buildFilterSummary()?.reachedEmpty).toBe(true);
+    });
+  });
+
+  describe('the badge the rows leave out', () => {
+    const rowsList = () => screen.getByTestId('rows-list');
+    const rowsOf = (filters: BadgeKey[], query = '') => resultKeyOf(filters, query);
+
+    it.each<[string, BadgeKey[], string]>([
+      ['one list', ['followers'], 'followers'],
+      ['everyone', [], 'all'],
+      ['two filters', ['followers', 'close'], 'null'],
+    ])('is that of the open list only: %s', (_, filters, expected) => {
+      choseEveryone();
+      renderWithFilters(new Set(filters));
+
+      expect(rowsList()).toHaveTextContent(expected);
+    });
+
+    it.each([false, true])('is the same in a search and on the sample: %s', isSample => {
+      show(createMockReturnValue({ query: 'ann', filteredIndices: [1] }));
+      renderWithRouter(<AccountListSection {...defaultProps} isSample={isSample} />);
+
+      expect(rowsList()).toHaveTextContent('notFollowingBack');
+    });
+
+    it('changes with the rows, not before them', () => {
+      const view = renderWithFilters(new Set<BadgeKey>(['followers']));
+
+      const next = { filters: new Set<BadgeKey>(['mutuals']) };
+      show(
+        createMockReturnValue({
+          ...next,
+          listStatus: 'refreshing',
+          resultKey: rowsOf(['followers']),
+        })
+      );
+      view.rerender(<AccountListSection {...defaultProps} />);
+      expect(rowsList()).toHaveTextContent('followers');
+
+      show(createMockReturnValue(next));
+      view.rerender(<AccountListSection {...defaultProps} />);
+      expect(rowsList()).toHaveTextContent('mutuals');
     });
   });
 

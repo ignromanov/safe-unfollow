@@ -6,6 +6,16 @@
 const ROW = { mobile: 84, desktop: 112 } as const;
 const DATE_LINE = 20;
 
+/**
+ * The text column's share of those heights, as the row's own minimum. A row with nothing in its
+ * badge line does without the line and centres the rest, so every row of every list is as high
+ * as `estimateRowHeight` says and nothing is measured again when the list changes.
+ */
+export const ROW_BODY = {
+  plain: 'min-h-[52px] md:min-h-[64px]',
+  dated: 'min-h-[72px] md:min-h-[84px]',
+} as const;
+
 export function estimateRowHeight({
   reserveDateLine,
   desktop,

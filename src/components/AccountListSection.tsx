@@ -36,6 +36,7 @@ import { ResultsColumnsSkeleton } from './ResultsSkeleton';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Button } from './ui/button';
 import { ResultsExportControls } from './export/ResultsExportControls';
+import type { ListId } from './results/list-visuals';
 import { useListName } from './results/use-list-entry';
 import type { BadgeKey, BadgeMap } from '@/core/types';
 import { BADGE_ORDER } from '@/core/badges';
@@ -91,6 +92,13 @@ function readiness(
 function activeFilterOf(filters: Set<BadgeKey>, t: TFunction<'results'>) {
   const [only] = filters;
   return only && filters.size === 1 ? { label: t(`badges.${only}`) } : undefined;
+}
+
+/** The list the rows on screen are of: right after a choice they are still those of the last one. */
+function useListOfRows(openList: ListId | null, settled: boolean): ListId | null {
+  const [held, setHeld] = useState(openList);
+  if (settled && held !== openList) setHeld(openList);
+  return settled ? openList : held;
 }
 
 function deriveListView({
@@ -423,6 +431,7 @@ export function AccountListSection({
   }, []);
 
   const openList = openListOf(filters);
+  const listOfRows = useListOfRows(openList, settled);
   const counts = countsStatus === 'ready' ? filterCounts : null;
   const { filterCount, count, matches } = useHeadingCounts({
     filters,
@@ -553,6 +562,7 @@ export function AccountListSection({
                 hasLoadedData={hasLoadedData}
                 listStatus={listStatus}
                 onRetry={retryEngines}
+                openList={listOfRows}
                 activeFilter={activeFilterOf(filters, t)}
                 searchActive={query.length > 0}
                 onClearFilters={resetAll}

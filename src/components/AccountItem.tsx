@@ -5,9 +5,11 @@ import { pickDateLine, type FollowDateFormatter } from '@/lib/follow-dates';
 import { RotateCcw, User } from 'lucide-react';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ROW_BODY } from '@/components/account-row-geometry';
 import { NewTabHint } from '@/components/NewTabHint';
 import { MarkChip } from '@/components/cleanup/cleanup-ui';
 import { buttonVariants } from '@/components/ui/button';
+import type { ListId } from '@/components/results/list-visuals';
 import { cn } from '@/lib/utils';
 
 export interface AccountItemProps {
@@ -16,6 +18,8 @@ export interface AccountItemProps {
   /** Position of the account in the file's columns (not in the filtered list). */
   accountIndex?: number;
   totalCount: number;
+  /** The list these rows are of. Its own badge would say the same in every row, so it is not drawn. */
+  openList?: ListId | null;
   onAccountClick?: (badges: string[]) => void;
   /** Arms the return question; the badges decide which Instagram actions it offers. */
   onProfileOpen?: (username: string, badges: BadgeMap, accountIndex?: number) => void;
@@ -34,6 +38,7 @@ export const AccountItem = memo(function AccountItem({
   index,
   accountIndex,
   totalCount,
+  openList,
   onAccountClick,
   onProfileOpen,
   markState,
@@ -53,6 +58,11 @@ export const AccountItem = memo(function AccountItem({
       .map(([key]) => key);
     onAccountClick(activeBadges);
   };
+
+  const shownBadges = Object.entries(account.badges).filter(
+    ([badgeKey, hasBadge]) => hasBadge && badgeKey !== openList
+  );
+  const hasBadgeLine = shownBadges.length > 0 || markState !== undefined;
 
   const line = dateZones ? pickDateLine(account.badges, dateZones) : null;
 
@@ -81,7 +91,13 @@ export const AccountItem = memo(function AccountItem({
         )}
       >
         {/* Avatar + Info */}
-        <div className="flex items-center gap-4 md:gap-6 min-w-0 flex-grow">
+        <div
+          data-slot="row-body"
+          className={cn(
+            'flex items-center gap-4 md:gap-6 min-w-0 flex-grow',
+            reserveDateLine ? ROW_BODY.dated : ROW_BODY.plain
+          )}
+        >
           <div className="w-11 h-11 md:w-16 md:h-16 shrink-0 rounded-2xl bg-muted flex items-center justify-center text-muted-foreground border border-border">
             <User size={24} aria-hidden="true" />
           </div>
@@ -89,18 +105,23 @@ export const AccountItem = memo(function AccountItem({
             {/* A handle is nobody's word to translate, and the one piece of the export this page shows. */}
             <span
               translate="no"
-              className="font-display font-bold text-base md:text-2xl truncate text-foreground mb-1.5 md:mb-2 leading-tight block group-hover:text-primary-strong transition-colors"
+              className={cn(
+                'font-display font-bold text-base md:text-2xl truncate text-foreground leading-tight block group-hover:text-primary-strong transition-colors',
+                hasBadgeLine && 'mb-1.5 md:mb-2'
+              )}
             >
               <bdi translate="no" dir="ltr">
                 @{account.username}
               </bdi>
             </span>
             {/* Horizontal Badge Scroll on Mobile */}
-            <div className="flex gap-1.5 md:gap-2 overflow-x-auto pb-1 no-scrollbar -mx-1 px-1">
-              {markState && <MarkChip state={markState} />}
-              {Object.entries(account.badges)
-                .filter(([, hasBadge]) => hasBadge)
-                .map(([badgeKey]) => (
+            {hasBadgeLine && (
+              <div
+                data-slot="row-badges"
+                className="flex gap-1.5 md:gap-2 overflow-x-auto pb-1 no-scrollbar -mx-1 px-1"
+              >
+                {markState && <MarkChip state={markState} />}
+                {shownBadges.map(([badgeKey]) => (
                   <span
                     key={badgeKey}
                     className={`shrink-0 text-xs uppercase tracking-wider font-black px-2.5 py-1 rounded-lg border leading-none ${
@@ -110,7 +131,8 @@ export const AccountItem = memo(function AccountItem({
                     {t(`badges.${badgeKey as BadgeKey}`)}
                   </span>
                 ))}
-            </div>
+              </div>
+            )}
             {reserveDateLine && (
               <p className="mt-1 h-4 text-xs leading-4 truncate text-muted-foreground">
                 {line

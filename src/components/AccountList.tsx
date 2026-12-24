@@ -9,6 +9,7 @@ import { createFollowDateFormatter, reservesDateLine } from '@/lib/follow-dates'
 import { AccountItem } from './AccountItem';
 import { estimateRowHeight } from './account-row-geometry';
 import { LIST_CARD, LOADING_ROWS } from './results/layout-class';
+import type { ListId } from './results/list-visuals';
 import { SkeletonItem } from './SkeletonItem';
 import { AccountRowSkeleton } from './SkeletonLoader';
 import { Button } from './ui/button';
@@ -37,6 +38,8 @@ export interface AccountListProps {
   listStatus: ListStatus;
   /** Re-runs the filter engines; the error panel's one control. */
   onRetry?: () => void;
+  /** The list the rows on screen are of; its own badge is not repeated in them. */
+  openList?: ListId | null;
   /** The single applied filter, or undefined when zero or several are applied. */
   activeFilter?: { label: string };
   /** Whether a search query is also narrowing the list. */
@@ -158,6 +161,7 @@ export const AccountList = memo(function AccountList({
   hasLoadedData,
   listStatus,
   onRetry,
+  openList,
   activeFilter,
   searchActive,
   onClearFilters,
@@ -336,6 +340,7 @@ export const AccountList = memo(function AccountList({
                   index={virtualItem.index}
                   accountIndex={accountIndex}
                   totalCount={displayCount}
+                  openList={openList}
                   onAccountClick={onAccountClick}
                   onProfileOpen={onProfileOpen}
                   markState={markState}

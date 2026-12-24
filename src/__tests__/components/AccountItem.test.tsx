@@ -1,6 +1,8 @@
 import { AccountItem, type AccountItemProps } from '@/components/AccountItem';
+import { estimateRowHeight } from '@/components/account-row-geometry';
 import type { BadgeMap, DateZones } from '@/core/types';
 import { createFollowDateFormatter } from '@/lib/follow-dates';
+import resultsEN from '@/locales/en/results.json';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 // 'UTC' keeps the assertions independent of the CI machine's TZ.
@@ -225,5 +227,72 @@ describe('AccountItem cleanup queue integration', () => {
       expect(screen.getByText(label)).toBeInTheDocument();
       view.unmount();
     }
+  });
+});
+
+describe('AccountItem in an open list', () => {
+  const badges: BadgeMap = { following: 1727654400, notFollowingBack: true };
+  const name = (badge: keyof typeof resultsEN.badges) => resultsEN.badges[badge];
+
+  it('does not repeat the badge of the one open list, and keeps the others', () => {
+    row(badges, { openList: 'notFollowingBack' });
+
+    expect(screen.queryByText(name('notFollowingBack'))).toBeNull();
+    expect(screen.getByText(name('following'))).toBeInTheDocument();
+  });
+
+  it.each(['all', null] as const)('draws every badge when the open list is %s', openList => {
+    row(badges, { openList });
+
+    expect(screen.getByText(name('notFollowingBack'))).toBeInTheDocument();
+    expect(screen.getByText(name('following'))).toBeInTheDocument();
+  });
+
+  it('leaves out the badge line, not an empty one, when nothing else is known', () => {
+    const { container } = row({ unfollowed: 1700000000 }, { openList: 'unfollowed' });
+
+    expect(screen.queryByText(name('unfollowed'))).toBeNull();
+    expect(container.querySelector('[data-slot="row-badges"]')).toBeNull();
+  });
+
+  it('keeps the line for a mark', () => {
+    const { container } = row(
+      { unfollowed: 1700000000 },
+      { openList: 'unfollowed', markState: 'kept' }
+    );
+
+    expect(container.querySelector('[data-slot="row-badges"] [data-mark="kept"]')).not.toBeNull();
+  });
+
+  it('still reports every badge of the account on a press', () => {
+    const onAccountClick = vi.fn();
+    const onProfileOpen = vi.fn();
+    row(badges, { openList: 'notFollowingBack', onAccountClick, onProfileOpen });
+
+    fireEvent.click(screen.getByRole('link'));
+
+    expect(onAccountClick).toHaveBeenCalledWith(['following', 'notFollowingBack']);
+    expect(onProfileOpen.mock.calls[0]![1]).toBe(badges);
+  });
+
+  // jsdom computes no layout, so the declared minimum is compared with the estimate. A row
+  // without the badge line is as high as its neighbours only because of this minimum.
+  it.each([true, false])('is as high as estimated without badges, dates reserved: %s', dated => {
+    const { container } = row(
+      { unfollowed: 1 },
+      { openList: 'unfollowed', reserveDateLine: dated }
+    );
+    const box = container.querySelector('[data-slot="row-body"]')!;
+    const link = screen.getByRole('link');
+    const px = (el: Element, pattern: RegExp) => {
+      const match = [...el.classList].map(c => pattern.exec(c)).find(Boolean);
+      if (!match) throw new Error(`no ${pattern} on ${el.className}`);
+      return Number(match[1]);
+    };
+
+    const mobile = px(box, /^min-h-\[(\d+)px\]$/) + 2 * 4 * px(link, /^py-(\d+)$/);
+    const desktop = px(box, /^md:min-h-\[(\d+)px\]$/) + 2 * 4 * px(link, /^md:py-(\d+)$/);
+    expect(mobile).toBe(estimateRowHeight({ reserveDateLine: dated, desktop: false }));
+    expect(desktop).toBe(estimateRowHeight({ reserveDateLine: dated, desktop: true }));
   });
 });
