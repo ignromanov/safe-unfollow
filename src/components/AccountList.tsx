@@ -10,6 +10,7 @@ import { AccountItem } from './AccountItem';
 import { estimateRowHeight } from './account-row-geometry';
 import { SkeletonItem } from './SkeletonItem';
 import { AccountRowSkeleton } from './SkeletonLoader';
+import { Button } from './ui/button';
 import { Skeleton } from './ui/skeleton';
 import type { ListStatus } from '@/hooks/useAccountFiltering';
 import { useDelayedFlag } from '@/hooks/useDelayedFlag';
@@ -54,6 +55,8 @@ export interface AccountListProps {
   searchActive?: boolean;
   /** Callback to clear all filters */
   onClearFilters?: () => void;
+  /** A search that found nothing in the open list: what the rest of the file has to offer. */
+  emptySearch?: { listName: string; matches: number; onShowAll: () => void };
   /** V7: Callback to track account click with badges for aggregation */
   onAccountClick?: (badges: string[]) => void;
   /** Callback when a user opens an Instagram profile from the list (arms return-triage) */
@@ -81,6 +84,7 @@ export const AccountList = memo(function AccountList({
   activeFilter,
   searchActive,
   onClearFilters,
+  emptySearch,
   onAccountClick,
   onProfileOpen,
   marksByUsername,
@@ -188,6 +192,8 @@ export const AccountList = memo(function AccountList({
   }
 
   if (displayCount === 0) {
+    const offer = emptySearch?.matches ? emptySearch : null;
+
     return (
       <div className={LIST_CARD}>
         {/* Marked rows can be the whole filter: the toggle that shows them must outlive the empty state. */}
@@ -212,11 +218,18 @@ export const AccountList = memo(function AccountList({
             `itemCount: 0` cannot separate "empty" from "unreadable".
           */}
           <p className="text-xl md:text-2xl font-display font-bold text-muted-foreground">
-            {activeFilter
-              ? t('empty.filteredTitle', { filterName: activeFilter.label })
-              : t('empty.noUsers')}
+            {offer
+              ? t('empty.searchTitle', { list: offer.listName })
+              : activeFilter
+                ? t('empty.filteredTitle', { filterName: activeFilter.label })
+                : t('empty.noUsers')}
           </p>
-          {onClearFilters && (
+          {offer && (
+            <Button variant="outline" className="mt-4 min-h-11" onClick={offer.onShowAll}>
+              {t('empty.showAllMatches', { count: offer.matches })}
+            </Button>
+          )}
+          {!offer && onClearFilters && (
             <button
               type="button"
               onClick={onClearFilters}

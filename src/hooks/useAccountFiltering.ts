@@ -53,6 +53,10 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
   // `setFilters` by a render and clears before the transition lands.
   const [result, setResult] = useState<{ key: string; failed: boolean } | null>(null);
 
+  // Matches in the whole file for a filtered search that found nothing, keyed by the file,
+  // selection and query it was asked for, so it is never read against another.
+  const [wholeFile, setWholeFile] = useState<{ key: string; matches: number } | null>(null);
+
   // Convert filters Set to stable sorted array for comparison
   // We only recreate when size changes or content changes
   const filtersArray = useMemo(() => {
@@ -257,29 +261,38 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
           isFilteringRef.current = false;
           abortControllerRef.current = null;
 
-          // Track search only if query changed and is non-empty
           const trimmedQuery = debouncedQuery.trim();
-          if (trimmedQuery && trimmedQuery !== lastTrackedQueryRef.current) {
-            lastTrackedQueryRef.current = trimmedQuery;
-            const report = (...unfiltered: [number] | []) =>
-              analytics.searchPerform(
-                trimmedQuery.length,
-                indices.length,
-                totalCount,
-                activeFilters.length > 0,
-                ...unfiltered
-              );
-            // A filtered search that found nothing is either "filtered out" or
-            // "not in your list", and they need opposite fixes. The same query
-            // with no filters tells them apart. Asked only then, after the list
-            // has already updated, so it costs the reader nothing.
-            if (indices.length === 0 && activeFilters.length > 0) {
-              performFilter([])
-                .then(all => report(all.length))
-                .catch(() => report());
-            } else {
-              report();
-            }
+          if (!trimmedQuery) return;
+
+          // Track search only if the query changed
+          const isNewQuery = trimmedQuery !== lastTrackedQueryRef.current;
+          lastTrackedQueryRef.current = trimmedQuery;
+          const report = (...unfiltered: [number] | []) => {
+            if (!isNewQuery) return;
+            analytics.searchPerform(
+              trimmedQuery.length,
+              indices.length,
+              totalCount,
+              activeFilters.length > 0,
+              ...unfiltered
+            );
+          };
+          // A filtered search that found nothing is either "filtered out" or
+          // "not in your list", and they need opposite fixes. The same query
+          // with no filters tells them apart, for the event and for the offer
+          // on the empty list. Asked only then, after the list has already
+          // updated, so it costs the reader nothing.
+          if (indices.length === 0 && activeFilters.length > 0) {
+            performFilter([])
+              .then(all => {
+                report(all.length);
+                if (!abortController.signal.aborted) {
+                  setWholeFile({ key: `${fileHash}#${requestKey}`, matches: all.length });
+                }
+              })
+              .catch(() => report());
+          } else {
+            report();
           }
         }
       })
@@ -404,6 +417,12 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
     engineRetryLockRef.current = false;
   }, [listStatus]);
 
+  // `query` leads `debouncedQuery`: the count goes as soon as the reader types on.
+  const wholeFileMatches =
+    query === debouncedQuery && wholeFile?.key === `${fileHash}#${currentKey}`
+      ? wholeFile.matches
+      : null;
+
   return {
     query,
     setQuery,
@@ -418,5 +437,6 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
     hasLoadedData: totalCount > 0,
     listStatus,
     retryEngines,
+    wholeFileMatches,
   };
 }

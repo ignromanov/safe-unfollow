@@ -534,6 +534,102 @@ describe('useAccountFiltering', () => {
     });
   });
 
+  describe('wholeFileMatches: an empty search offers the whole file', () => {
+    /** 0 rows in the open list, 3 in the file. */
+    const missesTheList = async (_q: string, filters: BadgeKey[]) =>
+      filters.length > 0 ? [] : [1, 4, 7];
+
+    const open = (fileHash = mockFileMetadata.fileHash) =>
+      renderHook(
+        props =>
+          useAccountFiltering({
+            accountCount: mockFileMetadata.accountCount,
+            fileHash: props.fileHash,
+            filters: props.filters,
+          }),
+        { initialProps: { fileHash, filters: new Set<BadgeKey>(['unfollowed']) } }
+      );
+
+    it('counts the matches in the whole file, and forgets them with the query', async () => {
+      mockEngine.filterToIndices.mockImplementation(missesTheList);
+      const { result, unmount } = open();
+
+      act(() => result.current.setQuery('alice'));
+      await waitFor(() => expect(result.current.wholeFileMatches).toBe(3));
+
+      act(() => result.current.setQuery(''));
+      expect(result.current.wholeFileMatches).toBeNull();
+      unmount();
+    });
+
+    it('stays null when the open list has a match', async () => {
+      const { result, unmount } = open();
+
+      act(() => result.current.setQuery('alice'));
+
+      await waitFor(() => expect(result.current.filteredIndices).toEqual([0, 1, 2]));
+      expect(result.current.wholeFileMatches).toBeNull();
+      unmount();
+    });
+
+    it('answers again for the same query in another list, without a second event', async () => {
+      const search = vi.spyOn(analytics, 'searchPerform');
+      mockEngine.filterToIndices.mockImplementation(missesTheList);
+      const { result, rerender, unmount } = open();
+      act(() => result.current.setQuery('alice'));
+      await waitFor(() => expect(result.current.wholeFileMatches).toBe(3));
+
+      rerender({ fileHash: mockFileMetadata.fileHash, filters: new Set<BadgeKey>(['mutuals']) });
+
+      await waitFor(() => expect(result.current.wholeFileMatches).toBe(3));
+      expect(search).toHaveBeenCalledTimes(1);
+      unmount();
+    });
+
+    it.each<[string, (hook: ReturnType<typeof open>) => void]>([
+      ['query', hook => act(() => hook.result.current.setQuery('bob'))],
+      [
+        'filters',
+        hook =>
+          hook.rerender({
+            fileHash: mockFileMetadata.fileHash,
+            filters: new Set<BadgeKey>(['mutuals']),
+          }),
+      ],
+      [
+        'file',
+        hook =>
+          hook.rerender({
+            fileHash: 'another-file',
+            filters: new Set<BadgeKey>(['unfollowed']),
+          }),
+      ],
+    ])('drops a late answer after the %s changed', async (_, change) => {
+      let answerLate: (indices: number[]) => void = () => {};
+      mockEngine.filterToIndices.mockImplementation((query: string, filters: BadgeKey[]) => {
+        // The first whole-file query hangs; whatever follows the change finds nothing to offer.
+        if (query === 'alice' && filters.length === 0) {
+          return new Promise<number[]>(resolve => (answerLate = resolve));
+        }
+        return Promise.resolve([]);
+      });
+      // Only the first selection asks the slow question.
+      const hook = open();
+      act(() => hook.result.current.setQuery('alice'));
+      await waitFor(() => expect(mockEngine.filterToIndices).toHaveBeenCalledWith('alice', []));
+      const late = answerLate;
+      mockEngine.filterToIndices.mockImplementation((_q: string, filters: BadgeKey[]) =>
+        filters.length > 0 ? Promise.resolve([]) : new Promise<number[]>(() => {})
+      );
+
+      change(hook);
+      await act(async () => late([1, 4, 7]));
+
+      expect(hook.result.current.wholeFileMatches).toBeNull();
+      hook.unmount();
+    });
+  });
+
   describe('Combined query and filters', () => {
     it('should handle both query and filters together', async () => {
       const mockCombinedFilters = new Set<BadgeKey>(['following']);
