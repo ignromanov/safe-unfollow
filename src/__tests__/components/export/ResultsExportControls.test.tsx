@@ -224,6 +224,27 @@ describe('ResultsExportControls', () => {
     expect(classes.filter(c => c.startsWith('dark:text-'))).toEqual([]);
   });
 
+  it('should outline the trigger and let it fill its cell when asked', () => {
+    unlocked(false);
+
+    render(<ResultsExportControls {...defaultProps} variant="outline" fullWidth />);
+
+    const trigger = screen.getByRole('button', { name: triggerLabel });
+    expect(trigger).toHaveClass('bg-background', 'w-full');
+    expect(trigger).not.toHaveClass('bg-primary');
+    expect(trigger.parentElement).toHaveClass('items-stretch');
+  });
+
+  it('should keep its own width by default', () => {
+    unlocked(false);
+
+    render(<ResultsExportControls {...defaultProps} />);
+
+    const trigger = screen.getByRole('button', { name: triggerLabel });
+    expect(trigger).not.toHaveClass('w-full');
+    expect(trigger.parentElement).toHaveClass('items-end', 'shrink-0');
+  });
+
   // WCAG 2.5.3 Label in Name: the old icon button carried an aria-label of
   // "Export accounts", which would now override visible text reading
   // "Export · $7" — a voice-control user says what they can see and matches

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { BadgeKey } from '@/core/types';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { ACTION_CLASS } from '@/components/results/action-class';
 import { Button } from '@/components/ui/button';
 import { useAdViewability } from '@/hooks/useAdViewability';
 import { useEdition } from '@/hooks/useEdition';
@@ -16,6 +17,7 @@ import {
 } from '@/lib/export/export-resume';
 import { freeSampleLimit } from '@/lib/export/free-tier';
 import { isStaleChunkReloadPending } from '@/lib/stale-chunk-recovery';
+import { cn } from '@/lib/utils';
 import { onProSheetFailed, openProSheet } from '@/lib/pro/pro-sheet-opener';
 import { openProSheetFromReceipt } from '@/lib/pro/pro-sheet-receipt';
 import { analytics } from '@/lib/stats';
@@ -44,6 +46,10 @@ export interface ResultsExportControlsProps {
    * account). The trigger stays focusable but does nothing: no build, no paywall, no event.
    */
   blocked?: boolean;
+  /** `outline` where another action in the same row is the filled one. */
+  variant?: 'default' | 'outline';
+  /** Fill the width the parent gives, as a button of the results action row. */
+  fullWidth?: boolean;
 }
 
 /**
@@ -67,6 +73,8 @@ export function ResultsExportControls({
   filters,
   searchApplied,
   blocked = false,
+  variant = 'default',
+  fullWidth = false,
 }: ResultsExportControlsProps) {
   const { t } = useTranslation('results');
   const edition = useEdition();
@@ -178,7 +186,9 @@ export function ResultsExportControls({
           words on the button and matching nothing (WCAG 2.5.3 Label in Name).
           `min-h-11` keeps the 44px touch target the icon button got from its
           padding. */}
-      <div className="flex flex-col items-end gap-1 shrink-0">
+      <div
+        className={cn('flex flex-col gap-1', fullWidth ? 'items-stretch' : 'items-end shrink-0')}
+      >
         {/* Filled primary, and it is only honest because the click never bills.
             While it opened an invoice, the loudest button on the page would have
             been a lure. It opens the format dialog, whose first button is a free
@@ -200,8 +210,11 @@ export function ResultsExportControls({
           onMouseEnter={preloadModal}
           onFocus={preloadModal}
           aria-disabled={blocked || undefined}
-          variant="default"
-          className="h-auto min-h-11 gap-2 rounded-2xl px-4 py-2.5 font-bold"
+          variant={variant}
+          className={cn(
+            'h-auto min-h-11 gap-2 rounded-2xl px-4 py-2.5 font-bold',
+            fullWidth && [ACTION_CLASS, 'w-full flex-1']
+          )}
         >
           <Download size={18} aria-hidden="true" />
           {t('export.trigger')}
