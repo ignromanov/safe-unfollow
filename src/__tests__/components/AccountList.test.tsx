@@ -272,6 +272,7 @@ describe('list states', () => {
 });
 
 describe('the bar above the rows', () => {
+  const getAccount = vi.fn();
   const list = (headerActions: ReactNode, listStatus: 'ready' | 'loading' = 'ready') => (
     <AccountList
       fileHash="h"
@@ -284,21 +285,52 @@ describe('the bar above the rows', () => {
     />
   );
   const Nothing = () => null;
+  const pill = <button type="button">3 marked</button>;
+  const account = { username: 'someone', badges: { following: true } };
 
-  it.each(['ready', 'loading'] as const)(
-    'is there only for a control, and says no title, while %s',
-    status => {
-      const { container, rerender } = render(list(<Nothing />, status));
-      const bar = () => container.querySelector('[data-slot="list-bar"]');
-      expect(screen.queryByRole('heading')).toBeNull();
-      // Empty, and so hidden by `empty:hidden`: jsdom applies no stylesheet.
-      expect(bar()).toBeEmptyDOMElement();
-      expect(bar()).toHaveClass('empty:hidden');
+  beforeEach(() => {
+    getAccount.mockReset();
+    vi.mocked(useAccountDataSource).mockReturnValue({
+      getAccount,
+    } as unknown as ReturnType<typeof useAccountDataSource>);
+  });
 
-      rerender(list(<button type="button">3 marked</button>, status));
-      expect(bar()).toHaveTextContent(/^3 marked$/);
-    }
-  );
+  it('is there only for a control, and says no title', () => {
+    getAccount.mockReturnValue(account);
+    const { container, rerender } = render(list(<Nothing />));
+    const bar = () => container.querySelector('[data-slot="list-bar"]');
+    expect(screen.queryByRole('heading')).toBeNull();
+    // Empty, and so hidden by `empty:hidden`: jsdom applies no stylesheet.
+    expect(bar()).toBeEmptyDOMElement();
+    expect(bar()).toHaveClass('empty:hidden');
+
+    rerender(list(pill));
+    expect(bar()).toHaveTextContent(/^3 marked$/);
+  });
+
+  it('comes with the first rows, so it pushes nothing down, and then stays', () => {
+    const control = () => screen.queryByRole('button', { name: '3 marked' });
+    const { rerender } = render(list(pill, 'loading'));
+    expect(control()).toBeNull();
+
+    rerender(list(pill));
+    const waiting = screen.getByRole('feed');
+    expect(control()).toBeNull();
+
+    getAccount.mockReturnValue(account);
+    rerender(list(<>{pill}</>));
+    expect(control()).toBeInTheDocument();
+    expect(screen.getByRole('article')).toBeInTheDocument();
+    // A new box, not the waiting one moved down by the bar.
+    const rows = screen.getByRole('feed');
+    expect(rows).not.toBe(waiting);
+
+    // A fast scroll runs ahead of the data: no account on screen for a moment.
+    getAccount.mockReturnValue(undefined);
+    rerender(list(pill));
+    expect(control()).toBeInTheDocument();
+    expect(screen.getByRole('feed')).toBe(rows);
+  });
 });
 
 describe('empty state with hidden marked rows', () => {

@@ -40,6 +40,7 @@ import type { CountsStatus } from '@/hooks/useAccountFiltering';
 import { useHeadingCounts } from '@/hooks/useHeadingCounts';
 import { useListChoices } from '@/hooks/useListChoices';
 import { useOpenList } from '@/hooks/useOpenList';
+import { useRowsStatus } from '@/hooks/useRowsStatus';
 import { useTimeOnResults } from '@/hooks/useTimeOnResults';
 import { useFilterSteps } from '@/hooks/useFilterSteps';
 import { relationFromBadges } from '@/lib/cleanup/actions';
@@ -313,6 +314,9 @@ export function AccountListSection({
     dateZones,
   });
 
+  const cleanupEntry = cleanupEntryOf(cleanupEnabled, cleanup);
+  const rowsStatus = useRowsStatus(listStatus, cleanupEntry === 'loading');
+
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [sheet, setSheet] = useState<'lists' | 'filters' | null>(null);
   const combinedFrom = useRef(ALL_LISTS_ID);
@@ -450,7 +454,7 @@ export function AccountListSection({
     // data-results-view: styles.css times the Pro owner's chip sheen from this.
     // data-pro-intro: the available chip's "twice round", once per tab session.
     <div data-results-view="" data-pro-intro={proIntro ? '' : undefined} className={RESULTS_PAGE}>
-      <ResultsLoadingStatus busy={!initialReady || listStatus === 'loading'} />
+      <ResultsLoadingStatus busy={!initialReady || rowsStatus === 'loading'} />
       {/* What qualifies the numbers comes before them. */}
       <div className="mb-4 space-y-3 empty:hidden">
         {isSample && <SampleBanner />}
@@ -507,7 +511,7 @@ export function AccountListSection({
             <ResultsActions
               openList={openList}
               truncated={truncatedRelationshipFile}
-              cleanup={cleanupEntryOf(cleanupEnabled, cleanup)}
+              cleanup={cleanupEntry}
               renderExport={look => (
                 <ResultsExportControls
                   {...look}
@@ -540,7 +544,7 @@ export function AccountListSection({
             accountCount={accountCount}
             accountIndices={visibleIndices}
             hasLoadedData={hasLoadedData}
-            listStatus={listStatus}
+            listStatus={rowsStatus}
             onRetry={retryEngines}
             openList={listOfRows}
             activeFilter={activeFilterOf(filters, t)}

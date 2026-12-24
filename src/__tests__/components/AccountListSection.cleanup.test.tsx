@@ -204,7 +204,9 @@ describe('AccountListSection cleanup queue integration', () => {
     const start = await screen.findByRole('link', { name: 'Start cleanup' }, { timeout: 5000 });
     expect(start).toHaveAttribute('href', '/cleanup');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('3 don’t follow you back');
-    const feed = await screen.findByRole('feed', { name: 'Accounts (3)' });
+    // The box of the rows comes with the first of them.
+    await screen.findAllByRole('article');
+    const feed = screen.getByRole('feed', { name: 'Accounts (3)' });
     expect(start.compareDocumentPosition(feed) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // Real rows: what the open list already says about everyone in it is not repeated.
     expect(await within(feed).findAllByRole('article')).toHaveLength(3);
@@ -320,6 +322,75 @@ describe('AccountListSection cleanup queue integration', () => {
     expect((await marksDB.getAllMarks()).size).toBe(0);
   });
 
+  describe('rows and marks', () => {
+    const NAMES = ['one', 'two', 'three'];
+    const seed = async (fileHash: string) => {
+      await seedTracked(
+        fileHash,
+        NAMES.map((username, i) => ({
+          username,
+          badges: { following: OLD_FOLLOW_BASE + i, notFollowingBack: true },
+        }))
+      );
+      await marksDB.putMark('one', 'kept');
+    };
+    const open = (fileHash: string) =>
+      render(
+        <MemoryRouter initialEntries={['/results']}>
+          <AccountListSection fileHash={fileHash} accountCount={3} filename="d.zip" />
+        </MemoryRouter>
+      );
+    const pill = () => screen.queryByRole('button', { name: /marked/ });
+
+    it('never shows a row before the marks are known', async () => {
+      await seed('marks-late-hash');
+      const real = marksDB.getAllMarks.bind(marksDB);
+      let release = () => {};
+      const gate = new Promise<void>(resolve => {
+        release = resolve;
+      });
+      const read = vi.spyOn(marksDB, 'getAllMarks').mockImplementation(async () => {
+        await gate;
+        return real();
+      });
+      try {
+        open('marks-late-hash');
+        await screen.findByRole('heading', { level: 1 }, { timeout: 5000 });
+        // Long enough for the rows to load. Not inside act(), which would hold their updates back.
+        await new Promise(resolve => setTimeout(resolve, 500));
+        expect(screen.queryByRole('article')).toBeNull();
+        expect(screen.getAllByTestId('account-row-skeleton').length).toBeGreaterThan(0);
+        expect(pill()).toBeNull();
+
+        release();
+
+        await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(2));
+        expect(pill()).toBeInTheDocument();
+      } finally {
+        read.mockRestore();
+      }
+    });
+
+    it.each([
+      ['fails', () => Promise.reject(new Error('no marks'))],
+      ['never answers', () => new Promise<never>(() => {})],
+    ])('shows the rows when the read of the marks %s', async (_, read) => {
+      await seed('marks-lost-hash');
+      const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const spy = vi.spyOn(marksDB, 'getAllMarks').mockImplementation(read);
+      try {
+        open('marks-lost-hash');
+
+        await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(3), {
+          timeout: 4000,
+        });
+      } finally {
+        spy.mockRestore();
+        quiet.mockRestore();
+      }
+    });
+  });
+
   it('exports the full filtered selection even while marked accounts are hidden from the list', async () => {
     const user = userEvent.setup();
     const fileHash = 'cleanup-export-hash';
@@ -360,8 +431,9 @@ describe('AccountListSection cleanup queue integration', () => {
 
     // Wait for hidden-marked overlay to take effect: 2 of 4 visible in the list
     await screen.findByRole('feed', { name: 'Accounts (2)' }, { timeout: 5000 });
+    // The bar comes with the first rows, which load after the list is known.
     expect(
-      screen.getByRole('button', { name: '2 marked — show them in the list' })
+      await screen.findByRole('button', { name: '2 marked — show them in the list' })
     ).toHaveAttribute('aria-pressed', 'false');
 
     // Export still covers all 4 accounts in the selection, not just the 2 unmarked ones

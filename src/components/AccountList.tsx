@@ -69,11 +69,17 @@ export interface AccountListProps {
   onRowsShown?: () => void;
 }
 
-/** Reports the first render that draws an account: rows load after the list does. */
-function useRowsShown(shown: boolean, onRowsShown: (() => void) | undefined) {
+/**
+ * Reports the first render that draws an account: rows load after the list does. Stays true from
+ * then on, also while a fast scroll is ahead of the data.
+ */
+function useRowsShown(shown: boolean, onRowsShown: (() => void) | undefined): boolean {
+  const [everShown, setEverShown] = useState(false);
+  if (shown && !everShown) setEverShown(true);
   useEffect(() => {
     if (shown) onRowsShown?.();
   }, [shown, onRowsShown]);
+  return shown || everShown;
 }
 
 /** Above the rows, and only for a control: the page's heading already names and counts the list. */
@@ -232,7 +238,7 @@ export const AccountList = memo(function AccountList({
 
   const virtualItems = virtualizer.getVirtualItems();
 
-  useRowsShown(
+  const rowsShown = useRowsShown(
     hasLoadedData &&
       listStatus !== 'loading' &&
       listStatus !== 'error' &&
@@ -247,7 +253,6 @@ export const AccountList = memo(function AccountList({
   if (listStatus === 'loading') {
     return (
       <div className={LIST_CARD}>
-        <ListBar>{headerActions}</ListBar>
         <div role="feed" aria-busy="true" className="flex-grow overflow-hidden">
           {Array.from({ length: LOADING_ROWS }, (_, i) => (
             <AccountRowSkeleton key={i} first={i === 0} />
@@ -298,9 +303,12 @@ export const AccountList = memo(function AccountList({
 
   return (
     <div className={LIST_CARD}>
-      <ListBar>{headerActions}</ListBar>
+      {/* With the rows, not before them: coming in alone it would push their skeletons down. The key
+          makes the box of the rows a new one too, so what is seen first is already in its place. */}
+      <ListBar>{rowsShown && headerActions}</ListBar>
       {/* Virtual List */}
       <div
+        key={rowsShown ? 'rows' : 'waiting'}
         ref={parentRef}
         className="flex-grow overflow-auto custom-scrollbar overscroll-contain"
         role="feed"
