@@ -10,7 +10,7 @@ interface FilterChipsProps {
   filterCounts: Record<BadgeKey, number>;
   /**
    * What each option would yield *against the current selection*, as opposed to
-   * `filterCounts`, which is the all-time figure the stat cards show.
+   * `filterCounts`, which is the all-time figure the lists show.
    *
    * Nullable, and that is the contract rather than a defensive annotation:
    * `useAccountFiltering` initialises it to `null` and sets it back to `null`
@@ -297,8 +297,8 @@ export const FilterChips = memo(function FilterChips({
 
   return (
     // No card chrome: this is the sheet's content, and the sheet is the card.
-    // The title lives once, as SheetContent's visible heading, and the single
-    // Reset control lives once, in AppliedFilters.
+    // The title lives once, as SheetContent's visible heading, and there is no
+    // Reset here: "Everyone in this file" is a list of its own.
     <div className="space-y-6">
       {/* One hint above the whole group set, not one per section — the panel
           already scrolls for eleven options, and three identical sentences cost

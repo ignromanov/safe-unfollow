@@ -29,7 +29,7 @@ vi.mock('@/hooks/useExportWorker', () => ({
 }));
 vi.mock('@/hooks/useLanguagePrefix', () => ({ useLanguagePrefix: () => '' }));
 // The caveat read is not this file's subject; a settled, quiet record lets the page render
-// its count line, which waits for that read.
+// its heading, which waits for that read.
 vi.mock('@/hooks/useUploadCaveats', () => ({
   useUploadCaveats: () => ({
     followRequestsUnreadable: false,
@@ -46,13 +46,6 @@ vi.mock('@/components/FilterChips', () => ({
 vi.mock('@/components/AccountList', () => ({
   AccountList: () => <div data-testid="account-list" />,
 }));
-vi.mock('@/components/StatCard', () => ({
-  StatCard: ({ label, value }: { label: string; value: number }) => (
-    <div>
-      {label}: {value}
-    </div>
-  ),
-}));
 
 const mockUseAccountFiltering = vi.mocked(useAccountFiltering);
 const mockUseProExport = vi.mocked(useProExport);
@@ -64,14 +57,10 @@ const defaultProps = {
   isSample: false,
 };
 
-// Derived from the bundle, not typed out. Task 5 replaced the single
-// `header.showing` with three variants; this pair asserts the announcement
-// mechanics — one live region, visible, surviving the trigger's absence — not
-// the wording, and on arrival the line names the default list.
-const stateLineText = resultsEN.header.showingOne
-  .replace('{{filtered}}', '3')
-  .replace('{{total}}', '21')
-  .replace('{{filterName}}', resultsEN.badges.notFollowingBack);
+// Derived from the bundle, not typed out: what is asserted is the announcement (one live
+// region, visible, surviving the trigger's absence), not the wording.
+const headingText = resultsEN.lists.headline.notFollowingBack_other;
+const heading = () => screen.getByRole('heading', { level: 1, name: headingText });
 
 const filterCounts = {
   following: 10,
@@ -175,15 +164,16 @@ describe('AccountListSection — export trigger placement', () => {
   // came for — the same inversion chunk B corrected when it moved the donation
   // card below the list. Position is asserted through the DOM rather than
   // `order-*` utilities so it is also the order a screen reader announces.
-  it('should place the trigger after the search field and before the list', () => {
+  it('should place the trigger under the heading, before the search field and the list', () => {
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
     const search = screen.getByPlaceholderText(resultsEN.search.placeholder);
     const trigger = screen.getByRole('button', { name: triggerLabel });
     const list = screen.getByTestId('account-list');
 
-    expect(search.compareDocumentPosition(trigger)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(trigger.compareDocumentPosition(list)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(heading().compareDocumentPosition(trigger)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(trigger.compareDocumentPosition(search)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(search.compareDocumentPosition(list)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   // The sticky bar is ~90px of permanently-occupied viewport under a 64px app
@@ -204,11 +194,11 @@ describe('AccountListSection — export trigger placement', () => {
   it('should announce the result count exactly once', () => {
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
-    const announcements = screen.getAllByText(stateLineText);
+    const announcements = screen.getAllByText(headingText);
 
     expect(announcements).toHaveLength(1);
-    expect(announcements[0]).toHaveAttribute('aria-live', 'polite');
-    expect(announcements[0]).not.toHaveClass('sr-only');
+    expect(announcements[0]!.closest('[aria-live="polite"]')).not.toBeNull();
+    expect(announcements[0]!.closest('.sr-only')).toBeNull();
   });
 
   // The count is content, not a paid surface: it renders for sample data too,
@@ -216,7 +206,7 @@ describe('AccountListSection — export trigger placement', () => {
   it('should keep the count when the trigger is absent', () => {
     renderWithRouter(<AccountListSection {...defaultProps} isSample />);
 
-    expect(screen.getByText(stateLineText)).toBeInTheDocument();
+    expect(heading()).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: triggerLabel })).not.toBeInTheDocument();
   });
 });
@@ -276,9 +266,7 @@ describe('AccountListSection — export waits for the list it would export', () 
     } as never);
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
-    expect(screen.getByRole('button', { name: triggerLabel })).toHaveAttribute(
-      'aria-disabled',
-      'true'
-    );
+    expect(screen.getByTestId('results-columns-skeleton')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: triggerLabel })).not.toBeInTheDocument();
   });
 });

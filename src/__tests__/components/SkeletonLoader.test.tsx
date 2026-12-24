@@ -3,7 +3,6 @@ import { render, screen } from '@testing-library/react';
 import {
   AccountListSkeleton,
   AccountRowSkeleton,
-  CountLineSkeleton,
   CountPillSkeleton,
   FilterChipsSkeleton,
   StatValueSkeleton,
@@ -43,11 +42,14 @@ describe('SkeletonLoader', () => {
       expect(screen.getAllByTestId('account-row-skeleton')).toHaveLength(1);
     });
 
-    it('should draw a header block above the rows', () => {
+    it('should draw rows only, as the loaded card has no title bar', () => {
       render(<AccountListSkeleton count={2} />);
 
       const root = screen.getByTestId('account-list-skeleton');
-      expect(root.firstElementChild).toHaveAttribute('data-skeleton');
+      const outside = [...root.querySelectorAll('[data-skeleton]')].filter(
+        el => !el.closest('[data-testid="account-row-skeleton"]')
+      );
+      expect(outside).toEqual([]);
     });
 
     it('should hold each row at the AccountItem box', () => {
@@ -137,7 +139,6 @@ describe('SkeletonLoader', () => {
         { el: <StatValueSkeleton />, id: 'stat-value-skeleton' },
         { el: <AccountRowSkeleton />, id: 'account-row-skeleton' },
         { el: <CountPillSkeleton />, id: 'count-pill-skeleton' },
-        { el: <CountLineSkeleton />, id: 'count-line-skeleton' },
         { el: <AccountListSkeleton count={2} />, id: 'account-list-skeleton' },
         { el: <FilterChipsSkeleton />, id: 'filter-chips-skeleton' },
       ];

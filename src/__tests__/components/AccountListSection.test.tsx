@@ -1,12 +1,13 @@
-import { vi, beforeEach } from 'vitest';
+import { vi, beforeAll, beforeEach } from 'vitest';
 import type { ReactElement } from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { act, render, screen, fireEvent, within } from '@tests/utils/testUtils';
+import { act, render, screen, fireEvent, waitFor, within } from '@tests/utils/testUtils';
 import { renderWithRouter } from '@/__tests__/test-utils';
 import resultsEN from '@/locales/en/results.json';
-import { createI18nMock } from '@/__tests__/utils/mockI18n';
+import { initRealI18n } from '@tests/utils/real-i18n';
 
-vi.mock('react-i18next', () => createI18nMock(resultsEN));
+// The headings and list names have plural forms and formatted numbers.
+vi.unmock('react-i18next');
 
 import { AccountListSection } from '@/components/AccountListSection';
 import type { BadgeKey } from '@/core/types';
@@ -75,6 +76,7 @@ vi.mock('@/components/FilterChips', () => ({
         {candidateCounts === null ? 'null' : String(candidateCounts?.followers)}
       </p>
       <button onClick={() => onFiltersChange(new Set(['following']))}>Toggle Following</button>
+      <button onClick={() => onFiltersChange(new Set())}>Turn the last one off</button>
     </div>
   ),
 }));
@@ -96,14 +98,16 @@ vi.mock('@/components/AccountList', () => ({
     activeFilter,
     searchActive,
     dateZones,
-    initialReady,
+    onClearFilters,
+    emptySearch,
   }: {
     accountIndices: number[] | null;
     accountCount: number;
     activeFilter?: { label: string };
     searchActive?: boolean;
     dateZones?: Record<string, string> | null;
-    initialReady?: boolean;
+    onClearFilters?: () => void;
+    emptySearch?: { listName: string; matches: number | null; onShowAll: () => void };
   }) => {
     const count = accountIndices === null ? accountCount : accountIndices.length;
     return (
@@ -112,41 +116,18 @@ vi.mock('@/components/AccountList', () => ({
         <p data-testid="active-filter-label">{activeFilter ? activeFilter.label : 'undefined'}</p>
         <p data-testid="search-active">{String(searchActive)}</p>
         <p data-testid="date-zones">{JSON.stringify(dateZones)}</p>
-        <p data-testid="initial-ready">{String(initialReady)}</p>
+        <button onClick={onClearFilters}>Reset the empty list</button>
+        {emptySearch && (
+          <button onClick={emptySearch.onShowAll}>
+            {`${emptySearch.listName}: ${emptySearch.matches}`}
+          </button>
+        )}
         {accountIndices !== null && accountIndices.length === 0 && (
           <p>No accounts match your filters</p>
         )}
       </div>
     );
   },
-}));
-
-// The real StatCard is a <button> whose click is the only path into
-// handleStatCardClick. A mock that renders a bare <div> makes that path
-// unreachable, so the mock keeps its testid and gains the button — enough to
-// exercise the wiring, not enough to restate StatCard's own markup.
-vi.mock('@/components/StatCard', () => ({
-  StatCard: ({
-    label,
-    value,
-    status,
-    badgeType,
-    onClick,
-    disabled,
-  }: {
-    label: string;
-    value: number | null;
-    status?: string;
-    badgeType?: BadgeKey;
-    onClick: (type: BadgeKey) => void;
-    disabled?: boolean;
-  }) => (
-    <div data-testid={`stat-card-${badgeType}`} data-status={status}>
-      <button onClick={() => badgeType && onClick(badgeType)} disabled={!badgeType || disabled}>
-        {label}: {value}
-      </button>
-    </div>
-  ),
 }));
 
 // RescuePlanBanner renders behind a severity-based setTimeout (5-15s) and pulls in
@@ -240,6 +221,8 @@ describe('AccountListSection', () => {
       retryCounts: vi.fn(),
       listStatus: 'ready',
       retryEngines: vi.fn(),
+      wholeFileMatches: null,
+      wholeFilePending: false,
       ...(overrides as object),
     }) as ReturnType<typeof createBaseShape> & Record<string, unknown>;
 
@@ -264,8 +247,24 @@ describe('AccountListSection', () => {
   /** For tests about an empty selection: the reader chose everyone, so no default applies. */
   const choseEveryone = () => markReaderActed(defaultProps.fileHash);
 
-  /** The sheet trigger on arrival, where the one filter applied is the default list. */
-  const defaultTrigger = resultsEN.filters.openSheetWithCount.replace('{{count}}', '1');
+  // Both are in the DOM, and CSS shows one: the sidebar from `lg`, the rail below it.
+  const sidebar = () => screen.getAllByRole('navigation', { name: 'Your lists' })[0]!;
+  const rail = () => screen.getAllByRole('navigation', { name: 'Your lists' })[1]!;
+
+  /** The rare badges have no row: they are chosen through "Combine filters". */
+  const LABELS = {
+    ...resultsEN.badges,
+    pending: resultsEN.lists.names.pending,
+    all: resultsEN.lists.all,
+  };
+  const listButton = (nav: HTMLElement, list: keyof typeof LABELS) =>
+    within(nav).getByRole('button', { name: new RegExp(`^${LABELS[list]}(,|$)`) });
+  const choose = (list: keyof typeof LABELS) => fireEvent.click(listButton(sidebar(), list));
+  const openFilterSheet = () =>
+    fireEvent.click(within(sidebar()).getByRole('button', { name: 'Combine filters' }));
+  const heading = () => screen.getByRole('heading', { level: 1 });
+
+  beforeAll(initRealI18n);
 
   beforeEach(() => {
     forgetReaderActed();
@@ -353,7 +352,7 @@ describe('AccountListSection', () => {
 
       // Suppressing the badge would render "0 Not Following Back", which reads
       // as good news and lies in the other direction — silently, again.
-      expect(screen.getByTestId('stat-card-notFollowingBack')).toHaveTextContent('3');
+      expect(listButton(rail(), 'notFollowingBack')).toHaveTextContent('3');
     });
   });
 
@@ -486,9 +485,10 @@ describe('AccountListSection', () => {
   it('should render all main components', () => {
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
-    expect(screen.getByText(resultsEN.header.title)).toBeInTheDocument();
+    expect(heading()).toHaveTextContent('3 don’t follow you back');
+    expect(rail()).toBeInTheDocument();
+    expect(sidebar()).toHaveTextContent('test.zip • 21 Total');
     expect(screen.getByPlaceholderText(resultsEN.search.placeholder)).toBeInTheDocument();
-    expect(screen.getByText(defaultTrigger)).toBeInTheDocument();
     expect(screen.getByTestId('account-list')).toBeInTheDocument();
   });
 
@@ -503,7 +503,7 @@ describe('AccountListSection', () => {
    */
   it('gives the filter sheet a visible heading, not only an accessible name', () => {
     renderWithRouter(<AccountListSection {...defaultProps} />);
-    fireEvent.click(screen.getByText(defaultTrigger));
+    openFilterSheet();
 
     const dialog = screen.getByRole('dialog');
     const labelledBy = dialog.getAttribute('aria-labelledby');
@@ -515,51 +515,21 @@ describe('AccountListSection', () => {
   });
 
   /**
-   * The stat cards mutate the same filter Set as the chips and, until this test,
-   * recorded nothing: 2 377 mutations across 990 sessions were invisible. The
-   * assertion is on the source — a toggle without one is the blind spot
-   * returning. It moved from the per-toggle event's fourth argument to
-   * `source_mix` on the session summary when that event's series ended.
+   * `filter_clear_all` has exactly one call site in the shipped surface: the reset under an
+   * empty list. Choosing "Everyone" is a choice of a list and must not add to that series.
    */
-  it('should record a stat card click against the stat_card source', () => {
-    renderWithRouter(<AccountListSection {...defaultProps} />);
-
-    fireEvent.click(within(screen.getByTestId('stat-card-unfollowed')).getByRole('button'));
-
-    expect(buildFilterSummary()?.sourceMix).toEqual({ stat_card: 1 });
-    expect(buildFilterSummary()?.filtersUsed).toEqual({ unfollowed: 1 });
-  });
-
-  it('records the toggle as a disable when the card is already active', () => {
-    show(createMockReturnValue({ filters: new Set<BadgeKey>(['unfollowed']) }));
-    renderWithRouter(<AccountListSection {...defaultProps} />);
-
-    fireEvent.click(within(screen.getByTestId('stat-card-unfollowed')).getByRole('button'));
-
-    const summary = buildFilterSummary();
-    expect(summary?.sourceMix).toEqual({ stat_card: 1 });
-    expect(summary?.toggleCount).toBe(1);
-    // A disable never enters the ranking, whatever surface produced it.
-    expect(summary?.filtersUsed).toEqual({});
-  });
-
-  /**
-   * `filter_clear_all` has exactly one call site in the shipped surface, and it
-   * is this one. Before this task the only emitter lived on FilterChips' Reset
-   * button, which called `onFiltersChange` and never reached this function —
-   * so the button and the emitter were deleted together and the emit rewritten
-   * here. Half of that change in either direction silently doubles the series
-   * or silences it, and no gate outside this test would see it.
-   */
-  it('should emit exactly one filter_clear_all when the applied row is reset', () => {
+  it('should emit filter_clear_all for the empty list reset only', () => {
     show(createMockReturnValue({ filters: new Set<BadgeKey>(['unfollowed', 'pending']) }));
     const filterClearAll = vi.spyOn(analytics, 'filterClearAll');
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
-    fireEvent.click(screen.getByText(resultsEN.filters.reset));
+    choose('all');
+    expect(filterClearAll).not.toHaveBeenCalled();
 
-    expect(filterClearAll).toHaveBeenCalledTimes(1);
-    expect(filterClearAll).toHaveBeenCalledWith(2);
+    fireEvent.click(screen.getByText('Reset the empty list'));
+
+    expect(filterClearAll).toHaveBeenCalledExactlyOnceWith(2);
+    expect(mockSetQuery).toHaveBeenLastCalledWith('');
   });
 
   it('should report a removal from the applied row as a chip disable', () => {
@@ -574,25 +544,6 @@ describe('AccountListSection', () => {
 
     const summary = buildFilterSummary();
     expect(summary?.sourceMix).toEqual({ chip: 1 });
-    // The applied row is a chip surface, not a card one: the removal must not
-    // land in the stat_card bucket.
-    expect(summary?.sourceMix).not.toHaveProperty('stat_card');
-  });
-
-  it('should count the applied filters on the sheet trigger', () => {
-    show(createMockReturnValue({ filters: new Set<BadgeKey>(['unfollowed', 'pending']) }));
-    renderWithRouter(<AccountListSection {...defaultProps} />);
-
-    expect(
-      screen.getByText(resultsEN.filters.openSheetWithCount.replace('{{count}}', '2'))
-    ).toBeInTheDocument();
-  });
-
-  it('should name the trigger without a count when nothing is applied', () => {
-    choseEveryone();
-    renderWithRouter(<AccountListSection {...defaultProps} />);
-
-    expect(screen.getByText(resultsEN.filters.openSheet)).toBeInTheDocument();
   });
 
   /**
@@ -605,7 +556,7 @@ describe('AccountListSection', () => {
    */
   it('should hand FilterChips the contextual counts, not the all-time ones', () => {
     renderWithRouter(<AccountListSection {...defaultProps} />);
-    fireEvent.click(screen.getByText(defaultTrigger));
+    openFilterSheet();
 
     // 42 is candidateCounts.followers; 15 is filterCounts.followers.
     expect(screen.getByTestId('candidate-followers')).toHaveTextContent('42');
@@ -621,34 +572,9 @@ describe('AccountListSection', () => {
   it('should pass a null candidateCounts through without a fallback', () => {
     show(createMockReturnValue({ candidateCounts: null }));
     renderWithRouter(<AccountListSection {...defaultProps} />);
-    fireEvent.click(screen.getByText(defaultTrigger));
+    openFilterSheet();
 
     expect(screen.getByTestId('candidate-followers')).toHaveTextContent('null');
-  });
-
-  it('should render stat cards with correct values', () => {
-    renderWithRouter(<AccountListSection {...defaultProps} />);
-
-    expect(screen.getByTestId('stat-card-followers')).toHaveTextContent(
-      `${resultsEN.stats.followers}: 15`
-    );
-    expect(screen.getByTestId('stat-card-following')).toHaveTextContent(
-      `${resultsEN.stats.following}: 10`
-    );
-    expect(screen.getByTestId('stat-card-unfollowed')).toHaveTextContent(
-      `${resultsEN.stats.unfollowed}: 4`
-    );
-    expect(screen.getByTestId('stat-card-notFollowingBack')).toHaveTextContent(
-      `${resultsEN.stats.notFollowing}: 3`
-    );
-  });
-
-  it('should display filename and total count', () => {
-    renderWithRouter(<AccountListSection {...defaultProps} />);
-
-    // File info is displayed with filename and count (may be in separate elements)
-    const container = screen.getByText(resultsEN.header.title).closest('div');
-    expect(container).toBeInTheDocument();
   });
 
   describe('stale dates hint', () => {
@@ -731,23 +657,24 @@ describe('AccountListSection', () => {
 
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
-    // Applied state is on the page now, named, rather than a count inside the
-    // option space — which is the whole point of splitting the surface.
-    expect(screen.getByText(resultsEN.badges.following)).toBeInTheDocument();
-    expect(screen.getByText(resultsEN.badges.followers)).toBeInTheDocument();
+    // Several filters have no list name, so each is named on the page with its own way out.
+    const chips = screen.getAllByRole('button', { name: /^Remove .* filter$/ });
+    expect(chips.map(chip => chip.textContent)).toEqual([
+      resultsEN.badges.following,
+      resultsEN.badges.followers,
+    ]);
   });
 
   // The sheet is opened here deliberately, and only for the wiring: this is the
-  // one assertion that the trigger actually mounts FilterChips and that its
-  // `onFiltersChange` reaches `setFilters`. Without it a broken `asChild`
-  // trigger ships green. Everything ABOUT the option space — group headings,
+  // one assertion that "Combine filters" actually mounts FilterChips and that its
+  // `onFiltersChange` reaches `setFilters`. Everything ABOUT the option space — group headings,
   // disabled options, contextual counts, the null branch — is asserted in
   // FilterChips.test.tsx against the real component, because the stub this file
   // installs cannot answer any of it.
   it('should handle filter changes from FilterChips', () => {
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
-    fireEvent.click(screen.getByText(defaultTrigger));
+    openFilterSheet();
 
     const toggleButton = screen.getByText('Toggle Following');
     fireEvent.click(toggleButton);
@@ -795,13 +722,14 @@ describe('AccountListSection', () => {
 
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
-    const sortButton = screen.getByTitle('Sort Z›A');
-    expect(sortButton).toBeInTheDocument();
+    // The text says the order the rows are in, the title what a press does.
+    const sortButton = screen.getByRole('button', { name: 'A to Z' });
+    expect(sortButton).toHaveAttribute('title', 'Sort Z›A');
 
     fireEvent.click(sortButton);
 
-    // After click, should show "Sort A›Z"
-    expect(screen.getByTitle('Sort A›Z')).toBeInTheDocument();
+    expect(sortButton).toHaveTextContent('Z to A');
+    expect(sortButton).toHaveAttribute('title', 'Sort A›Z');
   });
 
   it('should call useAccountFiltering with correct options', () => {
@@ -845,12 +773,13 @@ describe('AccountListSection', () => {
 
     renderWithRouter(<AccountListSection {...defaultProps} accountCount={0} />);
 
-    expect(screen.getByTestId('stat-card-followers')).toHaveTextContent(
-      `${resultsEN.stats.followers}: 0`
-    );
-    expect(screen.getByTestId('stat-card-following')).toHaveTextContent(
-      `${resultsEN.stats.following}: 0`
-    );
+    expect(heading()).toHaveTextContent('0 accounts in this file');
+    // An empty list is not offered, except the one that is open.
+    expect(
+      within(sidebar())
+        .getAllByRole('button')
+        .map(b => b.getAttribute('aria-label'))
+    ).toEqual(['Everyone in this file, 0', null]);
   });
 
   describe('promo order', () => {
@@ -890,15 +819,13 @@ describe('AccountListSection', () => {
     // it is the order a screen reader announces, and the only one jsdom can see.
     // The desktop hoist above both columns is the exception, and it is spelled
     // out as such — one `lg:` class rather than a mobile/desktop pair.
-    it('sits between the filters and the list on mobile, hoisted above both only on desktop', () => {
+    it('sits between the lists and the rows on mobile, hoisted above both only on desktop', () => {
       withAdEnv(() => {
         const { container } = renderThemedRouted(
           <AccountListSection fileHash="abc" accountCount={100} filename="d.zip" />
         );
 
-        // The option space is portalled into a sheet, so it is no longer a node
-        // in this column. The trigger is, and it is what the reader sees here.
-        const filters = screen.getByText(defaultTrigger);
+        const filters = rail();
         const ad = container.querySelector('[data-ad-name="results"]') as HTMLElement;
         const list = container.querySelector('[data-testid="account-list"]') as HTMLElement;
 
@@ -961,7 +888,7 @@ describe('AccountListSection', () => {
 
       const sticky = container.querySelector('.sticky') as HTMLElement;
       expect(sticky.querySelector('#account-search')).not.toBeNull();
-      expect(sticky.querySelector('button[aria-pressed]')).not.toBeNull();
+      expect(within(sticky).getByRole('button', { name: 'A to Z' })).toBeInTheDocument();
     });
   });
 
@@ -982,18 +909,16 @@ describe('AccountListSection', () => {
      * The search bar's own stuck height in px, derived from its classes because
      * jsdom lays nothing out:
      *
-     *   container py-3       12 + 12                      = 24
-     *   input     py-3.5     14 + 14                      = 28
-     *   input     text-base  line-height 1.5rem           = 24
-     *   input     border     1 + 1                        =  2
+     *   container pt-2.5 pb-3   10 + 12                   = 22
+     *   input     h-12                                    = 48
      *                                                      ---
-     *                                                       78
+     *                                                       70
      *
      * That this number cannot be verified anywhere in the repository is the
      * argument against depending on it: it exists to make the rule checkable,
      * not to be trusted as a measurement of the rendered box.
      */
-    const SEARCH_BAR_HEIGHT_PX = 78;
+    const SEARCH_BAR_HEIGHT_PX = 70;
 
     /** Tailwind's spacing scale: `top-16` is 16 x 4px. */
     const SPACING_PX = 4;
@@ -1036,97 +961,79 @@ describe('AccountListSection', () => {
       const barTop = topOffsetPx(bar!, '');
       expect(barTop, 'ABSENT: the sticky search bar declares no top offset').not.toBeNull();
 
-      const card = screen.getByText(defaultTrigger).closest('.bg-card') as HTMLElement | null;
-      expect(card, 'ABSENT: no filter card around the sheet trigger').not.toBeNull();
-
       const floor = barTop! + SEARCH_BAR_HEIGHT_PX;
-      for (const breakpoint of stickyAt(card!)) {
-        const cardTop = topOffsetPx(card!, breakpoint);
-        expect(cardTop, `sticky at "${breakpoint}" with no top offset to check`).not.toBeNull();
-        // Under this floor the card is pinned inside the bar's stuck box and
-        // paints beneath it whatever the DOM order: the bar carries `z-10`, and
-        // a positioned element with `z-index: auto` paints at an earlier step.
-        expect(cardTop!).toBeGreaterThanOrEqual(floor);
+      for (const element of container.querySelectorAll<HTMLElement>('[class*="sticky"]')) {
+        if (element === bar) continue;
+        for (const breakpoint of stickyAt(element)) {
+          const top = topOffsetPx(element, breakpoint);
+          expect(top, `sticky at "${breakpoint}" with no top offset to check`).not.toBeNull();
+          // Under this floor the element is pinned inside the bar's stuck box and
+          // paints beneath it whatever the DOM order: the bar carries `z-10`, and
+          // a positioned element with `z-index: auto` paints at an earlier step.
+          expect(top!).toBeGreaterThanOrEqual(floor);
+        }
       }
     });
   });
 
-  describe('sort toggle contrast', () => {
-    // Descending fills the toggle with --primary. A literal white glyph on it
-    // measures 3.95:1 in light and 3.30:1 in dark — below AA, and below the 3:1
-    // graphics allowance in dark once the /90 hover is taken into account.
-    const sortToggle = (container: HTMLElement) =>
-      container.querySelector('button[aria-pressed]') as HTMLElement;
+  it('leaves no empty box between the search and the rows when there is no ad', () => {
+    const { container } = renderWithRouter(<AccountListSection {...defaultProps} />);
 
-    it('drives the descending state from the token, not a literal colour', () => {
-      const { container } = renderThemedRouted(
-        <AccountListSection fileHash="abc" accountCount={100} filename="d.zip" />
-      );
-
-      const toggle = sortToggle(container);
-      expect(toggle).toHaveAttribute('aria-pressed', 'false');
-
-      fireEvent.click(toggle);
-
-      expect(toggle).toHaveAttribute('aria-pressed', 'true');
-      expect(toggle).toHaveClass('bg-primary', 'text-primary-foreground');
-      expect(toggle.className).not.toMatch(/\btext-white\b/);
-    });
+    const wrapper = container.querySelector('[data-pro-hide]');
+    expect(wrapper).toBeEmptyDOMElement();
+    expect(wrapper).toHaveClass('empty:hidden');
   });
-  /**
-   * Task 5. `header.showing` reports a subset without saying which filter
-   * produced it. The name has to be in the rendered text rather than in an
-   * announcement: the line is wrapped in `aria-live`, live regions announce
-   * changes, and initial content is not a change — so a reader arriving with a
-   * filter already on from localStorage is told nothing by the live region.
-   */
-  describe('state line', () => {
-    /**
-     * Expectations are built from the bundle and matched whole.
-     *
-     * A bare /Recently unfollowed/ would also match the applied-filters chip
-     * Task 4 renders from the same label, so it would pass with no state line
-     * at all — the one thing this task adds. It would also throw on multiple
-     * matches rather than assert anything.
-     */
-    const filled = (template: string, vars: Record<string, string>) =>
-      Object.entries(vars).reduce((acc, [k, v]) => acc.replace(`{{${k}}}`, v), template);
 
-    it('should name the filter when exactly one is applied', async () => {
+  it('never fills the sort button, so the filled one is the action the page asks for', () => {
+    renderWithRouter(<AccountListSection {...defaultProps} />);
+
+    const sort = screen.getByRole('button', { name: 'A to Z' });
+    expect(sort).not.toHaveClass('bg-primary');
+    fireEvent.click(sort);
+    expect(sort).not.toHaveClass('bg-primary');
+  });
+
+  describe('heading', () => {
+    it('should say the answer of the one open list', () => {
       renderWithFilters(new Set<BadgeKey>(['unfollowed']));
 
-      expect(
-        await screen.findByText(
-          filled(resultsEN.header.showingOne, {
-            filtered: '21',
-            total: '21',
-            filterName: resultsEN.badges.unfollowed,
-          })
-        )
-      ).toBeInTheDocument();
+      expect(heading()).toHaveTextContent('You unfollowed 4 recently');
     });
 
-    it('should count the filters when several are applied', async () => {
-      renderWithFilters(new Set<BadgeKey>(['unfollowed', 'pending']));
+    it('should count the filters and the accounts when several are applied', () => {
+      renderWithFilters(new Set<BadgeKey>(['unfollowed', 'pending']), { filteredIndices: [0, 1] });
 
-      // Naming one of several would point the reader at a filter that is not
-      // necessarily the one that emptied the list — under Task 2's semantics
-      // the narrowing constraint is a group, not a badge.
-      expect(
-        await screen.findByText(
-          filled(resultsEN.header.showingMany, { filtered: '21', total: '21', count: '2' })
-        )
-      ).toBeInTheDocument();
+      expect(heading()).toHaveTextContent('2 filters');
+      expect(screen.getByText('2 accounts')).toBeInTheDocument();
     });
 
-    it('should not render a dangling separator when nothing is applied', async () => {
+    it('should count everyone when nothing is applied', () => {
       choseEveryone();
       renderWithFilters(new Set<BadgeKey>());
 
-      expect(
-        await screen.findByText(filled(resultsEN.header.showingAll, { total: '21' }))
-      ).toBeInTheDocument();
-      expect(screen.queryByText(/—\s*$/)).not.toBeInTheDocument();
+      expect(heading()).toHaveTextContent('21 accounts in this file');
+    });
+
+    it('should add the matches once the searched list is the one on screen', () => {
+      const filters = new Set<BadgeKey>(['followers']);
+      show(createMockReturnValue({ filters, query: 'al', resultKey: resultKeyOf(filters, '') }));
+      const view = renderWithRouter(<AccountListSection {...defaultProps} />);
+      expect(screen.queryByText(/ of 15$/)).toBeNull();
+
+      show(createMockReturnValue({ filters, query: 'al', filteredIndices: [0, 1] }));
+      view.rerender(<AccountListSection {...defaultProps} />);
+
+      expect(heading()).toHaveTextContent('15 people follow you');
+      expect(screen.getByText('2 of 15')).toBeInTheDocument();
+    });
+
+    it('should not name a relationship on an incomplete export, and mark the count', () => {
+      mockUseUploadCaveats.mockReturnValue(caveats({ truncatedRelationshipFile: 'followers' }));
+      renderWithRouter(<AccountListSection {...defaultProps} />);
+
+      expect(heading()).toHaveTextContent(/^Not following back$/);
+      expect(screen.getByText('≈3 accounts')).toBeInTheDocument();
+      expect(listButton(rail(), 'notFollowingBack')).toHaveTextContent('≈3');
     });
   });
   /**
@@ -1252,14 +1159,14 @@ describe('AccountListSection', () => {
       expect(buildFilterSummary()).toBeNull();
     });
 
-    it('records a stat card toggle against the stat_card source', () => {
+    it('records a choice of a list against the list source, with what it replaced', () => {
       renderWithRouter(<AccountListSection {...defaultProps} />);
 
-      fireEvent.click(within(screen.getByTestId('stat-card-unfollowed')).getByRole('button'));
+      choose('unfollowed');
 
       const summary = buildFilterSummary();
       expect(summary?.toggleCount).toBe(1);
-      expect(summary?.sourceMix).toEqual({ stat_card: 1 });
+      expect(summary?.sourceMix).toEqual({ list: 1 });
       expect(summary?.filtersUsed).toEqual({ unfollowed: 1 });
       expect(summary?.maxActive).toBe(1);
     });
@@ -1348,25 +1255,22 @@ describe('AccountListSection', () => {
       return { ...view, settle };
     };
 
-    const clickCard = (badge: BadgeKey) =>
-      fireEvent.click(within(screen.getByTestId(`stat-card-${badge}`)).getByRole('button'));
-
     it('emits one step per action with the sorted combination and the exact count', () => {
       const stepSpy = vi.spyOn(filterTelemetry, 'step');
       const unfollowed = new Set<BadgeKey>(['unfollowed']);
       const notFollowing = new Set<BadgeKey>(['notFollowingBack']);
       const { settle } = mount();
 
-      clickCard('unfollowed');
+      choose('unfollowed');
       // The stale render: new selection, old result, isFiltering not yet set.
       settle({ filters: unfollowed, resultKey: resultKeyOf([], '') });
       settle({ filters: unfollowed, isFiltering: true, resultKey: resultKeyOf([], '') });
       settle({ filters: unfollowed, filteredIndices: [0, 1, 2, 3] });
 
-      // StatCard clicks switch exclusively to the clicked badge (Dashboard F2 fix:
+      // A list replaces the one before it (Dashboard F2 fix:
       // prevents 100%-empty `notFollowingBack+unfollowed` intersections); multi-select
       // lives in the FilterChips sheet.
-      clickCard('notFollowingBack');
+      choose('notFollowingBack');
       settle({ filters: notFollowing, resultKey: resultKeyOf(unfollowed, '') });
       settle({ filters: notFollowing, filteredIndices: [0, 1, 2] });
 
@@ -1396,7 +1300,7 @@ describe('AccountListSection', () => {
       const stepSpy = vi.spyOn(filterTelemetry, 'step');
       const { settle } = mount();
 
-      clickCard('unfollowed');
+      choose('unfollowed');
       settle({ filters: new Set<BadgeKey>(['unfollowed']), isFiltering: true, resultKey: null });
       window.dispatchEvent(new Event('pagehide'));
 
@@ -1414,11 +1318,11 @@ describe('AccountListSection', () => {
       const stepSpy = vi.spyOn(filterTelemetry, 'step');
       const { settle } = mount({ filters: new Set<BadgeKey>(['pending']), filteredIndices: [0] });
 
-      fireEvent.click(screen.getByRole('button', { name: resultsEN.filters.reset }));
+      choose('all');
       settle({ filters: new Set<BadgeKey>() });
 
       const last = stepSpy.mock.calls.at(-1)?.[0] as { action: string; combination: string };
-      expect(last).toMatchObject({ action: 'clear_all', combination: '' });
+      expect(last).toMatchObject({ action: 'clear_all', source: 'list', combination: '' });
     });
 
     describe('card_vs_list', () => {
@@ -1482,16 +1386,12 @@ describe('AccountListSection', () => {
         const pending = new Set<BadgeKey>(['pending']);
         const { settle } = mount({ filters: pending, filteredIndices: [0, 1] });
 
-        fireEvent.click(
-          screen.getByRole('button', {
-            name: resultsEN.filters.removeOne.replace('{{label}}', resultsEN.badges.pending),
-          })
-        );
+        choose('all');
         settle({ filters: new Set<BadgeKey>() });
         // A second resolved step that disagrees again: the followers card says
         // 15, the list and the prediction both say 42. Only the prediction
         // agrees, so the one kind it could add is the one already on record.
-        clickCard('followers');
+        choose('followers');
         const followers = new Set<BadgeKey>(['followers']);
         settle({ filters: followers, filteredIndices: Array.from({ length: 42 }, (_, i) => i) });
 
@@ -1506,7 +1406,7 @@ describe('AccountListSection', () => {
         // with the list so card_vs_list stays quiet.
         const { settle } = mount();
 
-        clickCard('unfollowed');
+        choose('unfollowed');
         settle({
           filters: new Set<BadgeKey>(['unfollowed']),
           filteredIndices: [0, 1, 2],
@@ -1542,7 +1442,7 @@ describe('AccountListSection', () => {
         const anomalySpy = vi.spyOn(filterTelemetry, 'anomaly');
         const { settle } = mount({ query: 'ann' });
 
-        clickCard('unfollowed');
+        choose('unfollowed');
         settle({ filters: new Set<BadgeKey>(['unfollowed']), filteredIndices: [0], query: 'ann' });
 
         expect(anomalySpy).not.toHaveBeenCalled();
@@ -1596,17 +1496,14 @@ describe('AccountListSection', () => {
       expect(buildFilterSummary()).toBeNull();
     });
 
-    it('takes no card press before the list is known, so step 0 stays ours', () => {
+    it('shows the skeleton and nothing to press until the list is known, so step 0 stays ours', () => {
       const stepSpy = vi.spyOn(filterTelemetry, 'step');
       const view = visit({ countsStatus: 'loading', filterCounts: {} });
-      const card = () => within(screen.getByTestId('stat-card-unfollowed')).getByRole('button');
 
-      expect(card()).toBeDisabled();
-      fireEvent.click(card());
-
-      expect(drainFilterSteps()).toEqual([]);
-      expect(buildFilterSummary()).toBeNull();
-      expect(useAppStore.getState().filters.size).toBe(0);
+      expect(screen.getByTestId('results-columns-skeleton')).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+      expect(screen.queryByRole('navigation')).toBeNull();
+      expect(screen.queryByTestId('account-list')).toBeNull();
       expect(hasReaderActed(defaultProps.fileHash)).toBe(false);
 
       show(
@@ -1617,7 +1514,8 @@ describe('AccountListSection', () => {
       );
       act(() => useAppStore.setState({ setFilters: realSetFilters }));
       view.rerender(<AccountListSection {...defaultProps} />);
-      fireEvent.click(card());
+      expect(screen.queryByTestId('results-columns-skeleton')).toBeNull();
+      choose('unfollowed');
       view.unmount();
 
       expect(stepSpy.mock.calls[0]?.[0]).toMatchObject({
@@ -1627,10 +1525,20 @@ describe('AccountListSection', () => {
       });
     });
 
-    it('shows everyone once the reader resets the default, instead of snapping back', () => {
+    it.each([
+      ['chooses everyone', () => choose('all')],
+      ['resets the empty list', () => fireEvent.click(screen.getByText('Reset the empty list'))],
+      [
+        'turns the last filter off',
+        () => {
+          openFilterSheet();
+          fireEvent.click(screen.getByText('Turn the last one off'));
+        },
+      ],
+    ])('shows everyone, not the default again, once the reader %s', (_, press) => {
       visit();
 
-      fireEvent.click(screen.getByRole('button', { name: resultsEN.filters.reset }));
+      press();
 
       expect(lastFiltering().filters.size).toBe(0);
     });
@@ -1642,11 +1550,7 @@ describe('AccountListSection', () => {
         resultKey: resultKeyOf(['notFollowingBack'], ''),
       });
 
-      fireEvent.click(
-        screen.getByRole('button', {
-          name: resultsEN.filters.removeOne.replace('{{label}}', resultsEN.badges.notFollowingBack),
-        })
-      );
+      choose('all');
       view.unmount();
 
       expect(stepSpy.mock.calls[0]?.[0]).toMatchObject({
@@ -1659,7 +1563,7 @@ describe('AccountListSection', () => {
 
     it('treats a change in the filter sheet as the reader choosing', () => {
       visit();
-      fireEvent.click(screen.getByRole('button', { name: /filter/i, expanded: false }));
+      openFilterSheet();
       fireEvent.click(screen.getByRole('button', { name: 'Toggle Following' }));
       expect([...lastFiltering().filters]).toEqual(['following']);
 
@@ -1667,19 +1571,212 @@ describe('AccountListSection', () => {
 
       expect(lastFiltering().filters.size).toBe(0);
     });
+
+    it('opens an older saved choice as it was left', () => {
+      visit({ filters: new Set<BadgeKey>(['followers']) });
+
+      expect([...lastFiltering().filters]).toEqual(['followers']);
+      expect(heading()).toHaveTextContent('15 people follow you');
+    });
+
+    it('replaces the selection and clears the search when a list is chosen', () => {
+      visit({ filters: new Set<BadgeKey>(['followers', 'close']), query: 'ann' });
+
+      fireEvent.click(listButton(rail(), 'mutuals'));
+
+      expect([...useAppStore.getState().filters]).toEqual(['mutuals']);
+      expect(mockSetQuery).toHaveBeenCalledExactlyOnceWith('');
+      expect(buildFilterSummary()).toMatchObject({
+        toggleCount: 1,
+        sourceMix: { list: 1 },
+        filtersUsed: { mutuals: 1 },
+      });
+    });
+
+    it.each([
+      ['rail', () => rail()],
+      ['sidebar', () => sidebar()],
+    ])('does nothing when the open list is pressed again on the %s', (_, nav) => {
+      visit({ query: 'ann' });
+
+      fireEvent.click(listButton(nav(), 'notFollowingBack'));
+
+      expect(mockSetQuery).not.toHaveBeenCalled();
+      expect(hasReaderActed(defaultProps.fileHash)).toBe(false);
+      expect(buildFilterSummary()).toBeNull();
+    });
+
+    it('sends the choice of everyone as a clear-all from the list', () => {
+      const stepSpy = vi.spyOn(filterTelemetry, 'step');
+      const view = visit();
+
+      choose('all');
+      view.unmount();
+
+      expect(stepSpy.mock.calls.at(-1)?.[0]).toMatchObject({ action: 'clear_all', source: 'list' });
+    });
+
+    it('shows every match of an empty search, and keeps the query', () => {
+      const stepSpy = vi.spyOn(filterTelemetry, 'step');
+      const view = visit({ query: 'ann', filteredIndices: [], wholeFileMatches: 4 });
+
+      fireEvent.click(screen.getByText('Not following back: 4'));
+
+      expect(lastFiltering().filters.size).toBe(0);
+      expect(mockSetQuery).not.toHaveBeenCalled();
+      view.unmount();
+      expect(stepSpy.mock.calls.at(-1)?.[0]).toMatchObject({
+        action: 'clear_all',
+        source: 'search_empty',
+      });
+    });
+
+    it('says the whole file is still being searched, and offers nothing without a search', () => {
+      const view = visit({ query: 'ann', filteredIndices: [], wholeFilePending: true });
+      expect(screen.getByText('Not following back: null')).toBeInTheDocument();
+      view.unmount();
+
+      visit();
+      expect(screen.queryByText(/^Not following back: /)).toBeNull();
+    });
+
+    it('does not call our own list a dead end until the reader has acted', () => {
+      const empty = { countsStatus: 'error', filterCounts: {}, filteredIndices: [] };
+      const inOurList = { ...empty, resultKey: resultKeyOf(['notFollowingBack'], '') };
+      const view = visit(inOurList);
+      expect(buildFilterSummary()).toBeNull();
+
+      // The new list is chosen, and the old empty one is still on screen for a render.
+      choose('unfollowed');
+      view.rerender(<AccountListSection {...defaultProps} />);
+      expect(buildFilterSummary()?.reachedEmpty).toBe(false);
+
+      const unfollowed = new Set<BadgeKey>(['unfollowed']);
+      show(createMockReturnValue({ ...empty, filters: unfollowed }));
+      view.rerender(<AccountListSection {...defaultProps} />);
+      expect(buildFilterSummary()?.reachedEmpty).toBe(true);
+    });
+  });
+
+  describe('counts that failed to load', () => {
+    const failed = { countsStatus: 'error', filterCounts: {}, filteredIndices: [0, 1, 2] };
+
+    it('keeps the default list, without numbers, and offers to try again', () => {
+      const retryCounts = vi.fn();
+      show(createMockReturnValue({ ...failed, retryCounts }));
+      renderWithRouter(<AccountListSection {...defaultProps} />);
+
+      expect(heading()).toHaveTextContent(/^Not following back$/);
+      expect(rail().textContent).not.toMatch(/\d/);
+      expect(screen.getByText('Couldn’t load the counts.')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+      expect(retryCounts).toHaveBeenCalledOnce();
+    });
+
+    it('keeps the rows on screen while the counts are read again', () => {
+      show(createMockReturnValue(failed));
+      const view = renderWithRouter(<AccountListSection {...defaultProps} />);
+      const rows = screen.getByTestId('account-list');
+
+      show(createMockReturnValue({ ...failed, countsStatus: 'loading' }));
+      view.rerender(<AccountListSection {...defaultProps} />);
+
+      expect(screen.getByTestId('account-list')).toBe(rows);
+      expect(rows).toHaveTextContent('Accounts (3)');
+      expect(mockUseAccountFiltering.mock.lastCall![0].fileHash).toBe(defaultProps.fileHash);
+      expect(screen.getByRole('button', { name: 'Try again' })).toHaveAttribute(
+        'aria-disabled',
+        'true'
+      );
+
+      show(createMockReturnValue({ filteredIndices: [0, 1, 2] }));
+      view.rerender(<AccountListSection {...defaultProps} />);
+
+      expect(screen.getByTestId('account-list')).toBe(rows);
+      expect(heading()).toHaveTextContent('3 don’t follow you back');
+      expect(screen.queryByText('Couldn’t load the counts.')).toBeNull();
+    });
+
+    it('starts from the skeleton again for another file', () => {
+      show(createMockReturnValue(failed));
+      const view = renderWithRouter(<AccountListSection {...defaultProps} />);
+
+      show(createMockReturnValue({ ...failed, countsStatus: 'loading' }));
+      view.rerender(<AccountListSection {...defaultProps} fileHash="another" />);
+
+      expect(screen.getByTestId('results-columns-skeleton')).toBeInTheDocument();
+    });
+  });
+
+  describe('the sheets', () => {
+    const openLists = () => {
+      const opener = within(rail()).getByRole('button', { name: 'All lists' });
+      fireEvent.click(opener);
+      return { opener, sheet: screen.getByRole('dialog', { name: 'Choose a list' }) };
+    };
+    const filterSheet = () => screen.getByRole('dialog', { name: resultsEN.filters.title });
+
+    it('chooses a list from "All lists" and closes', async () => {
+      renderWithRouter(<AccountListSection {...defaultProps} />);
+      const { opener, sheet } = openLists();
+      expect(opener).toHaveAttribute('aria-expanded', 'true');
+
+      fireEvent.click(listButton(sheet, 'mutuals'));
+
+      expect([...mockSetFilters.mock.lastCall![0]]).toEqual(['mutuals']);
+      expect(screen.queryByRole('dialog')).toBeNull();
+      await waitFor(() => expect(opener).toHaveFocus());
+    });
+
+    it('goes on to the filter sheet with the open list on, and back to "All lists"', async () => {
+      renderWithRouter(<AccountListSection {...defaultProps} />);
+      const { opener, sheet } = openLists();
+
+      fireEvent.click(within(sheet).getByRole('button', { name: 'Combine filters' }));
+
+      expect(filterSheet()).toHaveTextContent('Active filters: 1');
+      await waitFor(() => expect(filterSheet()).toContainElement(document.activeElement as never));
+      fireEvent.keyDown(filterSheet(), { key: 'Escape' });
+      await waitFor(() => expect(opener).toHaveFocus());
+    });
+
+    it('returns to the sidebar when the filter sheet was opened there', async () => {
+      renderWithRouter(<AccountListSection {...defaultProps} />);
+      openFilterSheet();
+
+      fireEvent.keyDown(filterSheet(), { key: 'Escape' });
+
+      await waitFor(() =>
+        expect(within(sidebar()).getByRole('button', { name: 'Combine filters' })).toHaveFocus()
+      );
+    });
+  });
+
+  it('shows no actions, ad or switch on /sample', () => {
+    vi.stubEnv('VITE_ADSENSE_CLIENT', 'ca-pub-test');
+    vi.stubEnv('VITE_ADSENSE_SLOT_RESULTS', '111');
+    try {
+      const { container } = renderWithRouter(<AccountListSection {...defaultProps} isSample />);
+
+      expect(heading()).toHaveTextContent('3 don’t follow you back');
+      expect(screen.queryByText(/cleanup/i)).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Export' })).toBeNull();
+      expect(screen.queryByRole('switch')).toBeNull();
+      expect(container.querySelector('[data-ad-name], ins.adsbygoogle')).toBeNull();
+      expect(document.querySelector('script[src*="adsbygoogle"]')).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   describe('loading states', () => {
-    it('should show four value skeletons and no zeros before counts are read', () => {
+    it('should show boxes and no zeros before counts are read', () => {
       show(createMockReturnValue({ countsStatus: 'loading', filterCounts: {} }));
-      renderThemedRouted(<AccountListSection {...defaultProps} />);
+      const { container } = renderThemedRouted(<AccountListSection {...defaultProps} />);
 
-      const cards = screen.getAllByTestId(/^stat-card-/);
-      expect(cards).toHaveLength(4);
-      for (const card of cards) {
-        expect(card).toHaveAttribute('data-status', 'loading');
-        expect(card.textContent).not.toMatch(/\d/);
-      }
+      expect(screen.getByTestId('results-columns-skeleton')).toHaveTextContent(/^$/);
+      expect(container.textContent).not.toMatch(/\d/);
     });
 
     it('should not render caveats before the caveat read completes', () => {
@@ -1697,54 +1794,58 @@ describe('AccountListSection', () => {
       expect(screen.getByText(resultsEN.caveat.truncated.followers.title)).toBeInTheDocument();
     });
 
-    it('should show a count-line skeleton while the list is loading', () => {
+    it('should already say the answer while the rows are loading', () => {
       show(createMockReturnValue({ listStatus: 'loading' }));
-      const { container } = renderThemedRouted(<AccountListSection {...defaultProps} />);
+      renderThemedRouted(<AccountListSection {...defaultProps} />);
 
-      expect(screen.getByTestId('count-line-skeleton')).toBeInTheDocument();
-      expect(container.querySelector('[aria-live="polite"]')?.textContent ?? '').toBe('');
+      expect(heading()).toHaveTextContent('3 don’t follow you back');
     });
 
-    it('should keep the previous count line while refreshing', () => {
-      const filters = new Set<BadgeKey>(['following']);
-      show(createMockReturnValue({ filters, filteredIndices: [1, 2, 3] }));
-      const { rerender } = renderThemedRouted(<AccountListSection {...defaultProps} />);
-      const live = () => document.querySelector('[aria-live="polite"]')?.textContent;
-      const before = live();
-      expect(before).toMatch(/3/);
+    it('should keep the last combination whole while the next one is computed', () => {
+      const two = new Set<BadgeKey>(['following', 'close']);
+      const three = new Set<BadgeKey>(['following', 'close', 'mutuals']);
+      show(createMockReturnValue({ filters: three, filteredIndices: [1, 2, 3] }));
+      const view = renderWithRouter(<AccountListSection {...defaultProps} />);
+      expect(heading()).toHaveTextContent('3 filters');
+      expect(screen.getByText('3 accounts')).toBeInTheDocument();
 
       show(
         createMockReturnValue({
-          filters: new Set<BadgeKey>(['following', 'mutuals']),
+          filters: two,
           filteredIndices: [1, 2, 3],
           listStatus: 'refreshing',
+          resultKey: resultKeyOf(three, ''),
         })
       );
-      rerender(
-        <MemoryRouter>
-          <AccountListSection {...defaultProps} />
-        </MemoryRouter>
-      );
+      view.rerender(<AccountListSection {...defaultProps} />);
+      expect(heading()).toHaveTextContent('3 filters');
+      expect(screen.getByText('3 accounts')).toBeInTheDocument();
 
-      expect(screen.queryByTestId('count-line-skeleton')).toBeNull();
-      expect(live()).toBe(before);
+      show(createMockReturnValue({ filters: two, filteredIndices: [1, 2, 3, 4, 5] }));
+      view.rerender(<AccountListSection {...defaultProps} />);
+      expect(heading()).toHaveTextContent('2 filters');
+      expect(screen.getByText('5 accounts')).toBeInTheDocument();
     });
 
-    it('should show a dash, not a running skeleton, when the list is in error', () => {
+    it('should give a combination no count when the list is in error', () => {
       show(
-        createMockReturnValue({ filters: new Set<BadgeKey>(['following']), listStatus: 'error' })
+        createMockReturnValue({
+          filters: new Set<BadgeKey>(['following', 'mutuals']),
+          listStatus: 'error',
+        })
       );
-      const { container } = renderThemedRouted(<AccountListSection {...defaultProps} />);
+      renderThemedRouted(<AccountListSection {...defaultProps} />);
 
-      expect(screen.queryByTestId('count-line-skeleton')).toBeNull();
-      expect(container.querySelector('[aria-live="polite"]')?.textContent).toBe('—');
+      expect(heading()).toHaveTextContent('2 filters');
+      expect(screen.queryByText(/\d accounts/)).toBeNull();
     });
 
-    it('should tell the list when counts and caveats are not read yet', () => {
+    it('should hold the skeleton until the caveats are read', () => {
       mockUseUploadCaveats.mockReturnValue(caveats({ isRead: false }));
       renderThemedRouted(<AccountListSection {...defaultProps} />);
 
-      expect(screen.getByTestId('initial-ready')).toHaveTextContent('false');
+      expect(screen.getByTestId('results-columns-skeleton')).toBeInTheDocument();
+      expect(screen.queryByTestId('account-list')).toBeNull();
     });
   });
 });

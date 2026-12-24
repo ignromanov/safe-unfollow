@@ -1,38 +1,28 @@
-import { CleanupInvite } from '@/components/cleanup/CleanupInvite';
 import { CleanupReturnSheet } from '@/components/cleanup/CleanupReturnSheet';
 import { MarkFilterChips, MarkedListControls } from '@/components/cleanup/MarkedControls';
 import type { UseCleanupQueueResult } from '@/hooks/useCleanupQueue';
 import { openProSheet } from '@/lib/pro/pro-sheet-opener';
-import type { CleanupInviteSurface } from '@/lib/stats/cleanup-events';
+import { AskAfterProfileSwitch } from './AskAfterProfileSwitch';
 
 /**
- * The way into the cleanup queue's own page: under the filters in the desktop sidebar, under the
- * list in the single column. The caller places it; `className` carries the breakpoint.
+ * Under the rows: whether to ask what the reader did after a profile opened from the list. It
+ * comes with the queue, so it is there only when the file has someone to review.
  */
-export function ResultsCleanupInvite({
+export function ResultsAskSwitch({
   enabled,
   cleanup,
-  surface,
-  className,
 }: {
   enabled: boolean;
   cleanup: UseCleanupQueueResult;
-  surface: CleanupInviteSurface;
-  className?: string;
 }) {
-  if (!enabled || !cleanup.isReady) return null;
+  if (!enabled || !cleanup.isReady || cleanup.queueTotal === 0) return null;
   return (
-    <CleanupInvite
-      className={className}
-      surface={surface}
-      queueTotal={cleanup.queueTotal}
-      queueProcessedCount={cleanup.queueProcessedCount}
-      allReviewed={cleanup.currentCandidate === null}
-      quota={cleanup.quota}
-      askPaused={cleanup.askPaused}
-      onPauseAsk={cleanup.pauseAsk}
-      onResumeAsk={cleanup.resumeAsk}
-    />
+    <div className="mt-4">
+      <AskAfterProfileSwitch
+        on={cleanup.askPaused === 'none'}
+        onChange={next => (next ? cleanup.resumeAsk() : cleanup.pauseAsk())}
+      />
+    </div>
   );
 }
 

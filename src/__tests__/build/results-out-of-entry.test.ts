@@ -28,7 +28,7 @@ const manifestPath = join(dist, '.vite/manifest.json');
 const built = existsSync(join(dist, 'index.html')) && existsSync(manifestPath);
 
 const MARKERS: Record<string, string> = {
-  'AccountListSection.tsx': 'filters.openSheetWithCount',
+  'AccountListSection.tsx': 'search.clearAriaLabel',
   'AccountList.tsx': 'empty.filteredTitle',
   'AccountList.tsx (virtualizer)': 'measureElement',
   'StaleDatesHint.tsx': 'dates.staleHint',

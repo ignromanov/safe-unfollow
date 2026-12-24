@@ -1,23 +1,17 @@
 /**
- * Guards the contrast of everything on `/results` that sits on `--card`: the
- * applied-filter chips and the "Reset" control in `AppliedFilters`, and the
- * empty-state title in `AccountList`, which this PR made load-bearing — it now
- * names the applied filter, so it is the only thing telling the reader why the
- * list is empty.
- *
- * All of it sits on `--card`: `AppliedFilters` renders inside the sidebar card
- * (`AccountListSection.tsx`, the `bg-card ... rounded-4xl` panel around the
- * filter sheet), and `AccountList`'s empty state is the `bg-card` box it
- * returns directly (`AccountList.tsx`).
+ * Guards the contrast of what `/results` paints: the removable chips of `CombinedFilters`,
+ * which stand on the page itself (`--background`), the filter sheet's labels and the
+ * empty-state title in `AccountList`, both on `--card`. The title names the open list, so it
+ * is the only thing telling the reader why the list is empty.
  *
  * ⛔ **What is measured is read off the rendered component, never declared
  * here.** The previous version of this file declared `ROSE_600`/`ROSE_400` and
- * did arithmetic on them; an auditor reverted `AppliedFilters` to the broken
+ * did arithmetic on them; an auditor reverted the chips' component to the broken
  * `text-rose-500` and this suite stayed green, because nothing connected the
  * literal to the component. Now the class list comes from `render()` and only
  * the *values* behind third-party class names are pinned.
  *
- * `--card`, `--card-foreground` and `--muted-foreground` are our own tokens,
+ * `--card`, `--background`, `--foreground` and `--muted-foreground` are our own tokens,
  * read live from `src/styles.css` via `token()`/`readThemeTokens()` — never
  * hardcoded, so this stays correct if any of them moves. Tailwind palette steps
  * (`rose-600` and friends) are not ours, and they are not hardcoded either:
@@ -33,8 +27,8 @@ import { createElement } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { contrastRatio, over, paintedContrast, token, WCAG_AA_NORMAL } from '@tests/utils/contrast';
 import { paintedColour, paletteColour, parseOklchTint, THEMES } from '@tests/utils/tailwind-colour';
-import { AppliedFilters } from '@/components/AppliedFilters';
 import { FilterChips } from '@/components/FilterChips';
+import { CombinedFilters } from '@/components/results/CombinedFilters';
 import { BADGE_CHIP_STYLES, BADGE_STYLES } from '@/constants/badge-styles';
 import { BADGE_ORDER } from '@/core/badges';
 import type { BadgeKey } from '@/core/types';
@@ -49,17 +43,13 @@ function rowBadgeHue(badge: string): readonly [number, number, number] {
 
 function renderAllChips() {
   const view = render(
-    createElement(AppliedFilters, {
-      selectedFilters: new Set(BADGE_ORDER),
-      onRemove: vi.fn(),
-      onClearAll: vi.fn(),
-    })
+    createElement(CombinedFilters, { filters: new Set(BADGE_ORDER), onRemove: vi.fn() })
   );
   const chips = screen.getAllByRole('listitem').map(li => within(li).getByRole('button'));
   return { view, chips };
 }
 
-describe('AppliedFilters chips carry the badge hue and a legible label', () => {
+describe('CombinedFilters chips carry the badge hue and a legible label', () => {
   it('covers exactly the badges BADGE_STYLES does — key set read from source', () => {
     expect(Object.keys(BADGE_CHIP_STYLES).sort()).toEqual(Object.keys(BADGE_STYLES).sort());
     expect(Object.keys(BADGE_CHIP_STYLES).sort()).toEqual([...BADGE_ORDER].sort());
@@ -78,28 +68,28 @@ describe('AppliedFilters chips carry the badge hue and a legible label', () => {
     BADGE_ORDER.forEach((badge, i) => {
       const tint = paintedColour(chips[i].className, 'bg-', 'light');
       expect(tint.lch, `chip ${badge}`).toEqual(rowBadgeHue(badge));
-      expect(tint.alpha, `chip ${badge} must tint --card, not cover it`).toBeLessThan(1);
+      expect(tint.alpha, `chip ${badge} must tint --background, not cover it`).toBeLessThan(1);
     });
   });
 
   for (const theme of THEMES) {
-    it(`${theme}: every chip label clears WCAG AA over its tint on --card`, () => {
+    it(`${theme}: every chip label clears WCAG AA over its tint on --background`, () => {
       const { chips } = renderAllChips();
       expect(chips).toHaveLength(BADGE_ORDER.length);
 
-      const card = token(theme, '--card');
+      const page = token(theme, '--background');
       BADGE_ORDER.forEach((badge, i) => {
         const tint = paintedColour(chips[i].className, 'bg-', theme);
         const label = paintedColour(chips[i].className, 'text-', theme);
-        const ratio = contrastRatio(label.rgb, over(tint.rgb, tint.alpha, card));
+        const ratio = contrastRatio(label.rgb, over(tint.rgb, tint.alpha, page));
         expect(ratio, `chip ${badge} in ${theme}`).toBeGreaterThanOrEqual(WCAG_AA_NORMAL);
       });
     });
 
-    it(`${theme}: the chip label token also clears WCAG AA on bare --card`, () => {
+    it(`${theme}: the chip label token also clears WCAG AA on bare --background`, () => {
       const { chips } = renderAllChips();
       const label = paintedColour(chips[0].className, 'text-', theme);
-      expect(contrastRatio(label.rgb, token(theme, '--card'))).toBeGreaterThanOrEqual(
+      expect(contrastRatio(label.rgb, token(theme, '--background'))).toBeGreaterThanOrEqual(
         WCAG_AA_NORMAL
       );
     });
@@ -110,40 +100,8 @@ describe('AppliedFilters chips carry the badge hue and a legible label', () => {
     const tint = paintedColour(chips[0].className, 'bg-', 'light');
     const ratio = contrastRatio(
       paletteColour('zinc-300'),
-      over(tint.rgb, tint.alpha, token('light', '--card'))
+      over(tint.rgb, tint.alpha, token('light', '--background'))
     );
-    expect(ratio).toBeLessThan(WCAG_AA_NORMAL);
-  });
-});
-
-describe('AppliedFilters "Reset" control clears WCAG AA on --card', () => {
-  const resetClassName = () => {
-    render(
-      createElement(AppliedFilters, {
-        selectedFilters: new Set(BADGE_ORDER.slice(0, 1)),
-        onRemove: vi.fn(),
-        onClearAll: vi.fn(),
-      })
-    );
-    return screen.getByRole('button', { name: resultsEN.filters.reset }).className;
-  };
-
-  for (const theme of THEMES) {
-    it(`${theme}: the colour the control actually renders clears --card`, () => {
-      // Measured light ~4.5104 — 0.01 above the 4.5 threshold. rose-600 is the
-      // only rose step that clears both themes on --card (rose-500 fails light
-      // at 3.76:1; a step above rose-600 loses the dark-mode pairing), so the
-      // margin is accepted rather than swapped for a safer colour. Which step
-      // is in use is read off the render, not asserted here.
-      const painted = paintedColour(resetClassName(), 'text-', theme);
-      expect(contrastRatio(painted.rgb, token(theme, '--card'))).toBeGreaterThanOrEqual(
-        WCAG_AA_NORMAL
-      );
-    });
-  }
-
-  it('control: the pre-fix text-rose-500 fails light --card', () => {
-    const ratio = contrastRatio(paletteColour('rose-500'), token('light', '--card'));
     expect(ratio).toBeLessThan(WCAG_AA_NORMAL);
   });
 });
@@ -154,8 +112,7 @@ describe('AppliedFilters "Reset" control clears WCAG AA on --card', () => {
  * wrong surface is worse than none.
  *
  * The component and its own test are not ours to edit; this reads the class
- * list they already carry off a render, the same way the Reset control is read
- * above. `FilterChips.test.tsx` pins WHICH classes; until this block nothing
+ * list they already carry off a render, the same way the chips are read above. `FilterChips.test.tsx` pins WHICH classes; until this block nothing
  * computed their ratios, and `text-zinc-500` clears AA in light by 0.33 — a
  * margin a move of `--card` would erase with every suite green.
  */

@@ -1,6 +1,7 @@
 import { AccountList } from '@/components/AccountList';
 import resultsEN from '@/locales/en/results.json';
 import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
 import { act, render, screen } from '@testing-library/react';
 
 // The data-source mock below is the one the empty branch needs: the hook reads
@@ -267,15 +268,36 @@ describe('list states', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try Again' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
+});
 
-  it('should hold skeleton rows until counts and caveats are read, even with no filter', () => {
-    // The rows' date line depends on the caveat read; rows drawn before it would grow by 20px
-    // under the reader when it lands.
-    render(<AccountList {...base} accountIndices={null} listStatus="ready" initialReady={false} />);
+describe('the bar above the rows', () => {
+  const list = (headerActions: ReactNode, listStatus: 'ready' | 'loading' = 'ready') => (
+    <AccountList
+      fileHash="h"
+      accountCount={100}
+      accountIndices={[0]}
+      hasLoadedData
+      listStatus={listStatus}
+      dateZones={null}
+      headerActions={headerActions}
+    />
+  );
+  const Nothing = () => null;
 
-    expect(screen.queryByRole('article')).not.toBeInTheDocument();
-    expect(screen.getAllByTestId('account-row-skeleton').length).toBeGreaterThan(0);
-  });
+  it.each(['ready', 'loading'] as const)(
+    'is there only for a control, and says no title, while %s',
+    status => {
+      const { container, rerender } = render(list(<Nothing />, status));
+      const bar = () => container.querySelector('[data-slot="list-bar"]');
+      expect(screen.queryByRole('heading')).toBeNull();
+      // Empty, and so hidden by `empty:hidden`: jsdom applies no stylesheet.
+      expect(bar()).toBeEmptyDOMElement();
+      expect(bar()).toHaveClass('empty:hidden');
+
+      rerender(list(<button type="button">3 marked</button>, status));
+      expect(bar()).toHaveTextContent(/^3 marked$/);
+    }
+  );
 });
 
 describe('empty state with hidden marked rows', () => {

@@ -30,7 +30,7 @@ export interface UseFilterStepsOptions {
   resultFailed: boolean;
   displayCount: number;
   totalCount: number;
-  /** All-time per-badge counts: the stat cards. `{}` until loaded. */
+  /** All-time per-badge counts: the lists' numbers. `{}` until loaded. */
   filterCounts: Partial<Record<BadgeKey, number>>;
   candidateCounts: Record<BadgeKey, number> | null;
   candidateCountsFor: string | null;

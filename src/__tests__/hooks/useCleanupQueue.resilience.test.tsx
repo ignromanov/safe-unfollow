@@ -133,12 +133,14 @@ describe('useCleanupQueue resilience', () => {
     expect(error).toHaveBeenCalled();
   });
 
-  it('logs a failed export read and stays not ready', async () => {
+  it('logs a failed export read, stays not ready, and says it will not be', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.spyOn(indexedDBService, 'getBadgeBitset').mockRejectedValue(new Error('gone'));
     const { result } = renderQueue();
 
-    await waitFor(() => expect(error).toHaveBeenCalled());
+    expect(result.current.loadFailed).toBe(false);
+    await waitFor(() => expect(result.current.loadFailed).toBe(true));
+    expect(error).toHaveBeenCalled();
     expect(result.current.isReady).toBe(false);
     expect(result.current.marksUnavailable).toBe(false);
   });

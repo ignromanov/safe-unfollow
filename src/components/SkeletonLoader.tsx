@@ -1,3 +1,4 @@
+import { LIST_CARD } from './results/layout-class';
 import { Skeleton } from './ui/skeleton';
 
 /*
@@ -44,11 +45,6 @@ export function CountPillSkeleton() {
   return <Skeleton data-testid="count-pill-skeleton" className="h-5 w-8 rounded-lg" />;
 }
 
-/** The `text-sm` "Showing …" state line, a 20px line. */
-export function CountLineSkeleton() {
-  return <Skeleton data-testid="count-line-skeleton" className="h-5 w-48" />;
-}
-
 /**
  * The filter sheet's option grid while the all-time counts load: FilterChips hides an option
  * whose count is 0, so with no counts yet it would list all eleven under "empty categories".
@@ -73,9 +69,8 @@ export function FilterOptionsSkeleton() {
 
 export function AccountListSkeleton({ count = 5 }: { count?: number }) {
   return (
-    <div className="space-y-3" data-testid="account-list-skeleton">
-      <Skeleton className="h-5 w-32" />
-      <div className="bg-card rounded-4xl border border-border shadow-sm overflow-hidden">
+    <div className={LIST_CARD} data-testid="account-list-skeleton">
+      <div className="flex-grow overflow-hidden">
         {Array.from({ length: count }).map((_, i) => (
           <AccountRowSkeleton key={i} />
         ))}

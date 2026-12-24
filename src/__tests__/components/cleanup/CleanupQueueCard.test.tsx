@@ -8,14 +8,12 @@ import { createI18nMock } from '@/__tests__/utils/mockI18n';
 
 vi.mock('react-i18next', () => createI18nMock({ ...resultsEN, ...commonEN }));
 
-const telemetry = vi.hoisted(() => ({ markedToggle: vi.fn(), queueOpen: vi.fn() }));
+const telemetry = vi.hoisted(() => ({ markedToggle: vi.fn() }));
 vi.mock('@/lib/stats/cleanup-events', () => ({
-  cleanupTelemetry: { markedToggle: telemetry.markedToggle, queueOpen: telemetry.queueOpen },
+  cleanupTelemetry: { markedToggle: telemetry.markedToggle },
 }));
 
-import { CleanupInvite } from '@/components/cleanup/CleanupInvite';
 import { MarkFilterChips, MarkedListControls } from '@/components/cleanup/MarkedControls';
-import { MemoryRouter } from 'react-router-dom';
 import {
   CleanupQueueCard,
   type CleanupQueueCardProps,
@@ -396,123 +394,6 @@ describe('CleanupQueueCard', () => {
 
     // Paused questions are not switched back on here: that is the queue card's line.
     expect(screen.queryByRole('button', { name: /paused/i })).not.toBeInTheDocument();
-  });
-
-  it('switches the list questions off until tomorrow and back on from the queue card', async () => {
-    const user = userEvent.setup();
-    const onPause = vi.fn();
-    const onResume = vi.fn();
-    const props = {
-      queueTotal: 218,
-      queueProcessedCount: 37,
-      allReviewed: false,
-      quota: makeQuota(),
-      onPauseAsk: onPause,
-      onResumeAsk: onResume,
-    };
-    const { rerender } = render(
-      <MemoryRouter>
-        <CleanupInvite {...props} askPaused="none" />
-      </MemoryRouter>
-    );
-    const toggle = screen.getByRole('switch', {
-      name: 'Ask what I did after opening a profile from the list',
-    });
-    expect(toggle).toHaveAttribute('aria-checked', 'true');
-    expect(screen.queryByText('Off until tomorrow')).not.toBeInTheDocument();
-    await user.click(toggle);
-    expect(onPause).toHaveBeenCalledTimes(1);
-
-    rerender(
-      <MemoryRouter>
-        <CleanupInvite {...props} askPaused="today" />
-      </MemoryRouter>
-    );
-    expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
-    expect(screen.getByText('Off until tomorrow')).toBeInTheDocument();
-    await user.click(screen.getByRole('switch'));
-    expect(onResume).toHaveBeenCalledTimes(1);
-  });
-
-  it('reports which invitation card opened the queue', async () => {
-    const user = userEvent.setup();
-    telemetry.queueOpen.mockClear();
-    render(
-      <MemoryRouter>
-        <CleanupInvite
-          surface="list_end"
-          queueTotal={218}
-          queueProcessedCount={0}
-          allReviewed={false}
-          quota={makeQuota()}
-        />
-      </MemoryRouter>
-    );
-    expect(telemetry.queueOpen).not.toHaveBeenCalled();
-
-    await user.click(screen.getByRole('link', { name: 'Open the queue' }));
-
-    expect(telemetry.queueOpen).toHaveBeenCalledTimes(1);
-    expect(telemetry.queueOpen).toHaveBeenCalledWith('list_end');
-  });
-
-  it("invites to the queue page with progress and today's limit, or says everything is reviewed", () => {
-    const { rerender } = render(
-      <MemoryRouter>
-        <CleanupInvite
-          queueTotal={218}
-          queueProcessedCount={37}
-          allReviewed={false}
-          quota={makeQuota()}
-        />
-      </MemoryRouter>
-    );
-    expect(screen.getByRole('region', { name: 'Cleanup queue' })).toBeInTheDocument();
-    expect(screen.getByText('37 of 218 reviewed')).toBeInTheDocument();
-    expect(screen.getByText('4 of 40 today')).toBeInTheDocument();
-    expect(screen.getByText('6 free left')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Continue the queue' })).toHaveAttribute(
-      'href',
-      '/cleanup'
-    );
-
-    rerender(
-      <MemoryRouter>
-        <CleanupInvite
-          queueTotal={218}
-          queueProcessedCount={0}
-          allReviewed={false}
-          quota={makeQuota({ isPro: true })}
-        />
-      </MemoryRouter>
-    );
-    expect(screen.getByRole('link', { name: 'Open the queue' })).toBeInTheDocument();
-    expect(screen.queryByText('No daily cap with Pro')).not.toBeInTheDocument();
-    expect(screen.getByText('Recommended pace: 40 a day')).toBeInTheDocument();
-
-    rerender(
-      <MemoryRouter>
-        <CleanupInvite
-          queueTotal={218}
-          queueProcessedCount={218}
-          allReviewed={true}
-          quota={makeQuota()}
-        />
-      </MemoryRouter>
-    );
-    expect(screen.getByText('All 218 accounts reviewed')).toBeInTheDocument();
-
-    rerender(
-      <MemoryRouter>
-        <CleanupInvite
-          queueTotal={0}
-          queueProcessedCount={0}
-          allReviewed={false}
-          quota={makeQuota()}
-        />
-      </MemoryRouter>
-    );
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
   });
 
   it('drops the card heading on the queue page, where the page heading names it', () => {

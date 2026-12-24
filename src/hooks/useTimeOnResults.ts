@@ -237,8 +237,8 @@ export function useTimeOnResults(accountCount: number, isActive: boolean): UseTi
   //
   // Both effects above return early on `!isActive`, so a mount that never became
   // active registers NO cleanup at all — and `isActive` is `hasLoadedData`,
-  // which gates only the list body. The stat cards, the sheet trigger and the
-  // options are rendered and clickable while it is false. Tap one during the
+  // which gates only the list body. The lists, the sheet triggers and the options
+  // are rendered and clickable while it is false. Tap one during the
   // IndexedDB load, leave /results before it finishes, come back in the same
   // page life: without this, visit 2 inherits visit 1's toggles under visit 1's
   // `filter_session_id`, with `arrived_with`/`arrived_from` overwritten by visit

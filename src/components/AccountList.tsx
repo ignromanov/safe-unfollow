@@ -8,19 +8,13 @@ import { normalizeHandle, type CleanupMarkState } from '@/lib/cleanup/marks-db';
 import { createFollowDateFormatter, reservesDateLine } from '@/lib/follow-dates';
 import { AccountItem } from './AccountItem';
 import { estimateRowHeight } from './account-row-geometry';
+import { LIST_CARD, LOADING_ROWS } from './results/layout-class';
 import { SkeletonItem } from './SkeletonItem';
 import { AccountRowSkeleton } from './SkeletonLoader';
 import { Button } from './ui/button';
 import { Skeleton } from './ui/skeleton';
 import type { ListStatus } from '@/hooks/useAccountFiltering';
 import { useDelayedFlag } from '@/hooks/useDelayedFlag';
-
-/** The list card. One class list for every state, so a state change never moves the box. */
-const LIST_CARD =
-  'relative flex-grow bg-card rounded-4xl border border-border shadow-sm overflow-hidden flex flex-col max-h-[65dvh] md:max-h-[90dvh]';
-
-/** Rows drawn while the first answer is pending — about one phone screen of the real list. */
-const LOADING_ROWS = 6;
 
 /**
  * Props for AccountList component
@@ -43,12 +37,6 @@ export interface AccountListProps {
   listStatus: ListStatus;
   /** Re-runs the filter engines; the error panel's one control. */
   onRetry?: () => void;
-  /**
-   * Counts and caveats have been read. Until then the rows stay skeleton whatever the list
-   * status: their date line depends on the caveat read, and rows drawn before it would grow
-   * under the reader when it lands.
-   */
-  initialReady?: boolean;
   /** The single applied filter, or undefined when zero or several are applied. */
   activeFilter?: { label: string };
   /** Whether a search query is also narrowing the list. */
@@ -70,10 +58,22 @@ export interface AccountListProps {
   onUndoMark?: (username: string) => void;
   /** Normalized usernames just marked into a hidden state, dimmed before they leave the list */
   fadingUsernames?: ReadonlySet<string>;
-  /** List-view controls drawn at the end of the card's header row (cleanup marks, paused questions) */
+  /** The control of the bar above the rows (show marked rows); drawing nothing, it takes the bar away */
   headerActions?: ReactNode;
   /** The file's date zones; null when dates cannot be shown. Read by the row renderer. */
   dateZones: DateZones | null;
+}
+
+/** Above the rows, and only for a control: the page's heading already names and counts the list. */
+function ListBar({ children }: { children: ReactNode }) {
+  return (
+    <div
+      data-slot="list-bar"
+      className="flex min-h-14 items-center justify-end gap-3 border-b border-border bg-muted/50 px-5 py-1.5 empty:hidden md:px-8"
+    >
+      {children}
+    </div>
+  );
 }
 
 /** The card when nothing matches: what emptied the list, and the one way on. */
@@ -96,11 +96,7 @@ function EmptyList({
   return (
     <div className={LIST_CARD}>
       {/* Marked rows can be the whole filter: the toggle that shows them must outlive the empty state. */}
-      {headerActions && (
-        <div className="flex items-center justify-end gap-3 border-b border-border bg-muted/50 px-5 py-3 empty:hidden md:px-8">
-          {headerActions}
-        </div>
-      )}
+      <ListBar>{headerActions}</ListBar>
       {/* No h-full here: the card above is capped, not sized, so its height is
           auto and a percentage height has nothing to resolve against. It used
           to resolve against h-[85dvh] and stretch this box to centre the
@@ -160,9 +156,8 @@ export const AccountList = memo(function AccountList({
   accountCount,
   accountIndices,
   hasLoadedData,
-  listStatus: rawListStatus,
+  listStatus,
   onRetry,
-  initialReady = true,
   activeFilter,
   searchActive,
   onClearFilters,
@@ -177,7 +172,6 @@ export const AccountList = memo(function AccountList({
 }: AccountListProps) {
   const { t, i18n } = useTranslation('results');
   const { t: tCommon } = useTranslation('common');
-  const listStatus: ListStatus = initialReady ? rawListStatus : 'loading';
   // R1: a refilter that answers within 200 ms changes nothing on screen.
   const veil = useDelayedFlag(listStatus === 'refreshing');
   const parentRef = useRef<HTMLDivElement>(null);
@@ -237,6 +231,7 @@ export const AccountList = memo(function AccountList({
   if (listStatus === 'loading') {
     return (
       <div className={LIST_CARD}>
+        <ListBar>{headerActions}</ListBar>
         <div role="feed" aria-busy="true" className="flex-grow overflow-hidden">
           {Array.from({ length: LOADING_ROWS }, (_, i) => (
             <AccountRowSkeleton key={i} reserveDateLine={reserveDateLine} />
@@ -287,18 +282,13 @@ export const AccountList = memo(function AccountList({
 
   return (
     <div className={LIST_CARD}>
-      {/* List Header */}
-      <div className="flex min-h-14 items-center justify-between gap-3 border-b border-border bg-muted/50 px-5 py-3 md:px-8">
-        <h3 className="min-w-0 truncate text-xs font-black text-muted-foreground uppercase tracking-widest">
-          {t('list.header', { count: displayCount })}
-        </h3>
-        {headerActions}
-      </div>
+      <ListBar>{headerActions}</ListBar>
       {/* Virtual List */}
       <div
         ref={parentRef}
         className="flex-grow overflow-auto custom-scrollbar overscroll-contain"
         role="feed"
+        aria-label={t('list.header', { count: displayCount })}
         aria-busy={veil}
       >
         <div

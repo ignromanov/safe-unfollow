@@ -2,14 +2,14 @@
  * Guards the badge chips on the account rows — the surface `BADGE_STYLES`
  * actually paints, and the one nothing measured.
  *
- * `results-surface-contrast.test.ts` measures `AppliedFilters`, which carries
+ * `results-surface-contrast.test.ts` measures `CombinedFilters`, which carries
  * `BADGE_CHIP_STYLES`: hue in the tint and the border, label on a neutral token.
  * That map's own docstring calls itself a prototype "before the account rows
  * follow". This file is the arithmetic that makes them follow — and, until they
  * do, the arithmetic that says they have not.
  *
  * ⛔ What is measured is read off the rendered component, never declared here.
- * The sibling file records why: an auditor reverted `AppliedFilters` to a broken
+ * The sibling file records why: an auditor reverted the chips to a broken
  * colour and its suite stayed green, because nothing connected the literal to
  * the component. Every ratio below comes from `render()`.
  *

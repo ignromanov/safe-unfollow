@@ -2,12 +2,16 @@ import 'fake-indexeddb/auto';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AccountBadges, DateSources } from '@/core/types';
 import { MARKS_DATABASE, marksDB } from '@/lib/cleanup/marks-db';
 import { indexedDBService } from '@/lib/indexeddb/indexeddb-service';
 import { useAppStore } from '@/lib/store';
+import { initRealI18n } from '@tests/utils/real-i18n';
+
+// The heading and the feed's name have plural forms and formatted numbers.
+vi.unmock('react-i18next');
 
 // jsdom has no layout metrics, so the real virtualizer renders 0 rows.
 // Return all `count` items dynamically so real AccountList + real AccountItem render every visible row.
@@ -110,6 +114,8 @@ describe('AccountListSection cleanup queue integration', () => {
     await seedDataset(fileHash, accounts);
   }
 
+  beforeAll(initRealI18n);
+
   beforeEach(async () => {
     vi.clearAllMocks();
     stableMocks.isProEnabled = false;
@@ -130,7 +136,7 @@ describe('AccountListSection cleanup queue integration', () => {
     indexedDBService.clearCaches();
   });
 
-  it('invites to the queue page under the list, asks after a list profile, fades the marked row out, and shows it again from the list header', async () => {
+  it('offers the queue page above the list, asks after a list profile, fades the marked row out, and shows it again from the list header', async () => {
     const user = userEvent.setup();
     const fileHash = 'cleanup-e2e-hash';
 
@@ -164,31 +170,12 @@ describe('AccountListSection cleanup queue integration', () => {
       </MemoryRouter>
     );
 
-    // 1. The queue is its own page; /results only invites there. Two placements of the same
-    //    card, one per layout: under the filters in the desktop sidebar (before the rows),
-    //    under the list in the single column (after them). CSS shows one; jsdom sees both.
-    const invites = await screen.findAllByRole(
-      'region',
-      { name: 'Cleanup queue' },
-      { timeout: 5000 }
-    );
-    expect(invites).toHaveLength(2);
-    // The list is filtered after the counts are read; until then the feed is its skeleton.
-    expect(await screen.findByText('Showing 3 of 4 — Not following back')).toBeInTheDocument();
-    const feed = screen.getByRole('feed');
-    const [sidebarInvite, invite] = invites as [HTMLElement, HTMLElement];
-    expect(sidebarInvite.className).toMatch(/(^| )hidden( |$)/);
-    expect(sidebarInvite.className).toContain('lg:block');
-    expect(
-      feed.compareDocumentPosition(sidebarInvite) & Node.DOCUMENT_POSITION_PRECEDING
-    ).toBeTruthy();
-    expect(invite.className).toContain('lg:hidden');
-    expect(feed.compareDocumentPosition(invite) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(within(invite).getByText('0 of 3 reviewed')).toBeInTheDocument();
-    expect(within(invite).getByRole('link', { name: 'Open the queue' })).toHaveAttribute(
-      'href',
-      '/cleanup'
-    );
+    // 1. The queue is its own page; /results only leads there, from the row above the list.
+    const start = await screen.findByRole('link', { name: 'Start cleanup' }, { timeout: 5000 });
+    expect(start).toHaveAttribute('href', '/cleanup');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('3 don’t follow you back');
+    const feed = await screen.findByRole('feed', { name: 'Accounts (3)' });
+    expect(start.compareDocumentPosition(feed) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByRole('link', { name: /Open in Instagram/i })).not.toBeInTheDocument();
     await waitFor(() => {
       expect(within(feed).getByText('@oldest_unfollower')).toBeInTheDocument();
@@ -213,13 +200,13 @@ describe('AccountListSection cleanup queue integration', () => {
     await waitFor(
       () => {
         expect(within(feed).queryByText('@oldest_unfollower')).not.toBeInTheDocument();
-        expect(screen.getByText('Showing 2 of 4 — Not following back')).toBeInTheDocument();
-        expect(screen.getByText('Accounts (2)')).toBeInTheDocument();
+        expect(screen.getByRole('feed', { name: 'Accounts (2)' })).toBe(feed);
       },
       { timeout: 4000 }
     );
-    expect(within(invite).getByText('1 of 3 reviewed')).toBeInTheDocument();
-    expect(within(invite).getByText('1 of 40 today')).toBeInTheDocument();
+    // The heading counts the file, not the rows left to see.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('3 don’t follow you back');
+    expect(screen.getByRole('link', { name: 'Continue cleanup' })).toBeInTheDocument();
     expect((await marksDB.getAllMarks()).get('oldest_unfollower')?.state).toBe('unfollowed');
 
     const pill = screen.getByRole('button', { name: '1 marked — show them in the list' });
@@ -228,7 +215,7 @@ describe('AccountListSection cleanup queue integration', () => {
     // 4. Show marked rows from the header: the row comes back with its chip and a sibling Undo.
     await user.click(pill);
     await waitFor(() => {
-      expect(screen.getByText('Showing 3 of 4 — Not following back')).toBeInTheDocument();
+      expect(screen.getByRole('feed', { name: 'Accounts (3)' })).toBe(feed);
     });
     const article = within(feed)
       .getAllByRole('article')
@@ -240,15 +227,27 @@ describe('AccountListSection cleanup queue integration', () => {
 
     await user.click(undo);
     await waitFor(() => {
-      expect(within(invite).getByText('0 of 40 today')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Start cleanup' })).toBeInTheDocument();
       expect(
         screen.queryByRole('button', { name: /show them in the list/ })
       ).not.toBeInTheDocument();
     });
     expect((await marksDB.getAllMarks()).has('oldest_unfollower')).toBe(false);
+
+    // 5. The question can be switched off, and back on, under the rows.
+    const ask = screen.getByRole('switch', {
+      name: 'Ask what I did after opening a profile from the list',
+    });
+    expect(feed.compareDocumentPosition(ask) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(ask).toBeChecked();
+    await user.click(ask);
+    expect(ask).not.toBeChecked();
+    expect(screen.getByText('Off until tomorrow')).toBeInTheDocument();
+    await user.click(ask);
+    expect(ask).toBeChecked();
   });
 
-  it('renders neither CleanupQueueCard nor CleanupReturnSheet when isSample is true', async () => {
+  it('offers no cleanup and asks nothing when isSample is true', async () => {
     const user = userEvent.setup();
     const fileHash = 'cleanup-sample-hash';
 
@@ -273,8 +272,8 @@ describe('AccountListSection cleanup queue integration', () => {
     const demoLink = await screen.findByRole('link', { name: /@demo_unfollower/i });
     expect(screen.getByRole('feed').contains(demoLink)).toBe(true);
 
-    expect(screen.queryByText('Cleanup queue')).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /queue/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /cleanup/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
 
     // Clicking a row on /sample + returning from background must never open CleanupReturnSheet
     await user.click(demoLink);
@@ -326,7 +325,7 @@ describe('AccountListSection cleanup queue integration', () => {
     );
 
     // Wait for hidden-marked overlay to take effect: 2 of 4 visible in the list
-    await screen.findByText('Showing 2 of 4 — Not following back', undefined, { timeout: 5000 });
+    await screen.findByRole('feed', { name: 'Accounts (2)' }, { timeout: 5000 });
     expect(
       screen.getByRole('button', { name: '2 marked — show them in the list' })
     ).toHaveAttribute('aria-pressed', 'false');

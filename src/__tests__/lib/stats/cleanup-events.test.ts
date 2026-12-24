@@ -149,10 +149,10 @@ describe('cleanupTelemetry', () => {
   });
 
   it('queues cleanup_open with the surface only', () => {
-    cleanupTelemetry.queueOpen('list_end');
+    cleanupTelemetry.queueOpen('list_header');
 
     expect(enqueueEvent).toHaveBeenCalledWith(AnalyticsEvents.CLEANUP_OPEN, {
-      surface: 'list_end',
+      surface: 'list_header',
     });
   });
 

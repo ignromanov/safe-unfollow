@@ -1,0 +1,20 @@
+/*
+ * The boxes the results page and its skeleton share, so the swap between them moves nothing.
+ * jsdom computes no layout: a size changed here is a check in a real browser.
+ */
+export const RESULTS_PAGE = 'max-w-7xl mx-auto pt-3.5 lg:pt-6 pb-6 mb-12';
+export const RESULTS_COLUMNS = 'lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-9';
+export const RESULTS_SIDEBAR = 'hidden lg:block';
+/** The rail's place: from `lg` the sidebar has the lists. */
+export const RESULTS_RAIL = 'lg:hidden';
+/** The heading and the action row: stacked on phones, one row from `lg`. */
+export const RESULTS_TOP =
+  'flex flex-col gap-3.5 lg:flex-row lg:items-end lg:justify-between lg:gap-5';
+export const RESULTS_SEARCH = 'mt-1.5 -mx-4 px-4 pt-2.5 pb-3 lg:mx-0 lg:px-0';
+/** The list card. One class list for every state, so a state change never moves the box. */
+export const LIST_CARD =
+  'relative flex-grow bg-card rounded-4xl border border-border shadow-sm overflow-hidden flex flex-col max-h-[65dvh] md:max-h-[90dvh]';
+/** Rows drawn while an answer is pending — about one phone screen of the real list. */
+export const LOADING_ROWS = 6;
+/** Search field and sort button. */
+export const RESULTS_FIELD_HEIGHT = 'h-12 sm:h-12';

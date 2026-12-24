@@ -1,18 +1,95 @@
-import { AccountListSkeleton, FilterChipsSkeleton, StatValueSkeleton } from './SkeletonLoader';
+import { cn } from '@/lib/utils';
+import {
+  LOADING_ROWS,
+  RESULTS_COLUMNS,
+  RESULTS_FIELD_HEIGHT,
+  RESULTS_PAGE,
+  RESULTS_RAIL,
+  RESULTS_SEARCH,
+  RESULTS_SIDEBAR,
+  RESULTS_TOP,
+} from './results/layout-class';
+import { ACCOUNT_LISTS, MAIN_LISTS } from './results/list-visuals';
+import { AccountListSkeleton } from './SkeletonLoader';
 import { Skeleton } from './ui/skeleton';
 
-/** One stat card's box, held at the size the loaded card occupies. */
-function StatCardSkeleton() {
+/** One rail item: the circle, then a name of two lines, which is what most languages take. */
+function RailItemSkeleton() {
   return (
-    <div
-      data-testid="stat-card-skeleton"
-      className="p-5 md:p-6 rounded-3xl border border-border bg-card shadow-sm flex flex-col items-start gap-3 md:gap-4"
-    >
-      {/* p-2.5 around a 24px icon in the loaded card */}
-      <Skeleton className="h-11 w-11 rounded-xl" />
-      <div className="space-y-0.5 md:space-y-1">
-        <StatValueSkeleton />
-        <Skeleton className="h-3 w-24" />
+    <div data-testid="rail-item-skeleton" className="flex w-[78px] flex-none flex-col items-center">
+      <Skeleton className="mt-[3px] mb-[13px] size-[54px] rounded-full" />
+      <Skeleton className="mb-[5px] h-2.5 w-14" />
+      <Skeleton className="mb-[5px] h-2.5 w-10" />
+    </div>
+  );
+}
+
+function RailSkeleton() {
+  return (
+    <div className="-ms-4 mb-3 flex items-start overflow-hidden">
+      <div className="flex min-w-0 flex-1 gap-1 overflow-hidden py-1 ps-3">
+        {MAIN_LISTS.map(list => (
+          <RailItemSkeleton key={list} />
+        ))}
+      </div>
+      <div className="pt-1">
+        <RailItemSkeleton />
+      </div>
+    </div>
+  );
+}
+
+function SidebarSkeleton() {
+  return (
+    <>
+      <Skeleton className="h-5 w-48" />
+      {[MAIN_LISTS, ACCOUNT_LISTS].map(lists => (
+        <div key={lists[0]}>
+          <Skeleton className="mt-5 mb-2 h-5 w-24" />
+          {lists.map(list => (
+            <div key={list} className="flex h-11 items-center gap-3 px-2">
+              <Skeleton className="size-[34px] rounded-[11px]" />
+              <Skeleton className="h-4 w-36" />
+            </div>
+          ))}
+        </div>
+      ))}
+      <Skeleton className="mt-4 h-11 w-full rounded-2xl" />
+    </>
+  );
+}
+
+/** Everything under the notices: what the page shows until it is known which list is open. */
+export function ResultsColumnsSkeleton({ isSample = false }: { isSample?: boolean }) {
+  return (
+    <div data-testid="results-columns-skeleton" className={RESULTS_COLUMNS}>
+      <div className={RESULTS_SIDEBAR}>
+        <SidebarSkeleton />
+      </div>
+      <div className="flex min-w-0 flex-col">
+        <div className={RESULTS_RAIL}>
+          <RailSkeleton />
+        </div>
+        <div className={RESULTS_TOP}>
+          {/* One heading line: 25px and 36px at 1.25 */}
+          <Skeleton className="h-[31px] w-64 lg:h-[45px] lg:w-96" />
+          {/* The sample has nothing to clean up and nothing to export. */}
+          {!isSample && (
+            <div data-testid="actions-skeleton" className="grid grid-cols-2 gap-2 lg:flex">
+              <Skeleton className="h-11 rounded-2xl lg:w-32" />
+              <Skeleton className="h-11 rounded-2xl lg:w-28" />
+            </div>
+          )}
+        </div>
+        <div className={RESULTS_SEARCH}>
+          <div className="flex items-center gap-2">
+            <Skeleton className={cn('flex-grow rounded-2xl', RESULTS_FIELD_HEIGHT)} />
+            <Skeleton className={cn('w-24 shrink-0 rounded-2xl', RESULTS_FIELD_HEIGHT)} />
+          </div>
+        </div>
+        <div>
+          <AccountListSkeleton count={LOADING_ROWS} />
+        </div>
       </div>
     </div>
   );
@@ -31,43 +108,17 @@ function StatCardSkeleton() {
  * - **No text.** The document is built once per language; a translated string here would
  *   make ten documents that differ and would put i18n on the path of the one render that
  *   cannot wait for it.
- * - **The same boxes as `AccountListSection`.** Title, sticky search row, four stat cards,
- *   filters, list. The skeleton exists to hold the layout still across the swap, so its
- *   sizes track that component's; changing one without the other reintroduces the shift.
- *   jsdom computes no layout, so no test can prove the heights match — that is a device
- *   check, not a unit test.
+ * - **The same boxes as `AccountListSection`.** Rail, heading, two buttons, search row, list;
+ *   from `lg` the sidebar instead of the rail. The boxes both draw come from
+ *   `results/layout-class.ts`; the sizes inside them track the real components. jsdom computes
+ *   no layout, so no test can prove the heights match — that is a device check, not a unit test.
  */
-export function ResultsSkeleton() {
+export function ResultsSkeleton({ isSample = false }: { isSample?: boolean }) {
   return (
-    <div
-      role="status"
-      aria-busy="true"
-      data-testid="results-skeleton"
-      className="max-w-7xl mx-auto py-6 md:py-16 space-y-6 md:space-y-12 mb-12"
-    >
-      {/* Heading: title, then the file-info line under it */}
-      <div className="space-y-2">
-        <Skeleton className="h-9 md:h-12 w-64 md:w-96" />
-        <Skeleton className="h-4 w-48" />
-      </div>
-
-      {/* Sticky row: search field and the sort toggle beside it */}
-      <div className="flex items-center gap-2">
-        <Skeleton className="h-[54px] flex-grow md:w-80 rounded-2xl" />
-        <Skeleton className="h-[50px] w-[50px] shrink-0 rounded-2xl" />
-      </div>
-
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
-        <StatCardSkeleton />
-        <StatCardSkeleton />
-        <StatCardSkeleton />
-        <StatCardSkeleton />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-[20rem_1fr] gap-6 md:gap-12">
-        <FilterChipsSkeleton />
-        <AccountListSkeleton />
-      </div>
+    <div role="status" aria-busy="true" data-testid="results-skeleton" className={RESULTS_PAGE}>
+      {/* The sample's banner: three lines of text on a phone, one from `sm`. */}
+      {isSample && <Skeleton className="mb-4 h-[106px] rounded-lg sm:h-[66px]" />}
+      <ResultsColumnsSkeleton isSample={isSample} />
     </div>
   );
 }

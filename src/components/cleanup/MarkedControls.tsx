@@ -16,8 +16,8 @@ import { ACTION_ICONS, ACTION_LABEL_KEYS } from './cleanup-copy';
  * The list card's own header ("Accounts (897)") carries the marked-rows control, so the line above
  * the card keeps only what the list is and how to export it. One pill with the count, pressed while
  * those rows are in the list. The label never flips; the count flashes when it changes, the cue
- * that a row just left the list. (Paused questions are switched back on from the queue's card,
- * `CleanupInvite`, where the reader can tell what they belong to.)
+ * that a row just left the list. (Paused questions are switched back on under
+ * the rows, `AskAfterProfileSwitch`.)
  */
 export function MarkedListControls({
   countsByState,

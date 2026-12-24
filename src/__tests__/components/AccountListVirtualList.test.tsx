@@ -86,7 +86,7 @@ describe('AccountList Virtual List', () => {
     const accountIndices = [0, 1, 2];
     render(<AccountList {...defaultProps} accountIndices={accountIndices} hasLoadedData={true} />);
 
-    expect(screen.getByText('Accounts (3)')).toBeInTheDocument();
+    expect(screen.getByRole('feed', { name: 'Accounts (3)' })).toBeInTheDocument();
   });
 
   it('should render visible accounts', () => {
@@ -103,7 +103,7 @@ describe('AccountList Virtual List', () => {
     render(<AccountList {...defaultProps} accountIndices={largeIndices} hasLoadedData={true} />);
 
     // Should only render visible items (3 mocked)
-    expect(screen.getByText('Accounts (10,000)')).toBeInTheDocument();
+    expect(screen.getByRole('feed', { name: 'Accounts (10,000)' })).toBeInTheDocument();
     expect(screen.getByText('@test_user_0')).toBeInTheDocument();
   });
 
@@ -111,7 +111,7 @@ describe('AccountList Virtual List', () => {
     render(<AccountList {...defaultProps} accountIndices={null} hasLoadedData={true} />);
 
     // null = "show all", count comes from accountCount prop
-    expect(screen.getByText('Accounts (100)')).toBeInTheDocument();
+    expect(screen.getByRole('feed', { name: 'Accounts (100)' })).toBeInTheDocument();
     expect(screen.getByText('@test_user_0')).toBeInTheDocument();
   });
 
@@ -125,7 +125,7 @@ describe('AccountList Virtual List', () => {
     const singleIndices = [0];
     render(<AccountList {...defaultProps} accountIndices={singleIndices} hasLoadedData={true} />);
 
-    expect(screen.getByText('Accounts (1)')).toBeInTheDocument();
+    expect(screen.getByRole('feed', { name: 'Accounts (1)' })).toBeInTheDocument();
     expect(screen.getByText('@test_user_0')).toBeInTheDocument();
   });
 
@@ -176,7 +176,7 @@ describe('AccountList Virtual List', () => {
     const accountIndices = [0, 1, 2, 3, 4];
     render(<AccountList {...defaultProps} accountIndices={accountIndices} hasLoadedData={true} />);
 
-    expect(screen.getByText('Accounts (5)')).toBeInTheDocument();
+    expect(screen.getByRole('feed', { name: 'Accounts (5)' })).toBeInTheDocument();
   });
 
   it('should render with external links to Instagram', () => {

@@ -5,11 +5,8 @@ import { AnalyticsEvents } from './constants';
 import { trackBeacon } from './core';
 import { enqueueEvent } from './queue';
 
-/**
- * Where the invitation stands: beside the filters on desktop, after the list in one column,
- * or above the list.
- */
-export type CleanupInviteSurface = 'filters' | 'list_end' | 'list_header';
+/** Where the way into the queue stands: the action row above the list. */
+export type CleanupInviteSurface = 'list_header';
 
 export type CleanupSessionCounts = Record<CleanupMarkState | 'later', number> & {
   fromQueue: number;
@@ -91,7 +88,7 @@ export const cleanupTelemetry = {
     enqueueEvent(AnalyticsEvents.CLEANUP_MARKED_TOGGLE, { surface, state, shown });
   },
 
-  /** One row per press on the invitation card. Nothing about the list or the marks. */
+  /** One row per press on "Start cleanup". Nothing about the list or the marks. */
   queueOpen: (surface: CleanupInviteSurface): void => {
     enqueueEvent(AnalyticsEvents.CLEANUP_OPEN, { surface });
   },

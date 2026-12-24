@@ -12,12 +12,19 @@ import {
 } from './list-visuals';
 import { useListEntry, type ListPickerProps } from './use-list-entry';
 
+/** Of the sidebar's "Combine filters": the filter sheet gives focus back to it by id. */
+export const COMBINE_ID = 'combine-filters-button';
+
 const GROUPS = [
   { key: 'main', lists: MAIN_LISTS },
   { key: 'accounts', lists: ACCOUNT_LISTS },
 ] as const;
 
-export function ListMenu({ onCombine, ...picker }: ListPickerProps & { onCombine: () => void }) {
+export function ListMenu({
+  onCombine,
+  combineId,
+  ...picker
+}: ListPickerProps & { onCombine: () => void; combineId?: string }) {
   const { openList, onChoose } = picker;
   const { t, i18n } = useTranslation('results');
   const entry = useListEntry(picker);
@@ -81,6 +88,7 @@ export function ListMenu({ onCombine, ...picker }: ListPickerProps & { onCombine
         </div>
       ))}
       <Button
+        id={combineId}
         variant="outline"
         onClick={onCombine}
         className="mt-4 min-h-11 w-full text-[15px] font-[650] duration-[140ms] ease-[cubic-bezier(.23,1,.32,1)] active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"

@@ -304,7 +304,7 @@ describe('filterSessionSummary payload and transport', () => {
     arrivedFrom: 'landing-unfollowers',
     reachedEmpty: true,
     toggleCount: 4,
-    sourceMix: { chip: 3, stat_card: 1 },
+    sourceMix: { chip: 3, list: 1 },
   } as const;
 
   it('sends every field under the name the dashboard reads', () => {
@@ -321,7 +321,7 @@ describe('filterSessionSummary payload and transport', () => {
       arrived_from: 'landing-unfollowers',
       reached_empty: true,
       toggle_count: 4,
-      source_mix: '{"chip":3,"stat_card":1}',
+      source_mix: '{"chip":3,"list":1}',
     });
   });
 
