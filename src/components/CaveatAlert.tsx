@@ -1,5 +1,6 @@
 import { AlertTriangle } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
 /**
@@ -21,11 +22,22 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert';
  * A caveat therefore supplies only what differs — its own two strings — and
  * decides for itself whether it has anything to say at all.
  */
-export function CaveatAlert({ title, body }: { title: ReactNode; body: ReactNode }) {
+export function CaveatAlert({
+  title,
+  body,
+  className,
+}: {
+  title: ReactNode;
+  body: ReactNode;
+  className?: string;
+}) {
   return (
     <Alert
       role="status"
-      className="border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/50"
+      className={cn(
+        'border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/50',
+        className
+      )}
     >
       <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
       <AlertTitle className="text-amber-800 dark:text-amber-200 line-clamp-none">
