@@ -1,37 +1,84 @@
+import { Download } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
+import { ACTION_CLASS } from './results/action-class';
 import {
   LOADING_ROWS,
+  RAIL_ITEM,
+  RAIL_NAME,
   RESULTS_FIELD_HEIGHT,
   RESULTS_PAGE,
   RESULTS_SEARCH,
 } from './results/layout-class';
 import { ACCOUNT_LISTS, MAIN_LISTS } from './results/list-visuals';
 import { ResultsFrame, type ResultsFrameProps } from './results/ResultsFrame';
+import { useListEntry } from './results/use-list-entry';
 import { AccountListSkeleton } from './SkeletonLoader';
+import { buttonVariants } from './ui/button';
 import { Skeleton } from './ui/skeleton';
 
-/** One rail item: the circle, then a name of two lines, which is what most languages take. */
-function RailItemSkeleton() {
+/** One rail item: the circle, then a bar for each line the real name takes in this language. */
+function RailItemSkeleton({ name, strong = false }: { name: string; strong?: boolean }) {
   return (
-    <div data-testid="rail-item-skeleton" className="flex w-[78px] flex-none flex-col items-center">
+    <div data-testid="rail-item-skeleton" className={RAIL_ITEM}>
       <Skeleton className="mt-[3px] mb-[13px] size-[54px] rounded-full" />
-      <Skeleton className="mb-[5px] h-2.5 w-14" />
-      <Skeleton className="mb-[5px] h-2.5 w-10" />
+      <div aria-hidden="true" className="relative w-full overflow-hidden">
+        <div className={cn(RAIL_NAME, 'invisible', strong && 'font-[650]')}>{name}</div>
+        {/* As many as a name may have lines; the name's height cuts off the rest. */}
+        <Skeleton className="absolute inset-x-0 top-0 mx-auto h-2.5 w-14" />
+        <Skeleton className="absolute inset-x-0 top-[15px] mx-auto h-2.5 w-10" />
+        <Skeleton className="absolute inset-x-0 top-[30px] mx-auto h-2.5 w-14" />
+      </div>
     </div>
   );
 }
 
 function RailSkeleton() {
+  const { t } = useTranslation('results');
+  const entry = useListEntry({ counts: null, totalCount: 0, truncated: 'not-applicable' });
   return (
     <div className="-ms-4 mb-3 flex items-start overflow-hidden">
       <div className="flex min-w-0 flex-1 gap-1 overflow-hidden py-1 ps-3">
-        {MAIN_LISTS.map(list => (
-          <RailItemSkeleton key={list} />
+        {/* The first list is the one the page opens on, and the open name is bolder. */}
+        {MAIN_LISTS.map((list, i) => (
+          <RailItemSkeleton key={list} name={entry(list).name} strong={i === 0} />
         ))}
       </div>
       <div className="pt-1">
-        <RailItemSkeleton />
+        <RailItemSkeleton name={t('lists.allLists')} strong />
       </div>
+    </div>
+  );
+}
+
+/** A button's box, taken from its real text: a label that wraps makes the row higher. */
+function ActionSkeleton({
+  variant,
+  children,
+}: {
+  variant: 'default' | 'outline';
+  children: ReactNode;
+}) {
+  return (
+    <div aria-hidden="true" className="relative flex">
+      <span className={cn(buttonVariants({ variant }), ACTION_CLASS, 'invisible w-full')}>
+        {children}
+      </span>
+      <Skeleton className="absolute inset-0 rounded-2xl" />
+    </div>
+  );
+}
+
+function ActionsSkeleton() {
+  const { t } = useTranslation('results');
+  return (
+    <div data-testid="actions-skeleton" className="grid auto-cols-fr grid-flow-col gap-2 lg:flex">
+      <ActionSkeleton variant="default">{t('cleanup.start.open')}</ActionSkeleton>
+      <ActionSkeleton variant="outline">
+        <Download size={18} />
+        {t('export.trigger')}
+      </ActionSkeleton>
     </div>
   );
 }
@@ -62,14 +109,9 @@ function skeletonSlots(isSample: boolean): ResultsFrameProps {
     sidebar: <SidebarSkeleton />,
     rail: <RailSkeleton />,
     // One heading line: 25px and 36px at 1.25
-    heading: <Skeleton className="h-[31px] w-64 lg:h-[45px] lg:w-96" />,
+    heading: <Skeleton className="h-[31.25px] w-64 lg:h-[45px] lg:w-96" />,
     // The sample has nothing to clean up and nothing to export.
-    actions: !isSample && (
-      <div data-testid="actions-skeleton" className="grid grid-cols-2 gap-2 lg:flex">
-        <Skeleton className="h-11 rounded-2xl lg:w-32" />
-        <Skeleton className="h-11 rounded-2xl lg:w-28" />
-      </div>
-    ),
+    actions: !isSample && <ActionsSkeleton />,
     children: (
       <>
         <div className={RESULTS_SEARCH}>
@@ -108,9 +150,9 @@ export function ResultsColumns({
  *
  * Two properties are load-bearing, and both are asserted in `ResultsSkeleton.test.tsx`:
  *
- * - **No text.** The document is built once per language; a translated string here would
- *   make ten documents that differ and would put i18n on the path of the one render that
- *   cannot wait for it.
+ * - **No text to see or hear.** The list names and the two button labels are laid out
+ *   invisibly and hidden from assistive technology, only for their height: they wrap
+ *   differently in each language. The prerender already has them in the page's language.
  * - **The same boxes as `AccountListSection`.** Rail, heading, two buttons, search row, list;
  *   from `lg` the sidebar instead of the rail. The boxes both draw come from
  *   `results/layout-class.ts`; the sizes inside them track the real components. jsdom computes
