@@ -1,4 +1,5 @@
 import { AccountItem, type AccountItemProps } from '@/components/AccountItem';
+import { LIST_CARD } from '@/components/results/layout-class';
 import { LIST_VISUALS } from '@/components/results/list-visuals';
 import type { BadgeKey, BadgeMap, DateZones } from '@/core/types';
 import { createFollowDateFormatter } from '@/lib/follow-dates';
@@ -345,6 +346,18 @@ describe('AccountItem two lines', () => {
     row(notBack, { index: 1, totalCount: 2 });
     expect(screen.getByRole('article')).toHaveClass('before:bg-border');
     expect(screen.getByRole('article')).not.toHaveClass('border-b', 'last:border-0');
+  });
+
+  it('keeps its focus outline inside the row and as round as the card that clips it', () => {
+    row(notBack);
+
+    expect(screen.getByRole('link')).toHaveClass(
+      'focus-visible:relative',
+      'focus-visible:outline-3',
+      'focus-visible:-outline-offset-3',
+      'focus-visible:rounded-4xl'
+    );
+    expect(LIST_CARD.split(' ')).toContain('rounded-4xl');
   });
 
   it('shows where a row leads with an arrow that screen readers skip and RTL mirrors', () => {

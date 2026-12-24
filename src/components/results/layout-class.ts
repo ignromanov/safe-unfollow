@@ -7,6 +7,10 @@ export const RESULTS_COLUMNS = 'lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:ga
 export const RESULTS_SIDEBAR = 'hidden lg:block';
 /** The rail's place: from `lg` the sidebar has the lists. */
 export const RESULTS_RAIL = 'lg:hidden';
+/** A rail item and its name: the skeleton lays the same names out to be exactly as high. */
+export const RAIL_ITEM =
+  'flex w-[78px] flex-none flex-col items-center text-center text-xs leading-[1.25]';
+export const RAIL_NAME = 'line-clamp-3 max-w-full text-balance break-words';
 /** The heading and the action row: stacked on phones, one row from `lg`. */
 export const RESULTS_TOP =
   'flex flex-col gap-3.5 lg:flex-row lg:items-end lg:justify-between lg:gap-5';

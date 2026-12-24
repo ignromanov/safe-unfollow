@@ -120,6 +120,8 @@ export const AccountItem = memo(function AccountItem({
         onClick={handleClick}
         className={cn(
           'group flex items-center hover:bg-accent active:bg-accent transition-colors no-underline text-inherit',
+          // Inside the row, over its hairline, and as round as the card, which clips its corners.
+          'focus-visible:relative focus-visible:rounded-4xl focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring/80',
           ROW_PADDING,
           ROW_GAP,
           markState && 'min-w-0 flex-1 pe-1 md:pe-2'

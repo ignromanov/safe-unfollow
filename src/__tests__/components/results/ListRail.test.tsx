@@ -86,8 +86,8 @@ describe('ListRail', () => {
 
     render(rail({ openList: 'pending' }));
 
-    // 468 has to end up 18px inside the scroller's 300.
-    expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: 186, behavior: 'instant' });
+    // 468 has to end up 21px inside the scroller's 300: the 18px fade and the 3px focus ring.
+    expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: 189, behavior: 'instant' });
     expect(scrollBy.mock.contexts[0]).toBe(item(/Pending requests/).parentElement);
   });
 
@@ -107,7 +107,49 @@ describe('ListRail', () => {
 
     render(<div dir="rtl">{rail({ openList: 'pending' })}</div>);
 
-    expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: -186, behavior: 'instant' });
+    expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: -189, behavior: 'instant' });
+  });
+
+  describe('focus on a list half behind the fade', () => {
+    const MUTUALS = 'Mutuals, 40';
+    const focus = (focusVisible: boolean, dir: 'ltr' | 'rtl' = 'ltr') => {
+      const matches = Element.prototype.matches;
+      vi.spyOn(Element.prototype, 'matches').mockImplementation(function (
+        this: Element,
+        selector: string
+      ) {
+        return selector === ':focus-visible' ? focusVisible : matches.call(this, selector);
+      });
+      render(<div dir={dir}>{rail()}</div>);
+      item(/Mutuals/).focus();
+    };
+
+    it('brings it clear of the fade with its ring, for the keyboard', () => {
+      placed = { [MUTUALS]: { left: 258, right: 336 } };
+
+      focus(true);
+
+      expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: 57, behavior: 'instant' });
+    });
+
+    it('does the same in a right-to-left page', () => {
+      placed = { [MUTUALS]: { left: -36, right: 42 } };
+
+      focus(true, 'rtl');
+
+      expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: -57, behavior: 'instant' });
+    });
+
+    it('moves nothing for a press', () => {
+      placed = { [MUTUALS]: { left: 258, right: 336 } };
+      focus(false);
+      expect(scrollBy).not.toHaveBeenCalled();
+    });
+
+    it('moves nothing for an item that is already clear', () => {
+      focus(true);
+      expect(scrollBy).not.toHaveBeenCalled();
+    });
   });
 
   it('keeps focus on the pressed button when the open list changes', () => {

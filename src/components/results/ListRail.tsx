@@ -2,6 +2,7 @@ import { List } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
+import { RAIL_ITEM, RAIL_NAME } from './layout-class';
 import { LIST_TINT_CLASS, LIST_VISUALS, MAIN_LISTS, type ListId } from './list-visuals';
 import { useListEntry, type ListPickerProps } from './use-list-entry';
 
@@ -9,13 +10,12 @@ import { useListEntry, type ListPickerProps } from './use-list-entry';
 export const ALL_LISTS_ID = 'all-lists-button';
 
 const COMPACT_ABOVE = 9999;
-// The scroller's ps-3 and pe-[18px]: the second one is the width of the fade.
+// The scroller's ps-3 and pe-[21px]: the second one is the 18px fade and an item's 3px focus ring.
 const START_INSET = 12;
-const END_INSET = 18;
+const END_INSET = 21;
 
-/** Moves the rail, never the page, until the open item is clear of both insets. */
-function showOpenItem(scroller: HTMLElement) {
-  const item = scroller.querySelector('[aria-current="true"]');
+/** Moves the rail, never the page, until the item is clear of both insets. */
+function showItem(scroller: HTMLElement, item: Element | null) {
   const view = scroller.getBoundingClientRect();
   // No width: the rail is hidden, as it is from `lg`.
   if (!item || view.width === 0) return;
@@ -28,11 +28,9 @@ function showOpenItem(scroller: HTMLElement) {
   if (distance !== 0) scroller.scrollBy({ left: distance, behavior: 'instant' });
 }
 
-const ITEM =
-  'group flex w-[78px] flex-none cursor-pointer touch-manipulation flex-col items-center rounded-2xl text-center text-xs leading-[1.25] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/80';
+const ITEM = `${RAIL_ITEM} group cursor-pointer touch-manipulation rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/80`;
 const CIRCLE =
   'relative mt-[3px] mb-[13px] grid size-[54px] place-items-center rounded-full transition-transform duration-[140ms] ease-[cubic-bezier(.23,1,.32,1)] group-active:scale-[0.97] motion-reduce:transition-none motion-reduce:group-active:scale-100';
-const NAME = 'line-clamp-3 max-w-full text-balance break-words';
 
 export function ListRail({
   onOpenMenu,
@@ -52,7 +50,8 @@ export function ListRail({
   const order = lists.join();
 
   useEffect(() => {
-    if (scrollerRef.current) showOpenItem(scrollerRef.current);
+    const scroller = scrollerRef.current;
+    if (scroller) showItem(scroller, scroller.querySelector('[aria-current="true"]'));
   }, [openList, order]);
 
   const compact = new Intl.NumberFormat(i18n.language, { notation: 'compact' });
@@ -61,7 +60,12 @@ export function ListRail({
     <nav aria-label={t('lists.railLabel')} className="-ms-4 mb-3 flex items-start">
       <div
         ref={scrollerRef}
-        className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto scroll-ps-3 scroll-pe-[18px] py-1 ps-3 pe-[18px] [mask-image:linear-gradient(90deg,#000_calc(100%-18px),transparent)] rtl:[mask-image:linear-gradient(270deg,#000_calc(100%-18px),transparent)]"
+        // The browser leaves an item that is half behind the fade where it is. Keyboard only: a
+        // press must not move the rail under the finger.
+        onFocus={event => {
+          if (event.target.matches(':focus-visible')) showItem(event.currentTarget, event.target);
+        }}
+        className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto scroll-ps-3 scroll-pe-[21px] py-1 ps-3 pe-[21px] [mask-image:linear-gradient(90deg,#000_calc(100%-18px),transparent)] rtl:[mask-image:linear-gradient(270deg,#000_calc(100%-18px),transparent)]"
       >
         {lists.map(list => {
           const { name, count, mark, label } = entry(list);
@@ -111,7 +115,7 @@ export function ListRail({
               <span
                 data-slot="list-name"
                 className={cn(
-                  NAME,
+                  RAIL_NAME,
                   isOpen ? 'font-[650] text-foreground' : 'text-muted-foreground'
                 )}
               >
@@ -132,7 +136,7 @@ export function ListRail({
         <span className={cn(CIRCLE, 'border-[1.5px] border-border bg-card text-primary-strong')}>
           <List className="size-[25px]" aria-hidden="true" />
         </span>
-        <span data-slot="list-name" className={cn(NAME, 'font-[650] text-primary-strong')}>
+        <span data-slot="list-name" className={cn(RAIL_NAME, 'font-[650] text-primary-strong')}>
           {t('lists.allLists')}
         </span>
       </button>
