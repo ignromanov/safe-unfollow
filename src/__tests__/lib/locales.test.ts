@@ -201,6 +201,9 @@ describe('i18n Localization System', () => {
   });
 
   describe('plural forms', () => {
+    const pluralBasesOf = (keys: ReadonlySet<string>) =>
+      [...keys].map(key => pluralBase(key, keys)).filter((base): base is string => base !== null);
+
     for (const lang of SUPPORTED_LANGUAGES) {
       it(`should give every plural string exactly the forms ${lang} has`, () => {
         const categories = new Intl.PluralRules(lang).resolvedOptions().pluralCategories;
@@ -208,12 +211,21 @@ describe('i18n Localization System', () => {
 
         for (const namespace of REQUIRED_NAMESPACES) {
           const data = loadJsonFile(path.join(LOCALES_DIR, lang, `${namespace}.json`));
+          const english = loadJsonFile(path.join(LOCALES_DIR, 'en', `${namespace}.json`));
           expect(data).not.toBeNull();
+          expect(english).not.toBeNull();
 
           const keys = new Set(extractKeys(data!));
-          const bases = new Set([...keys].map(key => pluralBase(key, keys)).filter(Boolean));
+          // English decides which strings are plural: a locale that dropped every form of one
+          // has nothing left of its own to be checked against.
+          const englishBases = new Set(pluralBasesOf(new Set(extractKeys(english!))));
 
-          for (const base of bases) {
+          for (const base of new Set([...englishBases, ...pluralBasesOf(keys)])) {
+            if (!englishBases.has(base)) {
+              problems.push(`${namespace}: ${base} is not a plural string in en`);
+            }
+            if (keys.has(base)) problems.push(`${namespace}: flat key ${base}`);
+
             for (const form of ['zero', 'one', 'two', 'few', 'many', 'other'] as const) {
               const has = keys.has(`${base}_${form}`);
               if (has === categories.includes(form)) continue;
