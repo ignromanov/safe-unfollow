@@ -56,7 +56,7 @@ describe('SkeletonLoader', () => {
       render(<AccountListSkeleton count={1} />);
 
       const row = screen.getByTestId('account-row-skeleton');
-      expect(row).toHaveClass('px-4.5', 'md:px-7', 'py-3.5');
+      expect(row).toHaveClass('py-3.5', 'ps-4', 'pe-3', 'md:ps-7', 'md:pe-7', 'gap-3', 'md:gap-4');
       // tile at AccountItem's size
       expect(row.querySelector('.size-11.rounded-2xl[data-skeleton]')).toBeInTheDocument();
     });

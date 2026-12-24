@@ -72,7 +72,7 @@ describe('AccountItem date line', () => {
         },
       }
     );
-    expect(container.querySelector('p')?.textContent).toBe('Following since Sep 30, 2024');
+    expect(container.querySelector('p')).toHaveTextContent(/^Following since Sep 30, 2024$/);
   });
 
   it('promise 4: an undated row has no date line and a pre-PR-2 file has no digits', () => {
@@ -277,6 +277,21 @@ describe('AccountItem two lines', () => {
     expect(icon(container)).not.toBeNull();
     expect(secondLine(container)).toHaveTextContent(name('notFollowedBack'));
     expect(screen.getByText(name('notFollowedBack'))).not.toHaveClass('sr-only');
+  });
+
+  // The date is the one fact of the row: it may move to a second line, but it is never cut or split.
+  it('keeps the date in one piece and lets the sentence break before it', () => {
+    const { container } = row(notBack, { openList: 'all' });
+
+    expect(secondLine(container)?.textContent).toContain('since Sep\xa030,\xa02024');
+    expect(secondLine(container)?.querySelector('.truncate')).toBeNull();
+  });
+
+  it('lets an undated relation word wrap too, with the icon on the first line', () => {
+    const { container } = row({ followers: true, notFollowedBack: true }, { openList: 'all' });
+
+    expect(secondLine(container)?.querySelector('.truncate')).toBeNull();
+    expect(secondLine(container)).toHaveClass('items-start');
   });
 
   it('has no second line on an undated row of a single list', () => {

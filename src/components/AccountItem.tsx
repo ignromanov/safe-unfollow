@@ -45,19 +45,19 @@ function SecondLine({
   const visual = relation ? LIST_VISUALS[relation] : null;
 
   return (
-    <p className="mt-0.5 flex items-center gap-1.5 text-sm leading-5 text-muted-foreground">
+    <p className="mt-0.5 flex items-start gap-1.5 text-sm leading-5 text-muted-foreground">
       {visual && (
         <visual.icon
           data-slot="row-relation"
           size={16}
           aria-hidden="true"
-          className={cn('shrink-0', visual.colorClass)}
+          className={cn('mt-0.5 shrink-0', visual.colorClass)}
         />
       )}
       {relation && (
-        <span className={dateText ? 'sr-only' : 'truncate'}>{t(`badges.${relation}`)}</span>
+        <span className={dateText ? 'sr-only' : 'min-w-0'}>{t(`badges.${relation}`)}</span>
       )}
-      {dateText && <span className="truncate">{dateText}</span>}
+      {dateText && <span className="min-w-0">{dateText}</span>}
     </p>
   );
 }
@@ -91,8 +91,11 @@ export const AccountItem = memo(function AccountItem({
   const hasLabels = labels.length > 0 || markState !== undefined;
 
   const line = dateZones ? pickDateLine(account.badges, dateZones) : null;
+  // No-break spaces: a sentence too long for one line breaks before the date, never inside it.
   const dateText = line
-    ? t(`dates.${line.key}`, { date: formatDate(line.seconds, line.zone) })
+    ? t(`dates.${line.key}`, {
+        date: formatDate(line.seconds, line.zone).replace(/\s/g, '\xa0'),
+      })
     : null;
 
   const profileUrl = `https://instagram.com/${encodeURIComponent(account.username)}`;
