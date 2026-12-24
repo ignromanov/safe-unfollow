@@ -145,13 +145,13 @@
     "truncated": {
       "followers": {
         "title": "Votre liste d'abonnés semble incomplète.",
-        "body": "Elle commence bien après votre liste d'abonnements, ce qui arrive lorsqu'un export est demandé sur une plage de dates limitée. Si vous en avez choisi une, redemandez vos données à Instagram en réglant la plage de dates sur « Depuis le début ». Les compteurs signalés ci-dessous sont affectés : certains sont trop élevés, d'autres trop bas.",
+        "body": "Elle commence bien après votre liste d'abonnements, ce qui arrive lorsqu'un export est demandé sur une plage de dates limitée. Si vous en avez choisi une, redemandez vos données à Instagram en réglant la plage de dates sur « Depuis le début ».",
         "chipHint": "Calculé à partir d'une liste d'abonnés qui semble incomplète.",
         "short": "Les compteurs marqués ≈ peuvent être inexacts. Certains comptes de « Ne vous suivent pas » vous suivent peut-être."
       },
       "following": {
         "title": "Votre liste d'abonnements semble incomplète.",
-        "body": "Elle commence bien après votre liste d'abonnés, ce qui arrive lorsqu'un export est demandé sur une plage de dates limitée. Si vous en avez choisi une, redemandez vos données à Instagram en réglant la plage de dates sur « Depuis le début ». Les compteurs signalés ci-dessous sont affectés : certains sont trop élevés, d'autres trop bas.",
+        "body": "Elle commence bien après votre liste d'abonnés, ce qui arrive lorsqu'un export est demandé sur une plage de dates limitée. Si vous en avez choisi une, redemandez vos données à Instagram en réglant la plage de dates sur « Depuis le début ».",
         "chipHint": "Calculé à partir d'une liste d'abonnements qui semble incomplète.",
         "short": "Les compteurs marqués ≈ peuvent être trop élevés ou trop bas."
       },

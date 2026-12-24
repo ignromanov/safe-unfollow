@@ -145,13 +145,13 @@
     "truncated": {
       "followers": {
         "title": "A sua lista de seguidores parece incompleta.",
-        "body": "Ela começa muito depois da sua lista de seguindo, que é o que acontece quando uma exportação é pedida para um período limitado. Se você escolheu um período, peça os seus dados ao Instagram de novo com o período definido como \"Desde o início\". As contagens marcadas abaixo estão afetadas: algumas estão altas demais e outras baixas demais.",
+        "body": "Ela começa muito depois da sua lista de seguindo, que é o que acontece quando uma exportação é pedida para um período limitado. Se você escolheu um período, peça os seus dados ao Instagram de novo com o período definido como \"Desde o início\".",
         "chipHint": "Calculado a partir de uma lista de seguidores que parece incompleta.",
         "short": "As contagens com ≈ podem não ser exatas. Algumas contas de \"Não te seguem de volta\" talvez sigam você."
       },
       "following": {
         "title": "A sua lista de seguindo parece incompleta.",
-        "body": "Ela começa muito depois da sua lista de seguidores, que é o que acontece quando uma exportação é pedida para um período limitado. Se você escolheu um período, peça os seus dados ao Instagram de novo com o período definido como \"Desde o início\". As contagens marcadas abaixo estão afetadas: algumas estão altas demais e outras baixas demais.",
+        "body": "Ela começa muito depois da sua lista de seguidores, que é o que acontece quando uma exportação é pedida para um período limitado. Se você escolheu um período, peça os seus dados ao Instagram de novo com o período definido como \"Desde o início\".",
         "chipHint": "Calculado a partir de uma lista de seguindo que parece incompleta.",
         "short": "As contagens com ≈ podem estar altas demais ou baixas demais."
       },

@@ -21,7 +21,24 @@ it.each([
     initialEntries: [path],
   });
 
-  expect(container.querySelector('details a')?.getAttribute('href')).toBe(href);
+  expect(container.querySelector('a')?.getAttribute('href')).toBe(href);
+});
+
+it('keeps the article link behind the disclosure', () => {
+  const { container } = renderWithRouter(<TruncatedFileCaveat truncated="followers" />, {
+    initialEntries: ['/results'],
+  });
+
+  expect(container.querySelector('details')).toContainElement(container.querySelector('a'));
+});
+
+it('announces the title and the short line, not what a press opens', () => {
+  const { container } = renderWithRouter(<TruncatedFileCaveat truncated="followers" />);
+  const live = screen.getByRole('status');
+
+  expect(live).toContainElement(screen.getByText(copy.followers.title));
+  expect(live).toContainElement(screen.getByText(copy.followers.short));
+  expect(live).not.toContainElement(container.querySelector('details'));
 });
 
 it.each(['followers', 'following'] as const)(

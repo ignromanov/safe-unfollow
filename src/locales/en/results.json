@@ -134,13 +134,13 @@
     "truncated": {
       "followers": {
         "title": "Your followers list looks incomplete.",
-        "body": "It begins long after your following list does, which is what happens when an export is requested for a limited date range. If you chose one, ask Instagram for your data again with the date range set to “All time”. The counts marked below are affected: some are too high, some too low.",
+        "body": "It begins long after your following list does, which is what happens when an export is requested for a limited date range. If you chose one, ask Instagram for your data again with the date range set to “All time”.",
         "chipHint": "Counted from a followers list that looks incomplete.",
         "short": "Counts marked ≈ may be off. Some accounts in “Not following back” may follow you."
       },
       "following": {
         "title": "Your following list looks incomplete.",
-        "body": "It begins long after your followers list does, which is what happens when an export is requested for a limited date range. If you chose one, ask Instagram for your data again with the date range set to “All time”. The counts marked below are affected: some are too high, some too low.",
+        "body": "It begins long after your followers list does, which is what happens when an export is requested for a limited date range. If you chose one, ask Instagram for your data again with the date range set to “All time”.",
         "chipHint": "Counted from a following list that looks incomplete.",
         "short": "Counts marked ≈ may be too high or too low."
       },

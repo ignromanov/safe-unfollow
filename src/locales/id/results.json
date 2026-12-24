@@ -123,13 +123,13 @@
     "truncated": {
       "followers": {
         "title": "Daftar pengikut Anda tampak tidak lengkap.",
-        "body": "Daftar ini dimulai jauh setelah daftar yang Anda ikuti, dan itulah yang terjadi ketika ekspor diminta untuk rentang tanggal terbatas. Jika Anda memilih rentang tanggal, minta data Anda lagi ke Instagram dengan rentang tanggal diatur ke \"Sepanjang waktu\". Jumlah yang ditandai di bawah ini terpengaruh: sebagian terlalu tinggi, sebagian terlalu rendah.",
+        "body": "Daftar ini dimulai jauh setelah daftar yang Anda ikuti, dan itulah yang terjadi ketika ekspor diminta untuk rentang tanggal terbatas. Jika Anda memilih rentang tanggal, minta data Anda lagi ke Instagram dengan rentang tanggal diatur ke \"Sepanjang waktu\".",
         "chipHint": "Dihitung dari daftar pengikut yang tampak tidak lengkap.",
         "short": "Jumlah bertanda ≈ mungkin tidak tepat. Sebagian akun di \"Tidak mengikuti balik\" mungkin mengikuti Anda."
       },
       "following": {
         "title": "Daftar yang Anda ikuti tampak tidak lengkap.",
-        "body": "Daftar ini dimulai jauh setelah daftar pengikut Anda, dan itulah yang terjadi ketika ekspor diminta untuk rentang tanggal terbatas. Jika Anda memilih rentang tanggal, minta data Anda lagi ke Instagram dengan rentang tanggal diatur ke \"Sepanjang waktu\". Jumlah yang ditandai di bawah ini terpengaruh: sebagian terlalu tinggi, sebagian terlalu rendah.",
+        "body": "Daftar ini dimulai jauh setelah daftar pengikut Anda, dan itulah yang terjadi ketika ekspor diminta untuk rentang tanggal terbatas. Jika Anda memilih rentang tanggal, minta data Anda lagi ke Instagram dengan rentang tanggal diatur ke \"Sepanjang waktu\".",
         "chipHint": "Dihitung dari daftar yang Anda ikuti yang tampak tidak lengkap.",
         "short": "Jumlah bertanda ≈ mungkin terlalu tinggi atau terlalu rendah."
       },

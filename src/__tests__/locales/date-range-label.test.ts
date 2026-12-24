@@ -43,4 +43,13 @@ describe('the "All time" option has one name per language', () => {
     expect(label).toMatch(/\S/);
     expect(KEYS.filter(k => !copy[k]?.includes(label))).toEqual([]);
   });
+
+  // The body is also shown on /cleanup, which has no counts, so nothing may follow the advice.
+  it.each(SUPPORTED_LANGUAGES)('%s ends the on-page caveats with that advice', lang => {
+    const copy = copyOf(lang);
+    for (const file of ['followers', 'following']) {
+      const sentences = copy[`results:caveat.truncated.${file}.body`]!.split(/(?<=[.。!?؟])\s*/);
+      expect(sentences.filter(Boolean).at(-1)).toContain(copy[LABEL_KEY]);
+    }
+  });
 });

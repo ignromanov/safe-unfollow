@@ -134,13 +134,13 @@
     "truncated": {
       "followers": {
         "title": "Deine Follower-Liste wirkt unvollständig.",
-        "body": "Sie beginnt deutlich später als deine Gefolgt-Liste, und genau das passiert, wenn ein Export für einen begrenzten Zeitraum angefordert wird. Falls du einen Zeitraum gewählt hast, fordere deine Daten bei Instagram erneut an und setze den Zeitraum auf \"Gesamter Zeitraum\". Die unten markierten Zahlen sind betroffen: manche sind zu hoch, manche zu niedrig.",
+        "body": "Sie beginnt deutlich später als deine Gefolgt-Liste, und genau das passiert, wenn ein Export für einen begrenzten Zeitraum angefordert wird. Falls du einen Zeitraum gewählt hast, fordere deine Daten bei Instagram erneut an und setze den Zeitraum auf \"Gesamter Zeitraum\".",
         "chipHint": "Aus einer Follower-Liste berechnet, die unvollständig wirkt.",
         "short": "Zahlen mit ≈ können abweichen. Einige Konten in „Folgt dir nicht zurück“ folgen dir vielleicht doch."
       },
       "following": {
         "title": "Deine Gefolgt-Liste wirkt unvollständig.",
-        "body": "Sie beginnt deutlich später als deine Follower-Liste, und genau das passiert, wenn ein Export für einen begrenzten Zeitraum angefordert wird. Falls du einen Zeitraum gewählt hast, fordere deine Daten bei Instagram erneut an und setze den Zeitraum auf \"Gesamter Zeitraum\". Die unten markierten Zahlen sind betroffen: manche sind zu hoch, manche zu niedrig.",
+        "body": "Sie beginnt deutlich später als deine Follower-Liste, und genau das passiert, wenn ein Export für einen begrenzten Zeitraum angefordert wird. Falls du einen Zeitraum gewählt hast, fordere deine Daten bei Instagram erneut an und setze den Zeitraum auf \"Gesamter Zeitraum\".",
         "chipHint": "Aus einer Gefolgt-Liste berechnet, die unvollständig wirkt.",
         "short": "Zahlen mit ≈ können zu hoch oder zu niedrig sein."
       },

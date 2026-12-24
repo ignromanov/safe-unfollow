@@ -72,29 +72,27 @@ export function TruncatedFileCaveat({
     <CaveatAlert
       className="rounded-2xl px-3.5"
       title={t(`caveat.truncated.${truncated}.title`)}
-      body={
-        <>
-          {t(shortKey)}
-          {/* Native, so it opens before React is ready. Its own marker: the browser's ignores RTL styling. */}
-          <details className="group">
-            <summary className="flex min-h-11 cursor-pointer touch-manipulation list-none items-center gap-2 rounded-lg font-semibold focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-              <span>{t('caveat.truncated.more')}</span>
-              <ChevronDown
-                className="size-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
-                aria-hidden="true"
-              />
-            </summary>
-            <p>{t(`caveat.truncated.${truncated}.body`)}</p>
-            {isEnglish && (
-              <PrefixedLink
-                to="/docs/instagram-export#step-3-set-date-range-to-all-time"
-                className="flex min-h-11 w-fit items-center font-semibold underline underline-offset-4"
-              >
-                How to set the date range
-              </PrefixedLink>
-            )}
-          </details>
-        </>
+      body={t(shortKey)}
+      details={
+        // Native, so it opens before React is ready. Its own marker: the browser's ignores RTL styling.
+        <details className="group">
+          <summary className="flex min-h-11 cursor-pointer touch-manipulation list-none items-center gap-2 rounded-lg font-semibold focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+            <span>{t('caveat.truncated.more')}</span>
+            <ChevronDown
+              className="size-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+              aria-hidden="true"
+            />
+          </summary>
+          <p>{t(`caveat.truncated.${truncated}.body`)}</p>
+          {isEnglish && (
+            <PrefixedLink
+              to="/docs/instagram-export#step-3-set-date-range-to-all-time"
+              className="flex min-h-11 w-fit items-center font-semibold underline underline-offset-4"
+            >
+              How to set the date range
+            </PrefixedLink>
+          )}
+        </details>
       }
     />
   );
