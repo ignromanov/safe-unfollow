@@ -229,13 +229,16 @@ function ChoiceHeader({
     switched.current = false;
     scopeRef.current?.focus();
   }, [onExportEveryone]);
+  // The line that names the list and its size describes a short view in full: nothing is held back.
+  const scopeDescribes = mode === 'small' && searchedIn === null;
+  const ScopeLine = scopeDescribes ? DialogDescription : 'p';
   // Only the title clears the close button; the scope bar spans the full width,
   // flush with the format cards below it.
   return (
     <DialogHeader className="text-start gap-4">
       <DialogTitle className="pe-8">{t('export.dialog.title')}</DialogTitle>
       <div className="flex flex-col items-start">
-        <p
+        <ScopeLine
           ref={scopeRef}
           tabIndex={-1}
           className="rounded-sm text-sm font-semibold text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/80"
@@ -243,7 +246,7 @@ function ChoiceHeader({
           {searchedIn === null
             ? t('export.dialog.scope', { list: listName, count: rowCount })
             : t('lists.matches', { matches: rowCount, total: searchedIn })}
-        </p>
+        </ScopeLine>
         {onExportEveryone ? (
           <Button
             variant="link"
@@ -257,7 +260,7 @@ function ChoiceHeader({
           </Button>
         ) : null}
       </div>
-      {mode === 'small' ? (
+      {scopeDescribes ? null : mode === 'small' ? (
         // A short view is handed over whole: no rest to show, so no bar, only the count.
         <DialogDescription>
           {t('export.dialog.rowCount', { count: rowCount.toLocaleString(i18n.language) })}

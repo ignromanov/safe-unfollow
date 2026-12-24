@@ -82,9 +82,12 @@ describe('ResultsExportControls: which list is exported', () => {
 
     expect(screen.getByText(line)).toBeInTheDocument();
     expect(everyone()).toHaveClass('min-h-11');
-    // What tells the modes apart: only `small` counts in words, only `free` has a sample.
-    const counted = screen.queryByText(/will be exported/);
-    expect(counted !== null).toBe(_mode === 'small');
+    // The line has said the count: it is not said again, and a short view has no bar either.
+    expect(screen.queryByText(/will be exported/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/ in this list$/) !== null).toBe(_mode !== 'small');
+    expect(screen.getByRole('dialog')).toHaveAccessibleDescription(
+      _mode === 'small' ? line : /in this list/
+    );
     expect(screen.queryByRole('button', { name: sampleLabel }) !== null).toBe(_mode === 'free');
     expect(screen.queryByRole('button', { name: d.upgrade }) !== null).toBe(_mode === 'free');
   });
@@ -104,6 +107,8 @@ describe('ResultsExportControls: which list is exported', () => {
     await openDialog(user);
 
     expect(screen.getByText('3 of 1,180')).toBeInTheDocument();
+    // No list and size above, so the count is still said in words.
+    expect(screen.getByRole('dialog')).toHaveAccessibleDescription('3 accounts will be exported');
     expect(screen.queryByText(/Everyone in this file, 3/)).not.toBeInTheDocument();
     expect(everyone()).toBeInTheDocument();
   });
