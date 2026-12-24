@@ -78,15 +78,9 @@ describe('ResultsHeading', () => {
     expect(screen.getByText('12 of 150')).toBeInTheDocument();
   });
 
-  it('keeps one live region while the text changes, holding the heading once', () => {
-    const { container, rerender } = render(heading({ count: null }));
-    const region = container.querySelector('[aria-live="polite"]');
+  it('has no live region of its own: one that mounts with its text announces nothing', () => {
+    const { container } = render(heading());
 
-    rerender(heading());
-
-    expect(container.querySelector('[aria-live="polite"]')).toBe(region);
-    // Atomic would re-read the whole heading on every keystroke of a search.
-    expect(region).not.toHaveAttribute('aria-atomic');
-    expect(region).toHaveTextContent(/^150 don’t follow you back$/);
+    expect(container.querySelector('[aria-live], [role="status"]')).toBeNull();
   });
 });

@@ -10,15 +10,7 @@ import { RemoveAdsLink } from '@/components/pro/RemoveAdsLink';
 import { cleanupEntryOf } from './results/cleanup-entry';
 import { CombinedFilters } from './results/CombinedFilters';
 import { CountsFailed } from './results/CountsFailed';
-import {
-  RESULTS_COLUMNS,
-  RESULTS_FIELD_HEIGHT,
-  RESULTS_PAGE,
-  RESULTS_RAIL,
-  RESULTS_SEARCH,
-  RESULTS_SIDEBAR,
-  RESULTS_TOP,
-} from './results/layout-class';
+import { RESULTS_FIELD_HEIGHT, RESULTS_PAGE, RESULTS_SEARCH } from './results/layout-class';
 import { COMBINE_ID, ListMenu } from './results/ListMenu';
 import { ALL_LISTS_ID, ListRail } from './results/ListRail';
 import { ListSheet } from './results/ListSheet';
@@ -32,7 +24,7 @@ import { ResultsFilterSheet } from './results/ResultsFilterSheet';
 import { ResultsHeading } from './results/ResultsHeading';
 import { ResultsLoadingStatus } from './results/ResultsLoadingStatus';
 import { ResultsRescueBanner } from './results/ResultsRescueBanner';
-import { ResultsColumnsSkeleton } from './ResultsSkeleton';
+import { ResultsColumns } from './ResultsSkeleton';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Button } from './ui/button';
 import { ResultsExportControls } from './export/ResultsExportControls';
@@ -266,8 +258,8 @@ export function AccountListSection({
   filename,
   isSample = false,
   // No default value, deliberately: a default in this destructuring is a BRANCH
-  // against ESLint's per-function `complexity` budget, and this component sits
-  // at exactly its ceiling of 20 (`lint:strict` runs `--max-warnings 0`, so a
+  // against ESLint's per-function `complexity` budget, and this component is
+  // close to its ceiling of 20 (`lint:strict` runs `--max-warnings 0`, so a
   // warning fails CI). `undefined` and `null` are both falsy and both mean "no
   // page applied one", which is the only distinction the arrival reads.
   appliedUrlFilter,
@@ -471,9 +463,11 @@ export function AccountListSection({
         />
       </div>
 
-      {initialReady ? (
-        <div className={RESULTS_COLUMNS}>
-          <nav aria-label={t('lists.railLabel')} className={RESULTS_SIDEBAR}>
+      <ResultsColumns
+        ready={initialReady}
+        isSample={isSample}
+        sidebar={
+          <nav aria-label={t('lists.railLabel')}>
             <p className="text-sm break-words text-muted-foreground">{fileLine}</p>
             <ListMenu
               {...picker}
@@ -481,111 +475,105 @@ export function AccountListSection({
               combineId={COMBINE_ID}
             />
           </nav>
-
-          <div className="flex min-w-0 flex-col">
-            <div className={RESULTS_RAIL}>
-              <ListRail
-                {...picker}
-                onOpenMenu={() => setSheet('lists')}
-                menuOpen={sheet === 'lists'}
-              />
-            </div>
-
-            <div className={RESULTS_TOP}>
-              <div className="min-w-0">
-                <ResultsHeading
-                  openList={openList}
-                  filterCount={filterCount}
-                  count={count}
-                  matches={matches}
-                  truncated={truncatedRelationshipFile}
-                />
-                {countsStatus === 'error' && (
-                  <CountsFailed retrying={retryingCounts} onRetry={retryCounts} />
-                )}
-                <CombinedFilters filters={filters} onRemove={removeFilter} />
-              </div>
-              {/* Sample data is demo content — never worth paying to export.
-                  Export uses sortedIndices (filtered + searched) rather than visibleIndices so
-                  the non-destructive Hide Marked visual overlay never silently drops marked rows. */}
-              {!isSample && (
-                <ResultsActions
-                  openList={openList}
-                  truncated={truncatedRelationshipFile}
-                  cleanup={cleanupEntryOf(cleanupEnabled, cleanup)}
-                  renderExport={look => (
-                    <ResultsExportControls
-                      {...look}
-                      fileHash={fileHash}
-                      indices={sortedIndices}
-                      totalCount={totalCount}
-                      filters={BADGE_ORDER.filter(badge => filters.has(badge))}
-                      searchApplied={query.trim() !== ''}
-                      listName={listName}
-                      blocked={listStatus !== 'ready'}
-                    />
-                  )}
+        }
+        rail={
+          <ListRail {...picker} onOpenMenu={() => setSheet('lists')} menuOpen={sheet === 'lists'} />
+        }
+        heading={
+          <ResultsHeading
+            openList={openList}
+            filterCount={filterCount}
+            count={count}
+            matches={matches}
+            truncated={truncatedRelationshipFile}
+          />
+        }
+        belowHeading={
+          <>
+            {countsStatus === 'error' && (
+              <CountsFailed retrying={retryingCounts} onRetry={retryCounts} />
+            )}
+            <CombinedFilters filters={filters} onRemove={removeFilter} />
+          </>
+        }
+        // Sample data is demo content — never worth paying to export.
+        // Export uses sortedIndices (filtered + searched) rather than visibleIndices so
+        // the non-destructive Hide Marked visual overlay never silently drops marked rows.
+        actions={
+          !isSample && (
+            <ResultsActions
+              openList={openList}
+              truncated={truncatedRelationshipFile}
+              cleanup={cleanupEntryOf(cleanupEnabled, cleanup)}
+              renderExport={look => (
+                <ResultsExportControls
+                  {...look}
+                  fileHash={fileHash}
+                  indices={sortedIndices}
+                  totalCount={totalCount}
+                  filters={BADGE_ORDER.filter(badge => filters.has(badge))}
+                  searchApplied={query.trim() !== ''}
+                  listName={listName}
+                  blocked={listStatus !== 'ready'}
                 />
               )}
-            </div>
-
-            {/* Sticky: search and sort only. */}
-            <SearchSortBar
-              query={query}
-              onQueryChange={setQuery}
-              sortOrder={sortOrder}
-              onToggleSort={() => setSortOrder(prev => (prev === 'asc' ? 'desc' : 'asc'))}
-              t={t}
             />
+          )
+        }
+      >
+        {/* Sticky: search and sort only. */}
+        <SearchSortBar
+          query={query}
+          onQueryChange={setQuery}
+          sortOrder={sortOrder}
+          onToggleSort={() => setSortOrder(prev => (prev === 'asc' ? 'desc' : 'asc'))}
+          t={t}
+        />
 
-            {/* Margins on both sides: an ad butted against controls or rows invites accidental
-                clicks. In the single column its place is its place in the DOM, which is also the
-                order a screen reader announces; `lg:order-first` is the one exception. */}
-            {!isSample && (
-              // No unit, no margins: `empty:hidden`, and data-pro-hide for a Pro owner. Remove ads
-              // sits inside the slot, under the unit.
-              <div data-pro-hide="" className="my-4 empty:hidden lg:order-first lg:mt-0">
-                <AdSlot
-                  name="results"
-                  slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS}
-                  footer={<RemoveAdsLink slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS} />}
-                />
-              </div>
-            )}
-
-            {/* A box of its own: in the flex column the card would stretch to the sidebar. */}
-            <div>
-              <AccountList
-                fileHash={fileHash}
-                accountCount={accountCount}
-                accountIndices={visibleIndices}
-                hasLoadedData={hasLoadedData}
-                listStatus={listStatus}
-                onRetry={retryEngines}
-                openList={listOfRows}
-                activeFilter={activeFilterOf(filters, t)}
-                searchActive={query.length > 0}
-                onClearFilters={resetAll}
-                emptySearch={
-                  wholeFilePending || wholeFileMatches !== null
-                    ? { listName, matches: wholeFileMatches, onShowAll: searchWholeFile }
-                    : undefined
-                }
-                onAccountClick={trackClick}
-                onProfileOpen={handleListProfileOpen}
-                marksByUsername={cleanupEnabled ? cleanup.marks : undefined}
-                onUndoMark={cleanup.undoMark}
-                fadingUsernames={cleanup.fadingUsernames}
-                headerActions={headerActions}
-                dateZones={dateZones}
-              />
-            </div>
-            <ResultsAskSwitch enabled={cleanupEnabled} cleanup={cleanup} />
+        {/* Margins on both sides: an ad butted against controls or rows invites accidental
+            clicks. In the single column its place is its place in the DOM, which is also the
+            order a screen reader announces; `lg:order-first` is the one exception. */}
+        {!isSample && (
+          // No unit, no margins: `empty:hidden`, and data-pro-hide for a Pro owner. Remove ads
+          // sits inside the slot, under the unit.
+          <div data-pro-hide="" className="my-4 empty:hidden lg:order-first lg:mt-0">
+            <AdSlot
+              name="results"
+              slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS}
+              footer={<RemoveAdsLink slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS} />}
+            />
           </div>
+        )}
+
+        {/* A box of its own: in the flex column the card would stretch to the sidebar. */}
+        <div>
+          <AccountList
+            fileHash={fileHash}
+            accountCount={accountCount}
+            accountIndices={visibleIndices}
+            hasLoadedData={hasLoadedData}
+            listStatus={listStatus}
+            onRetry={retryEngines}
+            openList={listOfRows}
+            activeFilter={activeFilterOf(filters, t)}
+            searchActive={query.length > 0}
+            onClearFilters={resetAll}
+            emptySearch={
+              wholeFilePending || wholeFileMatches !== null
+                ? { listName, matches: wholeFileMatches, onShowAll: searchWholeFile }
+                : undefined
+            }
+            onAccountClick={trackClick}
+            onProfileOpen={handleListProfileOpen}
+            marksByUsername={cleanupEnabled ? cleanup.marks : undefined}
+            onUndoMark={cleanup.undoMark}
+            fadingUsernames={cleanup.fadingUsernames}
+            headerActions={headerActions}
+            dateZones={dateZones}
+          />
         </div>
-      ) : (
-        <ResultsColumnsSkeleton isSample={isSample} />
-      )}
+        <ResultsAskSwitch enabled={cleanupEnabled} cleanup={cleanup} />
+      </ResultsColumns>
 
       <ListSheet
         {...picker}

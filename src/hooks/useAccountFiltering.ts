@@ -45,6 +45,52 @@ export interface UseAccountFilteringOptions {
  */
 type WholeFile = { key: string; matches: number | null };
 
+/**
+ * The search box. Emptying it starts a new generation: text of an older one is over at once and
+ * cannot come back as the filter, whatever is typed before the debounce runs out.
+ */
+interface Search {
+  text: string;
+  generation: number;
+}
+
+function nextSearch(previous: Search, text: string): Search {
+  if (text === previous.text) return previous;
+  const emptied = text.trim() === '';
+  return { text, generation: emptied ? previous.generation + 1 : previous.generation };
+}
+
+/** `debouncedQuery` is the text that filters: typed text after 300 ms, an emptied search at once. */
+function useSearch() {
+  const [search, setSearch] = useState<Search>({ text: '', generation: 0 });
+  const setQuery = useCallback((text: string) => setSearch(s => nextSearch(s, text)), []);
+  const [debounced] = useDebounce(search, 300);
+  return {
+    query: search.text,
+    setQuery,
+    debouncedQuery: debounced.generation === search.generation ? debounced.text : '',
+  };
+}
+
+/**
+ * The answer to show. Everyone needs no engine, so it is the answer in the very render that asks
+ * for it: the rows and the key of the list before must not be read as ready until an effect
+ * drops them.
+ */
+function readAnswer(
+  showsAll: boolean,
+  currentKey: string,
+  indices: number[] | null,
+  result: { key: string; failed: boolean } | null
+) {
+  if (showsAll) return { filteredIndices: null, resultKey: currentKey, resultFailed: false };
+  return {
+    filteredIndices: indices,
+    resultKey: result?.key ?? null,
+    resultFailed: result?.failed ?? false,
+  };
+}
+
 /** What the stored answer says about the current search. */
 function readWholeFile({
   stored,
@@ -70,7 +116,7 @@ function readWholeFile({
 export function useAccountFiltering(options: UseAccountFilteringOptions) {
   const { fileHash, accountCount: totalCount, filters } = options;
 
-  const [query, setQuery] = useState('');
+  const { query, setQuery, debouncedQuery } = useSearch();
   // null = "show all" (no filters active, no search query) — avoids 8MB array for 1M accounts
   const [filteredIndices, setFilteredIndices] = useState<number[] | null>(null);
   const [isFiltering, setIsFiltering] = useState(false);
@@ -101,9 +147,6 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
 
   // Fallback filter engine for SSR/testing or when worker fails
   const filterEngineRef = useRef<IndexedDBFilterEngine | null>(null);
-
-  // Debounce search query
-  const [debouncedQuery] = useDebounce(query, 300);
 
   // Track previous filter array value to detect changes by content
   const prevFiltersArrayRef = useRef<string>('');
@@ -463,11 +506,9 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
   return {
     query,
     setQuery,
-    filteredIndices,
+    ...readAnswer(!applied && fileHash !== null, currentKey, filteredIndices, result),
     candidateCounts,
     candidateCountsFor,
-    resultKey: result?.key ?? null,
-    resultFailed: result?.failed ?? false,
     isFiltering,
     processingTime,
     totalCount,

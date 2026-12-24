@@ -47,7 +47,8 @@ export function ResultsHeading({
   }
 
   return (
-    <div aria-live="polite">
+    // No live region here: the one in `ResultsFrame` was there before this text.
+    <div>
       <h1 className="font-display text-[25px] leading-[1.25] font-extrabold tracking-[-0.03em] text-balance text-foreground lg:text-4xl lg:leading-[1.25] rtl:tracking-normal">
         {title}
       </h1>

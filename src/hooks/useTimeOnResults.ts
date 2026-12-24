@@ -237,10 +237,9 @@ export function useTimeOnResults(accountCount: number, isActive: boolean): UseTi
   //
   // Both effects above return early on `!isActive`, so a mount that never became
   // active registers NO cleanup at all — and `isActive` is `hasLoadedData`,
-  // which gates only the list body. The lists, the sheet triggers and the options
-  // are rendered and clickable while it is false. Tap one during the
-  // IndexedDB load, leave /results before it finishes, come back in the same
-  // page life: without this, visit 2 inherits visit 1's toggles under visit 1's
+  // which is false for a file with no accounts, while the lists are on screen
+  // and clickable. Tap one, leave /results, come back in the same page life:
+  // without this, visit 2 inherits visit 1's toggles under visit 1's
   // `filter_session_id`, with `arrived_with`/`arrived_from` overwritten by visit
   // 2 — one row describing two visits — and if the reader never returns, those
   // toggles are never emitted at all.

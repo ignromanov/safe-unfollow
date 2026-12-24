@@ -1816,6 +1816,35 @@ describe('AccountListSection', () => {
   });
 
   describe('loading states', () => {
+    it('announces the first heading as one change in a region that was there with the skeleton', async () => {
+      show(createMockReturnValue({ countsStatus: 'loading', filterCounts: {} }));
+      const { container, rerender } = renderWithRouter(<AccountListSection {...defaultProps} />);
+      const regions = () => container.querySelectorAll('[aria-live]');
+      expect(regions()).toHaveLength(1);
+      const region = regions()[0]!;
+      expect(region).toHaveAttribute('aria-live', 'polite');
+      // Atomic would re-read the whole heading on every keystroke of a search.
+      expect(region).not.toHaveAttribute('aria-atomic');
+      expect(region).toHaveTextContent(/^$/);
+
+      show(createMockReturnValue());
+      rerender(<AccountListSection {...defaultProps} />);
+
+      expect(regions()).toHaveLength(1);
+      expect(regions()[0]).toBe(region);
+      expect(region).toHaveTextContent(/^3 don’t follow you back$/);
+
+      // Later renders with the same answer change nothing in it, so nothing is said again.
+      const changes: MutationRecord[] = [];
+      const observer = new MutationObserver(records => changes.push(...records));
+      observer.observe(region, { childList: true, characterData: true, subtree: true });
+      show(createMockReturnValue({ filteredIndices: [0, 1, 2] }));
+      rerender(<AccountListSection {...defaultProps} />);
+      await act(async () => {});
+      observer.disconnect();
+      expect(changes).toEqual([]);
+    });
+
     it('should show boxes and no zeros before counts are read', () => {
       show(createMockReturnValue({ countsStatus: 'loading', filterCounts: {} }));
       const { container } = renderThemedRouted(<AccountListSection {...defaultProps} />);

@@ -1,15 +1,12 @@
 import { cn } from '@/lib/utils';
 import {
   LOADING_ROWS,
-  RESULTS_COLUMNS,
   RESULTS_FIELD_HEIGHT,
   RESULTS_PAGE,
-  RESULTS_RAIL,
   RESULTS_SEARCH,
-  RESULTS_SIDEBAR,
-  RESULTS_TOP,
 } from './results/layout-class';
 import { ACCOUNT_LISTS, MAIN_LISTS } from './results/list-visuals';
+import { ResultsFrame, type ResultsFrameProps } from './results/ResultsFrame';
 import { AccountListSkeleton } from './SkeletonLoader';
 import { Skeleton } from './ui/skeleton';
 
@@ -59,28 +56,22 @@ function SidebarSkeleton() {
   );
 }
 
-/** Everything under the notices: what the page shows until it is known which list is open. */
-export function ResultsColumnsSkeleton({ isSample = false }: { isSample?: boolean }) {
-  return (
-    <div data-testid="results-columns-skeleton" className={RESULTS_COLUMNS}>
-      <div className={RESULTS_SIDEBAR}>
-        <SidebarSkeleton />
+function skeletonSlots(isSample: boolean): ResultsFrameProps {
+  return {
+    testId: 'results-columns-skeleton',
+    sidebar: <SidebarSkeleton />,
+    rail: <RailSkeleton />,
+    // One heading line: 25px and 36px at 1.25
+    heading: <Skeleton className="h-[31px] w-64 lg:h-[45px] lg:w-96" />,
+    // The sample has nothing to clean up and nothing to export.
+    actions: !isSample && (
+      <div data-testid="actions-skeleton" className="grid grid-cols-2 gap-2 lg:flex">
+        <Skeleton className="h-11 rounded-2xl lg:w-32" />
+        <Skeleton className="h-11 rounded-2xl lg:w-28" />
       </div>
-      <div className="flex min-w-0 flex-col">
-        <div className={RESULTS_RAIL}>
-          <RailSkeleton />
-        </div>
-        <div className={RESULTS_TOP}>
-          {/* One heading line: 25px and 36px at 1.25 */}
-          <Skeleton className="h-[31px] w-64 lg:h-[45px] lg:w-96" />
-          {/* The sample has nothing to clean up and nothing to export. */}
-          {!isSample && (
-            <div data-testid="actions-skeleton" className="grid grid-cols-2 gap-2 lg:flex">
-              <Skeleton className="h-11 rounded-2xl lg:w-32" />
-              <Skeleton className="h-11 rounded-2xl lg:w-28" />
-            </div>
-          )}
-        </div>
+    ),
+    children: (
+      <>
         <div className={RESULTS_SEARCH}>
           <div className="flex items-center gap-2">
             <Skeleton className={cn('flex-grow rounded-2xl', RESULTS_FIELD_HEIGHT)} />
@@ -90,9 +81,21 @@ export function ResultsColumnsSkeleton({ isSample = false }: { isSample?: boolea
         <div>
           <AccountListSkeleton count={LOADING_ROWS} />
         </div>
-      </div>
-    </div>
-  );
+      </>
+    ),
+  };
+}
+
+/**
+ * Everything under the notices: the skeleton until it is known which list is open, then the page.
+ * One frame for both, so its live region outlives the swap.
+ */
+export function ResultsColumns({
+  ready,
+  isSample,
+  ...page
+}: ResultsFrameProps & { ready: boolean; isSample: boolean }) {
+  return <ResultsFrame {...(ready ? page : skeletonSlots(isSample))} />;
 }
 
 /**
@@ -118,7 +121,7 @@ export function ResultsSkeleton({ isSample = false }: { isSample?: boolean }) {
     <div role="status" aria-busy="true" data-testid="results-skeleton" className={RESULTS_PAGE}>
       {/* The sample's banner: three lines of text on a phone, one from `sm`. */}
       {isSample && <Skeleton className="mb-4 h-[108px] rounded-lg sm:h-[68px]" />}
-      <ResultsColumnsSkeleton isSample={isSample} />
+      <ResultsFrame {...skeletonSlots(isSample)} />
     </div>
   );
 }
