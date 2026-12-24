@@ -10,7 +10,7 @@ vi.mock('@/hooks/useAccountDataSource', () => ({
   useAccountDataSource: () => ({ getAccount: vi.fn() }),
 }));
 
-const offer = (matches: number, onShowAll = vi.fn()) => ({
+const offer = (matches: number | null, onShowAll = vi.fn()) => ({
   listName: 'Unfollowed by you',
   matches,
   onShowAll,
@@ -44,6 +44,27 @@ describe('AccountList: a search that misses the open list', () => {
     expect(onShowAll).toHaveBeenCalledTimes(1);
   });
 
+  it('lets a long label wrap on a narrow phone', () => {
+    render(list(offer(3)));
+
+    const button = screen.getByRole('button', { name: /in the whole file/ });
+    expect(button).toHaveClass(
+      'h-auto',
+      'sm:h-auto',
+      'min-h-11',
+      'max-w-full',
+      'whitespace-normal'
+    );
+    expect(button).not.toHaveClass('whitespace-nowrap', 'h-11', 'sm:h-10');
+  });
+
+  it('shows the title and no button while the file is still being searched', () => {
+    render(list(offer(null)));
+
+    expect(screen.getByText('No matches in Unfollowed by you')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
   it.each([
     ['the file has no match either', offer(0)],
     ['nothing is offered', undefined],
@@ -51,6 +72,7 @@ describe('AccountList: a search that misses the open list', () => {
     render(list(emptySearch));
 
     expect(screen.queryByRole('button', { name: /in the whole file/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button')).toBeInTheDocument();
     expect(
       screen.getByText('No accounts match the "Unfollowed by you" filter')
     ).toBeInTheDocument();

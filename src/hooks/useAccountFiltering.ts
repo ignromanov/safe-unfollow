@@ -38,6 +38,35 @@ export interface UseAccountFilteringOptions {
   filters: Set<BadgeKey>;
 }
 
+/**
+ * Matches in the whole file for a filtered search that found nothing, keyed by the file,
+ * selection and query it was asked for, so it is never read against another.
+ * `matches: null`: that query failed.
+ */
+type WholeFile = { key: string; matches: number | null };
+
+/** What the stored answer says about the current search. */
+function readWholeFile({
+  stored,
+  key,
+  typing,
+  emptyFilteredSearch,
+}: {
+  stored: WholeFile | null;
+  key: string;
+  /** `query` leads `debouncedQuery`: the count goes as soon as the reader types on. */
+  typing: boolean;
+  emptyFilteredSearch: boolean;
+}) {
+  const answer = !typing && stored?.key === key ? stored : null;
+
+  return {
+    matches: answer?.matches ?? null,
+    /** An empty filtered search whose whole-file answer is still to come. */
+    pending: emptyFilteredSearch && answer === null,
+  };
+}
+
 export function useAccountFiltering(options: UseAccountFilteringOptions) {
   const { fileHash, accountCount: totalCount, filters } = options;
 
@@ -53,9 +82,7 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
   // `setFilters` by a render and clears before the transition lands.
   const [result, setResult] = useState<{ key: string; failed: boolean } | null>(null);
 
-  // Matches in the whole file for a filtered search that found nothing, keyed by the file,
-  // selection and query it was asked for, so it is never read against another.
-  const [wholeFile, setWholeFile] = useState<{ key: string; matches: number } | null>(null);
+  const [wholeFileStored, setWholeFile] = useState<WholeFile | null>(null);
 
   // Convert filters Set to stable sorted array for comparison
   // We only recreate when size changes or content changes
@@ -283,14 +310,19 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
           // on the empty list. Asked only then, after the list has already
           // updated, so it costs the reader nothing.
           if (indices.length === 0 && activeFilters.length > 0) {
+            const answer = (matches: number | null) => {
+              if (abortController.signal.aborted) return;
+              setWholeFile({ key: `${fileHash}#${requestKey}`, matches });
+            };
             performFilter([])
               .then(all => {
                 report(all.length);
-                if (!abortController.signal.aborted) {
-                  setWholeFile({ key: `${fileHash}#${requestKey}`, matches: all.length });
-                }
+                answer(all.length);
               })
-              .catch(() => report());
+              .catch(() => {
+                report();
+                answer(null);
+              });
           } else {
             report();
           }
@@ -417,11 +449,16 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
     engineRetryLockRef.current = false;
   }, [listStatus]);
 
-  // `query` leads `debouncedQuery`: the count goes as soon as the reader types on.
-  const wholeFileMatches =
-    query === debouncedQuery && wholeFile?.key === `${fileHash}#${currentKey}`
-      ? wholeFile.matches
-      : null;
+  const wholeFile = readWholeFile({
+    stored: wholeFileStored,
+    key: `${fileHash}#${currentKey}`,
+    typing: query !== debouncedQuery,
+    emptyFilteredSearch:
+      filteredIndices?.length === 0 &&
+      filtersArray.length > 0 &&
+      query.trim() !== '' &&
+      debouncedQuery.trim() !== '',
+  });
 
   return {
     query,
@@ -437,6 +474,7 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
     hasLoadedData: totalCount > 0,
     listStatus,
     retryEngines,
-    wholeFileMatches,
+    wholeFileMatches: wholeFile.matches,
+    wholeFilePending: wholeFile.pending,
   };
 }

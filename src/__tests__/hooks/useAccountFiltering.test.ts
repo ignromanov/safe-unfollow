@@ -586,6 +586,72 @@ describe('useAccountFiltering', () => {
       unmount();
     });
 
+    it('is pending from the empty answer until the whole-file one, also while typing on', async () => {
+      let answer: (indices: number[]) => void = () => {};
+      mockEngine.filterToIndices.mockImplementation((_q: string, filters: BadgeKey[]) =>
+        filters.length > 0
+          ? Promise.resolve([])
+          : new Promise<number[]>(resolve => (answer = resolve))
+      );
+      vi.mocked(useDebounce).mockImplementation((value: any) => {
+        // Lags like the real one for anything typed after "alice".
+        return [value === 'alicex' ? 'alice' : value, vi.fn()] as any;
+      });
+      const { result, unmount } = open();
+      expect(result.current.wholeFilePending).toBe(false);
+
+      act(() => result.current.setQuery('alice'));
+      await waitFor(() => expect(result.current.filteredIndices).toEqual([]));
+      expect(result.current.wholeFilePending).toBe(true);
+
+      await act(async () => answer([1, 4, 7]));
+      expect(result.current.wholeFilePending).toBe(false);
+
+      act(() => result.current.setQuery('alicex'));
+      expect(result.current.wholeFilePending).toBe(true);
+      expect(result.current.wholeFileMatches).toBeNull();
+      unmount();
+    });
+
+    it.each<[string, () => Promise<number[]>, number | null]>([
+      ['finds nothing either', () => Promise.resolve([]), 0],
+      ['fails', () => Promise.reject(new Error('index gone')), null],
+    ])('is not pending once the whole-file query %s', async (_, wholeFileQuery, matches) => {
+      mockEngine.filterToIndices.mockImplementation((_q: string, filters: BadgeKey[]) =>
+        filters.length > 0 ? Promise.resolve([]) : wholeFileQuery()
+      );
+      const { result, unmount } = open();
+
+      act(() => result.current.setQuery('alice'));
+
+      await waitFor(() => expect(result.current.filteredIndices).toEqual([]));
+      await waitFor(() => expect(result.current.wholeFilePending).toBe(false));
+      expect(result.current.wholeFileMatches).toBe(matches);
+      unmount();
+    });
+
+    it('keeps the newer count when an older answer lands after it', async () => {
+      let answerFirst: (indices: number[]) => void = () => {};
+      let wholeFileCalls = 0;
+      mockEngine.filterToIndices.mockImplementation((_q: string, filters: BadgeKey[]) => {
+        if (filters.length > 0) return Promise.resolve([]);
+        wholeFileCalls += 1;
+        return wholeFileCalls === 1
+          ? new Promise<number[]>(resolve => (answerFirst = resolve))
+          : Promise.resolve([2, 5]);
+      });
+      const { result, rerender, unmount } = open();
+      act(() => result.current.setQuery('alice'));
+      await waitFor(() => expect(wholeFileCalls).toBe(1));
+
+      rerender({ fileHash: mockFileMetadata.fileHash, filters: new Set<BadgeKey>(['mutuals']) });
+      await waitFor(() => expect(result.current.wholeFileMatches).toBe(2));
+      await act(async () => answerFirst([1, 4, 7]));
+
+      expect(result.current.wholeFileMatches).toBe(2);
+      unmount();
+    });
+
     it.each<[string, (hook: ReturnType<typeof open>) => void]>([
       ['query', hook => act(() => hook.result.current.setQuery('bob'))],
       [

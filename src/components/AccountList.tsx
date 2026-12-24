@@ -55,8 +55,11 @@ export interface AccountListProps {
   searchActive?: boolean;
   /** Callback to clear all filters */
   onClearFilters?: () => void;
-  /** A search that found nothing in the open list: what the rest of the file has to offer. */
-  emptySearch?: { listName: string; matches: number; onShowAll: () => void };
+  /**
+   * A search that found nothing in the open list: what the rest of the file has to offer.
+   * `matches: null` while that is still being counted.
+   */
+  emptySearch?: { listName: string; matches: number | null; onShowAll: () => void };
   /** V7: Callback to track account click with badges for aggregation */
   onAccountClick?: (badges: string[]) => void;
   /** Callback when a user opens an Instagram profile from the list (arms return-triage) */
@@ -71,6 +74,85 @@ export interface AccountListProps {
   headerActions?: ReactNode;
   /** The file's date zones; null when dates cannot be shown. Read by the row renderer. */
   dateZones: DateZones | null;
+}
+
+/** The card when nothing matches: what emptied the list, and the one way on. */
+function EmptyList({
+  activeFilter,
+  searchActive,
+  onClearFilters,
+  emptySearch,
+  headerActions,
+}: Pick<
+  AccountListProps,
+  'activeFilter' | 'searchActive' | 'onClearFilters' | 'emptySearch' | 'headerActions'
+>) {
+  const { t } = useTranslation('results');
+  // No button until the count is in: the reset button would sit where the offer lands and
+  // does something else.
+  const search = emptySearch && emptySearch.matches !== 0 ? emptySearch : null;
+  const offered = search?.matches ?? null;
+
+  return (
+    <div className={LIST_CARD}>
+      {/* Marked rows can be the whole filter: the toggle that shows them must outlive the empty state. */}
+      {headerActions && (
+        <div className="flex items-center justify-end gap-3 border-b border-border bg-muted/50 px-5 py-3 empty:hidden md:px-8">
+          {headerActions}
+        </div>
+      )}
+      {/* No h-full here: the card above is capped, not sized, so its height is
+          auto and a percentage height has nothing to resolve against. It used
+          to resolve against h-[85dvh] and stretch this box to centre the
+          message in a tall panel; the cap left the class inert. */}
+      <div className="flex flex-col items-center justify-center py-24 text-center px-12">
+        <Ghost size={64} className="mb-8 opacity-10" aria-hidden="true" />
+        {/*
+          Names the filter and claims nothing else. There is no sentence here
+          about what the export contains, because no value in scope can carry
+          one: `getBadgeStats` seeds every badge with `count: 0` and writes
+          them unconditionally (`indexeddb-service.ts:194-254`), so 0 means
+          "the file was absent" and "the file was there and you have none"
+          indistinguishably. Same shape as GH#21 one level down, where
+          `itemCount: 0` cannot separate "empty" from "unreadable".
+        */}
+        <p className="text-xl md:text-2xl font-display font-bold text-muted-foreground">
+          {search
+            ? t('empty.searchTitle', { list: search.listName })
+            : activeFilter
+              ? t('empty.filteredTitle', { filterName: activeFilter.label })
+              : t('empty.noUsers')}
+        </p>
+        {search && offered !== null && (
+          <Button
+            variant="outline"
+            // The label runs to two lines on a phone in several languages.
+            className="mt-4 h-auto min-h-11 max-w-full whitespace-normal py-2 text-center sm:h-auto"
+            onClick={search.onShowAll}
+          >
+            {t('empty.showAllMatches', { count: offered })}
+          </Button>
+        )}
+        {!search && onClearFilters && (
+          <button
+            type="button"
+            onClick={onClearFilters}
+            className="mt-4 inline-flex min-h-11 items-center justify-center px-4 text-primary-strong font-semibold text-sm hover:underline cursor-pointer"
+          >
+            {/*
+              The specific label only when it is a true description of the tap.
+              This button clears the search box as well as the filters, so
+              "Remove <filter> filter" is a promise it does not keep whenever a
+              query is active.
+            */}
+            {activeFilter && !searchActive
+              ? t('filters.removeOne', { label: activeFilter.label })
+              : t('empty.resetFilters')}
+          </button>
+        )}
+      </div>
+    </div>
+  );
 }
 
 export const AccountList = memo(function AccountList({
@@ -192,62 +274,14 @@ export const AccountList = memo(function AccountList({
   }
 
   if (displayCount === 0) {
-    const offer = emptySearch?.matches ? emptySearch : null;
-
     return (
-      <div className={LIST_CARD}>
-        {/* Marked rows can be the whole filter: the toggle that shows them must outlive the empty state. */}
-        {headerActions && (
-          <div className="flex items-center justify-end gap-3 border-b border-border bg-muted/50 px-5 py-3 empty:hidden md:px-8">
-            {headerActions}
-          </div>
-        )}
-        {/* No h-full here: the card above is capped, not sized, so its height is
-            auto and a percentage height has nothing to resolve against. It used
-            to resolve against h-[85dvh] and stretch this box to centre the
-            message in a tall panel; the cap left the class inert. */}
-        <div className="flex flex-col items-center justify-center py-24 text-center px-12">
-          <Ghost size={64} className="mb-8 opacity-10" aria-hidden="true" />
-          {/*
-            Names the filter and claims nothing else. There is no sentence here
-            about what the export contains, because no value in scope can carry
-            one: `getBadgeStats` seeds every badge with `count: 0` and writes
-            them unconditionally (`indexeddb-service.ts:194-254`), so 0 means
-            "the file was absent" and "the file was there and you have none"
-            indistinguishably. Same shape as GH#21 one level down, where
-            `itemCount: 0` cannot separate "empty" from "unreadable".
-          */}
-          <p className="text-xl md:text-2xl font-display font-bold text-muted-foreground">
-            {offer
-              ? t('empty.searchTitle', { list: offer.listName })
-              : activeFilter
-                ? t('empty.filteredTitle', { filterName: activeFilter.label })
-                : t('empty.noUsers')}
-          </p>
-          {offer && (
-            <Button variant="outline" className="mt-4 min-h-11" onClick={offer.onShowAll}>
-              {t('empty.showAllMatches', { count: offer.matches })}
-            </Button>
-          )}
-          {!offer && onClearFilters && (
-            <button
-              type="button"
-              onClick={onClearFilters}
-              className="mt-4 inline-flex min-h-11 items-center justify-center px-4 text-primary-strong font-semibold text-sm hover:underline cursor-pointer"
-            >
-              {/*
-                The specific label only when it is a true description of the tap.
-                This button clears the search box as well as the filters, so
-                "Remove <filter> filter" is a promise it does not keep whenever a
-                query is active.
-              */}
-              {activeFilter && !searchActive
-                ? t('filters.removeOne', { label: activeFilter.label })
-                : t('empty.resetFilters')}
-            </button>
-          )}
-        </div>
-      </div>
+      <EmptyList
+        activeFilter={activeFilter}
+        searchActive={searchActive}
+        onClearFilters={onClearFilters}
+        emptySearch={emptySearch}
+        headerActions={headerActions}
+      />
     );
   }
 
