@@ -11,14 +11,11 @@ import { useEdition } from '@/hooks/useEdition';
 import { useProExport } from '@/hooks/useProExport';
 import { registerExportOpener } from '@/lib/export/export-opener';
 import {
-  type ExportResume,
   forgetExportModal,
-  hasExportResume,
   rememberExportModal,
   takeExportResume,
 } from '@/lib/export/export-resume';
 import { freeSampleLimit } from '@/lib/export/free-tier';
-import { cameFromCheckout } from '@/lib/export/unlock';
 import { isStaleChunkReloadPending } from '@/lib/stale-chunk-recovery';
 import { cn } from '@/lib/utils';
 import { onProSheetFailed, openProSheet } from '@/lib/pro/pro-sheet-opener';
@@ -90,10 +87,8 @@ export function ResultsExportControls({
   const isUnlocked = pro.isUnlocked || edition === 'local';
   const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
   const [hasError, setHasError] = useState(false);
-  // "Export everyone" holds for one opening of the dialog, a reload inside it included.
+  // "Export everyone" holds for one opening of the dialog only.
   const [wholeFile, setWholeFile] = useState(false);
-  // A Pro sheet to put back once the dialog it lay over is up again.
-  const resumedSheetRef = useRef<Extract<ExportResume, { modal: 'pro' }> | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   // Above the early return by necessity: hooks placed after it would change in
@@ -122,33 +117,15 @@ export function ResultsExportControls({
   useEffect(() => {
     if (!isEnabled) return;
     const resume = takeExportResume(fileHash);
-    if (!resume) return;
-    if (resume.wholeFile) setWholeFile(true);
-    if (resume.modal === 'pro') {
+    if (resume?.modal === 'pro') {
       // Written again, because take consumed it: if the sheet's own chunk fails
       // on this page too, the next reload still knows what was asked for.
       rememberExportModal(resume);
-      if (!resume.wholeFile) return openProSheet('export', resume.rowCount);
-      resumedSheetRef.current = resume;
-      setIsExportDialogOpen(true);
-    } else if (!cameFromCheckout()) {
-      // After checkout the key dialog is opening; its "Choose a format" opens this one.
+      openProSheet('export', resume.rowCount);
+    } else if (resume?.modal === 'format') {
       setIsExportDialogOpen(true);
     }
   }, [isEnabled, fileHash]);
-
-  // Checkout leaves the page after the sheet has spent its note, so the choice is noted on
-  // the way out. A note still there is a modal not drawn yet, and it carries the choice.
-  useEffect(() => {
-    if (!wholeFile || !isExportDialogOpen) return;
-    const note = (): void => {
-      if (!hasExportResume()) {
-        rememberExportModal({ modal: 'format', fileHash, wholeFile: true });
-      }
-    };
-    window.addEventListener('pagehide', note);
-    return () => window.removeEventListener('pagehide', note);
-  }, [wholeFile, isExportDialogOpen, fileHash]);
 
   // The Pro sheet lives in Layout's mount now, outside this file's boundary: a sheet
   // whose chunk failed reports back, and lands on the same error line under the button.
@@ -186,38 +163,14 @@ export function ResultsExportControls({
 
   const handleOpenChange = (open: boolean): void => {
     setIsExportDialogOpen(open);
-    if (open) return;
-    setWholeFile(false);
-    // A page restored by Back may still hold the note written when it was left.
-    if (wholeFile) forgetExportModal();
+    if (!open) setWholeFile(false);
   };
 
   const handleDownloadClick = (): void => {
     if (blocked) return;
     analytics.exportClick(isUnlocked);
-    setWholeFile(false);
     rememberExportModal({ modal: 'format', fileHash });
     setIsExportDialogOpen(true);
-  };
-
-  const rememberProSheet = (): void => {
-    rememberExportModal({
-      modal: 'pro',
-      fileHash,
-      rowCount,
-      ...(wholeFile && { wholeFile }),
-    });
-  };
-
-  // The dialog has mounted, so its note is spent; a resumed sheet is asked for only now,
-  // which lands it on top.
-  const handleDialogMounted = (): void => {
-    forgetExportModal();
-    const sheet = resumedSheetRef.current;
-    if (sheet === null) return;
-    resumedSheetRef.current = null;
-    rememberExportModal(sheet);
-    openProSheet('export', sheet.rowCount);
   };
 
   // "Full file — with Pro". The format the reader chose is counted by the dialog
@@ -227,7 +180,7 @@ export function ResultsExportControls({
   const handleUpgrade = (): void => {
     // The sheet counts its own view when it draws (ProSheet), so a chunk that fails
     // to load counts none and the resumed one counts once.
-    rememberProSheet();
+    rememberExportModal({ modal: 'pro', fileHash, rowCount });
     openProSheet('export', rowCount);
   };
 
@@ -235,7 +188,7 @@ export function ResultsExportControls({
   // (v1.8 design §5.2). A chunk-failure reload resumes it as a plain export opening:
   // the resume note stores no `afterSave`, so that one view goes unmarked.
   const handleUpgradeFromReceipt = (): void => {
-    rememberProSheet();
+    rememberExportModal({ modal: 'pro', fileHash, rowCount });
     openProSheetFromReceipt(rowCount);
   };
 
@@ -314,7 +267,7 @@ export function ResultsExportControls({
                 onUpgrade={handleUpgrade}
                 onUpgradeFromReceipt={handleUpgradeFromReceipt}
               />
-              <OnDialogMounted run={handleDialogMounted} />
+              <ForgetExportResume />
             </>
           ) : null}
         </Suspense>
@@ -324,14 +277,13 @@ export function ResultsExportControls({
 }
 
 /**
- * Runs once the modal has mounted. It sits inside the Suspense boundary beside the lazy
- * modal, so its effect runs only when that chunk resolved and the modal committed — which is
- * when the remembered modal can be erased, so an ordinary reload reopens nothing.
+ * Erases the remembered modal once it has mounted. It sits inside the Suspense boundary
+ * beside the lazy modal, so its effect runs only when that chunk resolved and the modal
+ * committed — a normal open leaves nothing behind for an ordinary reload to reopen.
  */
-function OnDialogMounted({ run }: { run: () => void }): null {
-  const runRef = useRef(run);
+function ForgetExportResume(): null {
   useEffect(() => {
-    runRef.current();
+    forgetExportModal();
   }, []);
   return null;
 }

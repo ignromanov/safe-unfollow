@@ -364,13 +364,6 @@ function readPendingLicenseKey(): string | null {
   }
 }
 
-let isCheckoutReturn = false;
-
-/** Whether this page load is a checkout return, whose key dialog opens by itself. */
-export function cameFromCheckout(): boolean {
-  return isCheckoutReturn;
-}
-
 /** Ends the reload-surviving copy of a checkout key: activation settled, or none is needed. */
 export function clearPendingLicenseKey(): void {
   try {
@@ -440,7 +433,6 @@ export function consumeLicenseParam(): string | null {
   hasReadPendingKey = true;
 
   if (rawKey === null) return null;
-  isCheckoutReturn = true;
 
   // Dodo comma-joins keys when one purchase grants several. We grant one, so
   // anything past the first comma is a misconfiguration — better to activate

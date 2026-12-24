@@ -18,19 +18,13 @@ vi.mock('@/lib/pro/pro-sheet-opener', () => ({
   openProSheet: vi.fn(),
   onProSheetFailed: vi.fn(() => () => {}),
 }));
-vi.mock('@/lib/export/unlock', async importOriginal => ({
-  ...(await importOriginal<typeof import('@/lib/export/unlock')>()),
-  cameFromCheckout: vi.fn(() => false),
-}));
 
 import { ResultsExportControls } from '@/components/export/ResultsExportControls';
 import { useListName } from '@/components/results/use-list-entry';
 import type { BadgeKey } from '@/core/types';
 import { useProExport } from '@/hooks/useProExport';
 import { openExportDialog } from '@/lib/export/export-opener';
-import { rememberExportModal } from '@/lib/export/export-resume';
 import { FREE_EXPORT_ROWS } from '@/lib/export/free-tier';
-import { cameFromCheckout } from '@/lib/export/unlock';
 import { openProSheet } from '@/lib/pro/pro-sheet-opener';
 
 const d = resultsEN.export.dialog;
@@ -64,8 +58,6 @@ async function openDialog(user: ReturnType<typeof userEvent.setup>) {
 const everyone = () => screen.queryByRole('button', { name: d.everyone });
 const wholeFileLine = 'Everyone in this file, 1,180 accounts';
 const openListLine = 'Not following back, 150 accounts';
-const note = () => JSON.parse(sessionStorage.getItem('export-resume') ?? 'null') as unknown;
-const leavePage = () => act(() => void window.dispatchEvent(new Event('pagehide')));
 
 beforeAll(initRealI18n);
 
@@ -75,7 +67,6 @@ describe('ResultsExportControls: which list is exported', () => {
     sessionStorage.clear();
     buildExport.mockResolvedValue(new Blob(['x']));
     setUnlocked(false);
-    vi.mocked(cameFromCheckout).mockReturnValue(false);
   });
 
   it.each([
@@ -137,6 +128,18 @@ describe('ResultsExportControls: which list is exported', () => {
     expect(screen.getByText(wholeFileLine)).toHaveFocus();
   });
 
+  it('opens on the open list after a close, whoever asks for the dialog', async () => {
+    const user = userEvent.setup();
+    render(<ResultsExportControls {...props} />);
+    await openDialog(user);
+    await user.click(everyone()!);
+    await user.keyboard('{Escape}');
+
+    act(() => openExportDialog());
+
+    expect(await screen.findByText(openListLine)).toBeInTheDocument();
+  });
+
   it('quotes the whole file to the Pro sheet after the switch', async () => {
     const user = userEvent.setup();
     render(<ResultsExportControls {...props} />);
@@ -146,7 +149,6 @@ describe('ResultsExportControls: which list is exported', () => {
     await user.click(screen.getByRole('button', { name: d.upgrade }));
 
     expect(openProSheet).toHaveBeenCalledWith('export', 1180);
-    expect(note()).toEqual({ modal: 'pro', fileHash: 'hash1', rowCount: 1180, wholeFile: true });
   });
 
   it('exports with no indices and no filters in Pro', async () => {
@@ -214,125 +216,6 @@ describe('ResultsExportControls: which list is exported', () => {
 
     expect(screen.getByText('Everyone in this file, 1,180 accounts')).toBeInTheDocument();
     expect(everyone()).not.toBeInTheDocument();
-  });
-});
-
-// Checkout and a stale chunk both leave the page; the choice travels in the resume note.
-describe('ResultsExportControls: the whole-file choice across a reload', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    sessionStorage.clear();
-    setUnlocked(false);
-    vi.mocked(cameFromCheckout).mockReturnValue(false);
-  });
-
-  it('notes the choice when the page is left with the dialog on the whole file', async () => {
-    const user = userEvent.setup();
-    render(<ResultsExportControls {...props} />);
-    await openDialog(user);
-    await leavePage();
-    expect(note()).toBeNull();
-
-    await user.click(everyone()!);
-    await leavePage();
-
-    expect(note()).toEqual({ modal: 'format', fileHash: 'hash1', wholeFile: true });
-  });
-
-  it('leaves a Pro note that has not been drawn yet', async () => {
-    const user = userEvent.setup();
-    render(<ResultsExportControls {...props} />);
-    await openDialog(user);
-    await user.click(everyone()!);
-    await user.click(screen.getByRole('button', { name: d.upgrade }));
-
-    await leavePage();
-
-    expect(note()).toMatchObject({ modal: 'pro', wholeFile: true });
-  });
-
-  it('drops the choice and its note on a plain close', async () => {
-    const user = userEvent.setup();
-    render(<ResultsExportControls {...props} />);
-    await openDialog(user);
-    await user.click(everyone()!);
-    await leavePage();
-
-    await user.keyboard('{Escape}');
-    await leavePage();
-
-    expect(note()).toBeNull();
-    await openDialog(user);
-    expect(screen.getByText(openListLine)).toBeInTheDocument();
-  });
-
-  it('opens on the open list after a close, whoever asks for the dialog', async () => {
-    const user = userEvent.setup();
-    render(<ResultsExportControls {...props} />);
-    await openDialog(user);
-    await user.click(everyone()!);
-    await user.keyboard('{Escape}');
-
-    act(() => openExportDialog());
-
-    expect(await screen.findByText(openListLine)).toBeInTheDocument();
-  });
-
-  it('reopens the dialog on the whole file', async () => {
-    rememberExportModal({ modal: 'format', fileHash: 'hash1', wholeFile: true });
-
-    render(<ResultsExportControls {...props} />);
-
-    expect(await screen.findByText(wholeFileLine)).toBeInTheDocument();
-    expect(openProSheet).not.toHaveBeenCalled();
-  });
-
-  it('reopens on the open list from a note without the choice', async () => {
-    rememberExportModal({ modal: 'format', fileHash: 'hash1' });
-
-    render(<ResultsExportControls {...props} />);
-
-    expect(await screen.findByText(openListLine)).toBeInTheDocument();
-  });
-
-  it('puts the Pro sheet back over a dialog on the whole file', async () => {
-    rememberExportModal({ modal: 'pro', fileHash: 'hash1', rowCount: 1180, wholeFile: true });
-    let dialogWasUp = false;
-    vi.mocked(openProSheet).mockImplementationOnce(() => {
-      dialogWasUp = screen.queryByText(wholeFileLine) !== null;
-    });
-
-    render(<ResultsExportControls {...props} />);
-
-    await waitFor(() => expect(openProSheet).toHaveBeenCalledWith('export', 1180));
-    // Asked for once the dialog is up, so it lands on top of it.
-    expect(dialogWasUp).toBe(true);
-    // Still noted: the sheet's own chunk may fail again.
-    expect(note()).toMatchObject({ modal: 'pro', wholeFile: true });
-  });
-
-  it('does not stack over the key dialog after checkout, then opens on the whole file', async () => {
-    vi.mocked(cameFromCheckout).mockReturnValue(true);
-    rememberExportModal({ modal: 'format', fileHash: 'hash1', wholeFile: true });
-
-    render(<ResultsExportControls {...props} />);
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-
-    // "Choose a format" on the key dialog.
-    act(() => openExportDialog());
-
-    expect(await screen.findByText(wholeFileLine)).toBeInTheDocument();
-  });
-
-  it('starts from the open list on a new press of Export after checkout', async () => {
-    vi.mocked(cameFromCheckout).mockReturnValue(true);
-    rememberExportModal({ modal: 'format', fileHash: 'hash1', wholeFile: true });
-    const user = userEvent.setup();
-    render(<ResultsExportControls {...props} />);
-
-    await openDialog(user);
-
-    expect(screen.getByText(openListLine)).toBeInTheDocument();
   });
 });
 

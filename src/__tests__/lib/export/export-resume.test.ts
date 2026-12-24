@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   forgetExportModal,
-  hasExportResume,
   rememberExportModal,
   takeExportResume,
 } from '@/lib/export/export-resume';
@@ -29,23 +28,6 @@ describe('export resume', () => {
     rememberExportModal({ modal: 'format', fileHash: 'h1' });
 
     expect(takeExportResume('h1')).toEqual({ modal: 'format', fileHash: 'h1' });
-  });
-
-  it('keeps the whole-file choice, and only as the flag it is', () => {
-    rememberExportModal({ modal: 'format', fileHash: 'h1', wholeFile: true });
-    expect(takeExportResume('h1')).toEqual({ modal: 'format', fileHash: 'h1', wholeFile: true });
-
-    sessionStorage.setItem(
-      'export-resume',
-      JSON.stringify({ modal: 'pro', fileHash: 'h1', rowCount: 5, wholeFile: 'yes' })
-    );
-    expect(takeExportResume('h1')).toEqual({ modal: 'pro', fileHash: 'h1', rowCount: 5 });
-  });
-
-  it('says whether a modal is still waiting to be drawn', () => {
-    expect(hasExportResume()).toBe(false);
-    rememberExportModal({ modal: 'format', fileHash: 'h1' });
-    expect(hasExportResume()).toBe(true);
   });
 
   it('leaves nothing to resume once the modal has mounted', () => {

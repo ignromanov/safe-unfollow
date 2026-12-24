@@ -18,28 +18,15 @@ const STORE_KEY = 'export-resume';
  * asked for from it. Nothing is built before a format is chosen, so neither carries a file:
  * `rowCount` is there because the reloaded page's filter may not have answered yet, and
  * `paywall_view` must still count the list the reader was looking at.
- *
- * `wholeFile`: the reader switched the dialog to "Export everyone", so the reopened one holds
- * the whole file too.
  */
-export type ExportResume = { fileHash: string; wholeFile?: true } & (
-  { modal: 'format' } | { modal: 'pro'; rowCount: number }
-);
+export type ExportResume =
+  { modal: 'format'; fileHash: string } | { modal: 'pro'; fileHash: string; rowCount: number };
 
 export function rememberExportModal(resume: ExportResume): void {
   try {
     sessionStorage.setItem(STORE_KEY, JSON.stringify(resume));
   } catch {
     // Storage refused: the reload still happens, the reader just clicks again.
-  }
-}
-
-/** Whether a modal asked for has not been drawn yet. */
-export function hasExportResume(): boolean {
-  try {
-    return sessionStorage.getItem(STORE_KEY) !== null;
-  } catch {
-    return false;
   }
 }
 
@@ -59,12 +46,10 @@ function parse(raw: string): ExportResume | null {
     return null;
   }
   if (typeof value !== 'object' || value === null) return null;
-  const { modal, fileHash, rowCount, wholeFile } = value as Record<string, unknown>;
+  const { modal, fileHash, rowCount } = value as Record<string, unknown>;
   if (typeof fileHash !== 'string') return null;
-  const base: { fileHash: string; wholeFile?: true } = { fileHash };
-  if (wholeFile === true) base.wholeFile = true;
-  if (modal === 'format') return { modal, ...base };
-  if (modal === 'pro' && typeof rowCount === 'number') return { modal, rowCount, ...base };
+  if (modal === 'format') return { modal, fileHash };
+  if (modal === 'pro' && typeof rowCount === 'number') return { modal, fileHash, rowCount };
   // Includes the shapes written before v1.8 · 11 ('export', 'paywall'), read once after a
   // deploy-time reload: reopening nothing costs one click; guessing could open the wrong modal.
   return null;
