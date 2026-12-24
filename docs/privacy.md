@@ -8,8 +8,7 @@ last_updated: 2026-12-22
 
 **The full, current policy lives at [safeunfollow.app/privacy](https://safeunfollow.app/privacy).**
 That page is the only one we maintain, and it is the one to read before deciding whether to
-trust this tool. This page exists so the documentation has a Privacy entry; it deliberately
-does not restate the policy, because a second copy is a second thing to keep true.
+trust this tool. It is not restated here, because a second copy is a second thing to keep true.
 
 ## The short version
 
@@ -27,7 +26,7 @@ handful of third parties, and the canonical policy names what each one receives:
 | Umami | page views, product events, and your export's size: the file, the accounts in it and in each list. No usernames, never the export itself. Runs on our own server; location is stored as country only, records are kept 25 months | every page, this documentation included |
 | OVHcloud (Canada) | the disk our analytics server runs on — the Umami database lives there | every page |
 | Google Analytics 4 | page views, referral source, coarse location and `_ga` cookies (consent-gated in EEA/UK/CH; Google Signals off; cleared by "Don't Track Me"). Never receives anything from your export | every page; none with Pro |
-| Google AdSense | ad requests and advertising cookies, subject to your consent choice | the units we place are on `/`, `/upload` and `/results`; Google's own automatic placements can appear on any screen once its script has started; none with Pro |
+| Google AdSense | ad requests and advertising cookies, subject to your consent choice | the units we place are on `/` and `/upload`; on `/results` we only start Google's script; Google's own automatic placements can appear on any screen once its script has started; none with Pro |
 | Google (Funding Choices) | your consent choice; on desktop, whether an ad blocker is stopping the ads | every page but `/sample`, not with Pro; the check needs consent in the EEA, UK and Switzerland |
 | Dodo Payments | your email if you buy Pro; your licence key and activation id on activation and checks; on the checkout link, your device class, language and country. Its reply names the buyer; we keep none | Pro only |
 | Tally | the feedback you type, plus your language, the page you sent it from and the site version — and only if you open the form | `/results`, on click |

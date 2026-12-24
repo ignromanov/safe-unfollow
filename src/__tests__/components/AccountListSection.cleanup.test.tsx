@@ -136,6 +136,36 @@ describe('AccountListSection cleanup queue integration', () => {
     indexedDBService.clearCaches();
   });
 
+  it('starts the Auto ads script once real rows are on screen, and not for an empty list', async () => {
+    vi.stubEnv('VITE_ADSENSE_CLIENT', 'ca-pub-test');
+    vi.stubEnv('VITE_AD_PLACEHOLDERS', '');
+    const script = () => document.getElementById('adsbygoogle-js');
+    const section = (fileHash: string, accountCount: number) => (
+      <MemoryRouter initialEntries={['/results']}>
+        <AccountListSection fileHash={fileHash} accountCount={accountCount} filename="d.zip" />
+      </MemoryRouter>
+    );
+    try {
+      await seedTracked('ads-empty-hash', []);
+      const empty = render(section('ads-empty-hash', 0));
+      await screen.findByRole('heading', { name: '0 accounts in this file' }, { timeout: 5000 });
+      expect(script()).toBeNull();
+      empty.unmount();
+
+      await seedTracked('ads-rows-hash', [
+        { username: 'one_unfollower', badges: { following: true, notFollowingBack: true } },
+      ]);
+      render(section('ads-rows-hash', 1));
+      expect(script()).toBeNull();
+      await screen.findByText('@one_unfollower', undefined, { timeout: 5000 });
+
+      await waitFor(() => expect(script()).not.toBeNull());
+    } finally {
+      vi.unstubAllEnvs();
+      script()?.remove();
+    }
+  });
+
   it('offers the queue page above the list, asks after a list profile, fades the marked row out, and shows it again from the list header', async () => {
     const user = userEvent.setup();
     const fileHash = 'cleanup-e2e-hash';

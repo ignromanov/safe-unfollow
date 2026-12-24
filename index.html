@@ -11,8 +11,8 @@
          preconnect: this head is shared by all 88 prerendered pages, but the
          widget script loads on /results and /sample alone — a preconnect would
          open a TCP+TLS socket on every other page that goes unused and gets
-         closed. Google's ad origin gets no hint at all: AdSlot requests a fill
-         only once the reader scrolls near it, long after the critical path. -->
+         closed. Google's ad origin gets no hint at all: the ad script is asked for
+         near a unit or once the results list is shown, long after the critical path. -->
 
     <!-- Font preload: the two latin subsets, and ONLY those, ride the critical path.
          Vite rewrites these node_modules paths to the same hashed /assets/ URLs the

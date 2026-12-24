@@ -5,8 +5,6 @@ import { StaleDatesHint } from './StaleDatesHint';
 import { AccountList } from './AccountList';
 import { FeedbackPrompt } from './FeedbackPrompt';
 import { PrefixedLink } from './PrefixedLink';
-import { AdSlot } from './ads/AdSlot';
-import { RemoveAdsLink } from '@/components/pro/RemoveAdsLink';
 import { cleanupEntryOf } from './results/cleanup-entry';
 import { CombinedFilters } from './results/CombinedFilters';
 import { CountsFailed } from './results/CountsFailed';
@@ -34,6 +32,7 @@ import type { BadgeKey, BadgeMap } from '@/core/types';
 import { BADGE_ORDER } from '@/core/badges';
 import { RESCUE_PLAN_BANNER_ENABLED } from '@/config/feature-flags';
 import { useAccountFiltering } from '@/hooks/useAccountFiltering';
+import { useAutoAds } from '@/hooks/useAutoAds';
 import { useCleanupQueue } from '@/hooks/useCleanupQueue';
 import { useUploadCaveats } from '@/hooks/useUploadCaveats';
 import type { UploadCaveatsState } from '@/hooks/useUploadCaveats';
@@ -49,7 +48,7 @@ import { claimProIntro } from '@/lib/pro/pro-intro';
 import { openListOf } from '@/lib/results/open-list';
 import { recordEmptyResult, resultKeyOf } from '@/lib/stats/filter-session';
 import { cn } from '@/lib/utils';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -422,6 +421,10 @@ export function AccountListSection({
     if (claimProIntro()) setProIntro(true);
   }, []);
 
+  // Google's Auto ads start only beside a list the reader can see, and never for the sample.
+  const [rowsShown, markRowsShown] = useReducer(() => true, false);
+  useAutoAds(rowsShown && !isSample);
+
   const openList = openListOf(filters);
   const listOfRows = useListOfRows(openList, settled);
   const counts = countsStatus === 'ready' ? filterCounts : null;
@@ -530,21 +533,6 @@ export function AccountListSection({
           t={t}
         />
 
-        {/* Margins on both sides: an ad butted against controls or rows invites accidental
-            clicks. In the single column its place is its place in the DOM, which is also the
-            order a screen reader announces; `lg:order-first` is the one exception. */}
-        {!isSample && (
-          // No unit, no margins: `empty:hidden`, and data-pro-hide for a Pro owner. Remove ads
-          // sits inside the slot, under the unit.
-          <div data-pro-hide="" className="my-4 empty:hidden lg:order-first lg:mt-0">
-            <AdSlot
-              name="results"
-              slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS}
-              footer={<RemoveAdsLink slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS} />}
-            />
-          </div>
-        )}
-
         {/* A box of its own: in the flex column the card would stretch to the sidebar. */}
         <div>
           <AccountList
@@ -570,6 +558,7 @@ export function AccountListSection({
             fadingUsernames={cleanup.fadingUsernames}
             headerActions={headerActions}
             dateZones={dateZones}
+            onRowsShown={markRowsShown}
           />
         </div>
         <ResultsAskSwitch enabled={cleanupEnabled} cleanup={cleanup} />

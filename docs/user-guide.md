@@ -72,9 +72,9 @@ SafeUnfollow is a privacy-focused tool that analyzes your Instagram data export 
 ## Advanced features
 
 ### Filtering
-- **Single filter**: Click any badge to see only those accounts
-- **Multiple filters**: Click more badges to add them, click one again to remove it
-- **Reset**: Click to clear all selected filters
+- **One list**: Choose a list, such as "Not following back", to see only those accounts
+- **Multiple filters**: Press "Combine filters" and pick several badges; press a badge again to remove it
+- **Everyone again**: Choose "Everyone in this file"
 
 ### Search
 - **Real-time search**: Results update as you type

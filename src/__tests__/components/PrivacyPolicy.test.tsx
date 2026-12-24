@@ -137,7 +137,7 @@ describe('PrivacyPolicy Component', () => {
     });
 
     // The one absolute left in §5.4, and it is narrower than it reads: nothing
-    // starts the ad script on /sample (AdSlot is the sole injector and refuses
+    // starts the ad script on /sample (lib/ads/loader.ts is the only injector and refuses
     // there), but nothing unloads it either, so a reader arriving from
     // /results in the same visit carries a live script onto that page. The
     // sentence must survive a reader who checks it by pressing Back.
@@ -367,6 +367,19 @@ describe('PrivacyPolicy Component', () => {
         pageText(),
         `${declared} <AdSlot> elements ship; §5.4 must say how many of the ad units are ours`
       ).toContain(`${NUMBER_WORDS[declared]} of those ad units are ours`);
+    });
+
+    // The results screen has no unit, so the count above cannot see that it still starts
+    // the script. The sentence and the call are one fact: neither may ship alone.
+    it('says we start the ad script on results exactly when a component does', () => {
+      const starts = sourceFiles(join(SRC, 'components')).some(path =>
+        /\buseAutoAds\(/.test(readFileSync(path, 'utf-8'))
+      );
+
+      expect(/we start Google's ad script there once your list is shown/.test(pageText())).toBe(
+        starts
+      );
+      expect(starts).toBe(true);
     });
 
     it('names the upload screen as carrying our unit exactly when UploadZone renders one', () => {

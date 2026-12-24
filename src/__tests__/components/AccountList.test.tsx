@@ -1,4 +1,5 @@
-import { AccountList } from '@/components/AccountList';
+import { AccountList, type AccountListProps } from '@/components/AccountList';
+import { useAccountDataSource } from '@/hooks/useAccountDataSource';
 import resultsEN from '@/locales/en/results.json';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
@@ -371,5 +372,54 @@ describe('cleanup mark overlay wiring', () => {
     expect(undoBtn.closest('a')).toBeNull();
     await userEvent.click(undoBtn);
     expect(onUndoMark).toHaveBeenCalledWith('MixedCase.User');
+  });
+});
+
+describe('onRowsShown', () => {
+  const account = { username: 'someone', badges: { following: true } };
+  const getAccount = vi.fn();
+  const onRowsShown = vi.fn();
+  const list = (props: Partial<AccountListProps> = {}) => (
+    <AccountList
+      fileHash="h"
+      accountCount={1}
+      accountIndices={null}
+      hasLoadedData
+      listStatus="ready"
+      dateZones={null}
+      onRowsShown={onRowsShown}
+      {...props}
+    />
+  );
+
+  beforeEach(() => {
+    getAccount.mockReset();
+    onRowsShown.mockReset();
+    vi.mocked(useAccountDataSource).mockReturnValue({
+      getAccount,
+    } as unknown as ReturnType<typeof useAccountDataSource>);
+  });
+
+  it('waits for a real row, not its skeleton', () => {
+    const view = render(list());
+    expect(onRowsShown).not.toHaveBeenCalled();
+
+    getAccount.mockReturnValue(account);
+    view.rerender(list({ openList: null }));
+
+    expect(onRowsShown).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['an empty list', { accountIndices: [] }],
+    ['a loading list', { listStatus: 'loading' }],
+    ['a failed list', { listStatus: 'error' }],
+    ['no export', { hasLoadedData: false }],
+  ] as const)('says nothing for %s', (_name, props) => {
+    getAccount.mockReturnValue(account);
+
+    render(list(props as Partial<AccountListProps>));
+
+    expect(onRowsShown).not.toHaveBeenCalled();
   });
 });

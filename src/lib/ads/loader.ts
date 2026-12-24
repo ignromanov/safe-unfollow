@@ -3,18 +3,17 @@
  *
  * The `adsbygoogle.js` script is injected lazily — when an eligible ad slot
  * approaches the viewport (see AdSlot), or without any slot of ours when a page
- * asks for Auto ads alone (see useAutoAds). Neither happens for a visitor who
- * lands on `/sample` directly — and only for them. Injection is idempotent by
- * tag id and there is no teardown, so once either has fired, the script
- * survives client-side navigation to every route, including `/sample`, which
- * declares no slot of its own. Google's Auto
- * ads then serve there too; the privacy policy §5.4 is worded around this
- * rather than around the slots we declare. For EEA/UK/CH visitors the
- * script still loads, and Google's certified CMP gates ad serving on the
- * user's consent choice.
- * Ownership verification for Google's site review
- * uses the inert `<meta name="google-adsense-account">` tag in index.html,
- * which sets no cookies and makes no network calls.
+ * asks for Auto ads alone (see useAutoAds). Neither path loads it for a visitor
+ * who lands on `/sample` directly; that is the only route-based exclusion.
+ * Injection is idempotent by tag id and there is no teardown, so once either
+ * has fired, the script survives client-side navigation to every route,
+ * including `/sample`, which declares no slot of its own. Google's Auto ads
+ * then serve there too; the privacy policy §5.4 is worded around this rather
+ * than around the slots we declare. For EEA/UK/CH visitors the script still
+ * loads, and Google's certified CMP gates ad serving on the user's consent
+ * choice. Ownership verification for Google's site review uses the inert
+ * `<meta name="google-adsense-account">` tag in index.html, which sets no
+ * cookies and makes no network calls.
  */
 
 import { hasProFlag } from '../pro/pro-flag';

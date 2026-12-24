@@ -1,7 +1,7 @@
 import { useAccountDataSource } from '@/hooks/useAccountDataSource';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Ghost } from 'lucide-react';
-import { memo, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BadgeMap, DateZones } from '@/core/types';
 import { normalizeHandle, type CleanupMarkState } from '@/lib/cleanup/marks-db';
@@ -65,6 +65,15 @@ export interface AccountListProps {
   headerActions?: ReactNode;
   /** The file's date zones; null when dates cannot be shown. Read by the row renderer. */
   dateZones: DateZones | null;
+  /** Called once account rows, not their skeletons, are on screen. */
+  onRowsShown?: () => void;
+}
+
+/** Reports the first render that draws an account: rows load after the list does. */
+function useRowsShown(shown: boolean, onRowsShown: (() => void) | undefined) {
+  useEffect(() => {
+    if (shown) onRowsShown?.();
+  }, [shown, onRowsShown]);
 }
 
 /** Above the rows, and only for a control: the page's heading already names and counts the list. */
@@ -173,6 +182,7 @@ export const AccountList = memo(function AccountList({
   fadingUsernames,
   headerActions,
   dateZones,
+  onRowsShown,
 }: AccountListProps) {
   const { t, i18n } = useTranslation('results');
   const { t: tCommon } = useTranslation('common');
@@ -221,6 +231,14 @@ export const AccountList = memo(function AccountList({
   });
 
   const virtualItems = virtualizer.getVirtualItems();
+
+  useRowsShown(
+    hasLoadedData &&
+      listStatus !== 'loading' &&
+      listStatus !== 'error' &&
+      virtualItems.some(item => getAccountByIndex(item.index) !== undefined),
+    onRowsShown
+  );
 
   if (!hasLoadedData) {
     return null;

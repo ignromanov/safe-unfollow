@@ -1,4 +1,4 @@
-import { vi, beforeAll, beforeEach } from 'vitest';
+import { vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import type { ReactElement } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { act, render, screen, fireEvent, waitFor, within } from '@tests/utils/testUtils';
@@ -81,6 +81,10 @@ vi.mock('@/components/FilterChips', () => ({
   ),
 }));
 
+vi.mock('@/components/ads/AdSlot', () => ({
+  AdSlot: () => <ins className="adsbygoogle" />,
+}));
+
 vi.mock('@/components/AccountList', () => ({
   // Like the FilterChips stub above, and for the same reason: nothing else can
   // see what crosses this boundary, and the empty state a reader gets is
@@ -101,7 +105,9 @@ vi.mock('@/components/AccountList', () => ({
     onClearFilters,
     emptySearch,
     openList,
+    onRowsShown,
   }: {
+    onRowsShown?: () => void;
     accountIndices: number[] | null;
     accountCount: number;
     activeFilter?: { label: string };
@@ -120,6 +126,7 @@ vi.mock('@/components/AccountList', () => ({
         <p data-testid="search-active">{String(searchActive)}</p>
         <p data-testid="date-zones">{JSON.stringify(dateZones)}</p>
         <button onClick={onClearFilters}>Reset the empty list</button>
+        <button onClick={onRowsShown}>Rows rendered</button>
         {emptySearch && (
           <button onClick={emptySearch.onShowAll}>
             {`${emptySearch.listName}: ${emptySearch.matches}`}
@@ -785,87 +792,62 @@ describe('AccountListSection', () => {
     ).toEqual(['Everyone in this file, 0', null]);
   });
 
-  describe('promo order', () => {
-    const withAdEnv = (fn: () => void) => {
+  it('has no ad unit', () => {
+    // Every ad variable a build can set, and `AdSlot` replaced by an `<ins>` that needs
+    // none of them: rendering it here fails whatever its environment says.
+    vi.stubEnv('VITE_ADSENSE_CLIENT', 'ca-pub-test');
+    vi.stubEnv('VITE_ADSENSE_SLOT_HOME', '111');
+    vi.stubEnv('VITE_ADSENSE_SLOT_UPLOAD', '222');
+    try {
+      const { container } = renderWithRouter(<AccountListSection {...defaultProps} />);
+
+      expect(container.querySelector('[data-ad-name], ins.adsbygoogle')).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  describe('Auto ads script', () => {
+    const script = () => document.getElementById('adsbygoogle-js');
+    const reportRows = () => fireEvent.click(screen.getByRole('button', { name: 'Rows rendered' }));
+
+    beforeEach(() => {
       vi.stubEnv('VITE_ADSENSE_CLIENT', 'ca-pub-test');
-      vi.stubEnv('VITE_ADSENSE_SLOT_RESULTS', '111');
-      try {
-        fn();
-      } finally {
-        vi.unstubAllEnvs();
-      }
-    };
-
-    it('puts the ad above the list and the feedback prompt below it', () => {
-      withAdEnv(() => {
-        const { container } = renderThemedRouted(
-          <AccountListSection fileHash="abc" accountCount={100} filename="d.zip" />
-        );
-
-        const ad = container.querySelector('[data-ad-name="results"]') as HTMLElement;
-        const feedback = container.querySelector('[data-testid="feedback-prompt"]') as HTMLElement;
-        const list = container.querySelector('[data-testid="account-list"]') as HTMLElement;
-        expect(ad).not.toBeNull();
-        expect(feedback).not.toBeNull();
-        expect(container.querySelector('[data-testid="inline-donation-card"]')).toBeNull();
-
-        // Ad before the list...
-        expect(ad.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-        // ...and the ask only after the visitor has their data.
-        expect(
-          list.compareDocumentPosition(feedback) & Node.DOCUMENT_POSITION_FOLLOWING
-        ).toBeTruthy();
-      });
+      vi.stubEnv('VITE_AD_PLACEHOLDERS', '');
     });
 
-    // The single-column order is carried by the DOM, not by `order-*` utilities:
-    // it is the order a screen reader announces, and the only one jsdom can see.
-    // The desktop hoist above both columns is the exception, and it is spelled
-    // out as such — one `lg:` class rather than a mobile/desktop pair.
-    it('sits between the lists and the rows on mobile, hoisted above both only on desktop', () => {
-      withAdEnv(() => {
-        const { container } = renderThemedRouted(
-          <AccountListSection fileHash="abc" accountCount={100} filename="d.zip" />
-        );
-
-        const filters = rail();
-        const ad = container.querySelector('[data-ad-name="results"]') as HTMLElement;
-        const list = container.querySelector('[data-testid="account-list"]') as HTMLElement;
-
-        expect(filters.compareDocumentPosition(ad) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-        expect(ad.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-
-        // The grid item is the unit's wrapper since v1.8 · 06, which carries
-        // the Remove ads link under it; the placement classes moved with it.
-        const item = ad.closest('[data-pro-hide]') as HTMLElement;
-        expect(item.className).toContain('lg:order-first');
-        // No mobile-order override may survive, or it would silently reinstate
-        // the old position while the DOM assertions above stayed green.
-        expect(item.className).not.toMatch(/(^|\s)order-\d/);
-        expect(ad.className).not.toMatch(/(^|\s)(lg:)?order-/);
-      });
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      script()?.remove();
     });
 
-    // The tail unit below the list was removed on 2026-12-03: $0.72 over 30 days, 1.2% of all
-    // AdSense earnings, mostly 320x50 and 728x90 strips. An env var left behind in a build
-    // must not bring it back.
-    it('renders only the Results unit, never a tail unit below the list', () => {
-      vi.stubEnv('VITE_ADSENSE_CLIENT', 'ca-pub-test');
-      vi.stubEnv('VITE_ADSENSE_SLOT_RESULTS', '222');
-      vi.stubEnv('VITE_ADSENSE_SLOT_RESULTS_END', '333');
-      try {
-        const { container } = renderThemedRouted(
-          <AccountListSection fileHash="abc" accountCount={100} filename="d.zip" />
-        );
+    it('starts only once the list reports its rows, and asks for no unit', () => {
+      renderWithRouter(<AccountListSection {...defaultProps} />);
+      expect(script()).toBeNull();
 
-        const names = [...container.querySelectorAll('[data-ad-name]')].map(el =>
-          el.getAttribute('data-ad-name')
-        );
-        expect(names).toEqual(['results']);
-      } finally {
-        vi.unstubAllEnvs();
-      }
+      reportRows();
+
+      expect(script()).not.toBeNull();
+      expect(window.adsbygoogle).toBeUndefined();
     });
+
+    it('does not start for the sample data', () => {
+      renderWithRouter(<AccountListSection {...defaultProps} isSample />);
+
+      reportRows();
+
+      expect(script()).toBeNull();
+    });
+  });
+
+  it('puts the feedback prompt below the list', () => {
+    renderWithRouter(<AccountListSection {...defaultProps} />);
+
+    const list = screen.getByTestId('account-list');
+    expect(
+      list.compareDocumentPosition(screen.getByTestId('feedback-prompt')) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 
   describe('sticky header', () => {
@@ -977,14 +959,6 @@ describe('AccountListSection', () => {
         }
       }
     });
-  });
-
-  it('leaves no empty box between the search and the rows when there is no ad', () => {
-    const { container } = renderWithRouter(<AccountListSection {...defaultProps} />);
-
-    const wrapper = container.querySelector('[data-pro-hide]');
-    expect(wrapper).toBeEmptyDOMElement();
-    expect(wrapper).toHaveClass('empty:hidden');
   });
 
   it('never fills the sort button, so the filled one is the action the page asks for', () => {
@@ -1798,21 +1772,13 @@ describe('AccountListSection', () => {
     });
   });
 
-  it('shows no actions, ad or switch on /sample', () => {
-    vi.stubEnv('VITE_ADSENSE_CLIENT', 'ca-pub-test');
-    vi.stubEnv('VITE_ADSENSE_SLOT_RESULTS', '111');
-    try {
-      const { container } = renderWithRouter(<AccountListSection {...defaultProps} isSample />);
+  it('shows no actions or switch on /sample', () => {
+    renderWithRouter(<AccountListSection {...defaultProps} isSample />);
 
-      expect(heading()).toHaveTextContent('3 don’t follow you back');
-      expect(screen.queryByText(/cleanup/i)).toBeNull();
-      expect(screen.queryByRole('button', { name: 'Export' })).toBeNull();
-      expect(screen.queryByRole('switch')).toBeNull();
-      expect(container.querySelector('[data-ad-name], ins.adsbygoogle')).toBeNull();
-      expect(document.querySelector('script[src*="adsbygoogle"]')).toBeNull();
-    } finally {
-      vi.unstubAllEnvs();
-    }
+    expect(heading()).toHaveTextContent('3 don’t follow you back');
+    expect(screen.queryByText(/cleanup/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Export' })).toBeNull();
+    expect(screen.queryByRole('switch')).toBeNull();
   });
 
   describe('loading states', () => {

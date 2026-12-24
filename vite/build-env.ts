@@ -66,11 +66,7 @@ export function assertPassIds(env: Env, warn: (message: string) => void): void {
 }
 
 /** Every ad unit's slot variable. A preview fills each one, or that unit renders nothing. */
-export const AD_SLOT_VARS = [
-  'VITE_ADSENSE_SLOT_HOME',
-  'VITE_ADSENSE_SLOT_RESULTS',
-  'VITE_ADSENSE_SLOT_UPLOAD',
-] as const;
+export const AD_SLOT_VARS = ['VITE_ADSENSE_SLOT_HOME', 'VITE_ADSENSE_SLOT_UPLOAD'] as const;
 
 /**
  * Shows a sized frame in every ad slot of a preview build, in place of AdSense.

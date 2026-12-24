@@ -83,6 +83,16 @@ describe('ads/loader', () => {
       expect(window.adsbygoogle).toHaveLength(1);
     });
 
+    it('swallows a throwing appendChild', () => {
+      const append = vi.spyOn(document.head, 'appendChild').mockImplementation(() => {
+        throw new Error('blocked');
+      });
+
+      expect(() => loadAutoAds(CLIENT)).not.toThrow();
+      expect(append).toHaveBeenCalledTimes(1);
+      append.mockRestore();
+    });
+
     it('stays out for Pro', () => {
       window.__suPro = true;
 
