@@ -1,0 +1,93 @@
+import { useState } from 'react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { listPickerProps } from '@tests/utils/list-picker-props';
+import { initRealI18n } from '@tests/utils/real-i18n';
+import { ListRail } from '@/components/results/ListRail';
+import { ListSheet } from '@/components/results/ListSheet';
+
+vi.unmock('react-i18next');
+
+const onChoose = vi.fn();
+const onCombine = vi.fn();
+
+// The sheet gives focus back to the rail's button, so the two are tested together.
+function Page() {
+  const [open, setOpen] = useState(false);
+  const props = listPickerProps({ onChoose });
+  return (
+    <>
+      <ListRail {...props} onOpenMenu={() => setOpen(true)} menuOpen={open} />
+      <ListSheet
+        {...props}
+        onCombine={onCombine}
+        open={open}
+        onOpenChange={setOpen}
+        fileLine="export.zip, 1,180 accounts"
+      />
+    </>
+  );
+}
+
+// Not focused first on purpose: Safari does not focus a button that is clicked.
+function openSheet() {
+  onChoose.mockReset();
+  onCombine.mockReset();
+  render(<Page />);
+  const opener = screen.getByRole('button', { name: 'All lists' });
+  fireEvent.click(opener);
+  return { opener, sheet: screen.getByRole('dialog', { name: 'Choose a list' }) };
+}
+
+const row = (sheet: HTMLElement, label: string) =>
+  sheet.querySelector<HTMLElement>(`button[aria-label="${label}"]`)!;
+
+async function expectClosedWithFocusOn(opener: HTMLElement) {
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  await waitFor(() => expect(opener).toHaveFocus());
+}
+
+describe('ListSheet', () => {
+  beforeAll(initRealI18n);
+
+  it('names the file under its title', () => {
+    const { sheet } = openSheet();
+
+    expect(sheet).toHaveAccessibleDescription('export.zip, 1,180 accounts');
+  });
+
+  it('returns focus after a choice', async () => {
+    const { opener, sheet } = openSheet();
+
+    fireEvent.click(row(sheet, 'Mutuals, 40'));
+
+    expect(onChoose).toHaveBeenCalledExactlyOnceWith('mutuals');
+    await expectClosedWithFocusOn(opener);
+  });
+
+  it('returns focus after Escape', async () => {
+    const { opener, sheet } = openSheet();
+
+    fireEvent.keyDown(sheet, { key: 'Escape' });
+
+    await expectClosedWithFocusOn(opener);
+  });
+
+  it('only closes when the open list is pressed again', async () => {
+    const { opener, sheet } = openSheet();
+
+    fireEvent.click(row(sheet, 'Not following back, 150'));
+
+    expect(onChoose).not.toHaveBeenCalled();
+    await expectClosedWithFocusOn(opener);
+  });
+
+  it('closes before the filters are combined', async () => {
+    openSheet();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Combine filters' }));
+
+    expect(onCombine).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
