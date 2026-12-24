@@ -1,5 +1,5 @@
 import { CircleAlert, Download, FileJson, FileSpreadsheet, FileText, Loader2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BadgeKey } from '@/core/types';
 import { Button } from '@/components/ui/button';
@@ -65,6 +65,15 @@ export interface ExportDialogProps {
   onUpgrade: (format: ExportFormat) => void;
   /** The same, pressed on a free sample's receipt (E01): the caller marks it `afterSave`. */
   onUpgradeFromReceipt: () => void;
+}
+
+/** A search over everyone is no list: it is named by its matches, not by the file. */
+function searchTotal({
+  filters,
+  searchApplied,
+  totalCount,
+}: Pick<ExportDialogProps, 'filters' | 'searchApplied' | 'totalCount'>): number | null {
+  return searchApplied && filters.length === 0 ? totalCount : null;
 }
 
 /** Listed in this order, report first: only it carries the way back (`?from=report`). */
@@ -205,24 +214,44 @@ function ChoiceHeader({
   mode,
   rowCount,
   listName,
+  searchedIn,
   onExportEveryone,
-}: Pick<ExportDialogProps, 'mode' | 'rowCount' | 'listName' | 'onExportEveryone'>) {
+}: Pick<ExportDialogProps, 'mode' | 'rowCount' | 'listName' | 'onExportEveryone'> & {
+  /** The file's size when a search alone narrowed it, else `null`. */
+  searchedIn: number | null;
+}) {
   const { t, i18n } = useTranslation('results');
+  const scopeRef = useRef<HTMLParagraphElement>(null);
+  const switched = useRef(false);
+  // The pressed button is gone with the switch: the line it rewrote takes the focus.
+  useEffect(() => {
+    if (!switched.current || onExportEveryone) return;
+    switched.current = false;
+    scopeRef.current?.focus();
+  }, [onExportEveryone]);
   // Only the title clears the close button; the scope bar spans the full width,
   // flush with the format cards below it.
   return (
     <DialogHeader className="text-start gap-4">
       <DialogTitle className="pe-8">{t('export.dialog.title')}</DialogTitle>
       <div className="flex flex-col items-start">
-        {/* Live: the press on "everyone" rewrites it and removes the button itself. */}
-        <p aria-live="polite" className="text-sm font-semibold text-foreground">
-          {t('export.dialog.scope', { list: listName, count: rowCount })}
+        <p
+          ref={scopeRef}
+          tabIndex={-1}
+          className="rounded-sm text-sm font-semibold text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/80"
+        >
+          {searchedIn === null
+            ? t('export.dialog.scope', { list: listName, count: rowCount })
+            : t('lists.matches', { matches: rowCount, total: searchedIn })}
         </p>
         {onExportEveryone ? (
           <Button
             variant="link"
             className="h-auto min-h-11 whitespace-normal px-0 text-start sm:h-auto"
-            onClick={onExportEveryone}
+            onClick={() => {
+              switched.current = true;
+              onExportEveryone();
+            }}
           >
             {t('export.dialog.everyone')}
           </Button>
@@ -450,6 +479,7 @@ export function ExportDialog({
           mode={mode}
           rowCount={rowCount}
           listName={listName}
+          searchedIn={searchTotal({ filters, searchApplied, totalCount })}
           onExportEveryone={onExportEveryone}
         />
       ) : null}

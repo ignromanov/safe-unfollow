@@ -600,6 +600,17 @@ describe('export/unlock', () => {
         expect(reloaded.consumeLicenseParam()).toBe(KEY);
       });
 
+      it('should say the page came from checkout once it has taken a key', async () => {
+        window.history.replaceState({}, '', `/results?license_key=${KEY}`);
+        vi.resetModules();
+        const reloaded = await import('@/lib/export/unlock');
+        expect(reloaded.cameFromCheckout()).toBe(false);
+
+        reloaded.consumeLicenseParam();
+
+        expect(reloaded.cameFromCheckout()).toBe(true);
+      });
+
       it('should read it once per page, so a remounted Layout cannot activate twice', async () => {
         window.history.replaceState({}, '', `/results?license_key=${KEY}`);
         stripCheckoutReturnParams();
