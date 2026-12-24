@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { ListMenu } from './ListMenu';
@@ -22,11 +22,15 @@ export function ListSheet({
   const { t } = useTranslation('results');
   const fileLineId = useId();
 
+  // The filter sheet is opening behind this one and takes the focus.
+  const combining = useRef(false);
+
   const choose = (list: ListId) => {
     if (list !== picker.openList) onChoose(list);
     onOpenChange(false);
   };
   const combine = () => {
+    combining.current = true;
     onOpenChange(false);
     onCombine();
   };
@@ -36,10 +40,11 @@ export function ListSheet({
       <SheetContent
         title={<span className="font-display text-[21px] font-extrabold">{t('lists.choose')}</span>}
         aria-describedby={fileLineId}
-        className="max-h-[86dvh] bg-background max-sm:rounded-t-[28px] [&_[data-slot=sheet-header]]:bg-background"
+        className="max-h-[86dvh] bg-background max-sm:rounded-t-[28px] sm:rounded-[28px] [&_[data-slot=sheet-header]]:bg-background"
         onCloseAutoFocus={event => {
           event.preventDefault();
-          document.getElementById(ALL_LISTS_ID)?.focus();
+          if (!combining.current) document.getElementById(ALL_LISTS_ID)?.focus();
+          combining.current = false;
         }}
       >
         <p id={fileLineId} className="text-sm text-muted-foreground">

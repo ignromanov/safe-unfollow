@@ -3,7 +3,13 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { ACCOUNT_LISTS, LIST_VISUALS, MAIN_LISTS, type ListId } from './list-visuals';
+import {
+  ACCOUNT_LISTS,
+  LIST_TINT_CLASS,
+  LIST_VISUALS,
+  MAIN_LISTS,
+  type ListId,
+} from './list-visuals';
 import { useListEntry, type ListPickerProps } from './use-list-entry';
 
 const GROUPS = [
@@ -22,7 +28,6 @@ export function ListMenu({ onCombine, ...picker }: ListPickerProps & { onCombine
     const isOpen = list === openList;
     if (count === 0 && !isOpen) return null;
     const { icon: Icon, colorClass } = LIST_VISUALS[list];
-    const tint = 'bg-[color-mix(in_oklab,currentColor_13%,transparent)]';
     return (
       <button
         key={list}
@@ -34,10 +39,15 @@ export function ListMenu({ onCombine, ...picker }: ListPickerProps & { onCombine
           'flex min-h-[50px] w-full cursor-pointer touch-manipulation items-center gap-3 rounded-2xl px-2 py-1 text-start text-[15px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/80 lg:min-h-11',
           // The row carries the list's colour for its tint and outline; the text is in ink.
           colorClass,
-          isOpen && `font-[650] inset-ring-2 inset-ring-current ${tint}`
+          isOpen && `font-[650] inset-ring-2 inset-ring-current ${LIST_TINT_CLASS}`
         )}
       >
-        <span className={cn('grid size-[34px] flex-none place-items-center rounded-[11px]', tint)}>
+        <span
+          className={cn(
+            'grid size-[34px] flex-none place-items-center rounded-[11px]',
+            LIST_TINT_CLASS
+          )}
+        >
           <Icon className="size-[19px]" aria-hidden="true" />
         </span>
         <span data-slot="list-name" className="min-w-0 flex-1 text-foreground">
@@ -53,6 +63,12 @@ export function ListMenu({ onCombine, ...picker }: ListPickerProps & { onCombine
     );
   };
 
+  const inAGroup = GROUPS.some(({ lists }) =>
+    (lists as readonly (ListId | null)[]).includes(openList)
+  );
+  // A list opened from an address may be in neither group; it still has to be marked somewhere.
+  const stray = openList !== null && !inAGroup ? openList : null;
+
   return (
     <div>
       {GROUPS.map(({ key, lists }) => (
@@ -60,6 +76,7 @@ export function ListMenu({ onCombine, ...picker }: ListPickerProps & { onCombine
           <p id={`${id}-${key}`} className="mt-5 mb-2 text-sm font-[650] text-muted-foreground">
             {t(`lists.groups.${key}`)}
           </p>
+          {key === 'main' && stray !== null && row(stray)}
           {lists.map(row)}
         </div>
       ))}

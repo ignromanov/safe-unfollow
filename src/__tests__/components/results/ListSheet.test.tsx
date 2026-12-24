@@ -82,12 +82,26 @@ describe('ListSheet', () => {
     await expectClosedWithFocusOn(opener);
   });
 
-  it('closes before the filters are combined', async () => {
-    openSheet();
+  it('leaves focus to the filter sheet after Combine filters', async () => {
+    const { opener } = openSheet();
 
     fireEvent.click(screen.getByRole('button', { name: 'Combine filters' }));
 
     expect(onCombine).toHaveBeenCalledOnce();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    // Radix hands focus back in a timeout.
+    await new Promise(resolve => setTimeout(resolve, 10));
+    expect(opener).not.toHaveFocus();
+  });
+
+  it('returns focus again when reopened after Combine filters', async () => {
+    const { opener } = openSheet();
+    fireEvent.click(screen.getByRole('button', { name: 'Combine filters' }));
+    await new Promise(resolve => setTimeout(resolve, 10));
+
+    fireEvent.click(opener);
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+
+    await expectClosedWithFocusOn(opener);
   });
 });

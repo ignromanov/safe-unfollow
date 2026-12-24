@@ -13,17 +13,32 @@ const buttons = () =>
   within(screen.getByRole('navigation', { name: 'Your lists' })).getAllByRole('button');
 const item = (name: RegExp) => screen.getByRole('button', { name });
 
+// jsdom lays nothing out: the scroller is 300px wide and the test places the items in it.
+const SCROLLER = { left: 0, right: 300 };
+let placed: Record<string, { left: number; right: number }> = {};
+
 describe('ListRail', () => {
-  const scrollIntoView = vi.fn();
+  const scrollBy = vi.fn();
 
   beforeAll(initRealI18n);
   beforeEach(() => {
-    scrollIntoView.mockReset();
-    // jsdom has no scrollIntoView.
-    Element.prototype.scrollIntoView = scrollIntoView;
+    scrollBy.mockReset();
+    placed = {};
+    // jsdom has no scrollBy.
+    Element.prototype.scrollBy = scrollBy;
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element
+    ) {
+      const label = this.getAttribute('aria-label');
+      const { left, right } = this.classList.contains('overflow-x-auto')
+        ? SCROLLER
+        : (placed[label ?? ''] ?? { left: 100, right: 178 });
+      return { left, right, width: right - left } as DOMRect;
+    });
   });
   afterEach(() => {
-    delete (Element.prototype as Partial<Element>).scrollIntoView;
+    vi.restoreAllMocks();
+    delete (Element.prototype as Partial<Element>).scrollBy;
   });
 
   it('shows the main lists and then All lists', () => {
@@ -64,14 +79,45 @@ describe('ListRail', () => {
     expect(buttons()[0]).toHaveAccessibleName('Followers, 500');
   });
 
-  it('keeps the open list in view', () => {
+  const PENDING = 'Pending requests, 20';
+
+  it('brings an open list that is out of view on arrival, clear of the end fade', () => {
+    placed = { [PENDING]: { left: 390, right: 468 } };
+
+    render(rail({ openList: 'pending' }));
+
+    // 468 has to end up 18px inside the scroller's 300.
+    expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: 186, behavior: 'instant' });
+    expect(scrollBy.mock.contexts[0]).toBe(item(/Pending requests/).parentElement);
+  });
+
+  it('brings a newly opened list into view', () => {
+    placed = { [PENDING]: { left: -60, right: 18 } };
     const { rerender } = render(rail());
-    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(scrollBy).not.toHaveBeenCalled();
 
     rerender(rail({ openList: 'pending' }));
 
-    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: 'nearest', inline: 'nearest' });
-    expect(scrollIntoView.mock.contexts[0]).toBe(item(/Pending requests/));
+    // -60 has to end up 12px inside the start edge.
+    expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: -72, behavior: 'instant' });
+  });
+
+  it('mirrors the two edges in a right-to-left page', () => {
+    placed = { [PENDING]: { left: -168, right: -90 } };
+
+    render(<div dir="rtl">{rail({ openList: 'pending' })}</div>);
+
+    expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: -186, behavior: 'instant' });
+  });
+
+  it('keeps focus on the pressed button when the open list changes', () => {
+    const { rerender } = render(rail({ openList: 'followers' }));
+    const pressed = item(/Mutuals/);
+    pressed.focus();
+
+    rerender(rail({ openList: 'mutuals' }));
+
+    expect(pressed).toHaveFocus();
   });
 
   it('marks doubtful counts', () => {

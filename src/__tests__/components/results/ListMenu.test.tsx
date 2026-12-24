@@ -52,6 +52,16 @@ describe('ListMenu', () => {
     expect(screen.queryByRole('button', { name: /Mutuals/ })).not.toBeInTheDocument();
   });
 
+  it('shows an open list from neither group first among the main lists', () => {
+    render(menu({ openList: 'close', counts: listCounts({ close: 7 }) }));
+
+    expect(names('Main lists')[0]).toBe('Close friend, 7');
+    expect(screen.getByRole('button', { name: 'Close friend, 7' })).toHaveAttribute(
+      'aria-current',
+      'true'
+    );
+  });
+
   it('shows no numbers when counts are missing', () => {
     const { container } = render(menu({ counts: null }));
 

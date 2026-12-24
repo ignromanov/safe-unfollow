@@ -2,13 +2,31 @@ import { List } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
-import { LIST_VISUALS, MAIN_LISTS, type ListId } from './list-visuals';
+import { LIST_TINT_CLASS, LIST_VISUALS, MAIN_LISTS, type ListId } from './list-visuals';
 import { useListEntry, type ListPickerProps } from './use-list-entry';
 
 /** The sheet gives focus back to this button by id: it has no Radix trigger to return to. */
 export const ALL_LISTS_ID = 'all-lists-button';
 
 const COMPACT_ABOVE = 9999;
+// The scroller's ps-3 and pe-[18px]: the second one is the width of the fade.
+const START_INSET = 12;
+const END_INSET = 18;
+
+/** Moves the rail, never the page, until the open item is clear of both insets. */
+function showOpenItem(scroller: HTMLElement) {
+  const item = scroller.querySelector('[aria-current="true"]');
+  const view = scroller.getBoundingClientRect();
+  // No width: the rail is hidden, as it is from `lg`.
+  if (!item || view.width === 0) return;
+
+  const rtl = scroller.closest('[dir]')?.getAttribute('dir') === 'rtl';
+  const min = view.left + (rtl ? END_INSET : START_INSET);
+  const max = view.right - (rtl ? START_INSET : END_INSET);
+  const { left, right } = item.getBoundingClientRect();
+  const distance = left < min ? left - min : right > max ? right - max : 0;
+  if (distance !== 0) scroller.scrollBy({ left: distance, behavior: 'instant' });
+}
 
 const ITEM =
   'group flex w-[78px] flex-none cursor-pointer touch-manipulation flex-col items-center rounded-2xl text-center text-xs leading-[1.25] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/80';
@@ -25,29 +43,25 @@ export function ListRail({
   const { t, i18n } = useTranslation('results');
   const entry = useListEntry(picker);
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const shownList = useRef(openList);
-
-  useEffect(() => {
-    // Not on arrival: scrollIntoView can move the page as well as the rail.
-    if (shownList.current === openList) return;
-    shownList.current = openList;
-    scrollerRef.current
-      ?.querySelector('[aria-current="true"]')
-      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [openList]);
-
   const isMain = (list: ListId) => (MAIN_LISTS as readonly ListId[]).includes(list);
   const lists: ListId[] = [
     ...(openList !== null && !isMain(openList) ? [openList] : []),
     ...MAIN_LISTS.filter(list => list === openList || counts === null || counts[list] > 0),
   ];
+  // The order too: counts arriving late remove empty lists and shift the open one.
+  const order = lists.join();
+
+  useEffect(() => {
+    if (scrollerRef.current) showOpenItem(scrollerRef.current);
+  }, [openList, order]);
+
   const compact = new Intl.NumberFormat(i18n.language, { notation: 'compact' });
 
   return (
-    <nav aria-label={t('lists.railLabel')} className="-ms-4 mb-4 flex items-start">
+    <nav aria-label={t('lists.railLabel')} className="-ms-4 mb-3 flex items-start">
       <div
         ref={scrollerRef}
-        className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto py-1 ps-3 pe-[18px] [mask-image:linear-gradient(90deg,#000_calc(100%-18px),transparent)] rtl:[mask-image:linear-gradient(270deg,#000_calc(100%-18px),transparent)]"
+        className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto scroll-ps-3 scroll-pe-[18px] py-1 ps-3 pe-[18px] [mask-image:linear-gradient(90deg,#000_calc(100%-18px),transparent)] rtl:[mask-image:linear-gradient(270deg,#000_calc(100%-18px),transparent)]"
       >
         {lists.map(list => {
           const { name, count, mark, label } = entry(list);
@@ -66,7 +80,7 @@ export function ListRail({
                 className={cn(
                   CIRCLE,
                   colorClass,
-                  'bg-[color-mix(in_oklab,currentColor_13%,transparent)]',
+                  LIST_TINT_CLASS,
                   isOpen && 'ring-[2.5px] ring-current ring-offset-[2.5px] ring-offset-background'
                 )}
               >

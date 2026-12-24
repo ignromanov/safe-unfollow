@@ -39,6 +39,9 @@ export const LIST_VISUALS: Record<ListId, { icon: LucideIcon; colorClass: string
   dismissed: { icon: XCircle, colorClass: 'text-muted-foreground' },
 };
 
+/** The list's own colour at 13%, on an element that carries its `colorClass`. */
+export const LIST_TINT_CLASS = 'bg-[color-mix(in_oklab,currentColor_13%,transparent)]';
+
 export const MAIN_LISTS = [
   'notFollowingBack',
   'unfollowed',
