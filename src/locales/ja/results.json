@@ -1,11 +1,6 @@
 {
   "header": {
-    "title": "分析結果",
-    "fileInfo": "{{filename}} • {{count, number}}件",
-    "showing": "{{total}}件中{{filtered}}件を表示",
-    "showingOne": "{{total}}件中{{filtered}}件を表示：{{filterName}}",
-    "showingMany": "{{total}}件中{{filtered}}件を表示：フィルタ{{count}}件",
-    "showingAll": "{{total}}件を表示"
+    "fileInfo": "{{filename}} • {{count, number}}件"
   },
   "loading": {
     "status": "結果を読み込んでいます"
@@ -30,15 +25,8 @@
     "azLabel": "A〜Z順",
     "zaLabel": "Z〜A順"
   },
-  "stats": {
-    "followers": "フォロワー",
-    "following": "フォロー中",
-    "unfollowed": "自分がフォロー解除",
-    "notFollowing": "フォローバックなし"
-  },
   "filters": {
     "title": "結果をフィルタ",
-    "reset": "リセット",
     "emptyCategories": "空のカテゴリ（{{count, number}}件）",
     "addFilter": "{{label}}フィルタを追加（{{count, number}}件）",
     "removeFilter": "{{label}}フィルタを削除（{{count, number}}件）",
@@ -49,9 +37,6 @@
       "flags": "フラグと履歴"
     },
     "groupHint": "各セクション内で自由に選択できます",
-    "openSheet": "アカウントを絞り込む",
-    "openSheetWithCount": "アカウントを絞り込む（{{count}}件適用中）",
-    "applied": "適用中のフィルタ",
     "removeOne": "「{{label}}」フィルタを削除",
     "unavailable": "{{label}}。現在の選択では該当するアカウントがありません",
     "addFilterPlain": "{{label}}フィルタを追加",
@@ -440,10 +425,6 @@
       "hint": "記録済みのアカウントはリストに表示されません。記録を選ぶと表示されます。"
     },
     "invite": {
-      "lead": "フォローバックしていないアカウントを、推奨の1日のペースで1件ずつ確認します。",
-      "progress": "{{total}} 件中 {{processed}} 件確認済み",
-      "open": "キューを開く",
-      "continue": "キューを続ける",
       "askLabel": "リストからプロフィールを開いた後、何をしたか聞く",
       "askOffUntil": "明日までオフ"
     },

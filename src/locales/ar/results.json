@@ -1,11 +1,6 @@
 {
   "header": {
-    "title": "نتائج التحليل",
-    "fileInfo": "{{filename}} • {{count, number}} إجمالي",
-    "showing": "عرض {{filtered}} من {{total}} حساب",
-    "showingOne": "عرض {{filtered}} من {{total}}، {{filterName}}",
-    "showingMany": "عرض {{filtered}} من {{total}}، {{count}} فلاتر",
-    "showingAll": "عرض {{total}} حساب"
+    "fileInfo": "{{filename}} • {{count, number}} إجمالي"
   },
   "loading": {
     "status": "جارٍ تحميل نتائجك"
@@ -30,15 +25,8 @@
     "azLabel": "من أ إلى ي",
     "zaLabel": "من ي إلى أ"
   },
-  "stats": {
-    "followers": "المتابعون",
-    "following": "المتابَعون",
-    "unfollowed": "أنت ألغيت متابعتهم",
-    "notFollowing": "لا يتابعونك"
-  },
   "filters": {
     "title": "تصفية النتائج",
-    "reset": "إعادة تعيين",
     "emptyCategories": "فئات فارغة ({{count, number}})",
     "addFilter": "إضافة فلتر {{label}} ({{count, number}} حسابات)",
     "removeFilter": "إزالة فلتر {{label}} ({{count, number}} حسابات)",
@@ -49,9 +37,6 @@
       "flags": "علامات وسجل"
     },
     "groupHint": "اختر ما تشاء داخل كل قسم",
-    "openSheet": "تصفية الحسابات",
-    "openSheetWithCount": "تصفية الحسابات (مُفعّل: {{count}})",
-    "applied": "الفلاتر المطبقة",
     "removeOne": "إزالة فلتر «{{label}}»",
     "unavailable": "{{label}}. لا توجد حسابات ضمن التحديد الحالي",
     "addFilterPlain": "إضافة فلتر {{label}}",
@@ -505,10 +490,6 @@
       "hint": "الحسابات المُعلَّمة مخفية من القائمة. اختر علامة لإظهارها."
     },
     "invite": {
-      "lead": "راجع الحسابات التي لا تتابعك واحدًا تلو الآخر، بوتيرة يومية موصى بها.",
-      "progress": "تمت مراجعة {{processed}} من {{total}}",
-      "open": "افتح القائمة",
-      "continue": "تابع القائمة",
       "askLabel": "اسألني عمّا فعلته بعد فتح ملف من القائمة",
       "askOffUntil": "متوقف حتى الغد"
     },

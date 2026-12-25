@@ -65,11 +65,7 @@ describe('results copy parity', () => {
       const results = (await import(`../../locales/${code}/results.json`)).default;
       const common = (await import(`../../locales/${code}/common.json`)).default;
 
-      for (const label of [
-        results.stats.unfollowed,
-        results.badges.unfollowed,
-        common.badges.unfollowed,
-      ]) {
+      for (const label of [results.badges.unfollowed, common.badges.unfollowed]) {
         expect(RETIRED_INVERTED_LABELS).not.toContain(label);
       }
     }

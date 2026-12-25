@@ -1,11 +1,6 @@
 {
   "header": {
-    "title": "Analysis Results",
-    "fileInfo": "{{filename}} • {{count, number}} Total",
-    "showing": "Showing {{filtered}} of {{total}} accounts",
-    "showingOne": "Showing {{filtered}} of {{total}} — {{filterName}}",
-    "showingMany": "Showing {{filtered}} of {{total}} — {{count}} filters",
-    "showingAll": "Showing {{total}} accounts"
+    "fileInfo": "{{filename}} • {{count, number}} Total"
   },
   "loading": {
     "status": "Loading your results"
@@ -30,15 +25,8 @@
     "azLabel": "A to Z",
     "zaLabel": "Z to A"
   },
-  "stats": {
-    "followers": "Followers",
-    "following": "Following",
-    "unfollowed": "Unfollowed by You",
-    "notFollowing": "Not Following Back"
-  },
   "filters": {
     "title": "Filter Results",
-    "reset": "Reset",
     "emptyCategories": "Empty Categories ({{count, number}})",
     "addFilter": "Add {{label}} filter ({{count, number}} accounts)",
     "removeFilter": "Remove {{label}} filter ({{count, number}} accounts)",
@@ -49,9 +37,6 @@
       "flags": "Flags and history"
     },
     "groupHint": "Pick any within a section",
-    "openSheet": "Filter accounts",
-    "openSheetWithCount": "Filter accounts ({{count}} on)",
-    "applied": "Applied filters",
     "removeOne": "Remove {{label}} filter",
     "unavailable": "{{label}} — no accounts with your current selection",
     "addFilterPlain": "Add {{label}} filter",
@@ -453,10 +438,6 @@
       "hint": "Marked accounts are hidden from the list. Pick a mark to show them."
     },
     "invite": {
-      "lead": "Go through the accounts that don’t follow you back one at a time, at the recommended daily pace.",
-      "progress": "{{processed}} of {{total}} reviewed",
-      "open": "Open the queue",
-      "continue": "Continue the queue",
       "askLabel": "Ask what I did after opening a profile from the list",
       "askOffUntil": "Off until tomorrow"
     },

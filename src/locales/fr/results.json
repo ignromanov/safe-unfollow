@@ -1,11 +1,6 @@
 {
   "header": {
-    "title": "Résultats de l'analyse",
-    "fileInfo": "{{filename}} • {{count, number}} au total",
-    "showing": "Affichage de {{filtered}} sur {{total}} comptes",
-    "showingOne": "Affichage de {{filtered}} sur {{total}} — {{filterName}}",
-    "showingMany": "Affichage de {{filtered}} sur {{total}} — {{count}} filtres",
-    "showingAll": "Affichage de {{total}} comptes"
+    "fileInfo": "{{filename}} • {{count, number}} au total"
   },
   "loading": {
     "status": "Chargement de vos résultats"
@@ -30,15 +25,8 @@
     "azLabel": "De A à Z",
     "zaLabel": "De Z à A"
   },
-  "stats": {
-    "followers": "Abonnés",
-    "following": "Abonnements",
-    "unfollowed": "Vous ne suivez plus",
-    "notFollowing": "Ne vous suivent pas"
-  },
   "filters": {
     "title": "Filtrer les résultats",
-    "reset": "Réinitialiser",
     "emptyCategories": "Catégories vides ({{count, number}})",
     "addFilter": "Ajouter le filtre {{label}} ({{count, number}} comptes)",
     "removeFilter": "Retirer le filtre {{label}} ({{count, number}} comptes)",
@@ -49,9 +37,6 @@
       "flags": "Marqueurs et historique"
     },
     "groupHint": "Choisissez ce que vous voulez dans chaque section",
-    "openSheet": "Filtrer les comptes",
-    "openSheetWithCount": "Filtrer les comptes ({{count}} actifs)",
-    "applied": "Filtres appliqués",
     "removeOne": "Retirer le filtre « {{label}} »",
     "unavailable": "{{label}} — aucun compte avec la sélection actuelle",
     "addFilterPlain": "Ajouter le filtre {{label}}",
@@ -466,10 +451,6 @@
       "hint": "Les comptes marqués sont masqués de la liste. Choisissez une marque pour les afficher."
     },
     "invite": {
-      "lead": "Passez en revue un par un les comptes qui ne vous suivent pas en retour, au rythme quotidien recommandé.",
-      "progress": "{{processed}} sur {{total}} examinés",
-      "open": "Ouvrir la file",
-      "continue": "Reprendre la file",
       "askLabel": "Demander ce que j’ai fait après avoir ouvert un profil de la liste",
       "askOffUntil": "Désactivé jusqu’à demain"
     },

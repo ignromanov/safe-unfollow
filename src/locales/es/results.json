@@ -1,11 +1,6 @@
 {
   "header": {
-    "title": "Resultados del análisis",
-    "fileInfo": "{{filename}} • {{count, number}} en total",
-    "showing": "Mostrando {{filtered}} de {{total}} cuentas",
-    "showingOne": "Mostrando {{filtered}} de {{total}} — {{filterName}}",
-    "showingMany": "Mostrando {{filtered}} de {{total}} — {{count}} filtros",
-    "showingAll": "Mostrando {{total}} cuentas"
+    "fileInfo": "{{filename}} • {{count, number}} en total"
   },
   "loading": {
     "status": "Cargando tus resultados"
@@ -30,15 +25,8 @@
     "azLabel": "De la A a la Z",
     "zaLabel": "De la Z a la A"
   },
-  "stats": {
-    "followers": "Seguidores",
-    "following": "Siguiendo",
-    "unfollowed": "Dejaste de seguir",
-    "notFollowing": "No te siguen"
-  },
   "filters": {
     "title": "Filtrar resultados",
-    "reset": "Restablecer",
     "emptyCategories": "Categorías vacías ({{count, number}})",
     "addFilter": "Agregar filtro {{label}} ({{count, number}} cuentas)",
     "removeFilter": "Quitar filtro {{label}} ({{count, number}} cuentas)",
@@ -49,9 +37,6 @@
       "flags": "Marcas e historial"
     },
     "groupHint": "Elige las que quieras en cada sección",
-    "openSheet": "Filtrar cuentas",
-    "openSheetWithCount": "Filtrar cuentas ({{count}} activos)",
-    "applied": "Filtros aplicados",
     "removeOne": "Quitar filtro «{{label}}»",
     "unavailable": "{{label}} — sin cuentas con la selección actual",
     "addFilterPlain": "Agregar filtro {{label}}",
@@ -466,10 +451,6 @@
       "hint": "Las cuentas marcadas se ocultan de la lista. Elige una marca para mostrarlas."
     },
     "invite": {
-      "lead": "Revisa una a una las cuentas que no te siguen, al ritmo diario recomendado.",
-      "progress": "{{processed}} de {{total}} revisadas",
-      "open": "Abrir la cola",
-      "continue": "Seguir con la cola",
       "askLabel": "Preguntar qué hice tras abrir un perfil de la lista",
       "askOffUntil": "Desactivado hasta mañana"
     },

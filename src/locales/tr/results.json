@@ -1,11 +1,6 @@
 {
   "header": {
-    "title": "Analiz Sonuçları",
-    "fileInfo": "{{filename}} • {{count, number}} Toplam",
-    "showing": "{{filtered}} / {{total}} hesap gösteriliyor",
-    "showingOne": "{{filtered}} / {{total}} hesap gösteriliyor — {{filterName}}",
-    "showingMany": "{{filtered}} / {{total}} hesap gösteriliyor — {{count}} filtre",
-    "showingAll": "{{total}} hesap gösteriliyor"
+    "fileInfo": "{{filename}} • {{count, number}} Toplam"
   },
   "loading": {
     "status": "Sonuçların yükleniyor"
@@ -30,15 +25,8 @@
     "azLabel": "A’dan Z’ye",
     "zaLabel": "Z’den A’ya"
   },
-  "stats": {
-    "followers": "Takipçiler",
-    "following": "Takip Edilenler",
-    "unfollowed": "Takibi Bıraktıkların",
-    "notFollowing": "Takip Etmeyenler"
-  },
   "filters": {
     "title": "Sonuçları Filtrele",
-    "reset": "Sıfırla",
     "emptyCategories": "Boş Kategoriler ({{count, number}})",
     "addFilter": "{{label}} filtresi ekle ({{count, number}} hesap)",
     "removeFilter": "{{label}} filtresini kaldır ({{count, number}} hesap)",
@@ -49,9 +37,6 @@
       "flags": "İşaretler ve geçmiş"
     },
     "groupHint": "Her bölümde istediğinizi seçin",
-    "openSheet": "Hesapları filtrele",
-    "openSheetWithCount": "Hesapları filtrele ({{count}} açık)",
-    "applied": "Uygulanan filtreler",
     "removeOne": "“{{label}}” filtresini kaldır",
     "unavailable": "{{label}} — mevcut seçimle eşleşen hesap yok",
     "addFilterPlain": "{{label}} filtresi ekle",
@@ -453,10 +438,6 @@
       "hint": "İşaretli hesaplar listede gizlenir. Göstermek için bir işaret seç."
     },
     "invite": {
-      "lead": "Seni geri takip etmeyen hesapları önerilen günlük tempoyla tek tek gözden geçir.",
-      "progress": "{{total}} hesaptan {{processed}} tanesi incelendi",
-      "open": "Sırayı aç",
-      "continue": "Sıraya devam et",
       "askLabel": "Listeden bir profil açtıktan sonra ne yaptığımı sor",
       "askOffUntil": "Yarına kadar kapalı"
     },

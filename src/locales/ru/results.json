@@ -1,11 +1,6 @@
 {
   "header": {
-    "title": "Результаты анализа",
-    "fileInfo": "{{filename}} • {{count, number}} всего",
-    "showing": "Показано {{filtered}} из {{total}} аккаунтов",
-    "showingOne": "Показано {{filtered}} из {{total}} — {{filterName}}",
-    "showingMany": "Показано {{filtered}} из {{total}} — фильтров: {{count}}",
-    "showingAll": "Показано {{total}} аккаунтов"
+    "fileInfo": "{{filename}} • {{count, number}} всего"
   },
   "loading": {
     "status": "Загружаем результаты"
@@ -30,15 +25,8 @@
     "azLabel": "От А до Я",
     "zaLabel": "От Я до А"
   },
-  "stats": {
-    "followers": "Подписчики",
-    "following": "Подписки",
-    "unfollowed": "Бывшие подписки",
-    "notFollowing": "Не подписаны"
-  },
   "filters": {
     "title": "Фильтр результатов",
-    "reset": "Сбросить",
     "emptyCategories": "Пустые категории ({{count, number}})",
     "addFilter": "Добавить фильтр «{{label}}» ({{count, number}} аккаунтов)",
     "removeFilter": "Убрать фильтр «{{label}}» ({{count, number}} аккаунтов)",
@@ -49,9 +37,6 @@
       "flags": "Метки и история"
     },
     "groupHint": "В разделе можно выбрать несколько",
-    "openSheet": "Фильтр аккаунтов",
-    "openSheetWithCount": "Фильтр аккаунтов (включено: {{count}})",
-    "applied": "Применённые фильтры",
     "removeOne": "Убрать фильтр «{{label}}»",
     "unavailable": "«{{label}}» — нет аккаунтов при текущем выборе",
     "addFilterPlain": "Добавить фильтр «{{label}}»",
@@ -479,10 +464,6 @@
       "hint": "Отмеченные аккаунты скрыты из списка. Выбери отметку, чтобы их показать."
     },
     "invite": {
-      "lead": "Просмотри по одному аккаунты, которые не подписаны на тебя в ответ, в рекомендуемом дневном темпе.",
-      "progress": "Проверено {{processed}} из {{total}}",
-      "open": "Открыть очередь",
-      "continue": "Продолжить очередь",
       "askLabel": "Спрашивать, что я сделал, после открытия профиля из списка",
       "askOffUntil": "Выключено до завтра"
     },
