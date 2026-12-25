@@ -13,6 +13,7 @@ export function Default() {
       totalCount={214}
       filters={[]}
       searchApplied={false}
+      listState="settled"
     />
   );
 }
@@ -31,6 +32,7 @@ export function LargeDataset() {
       totalCount={61240}
       filters={[]}
       searchApplied={false}
+      listState="settled"
     />
   );
 }

@@ -58,6 +58,7 @@ const props = {
   totalCount: 42,
   filters: [],
   searchApplied: false,
+  listState: 'settled' as const,
 };
 
 function asReader(isUnlocked: boolean): void {

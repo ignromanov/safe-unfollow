@@ -34,6 +34,12 @@ export function assertNever(value: never): never {
   throw new Error(`Unhandled export format: ${String(name)}`);
 }
 
+/**
+ * Whether the rows are the answer for the list that is named beside them. Until `settled` they
+ * may be the last list's, or `null`, which an export reads as everyone.
+ */
+export type ExportListState = 'settled' | 'pending' | 'failed';
+
 export interface ExportProgress {
   processed: number;
   total: number;

@@ -60,6 +60,7 @@ const defaultProps = {
   totalCount: 42,
   filters: [],
   searchApplied: false,
+  listState: 'settled' as const,
   listName: resultsEN.lists.all,
 };
 
@@ -367,20 +368,22 @@ describe('ResultsExportControls', () => {
     it('should describe the reader own filters and search in the sample report', async () => {
       unlocked(false);
       const user = userEvent.setup();
+      const rows = Array.from({ length: 200 }, (_, index) => index);
 
       render(
-        <ResultsExportControls {...defaultProps} filters={['notFollowingBack']} searchApplied />
+        <ResultsExportControls
+          {...defaultProps}
+          indices={rows}
+          filters={['notFollowingBack']}
+          searchApplied
+        />
       );
       await open(user);
       await user.click(screen.getByRole('button', { name: sampleLabel }));
 
       await waitFor(() => expect(buildExport).toHaveBeenCalled());
       const [request, hash, indices, total] = buildExport.mock.calls[0];
-      expect([hash, indices, total]).toEqual([
-        defaultProps.fileHash,
-        null,
-        defaultProps.totalCount,
-      ]);
+      expect([hash, indices, total]).toEqual([defaultProps.fileHash, rows, 200]);
       expect(request.report.sampleLimit).toBe(FREE_EXPORT_ROWS);
       expect(request.report.strings.scope).toContain(resultsEN.badges.notFollowingBack);
       expect(request.report.strings.searchNarrowed).toBe(resultsEN.export.report.searchNarrowed);

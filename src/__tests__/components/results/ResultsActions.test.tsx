@@ -46,6 +46,7 @@ const exportProps = {
   filters: ['notFollowingBack' as const],
   searchApplied: false,
   listName: 'Not following back',
+  listState: 'settled' as const,
 };
 
 const cleanupLink = () => screen.queryByRole('link', { name: /cleanup/i });

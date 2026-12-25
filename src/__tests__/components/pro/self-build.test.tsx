@@ -49,6 +49,7 @@ const exportControls = (
     totalCount={500}
     filters={[]}
     searchApplied={false}
+    listState="settled"
   />
 );
 

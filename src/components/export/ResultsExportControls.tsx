@@ -16,6 +16,7 @@ import {
   takeExportResume,
 } from '@/lib/export/export-resume';
 import { freeSampleLimit } from '@/lib/export/free-tier';
+import type { ExportListState } from '@/lib/export/types';
 import { isStaleChunkReloadPending } from '@/lib/stale-chunk-recovery';
 import { cn } from '@/lib/utils';
 import { onProSheetFailed, openProSheet } from '@/lib/pro/pro-sheet-opener';
@@ -44,10 +45,10 @@ export interface ResultsExportControlsProps {
   /** The open list as its heading names it, for the dialog to say what it exports. */
   listName: string;
   /**
-   * `indices` is not the answer for the current selection yet (`null` would export every
-   * account). The trigger stays focusable but does nothing: no build, no paywall, no event.
+   * Until `settled` the trigger stays focusable but does nothing. A dialog opened past it, after
+   * activation or a chunk-failure reload, hands over nothing under this list's name.
    */
-  blocked?: boolean;
+  listState: ExportListState;
   /** `outline` where another action in the same row is the filled one. */
   variant?: 'default' | 'outline';
   /** Fill the width the parent gives, as a button of the results action row. */
@@ -75,7 +76,7 @@ export function ResultsExportControls({
   filters,
   searchApplied,
   listName,
-  blocked = false,
+  listState,
   variant = 'default',
   fullWidth = false,
 }: ResultsExportControlsProps) {
@@ -140,8 +141,16 @@ export function ResultsExportControls({
   if (!isEnabled) return null;
 
   const scope = wholeFile
-    ? { indices: null, filters: [], searchApplied: false, listName: t('lists.all') }
-    : { indices, filters, searchApplied, listName };
+    ? {
+        indices: null,
+        filters: [],
+        searchApplied: false,
+        listName: t('lists.all'),
+        listState: 'settled' as const,
+      }
+    : { indices, filters, searchApplied, listName, listState };
+  // `null` of a list still to come is no answer, so it does not stand for everyone either.
+  const holdsEveryone = scope.listState === 'settled' && scope.indices === null;
   const rowCount = scope.indices === null ? totalCount : scope.indices.length;
 
   // Warm the chunk on intent. The builders are not warmed here: they run in the
@@ -167,7 +176,7 @@ export function ResultsExportControls({
   };
 
   const handleDownloadClick = (): void => {
-    if (blocked) return;
+    if (listState !== 'settled') return;
     analytics.exportClick(isUnlocked);
     rememberExportModal({ modal: 'format', fileHash });
     setIsExportDialogOpen(true);
@@ -222,7 +231,7 @@ export function ResultsExportControls({
           onClick={handleDownloadClick}
           onMouseEnter={preloadModal}
           onFocus={preloadModal}
-          aria-disabled={blocked || undefined}
+          aria-disabled={listState !== 'settled' || undefined}
           variant={variant}
           className={cn(
             'h-auto min-h-11 gap-2 rounded-2xl px-4 py-2.5 font-bold',
@@ -263,7 +272,7 @@ export function ResultsExportControls({
                 rowCount={rowCount}
                 totalCount={totalCount}
                 mode={mode}
-                onExportEveryone={scope.indices === null ? undefined : () => setWholeFile(true)}
+                onExportEveryone={holdsEveryone ? undefined : () => setWholeFile(true)}
                 onUpgrade={handleUpgrade}
                 onUpgradeFromReceipt={handleUpgradeFromReceipt}
               />

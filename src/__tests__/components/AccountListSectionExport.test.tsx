@@ -1,6 +1,6 @@
 import { vi, beforeEach, describe, it, expect } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { screen, waitFor } from '@tests/utils/testUtils';
+import { act, screen, waitFor } from '@tests/utils/testUtils';
 import { renderWithRouter } from '@/__tests__/test-utils';
 import resultsEN from '@/locales/en/results.json';
 import { createI18nMock } from '@/__tests__/utils/mockI18n';
@@ -12,6 +12,8 @@ import { useAccountFiltering } from '@/hooks/useAccountFiltering';
 import { useBadgeCounts } from '@/hooks/useBadgeCounts';
 import { useProExport } from '@/hooks/useProExport';
 import { downloadBlob } from '@/lib/export/download';
+import { openExportDialog } from '@/lib/export/export-opener';
+import { resultKeyOf } from '@/lib/stats/filter-session';
 import { buildReportContext } from '@/lib/export/report-context';
 
 vi.mock('@/hooks/useAccountFiltering');
@@ -80,6 +82,7 @@ const createFilteringMock = () => ({
   query: '',
   setQuery: vi.fn(),
   filteredIndices: [0, 1, 2],
+  resultKey: resultKeyOf(['notFollowingBack'], ''),
   isFiltering: false,
   totalCount: 21,
   hasLoadedData: true,
@@ -214,7 +217,11 @@ describe('AccountListSection — export trigger placement', () => {
 describe('AccountListSection — the search query stays on the screen', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockUseAccountFiltering.mockReturnValue({ ...createFilteringMock(), query: 'zzqueryzz' });
+    mockUseAccountFiltering.mockReturnValue({
+      ...createFilteringMock(),
+      query: 'zzqueryzz',
+      resultKey: resultKeyOf(['notFollowingBack'], 'zzqueryzz'),
+    });
     mockUseProExport.mockReturnValue({ isEnabled: true, isUnlocked: true, startCheckout: vi.fn() });
   });
 
@@ -255,6 +262,23 @@ describe('AccountListSection — export waits for the list it would export', () 
 
     expect(buildExportSpy).not.toHaveBeenCalled();
     expect(vi.mocked(downloadBlob)).not.toHaveBeenCalled();
+  });
+
+  // A search is typed 300 ms before it is asked: until then the rows are those without it.
+  it.each([
+    ['during the search debounce', { query: 'al' }],
+    ['after a failed filter', { listStatus: 'error', filteredIndices: null }],
+  ])('should hand over nothing %s, whoever opens the dialog', async (_, state) => {
+    mockUseAccountFiltering.mockReturnValue({ ...createFilteringMock(), ...state } as never);
+    renderWithRouter(<AccountListSection {...defaultProps} />);
+    expect(screen.getByRole('button', { name: triggerLabel })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+
+    act(() => openExportDialog());
+
+    expect(await screen.findByRole('button', { name: /^Download/ })).toBeDisabled();
   });
 
   // Before the counts are read no list is open, and `null` indices would export everyone.

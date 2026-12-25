@@ -1,4 +1,5 @@
-import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -24,6 +25,7 @@ import { useListName } from '@/components/results/use-list-entry';
 import type { BadgeKey } from '@/core/types';
 import { useProExport } from '@/hooks/useProExport';
 import { openExportDialog } from '@/lib/export/export-opener';
+import { rememberExportModal } from '@/lib/export/export-resume';
 import { FREE_EXPORT_ROWS } from '@/lib/export/free-tier';
 import { openProSheet } from '@/lib/pro/pro-sheet-opener';
 
@@ -38,6 +40,7 @@ const props = {
   filters: ['notFollowingBack'] as BadgeKey[],
   searchApplied: false,
   listName: 'Not following back',
+  listState: 'settled' as const,
 };
 
 function setUnlocked(isUnlocked: boolean) {
@@ -222,6 +225,128 @@ describe('ResultsExportControls: which list is exported', () => {
 
     expect(screen.getByText('Everyone in this file, 1,180 accounts')).toBeInTheDocument();
     expect(everyone()).not.toBeInTheDocument();
+  });
+});
+
+/**
+ * Two ways in pass the trigger by: "Choose a format" after activation, and the reload that a
+ * failed chunk causes. The dialog comes up for both, a payer included, but until the open list
+ * has its answer there is nothing to hand over under its name.
+ */
+describe('ResultsExportControls: a dialog opened before the list has settled', () => {
+  const WAYS = {
+    opener: () => act(() => openExportDialog()),
+    resume: () => {},
+  };
+  const NOTES = { pending: resultsEN.loading.status, failed: resultsEN.list.errorTitle };
+  type Case = [keyof typeof WAYS, keyof typeof NOTES];
+  const CASES: Case[] = [
+    ['opener', 'pending'],
+    ['opener', 'failed'],
+    ['resume', 'pending'],
+    ['resume', 'failed'],
+  ];
+  const unsettled = (listState: 'pending' | 'failed', extra = {}) => (
+    // The rows of an unanswered list are `null`, which is also how "everyone" is written.
+    <ResultsExportControls {...props} indices={null} listState={listState} {...extra} />
+  );
+  const open = async (way: keyof typeof WAYS, ui: ReactElement) => {
+    if (way === 'resume') rememberExportModal({ modal: 'format', fileHash: 'hash1' });
+    const view = render(ui);
+    WAYS[way]();
+    await screen.findByRole('heading', { name: d.title });
+    return view;
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    sessionStorage.clear();
+    buildExport.mockResolvedValue(new Blob(['x']));
+    setUnlocked(true);
+  });
+
+  it.each(CASES)('says why and exports nothing (%s, %s)', async (way, listState) => {
+    await open(way, unsettled(listState));
+
+    const download = screen.getByRole('button', { name: d.download });
+    expect(download).toBeDisabled();
+    fireEvent.click(download);
+    expect(buildExport).not.toHaveBeenCalled();
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAccessibleDescription(NOTES[listState]);
+    expect(screen.getByText('Not following back')).toBeInTheDocument();
+    expect(dialog.textContent).not.toMatch(/1,180/);
+  });
+
+  it.each(CASES)('works once the list settles, without reopening (%s, %s)', async (way, state) => {
+    const user = userEvent.setup();
+    const { rerender } = await open(way, unsettled(state));
+
+    rerender(<ResultsExportControls {...props} />);
+
+    expect(screen.getByText(openListLine)).toBeInTheDocument();
+    expect(screen.queryByText(NOTES[state])).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: d.download }));
+    await waitFor(() => expect(buildExport).toHaveBeenCalled());
+    expect(buildExport.mock.calls[0]!.slice(2, 4)).toEqual([rows(150), 150]);
+  });
+
+  it.each(CASES)('still hands over everyone when asked to (%s, %s)', async (way, listState) => {
+    const user = userEvent.setup();
+    await open(way, unsettled(listState));
+
+    await user.click(everyone()!);
+
+    expect(screen.getByText(wholeFileLine)).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: d.download }));
+    await waitFor(() => expect(buildExport).toHaveBeenCalled());
+    const [request, , indices, count] = buildExport.mock.calls[0]!;
+    expect([indices, count]).toEqual([null, 1180]);
+    expect(request.report.strings.scope).not.toContain(resultsEN.badges.notFollowingBack);
+  });
+
+  it('does not sell the full export of an unsettled list', async () => {
+    setUnlocked(false);
+    await open('opener', unsettled('pending'));
+
+    expect(screen.getByRole('button', { name: sampleLabel })).toBeDisabled();
+    expect(screen.getByRole('button', { name: d.upgrade })).toBeDisabled();
+  });
+
+  it('counts nothing of the last list while the next one is computed', async () => {
+    await open('opener', unsettled('pending', { indices: rows(150) }));
+
+    expect(screen.getByRole('dialog').textContent).not.toMatch(/150/);
+    expect(screen.getByRole('button', { name: d.download })).toBeDisabled();
+  });
+
+  it('does not call an unsettled search everyone in the file', async () => {
+    await open(
+      'opener',
+      unsettled('pending', { filters: [], searchApplied: true, listName: resultsEN.lists.all })
+    );
+
+    expect(screen.queryByText(resultsEN.lists.all)).not.toBeInTheDocument();
+  });
+});
+
+describe('ResultsExportControls: a list without rows of its own', () => {
+  // Whatever the caller says about the list, `null` rows are everyone and may not carry its name.
+  it.each([
+    ['a filter', { filters: ['notFollowingBack'] as BadgeKey[] }],
+    ['a search', { filters: [] as BadgeKey[], searchApplied: true }],
+  ])('is not exported as the whole file: %s', async (_, selection) => {
+    vi.clearAllMocks();
+    setUnlocked(true);
+    const user = userEvent.setup();
+    render(<ResultsExportControls {...props} {...selection} indices={null} />);
+    await openDialog(user);
+
+    await user.click(screen.getByRole('button', { name: d.download }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(d.error);
+    expect(buildExport).not.toHaveBeenCalled();
   });
 });
 

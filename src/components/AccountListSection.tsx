@@ -27,6 +27,7 @@ import { ResultsColumns } from './ResultsSkeleton';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Button } from './ui/button';
 import { ResultsExportControls } from './export/ResultsExportControls';
+import type { ExportListState } from '@/lib/export/types';
 import type { ListId } from './results/list-visuals';
 import { useListName } from './results/use-list-entry';
 import type { BadgeKey, BadgeMap } from '@/core/types';
@@ -37,7 +38,7 @@ import { useAutoAds } from '@/hooks/useAutoAds';
 import { useCleanupQueue } from '@/hooks/useCleanupQueue';
 import { useUploadCaveats } from '@/hooks/useUploadCaveats';
 import type { UploadCaveatsState } from '@/hooks/useUploadCaveats';
-import type { CountsStatus } from '@/hooks/useAccountFiltering';
+import type { CountsStatus, ListStatus } from '@/hooks/useAccountFiltering';
 import { useHeadingCounts } from '@/hooks/useHeadingCounts';
 import { useHeadingFocus } from '@/hooks/useHeadingFocus';
 import { useListChoices } from '@/hooks/useListChoices';
@@ -93,6 +94,12 @@ function useListOfRows(openList: ListId | null, settled: boolean): ListId | null
   const [held, setHeld] = useState(openList);
   if (settled && held !== openList) setHeld(openList);
   return settled ? openList : held;
+}
+
+/** `settled` and not `ready`: while a search waits to be asked, the rows are those without it. */
+function exportStateOf(settled: boolean, listStatus: ListStatus): ExportListState {
+  if (settled) return 'settled';
+  return listStatus === 'error' ? 'failed' : 'pending';
 }
 
 function deriveListView({
@@ -527,7 +534,7 @@ export function AccountListSection({
                   filters={BADGE_ORDER.filter(badge => filters.has(badge))}
                   searchApplied={query.trim() !== ''}
                   listName={listName}
-                  blocked={listStatus !== 'ready'}
+                  listState={exportStateOf(settled, listStatus)}
                 />
               )}
             />
