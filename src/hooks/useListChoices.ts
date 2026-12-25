@@ -10,12 +10,15 @@ export function useListChoices({
   setFilters,
   setQuery,
   trackAction,
+  landOnHeading,
 }: {
   filters: Set<BadgeKey>;
   /** `useResultsSelection`: runs the record only when the choice is taken. */
   setFilters: (next: Set<BadgeKey>, record?: () => void) => void;
   setQuery: (query: string) => void;
   trackAction: () => void;
+  /** Where the focus goes when the pressed control disappears with the change. */
+  landOnHeading: (list: ListId) => void;
 }) {
   /** The rail, the sheet and the sidebar. The list replaces the selection and drops the search. */
   const chooseList = (list: ListId) => {
@@ -35,6 +38,9 @@ export function useListChoices({
     next.delete(badge);
     setFilters(next, () => recordToggle(badge, 'disable', next, 'chip'));
     trackAction();
+    // With one filter left the row of chips is gone; before that it keeps the focus itself.
+    const left = openListOf(next);
+    if (left !== null) landOnHeading(left);
   };
 
   /** The empty list's reset, the one `filter_clear_all` control. It empties the search too. */
@@ -45,12 +51,14 @@ export function useListChoices({
     });
     setQuery('');
     trackAction();
+    landOnHeading('all');
   };
 
   /** An empty search's offer: the same query over everyone. */
   const searchWholeFile = () => {
     setFilters(new Set(), () => recordClearAll('search_empty'));
     trackAction();
+    landOnHeading('all');
   };
 
   return { chooseList, removeFilter, resetAll, searchWholeFile };

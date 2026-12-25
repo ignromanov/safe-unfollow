@@ -10,6 +10,7 @@ import { initRealI18n } from '@tests/utils/real-i18n';
 vi.unmock('react-i18next');
 
 import { AccountListSection } from '@/components/AccountListSection';
+import { BADGE_ORDER } from '@/core/badges';
 import type { BadgeKey } from '@/core/types';
 import { useAccountFiltering } from '@/hooks/useAccountFiltering';
 import { useBadgeCounts } from '@/hooks/useBadgeCounts';
@@ -1654,6 +1655,65 @@ describe('AccountListSection', () => {
       choose('all');
       expect(region()).toHaveAttribute('aria-live', 'polite');
       view.unmount();
+    });
+
+    describe('focus after a control that goes with its press', () => {
+      const chip = (badge: BadgeKey) =>
+        screen.getByRole('button', {
+          name: resultsEN.filters.removeOne.replace('{{label}}', resultsEN.badges[badge]),
+        });
+      const region = () => heading().closest('[aria-live]');
+      const press = (button: HTMLElement) => {
+        button.focus();
+        fireEvent.click(button);
+      };
+
+      it('goes to the next chip, and from the last one to the one before', () => {
+        const badges = ['notFollowingBack', 'mutuals', 'unfollowed', 'pending'] as const;
+        const view = visit({ filters: new Set<BadgeKey>(badges) });
+        const [first, second, third, last] = BADGE_ORDER.filter(badge =>
+          (badges as readonly BadgeKey[]).includes(badge)
+        ) as [BadgeKey, BadgeKey, BadgeKey, BadgeKey];
+
+        press(chip(second));
+        expect(chip(third)).toHaveFocus();
+
+        press(chip(last));
+        expect(chip(third)).toHaveFocus();
+        expect(chip(first)).toBeInTheDocument();
+        // The heading has not taken the focus, so it still announces the new list itself.
+        expect(region()).toHaveAttribute('aria-live', 'polite');
+        view.unmount();
+      });
+
+      it('goes to the heading when the row of chips goes', () => {
+        const view = visit({ filters: new Set<BadgeKey>(['mutuals', 'unfollowed']) });
+
+        press(chip('mutuals'));
+
+        expect(heading()).toHaveTextContent('You unfollowed 4 recently');
+        expect(heading()).toHaveFocus();
+        expect(region()).toHaveAttribute('aria-live', 'off');
+
+        choose('mutuals');
+        expect(region()).toHaveAttribute('aria-live', 'polite');
+        view.unmount();
+      });
+
+      it('goes to the heading from "Reset", every time', () => {
+        const view = visit({ filteredIndices: [] });
+        const reset = () => screen.getByText('Reset the empty list');
+
+        press(reset());
+        expect(heading()).toHaveTextContent('21 accounts in this file');
+        expect(heading()).toHaveFocus();
+        expect(region()).toHaveAttribute('aria-live', 'off');
+
+        // Everyone is open already: a search that finds nothing is reset without a new list.
+        press(reset());
+        expect(heading()).toHaveFocus();
+        view.unmount();
+      });
     });
 
     it('says the whole file is still being searched, and offers nothing without a search', () => {

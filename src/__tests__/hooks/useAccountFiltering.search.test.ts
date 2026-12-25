@@ -29,6 +29,7 @@ describe('useAccountFiltering when the search is emptied', () => {
         setFilters: next => setFilters(next),
         setQuery: filtering.setQuery,
         trackAction: () => {},
+        landOnHeading: () => {},
       });
       renders.push({
         query: filtering.query,

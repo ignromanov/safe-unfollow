@@ -382,11 +382,14 @@ export function AccountListSection({
     [cleanupEnabled, countsByState, hideProcessed, setHideProcessed]
   );
 
+  const openList = openListOf(filters);
+  const { titleRef, landed, landOnHeading } = useHeadingFocus(openList);
   const { chooseList, removeFilter, resetAll, searchWholeFile } = useListChoices({
     filters,
     setFilters,
     setQuery,
     trackAction,
+    landOnHeading,
   });
 
   // Step 0 at arrival, then one `filter_step` per action as its list
@@ -440,9 +443,7 @@ export function AccountListSection({
   const [rowsShown, markRowsShown] = useReducer(() => true, false);
   useAutoAds(rowsShown && !isSample);
 
-  const openList = openListOf(filters);
   const listOfRows = useListOfRows(openList, settled);
-  const { titleRef, landed, landOnHeading } = useHeadingFocus(openList);
   const counts = countsStatus === 'ready' ? filterCounts : null;
   const { filterCount, count, matches } = useHeadingCounts({
     filters,
@@ -569,10 +570,7 @@ export function AccountListSection({
                 ? {
                     listName,
                     matches: wholeFileMatches,
-                    onShowAll: () => {
-                      searchWholeFile();
-                      landOnHeading();
-                    },
+                    onShowAll: searchWholeFile,
                   }
                 : undefined
             }

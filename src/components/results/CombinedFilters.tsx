@@ -1,9 +1,17 @@
+import type { MouseEvent } from 'react';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BADGE_CHIP_LABEL_CLASS, BADGE_CHIP_STYLES } from '@/constants/badge-styles';
 import { BADGE_ORDER } from '@/core/badges';
 import type { BadgeKey } from '@/core/types';
 import { cn } from '@/lib/utils';
+
+/** The pressed chip is about to go: the next one takes the focus, or the one before the last. */
+function focusNeighbour({ currentTarget }: MouseEvent<HTMLButtonElement>): void {
+  const item = currentTarget.closest('li');
+  const neighbour = item?.nextElementSibling ?? item?.previousElementSibling;
+  neighbour?.querySelector('button')?.focus();
+}
 
 /**
  * The filters behind a combined list, each with its own way out. One filter is a list and the
@@ -27,7 +35,10 @@ export function CombinedFilters({
           <li key={badge}>
             <button
               type="button"
-              onClick={() => onRemove(badge)}
+              onClick={event => {
+                focusNeighbour(event);
+                onRemove(badge);
+              }}
               aria-label={t('filters.removeOne', { label })}
               className={cn(
                 'inline-flex min-h-11 cursor-pointer touch-manipulation items-center gap-1.5 rounded-[14px] border ps-3.5 pe-3 text-start text-sm font-[650] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/80',
