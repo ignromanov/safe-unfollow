@@ -6,6 +6,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 
 import type { AccountBadges, DateSources } from '@/core/types';
 import { MARKS_DATABASE, marksDB } from '@/lib/cleanup/marks-db';
+import { IndexedDBFilterEngine } from '@/lib/filtering/IndexedDBFilterEngine';
 import { indexedDBService } from '@/lib/indexeddb/indexeddb-service';
 import { useAppStore } from '@/lib/store';
 import { initRealI18n } from '@tests/utils/real-i18n';
@@ -353,11 +354,17 @@ describe('AccountListSection cleanup queue integration', () => {
         await gate;
         return real();
       });
+      const filtered = vi.spyOn(IndexedDBFilterEngine.prototype, 'filterToIndices');
+      // Not inside act(), which would hold the updates back.
+      const tick = () => new Promise(resolve => setTimeout(resolve, 0));
       try {
         open('marks-late-hash');
-        await screen.findByRole('heading', { level: 1 }, { timeout: 5000 });
-        // Long enough for the rows to load. Not inside act(), which would hold their updates back.
-        await new Promise(resolve => setTimeout(resolve, 500));
+        await waitFor(() => expect(filtered).toHaveBeenCalled(), { timeout: 5000 });
+        await filtered.mock.results[0]!.value;
+        await tick();
+        // Reads of one store are served in order: once this one is back, so is any the list made.
+        await indexedDBService.getAccountsByRange('marks-late-hash', 0, NAMES.length);
+        await tick();
         expect(screen.queryByRole('article')).toBeNull();
         expect(screen.getAllByTestId('account-row-skeleton').length).toBeGreaterThan(0);
         expect(pill()).toBeNull();
@@ -367,6 +374,7 @@ describe('AccountListSection cleanup queue integration', () => {
         await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(2));
         expect(pill()).toBeInTheDocument();
       } finally {
+        filtered.mockRestore();
         read.mockRestore();
       }
     });

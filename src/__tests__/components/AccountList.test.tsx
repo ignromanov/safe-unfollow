@@ -273,11 +273,15 @@ describe('list states', () => {
 
 describe('the bar above the rows', () => {
   const getAccount = vi.fn();
-  const list = (headerActions: ReactNode, listStatus: 'ready' | 'loading' = 'ready') => (
+  const list = (
+    headerActions: ReactNode,
+    listStatus: 'ready' | 'loading' = 'ready',
+    accountIndices: number[] = [0]
+  ) => (
     <AccountList
       fileHash="h"
       accountCount={100}
-      accountIndices={[0]}
+      accountIndices={accountIndices}
       hasLoadedData
       listStatus={listStatus}
       dateZones={null}
@@ -330,6 +334,17 @@ describe('the bar above the rows', () => {
     rerender(list(pill));
     expect(control()).toBeInTheDocument();
     expect(screen.getByRole('feed')).toBe(rows);
+  });
+
+  it('stays while the rows asked for from the empty card load', () => {
+    const control = () => screen.queryByRole('button', { name: '3 marked' });
+    const { rerender } = render(list(pill, 'ready', []));
+    expect(control()).toBeInTheDocument();
+
+    rerender(list(pill));
+
+    expect(screen.queryByRole('article')).toBeNull();
+    expect(control()).toBeInTheDocument();
   });
 });
 

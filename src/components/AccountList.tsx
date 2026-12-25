@@ -70,12 +70,17 @@ export interface AccountListProps {
 }
 
 /**
- * Reports the first render that draws an account: rows load after the list does. Stays true from
- * then on, also while a fast scroll is ahead of the data.
+ * Reports the first render that draws an account: rows load after the list does. The result says
+ * whether the bar has anything to stand on, and stays true from then on: while a fast scroll is
+ * ahead of the data, and while rows asked for from the empty card load.
  */
-function useRowsShown(shown: boolean, onRowsShown: (() => void) | undefined): boolean {
+function useRowsShown(
+  shown: boolean,
+  emptyCard: boolean,
+  onRowsShown: (() => void) | undefined
+): boolean {
   const [everShown, setEverShown] = useState(false);
-  if (shown && !everShown) setEverShown(true);
+  if ((shown || emptyCard) && !everShown) setEverShown(true);
   useEffect(() => {
     if (shown) onRowsShown?.();
   }, [shown, onRowsShown]);
@@ -238,11 +243,10 @@ export const AccountList = memo(function AccountList({
 
   const virtualItems = virtualizer.getVirtualItems();
 
+  const answered = hasLoadedData && listStatus !== 'loading' && listStatus !== 'error';
   const rowsShown = useRowsShown(
-    hasLoadedData &&
-      listStatus !== 'loading' &&
-      listStatus !== 'error' &&
-      virtualItems.some(item => getAccountByIndex(item.index) !== undefined),
+    answered && virtualItems.some(item => getAccountByIndex(item.index) !== undefined),
+    answered && displayCount === 0,
     onRowsShown
   );
 
