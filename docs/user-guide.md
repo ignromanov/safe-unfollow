@@ -43,7 +43,7 @@ SafeUnfollow is a privacy-focused tool that analyzes your Instagram data export 
 *Drag and drop your Instagram ZIP file to get started*
 
 ### Step 3: Explore your results
-- **Start with the answer**: The page opens on "Not following back"
+- **Start with the answer**: The page opens on "Not following back". If that list is empty, it opens on everyone in the file
 - **Switch lists**: On a phone, tap another list in the row of lists, or "All lists" to see all of them. On a computer, use the side menu
 - **View all accounts**: Choose "Everyone in this file"
 - **Search**: Type usernames to find specific accounts
