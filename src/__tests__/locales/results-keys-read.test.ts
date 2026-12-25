@@ -2,6 +2,10 @@
  * Every key of the English results bundle is read by some code. A key counts as read when a source
  * file holds it as a string, or as a template with one segment in each hole. The source is parsed,
  * so a key named only in a comment does not count.
+ *
+ * It overlooks two things. A template hides its whole level: `badges.${key}` reads every badge there
+ * is, used or not. And a string with the same spelling counts as a read wherever it stands, even if
+ * it is no translation key.
  */
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
