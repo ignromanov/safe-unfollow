@@ -86,9 +86,9 @@ describe('account-row badge chips clear WCAG AA on the card they sit on', () => 
     });
 
     it.runIf(CLAIMS_AA)(`${theme}: every chip label also clears 4.5:1 on bare --card`, () => {
-      // The tint is not the only surface: the row carries a hover fill, and the
-      // chip scroller can overhang it. Bare --card is the pairing GH#211 quoted
-      // and the one a reader sees at rest between chips.
+      // The tint is not the only surface: the row carries a hover fill. Bare
+      // --card is the pairing GH#211 quoted and the one a reader sees at rest
+      // between chips.
       const chips = renderAllBadgeChips();
       const card = token(theme, '--card');
       const failures: string[] = [];
