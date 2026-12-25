@@ -341,6 +341,7 @@ describe('AccountListSection cleanup queue integration', () => {
           <AccountListSection fileHash={fileHash} accountCount={3} filename="d.zip" />
         </MemoryRouter>
       );
+    const cleanupPlace = () => document.querySelector('[data-slot="cleanup-place"]');
     const pill = () => screen.queryByRole('button', { name: /marked/ });
 
     it('never shows a row before the marks are known', async () => {
@@ -392,9 +393,37 @@ describe('AccountListSection cleanup queue integration', () => {
         await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(3), {
           timeout: 4000,
         });
+        // The row of actions stops waiting with the rows: Export gets the whole width.
+        expect(cleanupPlace()).toBeNull();
       } finally {
         spy.mockRestore();
         quiet.mockRestore();
+      }
+    });
+
+    it('still offers the queue when it answers after the wait', async () => {
+      await seed('marks-slow-hash');
+      const real = marksDB.getAllMarks.bind(marksDB);
+      let release = () => {};
+      const gate = new Promise<void>(resolve => {
+        release = resolve;
+      });
+      const read = vi.spyOn(marksDB, 'getAllMarks').mockImplementation(async () => {
+        await gate;
+        return real();
+      });
+      const link = () => screen.queryByRole('link', { name: /cleanup/i });
+      try {
+        open('marks-slow-hash');
+        await waitFor(() => expect(cleanupPlace()).not.toBeNull(), { timeout: 4000 });
+        await waitFor(() => expect(cleanupPlace()).toBeNull(), { timeout: 4000 });
+        expect(link()).toBeNull();
+
+        release();
+
+        await waitFor(() => expect(link()).toBeInTheDocument());
+      } finally {
+        read.mockRestore();
       }
     });
   });

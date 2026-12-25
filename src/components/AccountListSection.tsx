@@ -42,8 +42,8 @@ import type { CountsStatus, ListStatus } from '@/hooks/useAccountFiltering';
 import { useHeadingCounts } from '@/hooks/useHeadingCounts';
 import { useHeadingFocus } from '@/hooks/useHeadingFocus';
 import { useListChoices } from '@/hooks/useListChoices';
+import { useMarksWait } from '@/hooks/useMarksWait';
 import { useOpenList } from '@/hooks/useOpenList';
-import { useRowsStatus } from '@/hooks/useRowsStatus';
 import { useTimeOnResults } from '@/hooks/useTimeOnResults';
 import { useFilterSteps } from '@/hooks/useFilterSteps';
 import { relationFromBadges } from '@/lib/cleanup/actions';
@@ -325,8 +325,10 @@ export function AccountListSection({
     dateZones,
   });
 
-  const cleanupEntry = cleanupEntryOf(cleanupEnabled, cleanup);
-  const rowsStatus = useRowsStatus(listStatus, cleanupEntry === 'loading');
+  const { rowsStatus, cleanupEntry } = useMarksWait(
+    listStatus,
+    cleanupEntryOf(cleanupEnabled, cleanup)
+  );
 
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [sheet, setSheet] = useState<'lists' | 'filters' | null>(null);
