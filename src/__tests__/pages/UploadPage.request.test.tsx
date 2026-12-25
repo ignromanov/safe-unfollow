@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 
@@ -57,11 +57,15 @@ function at(entry: string) {
 }
 
 const address = () => screen.getByTestId('address').textContent;
-const theGuide = () => screen.findByRole('dialog', { name: guide.title });
+// The guide is a lazy chunk: the first test pays for loading it, and a busy CI runner needs over a second.
+const theGuide = () => screen.findByRole('dialog', { name: guide.title }, { timeout: 4000 });
 const theQuestion = () => screen.findByRole('dialog', { name: question.title });
 const press = async (name: string) => userEvent.click(await screen.findByRole('button', { name }));
+// Scoped to the guide: until it opens, the page behind it has links with the same name.
 const openInstagram = async () =>
-  userEvent.click(await screen.findByRole('link', { name: new RegExp(guide.openInstagram) }));
+  userEvent.click(
+    within(await theGuide()).getByRole('link', { name: new RegExp(guide.openInstagram) })
+  );
 
 describe('UploadPage: after the reader asks Instagram for the file', () => {
   beforeEach(() => {
