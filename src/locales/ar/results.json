@@ -348,7 +348,6 @@
     },
     "dialog": {
       "title": "اختر صيغة",
-      "rowCount": "سيتم تصدير {{count}} حسابًا",
       "csv": "جدول بيانات (CSV)",
       "json": "JSON",
       "csvHint": "يُفتح في Excel و Google Sheets و Numbers",

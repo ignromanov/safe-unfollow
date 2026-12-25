@@ -300,7 +300,6 @@
     },
     "dialog": {
       "title": "Bir biçim seç",
-      "rowCount": "{{count}} hesap dışa aktarılacak",
       "csv": "Tablo (CSV)",
       "json": "JSON",
       "csvHint": "Excel, Google E-Tablolar ve Numbers ile açılır",

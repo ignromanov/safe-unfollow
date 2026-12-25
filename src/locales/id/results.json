@@ -288,7 +288,6 @@
     },
     "dialog": {
       "title": "Pilih format",
-      "rowCount": "{{count}} akun akan diekspor",
       "csv": "Spreadsheet (CSV)",
       "json": "JSON",
       "csvHint": "Bisa dibuka di Excel, Google Sheets, dan Numbers",

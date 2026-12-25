@@ -107,8 +107,9 @@ describe('ResultsExportControls: which list is exported', () => {
     await openDialog(user);
 
     expect(screen.getByText('3 of 1,180')).toBeInTheDocument();
-    // No list and size above, so the count is still said in words.
-    expect(screen.getByRole('dialog')).toHaveAccessibleDescription('3 accounts will be exported');
+    // The line says how many of how many: the count is not said a second time.
+    expect(screen.getByRole('dialog')).toHaveAccessibleDescription('3 of 1,180');
+    expect(screen.queryByText(/will be exported/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Everyone in this file, 3/)).not.toBeInTheDocument();
     expect(everyone()).toBeInTheDocument();
   });

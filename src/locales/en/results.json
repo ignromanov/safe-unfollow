@@ -300,7 +300,6 @@
     },
     "dialog": {
       "title": "Choose a format",
-      "rowCount": "{{count}} accounts will be exported",
       "csv": "Spreadsheet (CSV)",
       "json": "JSON",
       "csvHint": "Opens in Excel, Google Sheets and Numbers",

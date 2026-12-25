@@ -324,7 +324,6 @@
     },
     "dialog": {
       "title": "Выбери формат",
-      "rowCount": "Будет экспортировано аккаунтов: {{count}}",
       "csv": "Таблица (CSV)",
       "json": "JSON",
       "csvHint": "Открывается в Excel, Google Таблицах и Numbers",

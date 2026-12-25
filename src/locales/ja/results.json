@@ -288,7 +288,6 @@
     },
     "dialog": {
       "title": "形式を選択",
-      "rowCount": "{{count}}件のアカウントをエクスポートします",
       "csv": "表計算（CSV）",
       "json": "JSON",
       "csvHint": "Excel・Google スプレッドシート・Numbers で開けます",

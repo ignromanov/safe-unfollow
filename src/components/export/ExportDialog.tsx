@@ -220,7 +220,7 @@ function ChoiceHeader({
   /** The file's size when a search alone narrowed it, else `null`. */
   searchedIn: number | null;
 }) {
-  const { t, i18n } = useTranslation('results');
+  const { t } = useTranslation('results');
   const scopeRef = useRef<HTMLParagraphElement>(null);
   const switched = useRef(false);
   // The pressed button is gone with the switch: the line it rewrote takes the focus.
@@ -229,8 +229,8 @@ function ChoiceHeader({
     switched.current = false;
     scopeRef.current?.focus();
   }, [onExportEveryone]);
-  // The line that names the list and its size describes a short view in full: nothing is held back.
-  const scopeDescribes = mode === 'small' && searchedIn === null;
+  // A short view is handed over whole: the scope line already says all of it, so it is the description.
+  const scopeDescribes = mode === 'small';
   const ScopeLine = scopeDescribes ? DialogDescription : 'p';
   // Only the title clears the close button; the scope bar spans the full width,
   // flush with the format cards below it.
@@ -260,12 +260,7 @@ function ChoiceHeader({
           </Button>
         ) : null}
       </div>
-      {scopeDescribes ? null : mode === 'small' ? (
-        // A short view is handed over whole: no rest to show, so no bar, only the count.
-        <DialogDescription>
-          {t('export.dialog.rowCount', { count: rowCount.toLocaleString(i18n.language) })}
-        </DialogDescription>
-      ) : (
+      {scopeDescribes ? null : (
         // How much the file holds is said before the press, where the choice is made —
         // not in a caption under the Export button (design-system/components/ExportTrigger).
         // The bar is the description, so a screen reader hears it with the title.

@@ -312,7 +312,6 @@
     },
     "dialog": {
       "title": "Escolha um formato",
-      "rowCount": "{{count}} contas serão exportadas",
       "csv": "Planilha (CSV)",
       "json": "JSON",
       "csvHint": "Abre no Excel, no Google Planilhas e no Numbers",
