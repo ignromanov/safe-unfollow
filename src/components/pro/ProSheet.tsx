@@ -36,6 +36,7 @@ const TITLE_KEY = {
   export: 'pro.sheet.title.export',
   ads: 'pro.sheet.title.ads',
   quota: 'pro.sheet.title.quota',
+  sort: 'pro.sheet.title.sort',
 } as const satisfies Record<ProSheetSource, string>;
 
 const SUBTITLE_KEY = {
@@ -44,6 +45,7 @@ const SUBTITLE_KEY = {
   export: 'pro.sheet.subtitle.export',
   ads: 'pro.sheet.subtitle.ads',
   quota: 'pro.sheet.subtitle.quota',
+  sort: 'pro.sheet.subtitle.sort',
 } as const satisfies Record<ProSheetSource, string>;
 
 const PAY_KEY = {
@@ -71,7 +73,7 @@ export interface ProSheetProps {
 /**
  * The one Pro screen (v1.8 · 06, extended in v1.9). Layout from the design
  * system's ProPaywallSheet and, while the payment page opens, ProCheckout step 1:
- * three things Pro includes now, three greyed "soon" rows, and two passes pinned
+ * what Pro includes now, the greyed "soon" rows, and two passes pinned
  * with the pay button, the 30-day pass preselected. No dates, timers, struck-through
  * prices or rival comparison (the card's rival line waits for lumen-cro). Only
  * `openProSheet` mounts it.

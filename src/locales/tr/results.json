@@ -20,10 +20,12 @@
     "time": "{{time}}ms"
   },
   "sort": {
-    "asc": "A›Z Sırala",
-    "desc": "Z›A Sırala",
+    "title": "Listeyi sırala",
     "azLabel": "A’dan Z’ye",
-    "zaLabel": "Z’den A’ya"
+    "zaLabel": "Z’den A’ya",
+    "oldest": "Önce en eski",
+    "newest": "Önce en yeni",
+    "undatedNote": "Tarihi olmayan hesaplar en sonda."
   },
   "filters": {
     "title": "Sonuçları Filtrele",

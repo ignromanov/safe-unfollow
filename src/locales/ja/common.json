@@ -83,12 +83,14 @@
         "export": "完全版エクスポート",
         "ads": "広告なし",
         "expired": "Pro のパスが終了しました",
-        "quota": "今日のうちに整理を続ける"
+        "quota": "今日のうちに整理を続ける",
+        "sort": "フォローした日付で並べ替え"
       },
       "included": {
         "export": "完全版エクスポート",
         "cleanup": "整理キュー",
-        "adFree": "広告スクリプトと Google Analytics"
+        "adFree": "広告スクリプトと Google Analytics",
+        "sort": "フォローした日付で並べ替え"
       },
       "soonHeading": "近日公開",
       "soonTag": "近日",
@@ -100,10 +102,6 @@
         "smart_lists": {
           "title": "すぐ使えるリスト",
           "hint": "あなた自身のエクスポートから作るグループです。たとえば、何年もフォローしているのにフォローバックがないアカウントや、1年以上保留中のリクエストなど。"
-        },
-        "date_sort": {
-          "title": "フォローした日付で並べ替え",
-          "hint": "最初にフォローした相手と、最近フォローした相手がわかります。"
         }
       },
       "planLegend": "パスを選択",
@@ -130,14 +128,16 @@
         "export": "無料レポートには件数がすべて載っていますが、アカウントは最初の10件だけです。",
         "ads": "Pro が有効な間は、このブラウザで広告スクリプトと Google Analytics を読み込みません。",
         "expired": "パスを選ぶと、このブラウザで再び完全版エクスポートが使え、広告も非表示になります。",
-        "quota": "無料版ではInstagramでの操作の記録が1日{{limit}}件までです。Pro なら1日の上限がなくなり、完全版エクスポートも使えます。"
+        "quota": "無料版ではInstagramでの操作の記録が1日{{limit}}件までです。Pro なら1日の上限がなくなり、完全版エクスポートも使えます。",
+        "sort": "最初にフォローした相手と、最近フォローした相手がわかります。"
       },
       "givesHeading": "Pro でできること",
       "nowWithPro": "現在 · Pro",
       "includedDetail": {
         "export": "レポート、CSV、JSON",
         "cleanup": "記録を保存、古い順に整理",
-        "adFree": "Pro が有効な間は読み込みません"
+        "adFree": "Pro が有効な間は読み込みません",
+        "sort": "新しい順または古い順"
       },
       "value": {
         "exportNow": "10",
@@ -145,7 +145,9 @@
         "cleanupNow": "{{limit}}件 / 日",
         "cleanupPro": "上限なし",
         "adsNow": "オン",
-        "adsPro": "オフ"
+        "adsPro": "オフ",
+        "sortNow": "A–Z",
+        "sortPro": "日付順"
       },
       "handoffNote": "決済ページが受け取るのは、国、言語、デバイス、戻り先のアドレスです。カードと各国の決済方法は次のページに表示されます。",
       "summaryTerms": "1回払い、自動更新なし",
@@ -163,7 +165,8 @@
         "export": "いつでも",
         "cleanup": "1日の上限なし",
         "adFree": "読み込まない",
-        "adFreeNextLoad": "再読み込み後にオフ"
+        "adFreeNextLoad": "再読み込み後にオフ",
+        "sort": "いつでも"
       },
       "keyLabel": "あなたのキー",
       "checking": "キーを確認しています…"

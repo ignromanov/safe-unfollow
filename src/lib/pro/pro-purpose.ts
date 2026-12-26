@@ -13,6 +13,7 @@ const SOURCE_PURPOSE = {
   export: 'export',
   ads: 'ads',
   quota: 'cleanup',
+  sort: 'general',
 } as const satisfies Record<ProSheetSource, ProPurpose>;
 
 /**

@@ -20,10 +20,12 @@
     "time": "{{time}}ms"
   },
   "sort": {
-    "asc": "Sortieren A›Z",
-    "desc": "Sortieren Z›A",
+    "title": "Liste sortieren",
     "azLabel": "A bis Z",
-    "zaLabel": "Z bis A"
+    "zaLabel": "Z bis A",
+    "oldest": "Älteste zuerst",
+    "newest": "Neueste zuerst",
+    "undatedNote": "Konten ohne Datum stehen am Ende."
   },
   "filters": {
     "title": "Ergebnisse filtern",

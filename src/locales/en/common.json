@@ -83,12 +83,14 @@
         "export": "Full export",
         "ads": "Ad-free",
         "expired": "Your Pro pass has ended",
-        "quota": "Keep your cleanup going today"
+        "quota": "Keep your cleanup going today",
+        "sort": "Sort by follow date"
       },
       "included": {
         "export": "Full export",
         "cleanup": "Cleanup queue",
-        "adFree": "Ad scripts and Google Analytics"
+        "adFree": "Ad scripts and Google Analytics",
+        "sort": "Sort by follow date"
       },
       "soonHeading": "Soon",
       "soonTag": "soon",
@@ -100,10 +102,6 @@
         "smart_lists": {
           "title": "Ready-made lists",
           "hint": "Groups built from your own export, such as years of following with no follow-back, or requests pending for over a year."
-        },
-        "date_sort": {
-          "title": "Sort by follow date",
-          "hint": "See who you followed first and who most recently."
         }
       },
       "planLegend": "Choose a pass",
@@ -130,14 +128,16 @@
         "export": "Your free report has every count but lists only the first 10 accounts.",
         "ads": "While Pro is on, ad scripts and Google Analytics do not load in this browser.",
         "expired": "Pick a pass to open the full export and hide ads in this browser again.",
-        "quota": "Free includes {{limit}} Instagram actions a day. Pro removes the daily cap and opens full exports."
+        "quota": "Free includes {{limit}} Instagram actions a day. Pro removes the daily cap and opens full exports.",
+        "sort": "See who you followed first and who most recently."
       },
       "givesHeading": "What Pro gives you",
       "nowWithPro": "now · with Pro",
       "includedDetail": {
         "export": "Report, CSV or JSON",
         "cleanup": "Saved marks, oldest first",
-        "adFree": "Not loaded while Pro is on"
+        "adFree": "Not loaded while Pro is on",
+        "sort": "Newest or oldest first"
       },
       "value": {
         "exportNow": "10",
@@ -145,7 +145,9 @@
         "cleanupNow": "{{limit}} / day",
         "cleanupPro": "No cap",
         "adsNow": "On",
-        "adsPro": "Off"
+        "adsPro": "Off",
+        "sortNow": "A–Z",
+        "sortPro": "By date"
       },
       "handoffNote": "It gets your country, language, device and a return address. Cards and local methods are shown on the next page.",
       "summaryTerms": "One payment, no auto-renewal",
@@ -163,7 +165,8 @@
         "export": "any time",
         "cleanup": "no daily cap",
         "adFree": "not loaded",
-        "adFreeNextLoad": "off after a reload"
+        "adFreeNextLoad": "off after a reload",
+        "sort": "any time"
       },
       "keyLabel": "Your key",
       "checking": "Checking your key…"

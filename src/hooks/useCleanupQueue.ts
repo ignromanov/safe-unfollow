@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { DateZones, RelationshipSkew } from '@/core/types';
-import { useEdition } from '@/hooks/useEdition';
-import { useProExport } from '@/hooks/useProExport';
+import { useHasPro } from '@/hooks/useHasPro';
 import {
   CLEANUP_MARK_STATES,
   formatLocalDayKey,
@@ -422,9 +421,8 @@ export function useCleanupQueue({
   truncatedRelationshipFile,
   dateZones,
 }: UseCleanupQueueOptions): UseCleanupQueueResult {
-  const { isUnlocked } = useProExport();
   // An own build on this computer has no daily cap either; the recommended pace stays.
-  const isPro = useEdition() === 'local' || isUnlocked;
+  const isPro = useHasPro();
   const isActive = enabled && Boolean(fileHash) && typeof indexedDB !== 'undefined';
 
   const [isReady, setIsReady] = useState(false);

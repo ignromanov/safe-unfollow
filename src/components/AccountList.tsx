@@ -15,6 +15,7 @@ import { AccountRowSkeleton } from './SkeletonLoader';
 import { Button } from './ui/button';
 import { Skeleton } from './ui/skeleton';
 import type { ListStatus } from '@/hooks/useAccountFiltering';
+import type { ListOrder } from '@/hooks/useListOrder';
 import { useDelayedFlag } from '@/hooks/useDelayedFlag';
 
 /**
@@ -28,6 +29,8 @@ export interface AccountListProps {
   accountCount: number;
   /** Array of account indices to display (after filtering), or null for "show all" */
   accountIndices: number[] | null;
+  /** The order they are in; a new one is read from the top. */
+  rowsOrder?: ListOrder;
   /** Whether data has been loaded */
   hasLoadedData: boolean;
   /**
@@ -178,6 +181,7 @@ export const AccountList = memo(function AccountList({
   fileHash,
   accountCount,
   accountIndices,
+  rowsOrder,
   hasLoadedData,
   listStatus,
   onRetry,
@@ -208,8 +212,10 @@ export const AccountList = memo(function AccountList({
   const { getAccount } = useAccountDataSource({
     fileHash,
     accountCount,
-    chunkSize: 500,
-    overscan: 20,
+    // Small slices, many of them: sorted by date, neighbouring rows sit far apart in the file, so
+    // each row on screen can need a slice of its own. Too few would throw each other out for ever.
+    chunkSize: 50,
+    overscan: 200,
   });
 
   // null = "show all", use accountCount; otherwise use array length
@@ -234,14 +240,28 @@ export const AccountList = memo(function AccountList({
   );
   const rowEstimate = estimateRowHeight({ desktop });
 
+  // Measured heights are kept under this key, so they have to follow the account to its new place.
+  const getItemKey = useCallback(
+    (virtualIndex: number) => accountIndices?.[virtualIndex] ?? virtualIndex,
+    [accountIndices]
+  );
+
   const virtualizer = useVirtualizer({
     count: displayCount,
     getScrollElement: () => parentRef.current,
     estimateSize: () => rowEstimate,
+    getItemKey,
     overscan: 10,
   });
 
   const virtualItems = virtualizer.getVirtualItems();
+
+  const orderOnScreen = useRef(rowsOrder);
+  useEffect(() => {
+    if (orderOnScreen.current === rowsOrder) return;
+    orderOnScreen.current = rowsOrder;
+    virtualizer.scrollToOffset(0);
+  }, [rowsOrder, virtualizer]);
 
   const answered = hasLoadedData && listStatus !== 'loading' && listStatus !== 'error';
   const rowsShown = useRowsShown(

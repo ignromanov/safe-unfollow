@@ -83,12 +83,14 @@
         "export": "Export complet",
         "ads": "Sans publicité",
         "expired": "Votre pass Pro a pris fin",
-        "quota": "Continuez votre nettoyage aujourd’hui"
+        "quota": "Continuez votre nettoyage aujourd’hui",
+        "sort": "Trier par date d’abonnement"
       },
       "included": {
         "export": "Export complet",
         "cleanup": "File de nettoyage",
-        "adFree": "Scripts publicitaires et Google Analytics"
+        "adFree": "Scripts publicitaires et Google Analytics",
+        "sort": "Trier par date d’abonnement"
       },
       "soonHeading": "Bientôt",
       "soonTag": "bientôt",
@@ -100,10 +102,6 @@
         "smart_lists": {
           "title": "Listes toutes prêtes",
           "hint": "Des groupes tirés de votre propre export, comme des comptes que vous suivez depuis des années sans retour, ou des demandes en attente depuis plus d’un an."
-        },
-        "date_sort": {
-          "title": "Trier par date d’abonnement",
-          "hint": "Voyez qui vous avez suivi en premier et qui le plus récemment."
         }
       },
       "planLegend": "Choisissez un pass",
@@ -130,14 +128,16 @@
         "export": "Votre rapport gratuit donne tous les totaux, mais ne liste que les 10 premiers comptes.",
         "ads": "Tant que Pro est actif, les scripts publicitaires et Google Analytics ne se chargent pas dans ce navigateur.",
         "expired": "Choisissez un pass pour débloquer à nouveau l’export complet et masquer la publicité dans ce navigateur.",
-        "quota": "La version gratuite inclut {{limit}} actions Instagram par jour. Pro supprime le plafond quotidien et ouvre l’export complet."
+        "quota": "La version gratuite inclut {{limit}} actions Instagram par jour. Pro supprime le plafond quotidien et ouvre l’export complet.",
+        "sort": "Voyez qui vous avez suivi en premier et qui le plus récemment."
       },
       "givesHeading": "Ce que Pro vous apporte",
       "nowWithPro": "maintenant · avec Pro",
       "includedDetail": {
         "export": "Rapport, CSV ou JSON",
         "cleanup": "Marques enregistrées, des plus anciennes aux plus récentes",
-        "adFree": "Non chargés tant que Pro est actif"
+        "adFree": "Non chargés tant que Pro est actif",
+        "sort": "Les plus récents ou les plus anciens d’abord"
       },
       "value": {
         "exportNow": "10",
@@ -145,7 +145,9 @@
         "cleanupNow": "{{limit}} / jour",
         "cleanupPro": "Sans limite",
         "adsNow": "Oui",
-        "adsPro": "Non"
+        "adsPro": "Non",
+        "sortNow": "A–Z",
+        "sortPro": "Par date"
       },
       "handoffNote": "Elle reçoit votre pays, votre langue, votre appareil et une adresse de retour. Les cartes et les moyens de paiement locaux s’affichent sur la page suivante.",
       "summaryTerms": "Un paiement, sans renouvellement automatique",
@@ -163,7 +165,8 @@
         "export": "à tout moment",
         "cleanup": "sans plafond quotidien",
         "adFree": "non chargés",
-        "adFreeNextLoad": "désactivés après rechargement"
+        "adFreeNextLoad": "désactivés après rechargement",
+        "sort": "à tout moment"
       },
       "keyLabel": "Votre clé",
       "checking": "Vérification de votre clé…"

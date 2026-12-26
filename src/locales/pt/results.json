@@ -20,10 +20,12 @@
     "time": "{{time}}ms"
   },
   "sort": {
-    "asc": "Ordenar A›Z",
-    "desc": "Ordenar Z›A",
+    "title": "Ordenar a lista",
     "azLabel": "De A a Z",
-    "zaLabel": "De Z a A"
+    "zaLabel": "De Z a A",
+    "oldest": "Mais antigos primeiro",
+    "newest": "Mais recentes primeiro",
+    "undatedNote": "As contas sem data ficam no fim."
   },
   "filters": {
     "title": "Filtrar Resultados",
