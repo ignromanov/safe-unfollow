@@ -88,7 +88,8 @@ A row does not repeat the badges that the open list already tells you.
 - **Clear search**: Click the X to clear search results
 
 ### Sorting
-- **By username**: Alphabetical order, A to Z by default. The sort button switches it to Z to A
+- **By username**: Alphabetical order, A to Z by default. The sort button also offers Z to A
+- **By follow date (Pro)**: Oldest or newest first, by the date shown in the row. Accounts without a date come last. Offered when the open list has dates
 
 ## Tips for best results
 

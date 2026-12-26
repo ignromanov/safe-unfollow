@@ -742,27 +742,6 @@ describe('AccountListSection', () => {
     expect(screen.getByText('No accounts match your filters')).toBeInTheDocument();
   });
 
-  it('should handle sort order toggle', () => {
-    const filteredIndices = [0, 1, 2, 3, 4];
-
-    show(
-      createMockReturnValue({
-        filteredIndices,
-      })
-    );
-
-    renderWithRouter(<AccountListSection {...defaultProps} />);
-
-    // The text says the order the rows are in, the title what a press does.
-    const sortButton = screen.getByRole('button', { name: 'A to Z' });
-    expect(sortButton).toHaveAttribute('title', 'Sort Z›A');
-
-    fireEvent.click(sortButton);
-
-    expect(sortButton).toHaveTextContent('Z to A');
-    expect(sortButton).toHaveAttribute('title', 'Sort A›Z');
-  });
-
   it('should call useAccountFiltering with correct options', () => {
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
@@ -894,7 +873,7 @@ describe('AccountListSection', () => {
 
       const sticky = container.querySelector('.sticky') as HTMLElement;
       expect(sticky.querySelector('#account-search')).not.toBeNull();
-      expect(within(sticky).getByRole('button', { name: 'A to Z' })).toBeInTheDocument();
+      expect(within(sticky).getByRole('button', { name: /A to Z$/ })).toBeInTheDocument();
     });
   });
 
@@ -985,10 +964,7 @@ describe('AccountListSection', () => {
   it('never fills the sort button, so the filled one is the action the page asks for', () => {
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
-    const sort = screen.getByRole('button', { name: 'A to Z' });
-    expect(sort).not.toHaveClass('bg-primary');
-    fireEvent.click(sort);
-    expect(sort).not.toHaveClass('bg-primary');
+    expect(screen.getByRole('button', { name: /A to Z$/ })).not.toHaveClass('bg-primary');
   });
 
   describe('heading', () => {
@@ -1906,9 +1882,10 @@ describe('AccountListSection', () => {
 
       expect(regions()[0]).toBe(region);
       expect(region).toHaveTextContent(/^3 don’t follow you back$/);
-      // The other one is for the matches of a search, and silent without one.
-      expect(regions()).toHaveLength(2);
+      // The others are for the matches of a search and the undated rows of a sort, silent without one.
+      expect(regions()).toHaveLength(3);
       expect(regions()[1]).toBeEmptyDOMElement();
+      expect(regions()[2]).toBeEmptyDOMElement();
 
       // Later renders with the same answer change nothing in it, so nothing is said again.
       const changes: MutationRecord[] = [];

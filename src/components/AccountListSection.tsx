@@ -1,4 +1,4 @@
-import { Search, X, ArrowUpDown, Database, Upload } from 'lucide-react';
+import { Search, X, Database, Upload } from 'lucide-react';
 import { FollowRequestsCaveat } from './FollowRequestsCaveat';
 import { TruncatedFileCaveat } from './TruncatedFileCaveat';
 import { StaleDatesHint } from './StaleDatesHint';
@@ -23,9 +23,9 @@ import { ResultsHeading } from './results/ResultsHeading';
 import { ResultsLoadingStatus } from './results/ResultsLoadingStatus';
 import { ResultsRescueBanner } from './results/ResultsRescueBanner';
 import { SearchMatches } from './results/SearchMatches';
+import { SortControl, UndatedNote } from './results/SortControl';
 import { ResultsColumns } from './ResultsSkeleton';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
-import { Button } from './ui/button';
 import { ResultsExportControls } from './export/ResultsExportControls';
 import type { ExportListState } from '@/lib/export/types';
 import type { ListId } from './results/list-visuals';
@@ -40,8 +40,10 @@ import { useUploadCaveats } from '@/hooks/useUploadCaveats';
 import type { UploadCaveatsState } from '@/hooks/useUploadCaveats';
 import type { CountsStatus, ListStatus } from '@/hooks/useAccountFiltering';
 import { useHeadingCounts } from '@/hooks/useHeadingCounts';
+import { useHasPro } from '@/hooks/useHasPro';
 import { useHeadingFocus } from '@/hooks/useHeadingFocus';
 import { useListChoices } from '@/hooks/useListChoices';
+import { useListOrder } from '@/hooks/useListOrder';
 import { useMarksWait } from '@/hooks/useMarksWait';
 import { useOpenList } from '@/hooks/useOpenList';
 import { useTimeOnResults } from '@/hooks/useTimeOnResults';
@@ -52,7 +54,15 @@ import { claimProIntro } from '@/lib/pro/pro-intro';
 import { openListOf } from '@/lib/results/open-list';
 import { recordEmptyResult, resultKeyOf } from '@/lib/stats/filter-session';
 import { cn } from '@/lib/utils';
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -102,33 +112,6 @@ function exportStateOf(settled: boolean, listStatus: ListStatus): ExportListStat
   return listStatus === 'error' ? 'failed' : 'pending';
 }
 
-function deriveListView({
-  filteredIndices,
-  totalCount,
-  hiddenIndices,
-  sortOrder,
-}: {
-  filteredIndices: number[] | null;
-  totalCount: number;
-  hiddenIndices: ReadonlySet<number>;
-  sortOrder: 'asc' | 'desc';
-}) {
-  const sortedIndices =
-    filteredIndices === null
-      ? null
-      : sortOrder === 'desc'
-        ? [...filteredIndices].reverse()
-        : filteredIndices;
-  const visibleIndices = applyHiddenIndicesOverlay(
-    sortedIndices,
-    totalCount,
-    hiddenIndices,
-    sortOrder
-  );
-  const rawDisplayCount = sortedIndices === null ? totalCount : sortedIndices.length;
-  return { sortedIndices, visibleIndices, rawDisplayCount };
-}
-
 /**
  * Sticky search + sort toolbar extracted from AccountListSection to stay
  * within the ESLint complexity budget while adding a clear-search control.
@@ -136,14 +119,13 @@ function deriveListView({
 function SearchSortBar({
   query,
   onQueryChange,
-  sortOrder,
-  onToggleSort,
+  children,
   t,
 }: {
   query: string;
   onQueryChange: (value: string) => void;
-  sortOrder: 'asc' | 'desc';
-  onToggleSort: () => void;
+  /** The sort control. */
+  children: ReactNode;
   t: TFunction<'results'>;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -175,7 +157,7 @@ function SearchSortBar({
             autoCapitalize="none"
             inputMode="search"
             className={cn(
-              'w-full ps-11 rounded-2xl border border-input bg-card placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/80 outline-none transition-all font-semibold text-base sm:text-sm shadow-sm',
+              'w-full ps-11 rounded-2xl border border-input bg-card placeholder:text-muted-foreground placeholder-shown:text-ellipsis focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/80 outline-none transition-all font-semibold text-base sm:text-sm shadow-sm',
               // Room for the clear button only while it is there: the placeholder needs the width.
               query ? 'pe-12' : 'pe-4',
               RESULTS_FIELD_HEIGHT
@@ -196,18 +178,7 @@ function SearchSortBar({
             </button>
           )}
         </div>
-        {/* The text is the order the rows are in; the title says what a press does. Never filled:
-            the filled button on this page is the action the open list asks for. */}
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onToggleSort}
-          title={sortOrder === 'asc' ? t('sort.desc') : t('sort.asc')}
-          className={cn('bg-card px-3.5 font-[650]', RESULTS_FIELD_HEIGHT)}
-        >
-          <ArrowUpDown className="size-[18px]" aria-hidden="true" />
-          {sortOrder === 'asc' ? t('sort.azLabel') : t('sort.zaLabel')}
-        </Button>
+        {children}
       </div>
     </div>
   );
@@ -293,6 +264,7 @@ export function AccountListSection({
     filteredIndices,
     candidateCounts,
     candidateCountsFor,
+    dateOrderEngine,
     resultKey,
     resultFailed,
     isFiltering,
@@ -325,12 +297,23 @@ export function AccountListSection({
     dateZones,
   });
 
-  const { rowsStatus, cleanupEntry } = useMarksWait(
+  const hasPro = useHasPro();
+  const sort = useListOrder({
+    fileHash,
+    indices: filteredIndices,
+    totalCount,
     listStatus,
+    dateZones,
+    engine: dateOrderEngine,
+    datesOffered: !isSample,
+    datesAllowed: hasPro,
+  });
+
+  const { rowsStatus, cleanupEntry } = useMarksWait(
+    sort.listStatus,
     cleanupEntryOf(cleanupEnabled, cleanup)
   );
 
-  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [sheet, setSheet] = useState<'lists' | 'filters' | null>(null);
   const combinedFrom = useRef(ALL_LISTS_ID);
   const combineFrom = (openerId: string) => {
@@ -353,15 +336,10 @@ export function AccountListSection({
   // and the sessions where they disagree are the ones that bought an export.
   const { search } = useLocation();
 
-  const { sortedIndices, visibleIndices, rawDisplayCount } = useMemo(
-    () =>
-      deriveListView({
-        filteredIndices,
-        totalCount,
-        hiddenIndices: cleanup.hiddenIndices,
-        sortOrder,
-      }),
-    [filteredIndices, totalCount, cleanup.hiddenIndices, sortOrder]
+  const rawDisplayCount = filteredIndices?.length ?? totalCount;
+  const visibleIndices = useMemo(
+    () => applyHiddenIndicesOverlay(sort.orderedIndices, totalCount, cleanup.hiddenIndices),
+    [sort.orderedIndices, totalCount, cleanup.hiddenIndices]
   );
 
   const { notifyProfileOpened, countsByState, hideProcessed, setHideProcessed } = cleanup;
@@ -445,7 +423,7 @@ export function AccountListSection({
   const [rowsShown, markRowsShown] = useReducer(() => true, false);
   useAutoAds(rowsShown && !isSample);
 
-  const listOfRows = useListOfRows(openList, settled);
+  const listOfRows = useListOfRows(openList, settled && !sort.pending);
   const counts = countsStatus === 'ready' ? filterCounts : null;
   const { filterCount, count, matches } = useHeadingCounts({
     filters,
@@ -520,8 +498,9 @@ export function AccountListSection({
           </>
         }
         // Sample data is demo content — never worth paying to export.
-        // Export uses sortedIndices (filtered + searched) rather than visibleIndices so
+        // Export uses filteredIndices (filtered + searched) rather than visibleIndices so
         // the non-destructive Hide Marked visual overlay never silently drops marked rows.
+        // The file is written A to Z whatever the order here, so it does not wait for a sort.
         actions={
           !isSample && (
             <ResultsActions
@@ -532,7 +511,7 @@ export function AccountListSection({
                 <ResultsExportControls
                   {...look}
                   fileHash={fileHash}
-                  indices={sortedIndices}
+                  indices={filteredIndices}
                   totalCount={totalCount}
                   filters={BADGE_ORDER.filter(badge => filters.has(badge))}
                   searchApplied={query.trim() !== ''}
@@ -545,14 +524,16 @@ export function AccountListSection({
         }
       >
         {/* Sticky: search and sort only. */}
-        <SearchSortBar
-          query={query}
-          onQueryChange={setQuery}
-          sortOrder={sortOrder}
-          onToggleSort={() => setSortOrder(prev => (prev === 'asc' ? 'desc' : 'asc'))}
-          t={t}
-        />
+        <SearchSortBar query={query} onQueryChange={setQuery} t={t}>
+          <SortControl
+            order={sort.order}
+            hasDates={sort.hasDates}
+            datesAllowed={hasPro}
+            onChoose={sort.choose}
+          />
+        </SearchSortBar>
         <SearchMatches count={count} matches={matches} />
+        <UndatedNote shown={sort.undatedAtEnd} />
 
         {/* A box of its own: in the flex column the card would stretch to the sidebar. */}
         <div>
@@ -560,6 +541,7 @@ export function AccountListSection({
             fileHash={fileHash}
             accountCount={accountCount}
             accountIndices={visibleIndices}
+            rowsOrder={sort.rowsOrder}
             hasLoadedData={hasLoadedData}
             listStatus={rowsStatus}
             onRetry={retryEngines}

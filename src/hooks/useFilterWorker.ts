@@ -12,6 +12,7 @@ import * as Comlink from 'comlink';
 
 import type { FilterWorkerApi } from '@/workers/filter-worker';
 import type { BadgeKey } from '@/core/types';
+import type { DateOrder } from '@/lib/filtering/date-sort';
 import { logger } from '@/lib/logger';
 import type { ReadyMadeCounts, ReadyMadeId } from '@/lib/results/ready-made';
 
@@ -47,6 +48,13 @@ interface UseFilterWorkerResult {
   readyMadeCounts: (now: number) => Promise<ReadyMadeCounts | null>;
   /** The accounts of one ready-made list that match the query */
   readyMadeToIndices: (id: ReadyMadeId, query: string, now: number) => Promise<number[]>;
+  /** Whether any account of the list (null: the whole file) shows a date in its row */
+  hasDates: (indices: number[] | null) => Promise<boolean>;
+  /** The list (null: the whole file) by the date in its rows, with the number that have one */
+  sortByDate: (
+    indices: number[] | null,
+    order: DateOrder
+  ) => Promise<{ indices: number[]; dated: number }>;
   /** Whether the worker is initialized and ready */
   isReady: boolean;
   /** Whether the worker failed to initialize */
@@ -55,6 +63,13 @@ interface UseFilterWorkerResult {
   error: string | null;
   /** Run initialization again (the reader's retry after a failed or stalled init). */
   retry: () => void;
+}
+
+/** A list as the worker takes it: moved rather than copied, as it can hold a million positions. */
+function toTransfer(indices: number[] | null): Uint32Array | null {
+  if (indices === null) return null;
+  const packed = Uint32Array.from(indices);
+  return Comlink.transfer(packed, [packed.buffer]);
 }
 
 /**
@@ -247,12 +262,25 @@ export function useFilterWorker(options: UseFilterWorkerOptions): UseFilterWorke
     []
   );
 
+  const hasDates = useCallback(async (indices: number[] | null): Promise<boolean> => {
+    if (!apiRef.current) throw new Error('Filter worker is not ready');
+    return apiRef.current.hasDates(toTransfer(indices));
+  }, []);
+
+  const sortByDate = useCallback(async (indices: number[] | null, order: DateOrder) => {
+    if (!apiRef.current) throw new Error('Filter worker is not ready');
+    const sorted = await apiRef.current.sortByDate(toTransfer(indices), order);
+    return { indices: Array.from(sorted.indices), dated: sorted.dated };
+  }, []);
+
   return {
     filterToIndices,
     getStats,
     candidateCounts,
     readyMadeCounts,
     readyMadeToIndices,
+    hasDates,
+    sortByDate,
     isReady,
     hasError: error !== null,
     error,

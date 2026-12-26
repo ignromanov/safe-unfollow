@@ -74,6 +74,45 @@ describe('useAccountFiltering', () => {
     mockFilters = new Set<BadgeKey>();
   });
 
+  describe('the engine that sorts by date', () => {
+    const open = () =>
+      renderHook(() =>
+        useAccountFiltering({ fileHash: 'hash', accountCount: 10, filters: mockFilters })
+      );
+
+    it('is the worker once it is ready', async () => {
+      const worker = { hasDates: vi.fn(), sortByDate: vi.fn() };
+      vi.mocked(useFilterWorker).mockReturnValue({
+        ...vi.mocked(useFilterWorker)({ fileHash: 'hash', totalAccounts: 10 }),
+        ...worker,
+        isReady: true,
+        hasError: false,
+      });
+      const { result, rerender } = open();
+
+      expect(result.current.dateOrderEngine).toEqual(worker);
+      const first = result.current.dateOrderEngine;
+      rerender();
+      // A new object on every render would sort the list again on every render.
+      expect(result.current.dateOrderEngine).toBe(first);
+    });
+
+    it('is the engine on the page when the worker failed, and none until that is up', async () => {
+      mockEngine.sortByDate = vi
+        .fn()
+        .mockResolvedValue({ indices: Uint32Array.of(3, 1), dated: 1 });
+      const { result } = open();
+
+      expect(result.current.dateOrderEngine).toBeNull();
+      await waitFor(() => expect(result.current.dateOrderEngine).not.toBeNull());
+      expect(await result.current.dateOrderEngine!.sortByDate([1, 3], 'newest')).toEqual({
+        indices: [3, 1],
+        dated: 1,
+      });
+      expect(mockEngine.sortByDate).toHaveBeenCalledWith([1, 3], 'newest');
+    });
+  });
+
   describe('Initialization', () => {
     it('should initialize with default values', async () => {
       const { result, unmount } = renderHook(() =>
