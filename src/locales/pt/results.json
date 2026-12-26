@@ -133,6 +133,10 @@
       "title": "Algumas solicitações de seguir podem estar faltando.",
       "body": "Não conseguimos ler um arquivo de solicitações de seguir da sua exportação, então os contadores de solicitações enviadas, pendentes e recentes, podem aparecer vazios ou abaixo do real. Seguidores, Seguindo, Mútuos e “Não te seguem de volta” não são afetados."
     },
+    "optionalFiles": {
+      "title": "Parte da sua exportação não pôde ser lida.",
+      "body": "Os contadores de {{lists}} podem aparecer vazios ou abaixo do real porque não conseguimos ler esses dados na sua exportação. Seguidores, Seguindo, Mútuos e “Não te seguem de volta” não são afetados."
+    },
     "truncated": {
       "followers": {
         "title": "A sua lista de seguidores parece incompleta.",

@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   caveats: {
     isRead: true,
     followRequestsUnreadable: false,
+    unreadableOptionalBadges: [],
     truncatedRelationshipFile: 'no-skew' as 'no-skew' | 'followers' | 'following',
     dateZones: { following: 'utc' },
     datesStale: false,

@@ -122,6 +122,10 @@
       "title": "Some follow requests may be missing.",
       "body": "We could not read a follow-requests file in your export, so the counts of requests you sent, pending and recent, may be empty or too low. Followers, Following, Mutuals and “Not following back” are unaffected."
     },
+    "optionalFiles": {
+      "title": "Part of your export could not be read.",
+      "body": "Counts for {{lists}} may be empty or too low because we could not read that data in your export. Followers, Following, Mutuals and “Not following back” are unaffected."
+    },
     "truncated": {
       "followers": {
         "title": "Your followers list looks incomplete.",

@@ -111,6 +111,10 @@
       "title": "Sebagian permintaan mengikuti mungkin tidak tampil.",
       "body": "Kami tidak dapat membaca file permintaan mengikuti di ekspor Anda, jadi jumlah permintaan yang Anda kirim, baik yang tertunda maupun yang terbaru, bisa kosong atau terlalu rendah. Pengikut, Mengikuti, Saling mengikuti, dan “Tidak mengikuti balik” tidak terpengaruh."
     },
+    "optionalFiles": {
+      "title": "Sebagian ekspor Anda tidak dapat dibaca.",
+      "body": "Jumlah untuk {{lists}} bisa kosong atau terlalu rendah karena kami tidak dapat membaca data tersebut di ekspor Anda. Pengikut, Mengikuti, Saling mengikuti, dan “Tidak mengikuti balik” tidak terpengaruh."
+    },
     "truncated": {
       "followers": {
         "title": "Daftar pengikut Anda tampak tidak lengkap.",

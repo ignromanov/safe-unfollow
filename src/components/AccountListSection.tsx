@@ -1,5 +1,6 @@
 import { Search, X, Database, Upload } from 'lucide-react';
 import { FollowRequestsCaveat } from './FollowRequestsCaveat';
+import { OptionalFilesCaveat } from './OptionalFilesCaveat';
 import { TruncatedFileCaveat } from './TruncatedFileCaveat';
 import { StaleDatesHint } from './StaleDatesHint';
 import { AccountList } from './AccountList';
@@ -67,6 +68,8 @@ import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
+const EMPTY_BADGES: readonly BadgeKey[] = [];
+
 /**
  * What the page may say about this file yet. Nothing — no list, no caveat, no stale-dates hint —
  * until it is known which list is open and both the counts and the caveat record have been read:
@@ -85,6 +88,9 @@ function readiness(
     initialReady,
     cleanupEnabled: !isSample && initialReady,
     followRequestsUnreadable: initialReady && caveats.followRequestsUnreadable,
+    unreadableOptionalBadges: initialReady
+      ? (caveats.unreadableOptionalBadges ?? EMPTY_BADGES)
+      : EMPTY_BADGES,
     truncatedRelationshipFile: initialReady
       ? caveats.truncatedRelationshipFile
       : ('not-applicable' as const),
@@ -276,15 +282,16 @@ export function AccountListSection({
     wholeFilePending,
   } = useAccountFiltering({ fileHash: filteringHash, accountCount, filters });
 
-  // Two independent reasons a count on this page can be wrong: a
-  // follow-requests file we could not read (GH#41), and a required file that
-  // arrived short because a date range was chosen when the export was
-  // requested. One read answers both.
+  // Independent reasons a count on this page can be wrong: a follow-requests
+  // file we could not read (GH#41), another optional file we could not read
+  // (GH#117), and a required file that arrived short because a date range was
+  // chosen when the export was requested. One read answers all of them.
   const caveats = useUploadCaveats(fileHash);
   const {
     initialReady,
     cleanupEnabled,
     followRequestsUnreadable,
+    unreadableOptionalBadges,
     truncatedRelationshipFile,
     dateZones,
     datesStale,
@@ -452,6 +459,7 @@ export function AccountListSection({
       <div className="mb-4 space-y-3 empty:hidden">
         {isSample && <SampleBanner />}
         {followRequestsUnreadable && <FollowRequestsCaveat />}
+        <OptionalFilesCaveat badges={unreadableOptionalBadges} />
         <TruncatedFileCaveat truncated={truncatedRelationshipFile} />
         <StaleDatesHint stale={datesStale} isSample={isSample} />
         <ResultsRescueBanner

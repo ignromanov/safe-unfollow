@@ -122,6 +122,10 @@
       "title": "Takip isteklerinin bir kısmı eksik olabilir.",
       "body": "Dışa aktardığın verilerdeki bir takip istekleri dosyasını okuyamadık, bu yüzden gönderdiğin isteklerin (bekleyen ve son gönderilen) sayıları boş ya da olduğundan düşük görünebilir. Takipçiler, Takip edilenler, Karşılıklı takip ve “Geri takip etmeyenler” bundan etkilenmedi."
     },
+    "optionalFiles": {
+      "title": "Dışa aktardığın verilerin bir kısmı okunamadı.",
+      "body": "Dışa aktardığın verilerdeki ilgili bölümü okuyamadığımız için {{lists}} sayıları boş ya da olduğundan düşük görünebilir. Takipçiler, Takip edilenler, Karşılıklı takip ve “Geri takip etmeyenler” bundan etkilenmedi."
+    },
     "truncated": {
       "followers": {
         "title": "Takipçi listen eksik görünüyor.",

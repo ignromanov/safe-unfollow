@@ -10,6 +10,7 @@ import type {
   RelationshipSkew,
 } from '@/core/types';
 import { buildAccountBadgeIndex } from '@/core/badges';
+import { buildUploadCaveatsMetadata } from './indexeddb/indexeddb-schema';
 import { indexedDBService } from './indexeddb/indexeddb-service';
 import { logger } from './logger';
 
@@ -178,9 +179,8 @@ export async function parseOnMainThread(
       accountCount: unified.length,
       lastAccessed: Date.now(),
       version: 2,
-      // GH#41 — see parse-worker.ts; the fallback path must persist it too.
-      followRequestsUnreadable: parseResult.followRequestsUnreadable,
-      truncatedRelationshipFile: parseResult.truncatedRelationshipFile,
+      // GH#41 / GH#117 — see parse-worker.ts; the fallback path shares the same builder.
+      ...buildUploadCaveatsMetadata(parseResult),
     });
 
     await indexedDBService.storeAllAccounts(fileHash, unified, parseResult.dateSources);
