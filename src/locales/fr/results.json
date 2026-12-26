@@ -25,7 +25,11 @@
     "zaLabel": "De Z à A",
     "oldest": "Les plus anciens d’abord",
     "newest": "Les plus récents d’abord",
-    "undatedNote": "Les comptes sans date sont à la fin."
+    "undatedNote": "Les comptes sans date sont à la fin.",
+    "groups": {
+      "name": "Nom d’utilisateur",
+      "date": "Date d’abonnement"
+    }
   },
   "filters": {
     "title": "Filtrer les résultats",

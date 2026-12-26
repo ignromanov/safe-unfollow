@@ -25,7 +25,11 @@
     "zaLabel": "Z〜A順",
     "oldest": "古い順",
     "newest": "新しい順",
-    "undatedNote": "日付のないアカウントは最後に表示されます。"
+    "undatedNote": "日付のないアカウントは最後に表示されます。",
+    "groups": {
+      "name": "ユーザー名",
+      "date": "フォローした日付"
+    }
   },
   "filters": {
     "title": "結果をフィルタ",

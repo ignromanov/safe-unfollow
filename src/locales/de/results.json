@@ -25,7 +25,11 @@
     "zaLabel": "Z bis A",
     "oldest": "Älteste zuerst",
     "newest": "Neueste zuerst",
-    "undatedNote": "Konten ohne Datum stehen am Ende."
+    "undatedNote": "Konten ohne Datum stehen am Ende.",
+    "groups": {
+      "name": "Benutzername",
+      "date": "Folgedatum"
+    }
   },
   "filters": {
     "title": "Ergebnisse filtern",

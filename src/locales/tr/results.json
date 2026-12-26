@@ -25,7 +25,11 @@
     "zaLabel": "Z’den A’ya",
     "oldest": "Önce en eski",
     "newest": "Önce en yeni",
-    "undatedNote": "Tarihi olmayan hesaplar en sonda."
+    "undatedNote": "Tarihi olmayan hesaplar en sonda.",
+    "groups": {
+      "name": "Kullanıcı adı",
+      "date": "Takip tarihi"
+    }
   },
   "filters": {
     "title": "Sonuçları Filtrele",

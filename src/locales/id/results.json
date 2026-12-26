@@ -25,7 +25,11 @@
     "zaLabel": "Z ke A",
     "oldest": "Terlama dulu",
     "newest": "Terbaru dulu",
-    "undatedNote": "Akun tanpa tanggal ada di akhir."
+    "undatedNote": "Akun tanpa tanggal ada di akhir.",
+    "groups": {
+      "name": "Username",
+      "date": "Tanggal mengikuti"
+    }
   },
   "filters": {
     "title": "Filter Hasil",

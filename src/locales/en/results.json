@@ -25,7 +25,11 @@
     "zaLabel": "Z to A",
     "oldest": "Oldest first",
     "newest": "Newest first",
-    "undatedNote": "Accounts without a date are at the end."
+    "undatedNote": "Accounts without a date are at the end.",
+    "groups": {
+      "name": "Username",
+      "date": "Follow date"
+    }
   },
   "filters": {
     "title": "Filter Results",

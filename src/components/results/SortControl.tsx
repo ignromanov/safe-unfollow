@@ -10,8 +10,10 @@ import { openProSheet } from '@/lib/pro/pro-sheet-opener';
 import { cn } from '@/lib/utils';
 import { RESULTS_FIELD_HEIGHT } from './layout-class';
 
-const NAME_ORDERS = ['az', 'za'] as const;
-const DATE_ORDERS = ['oldest', 'newest'] as const;
+const GROUPS = [
+  { key: 'name', orders: ['az', 'za'] },
+  { key: 'date', orders: ['oldest', 'newest'] },
+] as const;
 
 const LABEL_KEY = {
   az: 'sort.azLabel',
@@ -35,6 +37,7 @@ export function SortControl({ order, hasDates, datesAllowed, onChoose }: SortCon
   const { t: tCommon } = useTranslation('common');
   const [open, setOpen] = useState(false);
   const openerId = useId();
+  const groupId = useId();
   const wantsPro = useRef(false);
 
   const choose = (next: ListOrder, locked: boolean) => {
@@ -102,10 +105,29 @@ export function SortControl({ order, hasDates, datesAllowed, onChoose }: SortCon
             wantsPro.current = false;
           }}
         >
-          <div className="flex flex-col gap-1">
-            {NAME_ORDERS.map(option => row(option, false))}
-            {hasDates && DATE_ORDERS.map(option => row(option, !datesAllowed))}
-          </div>
+          {hasDates ? (
+            GROUPS.map(({ key, orders }) => (
+              // Named: "Oldest first" alone does not say what is old, the account or the follow.
+              <div
+                key={key}
+                role="group"
+                aria-labelledby={`${groupId}-${key}`}
+                className={cn('flex flex-col gap-1', key === 'date' && 'mt-4')}
+              >
+                <p
+                  id={`${groupId}-${key}`}
+                  className="mb-1 px-3 text-sm font-[650] text-muted-foreground"
+                >
+                  {t(`sort.groups.${key}`)}
+                </p>
+                {orders.map(option => row(option, key === 'date' && !datesAllowed))}
+              </div>
+            ))
+          ) : (
+            <div className="flex flex-col gap-1">
+              {GROUPS[0].orders.map(option => row(option, false))}
+            </div>
+          )}
         </SheetContent>
       </Sheet>
     </>

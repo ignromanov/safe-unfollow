@@ -25,7 +25,11 @@
     "zaLabel": "De la Z a la A",
     "oldest": "Más antiguos primero",
     "newest": "Más recientes primero",
-    "undatedNote": "Las cuentas sin fecha van al final."
+    "undatedNote": "Las cuentas sin fecha van al final.",
+    "groups": {
+      "name": "Nombre de usuario",
+      "date": "Fecha de seguimiento"
+    }
   },
   "filters": {
     "title": "Filtrar resultados",

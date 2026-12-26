@@ -157,7 +157,7 @@ function SearchSortBar({
             autoCapitalize="none"
             inputMode="search"
             className={cn(
-              'w-full ps-11 rounded-2xl border border-input bg-card placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/80 outline-none transition-all font-semibold text-base sm:text-sm shadow-sm',
+              'w-full ps-11 rounded-2xl border border-input bg-card placeholder:text-muted-foreground placeholder-shown:text-ellipsis focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/80 outline-none transition-all font-semibold text-base sm:text-sm shadow-sm',
               // Room for the clear button only while it is there: the placeholder needs the width.
               query ? 'pe-12' : 'pe-4',
               RESULTS_FIELD_HEIGHT

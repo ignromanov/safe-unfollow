@@ -52,6 +52,23 @@ describe('SortControl', () => {
     expect(openSheet({ hasDates: false }).names).toEqual(['A to Z', 'Z to A']);
   });
 
+  // "Oldest first" alone does not say what is old: the account or the follow.
+  it('says what each pair of orders goes by', () => {
+    const { sheet } = openSheet();
+    const inGroup = (name: string) =>
+      within(within(sheet).getByRole('group', { name }))
+        .getAllByRole('button')
+        .map(button => button.textContent);
+    expect(inGroup('Username')).toEqual(['A to Z', 'Z to A']);
+    expect(inGroup('Follow date')).toEqual(['Oldest first', 'Newest first']);
+  });
+
+  it('needs no group names when there is one group', () => {
+    const { sheet } = openSheet({ hasDates: false });
+    expect(within(sheet).queryByRole('group')).toBeNull();
+    expect(within(sheet).queryByText('Username')).toBeNull();
+  });
+
   it('hands over the choice, closes and gives focus back', async () => {
     const { opener, sheet } = openSheet();
     fireEvent.click(within(sheet).getByRole('button', { name: 'Newest first' }));
