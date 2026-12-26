@@ -158,13 +158,14 @@ describe('useFilterWorker', () => {
       );
       await waitFor(() => expect(result.current.isReady).toBe(true));
 
-      expect(await result.current.sortByDate([4, 9], 'newest')).toEqual({
+      expect(await result.current.sortByDate([4, 9], 'newest', 'following')).toEqual({
         indices: [9, 4],
         dated: 1,
       });
-      const [list, order] = mockApi.sortByDate.mock.calls[0]!;
+      const [list, order, by] = mockApi.sortByDate.mock.calls[0]!;
       expect(list).toEqual(Uint32Array.of(4, 9));
       expect(order).toBe('newest');
+      expect(by).toBe('following');
       expect(Comlink.transfer).toHaveBeenCalledWith(list, [list.buffer]);
     });
 

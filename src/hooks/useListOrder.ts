@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { DateZones } from '@/core/types';
 import type { ListStatus } from '@/hooks/useAccountFiltering';
-import type { DateOrder } from '@/lib/filtering/date-sort';
+import type { DateOrder, RowDateBadge } from '@/lib/filtering/date-sort';
 import { logger } from '@/lib/logger';
 import { filterTelemetry } from '@/lib/stats/filter-step-events';
 
@@ -18,7 +18,11 @@ interface SortedByDate {
 /** What sorts by date: the filter worker, or the engine that stands in for it. */
 export interface DateOrderEngine {
   hasDates: (indices: number[] | null) => Promise<boolean>;
-  sortByDate: (indices: number[] | null, order: DateOrder) => Promise<SortedByDate>;
+  sortByDate: (
+    indices: number[] | null,
+    order: DateOrder,
+    by?: RowDateBadge | null
+  ) => Promise<SortedByDate>;
 }
 
 export interface UseListOrderOptions {
@@ -29,6 +33,8 @@ export interface UseListOrderOptions {
   listStatus: ListStatus;
   /** The file's date zones; null while they are unknown or cannot be shown. */
   dateZones: DateZones | null;
+  /** The date the open list is built on, when its rows show that one. */
+  dateBadge?: RowDateBadge | null;
   /** Absent until an engine is up. */
   engine: DateOrderEngine | null | undefined;
   /** Whether this page has date orders at all (the sample does not). */
@@ -102,6 +108,7 @@ function useDates(
     fileHash,
     indices,
     dateZones,
+    dateBadge = null,
     engine,
     datesOffered,
     datesAllowed,
@@ -119,8 +126,9 @@ function useDates(
     [dates, fileHash, indices]
   );
   const askSorted = useMemo(
-    () => (dates && fileHash && dateOrder ? () => dates.sortByDate(indices, dateOrder) : null),
-    [dates, fileHash, indices, dateOrder]
+    () =>
+      dates && fileHash && dateOrder ? () => dates.sortByDate(indices, dateOrder, dateBadge) : null,
+    [dates, fileHash, indices, dateOrder, dateBadge]
   );
   const hasDates = useAnswer(askHasDates, false) === true;
   const sorted = useAnswer(askSorted, NO_DATES);

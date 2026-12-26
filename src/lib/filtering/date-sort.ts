@@ -6,20 +6,14 @@
  * directions. A counting sort over days does this in linear time and is stable by construction.
  */
 
-import type { BadgeKey, DateZone, DateZones } from '@/core/types';
+import type { DateZone, DateZones } from '@/core/types';
+import { ROW_DATE_BADGES, type RowDateBadge } from '@/lib/follow-dates';
 import type { DateColumn } from '@/lib/indexeddb/date-column';
 
 export type DateOrder = 'oldest' | 'newest';
 
-/** Badges whose date can reach a row. `pickDateLine` in `follow-dates.ts` reads the same four. */
-export const ROW_DATE_BADGES = [
-  'followers',
-  'following',
-  'permanent',
-  'pending',
-] as const satisfies readonly BadgeKey[];
+export { ROW_DATE_BADGES, type RowDateBadge };
 
-export type RowDateBadge = (typeof ROW_DATE_BADGES)[number];
 export type DateColumns = Partial<Record<RowDateBadge, DateColumn>>;
 
 export interface DateSorted {
@@ -60,11 +54,15 @@ function createDayReader(): (seconds: number, zone: DateZone) => number {
   };
 }
 
-/** The day on the row of every account in the file, `NO_DAY` where the row shows none. */
+/**
+ * The day on the row of every account in the file, `NO_DAY` where the row shows none. `by` is the
+ * date the open list is built on, with the meaning it has in `pickDateLine`.
+ */
 export function buildRowDays(
   columns: DateColumns,
   zones: DateZones,
-  totalAccounts: number
+  totalAccounts: number,
+  by: RowDateBadge | null = null
 ): Int32Array {
   const days = new Int32Array(totalAccounts).fill(NO_DAY);
   const dayOf = createDayReader();
@@ -81,6 +79,11 @@ export function buildRowDays(
       }
     }
   };
+
+  if (by !== null) {
+    write(by);
+    return days;
+  }
 
   write('followers');
 

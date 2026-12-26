@@ -7,6 +7,7 @@ import {
   startOfDay,
   type CalendarDay,
 } from '@/lib/calendar-day';
+import type { RowDateBadge } from '@/lib/follow-dates';
 
 export type ReadyMadeId =
   | 'notBackOver3y'
@@ -21,9 +22,9 @@ export type ReadyMadeId =
 
 export type ReadyMadeDateRule =
   /** Older than this many years, counted from the newest date in the export. */
-  | { badge: BadgeKey; overYears: number }
+  | { badge: RowDateBadge; overYears: number }
   /** Within this many days, counted from today. */
-  | { badge: BadgeKey; lastDays: number };
+  | { badge: RowDateBadge; lastDays: number };
 
 export interface ReadyMadeList {
   id: ReadyMadeId;

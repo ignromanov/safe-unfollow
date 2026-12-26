@@ -105,11 +105,13 @@ describe('useAccountFiltering', () => {
 
       expect(result.current.dateOrderEngine).toBeNull();
       await waitFor(() => expect(result.current.dateOrderEngine).not.toBeNull());
-      expect(await result.current.dateOrderEngine!.sortByDate([1, 3], 'newest')).toEqual({
+      expect(
+        await result.current.dateOrderEngine!.sortByDate([1, 3], 'newest', 'following')
+      ).toEqual({
         indices: [3, 1],
         dated: 1,
       });
-      expect(mockEngine.sortByDate).toHaveBeenCalledWith([1, 3], 'newest');
+      expect(mockEngine.sortByDate).toHaveBeenCalledWith([1, 3], 'newest', 'following');
     });
   });
 

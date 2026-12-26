@@ -82,6 +82,28 @@ describe('ready-made lists in the filter engine', () => {
     expect(await engine.readyMadeToIndices('followedOver5y', '', NOW)).toEqual([0, 4]);
   });
 
+  it('should sort by the date a list is built on, and by the row date without one', async () => {
+    given({
+      bitsets: {},
+      dates: {
+        following: [
+          [0, at(2015, 1, 1)],
+          [1, at(2018, 1, 1)],
+        ],
+        followers: [
+          [0, at(2026, 1, 1)],
+          [1, at(2019, 1, 1)],
+        ],
+      },
+      zones: { following: 'utc', followers: 'utc' },
+    });
+    const order = async (by?: 'following') =>
+      Array.from((await engine.sortByDate([0, 1], 'oldest', by)).indices);
+    expect(await order('following')).toEqual([0, 1]);
+    expect(await order()).toEqual([1, 0]);
+    expect(await order('following')).toEqual([0, 1]);
+  });
+
   it('should require every badge of a list', async () => {
     given({ bitsets: { close: [0, 1, 5], notFollowingBack: [1, 2, 5] }, dates: {}, zones: {} });
     expect(await engine.readyMadeCounts(NOW)).toEqual({ closeNotBack: 2 });

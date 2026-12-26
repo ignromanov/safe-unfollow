@@ -1,5 +1,15 @@
 import type { BadgeKey, BadgeMap, DateZone, DateZones } from '@/core/types';
 
+/** Badges whose date can reach a row. */
+export const ROW_DATE_BADGES = [
+  'followers',
+  'following',
+  'permanent',
+  'pending',
+] as const satisfies readonly BadgeKey[];
+
+export type RowDateBadge = (typeof ROW_DATE_BADGES)[number];
+
 export type DateLineKey = 'requested' | 'mutual' | 'following' | 'followers';
 
 export interface DateLine {
@@ -18,12 +28,28 @@ export function datedSeconds(badges: BadgeMap, zones: DateZones, key: BadgeKey):
   return dated ? value : null;
 }
 
-export function pickDateLine(badges: BadgeMap, zones: DateZones): DateLine | null {
+/**
+ * The date a row shows.
+ *
+ * @param by - The date the open list is built on. The row then shows that one or none: "over 5
+ *   years" beside last month's date would contradict the list.
+ */
+export function pickDateLine(
+  badges: BadgeMap,
+  zones: DateZones,
+  by: RowDateBadge | null = null
+): DateLine | null {
   const line = (key: DateLineKey, badge: BadgeKey, seconds: number): DateLine => ({
     key,
     seconds,
     zone: zones[badge] as DateZone,
   });
+
+  if (by !== null) {
+    const seconds = datedSeconds(badges, zones, by);
+    if (seconds === null) return null;
+    return line(by === 'pending' || by === 'permanent' ? 'requested' : by, by, seconds);
+  }
 
   for (const badge of REQUEST_BADGES) {
     const seconds = datedSeconds(badges, zones, badge);

@@ -521,8 +521,8 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
     if (!engine) return null;
     return {
       hasDates: indices => engine.hasDates(indices),
-      sortByDate: async (indices, order) => {
-        const sorted = await engine.sortByDate(indices, order);
+      sortByDate: async (indices, order, by) => {
+        const sorted = await engine.sortByDate(indices, order, by);
         return { indices: Array.from(sorted.indices), dated: sorted.dated };
       },
     };

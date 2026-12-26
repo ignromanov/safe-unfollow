@@ -13,14 +13,15 @@ function createEngine(hasDates = true) {
   const asked: {
     indices: number[] | null;
     order: DateOrder;
+    by: string | null | undefined;
     answer: (sorted: Sorted) => void;
     fail: () => void;
   }[] = [];
   const engine: DateOrderEngine = {
     hasDates: vi.fn(async () => hasDates),
-    sortByDate: (indices, order) =>
+    sortByDate: (indices, order, by) =>
       new Promise((resolve, reject) => {
-        asked.push({ indices, order, answer: resolve, fail: () => reject(new Error('gone')) });
+        asked.push({ indices, order, by, answer: resolve, fail: () => reject(new Error('gone')) });
       }),
   };
   const reply = (sorted: Sorted) => act(async () => asked.at(-1)!.answer(sorted));
@@ -113,6 +114,17 @@ describe('useListOrder', () => {
         pending: false,
         undatedAtEnd: false,
       });
+    });
+
+    it('sorts again when the list names another date', async () => {
+      const { engine, asked, reply } = createEngine();
+      const { result, settle, change } = setup({ engine });
+      await settle();
+      act(() => result.current.choose('oldest'));
+      await reply({ indices: [5, 9, 2], dated: 3 });
+      change({ dateBadge: 'following' });
+      expect(asked.map(a => a.by)).toEqual([null, 'following']);
+      expect(result.current.pending).toBe(true);
     });
 
     it('says when rows without a date are at the end', async () => {
