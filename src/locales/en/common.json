@@ -98,10 +98,6 @@
         "suggestions": {
           "title": "“Who to unfollow first”",
           "hint": "A short list ranked from your own export, worked out in this browser."
-        },
-        "smart_lists": {
-          "title": "Ready-made lists",
-          "hint": "Groups built from your own export, such as years of following with no follow-back, or requests pending for over a year."
         }
       },
       "planLegend": "Choose a pass",

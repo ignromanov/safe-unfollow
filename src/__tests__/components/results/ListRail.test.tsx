@@ -206,4 +206,18 @@ describe('ListRail', () => {
 
     expect(item(/All lists/)).toHaveAttribute('aria-expanded', 'true');
   });
+
+  it('marks the parent of an open ready-made list and passes a press on it', () => {
+    const onChoose = vi.fn();
+    render(
+      rail({
+        onChoose,
+        readyMade: { selected: 'notBackOver3y', counts: { notBackOver3y: 64 }, onChoose: vi.fn() },
+      })
+    );
+    const parent = item(/^Not following back/);
+    expect(parent).toHaveAttribute('aria-current', 'true');
+    fireEvent.click(parent);
+    expect(onChoose).toHaveBeenCalledExactlyOnceWith('notFollowingBack');
+  });
 });

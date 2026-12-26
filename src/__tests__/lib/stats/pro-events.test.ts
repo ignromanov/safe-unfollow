@@ -13,10 +13,10 @@ describe('proTelemetry', () => {
   });
 
   it('queues a tap on a grey "soon" row with its feature', () => {
-    proTelemetry.featureInterest('smart_lists');
+    proTelemetry.featureInterest('suggestions');
 
     expect(enqueueEvent).toHaveBeenCalledTimes(1);
-    expect(enqueueEvent).toHaveBeenCalledWith('pro_feature_interest', { feature: 'smart_lists' });
+    expect(enqueueEvent).toHaveBeenCalledWith('pro_feature_interest', { feature: 'suggestions' });
   });
 
   it('queues the opening of the "soon" list with the way in only', () => {

@@ -98,10 +98,6 @@
         "suggestions": {
           "title": "« Qui ne plus suivre en premier »",
           "hint": "Une courte liste classée à partir de votre propre export, calculée dans ce navigateur."
-        },
-        "smart_lists": {
-          "title": "Listes toutes prêtes",
-          "hint": "Des groupes tirés de votre propre export, comme des comptes que vous suivez depuis des années sans retour, ou des demandes en attente depuis plus d’un an."
         }
       },
       "planLegend": "Choisissez un pass",

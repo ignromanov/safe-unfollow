@@ -102,6 +102,55 @@
       "following_other": "Du folgst {{count, number}} Personen",
       "all_one": "{{count, number}} Konto in dieser Datei",
       "all_other": "{{count, number}} Konten in dieser Datei"
+    },
+    "readyMade": {
+      "group": "Fertige Listen",
+      "name": {
+        "notBackOver3y": "Du folgst seit über 3 Jahren, folgt dir nicht zurück",
+        "closeNotBack": "Enge Freunde, die dir nicht zurückfolgen",
+        "notBackLast30d": "Du folgst seit weniger als 30 Tagen, folgt dir noch nicht zurück",
+        "unfollowedStillFollows": "Von dir entfolgt, folgt dir noch",
+        "followerOver3y": "Folgt dir seit über 3 Jahren, du folgst nicht zurück",
+        "followerLast30d": "Neue Follower der letzten 30 Tage, du folgst nicht zurück",
+        "pendingOver1y": "Seit über einem Jahr ausstehende Anfragen",
+        "followedLast30d": "Konten, denen du in den letzten 30 Tagen gefolgt bist",
+        "followedOver5y": "Konten, denen du seit über 5 Jahren folgst"
+      },
+      "chip": {
+        "notBackOver3y": "Über 3 Jahre",
+        "closeNotBack": "Enge Freunde",
+        "notBackLast30d": "Letzte 30 Tage",
+        "unfollowedStillFollows": "Folgen dir noch",
+        "followerOver3y": "Über 3 Jahre",
+        "followerLast30d": "Neu, 30 Tage",
+        "pendingOver1y": "Über ein Jahr",
+        "followedLast30d": "Letzte 30 Tage",
+        "followedOver5y": "Über 5 Jahre"
+      },
+      "standalone": {
+        "followedLast30d": "Folge ich: letzte 30 Tage",
+        "followedOver5y": "Folge ich: über 5 Jahre"
+      },
+      "headline": {
+        "notBackOver3y_one": "Folge ich 3+ Jahre: {{count, number}}",
+        "notBackOver3y_other": "Folge ich 3+ Jahre: {{count, number}}",
+        "closeNotBack_one": "Enge Freunde: {{count, number}}",
+        "closeNotBack_other": "Enge Freunde: {{count, number}}",
+        "notBackLast30d_one": "Noch einseitig: {{count, number}}",
+        "notBackLast30d_other": "Noch einseitig: {{count, number}}",
+        "unfollowedStillFollows_one": "{{count, number}} folgt dir noch",
+        "unfollowedStillFollows_other": "{{count, number}} folgen dir noch",
+        "followerOver3y_one": "Folgen dir 3+ Jahre: {{count, number}}",
+        "followerOver3y_other": "Folgen dir 3+ Jahre: {{count, number}}",
+        "followerLast30d_one": "Neu, du folgst nicht: {{count, number}}",
+        "followerLast30d_other": "Neu, du folgst nicht: {{count, number}}",
+        "pendingOver1y_one": "Über ein Jahr offen: {{count, number}}",
+        "pendingOver1y_other": "Über ein Jahr offen: {{count, number}}",
+        "followedLast30d_one": "In 30 Tagen {{count, number}} gefolgt",
+        "followedLast30d_other": "In 30 Tagen {{count, number}} gefolgt",
+        "followedOver5y_one": "Folge ich 5+ Jahre: {{count, number}}",
+        "followedOver5y_other": "Folge ich 5+ Jahre: {{count, number}}"
+      }
     }
   },
   "badges": {

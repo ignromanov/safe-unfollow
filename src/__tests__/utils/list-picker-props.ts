@@ -21,5 +21,6 @@ export const listPickerProps = (overrides: Partial<ListPickerProps> = {}): ListP
   totalCount: 1180,
   truncated: 'not-applicable',
   onChoose: vi.fn(),
+  readyMade: { selected: null, counts: null, onChoose: vi.fn() },
   ...overrides,
 });

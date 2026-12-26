@@ -77,6 +77,17 @@ describe('buildReportContext', () => {
     expect(scope).toContain('badges.close');
   });
 
+  it('names a ready-made list in place of the filter it is a part of', () => {
+    const { scope } = buildReportContext(t, {
+      ...base,
+      filters: ['close'],
+      listName: 'Close friends not following back',
+      rowCount: 2,
+    }).strings;
+    expect(scope).toContain('Close friends not following back');
+    expect(scope).not.toContain('badges.close');
+  });
+
   // Filters are OR'd, so the list must read as a disjunction in the report's language.
   it.each([
     ['en', ' or '],

@@ -91,6 +91,46 @@
       "followers_other": "フォロワーは{{count, number}}人",
       "following_other": "{{count, number}}人をフォロー中",
       "all_other": "このファイルに{{count, number}}件"
+    },
+    "readyMade": {
+      "group": "すぐ使えるリスト",
+      "name": {
+        "notBackOver3y": "3年以上フォロー中、フォローバックなし",
+        "closeNotBack": "フォローバックのない親しい友達",
+        "notBackLast30d": "30日以内にフォロー、フォローバックはまだなし",
+        "unfollowedStillFollows": "自分がフォロー解除、相手はフォロー中",
+        "followerOver3y": "3年以上のフォロワー、フォローし返していません",
+        "followerLast30d": "30日以内の新しいフォロワー、フォローし返していません",
+        "pendingOver1y": "1年以上リクエスト中",
+        "followedLast30d": "30日以内にフォローしたアカウント",
+        "followedOver5y": "5年以上フォロー中のアカウント"
+      },
+      "chip": {
+        "notBackOver3y": "3年以上",
+        "closeNotBack": "親しい友達",
+        "notBackLast30d": "30日以内",
+        "unfollowedStillFollows": "相手はフォロー中",
+        "followerOver3y": "3年以上",
+        "followerLast30d": "30日以内の新規",
+        "pendingOver1y": "1年以上",
+        "followedLast30d": "30日以内",
+        "followedOver5y": "5年以上"
+      },
+      "standalone": {
+        "followedLast30d": "30日以内にフォロー",
+        "followedOver5y": "5年以上フォロー中"
+      },
+      "headline": {
+        "notBackOver3y_other": "3年以上フォロー中 {{count, number}}人",
+        "closeNotBack_other": "親しい友達 {{count, number}}人",
+        "notBackLast30d_other": "フォローバックまだ {{count, number}}人",
+        "unfollowedStillFollows_other": "相手はフォロー中 {{count, number}}人",
+        "followerOver3y_other": "フォロワー3年以上 {{count, number}}人",
+        "followerLast30d_other": "未フォローの新規 {{count, number}}人",
+        "pendingOver1y_other": "1年以上返答なし {{count, number}}人",
+        "followedLast30d_other": "30日間に{{count, number}}人をフォロー",
+        "followedOver5y_other": "{{count, number}}人を5年以上フォロー中"
+      }
     }
   },
   "badges": {

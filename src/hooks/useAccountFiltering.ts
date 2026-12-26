@@ -508,10 +508,10 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
         : (filterEngineRef.current?.readyMadeCounts(now) ?? null),
     [isWorkerReady, workerReadyMadeCounts]
   );
-  const readyMadeCounts = useReadyMadeCounts({
+  const { counts: readyMadeCounts, pending: readyMadePending } = useReadyMadeCounts({
     fileHash,
-    now: readyMadeNow,
-    ask: engineReady && totalCount > 0 ? askReadyMadeCounts : null,
+    now: totalCount > 0 ? readyMadeNow : null,
+    ask: engineReady ? askReadyMadeCounts : null,
   });
 
   // The engine that sorts by date: the same choice the filter makes. Null until one is up.
@@ -577,6 +577,7 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
     candidateCounts,
     candidateCountsFor,
     readyMadeCounts,
+    readyMadePending,
     dateOrderEngine,
     isFiltering,
     processingTime,

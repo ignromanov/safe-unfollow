@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 
 import { ResultsSkeleton } from '@/components/ResultsSkeleton';
 import { ACTION_CLASS } from '@/components/results/action-class';
-import { LOADING_ROWS } from '@/components/results/layout-class';
+import { LOADING_ROWS, READY_MADE_ROW } from '@/components/results/layout-class';
 import { MAIN_LISTS } from '@/components/results/list-visuals';
 import resultsEN from '@/locales/en/results.json';
 
@@ -65,5 +65,10 @@ describe('ResultsSkeleton', () => {
 
     rerender(<ResultsSkeleton isSample />);
     expect(screen.queryByTestId('actions-skeleton')).toBeNull();
+  });
+
+  it('should reserve the row of ready-made lists, so the search does not move when it comes', () => {
+    render(<ResultsSkeleton />);
+    expect(screen.getByTestId('ready-made-skeleton')).toHaveClass(...READY_MADE_ROW.split(' '));
   });
 });

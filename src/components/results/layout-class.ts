@@ -11,6 +11,9 @@ export const RESULTS_RAIL = 'lg:hidden';
 export const RAIL_ITEM =
   'flex w-[78px] flex-none flex-col items-center text-center text-xs leading-[1.25]';
 export const RAIL_NAME = 'line-clamp-3 max-w-full text-balance break-words';
+/** The row of ready-made lists. It runs to the screen's edges, so a cut-off button shows it scrolls. */
+export const READY_MADE_ROW =
+  'no-scrollbar -mx-4 mt-2 -mb-1.5 flex gap-2 overflow-x-auto scroll-px-4 px-4 py-1.5 lg:hidden';
 /** The heading and the action row: stacked on phones, one row from `lg`. */
 export const RESULTS_TOP =
   'flex flex-col gap-3.5 lg:flex-row lg:items-end lg:justify-between lg:gap-5';

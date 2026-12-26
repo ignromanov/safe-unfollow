@@ -7,6 +7,7 @@ import {
   LOADING_ROWS,
   RAIL_ITEM,
   RAIL_NAME,
+  READY_MADE_ROW,
   RESULTS_FIELD_HEIGHT,
   RESULTS_PAGE,
   RESULTS_SEARCH,
@@ -83,6 +84,17 @@ function ActionsSkeleton() {
   );
 }
 
+/** The buttons under the heading: most exports have some for the list the page opens on. */
+function ReadyMadeSkeleton() {
+  return (
+    <div data-testid="ready-made-skeleton" className={READY_MADE_ROW}>
+      <Skeleton className="h-[38px] w-36 flex-none rounded-full" />
+      <Skeleton className="h-[38px] w-36 flex-none rounded-full" />
+      <Skeleton className="h-[38px] w-36 flex-none rounded-full" />
+    </div>
+  );
+}
+
 function SidebarSkeleton() {
   return (
     <>
@@ -110,6 +122,7 @@ function skeletonSlots(isSample: boolean): ResultsFrameProps {
     rail: <RailSkeleton />,
     // One heading line: 25px and 36px at 1.25
     heading: <Skeleton className="h-[31.25px] w-64 lg:h-[45px] lg:w-96" />,
+    belowHeading: <ReadyMadeSkeleton />,
     // The sample has nothing to clean up and nothing to export.
     actions: !isSample && <ActionsSkeleton />,
     children: (
@@ -153,7 +166,8 @@ export function ResultsColumns({
  * - **No text to see or hear.** The list names and the two button labels are laid out
  *   invisibly and hidden from assistive technology, only for their height: they wrap
  *   differently in each language. The prerender already has them in the page's language.
- * - **The same boxes as `AccountListSection`.** Rail, heading, two buttons, search row, list;
+ * - **The same boxes as `AccountListSection`.** Rail, heading, ready-made lists, two buttons, search row,
+ *   list;
  *   from `lg` the sidebar instead of the rail. The boxes both draw come from
  *   `results/layout-class.ts`; the sizes inside them track the real components. jsdom computes
  *   no layout, so no test can prove the heights match — that is a device check, not a unit test.

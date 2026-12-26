@@ -102,6 +102,55 @@
       "following_other": "{{count, number}} kişiyi takip ediyorsun",
       "all_one": "Bu dosyada {{count, number}} hesap",
       "all_other": "Bu dosyada {{count, number}} hesap"
+    },
+    "readyMade": {
+      "group": "Hazır listeler",
+      "name": {
+        "notBackOver3y": "3 yıldan uzun süredir takip ettiklerin, geri takip yok",
+        "closeNotBack": "Geri takip etmeyen yakın arkadaşlar",
+        "notBackLast30d": "Son 30 günde takip ettiklerin, henüz geri takip yok",
+        "unfollowedStillFollows": "Takibi bıraktıkların, seni hâlâ takip edenler",
+        "followerOver3y": "3 yıldan uzun süredir seni takip edenler, geri takip etmediklerin",
+        "followerLast30d": "Son 30 gündeki yeni takipçiler, geri takip etmediklerin",
+        "pendingOver1y": "Bir yıldan uzun süredir bekleyen istekler",
+        "followedLast30d": "Son 30 günde takip ettiğin hesaplar",
+        "followedOver5y": "5 yıldan uzun süredir takip ettiğin hesaplar"
+      },
+      "chip": {
+        "notBackOver3y": "3 yıldan uzun",
+        "closeNotBack": "Yakın arkadaşlar",
+        "notBackLast30d": "Son 30 gün",
+        "unfollowedStillFollows": "Hâlâ takip edenler",
+        "followerOver3y": "3 yıldan uzun",
+        "followerLast30d": "Yeni, 30 gün",
+        "pendingOver1y": "1 yıldan uzun",
+        "followedLast30d": "Son 30 gün",
+        "followedOver5y": "5 yıldan uzun"
+      },
+      "standalone": {
+        "followedLast30d": "Takip edilenler: son 30 gün",
+        "followedOver5y": "Takip edilenler: 5 yıldan uzun"
+      },
+      "headline": {
+        "notBackOver3y_one": "3+ yıllık takiplerin: {{count, number}}",
+        "notBackOver3y_other": "3+ yıllık takiplerin: {{count, number}}",
+        "closeNotBack_one": "Yakın arkadaşlar: {{count, number}}",
+        "closeNotBack_other": "Yakın arkadaşlar: {{count, number}}",
+        "notBackLast30d_one": "Henüz geri takip yok: {{count, number}}",
+        "notBackLast30d_other": "Henüz geri takip yok: {{count, number}}",
+        "unfollowedStillFollows_one": "{{count, number}} kişi hâlâ takip ediyor",
+        "unfollowedStillFollows_other": "{{count, number}} kişi hâlâ takip ediyor",
+        "followerOver3y_one": "{{count, number}} kişi 3+ yıldır takipçin",
+        "followerOver3y_other": "{{count, number}} kişi 3+ yıldır takipçin",
+        "followerLast30d_one": "Yeni, takip etmediğin: {{count, number}}",
+        "followerLast30d_other": "Yeni, takip etmediğin: {{count, number}}",
+        "pendingOver1y_one": "1+ yıldır bekleyen {{count, number}} istek",
+        "pendingOver1y_other": "1+ yıldır bekleyen {{count, number}} istek",
+        "followedLast30d_one": "30 gündeki takiplerin: {{count, number}}",
+        "followedLast30d_other": "30 gündeki takiplerin: {{count, number}}",
+        "followedOver5y_one": "5+ yıllık takiplerin: {{count, number}}",
+        "followedOver5y_other": "5+ yıllık takiplerin: {{count, number}}"
+      }
     }
   },
   "badges": {

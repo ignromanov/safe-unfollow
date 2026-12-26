@@ -10,6 +10,7 @@ import { AccountItem } from './AccountItem';
 import { estimateRowHeight } from './account-row-geometry';
 import { LIST_CARD, LOADING_ROWS } from './results/layout-class';
 import type { ListId } from './results/list-visuals';
+import type { ReadyMadeId } from '@/lib/results/ready-made';
 import { SkeletonItem } from './SkeletonItem';
 import { AccountRowSkeleton } from './SkeletonLoader';
 import { Button } from './ui/button';
@@ -43,6 +44,8 @@ export interface AccountListProps {
   onRetry?: () => void;
   /** The list the rows on screen are of; its own badge and those it implies are not repeated in them. */
   openList?: ListId | null;
+  /** The part of it they are of. */
+  readyMade?: ReadyMadeId | null;
   /** The single applied filter, or undefined when zero or several are applied. */
   activeFilter?: { label: string };
   /** Whether a search query is also narrowing the list. */
@@ -186,6 +189,7 @@ export const AccountList = memo(function AccountList({
   listStatus,
   onRetry,
   openList,
+  readyMade,
   activeFilter,
   searchActive,
   onClearFilters,
@@ -385,6 +389,7 @@ export const AccountList = memo(function AccountList({
                   accountIndex={accountIndex}
                   totalCount={displayCount}
                   openList={openList}
+                  readyMade={readyMade}
                   onAccountClick={onAccountClick}
                   onProfileOpen={onProfileOpen}
                   markState={markState}

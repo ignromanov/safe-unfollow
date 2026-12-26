@@ -20,7 +20,12 @@ const IMPLIED_BADGES: Partial<Record<ListId, readonly BadgeKey[]>> = {
 };
 
 /** Whether the open list already says this about every row. */
-function saidByList(openList: ListId | null | undefined, badge: BadgeKey): boolean {
+function saidByList(
+  openList: ListId | null | undefined,
+  listBadges: readonly BadgeKey[],
+  badge: BadgeKey
+): boolean {
+  if (listBadges.includes(badge)) return true;
   if (!openList) return false;
   return badge === openList || (IMPLIED_BADGES[openList]?.includes(badge) ?? false);
 }
@@ -28,7 +33,9 @@ function saidByList(openList: ListId | null | undefined, badge: BadgeKey): boole
 /** What a row says besides its date: one relation, drawn as an icon, and the rarer badges as words. */
 export function rowBadges(
   badges: BadgeMap,
-  openList: ListId | null | undefined
+  openList: ListId | null | undefined,
+  /** Badges a ready-made list asks of everyone in it. */
+  listBadges: readonly BadgeKey[] = []
 ): { relation: RowRelation | null; labels: BadgeKey[] } {
   const relation = ROW_RELATIONS.find(key => badges[key]);
   // These three relations already say who follows whom.
@@ -38,9 +45,12 @@ export function rowBadges(
     key =>
       badges[key] &&
       key !== relation &&
-      !saidByList(openList, key) &&
+      !saidByList(openList, listBadges, key) &&
       !(directed && (key === 'following' || key === 'followers'))
   );
 
-  return { relation: relation && !saidByList(openList, relation) ? relation : null, labels };
+  return {
+    relation: relation && !saidByList(openList, listBadges, relation) ? relation : null,
+    labels,
+  };
 }

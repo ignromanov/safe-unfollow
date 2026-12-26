@@ -124,6 +124,73 @@
       "all_few": "{{count, number}} аккаунта в файле",
       "all_many": "{{count, number}} аккаунтов в файле",
       "all_other": "{{count, number}} аккаунта в файле"
+    },
+    "readyMade": {
+      "group": "Готовые списки",
+      "name": {
+        "notBackOver3y": "Подписка старше 3 лет, без взаимности",
+        "closeNotBack": "Близкие друзья, без взаимности",
+        "notBackLast30d": "Подписка за последние 30 дней, пока без взаимности",
+        "unfollowedStillFollows": "Бывшие подписки, которые подписаны на тебя",
+        "followerOver3y": "Подписаны на тебя больше 3 лет, без взаимности",
+        "followerLast30d": "Новые подписчики за последние 30 дней, без взаимности",
+        "pendingOver1y": "Заявки без ответа больше года",
+        "followedLast30d": "Новые подписки за последние 30 дней",
+        "followedOver5y": "Подписки старше 5 лет"
+      },
+      "chip": {
+        "notBackOver3y": "Больше 3 лет",
+        "closeNotBack": "Близкие друзья",
+        "notBackLast30d": "За 30 дней",
+        "unfollowedStillFollows": "Подписаны на тебя",
+        "followerOver3y": "Больше 3 лет",
+        "followerLast30d": "Новые за 30 дней",
+        "pendingOver1y": "Больше года",
+        "followedLast30d": "За 30 дней",
+        "followedOver5y": "Больше 5 лет"
+      },
+      "standalone": {
+        "followedLast30d": "Подписки за 30 дней",
+        "followedOver5y": "Подписки старше 5 лет"
+      },
+      "headline": {
+        "notBackOver3y_one": "Подписки 3+ года: {{count, number}}",
+        "notBackOver3y_few": "Подписки 3+ года: {{count, number}}",
+        "notBackOver3y_many": "Подписки 3+ года: {{count, number}}",
+        "notBackOver3y_other": "Подписки 3+ года: {{count, number}}",
+        "closeNotBack_one": "Близкие друзья: {{count, number}}",
+        "closeNotBack_few": "Близкие друзья: {{count, number}}",
+        "closeNotBack_many": "Близкие друзья: {{count, number}}",
+        "closeNotBack_other": "Близкие друзья: {{count, number}}",
+        "notBackLast30d_one": "Пока не взаимно: {{count, number}}",
+        "notBackLast30d_few": "Пока не взаимно: {{count, number}}",
+        "notBackLast30d_many": "Пока не взаимно: {{count, number}}",
+        "notBackLast30d_other": "Пока не взаимно: {{count, number}}",
+        "unfollowedStillFollows_one": "Всё ещё подписаны: {{count, number}}",
+        "unfollowedStillFollows_few": "Всё ещё подписаны: {{count, number}}",
+        "unfollowedStillFollows_many": "Всё ещё подписаны: {{count, number}}",
+        "unfollowedStillFollows_other": "Всё ещё подписаны: {{count, number}}",
+        "followerOver3y_one": "Подписаны 3+ года: {{count, number}}",
+        "followerOver3y_few": "Подписаны 3+ года: {{count, number}}",
+        "followerOver3y_many": "Подписаны 3+ года: {{count, number}}",
+        "followerOver3y_other": "Подписаны 3+ года: {{count, number}}",
+        "followerLast30d_one": "Новые, не взаимно: {{count, number}}",
+        "followerLast30d_few": "Новые, не взаимно: {{count, number}}",
+        "followerLast30d_many": "Новые, не взаимно: {{count, number}}",
+        "followerLast30d_other": "Новые, не взаимно: {{count, number}}",
+        "pendingOver1y_one": "Ждут больше года: {{count, number}}",
+        "pendingOver1y_few": "Ждут больше года: {{count, number}}",
+        "pendingOver1y_many": "Ждут больше года: {{count, number}}",
+        "pendingOver1y_other": "Ждут больше года: {{count, number}}",
+        "followedLast30d_one": "Подписки за 30 дней: {{count, number}}",
+        "followedLast30d_few": "Подписки за 30 дней: {{count, number}}",
+        "followedLast30d_many": "Подписки за 30 дней: {{count, number}}",
+        "followedLast30d_other": "Подписки за 30 дней: {{count, number}}",
+        "followedOver5y_one": "Подписки 5+ лет: {{count, number}}",
+        "followedOver5y_few": "Подписки 5+ лет: {{count, number}}",
+        "followedOver5y_many": "Подписки 5+ лет: {{count, number}}",
+        "followedOver5y_other": "Подписки 5+ лет: {{count, number}}"
+      }
     }
   },
   "badges": {

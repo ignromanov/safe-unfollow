@@ -98,10 +98,6 @@
         "suggestions": {
           "title": "„Wem zuerst entfolgen“",
           "hint": "Eine kurze Liste, sortiert aus deinem eigenen Export, berechnet in diesem Browser."
-        },
-        "smart_lists": {
-          "title": "Fertige Listen",
-          "hint": "Gruppen aus deinem eigenen Export, etwa Konten, denen du seit Jahren folgst, ohne dass sie zurückfolgen, oder Anfragen, die seit über einem Jahr offen sind."
         }
       },
       "planLegend": "Pass wählen",

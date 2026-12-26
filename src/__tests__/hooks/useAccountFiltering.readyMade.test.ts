@@ -185,4 +185,41 @@ describe('useAccountFiltering with a ready-made list', () => {
       expect(result.current.wholeFilePending).toBe(false);
     }
   );
+
+  it('should hold the page for the sizes until they are there', async () => {
+    const { result } = setup({ selected: null });
+    expect(result.current.readyMadePending).toBe(true);
+    await waitFor(() => expect(result.current.readyMadePending).toBe(false));
+    expect(result.current.readyMadeCounts).toEqual(COUNTS);
+  });
+
+  it('should not hold it after a failure, nor when nobody asks for sizes', async () => {
+    worker.readyMadeCounts.mockResolvedValue(null);
+    const { result } = setup({ selected: null });
+    await waitFor(() => expect(result.current.readyMadePending).toBe(false));
+
+    const { result: plain } = renderHook(() =>
+      useAccountFiltering({ fileHash: 'a', accountCount: 50, filters: NOT_BACK })
+    );
+    expect(plain.current.readyMadePending).toBe(false);
+  });
+
+  it('should stop holding it for a slow engine, and still take the sizes later', async () => {
+    vi.useFakeTimers();
+    try {
+      const sizes = deferred<ReadyMadeCounts>();
+      worker.readyMadeCounts.mockReturnValue(sizes.promise);
+      const { result } = setup({ selected: null });
+      await act(async () => vi.advanceTimersByTime(900));
+      expect(result.current.readyMadePending).toBe(true);
+      await act(async () => vi.advanceTimersByTime(200));
+      expect(result.current.readyMadePending).toBe(false);
+
+      await act(async () => sizes.resolve(COUNTS));
+      expect(result.current.readyMadeCounts).toEqual(COUNTS);
+      expect(result.current.readyMadePending).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

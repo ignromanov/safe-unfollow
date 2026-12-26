@@ -386,3 +386,23 @@ describe('AccountItem two lines', () => {
     expect(onProfileOpen.mock.calls[0]![1]).toBe(notBack);
   });
 });
+
+describe('AccountItem in a ready-made list', () => {
+  const mutual = { following: 1727654400, followers: 1790726400, mutuals: true } as BadgeMap;
+
+  it('shows the date the list is built on, not the later one of the two', () => {
+    row(mutual, { openList: 'following', readyMade: 'followedOver5y' });
+    expect(screen.getByText('Following since Sep 30, 2024')).toBeInTheDocument();
+  });
+
+  it('leaves the date of the others as it was', () => {
+    row(mutual, { openList: 'following' });
+    expect(screen.queryByText('Following since Sep 30, 2024')).not.toBeInTheDocument();
+  });
+
+  it('does not say "Close friend" on every row of the close friends', () => {
+    const close = { following: true, notFollowingBack: true, close: true } as BadgeMap;
+    const { container } = row(close, { openList: 'notFollowingBack', readyMade: 'closeNotBack' });
+    expect(container.querySelector('[data-slot="row-labels"]')).toBeNull();
+  });
+});

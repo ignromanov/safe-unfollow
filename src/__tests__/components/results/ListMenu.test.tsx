@@ -90,3 +90,43 @@ describe('ListMenu', () => {
     expect(onCombine).toHaveBeenCalledOnce();
   });
 });
+
+describe('ListMenu with ready-made lists', () => {
+  beforeAll(initRealI18n);
+
+  const readyMade = (overrides = {}) => ({
+    selected: null,
+    counts: { notBackOver3y: 64, notBackLast30d: 12, followedLast30d: 9 },
+    onChoose: vi.fn(),
+    ...overrides,
+  });
+
+  it('should put the parts of a list under it, in a group with its name', () => {
+    const props = readyMade();
+    render(menu({ readyMade: props }));
+
+    expect(names('Not following back')).toEqual([
+      'Not following back, 150',
+      'Over 3 years, 64',
+      'Last 30 days, 12',
+    ]);
+    expect(names('Following')).toEqual(['Following, 600', 'Last 30 days, 9']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Over 3 years, 64' }));
+    expect(props.onChoose).toHaveBeenCalledExactlyOnceWith('notBackOver3y');
+  });
+
+  it('should mark the open part and not its parent', () => {
+    render(menu({ readyMade: readyMade({ selected: 'notBackOver3y' }) }));
+
+    const current = screen
+      .getAllByRole('button')
+      .filter(button => button.getAttribute('aria-current') === 'true');
+    expect(current.map(button => button.getAttribute('aria-label'))).toEqual(['Over 3 years, 64']);
+  });
+
+  it('should hide the parts of a hidden list', () => {
+    render(menu({ counts: listCounts({ following: 0 }), readyMade: readyMade() }));
+    expect(screen.queryByRole('button', { name: 'Last 30 days, 9' })).not.toBeInTheDocument();
+  });
+});
