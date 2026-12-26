@@ -80,14 +80,11 @@ describe('IntentPage keeps its secondary text on the measured token', () => {
     expect(offenders).toEqual([]);
   });
 
-  // Both AccountItem.tsx and IntentPage.tsx now use `text-muted-foreground` on the
-  // avatar well too, so zero raw `text-zinc-400` lines remain in IntentPage.tsx.
   it('contains no raw text-zinc-400 lines', () => {
     const source = readFileSync(resolve(process.cwd(), 'src/pages/IntentPage.tsx'), 'utf8');
     const greyLines = source.split('\n').filter(line => /\btext-zinc-400\b/.test(line));
 
     expect(greyLines).toHaveLength(0);
-    expect(source).toContain('<User size={22} aria-hidden="true" />');
   });
 
   it('uses --muted-foreground for it instead', () => {

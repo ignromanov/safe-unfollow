@@ -2,11 +2,12 @@ import { BADGE_STYLES } from '@/constants/badge-styles';
 import type { AccountBadges, BadgeKey, BadgeMap, DateZones } from '@/core/types';
 import type { CleanupMarkState } from '@/lib/cleanup/marks-db';
 import { pickDateLine, type FollowDateFormatter } from '@/lib/follow-dates';
-import { ArrowUpRight, RotateCcw, User } from 'lucide-react';
+import { ArrowUpRight, RotateCcw } from 'lucide-react';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ROW_GAP, ROW_HAIRLINE, ROW_PADDING, ROW_TILE } from '@/components/account-row-geometry';
 import { NewTabHint } from '@/components/NewTabHint';
+import { UsernameAvatar } from '@/components/UsernameAvatar';
 import { MarkChip } from '@/components/cleanup/cleanup-ui';
 import { LIST_VISUALS, type ListId } from '@/components/results/list-visuals';
 import { buttonVariants } from '@/components/ui/button';
@@ -127,14 +128,7 @@ export const AccountItem = memo(function AccountItem({
           markState && 'min-w-0 flex-1 pe-1 md:pe-2'
         )}
       >
-        <div
-          className={cn(
-            ROW_TILE,
-            'bg-muted flex items-center justify-center text-muted-foreground'
-          )}
-        >
-          <User size={24} aria-hidden="true" />
-        </div>
+        <UsernameAvatar username={account.username} className={ROW_TILE} />
         <div className="flex min-w-0 flex-1 flex-col md:flex-row md:items-center md:gap-3">
           <div className="min-w-0 md:flex-1">
             {/* A handle is nobody's word to translate, and the one piece of the export this page shows. */}

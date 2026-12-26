@@ -22,6 +22,13 @@ const row = (badges: BadgeMap, over: Partial<AccountItemProps> = {}) =>
     />
   );
 
+describe('AccountItem avatar', () => {
+  it('draws the character of the username in the row', () => {
+    const { container } = row({ following: true });
+    expect(container.querySelectorAll('[data-slot="username-avatar"]')).toHaveLength(1);
+  });
+});
+
 describe('AccountItem date line', () => {
   it('shows the following line with the day only', () => {
     row({ following: 1727654400 });
