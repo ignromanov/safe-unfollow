@@ -20,10 +20,16 @@
     "time": "{{time}}ms"
   },
   "sort": {
-    "asc": "Urut A›Z",
-    "desc": "Urut Z›A",
+    "title": "Urutkan daftar",
     "azLabel": "A ke Z",
-    "zaLabel": "Z ke A"
+    "zaLabel": "Z ke A",
+    "oldest": "Terlama dulu",
+    "newest": "Terbaru dulu",
+    "undatedNote": "Akun tanpa tanggal ada di akhir.",
+    "groups": {
+      "name": "Username",
+      "date": "Tanggal mengikuti"
+    }
   },
   "filters": {
     "title": "Filter Hasil",

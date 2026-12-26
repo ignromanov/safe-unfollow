@@ -23,6 +23,8 @@ vi.mock('@/lib/logger', () => ({
 // Create mock API that will be returned by Comlink.wrap
 const createMockApi = () => ({
   initialize: vi.fn().mockResolvedValue(undefined),
+  hasDates: vi.fn().mockResolvedValue(true),
+  sortByDate: vi.fn().mockResolvedValue({ indices: Uint32Array.of(9, 4), dated: 1 }),
   isReady: vi.fn().mockReturnValue(true),
   filterToIndices: vi.fn().mockResolvedValue([1, 2, 3]),
   getStats: vi.fn().mockResolvedValue({
@@ -48,6 +50,7 @@ let mockApi = createMockApi();
 vi.mock('comlink', () => ({
   wrap: vi.fn(() => mockApi),
   expose: vi.fn(),
+  transfer: vi.fn((value: unknown) => value),
 }));
 
 // Import after mocks
@@ -143,6 +146,41 @@ describe('useFilterWorker', () => {
       });
 
       expect(result.current.error).toBe('Worker initialization failed');
+    });
+  });
+
+  describe('sorting by date', () => {
+    it('moves the list to the worker instead of copying it, and brings back an array', async () => {
+      const { result } = renderHook(() =>
+        useFilterWorker({ fileHash: mockFileHash, totalAccounts })
+      );
+      await waitFor(() => expect(result.current.isReady).toBe(true));
+
+      expect(await result.current.sortByDate([4, 9], 'newest')).toEqual({
+        indices: [9, 4],
+        dated: 1,
+      });
+      const [list, order] = mockApi.sortByDate.mock.calls[0]!;
+      expect(list).toEqual(Uint32Array.of(4, 9));
+      expect(order).toBe('newest');
+      expect(Comlink.transfer).toHaveBeenCalledWith(list, [list.buffer]);
+    });
+
+    it('asks about the whole file with null', async () => {
+      const { result } = renderHook(() =>
+        useFilterWorker({ fileHash: mockFileHash, totalAccounts })
+      );
+      await waitFor(() => expect(result.current.isReady).toBe(true));
+
+      expect(await result.current.hasDates(null)).toBe(true);
+      expect(mockApi.hasDates).toHaveBeenCalledWith(null);
+    });
+
+    it('fails rather than answers when there is no worker', async () => {
+      const { result } = renderHook(() => useFilterWorker({ fileHash: null, totalAccounts: 0 }));
+
+      await expect(result.current.hasDates(null)).rejects.toThrow('not ready');
+      await expect(result.current.sortByDate(null, 'oldest')).rejects.toThrow('not ready');
     });
   });
 

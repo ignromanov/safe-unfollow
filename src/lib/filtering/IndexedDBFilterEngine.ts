@@ -5,12 +5,21 @@
  * Supports lazy loading with virtualization
  */
 
-import type { AccountBadges, BadgeKey } from '@/core/types';
+import type { AccountBadges, BadgeKey, DateZones } from '@/core/types';
 import { BADGE_ORDER } from '@/core/badges';
 import { groupOf, type BadgeGroupId } from '@/core/badges/groups';
 import { BitSet } from '../indexeddb/bitset';
 import { indexedDBService } from '../indexeddb/indexeddb-service';
 import { hasSearchIndexes, smartSearch } from '../search-index';
+import {
+  ROW_DATE_BADGES,
+  anyRowDated,
+  buildRowDays,
+  sortByDay,
+  type DateColumns,
+  type DateOrder,
+  type DateSorted,
+} from './date-sort';
 
 interface FilterEngineResult {
   filteredAccounts: AccountBadges[];
@@ -25,11 +34,16 @@ export class IndexedDBFilterEngine {
   // Cache for frequently used bitsets
   private bitsetCache = new Map<BadgeKey, BitSet>();
 
+  // The file's follow dates and the day on each row, read on the first date sort
+  private dates: Promise<{ columns: DateColumns; zones: DateZones }> | null = null;
+  private rowDays: Int32Array | null = null;
+
   /**
    * Initialize engine with file hash
    */
   async init(fileHash: string, totalAccounts?: number): Promise<void> {
     this.fileHash = fileHash;
+    this.forgetDates();
 
     // Use provided total or fetch from metadata
     if (totalAccounts !== undefined) {
@@ -53,6 +67,7 @@ export class IndexedDBFilterEngine {
     this.fileHash = null;
     this.totalAccounts = 0;
     this.bitsetCache.clear();
+    this.forgetDates();
   }
 
   /**
@@ -260,6 +275,52 @@ export class IndexedDBFilterEngine {
     return counts;
   }
 
+  private forgetDates(): void {
+    this.dates = null;
+    this.rowDays = null;
+  }
+
+  private loadDates(): Promise<{ columns: DateColumns; zones: DateZones }> {
+    const fileHash = this.fileHash;
+    if (!fileHash) {
+      throw new Error('[IndexedDB Filter Engine] Not initialized');
+    }
+    if (this.dates) return this.dates;
+
+    const read = async (): Promise<{ columns: DateColumns; zones: DateZones }> => {
+      const zones = (await indexedDBService.getFileMetadata(fileHash))?.dateZones ?? {};
+      const columns: DateColumns = {};
+      await Promise.all(
+        ROW_DATE_BADGES.filter(badge => zones[badge] !== undefined).map(async badge => {
+          const column = await indexedDBService.getDateColumn(fileHash, badge);
+          if (column) columns[badge] = column;
+        })
+      );
+      return { columns, zones };
+    };
+
+    const dates = read();
+    this.dates = dates;
+    // A failed read must not be the answer to every later one.
+    dates.catch(() => {
+      if (this.dates === dates) this.dates = null;
+    });
+    return dates;
+  }
+
+  /** Whether any row of the list shows a date. `null` means every account in the file. */
+  async hasDates(indices: ArrayLike<number> | null): Promise<boolean> {
+    const { columns, zones } = await this.loadDates();
+    return anyRowDated(columns, zones, indices);
+  }
+
+  /** The list in the order of the dates on its rows. `null` means every account in the file. */
+  async sortByDate(indices: ArrayLike<number> | null, order: DateOrder): Promise<DateSorted> {
+    const { columns, zones } = await this.loadDates();
+    this.rowDays ??= buildRowDays(columns, zones, this.totalAccounts);
+    return sortByDay(this.rowDays, indices, order);
+  }
+
   /**
    * Apply search filter to account indices
    * Uses search indexes when available for better performance
@@ -430,5 +491,6 @@ export class IndexedDBFilterEngine {
     this.fileHash = null;
     this.totalAccounts = 0;
     this.bitsetCache.clear();
+    this.forgetDates();
   }
 }

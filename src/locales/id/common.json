@@ -83,12 +83,14 @@
         "export": "Ekspor lengkap",
         "ads": "Bebas iklan",
         "expired": "Paket Pro Anda sudah berakhir",
-        "quota": "Lanjutkan pembersihan hari ini"
+        "quota": "Lanjutkan pembersihan hari ini",
+        "sort": "Urutkan menurut tanggal mengikuti"
       },
       "included": {
         "export": "Ekspor lengkap",
         "cleanup": "Antrean pembersihan",
-        "adFree": "Skrip iklan dan Google Analytics"
+        "adFree": "Skrip iklan dan Google Analytics",
+        "sort": "Urutkan menurut tanggal mengikuti"
       },
       "soonHeading": "Segera hadir",
       "soonTag": "segera",
@@ -100,10 +102,6 @@
         "smart_lists": {
           "title": "Daftar siap pakai",
           "hint": "Kelompok yang dibuat dari ekspor Anda sendiri, misalnya akun yang sudah bertahun-tahun Anda ikuti tetapi tidak mengikuti balik, atau permintaan yang tertunda lebih dari setahun."
-        },
-        "date_sort": {
-          "title": "Urutkan menurut tanggal mengikuti",
-          "hint": "Lihat siapa yang Anda ikuti paling awal dan paling baru."
         }
       },
       "planLegend": "Pilih paket",
@@ -130,14 +128,16 @@
         "export": "Laporan gratis Anda memuat semua jumlah, tetapi hanya mencantumkan 10 akun pertama.",
         "ads": "Selama Pro aktif, skrip iklan dan Google Analytics tidak dimuat di browser ini.",
         "expired": "Pilih paket untuk membuka ekspor lengkap dan menyembunyikan iklan di browser ini lagi.",
-        "quota": "Versi gratis mencakup {{limit}} aksi Instagram per hari. Pro menghapus batas harian dan membuka ekspor lengkap."
+        "quota": "Versi gratis mencakup {{limit}} aksi Instagram per hari. Pro menghapus batas harian dan membuka ekspor lengkap.",
+        "sort": "Lihat siapa yang Anda ikuti paling awal dan paling baru."
       },
       "givesHeading": "Yang Anda dapat dari Pro",
       "nowWithPro": "sekarang · dengan Pro",
       "includedDetail": {
         "export": "Laporan, CSV, atau JSON",
         "cleanup": "Tanda tersimpan, paling lama diikuti dulu",
-        "adFree": "Tidak dimuat selama Pro aktif"
+        "adFree": "Tidak dimuat selama Pro aktif",
+        "sort": "Terbaru atau terlama dulu"
       },
       "value": {
         "exportNow": "10",
@@ -145,7 +145,9 @@
         "cleanupNow": "{{limit}} / hari",
         "cleanupPro": "Tanpa batas",
         "adsNow": "Aktif",
-        "adsPro": "Nonaktif"
+        "adsPro": "Nonaktif",
+        "sortNow": "A–Z",
+        "sortPro": "Tanggal"
       },
       "handoffNote": "Halaman itu menerima data negara, bahasa, dan perangkat Anda, serta alamat untuk kembali ke sini. Kartu dan metode pembayaran lokal ditampilkan di halaman berikutnya.",
       "summaryTerms": "Sekali bayar, tanpa perpanjangan otomatis",
@@ -163,7 +165,8 @@
         "export": "kapan saja",
         "cleanup": "tanpa batas harian",
         "adFree": "tidak dimuat",
-        "adFreeNextLoad": "nonaktif setelah dimuat ulang"
+        "adFreeNextLoad": "nonaktif setelah dimuat ulang",
+        "sort": "kapan saja"
       },
       "keyLabel": "Kunci Anda",
       "checking": "Memeriksa kunci Anda…"

@@ -22,7 +22,7 @@ vi.mock('@/hooks/useProExport', () => ({
   }),
 }));
 vi.mock('@/lib/stats/pro-events', () => ({
-  SOON_FEATURES: ['suggestions', 'smart_lists', 'date_sort'],
+  SOON_FEATURES: ['suggestions', 'smart_lists'],
   proTelemetry: {
     featureInterest: vi.fn(),
     soonExpand: vi.fn(),
@@ -66,6 +66,7 @@ describe('ProSheet', () => {
     ['export', S.title.export, S.subtitle.export],
     ['ads', S.title.ads, S.subtitle.ads],
     ['quota', S.title.quota, S.subtitle.quota.replace('{{limit}}', '10')],
+    ['sort', S.title.sort, S.subtitle.sort],
   ] as const)('titles the sheet by where it was opened from (%s)', (source, title, subtitle) => {
     renderSheet({ source });
 
@@ -74,17 +75,19 @@ describe('ProSheet', () => {
   });
 
   // The header entry is a tap on the Pro chip, so a title that reads "Pro" says
-  // nothing the reader did not already see: the five ways in get five headlines.
+  // nothing the reader did not already see: the six ways in get six headlines.
   it('gives every way in its own headline, none of them the chip', () => {
-    const titles = (['header', 'expired', 'export', 'ads', 'quota'] as const).map(source => {
-      const { unmount } = renderSheet({ source });
-      const name = screen.getByRole('dialog').getAttribute('aria-labelledby');
-      const title = name ? document.getElementById(name)?.textContent : null;
-      unmount();
-      return title;
-    });
+    const titles = (['header', 'expired', 'export', 'ads', 'quota', 'sort'] as const).map(
+      source => {
+        const { unmount } = renderSheet({ source });
+        const name = screen.getByRole('dialog').getAttribute('aria-labelledby');
+        const title = name ? document.getElementById(name)?.textContent : null;
+        unmount();
+        return title;
+      }
+    );
 
-    expect(new Set(titles).size).toBe(5);
+    expect(new Set(titles).size).toBe(6);
     expect(titles).not.toContain('Pro');
   });
 
@@ -107,10 +110,11 @@ describe('ProSheet', () => {
 
     expect(screen.getByText(S.included.export)).toBeInTheDocument();
     expect(screen.getByText(S.included.cleanup)).toBeInTheDocument();
+    expect(screen.getByText(S.included.sort)).toBeInTheDocument();
     expect(screen.getByText(S.included.adFree)).toBeInTheDocument();
   });
 
-  it('lists the three soon features in order, each expandable with one interest event', async () => {
+  it('lists the two soon features in order, each expandable with one interest event', async () => {
     const user = userEvent.setup();
     renderSheet();
     // Folded into one row so the passes and pay fit a phone; opening it is not interest.
@@ -119,11 +123,11 @@ describe('ProSheet', () => {
     await user.click(summary);
     expect(summary).toHaveAttribute('aria-expanded', 'true');
     expect(vi.mocked(proTelemetry.featureInterest)).not.toHaveBeenCalled();
-    const order = ['suggestions', 'smart_lists', 'date_sort'] as const;
+    const order = ['suggestions', 'smart_lists'] as const;
     const soonListId = summary.getAttribute('aria-controls');
     const soonList = soonListId ? document.getElementById(soonListId) : null;
     expect(soonList).not.toBeNull();
-    expect(within(soonList as HTMLElement).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(soonList as HTMLElement).getAllByRole('listitem')).toHaveLength(2);
     const rows = order.map(feature =>
       screen.getByRole('button', { name: new RegExp(S.soon[feature].title.replace(/[“”]/g, '.')) })
     );
@@ -391,6 +395,7 @@ describe('ProSheet', () => {
     ['export', S.included.export],
     ['ads', S.included.adFree],
     ['quota', S.included.cleanup],
+    ['sort', S.included.sort],
   ] as const)('leads with the benefit the %s entry came for', (source, lead) => {
     renderSheet({ source });
 

@@ -37,6 +37,12 @@ describe('filter step and anomaly payloads', () => {
     ]);
   });
 
+  it('sends a picked sort order as one of its four words, and nothing else', () => {
+    filterTelemetry.sort('oldest');
+
+    expect(enqueueEvent.mock.calls).toEqual([['results_sort', { order: 'oldest' }]]);
+  });
+
   it('sends a resolved step with exact counts', () => {
     filterTelemetry.step(resolved, 840);
 

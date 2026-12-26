@@ -89,6 +89,7 @@ const ALLOWED_EVENT_PROPERTIES: Record<AnalyticsEventName, readonly string[]> = 
   ],
 
   [AnalyticsEvents.FILTER_HINTS_TOGGLE]: ['filter_session_id', 'visible'],
+  [AnalyticsEvents.RESULTS_SORT]: ['order'],
 
   // Search
   [AnalyticsEvents.SEARCH_PERFORM]: [

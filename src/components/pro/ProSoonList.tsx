@@ -12,7 +12,7 @@ export interface ProSoonListProps {
 }
 
 /**
- * The three greyed "soon" rows, folded into one row that opens them. Folded
+ * The greyed "soon" rows, folded into one row that opens them. Folded
  * because open rows push the passes and pay button below the fold on small
  * phones. Each row opens its
  * own hint, and that is what counts as interest.

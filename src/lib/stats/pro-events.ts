@@ -8,7 +8,7 @@ export type ProPage =
   'home' | 'upload' | 'results' | 'cleanup' | 'sample' | 'privacy' | 'terms' | 'other';
 
 /** The grey "soon" rows on the Pro sheet. */
-export const SOON_FEATURES = ['suggestions', 'smart_lists', 'date_sort'] as const;
+export const SOON_FEATURES = ['suggestions', 'smart_lists'] as const;
 export type SoonFeature = (typeof SOON_FEATURES)[number];
 
 /** Calendar days since the previous Pro visit, bucketed in the browser. */

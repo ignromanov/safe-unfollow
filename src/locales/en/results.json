@@ -20,10 +20,16 @@
     "time": "{{time}}ms"
   },
   "sort": {
-    "asc": "Sort A›Z",
-    "desc": "Sort Z›A",
+    "title": "Sort the list",
     "azLabel": "A to Z",
-    "zaLabel": "Z to A"
+    "zaLabel": "Z to A",
+    "oldest": "Oldest first",
+    "newest": "Newest first",
+    "undatedNote": "Accounts without a date are at the end.",
+    "groups": {
+      "name": "Username",
+      "date": "Follow date"
+    }
   },
   "filters": {
     "title": "Filter Results",

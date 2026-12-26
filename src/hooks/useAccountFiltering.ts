@@ -6,6 +6,7 @@ import { startTransition, useCallback, useEffect, useMemo, useRef, useState } fr
 import { useDebounce } from 'use-debounce';
 
 import { useFilterWorker } from './useFilterWorker';
+import type { DateOrderEngine } from './useListOrder';
 
 export type { CountsStatus } from './useBadgeCounts';
 
@@ -140,6 +141,8 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
   const {
     filterToIndices: workerFilterToIndices,
     candidateCounts: workerCandidateCounts,
+    hasDates: workerHasDates,
+    sortByDate: workerSortByDate,
     isReady: isWorkerReady,
     hasError: workerHasError,
     retry: retryWorker,
@@ -457,6 +460,20 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
     // redundant; that one is left alone as pre-existing.
   }, [fileHash, totalCount, filtersArray, isWorkerReady, isFallbackReady, workerCandidateCounts]);
 
+  // The engine that sorts by date: the same choice the filter makes. Null until one is up.
+  const dateOrderEngine = useMemo((): DateOrderEngine | null => {
+    if (isWorkerReady) return { hasDates: workerHasDates, sortByDate: workerSortByDate };
+    const engine = isFallbackReady ? filterEngineRef.current : null;
+    if (!engine) return null;
+    return {
+      hasDates: indices => engine.hasDates(indices),
+      sortByDate: async (indices, order) => {
+        const sorted = await engine.sortByDate(indices, order);
+        return { indices: Array.from(sorted.indices), dated: sorted.dated };
+      },
+    };
+  }, [isWorkerReady, isFallbackReady, workerHasDates, workerSortByDate]);
+
   // Cleanup effect to properly unmount
   useEffect(() => {
     // Mark component as mounted
@@ -509,6 +526,7 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
     ...readAnswer(!applied && fileHash !== null, currentKey, filteredIndices, result),
     candidateCounts,
     candidateCountsFor,
+    dateOrderEngine,
     isFiltering,
     processingTime,
     totalCount,

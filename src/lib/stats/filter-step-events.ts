@@ -1,10 +1,11 @@
 import { AnalyticsEvents } from './constants';
 import type { FilterAnomalyKind } from './constants';
 import type { FilterStep } from './filter-session';
+import type { ListOrder } from '@/hooks/useListOrder';
 import { enqueueEvent } from './queue';
 
 /**
- * `filter_step`, `filter_anomaly` and `filter_hints_toggle` emitters.
+ * `filter_step`, `filter_anomaly`, `filter_hints_toggle` and `results_sort` emitters.
  *
  * Deliberately NOT on the `analytics` object in `events.ts`: that object is in
  * the entry chunk, which is held to a byte budget (`perf:budget`), and these
@@ -70,5 +71,14 @@ export const filterTelemetry = {
       filter_session_id: sessionId,
       visible,
     });
+  },
+
+  /**
+   * One row per order the reader picked, sent once the list is in it. The order is one of four
+   * fixed words and the only field: no date, count or position of anything in the list
+   * (velum-cdpo, 2026-12-23).
+   */
+  sort: (order: ListOrder) => {
+    enqueueEvent(AnalyticsEvents.RESULTS_SORT, { order });
   },
 };
