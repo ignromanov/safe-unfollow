@@ -11,6 +11,7 @@ import * as Comlink from 'comlink';
 
 import { IndexedDBFilterEngine } from '@/lib/filtering/IndexedDBFilterEngine';
 import type { BadgeKey } from '@/core/types';
+import type { ReadyMadeCounts, ReadyMadeId } from '@/lib/results/ready-made';
 
 // Single engine instance per worker
 let engineInstance: IndexedDBFilterEngine | null = null;
@@ -76,6 +77,22 @@ export const filterWorkerApi = {
       throw new Error('[FilterWorker] Engine not initialized');
     }
     return engineInstance.candidateCounts(filters as BadgeKey[]);
+  },
+
+  /** Sizes of the ready-made lists this export can offer. `now` is Unix milliseconds. */
+  async readyMadeCounts(now: number): Promise<ReadyMadeCounts> {
+    if (!engineInstance) {
+      throw new Error('[FilterWorker] Engine not initialized');
+    }
+    return engineInstance.readyMadeCounts(now);
+  },
+
+  /** The accounts of one ready-made list that match the search. */
+  async readyMadeToIndices(id: ReadyMadeId, query: string, now: number): Promise<number[]> {
+    if (!engineInstance) {
+      throw new Error('[FilterWorker] Engine not initialized');
+    }
+    return engineInstance.readyMadeToIndices(id, query, now);
   },
 
   /**
