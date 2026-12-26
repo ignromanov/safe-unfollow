@@ -25,6 +25,8 @@ describe('filter-worker', () => {
     filterToIndices: ReturnType<typeof vi.fn>;
     getStats: ReturnType<typeof vi.fn>;
     candidateCounts: ReturnType<typeof vi.fn>;
+    readyMadeCounts: ReturnType<typeof vi.fn>;
+    readyMadeToIndices: ReturnType<typeof vi.fn>;
     reset: ReturnType<typeof vi.fn>;
     clear: ReturnType<typeof vi.fn>;
   };
@@ -53,6 +55,8 @@ describe('filter-worker', () => {
         dismissed: 0,
       }),
       candidateCounts: vi.fn().mockResolvedValue({ following: 1 }),
+      readyMadeCounts: vi.fn().mockResolvedValue({ followedOver5y: 2 }),
+      readyMadeToIndices: vi.fn().mockResolvedValue([4, 7]),
       reset: vi.fn(),
       clear: vi.fn(),
     };
@@ -189,6 +193,28 @@ describe('filter-worker', () => {
 
       expect(mockEngine.candidateCounts).toHaveBeenCalledWith(['following']);
       expect(counts).toEqual({ following: 1 });
+    });
+  });
+
+  describe('ready-made lists', () => {
+    it('should throw error if not initialized', async () => {
+      await expect(filterWorkerApi.readyMadeCounts(123)).rejects.toThrow(
+        '[FilterWorker] Engine not initialized'
+      );
+      await expect(filterWorkerApi.readyMadeToIndices('followedOver5y', '', 123)).rejects.toThrow(
+        '[FilterWorker] Engine not initialized'
+      );
+    });
+
+    it('should pass the list, the search and the clock to the engine', async () => {
+      await filterWorkerApi.initialize(mockFileHash, totalAccounts);
+
+      expect(await filterWorkerApi.readyMadeCounts(123)).toEqual({ followedOver5y: 2 });
+      expect(mockEngine.readyMadeCounts).toHaveBeenCalledWith(123);
+      expect(await filterWorkerApi.readyMadeToIndices('followedOver5y', 'ann', 123)).toEqual([
+        4, 7,
+      ]);
+      expect(mockEngine.readyMadeToIndices).toHaveBeenCalledWith('followedOver5y', 'ann', 123);
     });
   });
 

@@ -40,6 +40,8 @@ const createMockApi = () => ({
     unfollowed: 0,
     dismissed: 0,
   }),
+  readyMadeCounts: vi.fn().mockResolvedValue({ followedOver5y: 2 }),
+  readyMadeToIndices: vi.fn().mockResolvedValue([4, 7]),
   reset: vi.fn(),
   dispose: vi.fn(),
 });
@@ -372,6 +374,46 @@ describe('useFilterWorker', () => {
 
       await expect(result.current.getStats()).rejects.toThrow('Stats failed');
       expect(logger.error).toHaveBeenCalled();
+    });
+  });
+
+  describe('ready-made lists', () => {
+    const renderReady = async () => {
+      const { result } = renderHook(() =>
+        useFilterWorker({ fileHash: mockFileHash, totalAccounts })
+      );
+      await waitFor(() => expect(result.current.isReady).toBe(true));
+      return result;
+    };
+
+    it('should ask the worker with the same arguments', async () => {
+      const result = await renderReady();
+
+      expect(await result.current.readyMadeCounts(123)).toEqual({ followedOver5y: 2 });
+      expect(mockApi.readyMadeCounts).toHaveBeenCalledWith(123);
+      expect(await result.current.readyMadeToIndices('followedOver5y', 'ann', 123)).toEqual([4, 7]);
+      expect(mockApi.readyMadeToIndices).toHaveBeenCalledWith('followedOver5y', 'ann', 123);
+    });
+
+    it('should answer null, not an empty map, when the sizes are unknown', async () => {
+      const { result: idle } = renderHook(() =>
+        useFilterWorker({ fileHash: null, totalAccounts: 0 })
+      );
+      expect(await idle.current.readyMadeCounts(123)).toBeNull();
+
+      const result = await renderReady();
+      mockApi.readyMadeCounts.mockRejectedValue(new Error('boom'));
+      expect(await result.current.readyMadeCounts(123)).toBeNull();
+      expect(logger.error).toHaveBeenCalled();
+    });
+
+    it('should pass on a failure to read the rows', async () => {
+      const result = await renderReady();
+      mockApi.readyMadeToIndices.mockRejectedValue(new Error('boom'));
+
+      await expect(result.current.readyMadeToIndices('followedOver5y', '', 123)).rejects.toThrow(
+        'boom'
+      );
     });
   });
 

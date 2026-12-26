@@ -5,11 +5,21 @@
  * Supports lazy loading with virtualization
  */
 
-import type { AccountBadges, BadgeKey, DateZones } from '@/core/types';
+import type { AccountBadges, BadgeKey, DateZones, RelationshipSkew } from '@/core/types';
 import { BADGE_ORDER } from '@/core/badges';
 import { groupOf, type BadgeGroupId } from '@/core/badges/groups';
+import { dayOf, earlierDay, type CalendarDay } from '../calendar-day';
 import { BitSet } from '../indexeddb/bitset';
 import { indexedDBService } from '../indexeddb/indexeddb-service';
+import {
+  READY_MADE_LISTS,
+  dateWindow,
+  isAvailable,
+  readyMadeList,
+  type ReadyMadeCounts,
+  type ReadyMadeId,
+  type ReadyMadeList,
+} from '../results/ready-made';
 import { hasSearchIndexes, smartSearch } from '../search-index';
 import {
   ROW_DATE_BADGES,
@@ -27,12 +37,23 @@ interface FilterEngineResult {
   totalMatches?: number;
 }
 
+/** What the stored record and its date columns say about the file, read once per file. */
+interface FileFacts {
+  zones: DateZones | null;
+  truncated: RelationshipSkew;
+  /** The clock `newest` was read against. */
+  now: number;
+  /** The newest day of any dated badge, not counting dates after `now`; `null` when there is none. */
+  newest: CalendarDay | null;
+}
+
 export class IndexedDBFilterEngine {
   private fileHash: string | null = null;
   private totalAccounts = 0;
 
   // Cache for frequently used bitsets
   private bitsetCache = new Map<BadgeKey, BitSet>();
+  private fileFacts: FileFacts | null = null;
 
   // The file's follow dates and the day on each row, read on the first date sort
   private dates: Promise<{ columns: DateColumns; zones: DateZones }> | null = null;
@@ -67,6 +88,7 @@ export class IndexedDBFilterEngine {
     this.fileHash = null;
     this.totalAccounts = 0;
     this.bitsetCache.clear();
+    this.fileFacts = null;
     this.forgetDates();
   }
 
@@ -322,6 +344,107 @@ export class IndexedDBFilterEngine {
   }
 
   /**
+   * How many accounts each ready-made list holds. A list is absent when this export cannot
+   * answer it, when it is empty, and when it is its whole parent, so opening it changes nothing.
+   *
+   * @param now - Unix milliseconds, the same value the rows are asked with
+   */
+  async readyMadeCounts(now: number): Promise<ReadyMadeCounts> {
+    const counts: ReadyMadeCounts = {};
+    for (const list of READY_MADE_LISTS) {
+      let count = 0;
+      await this.eachInReadyMade(list, now, () => count++);
+      if (count === 0) continue;
+      const parent = await this.loadBitset(list.parent);
+      if (count !== parent?.count()) counts[list.id] = count;
+    }
+    return counts;
+  }
+
+  /** The accounts of one ready-made list that match the search, in index order. */
+  async readyMadeToIndices(id: ReadyMadeId, searchQuery: string, now: number): Promise<number[]> {
+    const indices: number[] = [];
+    await this.eachInReadyMade(readyMadeList(id), now, index => indices.push(index));
+    return searchQuery.trim() ? this.applySearchFilter(indices, searchQuery) : indices;
+  }
+
+  /** The one walk behind both answers above, so a count and its rows cannot disagree. */
+  private async eachInReadyMade(
+    list: ReadyMadeList,
+    now: number,
+    visit: (index: number) => void
+  ): Promise<void> {
+    const facts = await this.loadFileFacts(now);
+    if (!facts || !isAvailable(list, facts.zones, facts.truncated)) return;
+
+    // Every badge, unlike `selectionBitset`, which takes any badge of a group.
+    let members: BitSet | null = null;
+    for (const badge of list.badges) {
+      const bits = await this.loadBitset(badge);
+      if (!bits) return;
+      members = members === null ? bits : members.intersect(bits);
+    }
+    if (!members) return;
+
+    if (list.date === null) {
+      members.toIndices().forEach(index => visit(index));
+      return;
+    }
+
+    const { badge } = list.date;
+    const zone = facts.zones?.[badge];
+    const column = this.fileHash && (await indexedDBService.getDateColumn(this.fileHash, badge));
+    if (!zone || !column || !facts.newest) return;
+
+    const { from, until } = dateWindow(list.date, zone, {
+      today: dayOf(now / 1000, 'local'),
+      newest: facts.newest,
+    });
+    const { indices, values } = column;
+    for (let k = 0; k < indices.length; k++) {
+      const seconds = values[k]!;
+      if (seconds >= from && seconds < until && members.has(indices[k]!)) visit(indices[k]!);
+    }
+  }
+
+  /** `null` without a stored record: whether a file arrived short is then unknown. */
+  private async loadFileFacts(now: number): Promise<FileFacts | null> {
+    const { fileHash } = this;
+    if (!fileHash) {
+      throw new Error('[IndexedDB Filter Engine] Not initialized');
+    }
+    if (this.fileFacts?.now === now) return this.fileFacts;
+
+    const record = await indexedDBService.getFileMetadata(fileHash);
+    if (!record) return null;
+
+    const zones = record.dateZones ?? null;
+    let newest: CalendarDay | null = null;
+    for (const badge of Object.keys(zones ?? {}) as BadgeKey[]) {
+      const zone = zones?.[badge];
+      const column = await indexedDBService.getDateColumn(fileHash, badge);
+      if (!zone || !column) continue;
+      // One wrong date in the future must not make an old export look as new as today.
+      const latest = column.values.reduce(
+        (max, seconds) => (seconds * 1000 <= now ? Math.max(max, seconds) : max),
+        0
+      );
+      if (latest === 0) continue;
+      const last = dayOf(latest, zone);
+      newest = newest && earlierDay(last, newest) === last ? newest : last;
+    }
+
+    const facts = {
+      now,
+      zones,
+      truncated: record.truncatedRelationshipFile ?? 'not-applicable',
+      newest,
+    };
+    if (this.fileHash === fileHash) this.fileFacts = facts;
+    return facts;
+  }
+
+  /**
    * Apply search filter to account indices
    * Uses search indexes when available for better performance
    */
@@ -491,6 +614,7 @@ export class IndexedDBFilterEngine {
     this.fileHash = null;
     this.totalAccounts = 0;
     this.bitsetCache.clear();
+    this.fileFacts = null;
     this.forgetDates();
   }
 }

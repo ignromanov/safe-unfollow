@@ -14,6 +14,7 @@ import type { FilterWorkerApi } from '@/workers/filter-worker';
 import type { BadgeKey } from '@/core/types';
 import type { DateOrder } from '@/lib/filtering/date-sort';
 import { logger } from '@/lib/logger';
+import type { ReadyMadeCounts, ReadyMadeId } from '@/lib/results/ready-made';
 
 /**
  * How long to wait for the worker to answer before declaring it dead.
@@ -43,6 +44,10 @@ interface UseFilterWorkerResult {
    * render alike, which is why this does not copy `getStats` above.
    */
   candidateCounts: (filters: Set<BadgeKey>) => Promise<Record<BadgeKey, number> | null>;
+  /** Sizes of the ready-made lists. `null` when the worker cannot answer, as in `candidateCounts`. */
+  readyMadeCounts: (now: number) => Promise<ReadyMadeCounts | null>;
+  /** The accounts of one ready-made list that match the query */
+  readyMadeToIndices: (id: ReadyMadeId, query: string, now: number) => Promise<number[]>;
   /** Whether any account of the list (null: the whole file) shows a date in its row */
   hasDates: (indices: number[] | null) => Promise<boolean>;
   /** The list (null: the whole file) by the date in its rows, with the number that have one */
@@ -228,6 +233,35 @@ export function useFilterWorker(options: UseFilterWorkerOptions): UseFilterWorke
     []
   );
 
+  const readyMadeCounts = useCallback(async (now: number): Promise<ReadyMadeCounts | null> => {
+    if (!apiRef.current) {
+      return null;
+    }
+
+    try {
+      return await apiRef.current.readyMadeCounts(now);
+    } catch (err) {
+      logger.error('[useFilterWorker] readyMadeCounts failed:', err);
+      return null;
+    }
+  }, []);
+
+  const readyMadeToIndices = useCallback(
+    async (id: ReadyMadeId, query: string, now: number): Promise<number[]> => {
+      if (!apiRef.current) {
+        return [];
+      }
+
+      try {
+        return await apiRef.current.readyMadeToIndices(id, query, now);
+      } catch (err) {
+        logger.error('[useFilterWorker] readyMadeToIndices failed:', err);
+        throw err;
+      }
+    },
+    []
+  );
+
   const hasDates = useCallback(async (indices: number[] | null): Promise<boolean> => {
     if (!apiRef.current) throw new Error('Filter worker is not ready');
     return apiRef.current.hasDates(toTransfer(indices));
@@ -243,6 +277,8 @@ export function useFilterWorker(options: UseFilterWorkerOptions): UseFilterWorke
     filterToIndices,
     getStats,
     candidateCounts,
+    readyMadeCounts,
+    readyMadeToIndices,
     hasDates,
     sortByDate,
     isReady,
