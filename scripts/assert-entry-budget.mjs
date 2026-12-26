@@ -17,9 +17,10 @@
  *   VITE_DODO_PRODUCT_YEAR  `src/lib/export/pro-plans.ts`): unset, `buildCheckoutUrl` folds to
  *                           `null` and its whole body leaves the chunk -- measured 2026-11-29 on
  *                           ab07d66 at 935 bytes (v1.8 · 07 · цены (код))
- *   VITE_ADSENSE_CLIENT     gates every ad, because `eligible` in `AdSlot.tsx` starts with
- *                           `Boolean(client)` and `AdSlot` is the sole injector of
- *                           adsbygoogle.js -- with the client unset the whole branch folds
+ *   VITE_ADSENSE_CLIENT     gates every ad: `eligible` in `AdSlot.tsx` starts with
+ *                           `Boolean(client)` and `loadAutoAds` returns without one. Both go
+ *                           through `lib/ads/loader.ts`, the only injector of
+ *                           adsbygoogle.js -- with the client unset the branches fold
  *                           and even the string `adsbygoogle.js` is gone
  *
  * Measured on 2026-09-09, both artefacts of commit 2f81de0:

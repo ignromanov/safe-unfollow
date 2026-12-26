@@ -450,10 +450,11 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             </p>
           </div>
           <p className="text-muted-foreground mt-4">
-            Three of those ad units are ours: one on the home page, one on the upload screen and one
-            on the results screen. Google also serves placements of its own choosing, which can
-            appear on any screen once its script is running — including a full-screen ad shown
-            between pages. We do not select those and cannot list them here.
+            Two of those ad units are ours: one on the home page and one on the upload screen. The
+            results screen has none of ours, but we start Google's ad script there once your list is
+            shown, if it is not already running. Google also serves placements of its own choosing,
+            which can appear on any screen once its script is running — including a full-screen ad
+            shown between pages. We do not select those and cannot list them here.
           </p>
           <p className="text-muted-foreground mt-4">
             The upload screen is where your export is read, so Google's ad script is usually already
@@ -464,9 +465,9 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
           </p>
           <p className="text-muted-foreground mt-4">
             We never start Google's ad script on the sample-data page, so opening it directly leaves
-            it free of ads. If you have already opened the upload or results screen in the same
-            visit, the script is loaded and Google's own placements can follow you to any screen,
-            including that one; reloading the tab clears it.
+            it free of ads. If you have already opened the home, upload or results screen in the
+            same visit, the script is loaded and Google's own placements can follow you to any
+            screen, including that one; reloading the tab clears it.
           </p>
           <p className="text-muted-foreground mt-4">
             If you are in the EEA, UK or Switzerland, a consent dialog from Google's certified

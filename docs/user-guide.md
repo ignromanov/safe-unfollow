@@ -43,8 +43,9 @@ SafeUnfollow is a privacy-focused tool that analyzes your Instagram data export 
 *Drag and drop your Instagram ZIP file to get started*
 
 ### Step 3: Explore your results
-- **View all accounts**: See your complete follower/following list
-- **Use filters**: Click badge filters to see specific account types
+- **Start with the answer**: The page opens on "Not following back". If that list is empty, it opens on everyone in the file
+- **Switch lists**: On a phone, tap another list in the row of lists, or "All lists" to see all of them. On a computer, use the side menu
+- **View all accounts**: Choose "Everyone in this file"
 - **Search**: Type usernames to find specific accounts
 - **Click profiles**: Open Instagram profiles in new tabs
 
@@ -54,32 +55,36 @@ SafeUnfollow is a privacy-focused tool that analyzes your Instagram data export 
 ## Understanding the results
 
 ### Account badges
+A row does not repeat the badges that the open list already tells you.
+
 - **Following**: Accounts you follow
 - **Followers**: Accounts that follow you
 - **Mutuals**: Accounts that follow each other
 - **Not following back**: You follow them, they don't follow you
 - **Not followed back**: They follow you, you don't follow them
-- **Close friends**: Marked as close friends in Instagram
-- **Pending**: Follow requests you sent that have no answer yet
+- **Close friend**: Marked as close friends in Instagram
+- **Pending request**: Follow requests you sent that have no answer yet
 - **Restricted**: Accounts you've restricted
 - **Unfollowed by you**: Accounts you unfollowed recently
 
 ### Statistics
-- **Total accounts**: Combined followers and following
-- **Filter counts**: Number of accounts in each category
-- **Search results**: Number of accounts matching your search
+- **Total accounts**: Every account in your file, counted once
+- **List counts**: Number of accounts in each list
+- **Search results**: Matches out of the accounts in the list, such as "12 of 150"
 
 ## Advanced features
 
 ### Filtering
-- **Single filter**: Click any badge to see only those accounts
-- **Multiple filters**: Click more badges to add them, click one again to remove it
-- **Reset**: Click to clear all selected filters
+- **One list**: Choose a list, such as "Not following back", to see only those accounts
+- **Multiple filters**: Press "Combine filters" and pick several badges. It is in the side menu on a computer and under "All lists" on a phone
+- **Remove a filter**: When several are combined, press its badge under the heading
+- **Everyone again**: Choose "Everyone in this file"
 
 ### Search
 - **Real-time search**: Results update as you type
 - **Case insensitive**: Works with any capitalization
 - **Partial matches**: Find accounts with partial usernames
+- **The open list**: Search looks in the list you have open. If nothing matches there, the page offers the matches in the whole file
 - **Clear search**: Click the X to clear search results
 
 ### Sorting

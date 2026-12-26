@@ -13,7 +13,16 @@ import { createI18nMock } from '@/__tests__/utils/mockI18n';
 
 vi.mock('react-i18next', () => createI18nMock({ ...resultsEN, ...commonEN }));
 
-const mocks = vi.hoisted(() => ({ openProSheet: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  openProSheet: vi.fn(),
+  caveats: {
+    isRead: true,
+    followRequestsUnreadable: false,
+    truncatedRelationshipFile: 'no-skew' as 'no-skew' | 'followers' | 'following',
+    dateZones: { following: 'utc' },
+    datesStale: false,
+  },
+}));
 
 vi.mock('@/lib/pro/pro-sheet-opener', () => ({ openProSheet: mocks.openProSheet }));
 vi.mock('@/hooks/useProExport', () => ({
@@ -29,13 +38,7 @@ vi.mock('@/lib/stats/cleanup-events', () => ({
   cleanupTelemetry: { markSummary: vi.fn(), quotaReached: vi.fn() },
 }));
 vi.mock('@/hooks/useUploadCaveats', () => ({
-  useUploadCaveats: () => ({
-    isRead: true,
-    followRequestsUnreadable: false,
-    truncatedRelationshipFile: 'no-skew',
-    dateZones: { following: 'utc' },
-    datesStale: false,
-  }),
+  useUploadCaveats: () => mocks.caveats,
 }));
 
 import { CleanupQueueSection } from '@/components/cleanup/CleanupQueueSection';
@@ -81,6 +84,7 @@ function renderSection() {
 describe('CleanupQueueSection with the real queue hook', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
+    Object.assign(mocks.caveats, { isRead: true, truncatedRelationshipFile: 'no-skew' });
     localStorage.clear();
     sessionStorage.clear();
     marksDB.close();
@@ -132,6 +136,25 @@ describe('CleanupQueueSection with the real queue hook', () => {
     expect(screen.getByText('Account 1 of 15')).toBeInTheDocument();
     expect(screen.queryByText('Unfollowed', { selector: '[data-mark]' })).not.toBeInTheDocument();
     expect((await marksDB.getAllMarks()).size).toBe(0);
+  });
+
+  it.each([
+    ['followers', resultsEN.caveat.truncated.cleanupShort],
+    ['following', resultsEN.caveat.truncated.cleanupShortFollowing],
+  ] as const)('warns above the queue when the %s file is short', async (verdict, line) => {
+    mocks.caveats.truncatedRelationshipFile = verdict;
+    renderSection();
+
+    const notice = screen.getByText(line).closest('[role="status"]')!;
+    const account = await screen.findByText(/^@nfb_/);
+    expect(notice.compareDocumentPosition(account) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+  });
+
+  it('holds the notice back until the upload record has been read', () => {
+    Object.assign(mocks.caveats, { isRead: false, truncatedRelationshipFile: 'followers' });
+    renderSection();
+
+    expect(screen.queryByText(resultsEN.caveat.truncated.followers.title)).toBeNull();
   });
 
   it('tells the reader progress will not be kept when the saved marks cannot be read', async () => {

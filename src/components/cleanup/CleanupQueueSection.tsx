@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { PrefixedLink } from '@/components/PrefixedLink';
 import { ResultsCleanupModals } from '@/components/results/ResultsCleanupOverlay';
+import { TruncatedFileCaveat } from '@/components/TruncatedFileCaveat';
 import { buttonVariants } from '@/components/ui/button';
 import { useCleanupQueue } from '@/hooks/useCleanupQueue';
 import { useUploadCaveats } from '@/hooks/useUploadCaveats';
@@ -24,7 +25,7 @@ function QueuePlaceholder() {
 
 /**
  * The cleanup queue's own page (`/cleanup`): one account at a time, the whole screen for it.
- * The list on /results only invites here (`CleanupInvite`). Same hook, same marks, same return
+ * The list on /results only leads here ("Start cleanup", `ResultsActions`). Same hook, same marks, same return
  * question as the list, so a mark made on either page shows on the other.
  */
 export function CleanupQueueSection({ fileHash }: { fileHash: string }) {
@@ -68,6 +69,11 @@ export function CleanupQueueSection({ fileHash }: { fileHash: string }) {
           {t('cleanup.page.intro')}
         </p>
       </header>
+
+      {/* The queue waits on `isRead` too, so this is in place before there is a button to push down. */}
+      {caveats.isRead && (
+        <TruncatedFileCaveat truncated={caveats.truncatedRelationshipFile} context="cleanup" />
+      )}
 
       {cleanup.marksUnavailable && <CleanupNotice>{t('cleanup.marksUnavailable')}</CleanupNotice>}
 

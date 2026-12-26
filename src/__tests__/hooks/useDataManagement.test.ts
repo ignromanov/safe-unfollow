@@ -176,6 +176,20 @@ describe('useDataManagement', () => {
     expect(mockSetUploadInfo).not.toHaveBeenCalled();
   });
 
+  // The same export uploaded again is a new visit to it, so it opens on the default list.
+  it('forgets which files the reader had already filtered', async () => {
+    const result = await loadHook('resolves');
+    // Imported after loadHook: it resets the module registry, and the hook holds the new instance.
+    const { markReaderActed, hasReaderActed } = await import('@/lib/results/reader-acted');
+    markReaderActed('hash1');
+
+    await act(async () => {
+      await result.current.handleClearData();
+    });
+
+    expect(hasReaderActed('hash1')).toBe(false);
+  });
+
   it('removes the legacy analytics_last_upload key while preserving umami-opt-out', async () => {
     localStorage.setItem('analytics_last_upload', JSON.stringify({ hash: 'old', timestamp: 1 }));
     localStorage.setItem('umami-opt-out', 'true');

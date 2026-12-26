@@ -272,20 +272,22 @@ export type RequestSource = 'question' | 'guide';
 export type FilterAction = 'enable' | 'disable';
 
 /**
- * Which surface performed the toggle. Required at every call site: the stat
- * cards mutated the same filter set as the chips and emitted nothing, so a
- * default value here is how that blind spot returns.
+ * Which surface performed the toggle. Required at every call site: a surface once
+ * mutated the same filter set as the chips and emitted nothing, so a default value
+ * here is how that blind spot returns. `list` is the rail, the list sheet and the
+ * sidebar. `stat_card` ended with the cards; rows recorded before still carry it.
  */
-export type FilterSource = 'chip' | 'stat_card';
+export type FilterSource = 'chip' | 'list' | 'search_empty';
 
 /** A `filter_step` action: a toggle, the clear-all control, or step 0. */
 export type FilterStepAction = FilterAction | 'clear_all' | 'arrival';
 
 /**
- * Where a `filter_step` came from. `url` and `persisted` occur only on step 0;
- * `none` is an arrival with nothing applied, or clear-all.
+ * Where a `filter_step` came from. `url`, `persisted` and `default` occur only on
+ * step 0; `default` is the list we opened ourselves. `none` is an arrival with
+ * nothing applied.
  */
-export type FilterStepSource = FilterSource | 'url' | 'persisted' | 'none';
+export type FilterStepSource = FilterSource | 'url' | 'persisted' | 'default' | 'none';
 
 /** The `filter_anomaly` kinds. Each fires at most once per filtering session. */
 export type FilterAnomalyKind = 'predicted_mismatch' | 'card_vs_list' | 'filter_failed';

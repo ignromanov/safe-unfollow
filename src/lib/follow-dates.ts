@@ -10,8 +10,6 @@ export interface DateLine {
 
 const REQUEST_BADGES = ['pending', 'permanent'] as const;
 
-export const LINE_BADGES: readonly BadgeKey[] = ['following', 'followers', ...REQUEST_BADGES];
-
 // A number on a badge without a zone cannot be placed on a calendar, so it is not a date.
 export function datedSeconds(badges: BadgeMap, zones: DateZones, key: BadgeKey): number | null {
   const value = badges[key];
@@ -50,10 +48,6 @@ export function pickDateLine(badges: BadgeMap, zones: DateZones): DateLine | nul
  */
 export function datesStale(record: { dateZones?: DateZones } | null): boolean {
   return record !== null && record.dateZones === undefined;
-}
-
-export function reservesDateLine(zones: DateZones | null): boolean {
-  return zones !== null && LINE_BADGES.some(key => zones[key] !== undefined);
 }
 
 export type FollowDateFormatter = (seconds: number, zone: DateZone) => string;

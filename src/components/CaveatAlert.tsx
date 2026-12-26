@@ -1,9 +1,10 @@
 import { AlertTriangle } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
 /**
- * The shell every `/results` caveat is rendered in.
+ * The shell every caveat on `/results` and `/cleanup` is rendered in.
  *
  * There are two of them — `FollowRequestsCaveat` (GH#41) and
  * `TruncatedFileCaveat` — and they said the same thing about themselves twice:
@@ -20,20 +21,53 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert';
  *
  * A caveat therefore supplies only what differs — its own two strings — and
  * decides for itself whether it has anything to say at all.
+ *
+ * `details` is what the reader opens by hand. It sits outside the live region,
+ * which would otherwise read the whole notice again on the press.
  */
-export function CaveatAlert({ title, body }: { title: ReactNode; body: ReactNode }) {
-  return (
-    <Alert
-      role="status"
-      className="border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/50"
-    >
-      <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+export function CaveatAlert({
+  title,
+  body,
+  details,
+  className,
+}: {
+  title: ReactNode;
+  body: ReactNode;
+  details?: ReactNode;
+  className?: string;
+}) {
+  const announced = (
+    <>
       <AlertTitle className="text-amber-800 dark:text-amber-200 line-clamp-none">
         {title}
       </AlertTitle>
       <AlertDescription className="block text-amber-700 dark:text-amber-300">
         {body}
       </AlertDescription>
+    </>
+  );
+
+  return (
+    <Alert
+      role={details ? undefined : 'status'}
+      className={cn(
+        'border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/50',
+        className
+      )}
+    >
+      <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+      {details ? (
+        <>
+          <div role="status" className="col-start-2 flex flex-col gap-0.5">
+            {announced}
+          </div>
+          <AlertDescription className="block text-amber-700 dark:text-amber-300">
+            {details}
+          </AlertDescription>
+        </>
+      ) : (
+        announced
+      )}
     </Alert>
   );
 }

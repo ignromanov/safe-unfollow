@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { BadgeKey } from '@/core/types';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { ACTION_CLASS } from '@/components/results/action-class';
 import { Button } from '@/components/ui/button';
 import { useAdViewability } from '@/hooks/useAdViewability';
 import { useEdition } from '@/hooks/useEdition';
@@ -15,7 +16,9 @@ import {
   takeExportResume,
 } from '@/lib/export/export-resume';
 import { freeSampleLimit } from '@/lib/export/free-tier';
+import type { ExportListState } from '@/lib/export/types';
 import { isStaleChunkReloadPending } from '@/lib/stale-chunk-recovery';
+import { cn } from '@/lib/utils';
 import { onProSheetFailed, openProSheet } from '@/lib/pro/pro-sheet-opener';
 import { openProSheetFromReceipt } from '@/lib/pro/pro-sheet-receipt';
 import { analytics } from '@/lib/stats';
@@ -39,11 +42,17 @@ export interface ResultsExportControlsProps {
   filters: BadgeKey[];
   /** Whether a search narrowed the list; the query text never travels */
   searchApplied: boolean;
+  /** The open list as its heading names it, for the dialog to say what it exports. */
+  listName: string;
   /**
-   * `indices` is not the answer for the current selection yet (`null` would export every
-   * account). The trigger stays focusable but does nothing: no build, no paywall, no event.
+   * Until `settled` the trigger stays focusable but does nothing. A dialog opened past it, after
+   * activation or a chunk-failure reload, hands over nothing under this list's name.
    */
-  blocked?: boolean;
+  listState: ExportListState;
+  /** `outline` where another action in the same row is the filled one. */
+  variant?: 'default' | 'outline';
+  /** Fill the width the parent gives, as a button of the results action row. */
+  fullWidth?: boolean;
 }
 
 /**
@@ -66,7 +75,10 @@ export function ResultsExportControls({
   totalCount,
   filters,
   searchApplied,
-  blocked = false,
+  listName,
+  listState,
+  variant = 'default',
+  fullWidth = false,
 }: ResultsExportControlsProps) {
   const { t } = useTranslation('results');
   const edition = useEdition();
@@ -76,6 +88,8 @@ export function ResultsExportControls({
   const isUnlocked = pro.isUnlocked || edition === 'local';
   const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
   const [hasError, setHasError] = useState(false);
+  // "Export everyone" holds for one opening of the dialog only.
+  const [wholeFile, setWholeFile] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   // Above the early return by necessity: hooks placed after it would change in
@@ -126,7 +140,18 @@ export function ResultsExportControls({
 
   if (!isEnabled) return null;
 
-  const rowCount = indices === null ? totalCount : indices.length;
+  const scope = wholeFile
+    ? {
+        indices: null,
+        filters: [],
+        searchApplied: false,
+        listName: t('lists.all'),
+        listState: 'settled' as const,
+      }
+    : { indices, filters, searchApplied, listName, listState };
+  // `null` of a list still to come is no answer, so it does not stand for everyone either.
+  const holdsEveryone = scope.listState === 'settled' && scope.indices === null;
+  const rowCount = scope.indices === null ? totalCount : scope.indices.length;
 
   // Warm the chunk on intent. The builders are not warmed here: they run in the
   // export worker, which `useExportWorker` creates on the first build.
@@ -141,12 +166,17 @@ export function ResultsExportControls({
   // is short enough to hand over whole (`small`) or is cut to the free rows (`free`).
   const mode = isUnlocked
     ? 'pro'
-    : freeSampleLimit(indices, totalCount) === null
+    : freeSampleLimit(scope.indices, totalCount) === null
       ? 'small'
       : 'free';
 
+  const handleOpenChange = (open: boolean): void => {
+    setIsExportDialogOpen(open);
+    if (!open) setWholeFile(false);
+  };
+
   const handleDownloadClick = (): void => {
-    if (blocked) return;
+    if (listState !== 'settled') return;
     analytics.exportClick(isUnlocked);
     rememberExportModal({ modal: 'format', fileHash });
     setIsExportDialogOpen(true);
@@ -178,7 +208,9 @@ export function ResultsExportControls({
           words on the button and matching nothing (WCAG 2.5.3 Label in Name).
           `min-h-11` keeps the 44px touch target the icon button got from its
           padding. */}
-      <div className="flex flex-col items-end gap-1 shrink-0">
+      <div
+        className={cn('flex flex-col gap-1', fullWidth ? 'items-stretch' : 'items-end shrink-0')}
+      >
         {/* Filled primary, and it is only honest because the click never bills.
             While it opened an invoice, the loudest button on the page would have
             been a lure. It opens the format dialog, whose first button is a free
@@ -199,9 +231,12 @@ export function ResultsExportControls({
           onClick={handleDownloadClick}
           onMouseEnter={preloadModal}
           onFocus={preloadModal}
-          aria-disabled={blocked || undefined}
-          variant="default"
-          className="h-auto min-h-11 gap-2 rounded-2xl px-4 py-2.5 font-bold"
+          aria-disabled={listState !== 'settled' || undefined}
+          variant={variant}
+          className={cn(
+            'h-auto min-h-11 gap-2 rounded-2xl px-4 py-2.5 font-bold',
+            fullWidth && [ACTION_CLASS, 'w-full flex-1']
+          )}
         >
           <Download size={18} aria-hidden="true" />
           {t('export.trigger')}
@@ -231,14 +266,13 @@ export function ResultsExportControls({
             <>
               <ExportDialog
                 open={isExportDialogOpen}
-                onOpenChange={setIsExportDialogOpen}
+                onOpenChange={handleOpenChange}
                 fileHash={fileHash}
-                indices={indices}
+                {...scope}
                 rowCount={rowCount}
                 totalCount={totalCount}
-                filters={filters}
-                searchApplied={searchApplied}
                 mode={mode}
+                onExportEveryone={holdsEveryone ? undefined : () => setWholeFile(true)}
                 onUpgrade={handleUpgrade}
                 onUpgradeFromReceipt={handleUpgradeFromReceipt}
               />

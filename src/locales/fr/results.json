@@ -1,11 +1,6 @@
 {
   "header": {
-    "title": "Résultats de l'analyse",
-    "fileInfo": "{{filename}} • {{count, number}} au total",
-    "showing": "Affichage de {{filtered}} sur {{total}} comptes",
-    "showingOne": "Affichage de {{filtered}} sur {{total}} — {{filterName}}",
-    "showingMany": "Affichage de {{filtered}} sur {{total}} — {{count}} filtres",
-    "showingAll": "Affichage de {{total}} comptes"
+    "fileInfo": "{{filename}} • {{count, number}} au total"
   },
   "loading": {
     "status": "Chargement de vos résultats"
@@ -17,7 +12,7 @@
     "toSeeReal": "pour voir vos vrais abonnés."
   },
   "search": {
-    "placeholder": "Rechercher des noms d'utilisateur...",
+    "placeholder": "Rechercher un nom...",
     "ariaLabel": "Rechercher des comptes par nom d'utilisateur",
     "clearAriaLabel": "Effacer la recherche",
     "resultsCount": "Affichage de {{result}} sur {{total}}",
@@ -26,17 +21,12 @@
   },
   "sort": {
     "asc": "Trier A›Z",
-    "desc": "Trier Z›A"
-  },
-  "stats": {
-    "followers": "Abonnés",
-    "following": "Abonnements",
-    "unfollowed": "Vous ne suivez plus",
-    "notFollowing": "Ne vous suivent pas"
+    "desc": "Trier Z›A",
+    "azLabel": "De A à Z",
+    "zaLabel": "De Z à A"
   },
   "filters": {
     "title": "Filtrer les résultats",
-    "reset": "Réinitialiser",
     "emptyCategories": "Catégories vides ({{count, number}})",
     "addFilter": "Ajouter le filtre {{label}} ({{count, number}} comptes)",
     "removeFilter": "Retirer le filtre {{label}} ({{count, number}} comptes)",
@@ -47,9 +37,6 @@
       "flags": "Marqueurs et historique"
     },
     "groupHint": "Choisissez ce que vous voulez dans chaque section",
-    "openSheet": "Filtrer les comptes",
-    "openSheetWithCount": "Filtrer les comptes ({{count}} actifs)",
-    "applied": "Filtres appliqués",
     "removeOne": "Retirer le filtre « {{label}} »",
     "unavailable": "{{label}} — aucun compte avec la sélection actuelle",
     "addFilterPlain": "Ajouter le filtre {{label}}",
@@ -68,6 +55,58 @@
       "restricted": "Comptes que vous avez restreints",
       "close": "Dans vos Amis proches",
       "dismissed": "Suggestions que vous avez ignorées"
+    }
+  },
+  "lists": {
+    "railLabel": "Vos listes",
+    "choose": "Choisissez une liste",
+    "allLists": "Toutes les listes",
+    "all": "Tous les comptes du fichier",
+    "groups": {
+      "main": "Listes principales",
+      "accounts": "Tous les comptes"
+    },
+    "combine": "Combiner les filtres",
+    "approx_one": "environ {{count, number}}",
+    "approx_many": "environ {{count, number}}",
+    "approx_other": "environ {{count, number}}",
+    "accounts_one": "{{count, number}} compte",
+    "accounts_many": "{{count, number}} de comptes",
+    "accounts_other": "{{count, number}} comptes",
+    "matches": "{{matches, number}} sur {{total, number}}",
+    "filters_one": "{{count, number}} filtre",
+    "filters_many": "{{count, number}} de filtres",
+    "filters_other": "{{count, number}} filtres",
+    "countsFailed": "Impossible de charger les compteurs.",
+    "retry": "Réessayer",
+    "names": {
+      "pending": "Demandes en attente"
+    },
+    "headline": {
+      "notFollowingBack_one": "{{count, number}} ne vous suit pas",
+      "notFollowingBack_many": "{{count, number}} ne vous suivent pas",
+      "notFollowingBack_other": "{{count, number}} ne vous suivent pas",
+      "unfollowed_one": "Vous ne suivez plus {{count, number}}",
+      "unfollowed_many": "Vous ne suivez plus {{count, number}}",
+      "unfollowed_other": "Vous ne suivez plus {{count, number}}",
+      "notFollowedBack_one": "{{count, number}} abonné non suivi",
+      "notFollowedBack_many": "{{count, number}} d’abonnés non suivis",
+      "notFollowedBack_other": "{{count, number}} abonnés non suivis",
+      "mutuals_one": "Suivi mutuel avec {{count, number}}",
+      "mutuals_many": "Suivi mutuel avec {{count, number}}",
+      "mutuals_other": "Suivi mutuel avec {{count, number}}",
+      "pending_one": "{{count, number}} demande sans réponse",
+      "pending_many": "{{count, number}} de demandes sans réponse",
+      "pending_other": "{{count, number}} demandes sans réponse",
+      "followers_one": "{{count, number}} personne vous suit",
+      "followers_many": "{{count, number}} de personnes vous suivent",
+      "followers_other": "{{count, number}} personnes vous suivent",
+      "following_one": "Vous suivez {{count, number}} personne",
+      "following_many": "Vous suivez {{count, number}} de personnes",
+      "following_other": "Vous suivez {{count, number}} personnes",
+      "all_one": "{{count, number}} compte dans ce fichier",
+      "all_many": "{{count, number}} de comptes dans ce fichier",
+      "all_other": "{{count, number}} comptes dans ce fichier"
     }
   },
   "badges": {
@@ -91,20 +130,29 @@
     "truncated": {
       "followers": {
         "title": "Votre liste d'abonnés semble incomplète.",
-        "body": "Elle commence bien après votre liste d'abonnements, ce qui arrive lorsqu'un export est demandé sur une plage de dates limitée. Si vous en avez choisi une, redemandez vos données à Instagram en réglant la plage de dates sur « Depuis le début ». Les compteurs signalés ci-dessous sont affectés : certains sont trop élevés, d'autres trop bas.",
-        "chipHint": "Calculé à partir d'une liste d'abonnés qui semble incomplète."
+        "body": "Elle commence bien après votre liste d'abonnements, ce qui arrive lorsqu'un export est demandé sur une plage de dates limitée. Si vous en avez choisi une, redemandez vos données à Instagram en réglant la plage de dates sur « Depuis le début ».",
+        "chipHint": "Calculé à partir d'une liste d'abonnés qui semble incomplète.",
+        "short": "Les compteurs marqués ≈ peuvent être inexacts. Certains comptes de « Ne vous suivent pas » vous suivent peut-être."
       },
       "following": {
         "title": "Votre liste d'abonnements semble incomplète.",
-        "body": "Elle commence bien après votre liste d'abonnés, ce qui arrive lorsqu'un export est demandé sur une plage de dates limitée. Si vous en avez choisi une, redemandez vos données à Instagram en réglant la plage de dates sur « Depuis le début ». Les compteurs signalés ci-dessous sont affectés : certains sont trop élevés, d'autres trop bas.",
-        "chipHint": "Calculé à partir d'une liste d'abonnements qui semble incomplète."
-      }
+        "body": "Elle commence bien après votre liste d'abonnés, ce qui arrive lorsqu'un export est demandé sur une plage de dates limitée. Si vous en avez choisi une, redemandez vos données à Instagram en réglant la plage de dates sur « Depuis le début ».",
+        "chipHint": "Calculé à partir d'une liste d'abonnements qui semble incomplète.",
+        "short": "Les compteurs marqués ≈ peuvent être trop élevés ou trop bas."
+      },
+      "cleanupShort": "Certains de ces comptes vous suivent peut-être. Vérifiez avant de vous désabonner.",
+      "cleanupShortFollowing": "Il manque peut-être des comptes dans cette file.",
+      "more": "Pourquoi, et comment y remédier"
     }
   },
   "empty": {
     "noUsers": "Aucun utilisateur trouvé",
     "resetFilters": "Réinitialiser les filtres",
-    "filteredTitle": "Aucun compte avec le filtre « {{filterName}} »"
+    "filteredTitle": "Aucun compte avec le filtre « {{filterName}} »",
+    "searchTitle": "Aucun résultat dans « {{list}} »",
+    "showAllMatches_one": "Afficher {{count, number}} résultat dans tout le fichier",
+    "showAllMatches_many": "Afficher {{count, number}} de résultats dans tout le fichier",
+    "showAllMatches_other": "Afficher {{count, number}} résultats dans tout le fichier"
   },
   "list": {
     "header": "Comptes ({{count, number}})",
@@ -249,7 +297,6 @@
     },
     "dialog": {
       "title": "Choisissez un format",
-      "rowCount": "{{count}} comptes seront exportés",
       "csv": "Tableur (CSV)",
       "json": "JSON",
       "csvHint": "S’ouvre dans Excel, Google Sheets et Numbers",
@@ -272,7 +319,11 @@
       "download": "Télécharger",
       "downloadSample": "Télécharger les {{rows}} premiers gratuitement",
       "upgrade": "Obtenir l’export complet avec Pro",
-      "savedSampleBody": "{{filename}} — les {{rows}} premiers comptes sur {{total}}."
+      "savedSampleBody": "{{filename}} — les {{rows}} premiers comptes sur {{total}}.",
+      "scope_one": "{{list}}, {{count, number}} compte",
+      "scope_many": "{{list}}, {{count, number}} de comptes",
+      "scope_other": "{{list}}, {{count, number}} comptes",
+      "everyone": "Exporter tous les comptes du fichier"
     },
     "report": {
       "title": "Rapport SafeUnfollow",
@@ -400,10 +451,6 @@
       "hint": "Les comptes marqués sont masqués de la liste. Choisissez une marque pour les afficher."
     },
     "invite": {
-      "lead": "Passez en revue un par un les comptes qui ne vous suivent pas en retour, au rythme quotidien recommandé.",
-      "progress": "{{processed}} sur {{total}} examinés",
-      "open": "Ouvrir la file",
-      "continue": "Reprendre la file",
       "askLabel": "Demander ce que j’ai fait après avoir ouvert un profil de la liste",
       "askOffUntil": "Désactivé jusqu’à demain"
     },
@@ -411,6 +458,10 @@
       "intro": "Un compte à la fois, les abonnements les plus anciens d’abord. Ouvrez le profil dans Instagram, agissez-y, puis dites-nous ici ce que vous avez fait.",
       "back": "Retour aux résultats",
       "empty": "Tous les comptes que vous suivez vous suivent en retour : personne à passer en revue."
+    },
+    "start": {
+      "open": "Commencer le nettoyage",
+      "continue": "Continuer le nettoyage"
     }
   }
 }

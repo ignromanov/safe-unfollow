@@ -6,7 +6,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/lib/filtering/IndexedDBFilterEngine');
 vi.mock('@/lib/indexeddb/indexeddb-service');
 vi.mock('use-debounce');
-vi.mock('@/lib/store');
 vi.mock('@/hooks/useFilterWorker');
 
 // Import after mocks
@@ -15,13 +14,11 @@ import { useFilterWorker } from '@/hooks/useFilterWorker';
 import { IndexedDBFilterEngine } from '@/lib/filtering/IndexedDBFilterEngine';
 import { indexedDBService } from '@/lib/indexeddb/indexeddb-service';
 import { analytics } from '@/lib/analytics';
-import { useAppStore } from '@/lib/store';
 import { combinationOf, resultKeyOf } from '@/lib/stats/filter-session';
 import { useDebounce } from 'use-debounce';
 
 describe('useAccountFiltering', () => {
   let mockEngine: any;
-  let mockSetFilters: any;
   let mockFilters: Set<BadgeKey>;
   let mockWorkerFilterToIndices: any;
 
@@ -73,20 +70,8 @@ describe('useAccountFiltering', () => {
       error: null,
     });
 
-    // Create stable mock state object to prevent infinite loops
-    // CRITICAL: filters Set must be the same object across selector calls
+    // One Set per selection: the hook keys filtering on its identity.
     mockFilters = new Set<BadgeKey>();
-    mockSetFilters = vi.fn();
-
-    // Mock store with stable state
-    vi.mocked(useAppStore).mockImplementation((selector: any) => {
-      const state = {
-        fileMetadata: mockFileMetadata,
-        filters: mockFilters, // Same object reference
-        setFilters: mockSetFilters,
-      };
-      return selector(state);
-    });
   });
 
   describe('Initialization', () => {
@@ -95,12 +80,12 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
       expect(result.current.query).toBe('');
       expect(result.current.totalCount).toBe(10);
-      expect(result.current.filters).toEqual(new Set());
       expect(result.current.isFiltering).toBe(false);
       expect(result.current.processingTime).toBe(0);
 
@@ -117,6 +102,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -127,38 +113,16 @@ describe('useAccountFiltering', () => {
       unmount();
     });
 
-    it('should load filter counts from IndexedDB', async () => {
-      const { result, unmount } = renderHook(() =>
-        useAccountFiltering({
-          fileHash: mockFileMetadata.fileHash,
-          accountCount: mockFileMetadata.accountCount,
-        })
-      );
-
-      await waitFor(() => {
-        expect(indexedDBService.getBadgeStats).toHaveBeenCalledWith('test-hash-123');
-        expect(result.current.filterCounts).toEqual(mockFilterCounts);
-      });
-
-      unmount();
-    });
-
     it('should handle empty data', () => {
       const mockEmptyFilters = new Set<BadgeKey>();
 
-      vi.mocked(useAppStore).mockImplementation((selector: any) => {
-        const state = {
-          fileMetadata: null,
-          filters: mockEmptyFilters,
-          setFilters: vi.fn(),
-        };
-        return selector(state);
-      });
+      mockFilters = mockEmptyFilters;
 
       const { result, unmount } = renderHook(() =>
         useAccountFiltering({
           fileHash: null,
           accountCount: 0,
+          filters: mockFilters,
         })
       );
 
@@ -175,16 +139,13 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
       expect(typeof result.current.setQuery).toBe('function');
-      expect(typeof result.current.setFilters).toBe('function');
-      expect(typeof result.current.clearFilters).toBe('function');
       expect(result.current).toHaveProperty('query');
       expect(result.current).toHaveProperty('filteredIndices');
-      expect(result.current).toHaveProperty('filters');
-      expect(result.current).toHaveProperty('filterCounts');
       expect(result.current).toHaveProperty('isFiltering');
       expect(result.current).toHaveProperty('processingTime');
       expect(result.current).toHaveProperty('totalCount');
@@ -200,6 +161,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -217,6 +179,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -238,6 +201,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -259,6 +223,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -275,42 +240,17 @@ describe('useAccountFiltering', () => {
   });
 
   describe('Filter handling', () => {
-    it('should update filters when setFilters is called', () => {
-      const { result, unmount } = renderHook(() =>
-        useAccountFiltering({
-          fileHash: mockFileMetadata.fileHash,
-          accountCount: mockFileMetadata.accountCount,
-        })
-      );
-
-      const newFilters = new Set<BadgeKey>(['following']);
-
-      act(() => {
-        result.current.setFilters(newFilters);
-      });
-
-      expect(mockSetFilters).toHaveBeenCalledWith(newFilters);
-
-      unmount();
-    });
-
     it('should call filterToIndices when filters change', async () => {
       // Update mock to have filters
       const mockFiltersWithData = new Set<BadgeKey>(['following']);
 
-      vi.mocked(useAppStore).mockImplementation((selector: any) => {
-        const state = {
-          fileMetadata: mockFileMetadata,
-          filters: mockFiltersWithData,
-          setFilters: mockSetFilters,
-        };
-        return selector(state);
-      });
+      mockFilters = mockFiltersWithData;
 
       const { unmount } = renderHook(() =>
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -326,6 +266,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -340,19 +281,13 @@ describe('useAccountFiltering', () => {
     it('should handle multiple filters', async () => {
       const mockMultipleFilters = new Set<BadgeKey>(['following', 'followers']);
 
-      vi.mocked(useAppStore).mockImplementation((selector: any) => {
-        const state = {
-          fileMetadata: mockFileMetadata,
-          filters: mockMultipleFilters,
-          setFilters: mockSetFilters,
-        };
-        return selector(state);
-      });
+      mockFilters = mockMultipleFilters;
 
       const { unmount } = renderHook(() =>
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -361,36 +296,6 @@ describe('useAccountFiltering', () => {
           '',
           expect.arrayContaining(['following', 'followers'])
         );
-      });
-
-      unmount();
-    });
-  });
-
-  describe('Clear filters', () => {
-    it('should clear query and filters when clearFilters is called', async () => {
-      const { result, unmount } = renderHook(() =>
-        useAccountFiltering({
-          fileHash: mockFileMetadata.fileHash,
-          accountCount: mockFileMetadata.accountCount,
-        })
-      );
-
-      act(() => {
-        result.current.setQuery('test');
-      });
-
-      act(() => {
-        result.current.clearFilters();
-      });
-
-      expect(result.current.query).toBe('');
-      expect(mockSetFilters).toHaveBeenCalledWith(new Set());
-      expect(result.current.isFiltering).toBe(false);
-
-      // After clearing, null = "show all" (no filters/query)
-      await waitFor(() => {
-        expect(result.current.filteredIndices).toBeNull();
       });
 
       unmount();
@@ -407,6 +312,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -435,6 +341,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -459,6 +366,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -489,6 +397,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -503,25 +412,6 @@ describe('useAccountFiltering', () => {
 
       unmount();
     });
-
-    it('should handle getBadgeStats errors', async () => {
-      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      vi.mocked(indexedDBService.getBadgeStats).mockRejectedValue(new Error('Stats failed'));
-
-      const { unmount } = renderHook(() =>
-        useAccountFiltering({
-          fileHash: mockFileMetadata.fileHash,
-          accountCount: mockFileMetadata.accountCount,
-        })
-      );
-
-      await waitFor(() => {
-        expect(consoleErrorSpy).toHaveBeenCalled();
-      });
-
-      consoleErrorSpy.mockRestore();
-      unmount();
-    });
   });
 
   describe('Cleanup', () => {
@@ -530,6 +420,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -547,6 +438,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -567,9 +459,7 @@ describe('useAccountFiltering', () => {
 
   describe('search diagnosis (T4): filtered out vs not in the list', () => {
     function withFilters(filters: Set<BadgeKey>) {
-      vi.mocked(useAppStore).mockImplementation((selector: any) =>
-        selector({ fileMetadata: mockFileMetadata, filters, setFilters: mockSetFilters })
-      );
+      mockFilters = filters;
     }
 
     async function runSearch(query: string) {
@@ -578,6 +468,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
       act(() => {
@@ -643,23 +534,179 @@ describe('useAccountFiltering', () => {
     });
   });
 
+  describe('wholeFileMatches: an empty search offers the whole file', () => {
+    /** 0 rows in the open list, 3 in the file. */
+    const missesTheList = async (_q: string, filters: BadgeKey[]) =>
+      filters.length > 0 ? [] : [1, 4, 7];
+
+    const open = (fileHash = mockFileMetadata.fileHash) =>
+      renderHook(
+        props =>
+          useAccountFiltering({
+            accountCount: mockFileMetadata.accountCount,
+            fileHash: props.fileHash,
+            filters: props.filters,
+          }),
+        { initialProps: { fileHash, filters: new Set<BadgeKey>(['unfollowed']) } }
+      );
+
+    it('counts the matches in the whole file, and forgets them with the query', async () => {
+      mockEngine.filterToIndices.mockImplementation(missesTheList);
+      const { result, unmount } = open();
+
+      act(() => result.current.setQuery('alice'));
+      await waitFor(() => expect(result.current.wholeFileMatches).toBe(3));
+
+      act(() => result.current.setQuery(''));
+      expect(result.current.wholeFileMatches).toBeNull();
+      unmount();
+    });
+
+    it('stays null when the open list has a match', async () => {
+      const { result, unmount } = open();
+
+      act(() => result.current.setQuery('alice'));
+
+      await waitFor(() => expect(result.current.filteredIndices).toEqual([0, 1, 2]));
+      expect(result.current.wholeFileMatches).toBeNull();
+      unmount();
+    });
+
+    it('answers again for the same query in another list, without a second event', async () => {
+      const search = vi.spyOn(analytics, 'searchPerform');
+      mockEngine.filterToIndices.mockImplementation(missesTheList);
+      const { result, rerender, unmount } = open();
+      act(() => result.current.setQuery('alice'));
+      await waitFor(() => expect(result.current.wholeFileMatches).toBe(3));
+
+      rerender({ fileHash: mockFileMetadata.fileHash, filters: new Set<BadgeKey>(['mutuals']) });
+
+      await waitFor(() => expect(result.current.wholeFileMatches).toBe(3));
+      expect(search).toHaveBeenCalledTimes(1);
+      unmount();
+    });
+
+    it('is pending from the empty answer until the whole-file one, also while typing on', async () => {
+      let answer: (indices: number[]) => void = () => {};
+      mockEngine.filterToIndices.mockImplementation((_q: string, filters: BadgeKey[]) =>
+        filters.length > 0
+          ? Promise.resolve([])
+          : new Promise<number[]>(resolve => (answer = resolve))
+      );
+      vi.mocked(useDebounce).mockImplementation((value: any) => {
+        // Lags like the real one for anything typed after "alice".
+        return [value === 'alicex' ? 'alice' : value, vi.fn()] as any;
+      });
+      const { result, unmount } = open();
+      expect(result.current.wholeFilePending).toBe(false);
+
+      act(() => result.current.setQuery('alice'));
+      await waitFor(() => expect(result.current.filteredIndices).toEqual([]));
+      expect(result.current.wholeFilePending).toBe(true);
+
+      await act(async () => answer([1, 4, 7]));
+      expect(result.current.wholeFilePending).toBe(false);
+
+      act(() => result.current.setQuery('alicex'));
+      expect(result.current.wholeFilePending).toBe(true);
+      expect(result.current.wholeFileMatches).toBeNull();
+      unmount();
+    });
+
+    it.each<[string, () => Promise<number[]>, number | null]>([
+      ['finds nothing either', () => Promise.resolve([]), 0],
+      ['fails', () => Promise.reject(new Error('index gone')), null],
+    ])('is not pending once the whole-file query %s', async (_, wholeFileQuery, matches) => {
+      mockEngine.filterToIndices.mockImplementation((_q: string, filters: BadgeKey[]) =>
+        filters.length > 0 ? Promise.resolve([]) : wholeFileQuery()
+      );
+      const { result, unmount } = open();
+
+      act(() => result.current.setQuery('alice'));
+
+      await waitFor(() => expect(result.current.filteredIndices).toEqual([]));
+      await waitFor(() => expect(result.current.wholeFilePending).toBe(false));
+      expect(result.current.wholeFileMatches).toBe(matches);
+      unmount();
+    });
+
+    it('keeps the newer count when an older answer lands after it', async () => {
+      let answerFirst: (indices: number[]) => void = () => {};
+      let wholeFileCalls = 0;
+      mockEngine.filterToIndices.mockImplementation((_q: string, filters: BadgeKey[]) => {
+        if (filters.length > 0) return Promise.resolve([]);
+        wholeFileCalls += 1;
+        return wholeFileCalls === 1
+          ? new Promise<number[]>(resolve => (answerFirst = resolve))
+          : Promise.resolve([2, 5]);
+      });
+      const { result, rerender, unmount } = open();
+      act(() => result.current.setQuery('alice'));
+      await waitFor(() => expect(wholeFileCalls).toBe(1));
+
+      rerender({ fileHash: mockFileMetadata.fileHash, filters: new Set<BadgeKey>(['mutuals']) });
+      await waitFor(() => expect(result.current.wholeFileMatches).toBe(2));
+      await act(async () => answerFirst([1, 4, 7]));
+
+      expect(result.current.wholeFileMatches).toBe(2);
+      unmount();
+    });
+
+    it.each<[string, (hook: ReturnType<typeof open>) => void]>([
+      ['query', hook => act(() => hook.result.current.setQuery('bob'))],
+      [
+        'filters',
+        hook =>
+          hook.rerender({
+            fileHash: mockFileMetadata.fileHash,
+            filters: new Set<BadgeKey>(['mutuals']),
+          }),
+      ],
+      [
+        'file',
+        hook =>
+          hook.rerender({
+            fileHash: 'another-file',
+            filters: new Set<BadgeKey>(['unfollowed']),
+          }),
+      ],
+    ])('drops a late answer after the %s changed', async (_, change) => {
+      let answerLate: (indices: number[]) => void = () => {};
+      mockEngine.filterToIndices.mockImplementation((query: string, filters: BadgeKey[]) => {
+        // The first whole-file query hangs; whatever follows the change finds nothing to offer.
+        if (query === 'alice' && filters.length === 0) {
+          return new Promise<number[]>(resolve => (answerLate = resolve));
+        }
+        return Promise.resolve([]);
+      });
+      // Only the first selection asks the slow question.
+      const hook = open();
+      act(() => hook.result.current.setQuery('alice'));
+      await waitFor(() => expect(mockEngine.filterToIndices).toHaveBeenCalledWith('alice', []));
+      const late = answerLate;
+      mockEngine.filterToIndices.mockImplementation((_q: string, filters: BadgeKey[]) =>
+        filters.length > 0 ? Promise.resolve([]) : new Promise<number[]>(() => {})
+      );
+
+      change(hook);
+      await act(async () => late([1, 4, 7]));
+
+      expect(hook.result.current.wholeFileMatches).toBeNull();
+      hook.unmount();
+    });
+  });
+
   describe('Combined query and filters', () => {
     it('should handle both query and filters together', async () => {
       const mockCombinedFilters = new Set<BadgeKey>(['following']);
 
-      vi.mocked(useAppStore).mockImplementation((selector: any) => {
-        const state = {
-          fileMetadata: mockFileMetadata,
-          filters: mockCombinedFilters,
-          setFilters: mockSetFilters,
-        };
-        return selector(state);
-      });
+      mockFilters = mockCombinedFilters;
 
       const { result, unmount } = renderHook(() =>
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -679,19 +726,13 @@ describe('useAccountFiltering', () => {
     it('should handle zero totalCount', () => {
       const mockEmptyFilters = new Set<BadgeKey>();
 
-      vi.mocked(useAppStore).mockImplementation((selector: any) => {
-        const state = {
-          fileMetadata: { ...mockFileMetadata, accountCount: 0 },
-          filters: mockEmptyFilters,
-          setFilters: vi.fn(),
-        };
-        return selector(state);
-      });
+      mockFilters = mockEmptyFilters;
 
       const { result, unmount } = renderHook(() =>
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: 0,
+          filters: mockFilters,
         })
       );
 
@@ -704,19 +745,13 @@ describe('useAccountFiltering', () => {
     it('should handle missing fileHash', () => {
       const mockEmptyFilters = new Set<BadgeKey>();
 
-      vi.mocked(useAppStore).mockImplementation((selector: any) => {
-        const state = {
-          fileMetadata: { ...mockFileMetadata, fileHash: '' },
-          filters: mockEmptyFilters,
-          setFilters: vi.fn(),
-        };
-        return selector(state);
-      });
+      mockFilters = mockEmptyFilters;
 
       const { result, unmount } = renderHook(() =>
         useAccountFiltering({
           fileHash: null,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -730,6 +765,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -763,6 +799,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -796,6 +833,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -833,19 +871,13 @@ describe('useAccountFiltering', () => {
 
       const mockFiltersWithData = new Set<BadgeKey>(['following']);
 
-      vi.mocked(useAppStore).mockImplementation((selector: any) => {
-        const state = {
-          fileMetadata: mockFileMetadata,
-          filters: mockFiltersWithData,
-          setFilters: mockSetFilters,
-        };
-        return selector(state);
-      });
+      mockFilters = mockFiltersWithData;
 
       const { result, unmount } = renderHook(() =>
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -885,11 +917,13 @@ describe('useAccountFiltering', () => {
           useAccountFiltering({
             fileHash,
             accountCount,
+            filters: mockFilters,
           }),
         {
           initialProps: {
             fileHash: mockFileMetadata.fileHash,
             accountCount: mockFileMetadata.accountCount,
+            filters: mockFilters,
           },
         }
       );
@@ -901,14 +935,7 @@ describe('useAccountFiltering', () => {
 
       // Update store to have empty filters
       const mockEmptyFilters = new Set<BadgeKey>();
-      vi.mocked(useAppStore).mockImplementation((selector: any) => {
-        const state = {
-          fileMetadata: null,
-          filters: mockEmptyFilters,
-          setFilters: mockSetFilters,
-        };
-        return selector(state);
-      });
+      mockFilters = mockEmptyFilters;
 
       // Trigger rerender with null fileHash
       rerender({ fileHash: null, accountCount: 0 });
@@ -943,6 +970,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -992,11 +1020,13 @@ describe('useAccountFiltering', () => {
           useAccountFiltering({
             fileHash,
             accountCount,
+            filters: mockFilters,
           }),
         {
           initialProps: {
             fileHash: mockFileMetadata.fileHash,
             accountCount: mockFileMetadata.accountCount,
+            filters: mockFilters,
           },
         }
       );
@@ -1011,18 +1041,7 @@ describe('useAccountFiltering', () => {
       // Change fileHash
       const newMockFilters = new Set<BadgeKey>();
 
-      vi.mocked(useAppStore).mockImplementation((selector: any) => {
-        const state = {
-          fileMetadata: {
-            ...mockFileMetadata,
-            fileHash: 'new-hash-456',
-            accountCount: 20,
-          },
-          filters: newMockFilters,
-          setFilters: mockSetFilters,
-        };
-        return selector(state);
-      });
+      mockFilters = newMockFilters;
 
       rerender({ fileHash: 'new-hash-456', accountCount: 20 });
 
@@ -1051,6 +1070,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -1064,90 +1084,6 @@ describe('useAccountFiltering', () => {
       expect(result.current.hasLoadedData).toBe(true);
 
       consoleErrorSpy.mockRestore();
-      unmount();
-    });
-  });
-
-  describe('Filter counts', () => {
-    it('should update filter counts when fileHash changes', async () => {
-      const { rerender, result, unmount } = renderHook(
-        ({ fileHash, accountCount }) =>
-          useAccountFiltering({
-            fileHash,
-            accountCount,
-          }),
-        {
-          initialProps: {
-            fileHash: mockFileMetadata.fileHash,
-            accountCount: mockFileMetadata.accountCount,
-          },
-        }
-      );
-
-      // Initial counts
-      await waitFor(() => {
-        expect(result.current.filterCounts).toEqual(mockFilterCounts);
-      });
-
-      // Change fileHash
-      const newFilterCounts: Record<BadgeKey, number> = {
-        ...mockFilterCounts,
-        following: 20,
-        followers: 15,
-      };
-
-      vi.mocked(indexedDBService.getBadgeStats).mockResolvedValue(newFilterCounts);
-
-      const newMockFilters = new Set<BadgeKey>();
-
-      vi.mocked(useAppStore).mockImplementation((selector: any) => {
-        const state = {
-          fileMetadata: {
-            ...mockFileMetadata,
-            fileHash: 'new-hash-789',
-          },
-          filters: newMockFilters,
-          setFilters: mockSetFilters,
-        };
-        return selector(state);
-      });
-
-      rerender({ fileHash: 'new-hash-789', accountCount: mockFileMetadata.accountCount });
-
-      // Should load new counts
-      await waitFor(() => {
-        expect(indexedDBService.getBadgeStats).toHaveBeenCalledWith('new-hash-789');
-        expect(result.current.filterCounts).toEqual(newFilterCounts);
-      });
-
-      unmount();
-    });
-
-    it('should not load counts when fileHash is null', async () => {
-      const mockEmptyFilters = new Set<BadgeKey>();
-
-      vi.mocked(useAppStore).mockImplementation((selector: any) => {
-        const state = {
-          fileMetadata: null,
-          filters: mockEmptyFilters,
-          setFilters: vi.fn(),
-        };
-        return selector(state);
-      });
-
-      const { unmount } = renderHook(() =>
-        useAccountFiltering({
-          fileHash: null,
-          accountCount: 0,
-        })
-      );
-
-      // Wait a bit to ensure no calls are made
-      await new Promise(resolve => setTimeout(resolve, 100));
-
-      // Should not call getBadgeStats when fileHash is null
-      expect(indexedDBService.getBadgeStats).not.toHaveBeenCalled();
-
       unmount();
     });
   });
@@ -1166,6 +1102,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -1195,6 +1132,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -1212,6 +1150,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -1234,6 +1173,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -1255,6 +1195,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -1276,19 +1217,13 @@ describe('useAccountFiltering', () => {
     it('should detect filter changes by content', async () => {
       const mockFiltersV1 = new Set<BadgeKey>(['following']);
 
-      vi.mocked(useAppStore).mockImplementation((selector: any) => {
-        const state = {
-          fileMetadata: mockFileMetadata,
-          filters: mockFiltersV1,
-          setFilters: mockSetFilters,
-        };
-        return selector(state);
-      });
+      mockFilters = mockFiltersV1;
 
       const { rerender, unmount } = renderHook(() =>
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -1301,14 +1236,7 @@ describe('useAccountFiltering', () => {
       // Change filters
       const mockFiltersV2 = new Set<BadgeKey>(['following', 'followers']);
 
-      vi.mocked(useAppStore).mockImplementation((selector: any) => {
-        const state = {
-          fileMetadata: mockFileMetadata,
-          filters: mockFiltersV2,
-          setFilters: mockSetFilters,
-        };
-        return selector(state);
-      });
+      mockFilters = mockFiltersV2;
 
       rerender();
 
@@ -1327,6 +1255,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -1349,6 +1278,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -1398,6 +1328,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -1437,6 +1368,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -1464,6 +1396,7 @@ describe('useAccountFiltering', () => {
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -1494,15 +1427,14 @@ describe('useAccountFiltering', () => {
       });
     };
     const withFilters = (filters: Set<BadgeKey>) => {
-      vi.mocked(useAppStore).mockImplementation((selector: any) =>
-        selector({ fileMetadata: mockFileMetadata, filters, setFilters: mockSetFilters })
-      );
+      mockFilters = filters;
     };
     const render = () =>
       renderHook(() =>
         useAccountFiltering({
           fileHash: mockFileMetadata.fileHash,
           accountCount: mockFileMetadata.accountCount,
+          filters: mockFilters,
         })
       );
 
@@ -1574,7 +1506,13 @@ describe('useAccountFiltering', () => {
   });
 
   describe('statuses (loading states)', () => {
-    const opts = { fileHash: 'test-hash-123', accountCount: 10 };
+    const opts = {
+      fileHash: 'test-hash-123',
+      accountCount: 10,
+      get filters() {
+        return mockFilters;
+      },
+    };
     const worker = (overrides: Record<string, unknown> = {}) =>
       vi.mocked(useFilterWorker).mockReturnValue({
         filterToIndices: mockWorkerFilterToIndices,
@@ -1586,89 +1524,6 @@ describe('useAccountFiltering', () => {
         retry: vi.fn(),
         ...overrides,
       } as any);
-
-    it('should report counts loading until getBadgeStats resolves', async () => {
-      let resolveStats!: (v: Record<BadgeKey, number>) => void;
-      vi.mocked(indexedDBService.getBadgeStats).mockReturnValue(
-        new Promise(r => (resolveStats = r))
-      );
-
-      const { result } = renderHook(() => useAccountFiltering(opts));
-      expect(result.current.countsStatus).toBe('loading');
-
-      await act(async () => resolveStats(mockFilterCounts));
-      expect(result.current.countsStatus).toBe('ready');
-    });
-
-    it('should retry the counts read once before reporting error', async () => {
-      vi.mocked(indexedDBService.getBadgeStats)
-        .mockRejectedValueOnce(new Error('idb'))
-        .mockRejectedValueOnce(new Error('idb'));
-
-      const { result } = renderHook(() => useAccountFiltering(opts));
-
-      await waitFor(() => expect(result.current.countsStatus).toBe('error'));
-      expect(indexedDBService.getBadgeStats).toHaveBeenCalledTimes(2);
-    });
-
-    it('should recover on the silent retry when the second read succeeds', async () => {
-      vi.mocked(indexedDBService.getBadgeStats).mockRejectedValueOnce(new Error('idb'));
-
-      const { result } = renderHook(() => useAccountFiltering(opts));
-
-      await waitFor(() => expect(result.current.countsStatus).toBe('ready'));
-      expect(indexedDBService.getBadgeStats).toHaveBeenCalledTimes(2);
-      expect(result.current.filterCounts).toEqual(mockFilterCounts);
-    });
-
-    it('should read again on retryCounts', async () => {
-      vi.mocked(indexedDBService.getBadgeStats)
-        .mockRejectedValueOnce(new Error('idb'))
-        .mockRejectedValueOnce(new Error('idb'));
-      const { result } = renderHook(() => useAccountFiltering(opts));
-      await waitFor(() => expect(result.current.countsStatus).toBe('error'));
-
-      act(() => result.current.retryCounts());
-      expect(result.current.countsStatus).toBe('loading');
-
-      await waitFor(() => expect(result.current.countsStatus).toBe('ready'));
-    });
-
-    it('should not start a second read while a retry is in flight', async () => {
-      vi.mocked(indexedDBService.getBadgeStats)
-        .mockRejectedValueOnce(new Error('idb'))
-        .mockRejectedValueOnce(new Error('idb'));
-      const { result } = renderHook(() => useAccountFiltering(opts));
-      await waitFor(() => expect(result.current.countsStatus).toBe('error'));
-
-      act(() => {
-        result.current.retryCounts();
-        result.current.retryCounts();
-      });
-
-      await waitFor(() => expect(result.current.countsStatus).toBe('ready'));
-      expect(indexedDBService.getBadgeStats).toHaveBeenCalledTimes(3);
-    });
-
-    it('should reset countsStatus to loading when fileHash changes', async () => {
-      const { result, rerender } = renderHook(props => useAccountFiltering(props), {
-        initialProps: opts,
-      });
-      await waitFor(() => expect(result.current.countsStatus).toBe('ready'));
-
-      vi.mocked(indexedDBService.getBadgeStats).mockReturnValue(new Promise(() => {}));
-      rerender({ fileHash: 'other-hash', accountCount: 10 });
-
-      expect(result.current.countsStatus).toBe('loading');
-    });
-
-    it('should keep filterCounts at its initial empty map while loading', () => {
-      vi.mocked(indexedDBService.getBadgeStats).mockReturnValue(new Promise(() => {}));
-
-      const { result } = renderHook(() => useAccountFiltering(opts));
-
-      expect(result.current.filterCounts).toEqual({});
-    });
 
     it('should report list loading, not show-all, when a persisted filter waits for the engine', async () => {
       mockFilters = new Set<BadgeKey>(['notFollowingBack']);

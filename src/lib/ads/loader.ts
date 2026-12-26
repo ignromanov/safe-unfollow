@@ -1,22 +1,23 @@
 /**
  * AdSense runtime helper.
  *
- * The `adsbygoogle.js` script is injected lazily — only when an eligible ad
- * slot approaches the viewport (see AdSlot). That keeps it off the page for a
- * visitor who lands on `/sample` directly — and only for them. Injection is
- * idempotent by tag id and there is no teardown, so once any eligible slot has
- * fired, the script survives client-side navigation to every route, including
- * `/sample`, which declares no slot of its own. Google's Auto
- * ads then serve there too; the privacy policy §5.4 is worded around this
- * rather than around the slots we declare. For EEA/UK/CH visitors the
- * script still loads, and Google's certified CMP gates ad serving on the
- * user's consent choice.
- * Ownership verification for Google's site review
- * uses the inert `<meta name="google-adsense-account">` tag in index.html,
- * which sets no cookies and makes no network calls.
+ * The `adsbygoogle.js` script is injected lazily — when an eligible ad slot
+ * approaches the viewport (see AdSlot), or without any slot of ours when a page
+ * asks for Auto ads alone (see useAutoAds). Neither path loads it for a visitor
+ * who lands on `/sample` directly; that is the only route-based exclusion.
+ * Injection is idempotent by tag id and there is no teardown, so once either
+ * has fired, the script survives client-side navigation to every route,
+ * including `/sample`, which declares no slot of its own. Google's Auto ads
+ * then serve there too; the privacy policy §5.4 is worded around this rather
+ * than around the slots we declare. For EEA/UK/CH visitors the script still
+ * loads, and Google's certified CMP gates ad serving on the user's consent
+ * choice. Ownership verification for Google's site review uses the inert
+ * `<meta name="google-adsense-account">` tag in index.html, which sets no
+ * cookies and makes no network calls.
  */
 
 import { hasProFlag } from '../pro/pro-flag';
+import { isSampleRoute } from './eligibility';
 
 /** Id of the injected script tag; used to keep injection idempotent. */
 const AD_SCRIPT_ID = 'adsbygoogle-js';
@@ -43,6 +44,22 @@ function ensureAdScript(client: string): void {
     client
   )}`;
   document.head.appendChild(script);
+}
+
+/**
+ * Load the script for Google's Auto ads without asking for a unit of ours.
+ * Takes the publisher id only: nothing about the page's content goes with it.
+ */
+export function loadAutoAds(client: string): void {
+  if (typeof window === 'undefined' || !client) return;
+  if (hasProFlag() || isSampleRoute()) return;
+  // Preview builds never load adsbygoogle.js (vite/build-env.ts).
+  if (import.meta.env.VITE_AD_PLACEHOLDERS === '1') return;
+  try {
+    ensureAdScript(client);
+  } catch {
+    // Swallow — ads must never break the app.
+  }
 }
 
 /**

@@ -1,6 +1,8 @@
-import { AccountList } from '@/components/AccountList';
+import { AccountList, type AccountListProps } from '@/components/AccountList';
+import { useAccountDataSource } from '@/hooks/useAccountDataSource';
 import resultsEN from '@/locales/en/results.json';
 import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
 import { act, render, screen } from '@testing-library/react';
 
 // The data-source mock below is the one the empty branch needs: the hook reads
@@ -267,14 +269,82 @@ describe('list states', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try Again' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
+});
 
-  it('should hold skeleton rows until counts and caveats are read, even with no filter', () => {
-    // The rows' date line depends on the caveat read; rows drawn before it would grow by 20px
-    // under the reader when it lands.
-    render(<AccountList {...base} accountIndices={null} listStatus="ready" initialReady={false} />);
+describe('the bar above the rows', () => {
+  const getAccount = vi.fn();
+  const list = (
+    headerActions: ReactNode,
+    listStatus: 'ready' | 'loading' = 'ready',
+    accountIndices: number[] = [0]
+  ) => (
+    <AccountList
+      fileHash="h"
+      accountCount={100}
+      accountIndices={accountIndices}
+      hasLoadedData
+      listStatus={listStatus}
+      dateZones={null}
+      headerActions={headerActions}
+    />
+  );
+  const Nothing = () => null;
+  const pill = <button type="button">3 marked</button>;
+  const account = { username: 'someone', badges: { following: true } };
 
-    expect(screen.queryByRole('article')).not.toBeInTheDocument();
-    expect(screen.getAllByTestId('account-row-skeleton').length).toBeGreaterThan(0);
+  beforeEach(() => {
+    getAccount.mockReset();
+    vi.mocked(useAccountDataSource).mockReturnValue({
+      getAccount,
+    } as unknown as ReturnType<typeof useAccountDataSource>);
+  });
+
+  it('is there only for a control, and says no title', () => {
+    getAccount.mockReturnValue(account);
+    const { container, rerender } = render(list(<Nothing />));
+    const bar = () => container.querySelector('[data-slot="list-bar"]');
+    expect(screen.queryByRole('heading')).toBeNull();
+    // Empty, and so hidden by `empty:hidden`: jsdom applies no stylesheet.
+    expect(bar()).toBeEmptyDOMElement();
+    expect(bar()).toHaveClass('empty:hidden');
+
+    rerender(list(pill));
+    expect(bar()).toHaveTextContent(/^3 marked$/);
+  });
+
+  it('comes with the first rows, so it pushes nothing down, and then stays', () => {
+    const control = () => screen.queryByRole('button', { name: '3 marked' });
+    const { rerender } = render(list(pill, 'loading'));
+    expect(control()).toBeNull();
+
+    rerender(list(pill));
+    const waiting = screen.getByRole('feed');
+    expect(control()).toBeNull();
+
+    getAccount.mockReturnValue(account);
+    rerender(list(<>{pill}</>));
+    expect(control()).toBeInTheDocument();
+    expect(screen.getByRole('article')).toBeInTheDocument();
+    // A new box, not the waiting one moved down by the bar.
+    const rows = screen.getByRole('feed');
+    expect(rows).not.toBe(waiting);
+
+    // A fast scroll runs ahead of the data: no account on screen for a moment.
+    getAccount.mockReturnValue(undefined);
+    rerender(list(pill));
+    expect(control()).toBeInTheDocument();
+    expect(screen.getByRole('feed')).toBe(rows);
+  });
+
+  it('stays while the rows asked for from the empty card load', () => {
+    const control = () => screen.queryByRole('button', { name: '3 marked' });
+    const { rerender } = render(list(pill, 'ready', []));
+    expect(control()).toBeInTheDocument();
+
+    rerender(list(pill));
+
+    expect(screen.queryByRole('article')).toBeNull();
+    expect(control()).toBeInTheDocument();
   });
 });
 
@@ -349,5 +419,54 @@ describe('cleanup mark overlay wiring', () => {
     expect(undoBtn.closest('a')).toBeNull();
     await userEvent.click(undoBtn);
     expect(onUndoMark).toHaveBeenCalledWith('MixedCase.User');
+  });
+});
+
+describe('onRowsShown', () => {
+  const account = { username: 'someone', badges: { following: true } };
+  const getAccount = vi.fn();
+  const onRowsShown = vi.fn();
+  const list = (props: Partial<AccountListProps> = {}) => (
+    <AccountList
+      fileHash="h"
+      accountCount={1}
+      accountIndices={null}
+      hasLoadedData
+      listStatus="ready"
+      dateZones={null}
+      onRowsShown={onRowsShown}
+      {...props}
+    />
+  );
+
+  beforeEach(() => {
+    getAccount.mockReset();
+    onRowsShown.mockReset();
+    vi.mocked(useAccountDataSource).mockReturnValue({
+      getAccount,
+    } as unknown as ReturnType<typeof useAccountDataSource>);
+  });
+
+  it('waits for a real row, not its skeleton', () => {
+    const view = render(list());
+    expect(onRowsShown).not.toHaveBeenCalled();
+
+    getAccount.mockReturnValue(account);
+    view.rerender(list({ openList: null }));
+
+    expect(onRowsShown).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['an empty list', { accountIndices: [] }],
+    ['a loading list', { listStatus: 'loading' }],
+    ['a failed list', { listStatus: 'error' }],
+    ['no export', { hasLoadedData: false }],
+  ] as const)('says nothing for %s', (_name, props) => {
+    getAccount.mockReturnValue(account);
+
+    render(list(props as Partial<AccountListProps>));
+
+    expect(onRowsShown).not.toHaveBeenCalled();
   });
 });

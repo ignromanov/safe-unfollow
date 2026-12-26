@@ -84,6 +84,8 @@ export interface CleanupPlatformNotices {
 
 export interface UseCleanupQueueResult {
   isReady: boolean;
+  /** The export could not be read for the queue: `isReady` will not come for this file. */
+  loadFailed: boolean;
   marks: ReadonlyMap<string, CleanupMarkRecord>;
   markedIndices: ReadonlySet<number>;
   countsByState: CleanupCountsByState;
@@ -426,6 +428,7 @@ export function useCleanupQueue({
   const isActive = enabled && Boolean(fileHash) && typeof indexedDB !== 'undefined';
 
   const [isReady, setIsReady] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [marksUnavailable, setMarksUnavailable] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [dayKey, setDayKey] = useState<string>(() => formatLocalDayKey(Date.now()));
@@ -671,6 +674,7 @@ export function useCleanupQueue({
       readerRef.current = null;
       armedReturnRef.current = null;
       setIsReady(false);
+      setLoadFailed(false);
       setMarksUnavailable(false);
       setSaveFailed(false);
       setMarks(EMPTY_MARKS);
@@ -690,6 +694,7 @@ export function useCleanupQueue({
     let cancelled = false;
     marksLoadedRef.current = false;
     setIsReady(false);
+    setLoadFailed(false);
     setLaterWeights(new Map());
     setLastMarkedUsername(null);
     setPendingReturn(null);
@@ -731,7 +736,9 @@ export function useCleanupQueue({
       })
       .catch(error => {
         console.error('[CleanupQueue] Failed to read the export:', error);
-        if (!cancelled) setIsReady(false);
+        if (cancelled) return;
+        setIsReady(false);
+        setLoadFailed(true);
       });
 
     return () => {
@@ -1106,6 +1113,7 @@ export function useCleanupQueue({
 
   return {
     isReady,
+    loadFailed,
     marks,
     markedIndices,
     countsByState,

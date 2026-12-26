@@ -1,17 +1,4 @@
-import {
-  Users,
-  UserPlus,
-  Heart,
-  TrendingDown,
-  Clock,
-  XCircle,
-  ChevronDown,
-  ChevronUp,
-  AlertCircle,
-  AlertTriangle,
-  Ghost,
-  Info,
-} from 'lucide-react';
+import { ChevronDown, ChevronUp, AlertTriangle, Info } from 'lucide-react';
 import { badgesAffectedByTruncation } from '@/core/badges';
 import { BADGE_GROUPS } from '@/core/badges/groups';
 import type { BadgeGroupId } from '@/core/badges/groups';
@@ -23,7 +10,7 @@ interface FilterChipsProps {
   filterCounts: Record<BadgeKey, number>;
   /**
    * What each option would yield *against the current selection*, as opposed to
-   * `filterCounts`, which is the all-time figure the stat cards show.
+   * `filterCounts`, which is the all-time figure the lists show.
    *
    * Nullable, and that is the contract rather than a defensive annotation:
    * `useAccountFiltering` initialises it to `null` and sets it back to `null`
@@ -56,35 +43,20 @@ interface FilterChipsProps {
 import { areFilterHintsHidden, rememberFilterHints } from '@/lib/filter-hints';
 import { currentFilterSessionId, recordToggle } from '@/lib/stats/filter-session';
 import { filterTelemetry } from '@/lib/stats/filter-step-events';
+import { LIST_VISUALS } from './results/list-visuals';
 import { CountPillSkeleton, FilterOptionsSkeleton } from './SkeletonLoader';
 import type { ReactNode } from 'react';
 import { memo, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-// Module-level icon map (outside component, never re-created)
-const BADGE_ICON_MAP: Record<BadgeKey, { icon: typeof Users; defaultClass: string }> = {
-  following: { icon: Users, defaultClass: 'text-blue-500' },
-  followers: { icon: UserPlus, defaultClass: 'text-emerald-500' },
-  mutuals: { icon: Heart, defaultClass: 'text-indigo-500' },
-  notFollowingBack: { icon: TrendingDown, defaultClass: 'text-rose-500' },
-  notFollowedBack: { icon: Ghost, defaultClass: 'text-amber-500' },
-  unfollowed: { icon: XCircle, defaultClass: 'text-rose-600' },
-  pending: { icon: Clock, defaultClass: 'text-amber-400' },
-  permanent: { icon: Clock, defaultClass: 'text-muted-foreground' },
-  restricted: { icon: AlertCircle, defaultClass: 'text-muted-foreground' },
-  close: { icon: Heart, defaultClass: 'text-pink-500 fill-current' },
-  dismissed: { icon: XCircle, defaultClass: 'text-muted-foreground opacity-60' },
-};
-
 // Get icon with correct color based on active state
 function getBadgeIcon(type: BadgeKey, isActive: boolean): ReactNode {
-  const config = BADGE_ICON_MAP[type];
-  const IconComponent = config.icon;
+  const { icon: IconComponent, colorClass } = LIST_VISUALS[type];
   return (
     <IconComponent
       size={18}
       aria-hidden="true"
-      className={isActive ? 'text-primary-foreground' : config.defaultClass}
+      className={isActive ? 'text-primary-foreground' : colorClass}
     />
   );
 }
@@ -325,8 +297,8 @@ export const FilterChips = memo(function FilterChips({
 
   return (
     // No card chrome: this is the sheet's content, and the sheet is the card.
-    // The title lives once, as SheetContent's visible heading, and the single
-    // Reset control lives once, in AppliedFilters.
+    // The title lives once, as SheetContent's visible heading, and there is no
+    // Reset here: "Everyone in this file" is a list of its own.
     <div className="space-y-6">
       {/* One hint above the whole group set, not one per section — the panel
           already scrolls for eleven options, and three identical sentences cost

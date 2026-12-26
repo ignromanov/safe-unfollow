@@ -94,6 +94,8 @@ const defaultProps = {
   totalCount: 100,
   filters: [] as BadgeKey[],
   searchApplied: false,
+  listState: 'settled' as const,
+  listName: resultsEN.lists.all,
   mode: 'pro' as const,
   onUpgrade: vi.fn(),
   onUpgradeFromReceipt: vi.fn(),
@@ -557,7 +559,10 @@ describe('ExportDialog', () => {
   describe('html report', () => {
     it('should hand the filters and the search fact to the report builder', async () => {
       const user = userEvent.setup();
-      render(<ExportDialog {...defaultProps} filters={['mutuals']} searchApplied />);
+      const indices = Array.from({ length: 42 }, (_, index) => index);
+      render(
+        <ExportDialog {...defaultProps} indices={indices} filters={['mutuals']} searchApplied />
+      );
 
       await choose(user, html);
 

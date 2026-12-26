@@ -1,6 +1,6 @@
 import { vi, beforeEach, describe, it, expect } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { screen, waitFor } from '@tests/utils/testUtils';
+import { act, screen, waitFor } from '@tests/utils/testUtils';
 import { renderWithRouter } from '@/__tests__/test-utils';
 import resultsEN from '@/locales/en/results.json';
 import { createI18nMock } from '@/__tests__/utils/mockI18n';
@@ -9,11 +9,15 @@ vi.mock('react-i18next', () => createI18nMock(resultsEN));
 
 import { AccountListSection } from '@/components/AccountListSection';
 import { useAccountFiltering } from '@/hooks/useAccountFiltering';
+import { useBadgeCounts } from '@/hooks/useBadgeCounts';
 import { useProExport } from '@/hooks/useProExport';
 import { downloadBlob } from '@/lib/export/download';
+import { openExportDialog } from '@/lib/export/export-opener';
+import { resultKeyOf } from '@/lib/stats/filter-session';
 import { buildReportContext } from '@/lib/export/report-context';
 
 vi.mock('@/hooks/useAccountFiltering');
+vi.mock('@/hooks/useBadgeCounts');
 vi.mock('@/hooks/useProExport');
 vi.mock('@/lib/export/csv', () => ({ buildExportCsv: vi.fn(async () => new Blob(['csv'])) }));
 vi.mock('@/lib/export/download', () => ({ downloadBlob: vi.fn() }));
@@ -27,7 +31,7 @@ vi.mock('@/hooks/useExportWorker', () => ({
 }));
 vi.mock('@/hooks/useLanguagePrefix', () => ({ useLanguagePrefix: () => '' }));
 // The caveat read is not this file's subject; a settled, quiet record lets the page render
-// its count line, which waits for that read.
+// its heading, which waits for that read.
 vi.mock('@/hooks/useUploadCaveats', () => ({
   useUploadCaveats: () => ({
     followRequestsUnreadable: false,
@@ -44,13 +48,6 @@ vi.mock('@/components/FilterChips', () => ({
 vi.mock('@/components/AccountList', () => ({
   AccountList: () => <div data-testid="account-list" />,
 }));
-vi.mock('@/components/StatCard', () => ({
-  StatCard: ({ label, value }: { label: string; value: number }) => (
-    <div>
-      {label}: {value}
-    </div>
-  ),
-}));
 
 const mockUseAccountFiltering = vi.mocked(useAccountFiltering);
 const mockUseProExport = vi.mocked(useProExport);
@@ -62,11 +59,10 @@ const defaultProps = {
   isSample: false,
 };
 
-// Derived from the bundle, not typed out. Task 5 replaced the single
-// `header.showing` with three variants; this pair asserts the announcement
-// mechanics — one live region, visible, surviving the trigger's absence — not
-// the wording, and with no filters applied the line is `showingAll`.
-const stateLineText = resultsEN.header.showingAll.replace('{{total}}', '21');
+// Derived from the bundle, not typed out: what is asserted is the announcement (one live
+// region, visible, surviving the trigger's absence), not the wording.
+const headingText = resultsEN.lists.headline.notFollowingBack_other;
+const heading = () => screen.getByRole('heading', { level: 1, name: headingText });
 
 const filterCounts = {
   following: 10,
@@ -85,21 +81,22 @@ const filterCounts = {
 const createFilteringMock = () => ({
   query: '',
   setQuery: vi.fn(),
-  filteredIndices: null,
-  filters: new Set<never>(),
-  setFilters: vi.fn(),
-  filterCounts,
+  filteredIndices: [0, 1, 2],
+  resultKey: resultKeyOf(['notFollowingBack'], ''),
   isFiltering: false,
   totalCount: 21,
   hasLoadedData: true,
   processingTime: 0,
-  countsStatus: 'ready',
-  retryCounts: vi.fn(),
   listStatus: 'ready',
   retryEngines: vi.fn(),
 });
 
 const triggerLabel = resultsEN.export.trigger;
+
+const mockCounts = (countsStatus: 'loading' | 'ready' = 'ready') =>
+  vi.mocked(useBadgeCounts).mockReturnValue({ filterCounts, countsStatus, retryCounts: vi.fn() });
+
+beforeEach(() => mockCounts());
 
 const enableExport = () =>
   mockUseProExport.mockReturnValue({ isEnabled: true, isUnlocked: false, startCheckout: vi.fn() });
@@ -170,15 +167,16 @@ describe('AccountListSection — export trigger placement', () => {
   // came for — the same inversion chunk B corrected when it moved the donation
   // card below the list. Position is asserted through the DOM rather than
   // `order-*` utilities so it is also the order a screen reader announces.
-  it('should place the trigger after the search field and before the list', () => {
+  it('should place the trigger under the heading, before the search field and the list', () => {
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
     const search = screen.getByPlaceholderText(resultsEN.search.placeholder);
     const trigger = screen.getByRole('button', { name: triggerLabel });
     const list = screen.getByTestId('account-list');
 
-    expect(search.compareDocumentPosition(trigger)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(trigger.compareDocumentPosition(list)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(heading().compareDocumentPosition(trigger)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(trigger.compareDocumentPosition(search)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(search.compareDocumentPosition(list)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   // The sticky bar is ~90px of permanently-occupied viewport under a 64px app
@@ -199,11 +197,11 @@ describe('AccountListSection — export trigger placement', () => {
   it('should announce the result count exactly once', () => {
     renderWithRouter(<AccountListSection {...defaultProps} />);
 
-    const announcements = screen.getAllByText(stateLineText);
+    const announcements = screen.getAllByText(headingText);
 
     expect(announcements).toHaveLength(1);
-    expect(announcements[0]).toHaveAttribute('aria-live', 'polite');
-    expect(announcements[0]).not.toHaveClass('sr-only');
+    expect(announcements[0]!.closest('[aria-live="polite"]')).not.toBeNull();
+    expect(announcements[0]!.closest('.sr-only')).toBeNull();
   });
 
   // The count is content, not a paid surface: it renders for sample data too,
@@ -211,7 +209,7 @@ describe('AccountListSection — export trigger placement', () => {
   it('should keep the count when the trigger is absent', () => {
     renderWithRouter(<AccountListSection {...defaultProps} isSample />);
 
-    expect(screen.getByText(stateLineText)).toBeInTheDocument();
+    expect(heading()).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: triggerLabel })).not.toBeInTheDocument();
   });
 });
@@ -219,7 +217,11 @@ describe('AccountListSection — export trigger placement', () => {
 describe('AccountListSection — the search query stays on the screen', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockUseAccountFiltering.mockReturnValue({ ...createFilteringMock(), query: 'zzqueryzz' });
+    mockUseAccountFiltering.mockReturnValue({
+      ...createFilteringMock(),
+      query: 'zzqueryzz',
+      resultKey: resultKeyOf(['notFollowingBack'], 'zzqueryzz'),
+    });
     mockUseProExport.mockReturnValue({ isEnabled: true, isUnlocked: true, startCheckout: vi.fn() });
   });
 
@@ -250,7 +252,6 @@ describe('AccountListSection — export waits for the list it would export', () 
     const user = userEvent.setup();
     mockUseAccountFiltering.mockReturnValue({
       ...createFilteringMock(),
-      filters: new Set(['notFollowingBack']),
       listStatus: 'loading',
     } as never);
     renderWithRouter(<AccountListSection {...defaultProps} />);
@@ -261,5 +262,35 @@ describe('AccountListSection — export waits for the list it would export', () 
 
     expect(buildExportSpy).not.toHaveBeenCalled();
     expect(vi.mocked(downloadBlob)).not.toHaveBeenCalled();
+  });
+
+  // A search is typed 300 ms before it is asked: until then the rows are those without it.
+  it.each([
+    ['during the search debounce', { query: 'al' }],
+    ['after a failed filter', { listStatus: 'error', filteredIndices: null }],
+  ])('should hand over nothing %s, whoever opens the dialog', async (_, state) => {
+    mockUseAccountFiltering.mockReturnValue({ ...createFilteringMock(), ...state } as never);
+    renderWithRouter(<AccountListSection {...defaultProps} />);
+    expect(screen.getByRole('button', { name: triggerLabel })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+
+    act(() => openExportDialog());
+
+    expect(await screen.findByRole('button', { name: /^Download/ })).toBeDisabled();
+  });
+
+  // Before the counts are read no list is open, and `null` indices would export everyone.
+  it('should not export before it is known which list is open', () => {
+    mockCounts('loading');
+    mockUseAccountFiltering.mockReturnValue({
+      ...createFilteringMock(),
+      filteredIndices: null,
+    } as never);
+    renderWithRouter(<AccountListSection {...defaultProps} />);
+
+    expect(screen.getByTestId('results-columns-skeleton')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: triggerLabel })).not.toBeInTheDocument();
   });
 });

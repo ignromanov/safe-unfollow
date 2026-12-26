@@ -265,6 +265,7 @@ const DELEGATED: { name: string; from: number; to: number }[] = [
   { name: 'CJK ideographs', from: 0x4e00, to: 0x9fff },
   { name: 'Halfwidth/fullwidth forms', from: 0xff00, to: 0xffef },
   { name: 'emoji and dingbats — always font-fallback, by design', from: 0x2600, to: 0x27bf },
+  { name: '≈ marks an approximate count; no Inter subset has it', from: 0x2248, to: 0x2248 },
   { name: 'emoji presentation selector', from: 0xfe0f, to: 0xfe0f },
   { name: 'emoji planes', from: 0x1f300, to: 0x1faff },
 ];

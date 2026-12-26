@@ -92,10 +92,8 @@ export const BADGE_CHIP_STYLES: Record<BadgeKey, string> = {
 /**
  * The neutral the chip labels take instead of the badge hue.
  *
- * `--card-foreground` rather than `--foreground` because the chips render
- * inside the `bg-card` panel in `AccountListSection`; the two tokens happen to
- * hold the same value in both themes today, and naming the surface's own one
- * keeps that a coincidence rather than a dependency. Measured against every
- * chip tint over `--card` in `results-surface-contrast.test.ts`.
+ * `--foreground` because the chips (`CombinedFilters`) stand on the page itself.
+ * Measured against every chip tint over `--background` in
+ * `results-surface-contrast.test.ts`.
  */
-export const BADGE_CHIP_LABEL_CLASS = 'text-card-foreground';
+export const BADGE_CHIP_LABEL_CLASS = 'text-foreground';

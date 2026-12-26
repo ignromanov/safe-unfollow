@@ -1,11 +1,6 @@
 {
   "header": {
-    "title": "نتائج التحليل",
-    "fileInfo": "{{filename}} • {{count, number}} إجمالي",
-    "showing": "عرض {{filtered}} من {{total}} حساب",
-    "showingOne": "عرض {{filtered}} من {{total}}، {{filterName}}",
-    "showingMany": "عرض {{filtered}} من {{total}}، {{count}} فلاتر",
-    "showingAll": "عرض {{total}} حساب"
+    "fileInfo": "{{filename}} • {{count, number}} إجمالي"
   },
   "loading": {
     "status": "جارٍ تحميل نتائجك"
@@ -26,17 +21,12 @@
   },
   "sort": {
     "asc": "ترتيب أ›ي",
-    "desc": "ترتيب ي›أ"
-  },
-  "stats": {
-    "followers": "المتابعون",
-    "following": "المتابَعون",
-    "unfollowed": "أنت ألغيت متابعتهم",
-    "notFollowing": "لا يتابعونك"
+    "desc": "ترتيب ي›أ",
+    "azLabel": "من أ إلى ي",
+    "zaLabel": "من ي إلى أ"
   },
   "filters": {
     "title": "تصفية النتائج",
-    "reset": "إعادة تعيين",
     "emptyCategories": "فئات فارغة ({{count, number}})",
     "addFilter": "إضافة فلتر {{label}} ({{count, number}} حسابات)",
     "removeFilter": "إزالة فلتر {{label}} ({{count, number}} حسابات)",
@@ -47,9 +37,6 @@
       "flags": "علامات وسجل"
     },
     "groupHint": "اختر ما تشاء داخل كل قسم",
-    "openSheet": "تصفية الحسابات",
-    "openSheetWithCount": "تصفية الحسابات (مُفعّل: {{count}})",
-    "applied": "الفلاتر المطبقة",
     "removeOne": "إزالة فلتر «{{label}}»",
     "unavailable": "{{label}}. لا توجد حسابات ضمن التحديد الحالي",
     "addFilterPlain": "إضافة فلتر {{label}}",
@@ -68,6 +55,91 @@
       "restricted": "حسابات قيّدتها أنت",
       "close": "في قائمة أصدقائك المقرّبين",
       "dismissed": "اقتراحات أخفيتها أنت"
+    }
+  },
+  "lists": {
+    "railLabel": "قوائمك",
+    "choose": "اختر قائمة",
+    "allLists": "كل القوائم",
+    "all": "كل الحسابات في هذا الملف",
+    "groups": {
+      "main": "القوائم الرئيسية",
+      "accounts": "كل الحسابات"
+    },
+    "combine": "دمج الفلاتر",
+    "approx_zero": "حوالي {{count, number}}",
+    "approx_one": "حوالي {{count, number}}",
+    "approx_two": "حوالي {{count, number}}",
+    "approx_few": "حوالي {{count, number}}",
+    "approx_many": "حوالي {{count, number}}",
+    "approx_other": "حوالي {{count, number}}",
+    "accounts_zero": "{{count, number}} حساب",
+    "accounts_one": "{{count, number}} حساب",
+    "accounts_two": "{{count, number}} حساب",
+    "accounts_few": "{{count, number}} حسابات",
+    "accounts_many": "{{count, number}} حسابًا",
+    "accounts_other": "{{count, number}} حساب",
+    "matches": "{{matches, number}} من {{total, number}}",
+    "filters_zero": "{{count, number}} فلتر",
+    "filters_one": "{{count, number}} فلتر",
+    "filters_two": "{{count, number}} فلتر",
+    "filters_few": "{{count, number}} فلاتر",
+    "filters_many": "{{count, number}} فلترًا",
+    "filters_other": "{{count, number}} فلتر",
+    "countsFailed": "تعذّر تحميل الأعداد.",
+    "retry": "حاول مرة أخرى",
+    "names": {
+      "pending": "طلبات معلقة"
+    },
+    "headline": {
+      "notFollowingBack_zero": "تتابعهم ولا يتابعونك: {{count, number}}",
+      "notFollowingBack_one": "تتابعهم ولا يتابعونك: {{count, number}}",
+      "notFollowingBack_two": "تتابعهم ولا يتابعونك: {{count, number}}",
+      "notFollowingBack_few": "تتابعهم ولا يتابعونك: {{count, number}}",
+      "notFollowingBack_many": "تتابعهم ولا يتابعونك: {{count, number}}",
+      "notFollowingBack_other": "تتابعهم ولا يتابعونك: {{count, number}}",
+      "unfollowed_zero": "ألغيت متابعتهم مؤخرًا: {{count, number}}",
+      "unfollowed_one": "ألغيت متابعتهم مؤخرًا: {{count, number}}",
+      "unfollowed_two": "ألغيت متابعتهم مؤخرًا: {{count, number}}",
+      "unfollowed_few": "ألغيت متابعتهم مؤخرًا: {{count, number}}",
+      "unfollowed_many": "ألغيت متابعتهم مؤخرًا: {{count, number}}",
+      "unfollowed_other": "ألغيت متابعتهم مؤخرًا: {{count, number}}",
+      "notFollowedBack_zero": "يتابعونك ولا تتابعهم: {{count, number}}",
+      "notFollowedBack_one": "يتابعونك ولا تتابعهم: {{count, number}}",
+      "notFollowedBack_two": "يتابعونك ولا تتابعهم: {{count, number}}",
+      "notFollowedBack_few": "يتابعونك ولا تتابعهم: {{count, number}}",
+      "notFollowedBack_many": "يتابعونك ولا تتابعهم: {{count, number}}",
+      "notFollowedBack_other": "يتابعونك ولا تتابعهم: {{count, number}}",
+      "mutuals_zero": "متابعة متبادلة: {{count, number}}",
+      "mutuals_one": "متابعة متبادلة: {{count, number}}",
+      "mutuals_two": "متابعة متبادلة: {{count, number}}",
+      "mutuals_few": "متابعة متبادلة: {{count, number}}",
+      "mutuals_many": "متابعة متبادلة: {{count, number}}",
+      "mutuals_other": "متابعة متبادلة: {{count, number}}",
+      "pending_zero": "لم يردّوا بعد: {{count, number}}",
+      "pending_one": "لم يردّوا بعد: {{count, number}}",
+      "pending_two": "لم يردّوا بعد: {{count, number}}",
+      "pending_few": "لم يردّوا بعد: {{count, number}}",
+      "pending_many": "لم يردّوا بعد: {{count, number}}",
+      "pending_other": "لم يردّوا بعد: {{count, number}}",
+      "followers_zero": "يتابعونك: {{count, number}}",
+      "followers_one": "يتابعونك: {{count, number}}",
+      "followers_two": "يتابعونك: {{count, number}}",
+      "followers_few": "يتابعونك: {{count, number}}",
+      "followers_many": "يتابعونك: {{count, number}}",
+      "followers_other": "يتابعونك: {{count, number}}",
+      "following_zero": "تتابعهم: {{count, number}}",
+      "following_one": "تتابعهم: {{count, number}}",
+      "following_two": "تتابعهم: {{count, number}}",
+      "following_few": "تتابعهم: {{count, number}}",
+      "following_many": "تتابعهم: {{count, number}}",
+      "following_other": "تتابعهم: {{count, number}}",
+      "all_zero": "{{count, number}} حساب في هذا الملف",
+      "all_one": "{{count, number}} حساب في هذا الملف",
+      "all_two": "{{count, number}} حساب في هذا الملف",
+      "all_few": "{{count, number}} حسابات في هذا الملف",
+      "all_many": "{{count, number}} حسابًا في هذا الملف",
+      "all_other": "{{count, number}} حساب في هذا الملف"
     }
   },
   "badges": {
@@ -91,20 +163,32 @@
     "truncated": {
       "followers": {
         "title": "قائمة المتابِعين تبدو غير مكتملة.",
-        "body": "تبدأ بعد قائمة المتابَعين بوقت طويل، وهذا ما يحدث عندما يُطلب التصدير لنطاق زمني محدود. إذا اخترت نطاقًا، اطلب بياناتك من Instagram مرة أخرى مع ضبط النطاق الزمني على \"كل الوقت\". الأعداد المميزة أدناه متأثرة: بعضها أعلى من الحقيقة وبعضها أقل.",
-        "chipHint": "محسوبة من قائمة متابِعين تبدو غير مكتملة."
+        "body": "تبدأ بعد قائمة المتابَعين بوقت طويل، وهذا ما يحدث عندما يُطلب التصدير لنطاق زمني محدود. إذا اخترت نطاقًا، اطلب بياناتك من Instagram مرة أخرى مع ضبط النطاق الزمني على \"كل الوقت\".",
+        "chipHint": "محسوبة من قائمة متابِعين تبدو غير مكتملة.",
+        "short": "الأعداد المميزة بعلامة ≈ قد لا تكون دقيقة. قد تكون بعض الحسابات في «لا يتابعونك» تتابعك فعلًا."
       },
       "following": {
         "title": "قائمة المتابَعين تبدو غير مكتملة.",
-        "body": "تبدأ بعد قائمة المتابِعين بوقت طويل، وهذا ما يحدث عندما يُطلب التصدير لنطاق زمني محدود. إذا اخترت نطاقًا، اطلب بياناتك من Instagram مرة أخرى مع ضبط النطاق الزمني على \"كل الوقت\". الأعداد المميزة أدناه متأثرة: بعضها أعلى من الحقيقة وبعضها أقل.",
-        "chipHint": "محسوبة من قائمة متابَعين تبدو غير مكتملة."
-      }
+        "body": "تبدأ بعد قائمة المتابِعين بوقت طويل، وهذا ما يحدث عندما يُطلب التصدير لنطاق زمني محدود. إذا اخترت نطاقًا، اطلب بياناتك من Instagram مرة أخرى مع ضبط النطاق الزمني على \"كل الوقت\".",
+        "chipHint": "محسوبة من قائمة متابَعين تبدو غير مكتملة.",
+        "short": "الأعداد المميزة بعلامة ≈ قد تكون أعلى أو أقل من الحقيقة."
+      },
+      "cleanupShort": "قد تكون بعض هذه الحسابات تتابعك فعلًا. تحقق قبل إلغاء المتابعة.",
+      "cleanupShortFollowing": "قد تكون بعض الحسابات ناقصة من هذه القائمة.",
+      "more": "السبب وطريقة الحل"
     }
   },
   "empty": {
     "noUsers": "لم يتم العثور على مستخدمين",
     "resetFilters": "إعادة تعيين الفلاتر",
-    "filteredTitle": "لا توجد حسابات ضمن فلتر «{{filterName}}»"
+    "filteredTitle": "لا توجد حسابات ضمن فلتر «{{filterName}}»",
+    "searchTitle": "لا توجد نتائج في «{{list}}»",
+    "showAllMatches_zero": "عرض {{count, number}} نتيجة في الملف كله",
+    "showAllMatches_one": "عرض {{count, number}} نتيجة في الملف كله",
+    "showAllMatches_two": "عرض {{count, number}} نتيجة في الملف كله",
+    "showAllMatches_few": "عرض {{count, number}} نتائج في الملف كله",
+    "showAllMatches_many": "عرض {{count, number}} نتيجة في الملف كله",
+    "showAllMatches_other": "عرض {{count, number}} نتيجة في الملف كله"
   },
   "list": {
     "header": "الحسابات ({{count, number}})",
@@ -249,7 +333,6 @@
     },
     "dialog": {
       "title": "اختر صيغة",
-      "rowCount": "سيتم تصدير {{count}} حسابًا",
       "csv": "جدول بيانات (CSV)",
       "json": "JSON",
       "csvHint": "يُفتح في Excel و Google Sheets و Numbers",
@@ -272,7 +355,14 @@
       "download": "تنزيل",
       "downloadSample": "تنزيل أول {{rows}} مجانًا",
       "upgrade": "احصل على التصدير الكامل مع Pro",
-      "savedSampleBody": "{{filename}} — أول {{rows}} حسابات من أصل {{total}}."
+      "savedSampleBody": "{{filename}} — أول {{rows}} حسابات من أصل {{total}}.",
+      "scope_zero": "{{list}}، {{count, number}} حساب",
+      "scope_one": "{{list}}، {{count, number}} حساب",
+      "scope_two": "{{list}}، {{count, number}} حساب",
+      "scope_few": "{{list}}، {{count, number}} حسابات",
+      "scope_many": "{{list}}، {{count, number}} حسابًا",
+      "scope_other": "{{list}}، {{count, number}} حساب",
+      "everyone": "تصدير كل الحسابات في هذا الملف"
     },
     "report": {
       "title": "تقرير SafeUnfollow",
@@ -400,10 +490,6 @@
       "hint": "الحسابات المُعلَّمة مخفية من القائمة. اختر علامة لإظهارها."
     },
     "invite": {
-      "lead": "راجع الحسابات التي لا تتابعك واحدًا تلو الآخر، بوتيرة يومية موصى بها.",
-      "progress": "تمت مراجعة {{processed}} من {{total}}",
-      "open": "افتح القائمة",
-      "continue": "تابع القائمة",
       "askLabel": "اسألني عمّا فعلته بعد فتح ملف من القائمة",
       "askOffUntil": "متوقف حتى الغد"
     },
@@ -411,6 +497,10 @@
       "intro": "حساب واحد في كل مرة، بدءًا من أقدم المتابعات. افتح الملف الشخصي في Instagram ونفّذ هناك، ثم أخبرنا هنا بما فعلت.",
       "back": "العودة إلى النتائج",
       "empty": "كل من تتابعهم يتابعونك: لا يوجد أحد للمراجعة."
+    },
+    "start": {
+      "open": "ابدأ التنظيف",
+      "continue": "واصل التنظيف"
     }
   }
 }

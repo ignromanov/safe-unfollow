@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
@@ -182,6 +182,19 @@ describe('ResultsPage', () => {
 
       expect(screen.getByTestId('account-list-section')).toBeInTheDocument();
       expect(screen.queryByTestId('hero-fallback')).not.toBeInTheDocument();
+    });
+
+    // The rows and the counts a section holds are one file's; it must not carry them to another.
+    it('should start a new section for another file, and only for another file', () => {
+      useAppStore.setState({ uploadStatus: 'success', fileMetadata: FILE });
+      render(<ResultsPage />);
+      const section = screen.getByTestId('account-list-section');
+
+      act(() => useAppStore.setState({ fileMetadata: { ...FILE, lastAccessed: 1 } }));
+      expect(screen.getByTestId('account-list-section')).toBe(section);
+
+      act(() => useAppStore.setState({ fileMetadata: { ...FILE, fileHash: 'def456' } }));
+      expect(screen.getByTestId('account-list-section')).not.toBe(section);
     });
 
     it('should pass correct props to AccountListSection', () => {

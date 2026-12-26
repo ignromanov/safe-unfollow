@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { SUPPORTED_LANGUAGES } from '@/config/languages';
 import type { DateZones } from '@/core/types';
-import { createFollowDateFormatter, pickDateLine, reservesDateLine } from '@/lib/follow-dates';
+import { createFollowDateFormatter, pickDateLine } from '@/lib/follow-dates';
 
 const L: DateZones = {
   following: 'local',
@@ -60,15 +60,6 @@ describe('pickDateLine', () => {
         { unfollowed: 'utc', restricted: 'utc', close: 'utc', dismissed: 'utc' }
       )
     ).toBeNull());
-});
-
-describe('reservesDateLine', () => {
-  it('reserves only when a line badge has a zone', () => {
-    expect(reservesDateLine(null)).toBe(false);
-    expect(reservesDateLine({})).toBe(false);
-    expect(reservesDateLine({ close: 'utc', unfollowed: 'utc' })).toBe(false);
-    expect(reservesDateLine({ followers: 'utc' })).toBe(true);
-  });
 });
 
 describe('createFollowDateFormatter', () => {

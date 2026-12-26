@@ -2,15 +2,10 @@ import { AccountItem } from 'safe-unfollow';
 
 // Real containing card from AccountList.tsx: `bg-card rounded-4xl border
 // border-border shadow-sm overflow-hidden`. AccountItem itself only owns its
-// own row (border-b, last:border-0) — it needs this wrapper to look real.
+// own row — it needs this wrapper to look real.
 //
-// Width is `max-w-2xl`, not the real component's narrower feel: AccountItem's
-// badge row is `overflow-x-auto` — real users scroll it, but a static capture
-// only ever shows the initial scroll position, so an under-width wrapper
-// clips a badge to an unreadable colour sliver instead of demonstrating it.
-// `max-w-md` clipped 3+ badges on capture; the real containing card is
-// `flex-grow` inside the results page's content column anyway, which runs
-// far wider than either on desktop.
+// Width is `max-w-2xl`: the real containing card is `flex-grow` inside the
+// results page's content column, which runs that wide or wider on desktop.
 
 export function MutualFollow() {
   return (
@@ -27,8 +22,7 @@ export function MutualFollow() {
   );
 }
 
-// The `unfollowed` badge is the one BADGE_STYLES entry with extra `font-bold`
-// — worth its own cell since it doesn't read like the others at a glance.
+// A rare badge, drawn as a word at the end of the row.
 export function RecentlyUnfollowed() {
   return (
     <div className="max-w-2xl bg-card rounded-4xl border border-border shadow-sm overflow-hidden">
@@ -59,8 +53,7 @@ export function CloseFriendNotFollowingBack() {
   );
 }
 
-// Multiple stacked rows — the only way to show the border-b separator between
-// rows and its removal on the last one (last:border-0).
+// Multiple stacked rows — the only way to show the hairline between rows.
 export function ListRows() {
   return (
     <div className="max-w-2xl bg-card rounded-4xl border border-border shadow-sm overflow-hidden">

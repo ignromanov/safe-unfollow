@@ -2,12 +2,15 @@ import { BADGE_STYLES } from '@/constants/badge-styles';
 import type { AccountBadges, BadgeKey, BadgeMap, DateZones } from '@/core/types';
 import type { CleanupMarkState } from '@/lib/cleanup/marks-db';
 import { pickDateLine, type FollowDateFormatter } from '@/lib/follow-dates';
-import { RotateCcw, User } from 'lucide-react';
+import { ArrowUpRight, RotateCcw, User } from 'lucide-react';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ROW_GAP, ROW_HAIRLINE, ROW_PADDING, ROW_TILE } from '@/components/account-row-geometry';
 import { NewTabHint } from '@/components/NewTabHint';
 import { MarkChip } from '@/components/cleanup/cleanup-ui';
+import { LIST_VISUALS, type ListId } from '@/components/results/list-visuals';
 import { buttonVariants } from '@/components/ui/button';
+import { rowBadges, type RowRelation } from '@/lib/results/row-badges';
 import { cn } from '@/lib/utils';
 
 export interface AccountItemProps {
@@ -16,6 +19,8 @@ export interface AccountItemProps {
   /** Position of the account in the file's columns (not in the filtered list). */
   accountIndex?: number;
   totalCount: number;
+  /** The list these rows are of. What it already says about every row is not drawn. */
+  openList?: ListId | null;
   onAccountClick?: (badges: string[]) => void;
   /** Arms the return question; the badges decide which Instagram actions it offers. */
   onProfileOpen?: (username: string, badges: BadgeMap, accountIndex?: number) => void;
@@ -25,8 +30,36 @@ export interface AccountItemProps {
   onUndoMark?: (username: string) => void;
   dateZones: DateZones | null;
   formatDate: FollowDateFormatter;
-  /** One empty line is kept on undated rows so a dated file never changes row height mid-scroll. */
-  reserveDateLine: boolean;
+}
+
+/** The date, or without one the relation in words; beside a date the words are for screen readers. */
+function SecondLine({
+  relation,
+  dateText,
+}: {
+  relation: RowRelation | null;
+  dateText: string | null;
+}) {
+  const { t } = useTranslation('results');
+  if (!dateText && !relation) return null;
+  const visual = relation ? LIST_VISUALS[relation] : null;
+
+  return (
+    <p className="mt-0.5 flex items-start gap-1.5 text-sm leading-5 text-muted-foreground">
+      {visual && (
+        <visual.icon
+          data-slot="row-relation"
+          size={16}
+          aria-hidden="true"
+          className={cn('mt-0.5 shrink-0', visual.colorClass)}
+        />
+      )}
+      {relation && (
+        <span className={dateText ? 'sr-only' : 'min-w-0'}>{t(`badges.${relation}`)}</span>
+      )}
+      {dateText && <span className="min-w-0">{dateText}</span>}
+    </p>
+  );
 }
 
 export const AccountItem = memo(function AccountItem({
@@ -34,6 +67,7 @@ export const AccountItem = memo(function AccountItem({
   index,
   accountIndex,
   totalCount,
+  openList,
   onAccountClick,
   onProfileOpen,
   markState,
@@ -41,7 +75,6 @@ export const AccountItem = memo(function AccountItem({
   onUndoMark,
   dateZones,
   formatDate,
-  reserveDateLine,
 }: AccountItemProps) {
   const { t } = useTranslation('results');
 
@@ -54,7 +87,16 @@ export const AccountItem = memo(function AccountItem({
     onAccountClick(activeBadges);
   };
 
+  const { relation, labels } = rowBadges(account.badges, openList);
+  const hasLabels = labels.length > 0 || markState !== undefined;
+
   const line = dateZones ? pickDateLine(account.badges, dateZones) : null;
+  // No-break spaces: a sentence too long for one line breaks before the date, never inside it.
+  const dateText = line
+    ? t(`dates.${line.key}`, {
+        date: formatDate(line.seconds, line.zone).replace(/\s/g, '\xa0'),
+      })
+    : null;
 
   const profileUrl = `https://instagram.com/${encodeURIComponent(account.username)}`;
 
@@ -65,7 +107,8 @@ export const AccountItem = memo(function AccountItem({
       aria-setsize={totalCount}
       data-fading={fading || undefined}
       className={cn(
-        'border-b border-border last:border-0 motion-safe:transition-opacity motion-safe:duration-700',
+        index > 0 ? ROW_HAIRLINE : 'relative',
+        'motion-safe:transition-opacity motion-safe:duration-700',
         markState && 'flex items-center',
         fading && 'opacity-40'
       )}
@@ -76,50 +119,63 @@ export const AccountItem = memo(function AccountItem({
         rel="noopener noreferrer"
         onClick={handleClick}
         className={cn(
-          'group flex items-center justify-between py-4 md:py-6 hover:bg-accent active:bg-accent transition-colors no-underline text-inherit',
-          markState ? 'min-w-0 flex-1 ps-5 pe-2 md:ps-8 md:pe-4' : 'px-5 md:px-8'
+          'group flex items-center hover:bg-accent active:bg-accent transition-colors no-underline text-inherit',
+          // Inside the row, over its hairline, and as round as the card, which clips its corners.
+          'focus-visible:relative focus-visible:rounded-4xl focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring/80',
+          ROW_PADDING,
+          ROW_GAP,
+          markState && 'min-w-0 flex-1 pe-1 md:pe-2'
         )}
       >
-        {/* Avatar + Info */}
-        <div className="flex items-center gap-4 md:gap-6 min-w-0 flex-grow">
-          <div className="w-11 h-11 md:w-16 md:h-16 shrink-0 rounded-2xl bg-muted flex items-center justify-center text-muted-foreground border border-border">
-            <User size={24} aria-hidden="true" />
-          </div>
-          <div className="min-w-0 flex-grow">
+        <div
+          className={cn(
+            ROW_TILE,
+            'bg-muted flex items-center justify-center text-muted-foreground'
+          )}
+        >
+          <User size={24} aria-hidden="true" />
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col md:flex-row md:items-center md:gap-3">
+          <div className="min-w-0 md:flex-1">
             {/* A handle is nobody's word to translate, and the one piece of the export this page shows. */}
             <span
               translate="no"
-              className="font-display font-bold text-base md:text-2xl truncate text-foreground mb-1.5 md:mb-2 leading-tight block group-hover:text-primary-strong transition-colors"
+              className="block font-display text-base leading-[22px] font-bold text-foreground group-hover:text-primary-strong transition-colors md:text-lg md:leading-6"
             >
-              <bdi translate="no" dir="ltr">
+              {/* The box that truncates is left to right too, so a long handle keeps its start in RTL. */}
+              <bdi translate="no" dir="ltr" className="inline-block max-w-full truncate align-top">
                 @{account.username}
               </bdi>
             </span>
-            {/* Horizontal Badge Scroll on Mobile */}
-            <div className="flex gap-1.5 md:gap-2 overflow-x-auto pb-1 no-scrollbar -mx-1 px-1">
-              {markState && <MarkChip state={markState} />}
-              {Object.entries(account.badges)
-                .filter(([, hasBadge]) => hasBadge)
-                .map(([badgeKey]) => (
-                  <span
-                    key={badgeKey}
-                    className={`shrink-0 text-xs uppercase tracking-wider font-black px-2.5 py-1 rounded-lg border leading-none ${
-                      BADGE_STYLES[badgeKey] || 'bg-muted text-muted-foreground'
-                    }`}
-                  >
-                    {t(`badges.${badgeKey as BadgeKey}`)}
-                  </span>
-                ))}
-            </div>
-            {reserveDateLine && (
-              <p className="mt-1 h-4 text-xs leading-4 truncate text-muted-foreground">
-                {line
-                  ? t(`dates.${line.key}`, { date: formatDate(line.seconds, line.zone) })
-                  : null}
-              </p>
-            )}
+            <SecondLine relation={relation} dateText={dateText} />
           </div>
+          {hasLabels && (
+            <div
+              data-slot="row-labels"
+              className="mt-1.5 flex flex-wrap items-center gap-1.5 md:mt-0 md:max-w-[60%] md:shrink-0 md:justify-end"
+            >
+              {markState && <MarkChip state={markState} />}
+              {labels.map(badge => (
+                <span
+                  key={badge}
+                  className={cn(
+                    'rounded-sm px-[9px] py-[3px] [font-size:13px] leading-[18px]',
+                    BADGE_STYLES[badge],
+                    'font-semibold'
+                  )}
+                >
+                  {t(`badges.${badge}`)}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
+        <ArrowUpRight
+          data-slot="row-arrow"
+          size={16}
+          aria-hidden="true"
+          className="shrink-0 text-muted-foreground rtl:-scale-x-100"
+        />
         <NewTabHint />
       </a>
       {markState && onUndoMark && (
@@ -130,7 +186,7 @@ export const AccountItem = memo(function AccountItem({
           title={t('cleanup.queue.undoShort')}
           className={cn(
             buttonVariants({ variant: 'ghost', size: 'icon' }),
-            'me-3 shrink-0 text-primary-strong md:me-6'
+            'me-1.5 shrink-0 text-primary-strong md:me-4'
           )}
         >
           <RotateCcw aria-hidden="true" />

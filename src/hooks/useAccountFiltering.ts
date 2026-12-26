@@ -1,21 +1,13 @@
 import type { BadgeKey } from '@/core/types';
 import { analytics } from '@/lib/analytics';
 import { IndexedDBFilterEngine } from '@/lib/filtering/IndexedDBFilterEngine';
-import { indexedDBService } from '@/lib/indexeddb/indexeddb-service';
 import { combinationOf, resultKeyOf } from '@/lib/stats/filter-session';
-import { useAppStore } from '@/lib/store';
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDebounce } from 'use-debounce';
 
 import { useFilterWorker } from './useFilterWorker';
 
-/**
- * Options for useAccountFiltering hook
- * fileHash and accountCount are now passed as parameters
- * to support multiple data sources (user data vs sample data)
- */
-/** Whether the four all-time badge counts (`filterCounts`) are the answer yet. */
-export type CountsStatus = 'loading' | 'ready' | 'error';
+export type { CountsStatus } from './useBadgeCounts';
 
 /**
  * Whether `filteredIndices` is the list for what is selected now.
@@ -34,15 +26,97 @@ export type ListStatus = 'loading' | 'refreshing' | 'ready' | 'error';
  */
 export const ENGINE_READY_DEADLINE_MS = 20_000;
 
+/**
+ * Options for useAccountFiltering hook
+ * fileHash and accountCount are now passed as parameters
+ * to support multiple data sources (user data vs sample data)
+ */
 export interface UseAccountFilteringOptions {
   fileHash: string | null;
   accountCount: number;
+  /** The selection to filter by. Its identity decides when filtering runs again. */
+  filters: Set<BadgeKey>;
+}
+
+/**
+ * Matches in the whole file for a filtered search that found nothing, keyed by the file,
+ * selection and query it was asked for, so it is never read against another.
+ * `matches: null`: that query failed.
+ */
+type WholeFile = { key: string; matches: number | null };
+
+/**
+ * The search box. Emptying it starts a new generation: text of an older one is over at once and
+ * cannot come back as the filter, whatever is typed before the debounce runs out.
+ */
+interface Search {
+  text: string;
+  generation: number;
+}
+
+function nextSearch(previous: Search, text: string): Search {
+  if (text === previous.text) return previous;
+  const emptied = text.trim() === '';
+  return { text, generation: emptied ? previous.generation + 1 : previous.generation };
+}
+
+/** `debouncedQuery` is the text that filters: typed text after 300 ms, an emptied search at once. */
+function useSearch() {
+  const [search, setSearch] = useState<Search>({ text: '', generation: 0 });
+  const setQuery = useCallback((text: string) => setSearch(s => nextSearch(s, text)), []);
+  const [debounced] = useDebounce(search, 300);
+  return {
+    query: search.text,
+    setQuery,
+    debouncedQuery: debounced.generation === search.generation ? debounced.text : '',
+  };
+}
+
+/**
+ * The answer to show. Everyone needs no engine, so it is the answer in the very render that asks
+ * for it: the rows and the key of the list before must not be read as ready until an effect
+ * drops them.
+ */
+function readAnswer(
+  showsAll: boolean,
+  currentKey: string,
+  indices: number[] | null,
+  result: { key: string; failed: boolean } | null
+) {
+  if (showsAll) return { filteredIndices: null, resultKey: currentKey, resultFailed: false };
+  return {
+    filteredIndices: indices,
+    resultKey: result?.key ?? null,
+    resultFailed: result?.failed ?? false,
+  };
+}
+
+/** What the stored answer says about the current search. */
+function readWholeFile({
+  stored,
+  key,
+  typing,
+  emptyFilteredSearch,
+}: {
+  stored: WholeFile | null;
+  key: string;
+  /** `query` leads `debouncedQuery`: the count goes as soon as the reader types on. */
+  typing: boolean;
+  emptyFilteredSearch: boolean;
+}) {
+  const answer = !typing && stored?.key === key ? stored : null;
+
+  return {
+    matches: answer?.matches ?? null,
+    /** An empty filtered search whose whole-file answer is still to come. */
+    pending: emptyFilteredSearch && answer === null,
+  };
 }
 
 export function useAccountFiltering(options: UseAccountFilteringOptions) {
-  const { fileHash, accountCount: totalCount } = options;
+  const { fileHash, accountCount: totalCount, filters } = options;
 
-  const [query, setQuery] = useState('');
+  const { query, setQuery, debouncedQuery } = useSearch();
   // null = "show all" (no filters active, no search query) — avoids 8MB array for 1M accounts
   const [filteredIndices, setFilteredIndices] = useState<number[] | null>(null);
   const [isFiltering, setIsFiltering] = useState(false);
@@ -54,9 +128,7 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
   // `setFilters` by a render and clears before the transition lands.
   const [result, setResult] = useState<{ key: string; failed: boolean } | null>(null);
 
-  // Get filters from store (shared across all data sources)
-  const filters = useAppStore(s => s.filters);
-  const setStoreFilters = useAppStore(s => s.setFilters);
+  const [wholeFileStored, setWholeFile] = useState<WholeFile | null>(null);
 
   // Convert filters Set to stable sorted array for comparison
   // We only recreate when size changes or content changes
@@ -75,9 +147,6 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
 
   // Fallback filter engine for SSR/testing or when worker fails
   const filterEngineRef = useRef<IndexedDBFilterEngine | null>(null);
-
-  // Debounce search query
-  const [debouncedQuery] = useDebounce(query, 300);
 
   // Track previous filter array value to detect changes by content
   const prevFiltersArrayRef = useRef<string>('');
@@ -262,29 +331,43 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
           isFilteringRef.current = false;
           abortControllerRef.current = null;
 
-          // Track search only if query changed and is non-empty
           const trimmedQuery = debouncedQuery.trim();
-          if (trimmedQuery && trimmedQuery !== lastTrackedQueryRef.current) {
-            lastTrackedQueryRef.current = trimmedQuery;
-            const report = (...unfiltered: [number] | []) =>
-              analytics.searchPerform(
-                trimmedQuery.length,
-                indices.length,
-                totalCount,
-                activeFilters.length > 0,
-                ...unfiltered
-              );
-            // A filtered search that found nothing is either "filtered out" or
-            // "not in your list", and they need opposite fixes. The same query
-            // with no filters tells them apart. Asked only then, after the list
-            // has already updated, so it costs the reader nothing.
-            if (indices.length === 0 && activeFilters.length > 0) {
-              performFilter([])
-                .then(all => report(all.length))
-                .catch(() => report());
-            } else {
-              report();
-            }
+          if (!trimmedQuery) return;
+
+          // Track search only if the query changed
+          const isNewQuery = trimmedQuery !== lastTrackedQueryRef.current;
+          lastTrackedQueryRef.current = trimmedQuery;
+          const report = (...unfiltered: [number] | []) => {
+            if (!isNewQuery) return;
+            analytics.searchPerform(
+              trimmedQuery.length,
+              indices.length,
+              totalCount,
+              activeFilters.length > 0,
+              ...unfiltered
+            );
+          };
+          // A filtered search that found nothing is either "filtered out" or
+          // "not in your list", and they need opposite fixes. The same query
+          // with no filters tells them apart, for the event and for the offer
+          // on the empty list. Asked only then, after the list has already
+          // updated, so it costs the reader nothing.
+          if (indices.length === 0 && activeFilters.length > 0) {
+            const answer = (matches: number | null) => {
+              if (abortController.signal.aborted) return;
+              setWholeFile({ key: `${fileHash}#${requestKey}`, matches });
+            };
+            performFilter([])
+              .then(all => {
+                report(all.length);
+                answer(all.length);
+              })
+              .catch(() => {
+                report();
+                answer(null);
+              });
+          } else {
+            report();
           }
         }
       })
@@ -326,65 +409,8 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
     filtersArray,
   ]);
 
-  // Calculate filter counts from IndexedDB
-  const [filterCounts, setFilterCounts] = useState<Record<BadgeKey, number>>(
-    {} as Record<BadgeKey, number>
-  );
-
-  // Which file the status belongs to: a status read for the previous file is `loading` for
-  // this one, in the very render the hash changes — no effect has to run first.
-  const [counts, setCounts] = useState<{ hash: string | null; status: CountsStatus }>({
-    hash: null,
-    status: 'loading',
-  });
-  const [countsAttempt, setCountsAttempt] = useState(0);
-  const countsInFlightRef = useRef(false);
-
-  useEffect(() => {
-    if (!fileHash) return;
-    let cancelled = false;
-    countsInFlightRef.current = true;
-    setCounts({ hash: fileHash, status: 'loading' });
-
-    // One silent retry: a single failed IndexedDB read is common enough on a cold open
-    // that it should not reach the reader as an error.
-    const read = () => indexedDBService.getBadgeStats(fileHash);
-    read()
-      .catch(() => read())
-      .then(
-        stats => {
-          if (cancelled) return;
-          setFilterCounts(stats);
-          setCounts({ hash: fileHash, status: 'ready' });
-        },
-        error => {
-          console.error(error);
-          // filterCounts keeps whatever it held: useFilterSteps reads it.
-          if (!cancelled) setCounts({ hash: fileHash, status: 'error' });
-        }
-      )
-      .finally(() => {
-        if (!cancelled) countsInFlightRef.current = false;
-      });
-
-    return () => {
-      cancelled = true;
-      countsInFlightRef.current = false;
-    };
-  }, [fileHash, countsAttempt]);
-
-  const countsStatus: CountsStatus = counts.hash === fileHash ? counts.status : 'loading';
-
-  const retryCounts = useCallback(() => {
-    // A double tap on the retry control must not start a second read.
-    if (countsInFlightRef.current) return;
-    countsInFlightRef.current = true;
-    setCountsAttempt(n => n + 1);
-  }, []);
-
-  // Per-option counts against the live selection, alongside the all-time counts
-  // above. Both are returned: filterCounts still feeds the stat cards, which are
-  // not part of a selection.
+  // Per-option counts against the live selection. The all-time counts, which are not
+  // part of a selection, come from `useBadgeCounts`.
   //
   // `null` is the "no count" state and is not the same as `{}` — an empty map
   // reads downstream as "every badge yields zero", which is a legitimate value
@@ -425,25 +451,11 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
       cancelled = true;
     };
     // `filtersArray` and not `filtersKey`: the body reads the array, and the
-    // two change together — it is memoized on the store's `filters` Set, which
-    // Zustand replaces only when the selection actually changes. Listing both
+    // two change together — it is memoized on the `filters` Set, which the
+    // caller replaces only when the selection actually changes. Listing both
     // was copied from the effect above, where the same pair is equally
     // redundant; that one is left alone as pre-existing.
   }, [fileHash, totalCount, filtersArray, isWorkerReady, isFallbackReady, workerCandidateCounts]);
-
-  const clearFilters = useCallback(() => {
-    // Cancel any pending filter requests
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-      abortControllerRef.current = null;
-    }
-
-    setQuery('');
-    setStoreFilters(new Set());
-    setFilteredIndices(null);
-    setIsFiltering(false);
-    isFilteringRef.current = false;
-  }, [setStoreFilters]);
 
   // Cleanup effect to properly unmount
   useEffect(() => {
@@ -480,25 +492,30 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
     engineRetryLockRef.current = false;
   }, [listStatus]);
 
+  const wholeFile = readWholeFile({
+    stored: wholeFileStored,
+    key: `${fileHash}#${currentKey}`,
+    typing: query !== debouncedQuery,
+    emptyFilteredSearch:
+      filteredIndices?.length === 0 &&
+      filtersArray.length > 0 &&
+      query.trim() !== '' &&
+      debouncedQuery.trim() !== '',
+  });
+
   return {
     query,
     setQuery,
-    filteredIndices,
-    filters,
-    setFilters: setStoreFilters,
-    filterCounts,
+    ...readAnswer(!applied && fileHash !== null, currentKey, filteredIndices, result),
     candidateCounts,
     candidateCountsFor,
-    resultKey: result?.key ?? null,
-    resultFailed: result?.failed ?? false,
     isFiltering,
     processingTime,
-    clearFilters,
     totalCount,
     hasLoadedData: totalCount > 0,
-    countsStatus,
-    retryCounts,
     listStatus,
     retryEngines,
+    wholeFileMatches: wholeFile.matches,
+    wholeFilePending: wholeFile.pending,
   };
 }

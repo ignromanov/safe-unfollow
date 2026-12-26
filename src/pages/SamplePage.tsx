@@ -28,7 +28,7 @@ export function Component() {
   // Loading state: the same picture /results draws before its data, so the page does not
   // change shape when the sample arrives.
   if (sampleState === 'loading' || sampleState === 'idle') {
-    return <ResultsSkeleton />;
+    return <ResultsSkeleton isSample />;
   }
 
   // Error state

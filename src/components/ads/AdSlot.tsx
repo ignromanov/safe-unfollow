@@ -29,7 +29,7 @@ import { cn } from '@/lib/utils';
 export type AdSlotFormat = 'display' | 'multiplex';
 
 export interface AdSlotProps {
-  /** Analytics/debug name for this placement (e.g. "home", "results"). */
+  /** Analytics/debug name for this placement (e.g. "home", "upload"). */
   name: string;
   /** AdSense ad unit slot ID (from env). When empty, the slot renders nothing. */
   slot: string | undefined;
@@ -203,7 +203,7 @@ export function AdSlot({
           aria-labelledby on it would be silently inert. `group` opts it into
           naming without making it a landmark: `region`/`complementary` would
           also work, but as landmarks they'd enter the page's navigation
-          structure, putting three ad units alongside the real sections for
+          structure, putting ad units alongside the real sections for
           screen-reader users. */}
       <div
         ref={containerRef}

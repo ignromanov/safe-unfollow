@@ -37,8 +37,8 @@ export interface FilterStep {
   /** On `enable` only, and only when the pre-click counts were for the pre-click selection. */
   predictedCount?: number;
   /**
-   * Badges the same click switched OFF, as a combination. A StatCard click on an
-   * inactive card replaces the whole selection, so the badges it drops are
+   * Badges the same click switched OFF, as a combination. Choosing a list
+   * replaces the whole selection, so the badges it drops are
    * disabled by an action that is not a toggle of theirs. Without this field
    * that disable is invisible. Absent when the click removed nothing.
    */
@@ -189,18 +189,20 @@ export function resetFilterSession(): void {
 export function recordArrival(
   arrived: readonly BadgeKey[],
   source: string | null,
-  via: Extract<FilterStepSource, 'url' | 'persisted' | 'none'>
+  via: Extract<FilterStepSource, 'url' | 'persisted' | 'default' | 'none'>
 ): void {
-  state.arrivedWith = arrived.length;
+  // A list we opened is not a filter the reader arrived with.
+  const own = via === 'default' ? 0 : arrived.length;
+  state.arrivedWith = own;
   state.arrivedFrom = source;
-  state.maxActive = Math.max(state.maxActive, arrived.length);
+  state.maxActive = Math.max(state.maxActive, own);
   beginStep({
     badge: '',
     action: 'arrival',
     source: via,
     combination: combinationOf(arrived),
   });
-  if (arrived.length > 0 || source !== null) touch();
+  if (own > 0 || source !== null) touch();
 }
 
 /**
@@ -208,7 +210,7 @@ export function recordArrival(
  * against the selection before it, which is the only one the reader saw counts
  * for when they clicked.
  *
- * `replaced` names the badges the same click dropped (a StatCard switch). They
+ * `replaced` names the badges the same click dropped (a choice of a list). They
  * travel on the step as `replaced`, and the step carries no prediction: the
  * pre-click candidate count is for the old selection plus `badge`, not for the
  * list the switch produces, so comparing them would fire a false mismatch.
@@ -247,9 +249,13 @@ export function recordToggle(
 /**
  * A step only. The summary predates this event and is read across the deploy,
  * so what it counts does not change: clear-all was never a toggle there.
+ *
+ * The page opens on a list of our choosing, so a clear-all is always the reader's own act, and
+ * can be their first: it makes the session worth a row and releases step 0.
  */
-export function recordClearAll(): void {
-  beginStep({ badge: '', action: 'clear_all', source: 'none', combination: '' });
+export function recordClearAll(source: 'list' | 'search_empty'): void {
+  touch();
+  beginStep({ badge: '', action: 'clear_all', source, combination: '' });
 }
 
 /**

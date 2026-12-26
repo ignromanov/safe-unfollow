@@ -1,11 +1,6 @@
 {
   "header": {
-    "title": "Результаты анализа",
-    "fileInfo": "{{filename}} • {{count, number}} всего",
-    "showing": "Показано {{filtered}} из {{total}} аккаунтов",
-    "showingOne": "Показано {{filtered}} из {{total}} — {{filterName}}",
-    "showingMany": "Показано {{filtered}} из {{total}} — фильтров: {{count}}",
-    "showingAll": "Показано {{total}} аккаунтов"
+    "fileInfo": "{{filename}} • {{count, number}} всего"
   },
   "loading": {
     "status": "Загружаем результаты"
@@ -26,17 +21,12 @@
   },
   "sort": {
     "asc": "Сортировка А›Я",
-    "desc": "Сортировка Я›А"
-  },
-  "stats": {
-    "followers": "Подписчики",
-    "following": "Подписки",
-    "unfollowed": "Бывшие подписки",
-    "notFollowing": "Не подписаны"
+    "desc": "Сортировка Я›А",
+    "azLabel": "От А до Я",
+    "zaLabel": "От Я до А"
   },
   "filters": {
     "title": "Фильтр результатов",
-    "reset": "Сбросить",
     "emptyCategories": "Пустые категории ({{count, number}})",
     "addFilter": "Добавить фильтр «{{label}}» ({{count, number}} аккаунтов)",
     "removeFilter": "Убрать фильтр «{{label}}» ({{count, number}} аккаунтов)",
@@ -47,9 +37,6 @@
       "flags": "Метки и история"
     },
     "groupHint": "В разделе можно выбрать несколько",
-    "openSheet": "Фильтр аккаунтов",
-    "openSheetWithCount": "Фильтр аккаунтов (включено: {{count}})",
-    "applied": "Применённые фильтры",
     "removeOne": "Убрать фильтр «{{label}}»",
     "unavailable": "«{{label}}» — нет аккаунтов при текущем выборе",
     "addFilterPlain": "Добавить фильтр «{{label}}»",
@@ -68,6 +55,69 @@
       "restricted": "Доступ ограничен тобой",
       "close": "В твоих «Близких друзьях»",
       "dismissed": "Рекомендации, скрытые тобой"
+    }
+  },
+  "lists": {
+    "railLabel": "Твои списки",
+    "choose": "Выбери список",
+    "allLists": "Все списки",
+    "all": "Все аккаунты в файле",
+    "groups": {
+      "main": "Основные списки",
+      "accounts": "Все аккаунты"
+    },
+    "combine": "Совместить фильтры",
+    "approx_one": "примерно {{count, number}}",
+    "approx_few": "примерно {{count, number}}",
+    "approx_many": "примерно {{count, number}}",
+    "approx_other": "примерно {{count, number}}",
+    "accounts_one": "{{count, number}} аккаунт",
+    "accounts_few": "{{count, number}} аккаунта",
+    "accounts_many": "{{count, number}} аккаунтов",
+    "accounts_other": "{{count, number}} аккаунта",
+    "matches": "{{matches, number}} из {{total, number}}",
+    "filters_one": "{{count, number}} фильтр",
+    "filters_few": "{{count, number}} фильтра",
+    "filters_many": "{{count, number}} фильтров",
+    "filters_other": "{{count, number}} фильтра",
+    "countsFailed": "Не удалось загрузить счётчики.",
+    "retry": "Повторить",
+    "names": {
+      "pending": "Заявки без ответа"
+    },
+    "headline": {
+      "notFollowingBack_one": "Не подписаны в ответ: {{count, number}}",
+      "notFollowingBack_few": "Не подписаны в ответ: {{count, number}}",
+      "notFollowingBack_many": "Не подписаны в ответ: {{count, number}}",
+      "notFollowingBack_other": "Не подписаны в ответ: {{count, number}}",
+      "unfollowed_one": "Твои недавние отписки: {{count, number}}",
+      "unfollowed_few": "Твои недавние отписки: {{count, number}}",
+      "unfollowed_many": "Твои недавние отписки: {{count, number}}",
+      "unfollowed_other": "Твои недавние отписки: {{count, number}}",
+      "notFollowedBack_one": "Без твоей подписки: {{count, number}}",
+      "notFollowedBack_few": "Без твоей подписки: {{count, number}}",
+      "notFollowedBack_many": "Без твоей подписки: {{count, number}}",
+      "notFollowedBack_other": "Без твоей подписки: {{count, number}}",
+      "mutuals_one": "Взаимные подписки: {{count, number}}",
+      "mutuals_few": "Взаимные подписки: {{count, number}}",
+      "mutuals_many": "Взаимные подписки: {{count, number}}",
+      "mutuals_other": "Взаимные подписки: {{count, number}}",
+      "pending_one": "Пока не ответили: {{count, number}}",
+      "pending_few": "Пока не ответили: {{count, number}}",
+      "pending_many": "Пока не ответили: {{count, number}}",
+      "pending_other": "Пока не ответили: {{count, number}}",
+      "followers_one": "У тебя {{count, number}} подписчик",
+      "followers_few": "У тебя {{count, number}} подписчика",
+      "followers_many": "У тебя {{count, number}} подписчиков",
+      "followers_other": "У тебя {{count, number}} подписчика",
+      "following_one": "У тебя {{count, number}} подписка",
+      "following_few": "У тебя {{count, number}} подписки",
+      "following_many": "У тебя {{count, number}} подписок",
+      "following_other": "У тебя {{count, number}} подписки",
+      "all_one": "{{count, number}} аккаунт в файле",
+      "all_few": "{{count, number}} аккаунта в файле",
+      "all_many": "{{count, number}} аккаунтов в файле",
+      "all_other": "{{count, number}} аккаунта в файле"
     }
   },
   "badges": {
@@ -91,20 +141,30 @@
     "truncated": {
       "followers": {
         "title": "Список подписчиков выглядит неполным.",
-        "body": "Он начинается намного позже списка подписок — так бывает, когда выгрузку запрашивают за ограниченный период. Если ты выбирал период, запроси данные у Instagram заново, установив диапазон дат «За всё время». Отмеченные ниже счётчики затронуты: одни завышены, другие занижены.",
-        "chipHint": "Посчитано по списку подписчиков, который выглядит неполным."
+        "body": "Он начинается намного позже списка подписок — так бывает, когда выгрузку запрашивают за ограниченный период. Если ты выбирал период, запроси данные у Instagram заново, установив диапазон дат «За всё время».",
+        "chipHint": "Посчитано по списку подписчиков, который выглядит неполным.",
+        "short": "Счётчики со знаком ≈ могут быть неточными. Кто-то из списка «Не подписаны в ответ» может быть на тебя подписан."
       },
       "following": {
         "title": "Список подписок выглядит неполным.",
-        "body": "Он начинается намного позже списка подписчиков — так бывает, когда выгрузку запрашивают за ограниченный период. Если ты выбирал период, запроси данные у Instagram заново, установив диапазон дат «За всё время». Отмеченные ниже счётчики затронуты: одни завышены, другие занижены.",
-        "chipHint": "Посчитано по списку подписок, который выглядит неполным."
-      }
+        "body": "Он начинается намного позже списка подписчиков — так бывает, когда выгрузку запрашивают за ограниченный период. Если ты выбирал период, запроси данные у Instagram заново, установив диапазон дат «За всё время».",
+        "chipHint": "Посчитано по списку подписок, который выглядит неполным.",
+        "short": "Счётчики со знаком ≈ могут быть завышены или занижены."
+      },
+      "cleanupShort": "Кто-то из этого списка может быть на тебя подписан. Проверь, прежде чем отписываться.",
+      "cleanupShortFollowing": "В этой очереди могут быть не все аккаунты.",
+      "more": "Почему так и как исправить"
     }
   },
   "empty": {
     "noUsers": "Пользователи не найдены",
     "resetFilters": "Сбросить фильтры",
-    "filteredTitle": "Нет аккаунтов с фильтром «{{filterName}}»"
+    "filteredTitle": "Нет аккаунтов с фильтром «{{filterName}}»",
+    "searchTitle": "В списке «{{list}}» ничего не найдено",
+    "showAllMatches_one": "Показать {{count, number}} совпадение во всём файле",
+    "showAllMatches_few": "Показать {{count, number}} совпадения во всём файле",
+    "showAllMatches_many": "Показать {{count, number}} совпадений во всём файле",
+    "showAllMatches_other": "Показать {{count, number}} совпадения во всём файле"
   },
   "list": {
     "header": "Аккаунты ({{count, number}})",
@@ -249,7 +309,6 @@
     },
     "dialog": {
       "title": "Выбери формат",
-      "rowCount": "Будет экспортировано аккаунтов: {{count}}",
       "csv": "Таблица (CSV)",
       "json": "JSON",
       "csvHint": "Открывается в Excel, Google Таблицах и Numbers",
@@ -272,7 +331,12 @@
       "download": "Скачать",
       "downloadSample": "Скачать первые {{rows}} бесплатно",
       "upgrade": "Получить полный экспорт с Pro",
-      "savedSampleBody": "{{filename}} — первые {{rows}} аккаунтов из {{total}}."
+      "savedSampleBody": "{{filename}} — первые {{rows}} аккаунтов из {{total}}.",
+      "scope_one": "{{list}}, {{count, number}} аккаунт",
+      "scope_few": "{{list}}, {{count, number}} аккаунта",
+      "scope_many": "{{list}}, {{count, number}} аккаунтов",
+      "scope_other": "{{list}}, {{count, number}} аккаунта",
+      "everyone": "Экспортировать все аккаунты из файла"
     },
     "report": {
       "title": "Отчёт SafeUnfollow",
@@ -400,10 +464,6 @@
       "hint": "Отмеченные аккаунты скрыты из списка. Выбери отметку, чтобы их показать."
     },
     "invite": {
-      "lead": "Просмотри по одному аккаунты, которые не подписаны на тебя в ответ, в рекомендуемом дневном темпе.",
-      "progress": "Проверено {{processed}} из {{total}}",
-      "open": "Открыть очередь",
-      "continue": "Продолжить очередь",
       "askLabel": "Спрашивать, что я сделал, после открытия профиля из списка",
       "askOffUntil": "Выключено до завтра"
     },
@@ -411,6 +471,10 @@
       "intro": "По одному аккаунту, сначала самые старые подписки. Открой профиль в Instagram, сделай там что нужно и отметь здесь, что сделал.",
       "back": "Назад к результатам",
       "empty": "Все, на кого ты подписан, подписаны на тебя: проверять некого."
+    },
+    "start": {
+      "open": "Начать чистку",
+      "continue": "Продолжить чистку"
     }
   }
 }

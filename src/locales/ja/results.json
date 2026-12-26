@@ -1,11 +1,6 @@
 {
   "header": {
-    "title": "分析結果",
-    "fileInfo": "{{filename}} • {{count, number}}件",
-    "showing": "{{total}}件中{{filtered}}件を表示",
-    "showingOne": "{{total}}件中{{filtered}}件を表示：{{filterName}}",
-    "showingMany": "{{total}}件中{{filtered}}件を表示：フィルタ{{count}}件",
-    "showingAll": "{{total}}件を表示"
+    "fileInfo": "{{filename}} • {{count, number}}件"
   },
   "loading": {
     "status": "結果を読み込んでいます"
@@ -26,17 +21,12 @@
   },
   "sort": {
     "asc": "A›Z順",
-    "desc": "Z›A順"
-  },
-  "stats": {
-    "followers": "フォロワー",
-    "following": "フォロー中",
-    "unfollowed": "自分がフォロー解除",
-    "notFollowing": "フォローバックなし"
+    "desc": "Z›A順",
+    "azLabel": "A〜Z順",
+    "zaLabel": "Z〜A順"
   },
   "filters": {
     "title": "結果をフィルタ",
-    "reset": "リセット",
     "emptyCategories": "空のカテゴリ（{{count, number}}件）",
     "addFilter": "{{label}}フィルタを追加（{{count, number}}件）",
     "removeFilter": "{{label}}フィルタを削除（{{count, number}}件）",
@@ -47,9 +37,6 @@
       "flags": "フラグと履歴"
     },
     "groupHint": "各セクション内で自由に選択できます",
-    "openSheet": "アカウントを絞り込む",
-    "openSheetWithCount": "アカウントを絞り込む（{{count}}件適用中）",
-    "applied": "適用中のフィルタ",
     "removeOne": "「{{label}}」フィルタを削除",
     "unavailable": "{{label}}。現在の選択では該当するアカウントがありません",
     "addFilterPlain": "{{label}}フィルタを追加",
@@ -68,6 +55,36 @@
       "restricted": "あなたが制限したアカウント",
       "close": "親しい友達リストの相手",
       "dismissed": "非表示にしたおすすめ"
+    }
+  },
+  "lists": {
+    "railLabel": "リスト",
+    "choose": "リストを選択",
+    "allLists": "すべてのリスト",
+    "all": "このファイルの全アカウント",
+    "groups": {
+      "main": "主なリスト",
+      "accounts": "すべてのアカウント"
+    },
+    "combine": "フィルタを組み合わせる",
+    "approx_other": "約{{count, number}}",
+    "accounts_other": "{{count, number}}件のアカウント",
+    "matches": "{{total, number}}件中{{matches, number}}件",
+    "filters_other": "フィルタ{{count, number}}件",
+    "countsFailed": "件数を読み込めませんでした。",
+    "retry": "もう一度お試しください",
+    "names": {
+      "pending": "リクエスト中"
+    },
+    "headline": {
+      "notFollowingBack_other": "フォローバックなし {{count, number}}人",
+      "unfollowed_other": "最近{{count, number}}人をフォロー解除",
+      "notFollowedBack_other": "自分が未フォロー {{count, number}}人",
+      "mutuals_other": "{{count, number}}人と相互フォロー",
+      "pending_other": "{{count, number}}人からまだ返答なし",
+      "followers_other": "フォロワーは{{count, number}}人",
+      "following_other": "{{count, number}}人をフォロー中",
+      "all_other": "このファイルに{{count, number}}件"
     }
   },
   "badges": {
@@ -91,20 +108,27 @@
     "truncated": {
       "followers": {
         "title": "フォロワーのリストが不完全に見えます。",
-        "body": "フォロー中のリストよりもかなり後から始まっています。これは、期間を限定してエクスポートを申請したときに起こります。期間を選んだ場合は、日付範囲を「全期間」に設定して、Instagram にもう一度データを申請してください。下で印の付いた件数が影響を受けています。多すぎるものと少なすぎるものがあります。",
-        "chipHint": "不完全に見えるフォロワーのリストから集計しています。"
+        "body": "フォロー中のリストよりもかなり後から始まっています。これは、期間を限定してエクスポートを申請したときに起こります。期間を選んだ場合は、日付範囲を「全期間」に設定して、Instagram にもう一度データを申請してください。",
+        "chipHint": "不完全に見えるフォロワーのリストから集計しています。",
+        "short": "≈の付いた件数は正確でない可能性があります。「フォローバックなし」の中に、実際はあなたをフォローしている人がいるかもしれません。"
       },
       "following": {
         "title": "フォロー中のリストが不完全に見えます。",
-        "body": "フォロワーのリストよりもかなり後から始まっています。これは、期間を限定してエクスポートを申請したときに起こります。期間を選んだ場合は、日付範囲を「全期間」に設定して、Instagram にもう一度データを申請してください。下で印の付いた件数が影響を受けています。多すぎるものと少なすぎるものがあります。",
-        "chipHint": "不完全に見えるフォロー中のリストから集計しています。"
-      }
+        "body": "フォロワーのリストよりもかなり後から始まっています。これは、期間を限定してエクスポートを申請したときに起こります。期間を選んだ場合は、日付範囲を「全期間」に設定して、Instagram にもう一度データを申請してください。",
+        "chipHint": "不完全に見えるフォロー中のリストから集計しています。",
+        "short": "≈の付いた件数は、多すぎるか少なすぎる可能性があります。"
+      },
+      "cleanupShort": "この中に、実際はあなたをフォローしている人がいるかもしれません。解除する前に確認してください。",
+      "cleanupShortFollowing": "このキューに含まれていないアカウントがあるかもしれません。",
+      "more": "原因と直し方"
     }
   },
   "empty": {
     "noUsers": "ユーザーが見つかりません",
     "resetFilters": "フィルタをリセット",
-    "filteredTitle": "「{{filterName}}」に該当するアカウントはありません"
+    "filteredTitle": "「{{filterName}}」に該当するアカウントはありません",
+    "searchTitle": "「{{list}}」に一致する結果はありません",
+    "showAllMatches_other": "ファイル全体の{{count, number}}件を表示"
   },
   "list": {
     "header": "アカウント ({{count, number}})",
@@ -249,7 +273,6 @@
     },
     "dialog": {
       "title": "形式を選択",
-      "rowCount": "{{count}}件のアカウントをエクスポートします",
       "csv": "表計算（CSV）",
       "json": "JSON",
       "csvHint": "Excel・Google スプレッドシート・Numbers で開けます",
@@ -272,7 +295,9 @@
       "download": "ダウンロード",
       "downloadSample": "最初の{{rows}}件を無料でダウンロード",
       "upgrade": "Proで完全版のエクスポートを入手",
-      "savedSampleBody": "{{filename}} — {{total}}件のうち最初の{{rows}}件。"
+      "savedSampleBody": "{{filename}} — {{total}}件のうち最初の{{rows}}件。",
+      "scope_other": "{{list}}・{{count, number}}件",
+      "everyone": "このファイルの全アカウントをエクスポート"
     },
     "report": {
       "title": "SafeUnfollow レポート",
@@ -400,10 +425,6 @@
       "hint": "記録済みのアカウントはリストに表示されません。記録を選ぶと表示されます。"
     },
     "invite": {
-      "lead": "フォローバックしていないアカウントを、推奨の1日のペースで1件ずつ確認します。",
-      "progress": "{{total}} 件中 {{processed}} 件確認済み",
-      "open": "キューを開く",
-      "continue": "キューを続ける",
       "askLabel": "リストからプロフィールを開いた後、何をしたか聞く",
       "askOffUntil": "明日までオフ"
     },
@@ -411,6 +432,10 @@
       "intro": "1件ずつ、古いフォローから順に表示します。Instagram でプロフィールを開いて操作し、ここで何をしたか記録してください。",
       "back": "結果に戻る",
       "empty": "フォローしている全員がフォローバックしています。確認するアカウントはありません。"
+    },
+    "start": {
+      "open": "整理を始める",
+      "continue": "整理を続ける"
     }
   }
 }

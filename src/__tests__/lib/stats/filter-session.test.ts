@@ -17,7 +17,63 @@ import {
 import type { BadgeKey } from '@/core/types';
 
 describe('filter session accumulator', () => {
-  beforeEach(() => resetFilterSession());
+  beforeEach(() => {
+    resetFilterSession();
+    // Steps survive a reset by design.
+    drainFilterSteps();
+  });
+
+  it('records the default arrival without counting it as an arrival filter', () => {
+    recordArrival(['notFollowingBack'], null, 'default');
+    resolvePendingStep(150, false);
+    expect(drainFilterSteps()).toEqual([]); // untouched visit: nothing is sent
+    expect(buildFilterSummary()).toBeNull();
+
+    recordToggle(
+      'unfollowed',
+      'enable',
+      new Set<BadgeKey>(['unfollowed']),
+      'list',
+      new Set<BadgeKey>(['notFollowingBack'])
+    );
+
+    const [arrival] = drainFilterSteps();
+    expect(arrival).toMatchObject({ step: 0, source: 'default', combination: 'notFollowingBack' });
+    expect(buildFilterSummary()?.arrivedWith).toBe(0);
+    expect(buildFilterSummary()?.maxActive).toBe(1);
+  });
+
+  it('counts a ?from= source on a default arrival as worth a row', () => {
+    recordArrival(['notFollowingBack'], 'pending-requests', 'default');
+
+    expect(buildFilterSummary()).toMatchObject({ arrivedWith: 0, maxActive: 0 });
+  });
+
+  it('names the control that led to everyone', () => {
+    recordClearAll('list');
+
+    expect(resolvePendingStep(1180, false)).toMatchObject({
+      action: 'clear_all',
+      source: 'list',
+      combination: '',
+    });
+  });
+
+  it.each(['list', 'search_empty'] as const)(
+    'sends the default arrival and a first press of %s',
+    source => {
+      recordArrival(['notFollowingBack'], null, 'default');
+      resolvePendingStep(150, false);
+
+      recordClearAll(source);
+      resolvePendingStep(1180, false);
+
+      expect(drainFilterSteps().map(step => [step.action, step.source])).toEqual([
+        ['arrival', 'default'],
+        ['clear_all', source],
+      ]);
+    }
+  );
 
   it('should return null when the reader never filtered', () => {
     expect(buildFilterSummary()).toBeNull();
@@ -65,7 +121,7 @@ describe('filter session accumulator', () => {
   });
 
   it('should mix the sources', () => {
-    recordToggle('unfollowed', 'enable', new Set<BadgeKey>(['unfollowed']), 'stat_card');
+    recordToggle('unfollowed', 'enable', new Set<BadgeKey>(['unfollowed']), 'list');
     recordToggle('pending', 'enable', new Set<BadgeKey>(['pending', 'unfollowed']), 'chip');
     recordToggle(
       'mutuals',
@@ -74,7 +130,7 @@ describe('filter session accumulator', () => {
       'chip'
     );
 
-    expect(buildFilterSummary()?.sourceMix).toEqual({ chip: 2, stat_card: 1 });
+    expect(buildFilterSummary()?.sourceMix).toEqual({ chip: 2, list: 1 });
   });
 
   it('should report an empty result only when one was reached', () => {
@@ -97,7 +153,7 @@ describe('filter session accumulator', () => {
     recordToggle('unfollowed', 'enable', new Set<BadgeKey>(['unfollowed']), 'chip');
     const summary = buildFilterSummary();
 
-    recordToggle('pending', 'enable', new Set<BadgeKey>(['pending', 'unfollowed']), 'stat_card');
+    recordToggle('pending', 'enable', new Set<BadgeKey>(['pending', 'unfollowed']), 'list');
 
     // The emitter JSON.stringifies synchronously today, so a live reference is
     // harmless today. The hazard is a consumer that RETAINS the object — a spy
@@ -267,17 +323,17 @@ describe('filter steps', () => {
     expect(step?.result).toBeUndefined();
   });
 
-  it('records clear-all with no badge and no source, and leaves the summary alone', () => {
+  it('records clear-all with no badge, and counts it as no toggle', () => {
     recordArrival(['pending'], null, 'persisted');
     const before = buildFilterSummary();
-    recordClearAll();
+    recordClearAll('list');
     resolvePendingStep(21, false);
 
     const steps = drainFilterSteps();
     expect(steps.at(-1)).toMatchObject({
       action: 'clear_all',
       badge: '',
-      source: 'none',
+      source: 'list',
       combination: '',
     });
     expect(buildFilterSummary()?.toggleCount).toBe(before?.toggleCount);
@@ -318,7 +374,7 @@ describe('filter steps', () => {
         'notFollowingBack',
         'enable',
         new Set<BadgeKey>(['notFollowingBack']),
-        'stat_card',
+        'list',
         new Set<BadgeKey>(['unfollowed'])
       );
       abandonPendingStep();

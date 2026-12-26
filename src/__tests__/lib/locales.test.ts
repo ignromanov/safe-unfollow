@@ -3,6 +3,7 @@ import * as path from 'path';
 import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '@/config/languages';
 import { INTENT_PATHS } from '@/config/intent-pages';
 import { LEGAL_PATHS } from '@/config/legal-pages';
+import { foldPlurals, pluralBase } from '@tests/utils/plural-keys';
 
 const LOCALES_DIR = path.resolve(__dirname, '../../locales');
 
@@ -139,7 +140,7 @@ describe('i18n Localization System', () => {
         // (src/config/intent-pages.ts) — the pages they describe are registered on the root
         // route object alone and never render in any other locale. Derived from INTENT_PATHS
         // rather than named here by hand, so a fourth intent page does not reopen this hole.
-        const referenceKeys = extractKeys(referenceData)
+        const referenceKeys = foldPlurals(extractKeys(referenceData))
           .filter(key => namespace !== 'meta' || !isEnglishOnlyMetaKey(key))
           .sort();
 
@@ -152,7 +153,7 @@ describe('i18n Localization System', () => {
 
             expect(data).not.toBeNull();
 
-            const langKeys = extractKeys(data!).sort();
+            const langKeys = foldPlurals(extractKeys(data!)).sort();
             const missingKeys = referenceKeys.filter(key => !langKeys.includes(key));
 
             if (missingKeys.length > 0) {
@@ -170,7 +171,7 @@ describe('i18n Localization System', () => {
 
             expect(data).not.toBeNull();
 
-            const langKeys = extractKeys(data!).sort();
+            const langKeys = foldPlurals(extractKeys(data!)).sort();
             const extraKeys = langKeys.filter(key => !referenceKeys.includes(key));
 
             if (extraKeys.length > 0) {
@@ -196,6 +197,49 @@ describe('i18n Localization System', () => {
       expect(isEnglishOnlyMetaKey('routes./privacy.title')).toBe(true);
       expect(isEnglishOnlyMetaKey('routes./terms.title')).toBe(true);
       expect(isEnglishOnlyMetaKey(`routes.${INTENT_PATHS[0]}.title`)).toBe(true);
+    });
+  });
+
+  describe('plural forms', () => {
+    const pluralBasesOf = (keys: ReadonlySet<string>) =>
+      [...keys].map(key => pluralBase(key, keys)).filter((base): base is string => base !== null);
+
+    for (const lang of SUPPORTED_LANGUAGES) {
+      it(`should give every plural string exactly the forms ${lang} has`, () => {
+        const categories = new Intl.PluralRules(lang).resolvedOptions().pluralCategories;
+        const problems: string[] = [];
+
+        for (const namespace of REQUIRED_NAMESPACES) {
+          const data = loadJsonFile(path.join(LOCALES_DIR, lang, `${namespace}.json`));
+          const english = loadJsonFile(path.join(LOCALES_DIR, 'en', `${namespace}.json`));
+          expect(data).not.toBeNull();
+          expect(english).not.toBeNull();
+
+          const keys = new Set(extractKeys(data!));
+          // English decides which strings are plural: a locale that dropped every form of one
+          // has nothing left of its own to be checked against.
+          const englishBases = new Set(pluralBasesOf(new Set(extractKeys(english!))));
+
+          for (const base of new Set([...englishBases, ...pluralBasesOf(keys)])) {
+            if (!englishBases.has(base)) {
+              problems.push(`${namespace}: ${base} is not a plural string in en`);
+            }
+            if (keys.has(base)) problems.push(`${namespace}: flat key ${base}`);
+
+            for (const form of ['zero', 'one', 'two', 'few', 'many', 'other'] as const) {
+              const has = keys.has(`${base}_${form}`);
+              if (has === categories.includes(form)) continue;
+              problems.push(`${namespace}: ${has ? 'unexpected' : 'missing'} ${base}_${form}`);
+            }
+          }
+        }
+
+        expect(problems).toEqual([]);
+      });
+    }
+
+    it('treats a suffix without an _other sibling as an ordinary key', () => {
+      expect(foldPlurals(['step_one', 'item_one', 'item_other'])).toEqual(['step_one', 'item']);
     });
   });
 
@@ -246,10 +290,10 @@ describe('i18n Localization System', () => {
             // Same carve-out as the parity check above: the three intent-page route keys are
             // English-only by design, so counting them as untranslated would keep a
             // fully-translated locale from ever reporting 100%.
-            const refKeys = extractKeys(refData).filter(
+            const refKeys = foldPlurals(extractKeys(refData)).filter(
               key => namespace !== 'meta' || !isEnglishOnlyMetaKey(key)
             );
-            const langKeys = extractKeys(langData);
+            const langKeys = foldPlurals(extractKeys(langData));
 
             totalKeys += refKeys.length;
             translatedKeys += refKeys.filter(key => langKeys.includes(key)).length;
@@ -302,11 +346,14 @@ describe('i18n Localization System', () => {
 
             expect(data).not.toBeNull();
 
-            const referenceKeys = extractKeys(referenceData);
+            const referenceKeys = new Set(extractKeys(referenceData));
+            const langKeys = new Set(extractKeys(data!));
             const typeMismatches: string[] = [];
 
-            for (const key of referenceKeys) {
-              const refValue = getNestedValue(referenceData, key);
+            for (const key of new Set([...referenceKeys, ...langKeys])) {
+              const base = pluralBase(key, langKeys) ?? pluralBase(key, referenceKeys);
+              const refValue = getNestedValue(referenceData, base ? `${base}_other` : key);
+              if (refValue === undefined) continue;
               const langValue = getNestedValue(data!, key);
 
               if (langValue !== undefined) {

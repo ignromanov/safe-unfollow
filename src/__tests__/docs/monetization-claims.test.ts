@@ -383,12 +383,12 @@ const BANNED: BannedEntry[] = [
   },
   {
     pattern: new RegExp(`${NEGATION}${GAP}\\bads\\b`, 'i'),
-    why: 'AdSense units ship on /upload and /results',
+    why: 'AdSense ads serve on /upload and /results',
     qualifiedBy: /\bblocker\b/i,
   },
   {
     pattern: new RegExp(`${NEGATION}${GAP}\\bsponsored\\b${GAP}\\bcontent\\b`, 'i'),
-    why: 'the AdSense units on /upload and /results are sponsored content',
+    why: 'the AdSense ads on /upload and /results are sponsored content',
   },
   {
     pattern: /\bnothing\b[^.\n|]{0,25}\bleaves?\b/i,
@@ -1028,8 +1028,8 @@ describe('a sentence that locates the ads names the upload screen exactly when i
     it(`${doc.name} locates the ads on every screen that carries one of ours`, () => {
       expect(
         offences(doc.text),
-        `${doc.name}: our units are on ${uploadUnitShips ? '/upload and ' : ''}/results ` +
-          '(UploadZone.tsx, AccountListSection.tsx) — a sentence saying where ads are must say so',
+        `${doc.name}: ${uploadUnitShips ? 'our unit is on /upload (UploadZone.tsx); ' : ''}` +
+          'a sentence saying where ads are must agree',
       ).toEqual([]);
     });
   }

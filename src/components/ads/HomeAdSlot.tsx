@@ -3,7 +3,7 @@ import { useEffect, useState, type ComponentType, type ReactElement } from 'reac
 import { isExportFeatureEnabled } from '@/lib/export/unlock';
 
 /**
- * The ad box, the same height as the /upload and /results units. It started at 100px and
+ * The ad box, the same height as the /upload unit. It started at 100px and
  * filled 37% of its requests on its first day (2026-12-03), against 73% for the 280px
  * /upload unit: a 100px box excludes the 300x250 demand. An unfilled unit collapses
  * (styles.css), so the height costs space only when an ad is there to fill it.

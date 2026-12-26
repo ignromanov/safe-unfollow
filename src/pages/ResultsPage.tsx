@@ -73,6 +73,7 @@ export function Component() {
   if (resultsFile) {
     return (
       <AccountListSection
+        key={resultsFile.fileHash}
         fileHash={resultsFile.fileHash!}
         accountCount={resultsFile.accountCount!}
         filename={resultsFile.name}

@@ -1,7 +1,8 @@
 import { CircleAlert, Download, FileJson, FileSpreadsheet, FileText, Loader2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BadgeKey } from '@/core/types';
+import { Button } from '@/components/ui/button';
 import { WrapButton } from '@/components/ui/wrap-button';
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
@@ -23,6 +24,7 @@ import { HTML_REPORT_MAX_ROWS } from '@/lib/export/report-sections';
 import {
   assertNever,
   type ExportFormat,
+  type ExportListState,
   type ExportProgress,
   type ExportRequest,
 } from '@/lib/export/types';
@@ -55,11 +57,46 @@ export interface ExportDialogProps {
   filters: BadgeKey[];
   /** Whether a search narrowed the list. The query text itself never crosses. */
   searchApplied: boolean;
+  /** What the list to be exported is called, said above the formats. */
+  listName: string;
+  /** Until `settled` nothing of this list is counted, handed over or sold. */
+  listState: ExportListState;
+  /** Switches this opening to the whole file; absent when that is already what it holds. */
+  onExportEveryone?: () => void;
   mode: ExportDialogMode;
   /** "Full file — with Pro", carrying the format the reader had chosen. `free` only. */
   onUpgrade: (format: ExportFormat) => void;
   /** The same, pressed on a free sample's receipt (E01): the caller marks it `afterSave`. */
   onUpgradeFromReceipt: () => void;
+}
+
+/** A search over everyone is no list: it is named by its matches, not by the file. */
+function searchTotal({
+  filters,
+  searchApplied,
+  totalCount,
+}: Pick<ExportDialogProps, 'filters' | 'searchApplied' | 'totalCount'>): number | null {
+  return searchApplied && filters.length === 0 ? totalCount : null;
+}
+
+/** The rows to build from. `null` is everyone: for a named list or a search it is a missing answer. */
+function rowsOf({
+  indices,
+  filters,
+  searchApplied,
+}: Pick<ExportDialogProps, 'indices' | 'filters' | 'searchApplied'>): number[] | null {
+  if (indices === null && (filters.length > 0 || searchApplied)) {
+    throw new Error('The list to export has no rows of its own');
+  }
+  return indices;
+}
+
+function passesCeiling({
+  mode,
+  listState,
+  rowCount,
+}: Pick<ExportDialogProps, 'mode' | 'listState' | 'rowCount'>): boolean {
+  return mode === 'pro' && listState === 'settled' && rowCount > HTML_REPORT_MAX_ROWS;
 }
 
 /** Listed in this order, report first: only it carries the way back (`?from=report`). */
@@ -196,19 +233,69 @@ function visibleReceipt<T extends { sample: boolean }>(
   return saved.sample && mode === 'pro' ? null : saved;
 }
 
-function ChoiceHeader({ mode, rowCount }: { mode: ExportDialogMode; rowCount: number }) {
-  const { t, i18n } = useTranslation('results');
+function ChoiceHeader({
+  mode,
+  rowCount,
+  listName,
+  listState,
+  searchedIn,
+  onExportEveryone,
+}: Pick<ExportDialogProps, 'mode' | 'rowCount' | 'listName' | 'listState' | 'onExportEveryone'> & {
+  /** The file's size when a search alone narrowed it, else `null`. */
+  searchedIn: number | null;
+}) {
+  const { t } = useTranslation('results');
+  const scopeRef = useRef<HTMLParagraphElement>(null);
+  const switched = useRef(false);
+  // The pressed button is gone with the switch: the line it rewrote takes the focus.
+  useEffect(() => {
+    if (!switched.current || onExportEveryone) return;
+    switched.current = false;
+    scopeRef.current?.focus();
+  }, [onExportEveryone]);
+  const settled = listState === 'settled';
+  const scopeText = (): string => {
+    if (searchedIn === null) {
+      return settled ? t('export.dialog.scope', { list: listName, count: rowCount }) : listName;
+    }
+    // A search over everyone is named by its matches alone, and they may be still to come.
+    return settled ? t('lists.matches', { matches: rowCount, total: searchedIn }) : '';
+  };
+  // A short view is handed over whole: the scope line already says all of it, so it is the description.
+  const scopeDescribes = settled && mode === 'small';
+  const ScopeLine = scopeDescribes ? DialogDescription : 'p';
   // Only the title clears the close button; the scope bar spans the full width,
   // flush with the format cards below it.
   return (
     <DialogHeader className="text-start gap-4">
       <DialogTitle className="pe-8">{t('export.dialog.title')}</DialogTitle>
-      {mode === 'small' ? (
-        // A short view is handed over whole: no rest to show, so no bar, only the count.
-        <DialogDescription>
-          {t('export.dialog.rowCount', { count: rowCount.toLocaleString(i18n.language) })}
-        </DialogDescription>
-      ) : (
+      <div className="flex flex-col items-start">
+        <ScopeLine
+          ref={scopeRef}
+          tabIndex={-1}
+          className="rounded-sm text-sm font-semibold text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/80"
+        >
+          {scopeText()}
+        </ScopeLine>
+        {settled ? null : (
+          <DialogDescription>
+            {t(listState === 'failed' ? 'list.errorTitle' : 'loading.status')}
+          </DialogDescription>
+        )}
+        {onExportEveryone ? (
+          <Button
+            variant="link"
+            className="h-auto min-h-11 whitespace-normal px-0 text-start sm:h-auto"
+            onClick={() => {
+              switched.current = true;
+              onExportEveryone();
+            }}
+          >
+            {t('export.dialog.everyone')}
+          </Button>
+        ) : null}
+      </div>
+      {scopeDescribes || !settled ? null : (
         // How much the file holds is said before the press, where the choice is made —
         // not in a caption under the Export button (design-system/components/ExportTrigger).
         // The bar is the description, so a screen reader hears it with the title.
@@ -228,10 +315,12 @@ function ChoiceHeader({ mode, rowCount }: { mode: ExportDialogMode; rowCount: nu
 
 function DownloadButton({
   pending,
+  disabled,
   sample,
   onClick,
 }: {
   pending: boolean;
+  disabled: boolean;
   sample: boolean;
   onClick: () => void;
 }) {
@@ -240,7 +329,7 @@ function DownloadButton({
     <WrapButton
       size="lg"
       className={`${EXPORT_ACTION_CLASS} gap-2`}
-      disabled={pending}
+      disabled={disabled}
       aria-busy={pending}
       onClick={onClick}
     >
@@ -269,6 +358,9 @@ export function ExportDialog({
   totalCount,
   filters,
   searchApplied,
+  listName,
+  listState,
+  onExportEveryone,
   mode,
   onUpgrade,
   onUpgradeFromReceipt,
@@ -371,7 +463,7 @@ export function ExportDialog({
       const blob = await buildExport(
         buildRequest(chosen),
         fileHash,
-        indices,
+        rowsOf({ indices, filters, searchApplied }),
         rowCount,
         setProgress
       );
@@ -411,6 +503,7 @@ export function ExportDialog({
   const view = saved !== null ? 'saved' : isPending ? 'building' : isRevoked ? 'revoked' : 'idle';
   const fileRows = sampleLimit ?? rowCount;
 
+  const locked = isPending || listState !== 'settled';
   const choosing = view === 'idle' || view === 'building';
 
   return (
@@ -418,7 +511,16 @@ export function ExportDialog({
       {/* `text-start` everywhere in this flow, overriding DialogHeader's
           `text-center sm:text-start`. Below 640px — 85% of sessions — the base rule
           centred this title while every body under it was left-aligned. */}
-      {view === 'idle' ? <ChoiceHeader mode={mode} rowCount={rowCount} /> : null}
+      {view === 'idle' ? (
+        <ChoiceHeader
+          mode={mode}
+          rowCount={rowCount}
+          listName={listName}
+          listState={listState}
+          searchedIn={searchTotal({ filters, searchApplied, totalCount })}
+          onExportEveryone={onExportEveryone}
+        />
+      ) : null}
 
       {view === 'building' ? <BuildingScreen progress={progress} total={fileRows} /> : null}
 
@@ -436,7 +538,7 @@ export function ExportDialog({
           format={format}
           onChange={setFormat}
           disabled={isPending}
-          showCeiling={mode === 'pro' && rowCount > HTML_REPORT_MAX_ROWS}
+          showCeiling={passesCeiling({ mode, listState, rowCount })}
           rowCount={rowCount}
         />
       ) : null}
@@ -456,11 +558,12 @@ export function ExportDialog({
           <>
             <DownloadButton
               pending={isPending}
+              disabled={locked}
               sample={mode === 'free'}
               onClick={() => void handleExport()}
             />
             {mode === 'free' ? (
-              <UpgradeButton variant="outline" disabled={isPending} onClick={handleUpgrade} />
+              <UpgradeButton variant="outline" disabled={locked} onClick={handleUpgrade} />
             ) : null}
           </>
         ) : null}

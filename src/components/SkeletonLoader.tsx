@@ -1,3 +1,6 @@
+import { cn } from '@/lib/utils';
+import { ROW_GAP, ROW_HAIRLINE, ROW_PADDING, ROW_TILE } from './account-row-geometry';
+import { LIST_CARD } from './results/layout-class';
 import { Skeleton } from './ui/skeleton';
 
 /*
@@ -13,27 +16,19 @@ export function StatValueSkeleton() {
 }
 
 /**
- * One AccountItem row, same box: py-4 + a 52px text column on mobile (84), py-6 + 64 on desktop
- * (112), +20 for the date line — the figures `estimateRowHeight` (account-row-geometry.ts) uses.
+ * One AccountItem row without labels: the same padding and tile, a 22 / 24px name over a 20px
+ * second line — the box `estimateRowHeight` (account-row-geometry.ts) states.
  */
-export function AccountRowSkeleton({ reserveDateLine = false }: { reserveDateLine?: boolean }) {
+export function AccountRowSkeleton({ first = false }: { first?: boolean }) {
   return (
     <div
       data-testid="account-row-skeleton"
-      className="flex items-center px-5 md:px-8 py-4 md:py-6 border-b border-border last:border-0"
+      className={cn('flex items-center', ROW_PADDING, ROW_GAP, !first && ROW_HAIRLINE)}
     >
-      <div className="flex items-center gap-4 md:gap-6 min-w-0 flex-grow">
-        <Skeleton className="w-11 h-11 md:w-16 md:h-16 shrink-0 rounded-2xl" />
-        <div className="min-w-0 flex-grow">
-          {/* the handle: text-base / text-2xl at leading-tight, then mb-1.5 / mb-2 */}
-          <Skeleton className="h-5 md:h-[1.875rem] w-32 md:w-48 mb-1.5 md:mb-2" />
-          {/* the badge row: 22px pills plus pb-1 */}
-          <div className="flex gap-1.5 md:gap-2 pb-1">
-            <Skeleton className="h-[22px] w-16 rounded-lg" />
-            <Skeleton className="h-[22px] w-20 rounded-lg" />
-          </div>
-          {reserveDateLine && <Skeleton className="mt-1 h-4 w-40" />}
-        </div>
+      <Skeleton className={ROW_TILE} />
+      <div className="min-w-0 flex-1">
+        <Skeleton className="h-[22px] w-32 md:h-6 md:w-40" />
+        <Skeleton className="mt-0.5 h-5 w-44" />
       </div>
     </div>
   );
@@ -42,11 +37,6 @@ export function AccountRowSkeleton({ reserveDateLine = false }: { reserveDateLin
 /** FilterChips' count pill: `px-2 py-0.5 text-xs`, a 20px box. */
 export function CountPillSkeleton() {
   return <Skeleton data-testid="count-pill-skeleton" className="h-5 w-8 rounded-lg" />;
-}
-
-/** The `text-sm` "Showing …" state line, a 20px line. */
-export function CountLineSkeleton() {
-  return <Skeleton data-testid="count-line-skeleton" className="h-5 w-48" />;
 }
 
 /**
@@ -73,11 +63,10 @@ export function FilterOptionsSkeleton() {
 
 export function AccountListSkeleton({ count = 5 }: { count?: number }) {
   return (
-    <div className="space-y-3" data-testid="account-list-skeleton">
-      <Skeleton className="h-5 w-32" />
-      <div className="bg-card rounded-4xl border border-border shadow-sm overflow-hidden">
+    <div className={LIST_CARD} data-testid="account-list-skeleton">
+      <div className="flex-grow overflow-hidden">
         {Array.from({ length: count }).map((_, i) => (
-          <AccountRowSkeleton key={i} />
+          <AccountRowSkeleton key={i} first={i === 0} />
         ))}
       </div>
     </div>

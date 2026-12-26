@@ -5,21 +5,17 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode
 import { useTranslation } from 'react-i18next';
 import type { BadgeMap, DateZones } from '@/core/types';
 import { normalizeHandle, type CleanupMarkState } from '@/lib/cleanup/marks-db';
-import { createFollowDateFormatter, reservesDateLine } from '@/lib/follow-dates';
+import { createFollowDateFormatter } from '@/lib/follow-dates';
 import { AccountItem } from './AccountItem';
 import { estimateRowHeight } from './account-row-geometry';
+import { LIST_CARD, LOADING_ROWS } from './results/layout-class';
+import type { ListId } from './results/list-visuals';
 import { SkeletonItem } from './SkeletonItem';
 import { AccountRowSkeleton } from './SkeletonLoader';
+import { Button } from './ui/button';
 import { Skeleton } from './ui/skeleton';
 import type { ListStatus } from '@/hooks/useAccountFiltering';
 import { useDelayedFlag } from '@/hooks/useDelayedFlag';
-
-/** The list card. One class list for every state, so a state change never moves the box. */
-const LIST_CARD =
-  'relative flex-grow bg-card rounded-4xl border border-border shadow-sm overflow-hidden flex flex-col max-h-[65dvh] md:max-h-[90dvh]';
-
-/** Rows drawn while the first answer is pending — about one phone screen of the real list. */
-const LOADING_ROWS = 6;
 
 /**
  * Props for AccountList component
@@ -42,18 +38,19 @@ export interface AccountListProps {
   listStatus: ListStatus;
   /** Re-runs the filter engines; the error panel's one control. */
   onRetry?: () => void;
-  /**
-   * Counts and caveats have been read. Until then the rows stay skeleton whatever the list
-   * status: their date line depends on the caveat read, and rows drawn before it would grow
-   * under the reader when it lands.
-   */
-  initialReady?: boolean;
+  /** The list the rows on screen are of; its own badge and those it implies are not repeated in them. */
+  openList?: ListId | null;
   /** The single applied filter, or undefined when zero or several are applied. */
   activeFilter?: { label: string };
   /** Whether a search query is also narrowing the list. */
   searchActive?: boolean;
   /** Callback to clear all filters */
   onClearFilters?: () => void;
+  /**
+   * A search that found nothing in the open list: what the rest of the file has to offer.
+   * `matches: null` while that is still being counted.
+   */
+  emptySearch?: { listName: string; matches: number | null; onShowAll: () => void };
   /** V7: Callback to track account click with badges for aggregation */
   onAccountClick?: (badges: string[]) => void;
   /** Callback when a user opens an Instagram profile from the list (arms return-triage) */
@@ -64,10 +61,117 @@ export interface AccountListProps {
   onUndoMark?: (username: string) => void;
   /** Normalized usernames just marked into a hidden state, dimmed before they leave the list */
   fadingUsernames?: ReadonlySet<string>;
-  /** List-view controls drawn at the end of the card's header row (cleanup marks, paused questions) */
+  /** The control of the bar above the rows (show marked rows); drawing nothing, it takes the bar away */
   headerActions?: ReactNode;
   /** The file's date zones; null when dates cannot be shown. Read by the row renderer. */
   dateZones: DateZones | null;
+  /** Called once account rows, not their skeletons, are on screen. */
+  onRowsShown?: () => void;
+}
+
+/**
+ * Reports the first render that draws an account: rows load after the list does. The result says
+ * whether the bar has anything to stand on, and stays true from then on: while a fast scroll is
+ * ahead of the data, and while rows asked for from the empty card load.
+ */
+function useRowsShown(
+  shown: boolean,
+  emptyCard: boolean,
+  onRowsShown: (() => void) | undefined
+): boolean {
+  const [everShown, setEverShown] = useState(false);
+  if ((shown || emptyCard) && !everShown) setEverShown(true);
+  useEffect(() => {
+    if (shown) onRowsShown?.();
+  }, [shown, onRowsShown]);
+  return shown || everShown;
+}
+
+/** Above the rows, and only for a control: the page's heading already names and counts the list. */
+function ListBar({ children }: { children: ReactNode }) {
+  return (
+    <div
+      data-slot="list-bar"
+      className="flex min-h-14 items-center justify-end gap-3 border-b border-border bg-muted/50 px-5 py-1.5 empty:hidden md:px-8"
+    >
+      {children}
+    </div>
+  );
+}
+
+/** The card when nothing matches: what emptied the list, and the one way on. */
+function EmptyList({
+  activeFilter,
+  searchActive,
+  onClearFilters,
+  emptySearch,
+  headerActions,
+}: Pick<
+  AccountListProps,
+  'activeFilter' | 'searchActive' | 'onClearFilters' | 'emptySearch' | 'headerActions'
+>) {
+  const { t } = useTranslation('results');
+  // No button until the count is in: the reset button would sit where the offer lands and
+  // does something else.
+  const search = emptySearch && emptySearch.matches !== 0 ? emptySearch : null;
+  const offered = search?.matches ?? null;
+
+  return (
+    <div className={LIST_CARD}>
+      {/* Marked rows can be the whole filter: the toggle that shows them must outlive the empty state. */}
+      <ListBar>{headerActions}</ListBar>
+      {/* No h-full here: the card above is capped, not sized, so its height is
+          auto and a percentage height has nothing to resolve against. It used
+          to resolve against h-[85dvh] and stretch this box to centre the
+          message in a tall panel; the cap left the class inert. */}
+      <div className="flex flex-col items-center justify-center py-24 text-center px-12">
+        <Ghost size={64} className="mb-8 opacity-10" aria-hidden="true" />
+        {/*
+          Names the filter and claims nothing else. There is no sentence here
+          about what the export contains, because no value in scope can carry
+          one: `getBadgeStats` seeds every badge with `count: 0` and writes
+          them unconditionally (`indexeddb-service.ts:194-254`), so 0 means
+          "the file was absent" and "the file was there and you have none"
+          indistinguishably. Same shape as GH#21 one level down, where
+          `itemCount: 0` cannot separate "empty" from "unreadable".
+        */}
+        <p className="text-xl md:text-2xl font-display font-bold text-muted-foreground">
+          {search
+            ? t('empty.searchTitle', { list: search.listName })
+            : activeFilter
+              ? t('empty.filteredTitle', { filterName: activeFilter.label })
+              : t('empty.noUsers')}
+        </p>
+        {search && offered !== null && (
+          <Button
+            variant="outline"
+            // The label runs to two lines on a phone in several languages.
+            className="mt-4 h-auto min-h-11 max-w-full whitespace-normal py-2 text-center sm:h-auto"
+            onClick={search.onShowAll}
+          >
+            {t('empty.showAllMatches', { count: offered })}
+          </Button>
+        )}
+        {!search && onClearFilters && (
+          <button
+            type="button"
+            onClick={onClearFilters}
+            className="mt-4 inline-flex min-h-11 items-center justify-center px-4 text-primary-strong font-semibold text-sm hover:underline cursor-pointer"
+          >
+            {/*
+              The specific label only when it is a true description of the tap.
+              This button clears the search box as well as the filters, so
+              "Remove <filter> filter" is a promise it does not keep whenever a
+              query is active.
+            */}
+            {activeFilter && !searchActive
+              ? t('filters.removeOne', { label: activeFilter.label })
+              : t('empty.resetFilters')}
+          </button>
+        )}
+      </div>
+    </div>
+  );
 }
 
 export const AccountList = memo(function AccountList({
@@ -75,12 +179,13 @@ export const AccountList = memo(function AccountList({
   accountCount,
   accountIndices,
   hasLoadedData,
-  listStatus: rawListStatus,
+  listStatus,
   onRetry,
-  initialReady = true,
+  openList,
   activeFilter,
   searchActive,
   onClearFilters,
+  emptySearch,
   onAccountClick,
   onProfileOpen,
   marksByUsername,
@@ -88,17 +193,16 @@ export const AccountList = memo(function AccountList({
   fadingUsernames,
   headerActions,
   dateZones,
+  onRowsShown,
 }: AccountListProps) {
   const { t, i18n } = useTranslation('results');
   const { t: tCommon } = useTranslation('common');
-  const listStatus: ListStatus = initialReady ? rawListStatus : 'loading';
   // R1: a refilter that answers within 200 ms changes nothing on screen.
   const veil = useDelayedFlag(listStatus === 'refreshing');
   const parentRef = useRef<HTMLDivElement>(null);
 
   // Built once per language and once per render, so the memoised rows see stable props on scroll.
   const formatDate = useMemo(() => createFollowDateFormatter(i18n.language), [i18n.language]);
-  const reserveDateLine = reservesDateLine(dateZones);
 
   // Initialize data source for lazy loading (uses passed fileHash, not store)
   const { getAccount } = useAccountDataSource({
@@ -128,7 +232,7 @@ export const AccountList = memo(function AccountList({
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(min-width: 768px)').matches
   );
-  const rowEstimate = estimateRowHeight({ reserveDateLine, desktop });
+  const rowEstimate = estimateRowHeight({ desktop });
 
   const virtualizer = useVirtualizer({
     count: displayCount,
@@ -137,12 +241,14 @@ export const AccountList = memo(function AccountList({
     overscan: 10,
   });
 
-  // Zones can resolve after the first paint; sizes cached for the old reserve state are stale.
-  useEffect(() => {
-    virtualizer.measure();
-  }, [rowEstimate, virtualizer]);
-
   const virtualItems = virtualizer.getVirtualItems();
+
+  const answered = hasLoadedData && listStatus !== 'loading' && listStatus !== 'error';
+  const rowsShown = useRowsShown(
+    answered && virtualItems.some(item => getAccountByIndex(item.index) !== undefined),
+    answered && displayCount === 0,
+    onRowsShown
+  );
 
   if (!hasLoadedData) {
     return null;
@@ -153,7 +259,7 @@ export const AccountList = memo(function AccountList({
       <div className={LIST_CARD}>
         <div role="feed" aria-busy="true" className="flex-grow overflow-hidden">
           {Array.from({ length: LOADING_ROWS }, (_, i) => (
-            <AccountRowSkeleton key={i} reserveDateLine={reserveDateLine} />
+            <AccountRowSkeleton key={i} first={i === 0} />
           ))}
         </div>
       </div>
@@ -189,69 +295,28 @@ export const AccountList = memo(function AccountList({
 
   if (displayCount === 0) {
     return (
-      <div className={LIST_CARD}>
-        {/* Marked rows can be the whole filter: the toggle that shows them must outlive the empty state. */}
-        {headerActions && (
-          <div className="flex items-center justify-end gap-3 border-b border-border bg-muted/50 px-5 py-3 empty:hidden md:px-8">
-            {headerActions}
-          </div>
-        )}
-        {/* No h-full here: the card above is capped, not sized, so its height is
-            auto and a percentage height has nothing to resolve against. It used
-            to resolve against h-[85dvh] and stretch this box to centre the
-            message in a tall panel; the cap left the class inert. */}
-        <div className="flex flex-col items-center justify-center py-24 text-center px-12">
-          <Ghost size={64} className="mb-8 opacity-10" aria-hidden="true" />
-          {/*
-            Names the filter and claims nothing else. There is no sentence here
-            about what the export contains, because no value in scope can carry
-            one: `getBadgeStats` seeds every badge with `count: 0` and writes
-            them unconditionally (`indexeddb-service.ts:194-254`), so 0 means
-            "the file was absent" and "the file was there and you have none"
-            indistinguishably. Same shape as GH#21 one level down, where
-            `itemCount: 0` cannot separate "empty" from "unreadable".
-          */}
-          <p className="text-xl md:text-2xl font-display font-bold text-muted-foreground">
-            {activeFilter
-              ? t('empty.filteredTitle', { filterName: activeFilter.label })
-              : t('empty.noUsers')}
-          </p>
-          {onClearFilters && (
-            <button
-              type="button"
-              onClick={onClearFilters}
-              className="mt-4 inline-flex min-h-11 items-center justify-center px-4 text-primary-strong font-semibold text-sm hover:underline cursor-pointer"
-            >
-              {/*
-                The specific label only when it is a true description of the tap.
-                This button clears the search box as well as the filters, so
-                "Remove <filter> filter" is a promise it does not keep whenever a
-                query is active.
-              */}
-              {activeFilter && !searchActive
-                ? t('filters.removeOne', { label: activeFilter.label })
-                : t('empty.resetFilters')}
-            </button>
-          )}
-        </div>
-      </div>
+      <EmptyList
+        activeFilter={activeFilter}
+        searchActive={searchActive}
+        onClearFilters={onClearFilters}
+        emptySearch={emptySearch}
+        headerActions={headerActions}
+      />
     );
   }
 
   return (
     <div className={LIST_CARD}>
-      {/* List Header */}
-      <div className="flex min-h-14 items-center justify-between gap-3 border-b border-border bg-muted/50 px-5 py-3 md:px-8">
-        <h3 className="min-w-0 truncate text-xs font-black text-muted-foreground uppercase tracking-widest">
-          {t('list.header', { count: displayCount })}
-        </h3>
-        {headerActions}
-      </div>
+      {/* With the rows, not before them: coming in alone it would push their skeletons down. The key
+          makes the box of the rows a new one too, so what is seen first is already in its place. */}
+      <ListBar>{rowsShown && headerActions}</ListBar>
       {/* Virtual List */}
       <div
+        key={rowsShown ? 'rows' : 'waiting'}
         ref={parentRef}
         className="flex-grow overflow-auto custom-scrollbar overscroll-contain"
         role="feed"
+        aria-label={t('list.header', { count: displayCount })}
         aria-busy={veil}
       >
         <div
@@ -276,7 +341,7 @@ export const AccountList = memo(function AccountList({
             if (!account) {
               return (
                 <div key={virtualItem.key} style={{ ...position, height: `${rowEstimate}px` }}>
-                  <SkeletonItem />
+                  <SkeletonItem first={virtualItem.index === 0} />
                 </div>
               );
             }
@@ -299,6 +364,7 @@ export const AccountList = memo(function AccountList({
                   index={virtualItem.index}
                   accountIndex={accountIndex}
                   totalCount={displayCount}
+                  openList={openList}
                   onAccountClick={onAccountClick}
                   onProfileOpen={onProfileOpen}
                   markState={markState}
@@ -306,7 +372,6 @@ export const AccountList = memo(function AccountList({
                   onUndoMark={onUndoMark}
                   dateZones={dateZones}
                   formatDate={formatDate}
-                  reserveDateLine={reserveDateLine}
                 />
               </div>
             );

@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { RelationshipSkew } from '@/core/types';
 import { useLanguagePrefix } from '@/hooks/useLanguagePrefix';
@@ -5,8 +6,8 @@ import { CaveatAlert } from './CaveatAlert';
 import { PrefixedLink } from './PrefixedLink';
 
 /**
- * Says out loud that four counts on this page are wrong, because one of the two
- * required files arrived short.
+ * Says out loud that the answer may be wrong, because one of the two required
+ * files arrived short: a title and one line, with the reason behind a press.
  *
  * Meta's export dialog offers a date range, and choosing one filters
  * `followers_*.json` by entry timestamp while leaving `following.json` whole.
@@ -30,8 +31,8 @@ import { PrefixedLink } from './PrefixedLink';
  *
  * Self-guarding on the verdict rather than being conditioned by its caller, so
  * that "is there anything to say" and "what to say" stay in one place —
- * `/results` renders it unconditionally and the detector's verdict is the only
- * input.
+ * callers render it unconditionally. `context` only picks the short line:
+ * `/cleanup` has no counts to mark, only a queue to act on.
  *
  * Renders for exactly the two verdicts that name a file, and the guard is
  * written as an allow-list rather than as `!== 'no-skew'`. The union gained
@@ -47,28 +48,51 @@ import { PrefixedLink } from './PrefixedLink';
  * a population nobody has measured yet — so the rate gets measured first. The
  * wording call belongs to lumen-cro, not to this component.
  */
-export function TruncatedFileCaveat({ truncated }: { truncated: RelationshipSkew }) {
+export function TruncatedFileCaveat({
+  truncated,
+  context = 'list',
+}: {
+  truncated: RelationshipSkew;
+  context?: 'list' | 'cleanup';
+}) {
   const { t } = useTranslation('results');
   // The article exists in English only, so only the English interface links to it.
   const isEnglish = useLanguagePrefix() === '';
 
   if (truncated !== 'followers' && truncated !== 'following') return null;
 
+  const shortKey =
+    context === 'list'
+      ? (`caveat.truncated.${truncated}.short` as const)
+      : truncated === 'followers'
+        ? 'caveat.truncated.cleanupShort'
+        : 'caveat.truncated.cleanupShortFollowing';
+
   return (
     <CaveatAlert
+      className="rounded-2xl px-3.5"
       title={t(`caveat.truncated.${truncated}.title`)}
-      body={
-        <>
-          {t(`caveat.truncated.${truncated}.body`)}
+      body={t(shortKey)}
+      details={
+        // Native, so it opens before React is ready. Its own marker: the browser's ignores RTL styling.
+        <details className="group">
+          <summary className="flex min-h-11 cursor-pointer touch-manipulation list-none items-center gap-2 rounded-lg font-semibold focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+            <span>{t('caveat.truncated.more')}</span>
+            <ChevronDown
+              className="size-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+              aria-hidden="true"
+            />
+          </summary>
+          <p>{t(`caveat.truncated.${truncated}.body`)}</p>
           {isEnglish && (
             <PrefixedLink
               to="/docs/instagram-export#step-3-set-date-range-to-all-time"
-              className="mt-2 block w-fit font-semibold underline underline-offset-4"
+              className="flex min-h-11 w-fit items-center font-semibold underline underline-offset-4"
             >
               How to set the date range
             </PrefixedLink>
           )}
-        </>
+        </details>
       }
     />
   );

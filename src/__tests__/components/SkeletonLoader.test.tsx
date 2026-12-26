@@ -3,7 +3,6 @@ import { render, screen } from '@testing-library/react';
 import {
   AccountListSkeleton,
   AccountRowSkeleton,
-  CountLineSkeleton,
   CountPillSkeleton,
   FilterChipsSkeleton,
   StatValueSkeleton,
@@ -43,29 +42,39 @@ describe('SkeletonLoader', () => {
       expect(screen.getAllByTestId('account-row-skeleton')).toHaveLength(1);
     });
 
-    it('should draw a header block above the rows', () => {
+    it('should draw rows only, as the loaded card has no title bar', () => {
       render(<AccountListSkeleton count={2} />);
 
       const root = screen.getByTestId('account-list-skeleton');
-      expect(root.firstElementChild).toHaveAttribute('data-skeleton');
+      const outside = [...root.querySelectorAll('[data-skeleton]')].filter(
+        el => !el.closest('[data-testid="account-row-skeleton"]')
+      );
+      expect(outside).toEqual([]);
     });
 
     it('should hold each row at the AccountItem box', () => {
       render(<AccountListSkeleton count={1} />);
 
       const row = screen.getByTestId('account-row-skeleton');
-      expect(row).toHaveClass('px-5', 'md:px-8', 'py-4', 'md:py-6');
-      // avatar at AccountItem's size
-      expect(row.querySelector('.w-11.h-11.rounded-2xl[data-skeleton]')).toBeInTheDocument();
+      expect(row).toHaveClass('py-3.5', 'ps-4', 'pe-3', 'md:ps-7', 'md:pe-7', 'gap-3', 'md:gap-4');
+      // tile at AccountItem's size
+      expect(row.querySelector('.size-11.rounded-2xl[data-skeleton]')).toBeInTheDocument();
     });
 
-    it('should render two badge pills per row', () => {
+    it('should render two text lines per row and no badge pills', () => {
       render(<AccountListSkeleton count={1} />);
 
-      const pills = screen
-        .getByTestId('account-row-skeleton')
-        .querySelectorAll('.rounded-lg[data-skeleton]');
-      expect(pills.length).toBe(2);
+      const row = screen.getByTestId('account-row-skeleton');
+      // tile, name, second line
+      expect(row.querySelectorAll('[data-skeleton]')).toHaveLength(3);
+    });
+
+    it('should draw the hairline above every row but the first', () => {
+      render(<AccountListSkeleton count={2} />);
+
+      const [first, second] = screen.getAllByTestId('account-row-skeleton');
+      expect(first).not.toHaveClass('before:bg-border');
+      expect(second).toHaveClass('before:bg-border');
     });
   });
 
@@ -137,7 +146,6 @@ describe('SkeletonLoader', () => {
         { el: <StatValueSkeleton />, id: 'stat-value-skeleton' },
         { el: <AccountRowSkeleton />, id: 'account-row-skeleton' },
         { el: <CountPillSkeleton />, id: 'count-pill-skeleton' },
-        { el: <CountLineSkeleton />, id: 'count-line-skeleton' },
         { el: <AccountListSkeleton count={2} />, id: 'account-list-skeleton' },
         { el: <FilterChipsSkeleton />, id: 'filter-chips-skeleton' },
       ];
@@ -152,21 +160,6 @@ describe('SkeletonLoader', () => {
         expect(root.classList.contains('animate-pulse')).toBe(false);
         unmount();
       }
-    });
-
-    it('should reserve the date line only when asked', () => {
-      const { unmount } = render(<AccountRowSkeleton />);
-      const without = screen
-        .getByTestId('account-row-skeleton')
-        .querySelectorAll('[data-skeleton]').length;
-      unmount();
-
-      render(<AccountRowSkeleton reserveDateLine />);
-      const withLine = screen
-        .getByTestId('account-row-skeleton')
-        .querySelectorAll('[data-skeleton]').length;
-
-      expect(withLine).toBe(without + 1);
     });
 
     it('should keep SkeletonItem rendering the row skeleton', () => {

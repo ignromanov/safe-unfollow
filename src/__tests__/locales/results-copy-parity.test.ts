@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import resultsEN from '@/locales/en/results.json';
 import { SUPPORTED_LANGUAGES } from '@/config/languages';
 import { BADGE_ORDER } from '@/core/badges';
+import { foldPlurals } from '@tests/utils/plural-keys';
 
 /**
  * Neither list is written by hand. i18next falls back to the key string rather
@@ -15,7 +16,8 @@ const keyPaths = (obj: unknown, prefix = ''): string[] =>
   );
 
 describe('results copy parity', () => {
-  const english = keyPaths(resultsEN).sort();
+  // Which plural forms each language needs is checked in `lib/locales.test.ts`.
+  const english = foldPlurals(keyPaths(resultsEN)).sort();
 
   it('should have found the English keys at all', () => {
     expect(english.length).toBeGreaterThan(20); // the instrument fired
@@ -24,7 +26,7 @@ describe('results copy parity', () => {
   it.each(SUPPORTED_LANGUAGES)('should carry every English key in %s', async code => {
     const bundle = (await import(`../../locales/${code}/results.json`)).default;
 
-    expect(keyPaths(bundle).sort()).toEqual(english);
+    expect(foldPlurals(keyPaths(bundle)).sort()).toEqual(english);
   });
 
   it.each(SUPPORTED_LANGUAGES)(
@@ -63,11 +65,7 @@ describe('results copy parity', () => {
       const results = (await import(`../../locales/${code}/results.json`)).default;
       const common = (await import(`../../locales/${code}/common.json`)).default;
 
-      for (const label of [
-        results.stats.unfollowed,
-        results.badges.unfollowed,
-        common.badges.unfollowed,
-      ]) {
+      for (const label of [results.badges.unfollowed, common.badges.unfollowed]) {
         expect(RETIRED_INVERTED_LABELS).not.toContain(label);
       }
     }
