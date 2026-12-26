@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A page could stay a grey skeleton for a returning visitor.** With the app already cached,
+  its script could start before the browser had read the whole page, find nowhere to attach,
+  and give up without an error. It now waits for the page.
+
 ## [1.9.3] - 2026-12-22
 
 ### Changed

@@ -75,7 +75,10 @@ export default defineConfig({
   ssgOptions: {
     // Pages to prerender at build time
     // Client-only pages (results, sample) will be handled by SPA fallback
-    script: "async",
+    // Never "async": the entry looks for #root once, and a cached async script can run before the
+    // parser reaches it. The page then stays a dead skeleton. Guarded by
+    // src/__tests__/build/entry-script-waits-for-root.test.ts.
+    script: "sync",
     formatting: "minify",
     beastiesOptions: {
       // Inline critical CSS and @font-face rules
