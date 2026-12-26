@@ -102,17 +102,28 @@ function useAnswer<T>(ask: (() => Promise<T>) | null, onFailure: T): T | null {
   return answer !== null && answer.ask === ask ? answer.value : null;
 }
 
+/**
+ * The date of the list in `indices`. The reader's choice names the next one at once, while the
+ * indices are still those of the last list, which must not be sorted again by a date not its own.
+ */
+function useBadgeOfIndices(dateBadge: RowDateBadge | null, listStatus: ListStatus) {
+  const [held, setHeld] = useState(dateBadge);
+  if (listStatus === 'refreshing') return held;
+  if (held !== dateBadge) setHeld(dateBadge);
+  return dateBadge;
+}
+
 /** What the engine says about the open list, and about it in `chosen` if that is an order by date. */
 function useDates(
   {
     fileHash,
     indices,
     dateZones,
-    dateBadge = null,
     engine,
     datesOffered,
     datesAllowed,
-  }: Omit<UseListOrderOptions, 'totalCount' | 'listStatus'>,
+  }: Omit<UseListOrderOptions, 'totalCount' | 'listStatus' | 'dateBadge'>,
+  dateBadge: RowDateBadge | null,
   answered: boolean,
   chosen: ListOrder
 ) {
@@ -146,7 +157,8 @@ export function useListOrder(options: UseListOrderOptions): ListOrderState {
 
   // Until there is an answer null indices are no list, and must not be sorted as every account.
   const answered = listStatus === 'ready' || listStatus === 'refreshing';
-  const { dateOrder, hasDates, sorted, pending } = useDates(options, answered, chosen);
+  const dateBadge = useBadgeOfIndices(options.dateBadge ?? null, listStatus);
+  const { dateOrder, hasDates, sorted, pending } = useDates(options, dateBadge, answered, chosen);
 
   const rows = useMemo((): Rows => {
     if (chosen === 'za') return { order: 'za', indices: reversed(indices, totalCount) };

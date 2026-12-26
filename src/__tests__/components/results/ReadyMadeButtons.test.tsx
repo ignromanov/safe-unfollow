@@ -45,6 +45,23 @@ describe('ReadyMadeButtons', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it('should start from the first button under another list, and stay put under the same one', () => {
+    const { rerender } = render(row());
+    const group = screen.getByRole('group');
+    group.scrollLeft = 120;
+
+    rerender(row({ offered: offeredUnder('notFollowingBack', 'no-skew') }));
+    expect(group.scrollLeft).toBe(120);
+
+    rerender(
+      row({
+        offered: offeredUnder('notFollowedBack', 'no-skew'),
+        counts: { followerOver3y: 3, followerLast30d: 2 },
+      })
+    );
+    expect(group.scrollLeft).toBe(0);
+  });
+
   it('should mark the open one, and keep the focus on the button that was pressed', async () => {
     const onChoose = vi.fn();
     const { rerender } = render(row({ onChoose }));

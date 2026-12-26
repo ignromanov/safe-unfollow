@@ -29,6 +29,12 @@ export function ReadyMadeButtons({
   const { t, i18n } = useTranslation('results');
   const rowRef = useRef<HTMLDivElement>(null);
 
+  // The row is one element for every list, and keeps its place when the buttons in it are others.
+  const ids = offered.map(({ id }) => id).join();
+  useEffect(() => {
+    if (rowRef.current) rowRef.current.scrollLeft = 0;
+  }, [ids]);
+
   useEffect(() => {
     const row = rowRef.current;
     if (row) showItem(row, row.querySelector('[aria-pressed="true"]'));

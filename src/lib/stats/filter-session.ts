@@ -44,7 +44,10 @@ export interface FilterStep {
    * that disable is invisible. Absent when the click removed nothing.
    */
   replaced?: string;
-  /** On a step that opened or closed a ready-made list, and on no other. */
+  /**
+   * On a step that opened a ready-made list, or closed one with its own button. Choosing another
+   * list closes it too, and that step does not carry it.
+   */
   readyMade?: ReadyMadeId;
   result?: { count: number; searchActive: boolean };
 }

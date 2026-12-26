@@ -82,11 +82,12 @@ function readiness(
   caveats: UploadCaveatsState,
   isSample: boolean,
   selectionReady: boolean,
-  /** Whether the open list has buttons under its heading is still to come. */
+  /** The sizes are still to come: rows in the sidebar, and maybe buttons under the heading. */
   readyMadePending: boolean
 ) {
-  const initialReady =
-    selectionReady && !readyMadePending && countsStatus !== 'loading' && caveats.isRead;
+  // The sample offers no ready-made lists, so it does not wait for their sizes.
+  const sizesReady = isSample || !readyMadePending;
+  const initialReady = selectionReady && sizesReady && countsStatus !== 'loading' && caveats.isRead;
   return {
     initialReady,
     cleanupEnabled: !isSample && initialReady,

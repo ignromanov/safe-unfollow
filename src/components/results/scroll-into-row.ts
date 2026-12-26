@@ -1,4 +1,5 @@
-// The scroller's ps-3 and pe-[21px]: the second one is the 18px fade and an item's 3px focus ring.
+// The list rail's ps-3 and pe-[21px]: the second one is the 18px fade and an item's 3px focus ring.
+// The row of ready-made lists has 16px on both sides and no fade, so these fit it as well.
 const START_INSET = 12;
 const END_INSET = 21;
 

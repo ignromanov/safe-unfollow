@@ -48,6 +48,16 @@ vi.mock('@/components/export/ResultsExportControls', () => ({
   },
 }));
 
+vi.mock('@/hooks/useProExport', () => ({
+  useProExport: () => ({
+    isEnabled: true,
+    isUnlocked: true,
+    checkoutState: 'idle' as const,
+    startCheckout: () => {},
+    resetCheckout: () => {},
+  }),
+}));
+
 import { AccountListSection } from '@/components/AccountListSection';
 
 const DAY = 86_400;
@@ -94,11 +104,16 @@ async function store(truncated: 'no-skew' | 'followers') {
   await indexedDBService.storeAllAccounts(HASH, ACCOUNTS, { following: 'utc', followers: 'utc' });
 }
 
-async function openPage(filters: BadgeKey[] = ['notFollowingBack']) {
+async function openPage(filters: BadgeKey[] = ['notFollowingBack'], isSample = false) {
   useAppStore.getState().setFilters(new Set(filters));
   render(
     <MemoryRouter initialEntries={['/results']}>
-      <AccountListSection fileHash={HASH} accountCount={ACCOUNTS.length} filename="export.zip" />
+      <AccountListSection
+        fileHash={HASH}
+        accountCount={ACCOUNTS.length}
+        filename="export.zip"
+        isSample={isSample}
+      />
     </MemoryRouter>
   );
   await waitFor(() => expect(names()).not.toBe(''), { timeout: 5000 });
@@ -200,6 +215,41 @@ describe('ready-made lists on the results page', () => {
     onTestFinished(() => sizes.mockRestore());
     await openPage();
     expect(buttons()).toBeNull();
+    expect(names()).toBe('anna boris clara dora');
+  });
+
+  it('should sort a part by its own date, and never the list before it by that date', async () => {
+    const sorts = vi.spyOn(IndexedDBFilterEngine.prototype, 'sortByDate');
+    onTestFinished(() => sorts.mockRestore());
+    await openPage(['following']);
+    await user.click(screen.getByRole('button', { name: /^Sort the list/ }));
+    await user.click(await screen.findByRole('button', { name: /^Newest first/ }));
+    // The mutual one shows the later of its two dates here.
+    await waitFor(() => expect(names()).toBe('egor clara dora boris anna'));
+
+    await user.click(chip(/^Over 5 years 2$/));
+    await waitFor(() => expect(names().split(' ').sort()).toEqual(['anna', 'egor']));
+    await waitFor(() => expect(sorts.mock.lastCall?.[0]).toHaveLength(2));
+    expect(sorts.mock.calls.map(([indices, , by]) => [indices?.length, by ?? null])).toEqual([
+      [5, null],
+      [2, 'following'],
+    ]);
+  });
+
+  it('should not keep the sample waiting for sizes it does not show', async () => {
+    const sizes = vi
+      .spyOn(IndexedDBFilterEngine.prototype, 'readyMadeCounts')
+      .mockReturnValue(new Promise(() => {}) as never);
+    const realTimeout = window.setTimeout;
+    const timers = vi
+      .spyOn(window, 'setTimeout')
+      .mockImplementation(((run: () => void, ms?: number) =>
+        ms === 1000 ? 0 : realTimeout(run, ms)) as typeof window.setTimeout);
+    onTestFinished(() => {
+      sizes.mockRestore();
+      timers.mockRestore();
+    });
+    await openPage(['notFollowingBack'], true);
     expect(names()).toBe('anna boris clara dora');
   });
 });
