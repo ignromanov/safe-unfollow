@@ -1,6 +1,6 @@
-import { User } from 'lucide-react';
 import { PrefixedLink } from '@/components/PrefixedLink';
 import { CtaLink, UploadCard } from '@/components/UploadCta';
+import { UsernameAvatar } from '@/components/UsernameAvatar';
 import { BADGE_STYLES } from '@/constants/badge-styles';
 import { INTENT_PAGES } from '@/config/intent-pages';
 import type { IntentPageConfig, IntentSlug } from '@/config/intent-pages';
@@ -142,9 +142,7 @@ export function Component({ page }: IntentPageProps) {
         <ul className="divide-y divide-border">
           {rows.map(username => (
             <li key={username} className="flex items-center gap-4 px-5 md:px-6 py-3">
-              <div className="w-11 h-11 shrink-0 rounded-2xl bg-muted flex items-center justify-center text-muted-foreground border border-border">
-                <User size={22} aria-hidden="true" />
-              </div>
+              <UsernameAvatar username={username} className="size-11 shrink-0 rounded-2xl" />
               <div className="min-w-0">
                 <span className="font-display font-bold text-base leading-tight block truncate text-foreground">
                   @{username}

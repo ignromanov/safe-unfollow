@@ -109,6 +109,11 @@ describe('CleanupQueueCard', () => {
     expect(props.onExpand).toHaveBeenCalledTimes(1);
   });
 
+  it('draws the character of the current username', () => {
+    const { container } = render(<CleanupQueueCard {...makeCardProps()} />);
+    expect(container.querySelectorAll('[data-slot="username-avatar"]')).toHaveLength(1);
+  });
+
   it('renders the active card: real https link, untranslated handle, answers, quiet answers, disclosure', async () => {
     const user = userEvent.setup();
     const props = makeCardProps();

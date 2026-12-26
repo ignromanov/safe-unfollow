@@ -134,6 +134,13 @@ describe('IntentPage', () => {
     );
   });
 
+  it('should draw the same avatars the results screen draws, one a row', () => {
+    const { container } = renderPage();
+    expect(container.querySelectorAll('li [data-slot="username-avatar"]')).toHaveLength(
+      renderedHandles().length
+    );
+  });
+
   it('should count the rows it rendered, not the rows the slice holds', () => {
     renderPage();
     const slice = INTENT_DEMO[firstPage.slug];

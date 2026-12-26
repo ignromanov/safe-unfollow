@@ -1,8 +1,9 @@
-import { ChevronUp, ExternalLink, RotateCcw, User } from 'lucide-react';
+import { ChevronUp, ExternalLink, RotateCcw } from 'lucide-react';
 import { useId, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { NewTabHint } from '@/components/NewTabHint';
+import { UsernameAvatar } from '@/components/UsernameAvatar';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { BADGE_STYLES } from '@/constants/badge-styles';
 import type { DateZones } from '@/core/types';
@@ -128,9 +129,7 @@ function CandidateIdentity({
 
   return (
     <div className="flex items-center gap-4">
-      <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-border bg-muted text-muted-foreground">
-        <User className="size-6" aria-hidden="true" />
-      </div>
+      <UsernameAvatar username={candidate.username} className="size-12 shrink-0 rounded-2xl" />
       <div className="min-w-0 space-y-1.5">
         <p className="font-display text-xl leading-tight font-bold text-foreground [overflow-wrap:anywhere]">
           <Handle username={candidate.username} />
