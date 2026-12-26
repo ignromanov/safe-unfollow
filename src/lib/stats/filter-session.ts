@@ -44,6 +44,8 @@ export interface FilterStep {
    * that disable is invisible. Absent when the click removed nothing.
    */
   replaced?: string;
+  /** On a step that opened or closed a ready-made list, and on no other. */
+  readyMade?: ReadyMadeId;
   result?: { count: number; searchActive: boolean };
 }
 
@@ -250,6 +252,29 @@ export function recordToggle(
     source,
     combination: combinationOf(next),
     ...(predictedCount === undefined ? {} : { predictedCount }),
+    ...(replaced.size === 0 ? {} : { replaced: combinationOf(replaced) }),
+  });
+}
+
+/**
+ * A ready-made list opened or closed. A step only: it is no toggle of a badge, and the summary's
+ * counts are read across the release that added these lists. `parent` is the list it is a part of,
+ * `replaced` the other badges the same press switched off.
+ */
+export function recordReadyMade(
+  id: ReadyMadeId,
+  action: FilterAction,
+  parent: BadgeKey,
+  source: 'ready_made' | 'list',
+  replaced: ReadonlySet<BadgeKey> = new Set()
+): void {
+  touch();
+  beginStep({
+    badge: '',
+    action,
+    source,
+    combination: parent,
+    readyMade: id,
     ...(replaced.size === 0 ? {} : { replaced: combinationOf(replaced) }),
   });
 }

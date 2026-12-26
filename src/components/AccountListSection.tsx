@@ -46,6 +46,7 @@ import { useListChoices } from '@/hooks/useListChoices';
 import { useListOrder } from '@/hooks/useListOrder';
 import { useMarksWait } from '@/hooks/useMarksWait';
 import { useOpenList } from '@/hooks/useOpenList';
+import { useReadyMadeSelection } from '@/hooks/useReadyMadeSelection';
 import { useTimeOnResults } from '@/hooks/useTimeOnResults';
 import { useFilterSteps } from '@/hooks/useFilterSteps';
 import { relationFromBadges } from '@/lib/cleanup/actions';
@@ -252,18 +253,25 @@ export function AccountListSection({
     filteringHash,
     isDefault,
     ready,
-    setFilters,
+    setFilters: setStoredFilters,
     filterCounts,
     countsStatus,
     retryingCounts,
     retryCounts,
   } = useOpenList(fileHash);
   const {
+    selected: readyMade,
+    now,
+    setFilters,
+    openReadyMade,
+  } = useReadyMadeSelection({ fileHash, filters, setFilters: setStoredFilters });
+  const {
     query,
     setQuery,
     filteredIndices,
     candidateCounts,
     candidateCountsFor,
+    readyMadeCounts,
     dateOrderEngine,
     resultKey,
     resultFailed,
@@ -274,7 +282,12 @@ export function AccountListSection({
     retryEngines,
     wholeFileMatches,
     wholeFilePending,
-  } = useAccountFiltering({ fileHash: filteringHash, accountCount, filters });
+  } = useAccountFiltering({
+    fileHash: filteringHash,
+    accountCount,
+    filters,
+    readyMade: { selected: readyMade, now },
+  });
 
   // Two independent reasons a count on this page can be wrong: a
   // follow-requests file we could not read (GH#41), and a required file that
@@ -366,7 +379,9 @@ export function AccountListSection({
   const { titleRef, landed, landOnHeading } = useHeadingFocus(openList);
   const { chooseList, removeFilter, resetAll, searchWholeFile } = useListChoices({
     filters,
+    readyMade,
     setFilters,
+    openReadyMade,
     setQuery,
     trackAction,
     landOnHeading,
@@ -389,6 +404,8 @@ export function AccountListSection({
     filterCounts,
     candidateCounts,
     candidateCountsFor,
+    readyMade,
+    readyMadeCounts,
     appliedUrlFilter,
     search,
   });
@@ -401,7 +418,7 @@ export function AccountListSection({
   // `settled` and `!isFiltering` are load-bearing: a list still resolving is not a dead end, and
   // right after a choice the list on screen is still the previous one. Nor is our own default:
   // the reader has not chosen a list yet.
-  const settled = listStatus === 'ready' && resultKey === resultKeyOf(filters, query);
+  const settled = listStatus === 'ready' && resultKey === resultKeyOf(filters, query, readyMade);
   const isDeadEnd = !isDefault && filters.size > 0 && settled && rawDisplayCount === 0;
   useEffect(() => {
     if (isDeadEnd && hasLoadedData && !isFiltering) {

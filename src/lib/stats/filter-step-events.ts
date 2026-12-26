@@ -39,6 +39,7 @@ export const filterTelemetry = {
       }),
       ...(step.predictedCount !== undefined && { predicted_count: step.predictedCount }),
       ...(step.replaced !== undefined && { replaced: step.replaced }),
+      ...(step.readyMade !== undefined && { ready_made: step.readyMade }),
     });
   },
 

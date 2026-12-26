@@ -77,6 +77,7 @@ const ALLOWED_EVENT_PROPERTIES: Record<AnalyticsEventName, readonly string[]> = 
     'search_active',
     'predicted_count',
     'replaced',
+    'ready_made',
   ],
   [AnalyticsEvents.FILTER_ANOMALY]: [
     'kind',

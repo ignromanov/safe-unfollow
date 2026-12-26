@@ -3,6 +3,7 @@ import {
   READY_MADE_LISTS,
   dateWindow,
   isAvailable,
+  offeredUnder,
   readyMadeList,
   type ReadyMadeDateRule,
 } from '@/lib/results/ready-made';
@@ -11,6 +12,38 @@ import { describe, expect, it } from 'vitest';
 const ALL: DateZones = { following: 'utc', followers: 'utc', pending: 'utc' };
 const available = (zones: DateZones | null, truncated: RelationshipSkew) =>
   READY_MADE_LISTS.filter(l => isAvailable(l, zones, truncated)).map(l => l.id);
+
+describe('which buttons stand under an open list', () => {
+  const ids = (...args: Parameters<typeof offeredUnder>) => offeredUnder(...args).map(o => o.id);
+
+  it('should offer the parts of that list, in the order of the table', () => {
+    expect(ids('notFollowingBack', 'no-skew')).toEqual([
+      'notBackOver3y',
+      'closeNotBack',
+      'notBackLast30d',
+    ]);
+    expect(ids('following', 'no-skew')).toEqual(['followedLast30d', 'followedOver5y']);
+  });
+
+  it('should offer none under a list without parts, or under combined filters', () => {
+    expect(ids('mutuals', 'no-skew')).toEqual([]);
+    expect(ids('all', 'no-skew')).toEqual([]);
+    expect(ids(null, 'no-skew')).toEqual([]);
+  });
+
+  it('should put the parts of "Following" under "Not following back" when followers are short', () => {
+    expect(ids('notFollowingBack', 'followers')).toEqual(['followedLast30d', 'followedOver5y']);
+    expect(ids('notFollowingBack', 'following')).not.toContain('followedLast30d');
+  });
+
+  it('should let them name themselves in both places, so a press changes no label', () => {
+    for (const list of ['notFollowingBack', 'following'] as const) {
+      expect(offeredUnder(list, 'followers').every(o => o.standalone)).toBe(true);
+    }
+    expect(offeredUnder('following', 'no-skew').some(o => o.standalone)).toBe(false);
+    expect(offeredUnder('pending', 'followers').some(o => o.standalone)).toBe(false);
+  });
+});
 
 describe('which lists an export can offer', () => {
   it.each(['no-skew', 'not-applicable'] as const)(

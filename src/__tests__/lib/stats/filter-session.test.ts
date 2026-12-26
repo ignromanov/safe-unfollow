@@ -9,6 +9,7 @@ import {
   recordArrival,
   recordClearAll,
   recordEmptyResult,
+  recordReadyMade,
   recordToggle,
   resetFilterSession,
   resolvePendingStep,
@@ -104,6 +105,18 @@ describe('filter session accumulator', () => {
     recordToggle('pending', 'disable', new Set<BadgeKey>(['unfollowed']), 'chip');
 
     expect(buildFilterSummary()?.maxActive).toBe(2);
+  });
+
+  it('should start the session for a ready-made list and count it as no toggle of a badge', () => {
+    recordArrival(['notFollowingBack'], null, 'default');
+    recordReadyMade('notBackOver3y', 'enable', 'notFollowingBack', 'ready_made');
+    recordReadyMade('notBackOver3y', 'disable', 'notFollowingBack', 'list');
+    expect(buildFilterSummary()).toMatchObject({
+      toggleCount: 0,
+      filtersUsed: {},
+      sourceMix: {},
+      maxActive: 0,
+    });
   });
 
   it('should record what the reader arrived with, separately from what they did', () => {

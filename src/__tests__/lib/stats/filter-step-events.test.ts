@@ -61,6 +61,23 @@ describe('filter step and anomaly payloads', () => {
     });
   });
 
+  it('names the ready-made list a step opened, and only such a step', () => {
+    const base = {
+      sessionId: 's',
+      step: 1,
+      badge: '' as const,
+      action: 'enable' as const,
+      source: 'ready_made' as const,
+      combination: 'notFollowingBack',
+      result: { count: 64, searchActive: false },
+    };
+    filterTelemetry.step({ ...base, readyMade: 'notBackOver3y' }, 150);
+    filterTelemetry.step(base, 150);
+    const [named, plain] = enqueueEvent.mock.calls.map(call => call[1]);
+    expect(named).toMatchObject({ ready_made: 'notBackOver3y', result_count: 64 });
+    expect(plain).not.toHaveProperty('ready_made');
+  });
+
   it('omits the result of an unresolved step instead of sending a zero', () => {
     const { result: _unused, predictedCount: _none, ...unresolved } = resolved;
     filterTelemetry.step(unresolved, 840);
