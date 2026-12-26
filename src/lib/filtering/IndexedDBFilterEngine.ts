@@ -5,11 +5,21 @@
  * Supports lazy loading with virtualization
  */
 
-import type { AccountBadges, BadgeKey } from '@/core/types';
+import type { AccountBadges, BadgeKey, DateZones, RelationshipSkew } from '@/core/types';
 import { BADGE_ORDER } from '@/core/badges';
 import { groupOf, type BadgeGroupId } from '@/core/badges/groups';
+import { dayOf, earlierDay, type CalendarDay } from '../calendar-day';
 import { BitSet } from '../indexeddb/bitset';
 import { indexedDBService } from '../indexeddb/indexeddb-service';
+import {
+  READY_MADE_LISTS,
+  dateWindow,
+  isAvailable,
+  readyMadeList,
+  type ReadyMadeCounts,
+  type ReadyMadeId,
+  type ReadyMadeList,
+} from '../results/ready-made';
 import { hasSearchIndexes, smartSearch } from '../search-index';
 
 interface FilterEngineResult {
@@ -18,12 +28,21 @@ interface FilterEngineResult {
   totalMatches?: number;
 }
 
+/** What the stored record and its date columns say about the file, read once per file. */
+interface FileFacts {
+  zones: DateZones | null;
+  truncated: RelationshipSkew;
+  /** The newest day of any dated badge; `null` when the file has no dates. */
+  newest: CalendarDay | null;
+}
+
 export class IndexedDBFilterEngine {
   private fileHash: string | null = null;
   private totalAccounts = 0;
 
   // Cache for frequently used bitsets
   private bitsetCache = new Map<BadgeKey, BitSet>();
+  private fileFacts: FileFacts | null = null;
 
   /**
    * Initialize engine with file hash
@@ -53,6 +72,7 @@ export class IndexedDBFilterEngine {
     this.fileHash = null;
     this.totalAccounts = 0;
     this.bitsetCache.clear();
+    this.fileFacts = null;
   }
 
   /**
@@ -261,6 +281,103 @@ export class IndexedDBFilterEngine {
   }
 
   /**
+   * How many accounts each ready-made list holds. A list is absent when this export cannot
+   * answer it, when it is empty, and when it is its whole parent, so opening it changes nothing.
+   *
+   * @param now - Unix milliseconds, the same value the rows are asked with
+   */
+  async readyMadeCounts(now: number): Promise<ReadyMadeCounts> {
+    const counts: ReadyMadeCounts = {};
+    for (const list of READY_MADE_LISTS) {
+      let count = 0;
+      await this.eachInReadyMade(list, now, () => count++);
+      if (count === 0) continue;
+      const parent = await this.loadBitset(list.parent);
+      if (count !== parent?.count()) counts[list.id] = count;
+    }
+    return counts;
+  }
+
+  /** The accounts of one ready-made list that match the search, in index order. */
+  async readyMadeToIndices(id: ReadyMadeId, searchQuery: string, now: number): Promise<number[]> {
+    const indices: number[] = [];
+    await this.eachInReadyMade(readyMadeList(id), now, index => indices.push(index));
+    return searchQuery.trim() ? this.applySearchFilter(indices, searchQuery) : indices;
+  }
+
+  /** The one walk behind both answers above, so a count and its rows cannot disagree. */
+  private async eachInReadyMade(
+    list: ReadyMadeList,
+    now: number,
+    visit: (index: number) => void
+  ): Promise<void> {
+    const facts = await this.loadFileFacts();
+    if (!facts || !isAvailable(list, facts.zones, facts.truncated)) return;
+
+    // Every badge, unlike `selectionBitset`, which takes any badge of a group.
+    let members: BitSet | null = null;
+    for (const badge of list.badges) {
+      const bits = await this.loadBitset(badge);
+      if (!bits) return;
+      members = members === null ? bits : members.intersect(bits);
+    }
+    if (!members) return;
+
+    if (list.date === null) {
+      members.toIndices().forEach(index => visit(index));
+      return;
+    }
+
+    const { badge } = list.date;
+    const zone = facts.zones?.[badge];
+    const column = this.fileHash && (await indexedDBService.getDateColumn(this.fileHash, badge));
+    if (!zone || !column || !facts.newest) return;
+
+    const { from, until } = dateWindow(list.date, zone, {
+      today: dayOf(now / 1000, 'local'),
+      newest: facts.newest,
+    });
+    const { indices, values } = column;
+    for (let k = 0; k < indices.length; k++) {
+      const seconds = values[k]!;
+      if (seconds >= from && seconds < until && members.has(indices[k]!)) visit(indices[k]!);
+    }
+  }
+
+  /** `null` without a stored record: whether a file arrived short is then unknown. */
+  private async loadFileFacts(): Promise<FileFacts | null> {
+    const { fileHash } = this;
+    if (!fileHash) {
+      throw new Error('[IndexedDB Filter Engine] Not initialized');
+    }
+    if (this.fileFacts) return this.fileFacts;
+
+    const record = await indexedDBService.getFileMetadata(fileHash);
+    if (!record) return null;
+
+    const zones = record.dateZones ?? null;
+    let newest: CalendarDay | null = null;
+    for (const badge of Object.keys(zones ?? {}) as BadgeKey[]) {
+      const zone = zones?.[badge];
+      const column = await indexedDBService.getDateColumn(fileHash, badge);
+      if (!zone || !column) continue;
+      const last = dayOf(
+        column.values.reduce((max, seconds) => Math.max(max, seconds), 0),
+        zone
+      );
+      newest = newest && earlierDay(last, newest) === last ? newest : last;
+    }
+
+    const facts = {
+      zones,
+      truncated: record.truncatedRelationshipFile ?? 'not-applicable',
+      newest,
+    };
+    if (this.fileHash === fileHash) this.fileFacts = facts;
+    return facts;
+  }
+
+  /**
    * Apply search filter to account indices
    * Uses search indexes when available for better performance
    */
@@ -430,5 +547,6 @@ export class IndexedDBFilterEngine {
     this.fileHash = null;
     this.totalAccounts = 0;
     this.bitsetCache.clear();
+    this.fileFacts = null;
   }
 }
