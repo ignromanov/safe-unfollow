@@ -44,6 +44,8 @@
     "test:debug": "vitest run --reporter=verbose --no-coverage --bail=1 --testTimeout=30000",
     "test:performance": "NODE_OPTIONS='--max-old-space-size=4096' vitest run --reporter=verbose --no-coverage",
     "test:strict": "vitest run --reporter=verbose --testTimeout=5000 --bail=1",
+    "test:e2e": "playwright test",
+    "test:e2e:types": "tsc --noEmit --project e2e/tsconfig.json",
     "preview": "vite preview --port 5173",
     "cf:dev": "wrangler dev",
     "cf:check": "wrangler deploy --dry-run",
@@ -96,6 +98,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",

@@ -225,6 +225,9 @@ export default defineConfig({
         "raw/**",
         "public/**",
 
+        // Browser tests, run by Playwright rather than Vitest
+        "e2e/**",
+
         // Test files themselves
         "src/**/*.test.ts",
         "src/**/*.test.tsx",
