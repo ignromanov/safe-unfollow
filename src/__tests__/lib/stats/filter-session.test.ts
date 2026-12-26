@@ -204,6 +204,19 @@ describe('filter steps', () => {
     expect(resultKeyOf(['pending'], '')).not.toBe(resultKeyOf([], ''));
   });
 
+  it('should keep the key as it was without a ready-made list', () => {
+    expect(resultKeyOf(['pending'], 'ann')).toBe('pending|ann');
+    expect(resultKeyOf(['pending'], 'ann', null)).toBe('pending|ann');
+  });
+
+  it('should never confuse a ready-made list with its parent or with another list', () => {
+    const ofYear = resultKeyOf(['pending'], '', 'pendingOver1y');
+    expect(ofYear).not.toBe(resultKeyOf(['pending'], ''));
+    expect(resultKeyOf(['following'], '', 'followedOver5y')).not.toBe(
+      resultKeyOf(['following'], '', 'followedLast30d')
+    );
+  });
+
   it('numbers steps from 1 after the arrival and emits them once resolved', () => {
     enable('unfollowed', ['unfollowed']);
     resolvePendingStep(4, false);

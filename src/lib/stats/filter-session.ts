@@ -1,3 +1,4 @@
+import type { ReadyMadeId } from '@/lib/results/ready-made';
 import type { BadgeKey } from '@/core/types';
 import type {
   FilterAction,
@@ -147,9 +148,16 @@ export function combinationOf(filters: Iterable<BadgeKey>): string {
  * the current one only when its key equals the key of what is selected now —
  * `isFiltering` alone lags `setFilters` by one render, and the indices land in
  * a transition after it clears.
+ *
+ * A ready-made list is a part of its parent's combination, so its id goes in front.
  */
-export function resultKeyOf(filters: Iterable<BadgeKey>, query: string): string {
-  return `${combinationOf(filters)}|${query.trim()}`;
+export function resultKeyOf(
+  filters: Iterable<BadgeKey>,
+  query: string,
+  readyMade: ReadyMadeId | null = null
+): string {
+  const key = `${combinationOf(filters)}|${query.trim()}`;
+  return readyMade === null ? key : `${readyMade}>${key}`;
 }
 
 function finalize(step: FilterStep): void {

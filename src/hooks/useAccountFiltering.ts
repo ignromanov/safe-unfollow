@@ -1,11 +1,13 @@
 import type { BadgeKey } from '@/core/types';
 import { analytics } from '@/lib/analytics';
 import { IndexedDBFilterEngine } from '@/lib/filtering/IndexedDBFilterEngine';
+import type { ReadyMadeCounts, ReadyMadeId } from '@/lib/results/ready-made';
 import { combinationOf, resultKeyOf } from '@/lib/stats/filter-session';
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDebounce } from 'use-debounce';
 
 import { useFilterWorker } from './useFilterWorker';
+import { useReadyMadeCounts } from './useReadyMadeCounts';
 
 export type { CountsStatus } from './useBadgeCounts';
 
@@ -36,6 +38,11 @@ export interface UseAccountFilteringOptions {
   accountCount: number;
   /** The selection to filter by. Its identity decides when filtering runs again. */
   filters: Set<BadgeKey>;
+  /**
+   * Absent: the page offers no ready-made lists and none are computed. `now` (Unix milliseconds)
+   * is taken once per file, so the sizes and the rows agree when midnight passes in between.
+   */
+  readyMade?: { selected: ReadyMadeId | null; now: number };
 }
 
 /**
@@ -113,8 +120,24 @@ function readWholeFile({
   };
 }
 
+const NO_READY_MADE = { selected: null, now: null };
+
+/** `resultCurrent`: the stored answer is for what is selected now. See `ListStatus`. */
+function listStatusOf(
+  applied: boolean,
+  result: { failed: boolean } | null,
+  resultCurrent: boolean,
+  engineFailed: boolean
+): ListStatus {
+  if (!applied) return 'ready';
+  if (result && resultCurrent) return result.failed ? 'error' : 'ready';
+  if (engineFailed) return 'error';
+  return result ? 'refreshing' : 'loading';
+}
+
 export function useAccountFiltering(options: UseAccountFilteringOptions) {
   const { fileHash, accountCount: totalCount, filters } = options;
+  const { selected: readyMadeId, now: readyMadeNow } = options.readyMade ?? NO_READY_MADE;
 
   const { query, setQuery, debouncedQuery } = useSearch();
   // null = "show all" (no filters active, no search query) — avoids 8MB array for 1M accounts
@@ -140,6 +163,8 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
   const {
     filterToIndices: workerFilterToIndices,
     candidateCounts: workerCandidateCounts,
+    readyMadeCounts: workerReadyMadeCounts,
+    readyMadeToIndices: workerReadyMadeToIndices,
     isReady: isWorkerReady,
     hasError: workerHasError,
     retry: retryWorker,
@@ -149,18 +174,18 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
   const filterEngineRef = useRef<IndexedDBFilterEngine | null>(null);
 
   // Track previous filter array value to detect changes by content
-  const prevFiltersArrayRef = useRef<string>('');
+  const prevFiltersArrayRef = useRef<string>('>');
 
   // Show loading IMMEDIATELY when filters change (chips)
   useEffect(() => {
-    const currentFiltersStr = filtersArray.join(',');
+    const currentFiltersStr = `${readyMadeId ?? ''}>${filtersArray.join(',')}`;
     const filtersChanged = currentFiltersStr !== prevFiltersArrayRef.current;
 
     if (filtersChanged) {
       setIsFiltering(true);
       prevFiltersArrayRef.current = currentFiltersStr;
     }
-  }, [filtersArray]);
+  }, [filtersArray, readyMadeId]);
 
   // Show loading when debounced query is ready (after 300ms delay for search)
   useEffect(() => {
@@ -267,8 +292,11 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
 
     const activeFilters = filtersArray as BadgeKey[];
 
+    // A ready-made list narrows the file even with no filter set.
+    const narrowed = activeFilters.length > 0 || readyMadeId !== null;
+
     // Fast path: no filters and no search — use null sentinel ("show all")
-    if (activeFilters.length === 0 && !debouncedQuery.trim()) {
+    if (!narrowed && !debouncedQuery.trim()) {
       // Cancel any pending requests
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
@@ -298,7 +326,7 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
     const abortController = new AbortController();
     abortControllerRef.current = abortController;
     isFilteringRef.current = true;
-    const requestKey = resultKeyOf(activeFilters, debouncedQuery);
+    const requestKey = resultKeyOf(activeFilters, debouncedQuery, readyMadeId);
 
     // Choose filter method: worker (preferred) or fallback engine
     const performFilter = async (filters: BadgeKey[]): Promise<number[]> => {
@@ -312,7 +340,17 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
       return [];
     };
 
-    performFilter(activeFilters)
+    const readReadyMade = async (id: ReadyMadeId, now: number): Promise<number[]> =>
+      isWorkerReady
+        ? workerReadyMadeToIndices(id, debouncedQuery, now)
+        : (filterEngineRef.current?.readyMadeToIndices(id, debouncedQuery, now) ?? []);
+
+    const request =
+      readyMadeId !== null && readyMadeNow !== null
+        ? readReadyMade(readyMadeId, readyMadeNow)
+        : performFilter(activeFilters);
+
+    request
       .then(indices => {
         // Check if this request was cancelled
         if (abortController.signal.aborted) {
@@ -343,7 +381,7 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
               trimmedQuery.length,
               indices.length,
               totalCount,
-              activeFilters.length > 0,
+              narrowed,
               ...unfiltered
             );
           };
@@ -352,7 +390,7 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
           // with no filters tells them apart, for the event and for the offer
           // on the empty list. Asked only then, after the list has already
           // updated, so it costs the reader nothing.
-          if (indices.length === 0 && activeFilters.length > 0) {
+          if (indices.length === 0 && narrowed) {
             const answer = (matches: number | null) => {
               if (abortController.signal.aborted) return;
               setWholeFile({ key: `${fileHash}#${requestKey}`, matches });
@@ -406,7 +444,10 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
     isWorkerReady,
     isFallbackReady,
     workerFilterToIndices,
+    workerReadyMadeToIndices,
     filtersArray,
+    readyMadeId,
+    readyMadeNow,
   ]);
 
   // Per-option counts against the live selection. The all-time counts, which are not
@@ -457,6 +498,19 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
     // redundant; that one is left alone as pre-existing.
   }, [fileHash, totalCount, filtersArray, isWorkerReady, isFallbackReady, workerCandidateCounts]);
 
+  const askReadyMadeCounts = useCallback(
+    async (now: number): Promise<ReadyMadeCounts | null> =>
+      isWorkerReady
+        ? workerReadyMadeCounts(now)
+        : (filterEngineRef.current?.readyMadeCounts(now) ?? null),
+    [isWorkerReady, workerReadyMadeCounts]
+  );
+  const readyMadeCounts = useReadyMadeCounts({
+    fileHash,
+    now: readyMadeNow,
+    ask: engineReady && totalCount > 0 ? askReadyMadeCounts : null,
+  });
+
   // Cleanup effect to properly unmount
   useEffect(() => {
     // Mark component as mounted
@@ -479,14 +533,10 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
   }, []);
 
   // Derived from the result key the filter effect already keeps; no second source of "current".
-  const currentKey = resultKeyOf(filtersArray as BadgeKey[], debouncedQuery);
-  const applied = filtersArray.length > 0 || debouncedQuery.trim() !== '';
-  let listStatus: ListStatus;
-  if (!applied) listStatus = 'ready';
-  else if (result?.key === currentKey) listStatus = result.failed ? 'error' : 'ready';
-  else if (engineFailed) listStatus = 'error';
-  else if (result !== null) listStatus = 'refreshing';
-  else listStatus = 'loading';
+  const currentKey = resultKeyOf(filtersArray as BadgeKey[], debouncedQuery, readyMadeId);
+  const isNarrowed = filtersArray.length > 0 || readyMadeId !== null;
+  const applied = isNarrowed || debouncedQuery.trim() !== '';
+  const listStatus = listStatusOf(applied, result, result?.key === currentKey, engineFailed);
 
   useEffect(() => {
     engineRetryLockRef.current = false;
@@ -498,7 +548,7 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
     typing: query !== debouncedQuery,
     emptyFilteredSearch:
       filteredIndices?.length === 0 &&
-      filtersArray.length > 0 &&
+      isNarrowed &&
       query.trim() !== '' &&
       debouncedQuery.trim() !== '',
   });
@@ -509,6 +559,7 @@ export function useAccountFiltering(options: UseAccountFilteringOptions) {
     ...readAnswer(!applied && fileHash !== null, currentKey, filteredIndices, result),
     candidateCounts,
     candidateCountsFor,
+    readyMadeCounts,
     isFiltering,
     processingTime,
     totalCount,
