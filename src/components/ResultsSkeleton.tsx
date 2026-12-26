@@ -122,7 +122,8 @@ function skeletonSlots(isSample: boolean): ResultsFrameProps {
     rail: <RailSkeleton />,
     // One heading line: 25px and 36px at 1.25
     heading: <Skeleton className="h-[31.25px] w-64 lg:h-[45px] lg:w-96" />,
-    belowHeading: <ReadyMadeSkeleton />,
+    // The sample's follows all fall within a few weeks, so none of the lists has anyone in it.
+    belowHeading: !isSample && <ReadyMadeSkeleton />,
     // The sample has nothing to clean up and nothing to export.
     actions: !isSample && <ActionsSkeleton />,
     children: (

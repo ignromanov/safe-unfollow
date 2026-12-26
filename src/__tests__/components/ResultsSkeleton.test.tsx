@@ -67,8 +67,11 @@ describe('ResultsSkeleton', () => {
     expect(screen.queryByTestId('actions-skeleton')).toBeNull();
   });
 
-  it('should reserve the row of ready-made lists, so the search does not move when it comes', () => {
-    render(<ResultsSkeleton />);
+  it('should reserve the row of ready-made lists, except on the sample, which has none', () => {
+    const { rerender } = render(<ResultsSkeleton />);
     expect(screen.getByTestId('ready-made-skeleton')).toHaveClass(...READY_MADE_ROW.split(' '));
+
+    rerender(<ResultsSkeleton isSample />);
+    expect(screen.queryByTestId('ready-made-skeleton')).toBeNull();
   });
 });
