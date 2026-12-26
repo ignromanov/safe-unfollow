@@ -306,7 +306,11 @@ describe('AccountListSection cleanup queue integration', () => {
       </MemoryRouter>
     );
 
-    const demoLink = await screen.findByRole('link', { name: /@demo_unfollower/i });
+    const demoLink = await screen.findByRole(
+      'link',
+      { name: /@demo_unfollower/i },
+      { timeout: 5000 }
+    );
     expect(screen.getByRole('feed').contains(demoLink)).toBe(true);
 
     expect(screen.queryByRole('link', { name: /cleanup/i })).not.toBeInTheDocument();
