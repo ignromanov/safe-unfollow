@@ -116,13 +116,21 @@ export function readyMadeList(id: ReadyMadeId): ReadyMadeList {
   return list;
 }
 
-/** Whether this export can answer the list at all. `zones: null` is a record without dates. */
+/**
+ * Whether this export can answer the list at all. `zones: null` is a record without dates.
+ *
+ * `insufficient-data` is an export too small or too cut to judge, so either file may be short:
+ * a missing followers file ends up here, and every mutual would read as "not following back".
+ */
 export function isAvailable(
   list: ReadyMadeList,
   zones: DateZones | null,
   truncated: RelationshipSkew
 ): boolean {
   if (namesTruncatedFile(truncated) && !list.survives[truncated]) return false;
+  if (truncated === 'insufficient-data' && !(list.survives.followers && list.survives.following)) {
+    return false;
+  }
   return list.date === null || zones?.[list.date.badge] !== undefined;
 }
 

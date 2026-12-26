@@ -129,6 +129,61 @@ describe('ready-made lists in the filter engine', () => {
     expect(await engine.readyMadeToIndices('notBackOver3y', '', NOW)).toEqual([2]);
   });
 
+  it('should count years from the newest real date of an old export, not from today', async () => {
+    given({
+      bitsets: { notFollowingBack: [0, 1, 2, 3], following: [0, 1, 2, 3] },
+      dates: {
+        following: [
+          [0, at(2022, 6, 1)],
+          [1, at(2025, 1, 1)],
+          [2, at(2036, 1, 1)],
+          [3, at(2020, 1, 1)],
+        ],
+      },
+      zones: { following: 'utc' },
+    });
+    expect(await engine.readyMadeToIndices('notBackOver3y', '', NOW)).toEqual([3]);
+  });
+
+  // The two tests below only bite away from UTC: run them under TZ=America/Asuncion and Asia/Jakarta.
+  it.each([0, 23])('should compare local dates by the local day (read at %i:30)', async hour => {
+    const local = (y: number, m: number, d: number) => new Date(y, m - 1, d).getTime() / 1000;
+    const now = new Date(2026, 11, 26, hour, 30).getTime();
+    given({
+      bitsets: { notFollowingBack: [0, 1, 2, 3, 4], following: [0, 1, 2, 3, 4] },
+      dates: {
+        following: [
+          [0, local(2026, 11, 26)],
+          [1, local(2026, 11, 26) - 1],
+          [2, local(2023, 12, 26) - 1],
+          [3, local(2023, 12, 26)],
+          [4, local(2026, 12, 26)],
+        ],
+      },
+      zones: { following: 'local' },
+    });
+    expect(await engine.readyMadeToIndices('notBackLast30d', '', now)).toEqual([0, 4]);
+    expect(await engine.readyMadeToIndices('notBackOver3y', '', now)).toEqual([2]);
+  });
+
+  it.each([0, 23])(
+    'should read the newest date in the zone of its own badge (%i:30)',
+    async hour => {
+      given({
+        bitsets: { pending: [0, 1] },
+        dates: {
+          pending: [
+            [0, at(2024, 1, 1) - 1],
+            [1, at(2024, 1, 1)],
+          ],
+          following: [[5, new Date(2025, 0, 1, hour, 30).getTime() / 1000]],
+        },
+        zones: { pending: 'utc', following: 'local' },
+      });
+      expect(await engine.readyMadeToIndices('pendingOver1y', '', NOW)).toEqual([0]);
+    }
+  );
+
   it('should count years from the newest date of any badge', async () => {
     given({
       bitsets: { pending: [0, 1] },

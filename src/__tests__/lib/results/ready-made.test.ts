@@ -13,7 +13,7 @@ const available = (zones: DateZones | null, truncated: RelationshipSkew) =>
   READY_MADE_LISTS.filter(l => isAvailable(l, zones, truncated)).map(l => l.id);
 
 describe('which lists an export can offer', () => {
-  it.each(['no-skew', 'insufficient-data', 'not-applicable'] as const)(
+  it.each(['no-skew', 'not-applicable'] as const)(
     'should offer all nine when no file is named short (%s)',
     verdict => {
       expect(available(ALL, verdict)).toHaveLength(9);
@@ -42,6 +42,10 @@ describe('which lists an export can offer', () => {
     expect(ids).toHaveLength(7);
     expect(ids).not.toContain('followerOver3y');
     expect(ids).not.toContain('followerLast30d');
+  });
+
+  it('should keep only C and H when nobody could tell whether a file is short', () => {
+    expect(available(ALL, 'insufficient-data')).toEqual(['pendingOver1y', 'followedLast30d']);
   });
 
   it('should find a list by its id', () => {

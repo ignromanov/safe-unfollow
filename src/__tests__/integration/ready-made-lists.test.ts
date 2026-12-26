@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { buildAccountBadgeIndex } from '@/core/badges';
+import { detectRelationshipSkew } from '@/core/parsers/relationship-skew';
 import type { ParsedAll, RelationshipSkew } from '@/core/types';
 import { IndexedDBFilterEngine } from '@/lib/filtering/IndexedDBFilterEngine';
 import { indexedDBService } from '@/lib/indexeddb/indexeddb-service';
@@ -126,4 +127,23 @@ describe('ready-made lists of a stored export', () => {
       for (const id of kept) expect(cut[id].length).toBeGreaterThan(0);
     }
   );
+
+  it.each([
+    ['no followers at all', new Map<string, number>()],
+    ['three recent followers', new Map([...recentOnly(FOLLOWERS)].slice(0, 3))],
+  ])('should not accuse anyone when the export has %s', async (_, followers) => {
+    const parsed = exportOf(FOLLOWING, followers);
+    const verdict = detectRelationshipSkew({
+      following: parsed.followingTimestamps,
+      followers: parsed.followersTimestamps,
+    });
+    expect(verdict).toBe('insufficient-data');
+
+    const full = (await namesByList(fullExport(), 'no-skew')).names;
+    const cut = (await namesByList(parsed, verdict)).names;
+    for (const { id } of READY_MADE_LISTS) {
+      expect(full[id]).toEqual(expect.arrayContaining(cut[id]));
+    }
+    expect(cut.followedLast30d).toEqual(full.followedLast30d);
+  });
 });

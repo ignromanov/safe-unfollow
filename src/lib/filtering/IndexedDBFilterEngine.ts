@@ -32,7 +32,9 @@ interface FilterEngineResult {
 interface FileFacts {
   zones: DateZones | null;
   truncated: RelationshipSkew;
-  /** The newest day of any dated badge; `null` when the file has no dates. */
+  /** The clock `newest` was read against. */
+  now: number;
+  /** The newest day of any dated badge, not counting dates after `now`; `null` when there is none. */
   newest: CalendarDay | null;
 }
 
@@ -311,7 +313,7 @@ export class IndexedDBFilterEngine {
     now: number,
     visit: (index: number) => void
   ): Promise<void> {
-    const facts = await this.loadFileFacts();
+    const facts = await this.loadFileFacts(now);
     if (!facts || !isAvailable(list, facts.zones, facts.truncated)) return;
 
     // Every badge, unlike `selectionBitset`, which takes any badge of a group.
@@ -345,12 +347,12 @@ export class IndexedDBFilterEngine {
   }
 
   /** `null` without a stored record: whether a file arrived short is then unknown. */
-  private async loadFileFacts(): Promise<FileFacts | null> {
+  private async loadFileFacts(now: number): Promise<FileFacts | null> {
     const { fileHash } = this;
     if (!fileHash) {
       throw new Error('[IndexedDB Filter Engine] Not initialized');
     }
-    if (this.fileFacts) return this.fileFacts;
+    if (this.fileFacts?.now === now) return this.fileFacts;
 
     const record = await indexedDBService.getFileMetadata(fileHash);
     if (!record) return null;
@@ -361,14 +363,18 @@ export class IndexedDBFilterEngine {
       const zone = zones?.[badge];
       const column = await indexedDBService.getDateColumn(fileHash, badge);
       if (!zone || !column) continue;
-      const last = dayOf(
-        column.values.reduce((max, seconds) => Math.max(max, seconds), 0),
-        zone
+      // One wrong date in the future must not make an old export look as new as today.
+      const latest = column.values.reduce(
+        (max, seconds) => (seconds * 1000 <= now ? Math.max(max, seconds) : max),
+        0
       );
+      if (latest === 0) continue;
+      const last = dayOf(latest, zone);
       newest = newest && earlierDay(last, newest) === last ? newest : last;
     }
 
     const facts = {
+      now,
       zones,
       truncated: record.truncatedRelationshipFile ?? 'not-applicable',
       newest,
