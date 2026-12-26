@@ -24,6 +24,7 @@ vi.mock('@/hooks/useUploadCaveats', () => ({
   useUploadCaveats: () => ({
     isRead: true,
     followRequestsUnreadable: false,
+    unreadableOptionalBadges: [],
     truncatedRelationshipFile: 'no-skew',
     dateZones: null,
     datesStale: false,

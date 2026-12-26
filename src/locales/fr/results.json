@@ -133,6 +133,10 @@
       "title": "Des demandes d’abonnement manquent peut-être.",
       "body": "Nous n’avons pas pu lire un fichier de demandes d’abonnement de votre export : les compteurs de demandes envoyées, en attente ou récentes, peuvent être vides ou trop bas. Abonnés, Abonnements, Mutuels et « Ne vous suivent pas » ne sont pas affectés."
     },
+    "optionalFiles": {
+      "title": "Une partie de votre export n’a pas pu être lue.",
+      "body": "Les compteurs pour {{lists}} peuvent être vides ou trop bas, car nous n’avons pas pu lire ces données dans votre export. Abonnés, Abonnements, Mutuels et « Ne vous suivent pas » ne sont pas affectés."
+    },
     "truncated": {
       "followers": {
         "title": "Votre liste d'abonnés semble incomplète.",

@@ -133,6 +133,10 @@
       "title": "Puede que falten solicitudes de seguimiento.",
       "body": "No pudimos leer un archivo de solicitudes de seguimiento de tu exportación, así que los contadores de solicitudes enviadas, pendientes y recientes, pueden aparecer vacíos o quedarse cortos. Seguidores, Siguiendo, Mutuos y «No te siguen de vuelta» no se ven afectados."
     },
+    "optionalFiles": {
+      "title": "No se pudo leer parte de tu exportación.",
+      "body": "Los contadores de {{lists}} pueden aparecer vacíos o quedarse cortos porque no pudimos leer esos datos en tu exportación. Seguidores, Siguiendo, Mutuos y «No te siguen de vuelta» no se ven afectados."
+    },
     "truncated": {
       "followers": {
         "title": "Tu lista de seguidores parece incompleta.",

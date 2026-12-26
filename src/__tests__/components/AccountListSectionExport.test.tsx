@@ -35,6 +35,7 @@ vi.mock('@/hooks/useLanguagePrefix', () => ({ useLanguagePrefix: () => '' }));
 vi.mock('@/hooks/useUploadCaveats', () => ({
   useUploadCaveats: () => ({
     followRequestsUnreadable: false,
+    unreadableOptionalBadges: [],
     truncatedRelationshipFile: 'not-applicable',
     dateZones: null,
     datesStale: false,

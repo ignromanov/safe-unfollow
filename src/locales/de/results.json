@@ -122,6 +122,10 @@
       "title": "Follow-Anfragen fehlen möglicherweise.",
       "body": "Wir konnten eine Datei mit Follow-Anfragen in deinem Export nicht lesen. Die Zähler für gesendete Anfragen, ausstehende wie kürzlich gesendete, können deshalb auf null stehen oder zu niedrig sein. Follower, „Folge ich“, „Gegenseitig“ und „Folgt dir nicht zurück“ sind davon nicht betroffen."
     },
+    "optionalFiles": {
+      "title": "Ein Teil deines Exports konnte nicht gelesen werden.",
+      "body": "Die Zähler für {{lists}} können auf null stehen oder zu niedrig sein, weil wir diese Daten in deinem Export nicht lesen konnten. Follower, „Folge ich“, „Gegenseitig“ und „Folgt dir nicht zurück“ sind davon nicht betroffen."
+    },
     "truncated": {
       "followers": {
         "title": "Deine Follower-Liste wirkt unvollständig.",

@@ -1,4 +1,4 @@
-import type { DateSources } from './badges';
+import type { BadgeKey, DateSources } from './badges';
 import type { ParsedAll } from './instagram-models';
 
 /**
@@ -232,6 +232,16 @@ export interface ParseResult {
    * requests, and a caveat shown to everyone is a caveat nobody reads.
    */
   followRequestsUnreadable: boolean;
+  /**
+   * Non-request optional badges whose file was found in the archive and could
+   * not be read (unrecognised wrapper or unresolved entries), so their counts
+   * may be empty or too low (GH#117). Disjoint from `followRequestsUnreadable`,
+   * which covers `pending` and `permanent`.
+   *
+   * Required, not optional, for the same reason as `followRequestsUnreadable`:
+   * every exit in `parseInstagramZipFile` knows the answer (`[]` on early exits).
+   */
+  unreadableOptionalBadges: BadgeKey[];
   /**
    * Which required relationship file appears to have been cut short, if either.
    *
