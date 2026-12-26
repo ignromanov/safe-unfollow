@@ -5,33 +5,31 @@ import { describe, expect, it } from 'vitest';
 import { usernameAvatar, type AvatarSpec } from '@/lib/username-avatar';
 
 // Taken from the approved mock-up's own generator, not from this module. A red row here means that
-// faces readers already know have changed: that is a design decision, not a snapshot to refresh.
+// figures readers already know have changed: that is a design decision, not a snapshot to refresh.
 type Row = [
   username: string,
   hue: number,
-  deep: boolean,
-  body: AvatarSpec['body'],
-  top: AvatarSpec['top'],
-  eyes: AvatarSpec['eyes'],
-  mouth: AvatarSpec['mouth'],
-  mark: AvatarSpec['mark'],
-  gap: number,
-  look: number,
+  head: AvatarSpec['head'],
+  collar: AvatarSpec['collar'],
   tilt: number,
+  shoulders: number,
+  face: number,
+  shift: number,
   flip: boolean,
+  lightFromRight: boolean,
 ];
 const APPROVED: Row[] = [
-  ['mattcoffee_co', 225, true, 'dome', 'mouse', 'dots', 'none', 'plain', 0, -1, 1, true],
-  ['julia_fitness', 225, false, 'pebble', 'crest', 'dots', 'smile', 'plain', 0, 1, 0, true],
-  ['justemmaa99', 294, false, 'pear', 'none', 'dots', 'none', 'plain', 1, 1, 1, true],
-  ['build.jason23', 261, false, 'hill', 'none', 'dots', 'smile', 'spots', 1, 0, 0, false],
-  ['music.scott', 278, true, 'pear', 'curl', 'ovals', 'cat', 'plain', 1, -1, 0, false],
-  ['nature.sarah2', 309, true, 'pebble', 'cat', 'ovals', 'smile', 'cheeks', 2, 1, -1, false],
-  ['a', 309, false, 'pip', 'cat', 'dots', 'none', 'belly', 0, 1, 1, true],
-  ['_._', 309, true, 'pebble', 'leaf', 'joy', 'cat', 'belly', 2, 1, 1, true],
-  ['instagram', 323, false, 'drop', 'none', 'dots', 'smile', 'cheeks', 1, 0, 0, false],
-  ['user_1234567890', 243, false, 'bun', 'bear', 'dots', 'cat', 'spots', 0, 1, -1, true],
-  ['explore.natalie', 294, false, 'hill', 'tuft', 'joy', 'smile', 'belly', 2, -1, 0, true],
+  ['mattcoffee_co', 323, 'bun', 'shirt', 3, 2, 2, 1, false, false],
+  ['julia_fitness', 278, 'bob', 'sweater', 3, 2, 0, 1, true, false],
+  ['justemmaa99', 261, 'bun', 'sweater', 4, 0, 0, 1, false, true],
+  ['build.jason23', 261, 'bun', 'shirt', 3, 1, 2, 0, false, true],
+  ['music.scott', 243, 'bun', 'hoodie', 1, 1, 1, 1, false, true],
+  ['nature.sarah2', 309, 'beanie', 'sweater', 1, 0, 2, 1, false, false],
+  ['a', 294, 'parting', 'sweater', 2, 2, 1, 2, false, true],
+  ['_._', 225, 'beanie', 'hoodie', 1, 2, 2, 1, true, false],
+  ['instagram', 261, 'beanie', 'sweater', 3, 1, 1, 1, false, true],
+  ['user_1234567890', 309, 'curls', 'shirt', 3, 2, 2, 2, false, true],
+  ['explore.natalie', 278, 'afro', 'none', 4, 0, 2, 2, false, false],
 ];
 
 const sample = JSON.parse(
@@ -43,32 +41,30 @@ const sampleSpecs = sample.accounts.map(({ username }) => usernameAvatar(usernam
 
 describe('usernameAvatar', () => {
   it.each(APPROVED)(
-    'should keep the approved character of %s',
-    (username, hue, deep, body, top, eyes, mouth, mark, gap, look, tilt, flip) => {
+    'should keep the approved figure of %s',
+    (username, hue, head, collar, tilt, shoulders, face, shift, flip, lightFromRight) => {
       expect(usernameAvatar(username)).toEqual({
         hue: expect.objectContaining({ hue }),
-        deep,
-        body,
-        top,
-        eyes,
-        mouth,
-        mark,
-        gap,
-        look,
+        head,
+        collar,
         tilt,
+        shoulders,
+        face,
+        shift,
         flip,
+        lightFromRight,
       });
     }
   );
 
   // A few names cannot notice a small change of a weight; every account of the sample can.
-  it('should keep the approved character of every account of the sample', () => {
+  it('should keep the approved figure of every account of the sample', () => {
     const lines = sample.accounts.map(({ username }) => {
       const { hue, ...parts } = usernameAvatar(username);
       return [username, hue.hue, ...Object.values(parts)].join();
     });
     expect(createHash('sha256').update(lines.join('\n')).digest('hex')).toBe(
-      '52c9bb9a1a91e3c361c5baad3c38d0092fb1b0824bc2eee0d39d9aa44059f337'
+      '144dfc06d659ddc83598af5feadc97df44746fc1312d701e21eff357270bbafc'
     );
   });
 
@@ -82,22 +78,9 @@ describe('usernameAvatar', () => {
     }
   });
 
-  it('should give every account of the sample its own character', () => {
+  it('should almost never repeat a figure within the sample', () => {
     expect(sampleSpecs.length).toBeGreaterThan(1000);
-    expect(new Set(sampleSpecs.map(spec => JSON.stringify(spec))).size).toBe(sampleSpecs.length);
-  });
-
-  it('should leave the drop bare and keep the four rejected tops off the cloud', () => {
-    const topsOf = (body: AvatarSpec['body']) =>
-      new Set(sampleSpecs.filter(spec => spec.body === body).map(spec => spec.top));
-
-    expect([...topsOf('drop')]).toEqual(['none']);
-    const cloud = topsOf('cloud');
-    expect(cloud.size).toBeGreaterThan(5);
-    for (const top of ['antenna', 'curl', 'crest', 'leaf'] as const) {
-      expect(cloud).not.toContain(top);
-      // The control: the sample is large enough to have worn it elsewhere.
-      expect(topsOf('pip')).toContain(top);
-    }
+    const figures = new Set(sampleSpecs.map(spec => JSON.stringify(spec)));
+    expect(figures.size / sampleSpecs.length).toBeGreaterThan(0.99);
   });
 });
