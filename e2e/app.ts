@@ -49,3 +49,16 @@ export function listButton(page: Page, lang: Language, badge: string, count: num
   const spoken = count.toLocaleString(lang);
   return page.getByRole('button', { name: `${name}, ${spoken}`, exact: true });
 }
+
+/**
+ * Presses the theme button until the choice is stored: only React's click handler stores it.
+ * A press before hydration is lost, so it is repeated; a dead page never stores anything.
+ */
+export async function expectPressAnswered(page: Page, lang: Language, visit: string) {
+  const stored = () => page.evaluate(() => localStorage.getItem('theme'));
+  const before = await stored();
+  await expect(async () => {
+    await themeButton(page, lang).click();
+    expect(await stored(), visit).not.toBe(before);
+  }).toPass({ timeout: 10_000, intervals: [200, 500, 1000] });
+}

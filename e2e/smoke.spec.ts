@@ -1,13 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import type { Page, Response } from '@playwright/test';
 import {
+  expectPressAnswered,
   LANGUAGES,
   type Language,
   listButton,
   listedAccounts,
   prefixOf,
   text,
-  themeButton,
   waitForUploadInput,
 } from './app';
 import { EXPECTED, exportZip } from './export-zip';
@@ -109,19 +109,6 @@ for (const lang of LANGUAGES) {
       }
     });
   });
-}
-
-/**
- * Presses the theme button until the choice is stored: only React's click handler stores it.
- * A press before hydration is lost, so it is repeated; a dead page never stores anything.
- */
-async function expectPressAnswered(page: Page, lang: Language, visit: string) {
-  const stored = () => page.evaluate(() => localStorage.getItem('theme'));
-  const before = await stored();
-  await expect(async () => {
-    await themeButton(page, lang).click();
-    expect(await stored(), visit).not.toBe(before);
-  }).toPass({ timeout: 10_000, intervals: [200, 500, 1000] });
 }
 
 test('should keep every outside request from leaving the browser', async ({

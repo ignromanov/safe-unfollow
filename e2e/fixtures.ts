@@ -7,17 +7,17 @@ export interface Watch {
   outside: Map<string, string>;
 }
 
-const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1']);
-
-export function isOutside(url: string): boolean {
+/** Any host but the site under test, its own subdomains included. */
+export function isOutside(url: string, site: string): boolean {
   if (!/^(https?|wss?):/.test(url)) return false;
-  return !LOCAL_HOSTS.has(new URL(url).hostname);
+  return new URL(url).hostname !== new URL(site).hostname;
 }
 
 /** Every test fails on a page error, a console error or an outside request that got through. */
 export const test = base.extend<{ watch: Watch }>({
   watch: [
-    async ({ context }, use) => {
+    async ({ context, baseURL }, use) => {
+      if (!baseURL) throw new Error('The config must set baseURL');
       const watch: Watch = { errors: [], outside: new Map() };
 
       context.on('weberror', error => {
@@ -27,18 +27,19 @@ export const test = base.extend<{ watch: Watch }>({
         if (message.type() !== 'error') return;
         const { url } = message.location();
         // The one expected noise: an outside resource the browser was told not to reach.
-        if (isOutside(url) && message.text().startsWith('Failed to load resource')) return;
+        if (isOutside(url, baseURL) && message.text().startsWith('Failed to load resource')) return;
         watch.errors.push(`console: ${message.text()} (${url})`);
       });
       context.on('request', request => {
-        if (isOutside(request.url())) watch.outside.set(request.url(), 'pending');
+        if (isOutside(request.url(), baseURL)) watch.outside.set(request.url(), 'pending');
       });
       context.on('requestfailed', request => {
         const url = request.url();
-        if (isOutside(url)) watch.outside.set(url, request.failure()?.errorText ?? 'failed');
+        if (isOutside(url, baseURL))
+          watch.outside.set(url, request.failure()?.errorText ?? 'failed');
       });
       context.on('response', response => {
-        if (isOutside(response.url())) watch.outside.set(response.url(), 'answered');
+        if (isOutside(response.url(), baseURL)) watch.outside.set(response.url(), 'answered');
       });
 
       await use(watch);
