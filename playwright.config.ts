@@ -8,6 +8,8 @@ const PORT = 4173;
 
 export default defineConfig({
   testDir: './e2e',
+  // The live site has its own config, playwright.live.config.ts.
+  testIgnore: 'live.spec.ts',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   // No retries on purpose: a page that comes alive only on the second try is the defect.
