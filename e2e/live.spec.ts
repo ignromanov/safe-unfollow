@@ -15,6 +15,17 @@ async function visit(page: Page, route: string) {
   await page.goto(route);
 }
 
+/**
+ * Whether the open page's entry script is in the cache. `fromServiceWorker()` alone does not say:
+ * it is also true for a script the worker has just downloaded.
+ */
+function entryIsStored(page: Page) {
+  return page.evaluate(async () => {
+    const script = document.querySelector<HTMLScriptElement>('script[src^="/assets/app-"]');
+    return script ? Boolean(await caches.match(script.src, { ignoreVary: true })) : false;
+  });
+}
+
 test.beforeEach(async ({ context, page, watch }) => {
   // The block has to hold before the site is opened. The error has to be the dead port's:
   // any other one would mean that something else stopped the request.
@@ -46,12 +57,15 @@ for (const route of ['/', '/upload', '/results']) {
     const dead: string[] = [];
     const cached = new Set<number>();
     let n = 0;
+    let stored = false;
     page.on('response', response => {
       const isEntry = /^\/assets\/app-.*\.js$/.test(new URL(response.url()).pathname);
-      if (isEntry && response.fromServiceWorker()) cached.add(n);
+      if (isEntry && stored && response.fromServiceWorker()) cached.add(n);
     });
     for (n = 1; n <= VISITS; n++) {
       try {
+        // Asked before leaving: in the cache already, so the worker answers from it.
+        stored = await entryIsStored(page);
         await visit(page, route);
         await expectPressAnswered(page, 'en', `${route}, visit ${n}`);
         if (route === '/results') {
