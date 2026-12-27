@@ -1,7 +1,13 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { UsernameAvatar } from '@/components/UsernameAvatar';
+
+const sample = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/sample-data.json'), 'utf8')
+) as { accounts: { username: string }[] };
 
 describe('UsernameAvatar', () => {
   it('should be hidden from screen readers: the name is written beside it', () => {
@@ -21,18 +27,23 @@ describe('UsernameAvatar', () => {
     expect(draw('julia_fitness')).not.toBe(draw('justemmaa99'));
   });
 
-  it('should hang a dog’s ears over the head and grow other tops from behind it', () => {
-    const order = (username: string) => {
-      const { container } = render(<UsernameAvatar username={username} />);
-      const parts = [...container.querySelectorAll('.avatar-body > *')];
-      const body = parts.findIndex(part => part.tagName === 'path');
-      const top = parts.findIndex(part => part.getAttribute('transform')?.includes('scale('));
-      return { body, top };
-    };
-    const dog = order('john_fashion3');
-    expect(dog.top).toBeGreaterThan(dog.body);
-    const mouse = order('mattcoffee_co');
-    expect(mouse.top).toBe(0);
-    expect(mouse.body).toBe(1);
+  it('should draw a head and shoulders twice, the light behind the figure', () => {
+    const { container } = render(<UsernameAvatar username="julia_fitness" />);
+    const [light, figure] = container.querySelectorAll('.avatar-light, .avatar-figure');
+    expect(light).toHaveClass('avatar-light');
+    expect(light?.querySelectorAll('path')).toHaveLength(2);
+    expect(figure?.innerHTML).toBe(light?.innerHTML);
+  });
+
+  it('should give nobody a face: every figure is one colour', () => {
+    for (const { username } of sample.accounts) {
+      const html = renderToStaticMarkup(<UsernameAvatar username={username} />);
+      expect(html.match(/<path /g)).toHaveLength(4);
+      expect(html).not.toMatch(/undefined|NaN|<path[^>]*(class|fill)=/);
+    }
+  });
+
+  it('should need no ids, which a list of many figures would repeat', () => {
+    expect(renderToStaticMarkup(<UsernameAvatar username="julia_fitness" />)).not.toContain(' id=');
   });
 });

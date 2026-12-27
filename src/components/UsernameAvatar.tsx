@@ -1,276 +1,55 @@
-import {
-  usernameAvatar,
-  type AvatarBody,
-  type AvatarEyes,
-  type AvatarMark,
-  type AvatarMouth,
-  type AvatarTop,
-} from '@/lib/username-avatar';
+import { usernameAvatar, type AvatarCollar, type AvatarHead } from '@/lib/username-avatar';
 import { cn } from '@/lib/utils';
-import { memo, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { memo, type CSSProperties } from 'react';
 
-// Shapes live in a 44-unit square. The classes (`avatar-*`, styles.css) carry the colours, so
-// switching the theme repaints without rendering. Nothing of the username reaches the markup.
+// Shapes live in a 44-unit square, around the middle of the head. The classes (`avatar-*`,
+// styles.css) carry the colours, so switching the theme repaints without rendering. Nothing of
+// the username reaches the markup.
+//
+// ⛔ Subpaths drawn in one <path> must all run the same way round: heads clockwise like FACE,
+// collars counter-clockwise like NECK_AND_SHOULDERS. One that runs the other way punches a hole
+// where it overlaps the rest.
 
-interface BodyShape {
-  d: string;
-  /** Where the top of the head is. */
-  crown: number;
-  /** The line the eyes sit on. */
-  eyeLine: number;
-  halfWidth: number;
-  /** Centre of the head; the middle of the tile unless given. */
-  x?: number;
-}
-
-const BODY: Record<AvatarBody, BodyShape> = {
-  pip: {
-    crown: 15,
-    eyeLine: 27,
-    halfWidth: 13,
-    d: 'M9 46V28C9 18.5 13 15 22 15S35 18.5 35 28V46Z',
-  },
-  dome: { crown: 14, eyeLine: 27, halfWidth: 14, d: 'M8 46V28A14 14 0 0 1 36 28V46Z' },
-  ball: {
-    crown: 15,
-    eyeLine: 28,
-    halfWidth: 15,
-    d: 'M22 15A16 16 0 0 1 22 47A16 16 0 0 1 22 15Z',
-  },
-  bun: {
-    crown: 20,
-    eyeLine: 30,
-    halfWidth: 15,
-    d: 'M3 46V34C3 24 10 20 22 20S41 24 41 34V46Z',
-  },
-  pear: {
-    crown: 13,
-    eyeLine: 24.5,
-    halfWidth: 10.5,
-    d: 'M5 46C6 38 11.5 34.5 11.5 24.5C11.5 17 15.5 13 22 13S32.5 17 32.5 24.5C32.5 34.5 38 38 39 46Z',
-  },
-  pebble: {
-    crown: 15,
-    eyeLine: 28,
-    halfWidth: 13,
-    d: 'M16 15H28Q31 15 32.3 17.5L38 31V46H6V31L11.7 17.5Q13 15 16 15Z',
-  },
-  cloud: {
-    crown: 15.5,
-    eyeLine: 29,
-    halfWidth: 13,
-    d: 'M4.5 46V30A7.6 7.6 0 0 1 13 21.5A9.8 9.8 0 0 1 31 21.5A7.6 7.6 0 0 1 39.5 30V46Z',
-  },
-  drop: {
-    crown: 9,
-    eyeLine: 30,
-    halfWidth: 15,
-    d: 'M20.6 10.2Q22 8 23.4 10.2C27.5 17 38 21.5 38 34V46H6V34C6 21.5 16.5 17 20.6 10.2Z',
-  },
-  hill: {
-    crown: 14,
-    eyeLine: 26,
-    halfWidth: 11,
-    x: 18,
-    d: 'M5 46C5 30 6 14 18 14C28.5 14 29 21 30 27C35 29.5 39 36 39 46Z',
-  },
+/** Hair and headwear, added to the outline of the face. */
+const HEAD: Record<AvatarHead, string> = {
+  bare: '',
+  crop: 'M-7.4 .8C-8.8 -7.6 -5.4 -11.8 .8 -11.7C6.6 -11.7 9.2 -7.4 7.4 .8L6 -2H-6Z',
+  quiff: 'M-7.2 .6C-9 -6 -8 -10.4 -4.4 -11.4C-1.4 -14.8 6.6 -15 9.8 -11.4C10.6 -8.4 8.6 -4 7.2 .6Z',
+  parting:
+    'M-7.6 2.6C-10 -5 -7.6 -11.6 -2.4 -12.2C-1.6 -11.8 -1.2 -11.6 -.8 -11.2C5 -13.4 9.8 -8.4 8.6 -2C8.2 .4 7.8 1.8 7.4 2.6L6 -1H-6Z',
+  curls:
+    'M-11.2 -4.3a3.3 3.3 0 1 1 6.6 0a3.3 3.3 0 1 1 -6.6 0ZM-10.7 -7a3.7 3.7 0 1 1 7.4 0a3.7 3.7 0 1 1 -7.4 0ZM-8.3 -9.3a3.1 3.1 0 1 1 6.2 0a3.1 3.1 0 1 1 -6.2 0ZM-6.3 -10.7a3.6 3.6 0 1 1 7.2 0a3.6 3.6 0 1 1 -7.2 0ZM-3.2 -11.2a3.3 3.3 0 1 1 6.6 0a3.3 3.3 0 1 1 -6.6 0ZM-0.9 -10.7a3.7 3.7 0 1 1 7.4 0a3.7 3.7 0 1 1 -7.4 0ZM2.2 -9.2a3.1 3.1 0 1 1 6.2 0a3.1 3.1 0 1 1 -6.2 0ZM3.4 -6.9a3.6 3.6 0 1 1 7.2 0a3.6 3.6 0 1 1 -7.2 0ZM4.6 -4.2a3.3 3.3 0 1 1 6.6 0a3.3 3.3 0 1 1 -6.6 0ZM-7.4 -4a7.4 7.4 0 1 1 14.8 0a7.4 7.4 0 1 1 -14.8 0Z',
+  afro: 'M-12 -3.4C-12 -10.6 -6.6 -15 0 -15S12 -10.6 12 -3.4C12 2 9.6 6.4 6 7.4H-6C-9.6 6.4 -12 2 -12 -3.4Z',
+  bob: 'M-10.6 7.6C-8.4 3.4 -9 -.4 -8.4 -4C-7.4 -9.6 -4 -11.9 .6 -11.8C5.6 -11.7 8.2 -8.8 8.7 -4C9 0 8.6 3.4 10.4 6.8C8.4 9.2 6 9 4.4 6.6H-4.6C-6.2 9.2 -8.8 9.4 -10.6 7.6Z',
+  waves:
+    'M-8 -3C-8.4 -9.4 -4.6 -12 .4 -11.9C6 -11.9 9 -8.6 8.7 -3.4C8.4 -.8 10.8 .6 10.4 3.4C10.1 5.4 12.2 7 11.4 9.8C10.8 12 8.4 13 6 12.8H-6.2C-8.6 13 -11 11.8 -11.6 9.4C-12 7.2 -9.8 6 -10.2 3.4C-10.5 1 -7.8 -.4 -8 -3Z',
+  bun: 'M-7.3 .4C-8.5 -7.6 -5 -11 -1.2 -11C-3 -12.4 -2 -16.4 1.6 -16.4S6.2 -12.4 4.4 -10.4C7.6 -8.8 8.2 -5 7.3 .4L5.6 -3H-5.6Z',
+  ponytail:
+    'M-7.3 .4C-8.5 -7.8 -5 -11.5 0 -11.5C3.6 -11.5 6 -9.8 7 -7.4C11.4 -9.2 14.4 -4.4 13.2 2C12.4 6.4 12.8 9 10.6 11.8C9.6 9 9.8 3.6 7.2 .4L5.6 -3H-5.6Z',
+  beanie: 'M-8.4 -2.6C-9 -10 -5.4 -14.2 0 -14.2S9 -10 8.4 -2.6C8.4 -1.2 -8.4 -1.2 -8.4 -2.6Z',
+  cap: 'M-7.8 -3.6C-8 -10.4 -4.8 -13 0 -13S7.8 -10.4 8 -5.4C11.8 -5.2 14.8 -4.2 15.4 -2.4C11 -1.8 -4 -1.8 -7.8 -3.6Z',
+  hat: 'M-13.4 -4.6C-10 -5.6 -7.4 -5.6 -7.2 -7C-7 -12 -5.2 -14.4 -2.6 -14C-1 -13.6 1 -13.6 2.6 -14C5.2 -14.4 7 -12 7.2 -7C7.4 -5.6 10 -5.6 13.4 -4.6C11 -1.8 5 -1.2 0 -1.2S-11 -1.8 -13.4 -4.6Z',
 };
 
-function Pair({ children }: { children: ReactNode }): ReactElement {
-  return (
-    <>
-      {children}
-      <g transform="scale(-1 1)">{children}</g>
-    </>
-  );
-}
-
-const TALL_EAR = (
-  <g transform="rotate(-8 -5 3)">
-    <ellipse cx="-5.5" cy="-3" rx="3.4" ry="8.5" />
-    <ellipse cx="-5.5" cy="-2.5" rx="1.4" ry="5.3" className="avatar-detail" />
-  </g>
-);
-
-const TOP: Record<AvatarTop, ReactElement | null> = {
-  none: null,
-  cat: (
-    <Pair>
-      <path d="M-12.5 10L-11.6-3.4Q-11.2-5.4-9.6-4.1L-1.5 2.5Z" />
-      <path d="M-10.6 4.5L-10-1.4L-5.5 2Z" className="avatar-detail" />
-    </Pair>
-  ),
-  fox: (
-    <Pair>
-      <path d="M-13.5 11L-14.5-5.5Q-14.2-7.8-12.3-6.5L-1.5 2.5Z" />
-      <path d="M-13.3 0L-14.5-5.5Q-14.2-7.8-12.3-6.5L-7.7-2.7Z" className="avatar-detail" />
-    </Pair>
-  ),
-  bear: (
-    <Pair>
-      <circle cx="-9.8" cy="1.8" r="4.8" />
-      <circle cx="-9.8" cy="1.8" r="2.2" className="avatar-detail" />
-    </Pair>
-  ),
-  bunny: <Pair>{TALL_EAR}</Pair>,
-  bentEar: (
-    <>
-      {TALL_EAR}
-      <path d="M2 3C1.5-7 6-10 9.5-6.5C12-4 14.5-3 14.5 1C14.5 4 10.8 4 10 1.5C9.3-.5 8 0 7.5 3Z" />
-      <path
-        d="M9.5-6.5C12-4 14.5-3 14.5 1C14.5 4 10.8 4 10 1.5C9.5-1 9-3 9.5-6.5Z"
-        className="avatar-detail"
-      />
-    </>
-  ),
-  dog: (
-    <Pair>
-      <path d="M-9.5 3.5Q-16.5 3.5-16.5 11.5T-13 17.5Q-10.5 16-9.5 8Z" className="avatar-detail" />
-    </Pair>
-  ),
-  antenna: (
-    <>
-      <path d="M0 3V-3.5" strokeWidth="2.2" className="avatar-detail-line" />
-      <circle cy="-5.5" r="3" className="avatar-detail" />
-    </>
-  ),
-  twoAntennae: (
-    <Pair>
-      <path d="M-4 3Q-4-3-7.5-4.5" strokeWidth="2" className="avatar-detail-line" />
-      <circle cx="-8.2" cy="-5" r="2.5" className="avatar-detail" />
-    </Pair>
-  ),
-  sprout: (
-    <>
-      <path d="M0 3V-1" strokeWidth="2" className="avatar-detail-line" />
-      <path
-        d="M0-.5C-6.5-.5-8.5-5-7.5-8C-2-8-.2-5 0-.5ZM0-.5C.2-4 3-7 7.5-6.5C7.5-2.5 5 0 0-.5Z"
-        className="avatar-detail"
-      />
-    </>
-  ),
-  tuft: (
-    <path
-      d="M-3 3Q-3.5-2-6.5-4M0 3Q-.5-3.5 .5-6.5M3 3Q4-1.5 7.5-3"
-      strokeWidth="2.5"
-      className="avatar-body-line"
-    />
-  ),
-  curl: (
-    <path
-      d="M0 3C-1-7 8.5-8 7.8-3C7.3 0 3.5-.8 4.7-3.3"
-      strokeWidth="2.3"
-      className="avatar-body-line"
-    />
-  ),
-  mouse: (
-    <Pair>
-      <circle cx="-11.5" cy=".5" r="6.3" />
-      <circle cx="-11.5" cy=".5" r="3.6" className="avatar-detail" />
-    </Pair>
-  ),
-  crest: (
-    <>
-      <ellipse cy="-2" rx="2.3" ry="5" />
-      <ellipse cy="-2" rx="2.2" ry="4.6" transform="rotate(-38 0 3)" />
-      <ellipse cy="-2" rx="2.2" ry="4.6" transform="rotate(38 0 3)" />
-    </>
-  ),
-  leaf: (
-    <>
-      <path d="M0 3Q0 0 1-2" strokeWidth="2" className="avatar-detail-line" />
-      <path d="M.6-1C-1.5-6 3-10 9-9.5C9.5-4 5.5 0 .6-1Z" className="avatar-detail" />
-    </>
-  ),
+/** Added to the outline of the shoulders. */
+const COLLAR: Record<AvatarCollar, string> = {
+  none: '',
+  sweater: 'M5 8.6C3 9.8 -3 9.8 -5 8.6L-6 17H6Z',
+  shirt: 'M-4.4 9.4L-8.6 14.4L-4.6 19.4L0 15.4L4.6 19.4L8.6 14.4L4.4 9.4Z',
+  hoodie: 'M10 17.5C11.4 11.6 6.6 9 3.4 10H-3.4C-6.6 9 -11.4 11.6 -10 17.5Z',
 };
 
-interface EyesProps {
-  /** Distance of each eye from the middle of the face. */
-  gap: number;
-  /** Shift of both eyes to the side they look at. Only open eyes can look. */
-  look: number;
-}
+const FACE = [
+  'M-6.4 -2C-6.4 -7.4 -4 -9.8 0 -9.8S6.4 -7.4 6.4 -2C6.4 3 4.4 8.8 0 8.8S-6.4 3 -6.4 -2Z',
+  'M-6.9 -2C-6.9 -7.4 -4 -9.8 0 -9.8S6.9 -7.4 6.9 -2C6.9 3 5.2 9 0 9S-6.9 3 -6.9 -2Z',
+  'M-6.6 -2C-6.6 -7.4 -4 -9.8 0 -9.8S6.6 -7.4 6.6 -2C6.6 3 4.4 9.8 0 9.8S-6.6 3 -6.6 -2Z',
+] as const;
 
-function Dot({ x }: { x: number }): ReactElement {
-  return <circle cx={x} r="1.85" className="avatar-ink" />;
-}
-
-/** An eye closed upwards, as in a smile, or downwards, as in rest. */
-function Lid({ x, up = false }: { x: number; up?: boolean }): ReactElement {
-  const [end, bend] = up ? [0.7, -2.3] : [-0.5, 2.4];
-  return (
-    <path
-      d={`M${x - 2.2} ${end}Q${x} ${bend} ${x + 2.2} ${end}`}
-      strokeWidth="1.9"
-      className="avatar-ink-line"
-    />
-  );
-}
-
-const EYES: Record<AvatarEyes, (props: EyesProps) => ReactElement> = {
-  dots: ({ gap, look }) => (
-    <>
-      <Dot x={look - gap} />
-      <Dot x={look + gap} />
-    </>
-  ),
-  joy: ({ gap }) => (
-    <>
-      <Lid x={-gap} up />
-      <Lid x={gap} up />
-    </>
-  ),
-  calm: ({ gap }) => (
-    <>
-      <Lid x={-gap} />
-      <Lid x={gap} />
-    </>
-  ),
-  ovals: ({ gap, look }) => (
-    <>
-      <ellipse cx={look - gap} rx="1.5" ry="2.5" className="avatar-ink" />
-      <ellipse cx={look + gap} rx="1.5" ry="2.5" className="avatar-ink" />
-    </>
-  ),
-  wink: ({ gap }) => (
-    <>
-      <Dot x={-gap} />
-      <Lid x={gap} up />
-    </>
-  ),
-};
-
-const MOUTH: Record<AvatarMouth, string | null> = {
-  none: null,
-  smile: 'M-1.9 0Q0 1.9 1.9 0',
-  cat: 'M-2.6 0Q-1.3 1.7 0 .2Q1.3 1.7 2.6 0',
-};
-
-function Mark({ mark, body }: { mark: AvatarMark; body: BodyShape }): ReactElement | null {
-  switch (mark) {
-    case 'plain':
-      return null;
-    case 'belly':
-      return <ellipse cx="22" cy="45.5" rx="8" ry="5.5" className="avatar-detail" />;
-    case 'spots':
-      return (
-        <g className="avatar-detail">
-          <circle cx="14.5" cy="39.5" r="2" />
-          <circle cx="29.5" cy="38.5" r="2.4" />
-        </g>
-      );
-    case 'cheeks': {
-      const { x = 22, eyeLine, halfWidth } = body;
-      const reach = halfWidth - 4;
-      return (
-        <g className="avatar-detail">
-          <ellipse cx={x - reach} cy={eyeLine + 4.3} rx="2" ry="1.3" />
-          <ellipse cx={x + reach} cy={eyeLine + 4.3} rx="2" ry="1.3" />
-        </g>
-      );
-    }
-  }
-}
+const NECK_AND_SHOULDERS = [
+  'M-3.5 4V11C-3.8 13.4 -9.6 13.8 -12.6 19.5C-14 24 -14.2 32 -14.2 44H14.2C14.2 32 14 24 12.6 19.5C9.6 13.8 3.8 13.4 3.5 11V4Z',
+  'M-3.5 4V11C-3.8 13.4 -11.6 13.8 -14.6 19.5C-16 24 -16.2 32 -16.2 44H16.2C16.2 32 16 24 14.6 19.5C11.6 13.8 3.8 13.4 3.5 11V4Z',
+  'M-3.5 4V11C-3.8 13.4 -13.6 13.8 -16.6 19.5C-18 24 -18.2 32 -18.2 44H18.2C18.2 32 18 24 16.6 19.5C13.6 13.8 3.8 13.4 3.5 11V4Z',
+] as const;
 
 interface UsernameAvatarProps {
   username: string;
@@ -284,19 +63,18 @@ export const UsernameAvatar = memo(function UsernameAvatar({
   className,
 }: UsernameAvatarProps) {
   const spec = usernameAvatar(username);
-  const body = BODY[spec.body];
-  const x = body.x ?? 22;
-  const topScale = Math.min(1, body.halfWidth / 13.5).toFixed(2);
-  const gap = Math.min(4.6 + spec.gap * 0.7, body.halfWidth - 5);
-  const Eyes = EYES[spec.eyes];
-  const mouth = MOUTH[spec.mouth];
+  const side = spec.lightFromRight ? 1 : -1;
+  const x = 22 + (spec.shift - 1) * 1.6 + side * 1.1;
 
-  const shape = TOP[spec.top];
-  const top = shape && (
-    <g transform={`translate(${x} ${body.crown}) scale(${topScale})`}>{shape}</g>
+  const figure = (
+    <>
+      <path d={`${NECK_AND_SHOULDERS[spec.shoulders]}${COLLAR[spec.collar]}`} />
+      <path
+        d={`${FACE[spec.face]}${HEAD[spec.head]}`}
+        transform={`rotate(${(spec.tilt - 2) * 4} 0 8)${spec.flip ? ' scale(-1 1)' : ''}`}
+      />
+    </>
   );
-  // A dog's ears hang over the head; everything else grows from behind it.
-  const topInFront = spec.top === 'dog';
 
   return (
     <span
@@ -307,29 +85,15 @@ export const UsernameAvatar = memo(function UsernameAvatar({
         {
           '--avatar-hue': spec.hue.hue - 264,
           '--avatar-chroma': spec.hue.chroma,
-          '--avatar-depth': spec.deep ? 0.035 : 0,
         } as CSSProperties
       }
     >
       <svg viewBox="0 0 44 44" className="block size-full">
-        <g
-          className="avatar-body"
-          transform={`${spec.flip ? 'translate(44 0) scale(-1 1) ' : ''}rotate(${spec.tilt * 3} 22 44)`}
-        >
-          {!topInFront && top}
-          <path d={body.d} />
-          <Mark mark={spec.mark} body={body} />
-          {topInFront && top}
-          <g transform={`translate(${x} ${body.eyeLine})`}>
-            <Eyes gap={gap} look={spec.look * 0.9} />
-            {mouth && (
-              <path
-                d={mouth}
-                transform="translate(0 4.8)"
-                strokeWidth="1.6"
-                className="avatar-ink-line"
-              />
-            )}
+        {/* The light is the same figure behind, showing on one side: no clip path, so no ids. */}
+        <g transform={`translate(${x.toFixed(1)} 20.6) scale(1.1)`}>
+          <g className="avatar-light">{figure}</g>
+          <g className="avatar-figure" transform={`translate(${side * -2.2} 1.1)`}>
+            {figure}
           </g>
         </g>
       </svg>
