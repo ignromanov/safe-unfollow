@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -12,6 +12,11 @@ import { useAppStore } from '@/lib/store';
 import { initRealI18n } from '@tests/utils/real-i18n';
 
 vi.unmock('react-i18next');
+
+// The whole page redraws on every press. Under coverage on a busy CI runner that can take longer
+// than the default second, and the wait then fails on a page that is only slow.
+configure({ asyncUtilTimeout: 5000 });
+vi.setConfig({ testTimeout: 30_000 });
 
 // jsdom has no layout, so the real virtualizer would draw no rows.
 vi.mock('@tanstack/react-virtual', () => ({
@@ -116,7 +121,7 @@ async function openPage(filters: BadgeKey[] = ['notFollowingBack'], isSample = f
       />
     </MemoryRouter>
   );
-  await waitFor(() => expect(names()).not.toBe(''), { timeout: 5000 });
+  await waitFor(() => expect(names()).not.toBe(''));
 }
 
 describe('ready-made lists on the results page', () => {
