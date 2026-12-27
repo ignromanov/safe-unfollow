@@ -4,30 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { RAIL_ITEM, RAIL_NAME } from './layout-class';
 import { LIST_TINT_CLASS, LIST_VISUALS, MAIN_LISTS, type ListId } from './list-visuals';
+import { showItem } from './scroll-into-row';
 import { useListEntry, type ListPickerProps } from './use-list-entry';
 
 /** The sheet gives focus back to this button by id: it has no Radix trigger to return to. */
 export const ALL_LISTS_ID = 'all-lists-button';
 
 const COMPACT_ABOVE = 9999;
-// The scroller's ps-3 and pe-[21px]: the second one is the 18px fade and an item's 3px focus ring.
-const START_INSET = 12;
-const END_INSET = 21;
-
-/** Moves the rail, never the page, until the item is clear of both insets. */
-function showItem(scroller: HTMLElement, item: Element | null) {
-  const view = scroller.getBoundingClientRect();
-  // No width: the rail is hidden, as it is from `lg`.
-  if (!item || view.width === 0) return;
-
-  const rtl = scroller.closest('[dir]')?.getAttribute('dir') === 'rtl';
-  const min = view.left + (rtl ? END_INSET : START_INSET);
-  const max = view.right - (rtl ? START_INSET : END_INSET);
-  const { left, right } = item.getBoundingClientRect();
-  const distance = left < min ? left - min : right > max ? right - max : 0;
-  if (distance !== 0) scroller.scrollBy({ left: distance, behavior: 'instant' });
-}
-
 const ITEM = `${RAIL_ITEM} group cursor-pointer touch-manipulation rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/80`;
 const CIRCLE =
   'relative mt-[3px] mb-[13px] grid size-[54px] place-items-center rounded-full transition-transform duration-[140ms] ease-[cubic-bezier(.23,1,.32,1)] group-active:scale-[0.97] motion-reduce:transition-none motion-reduce:group-active:scale-100';

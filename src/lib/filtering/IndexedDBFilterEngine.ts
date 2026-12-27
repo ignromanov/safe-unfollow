@@ -29,6 +29,7 @@ import {
   type DateColumns,
   type DateOrder,
   type DateSorted,
+  type RowDateBadge,
 } from './date-sort';
 
 interface FilterEngineResult {
@@ -57,7 +58,8 @@ export class IndexedDBFilterEngine {
 
   // The file's follow dates and the day on each row, read on the first date sort
   private dates: Promise<{ columns: DateColumns; zones: DateZones }> | null = null;
-  private rowDays: Int32Array | null = null;
+  // One set at a time: it is 4 MB for a million accounts.
+  private rowDays: { by: RowDateBadge | null; days: Int32Array } | null = null;
 
   /**
    * Initialize engine with file hash
@@ -336,11 +338,21 @@ export class IndexedDBFilterEngine {
     return anyRowDated(columns, zones, indices);
   }
 
-  /** The list in the order of the dates on its rows. `null` means every account in the file. */
-  async sortByDate(indices: ArrayLike<number> | null, order: DateOrder): Promise<DateSorted> {
+  /**
+   * The list in the order of the dates on its rows. `null` means every account in the file.
+   *
+   * @param by - The date the list is built on, when its rows show that one
+   */
+  async sortByDate(
+    indices: ArrayLike<number> | null,
+    order: DateOrder,
+    by: RowDateBadge | null = null
+  ): Promise<DateSorted> {
     const { columns, zones } = await this.loadDates();
-    this.rowDays ??= buildRowDays(columns, zones, this.totalAccounts);
-    return sortByDay(this.rowDays, indices, order);
+    if (this.rowDays?.by !== by) {
+      this.rowDays = { by, days: buildRowDays(columns, zones, this.totalAccounts, by) };
+    }
+    return sortByDay(this.rowDays.days, indices, order);
   }
 
   /**

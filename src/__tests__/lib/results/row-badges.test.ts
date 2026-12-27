@@ -75,4 +75,12 @@ describe('rowBadges', () => {
   it('counts a date as having the badge and false as not having it', () => {
     expect(rowBadges({ close: 1727654400, restricted: false }, 'all').labels).toEqual(['close']);
   });
+
+  it('does not repeat what the open ready-made list says about every row', () => {
+    const badges = of('following', 'notFollowingBack', 'close', 'restricted');
+    expect(rowBadges(badges, 'notFollowingBack', ['close', 'notFollowingBack']).labels).toEqual([
+      'restricted',
+    ]);
+    expect(rowBadges(badges, 'notFollowingBack').labels).toEqual(['restricted', 'close']);
+  });
 });

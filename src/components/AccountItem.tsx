@@ -11,6 +11,7 @@ import { UsernameAvatar } from '@/components/UsernameAvatar';
 import { MarkChip } from '@/components/cleanup/cleanup-ui';
 import { LIST_VISUALS, type ListId } from '@/components/results/list-visuals';
 import { buttonVariants } from '@/components/ui/button';
+import { readyMadeList, type ReadyMadeId } from '@/lib/results/ready-made';
 import { rowBadges, type RowRelation } from '@/lib/results/row-badges';
 import { cn } from '@/lib/utils';
 
@@ -22,6 +23,8 @@ export interface AccountItemProps {
   totalCount: number;
   /** The list these rows are of. What it already says about every row is not drawn. */
   openList?: ListId | null;
+  /** The part of it they are of: the rows then show the date it is built on. */
+  readyMade?: ReadyMadeId | null;
   onAccountClick?: (badges: string[]) => void;
   /** Arms the return question; the badges decide which Instagram actions it offers. */
   onProfileOpen?: (username: string, badges: BadgeMap, accountIndex?: number) => void;
@@ -69,6 +72,7 @@ export const AccountItem = memo(function AccountItem({
   accountIndex,
   totalCount,
   openList,
+  readyMade,
   onAccountClick,
   onProfileOpen,
   markState,
@@ -88,10 +92,11 @@ export const AccountItem = memo(function AccountItem({
     onAccountClick(activeBadges);
   };
 
-  const { relation, labels } = rowBadges(account.badges, openList);
+  const part = readyMade ? readyMadeList(readyMade) : null;
+  const { relation, labels } = rowBadges(account.badges, openList, part?.badges);
   const hasLabels = labels.length > 0 || markState !== undefined;
 
-  const line = dateZones ? pickDateLine(account.badges, dateZones) : null;
+  const line = dateZones ? pickDateLine(account.badges, dateZones, part?.date?.badge) : null;
   // No-break spaces: a sentence too long for one line breaks before the date, never inside it.
   const dateText = line
     ? t(`dates.${line.key}`, {

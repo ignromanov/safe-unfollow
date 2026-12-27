@@ -8,6 +8,7 @@ import {
   sortByDay,
   type DateColumns,
   type DateOrder,
+  type RowDateBadge,
 } from '@/lib/filtering/date-sort';
 import { pickDateLine } from '@/lib/follow-dates';
 import { buildDateColumn } from '@/lib/indexeddb/date-column';
@@ -33,9 +34,11 @@ const sorted = (
   rows: BadgeMap[],
   zones: DateZones,
   order: DateOrder,
-  indices: number[] | null = null
+  indices: number[] | null = null,
+  by: RowDateBadge | null = null
 ) => {
-  const result = sortByDay(buildRowDays(toColumns(rows), zones, rows.length), indices, order);
+  const days = buildRowDays(toColumns(rows), zones, rows.length, by);
+  const result = sortByDay(days, indices, order);
   return { indices: Array.from(result.indices), dated: result.dated };
 };
 
@@ -75,9 +78,10 @@ const inUtc = partsIn('UTC');
 const shownDay = (
   badges: BadgeMap,
   zones: DateZones,
-  viewer: Intl.DateTimeFormat
+  viewer: Intl.DateTimeFormat,
+  by: RowDateBadge | null
 ): number | null => {
-  const line = pickDateLine(badges, zones);
+  const line = pickDateLine(badges, zones, by);
   if (!line) return null;
   const clock = wallClock(line.zone === 'utc' ? inUtc : viewer, line.seconds * 1000);
   return Math.floor(clock / (DAY * 1000));
@@ -88,9 +92,10 @@ const byComparator = (
   zones: DateZones,
   order: DateOrder,
   indices: number[],
-  viewer: Intl.DateTimeFormat
+  viewer: Intl.DateTimeFormat,
+  by: RowDateBadge | null = null
 ): number[] => {
-  const days = rows.map(row => shownDay(row, zones, viewer));
+  const days = rows.map(row => shownDay(row, zones, viewer, by));
   return [...indices].sort((a, b) => {
     const dayA = days[a]!;
     const dayB = days[b]!;
@@ -179,6 +184,11 @@ describe('sortByDay over buildRowDays', () => {
             expect(sorted(rows, zones, order, some).indices).toEqual(
               byComparator(rows, zones, order, some, viewer)
             );
+            for (const by of ROW_DATE_BADGES) {
+              expect(sorted(rows, zones, order, some, by).indices).toEqual(
+                byComparator(rows, zones, order, some, viewer, by)
+              );
+            }
           }
         }
       );

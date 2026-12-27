@@ -286,9 +286,11 @@ export type FilterStepAction = FilterAction | 'clear_all' | 'arrival';
 /**
  * Where a `filter_step` came from. `url`, `persisted` and `default` occur only on
  * step 0; `default` is the list we opened ourselves. `none` is an arrival with
- * nothing applied.
+ * nothing applied. `ready_made` is the row of buttons under the heading; the same lists chosen in
+ * the menu are `list`.
  */
-export type FilterStepSource = FilterSource | 'url' | 'persisted' | 'default' | 'none';
+export type FilterStepSource =
+  FilterSource | 'ready_made' | 'url' | 'persisted' | 'default' | 'none';
 
 /** The `filter_anomaly` kinds. Each fires at most once per filtering session. */
 export type FilterAnomalyKind = 'predicted_mismatch' | 'card_vs_list' | 'filter_failed';

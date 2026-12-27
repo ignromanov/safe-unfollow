@@ -94,3 +94,31 @@ describe('ResultsHeading', () => {
     expect(container.querySelector('[aria-live], [role="status"]')).toBeNull();
   });
 });
+
+describe('ResultsHeading of a ready-made list', () => {
+  beforeAll(initRealI18n);
+
+  it('should say what is in it, on one line', () => {
+    const { container } = render(heading({ readyMade: 'notBackOver3y', count: 1204 }));
+    expect(h1()).toHaveTextContent(/^Following 3\+ years: 1,204$/);
+    expect(container.querySelector('p')).toBeNull();
+  });
+
+  it('should name its parent under it on an incomplete export, where every heading has two lines', () => {
+    render(
+      heading({
+        openList: 'following',
+        readyMade: 'followedOver5y',
+        count: 30,
+        truncated: 'followers',
+      })
+    );
+    expect(h1()).toHaveTextContent(/^Following 5\+ years: 30$/);
+    expect(screen.getByText('Following')).toBeInTheDocument();
+  });
+
+  it('should give the full name while the size is unknown', () => {
+    render(heading({ readyMade: 'closeNotBack', count: null }));
+    expect(h1()).toHaveTextContent(/^Close friends not following back$/);
+  });
+});

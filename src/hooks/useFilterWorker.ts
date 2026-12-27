@@ -12,7 +12,7 @@ import * as Comlink from 'comlink';
 
 import type { FilterWorkerApi } from '@/workers/filter-worker';
 import type { BadgeKey } from '@/core/types';
-import type { DateOrder } from '@/lib/filtering/date-sort';
+import type { DateOrder, RowDateBadge } from '@/lib/filtering/date-sort';
 import { logger } from '@/lib/logger';
 import type { ReadyMadeCounts, ReadyMadeId } from '@/lib/results/ready-made';
 
@@ -53,7 +53,8 @@ interface UseFilterWorkerResult {
   /** The list (null: the whole file) by the date in its rows, with the number that have one */
   sortByDate: (
     indices: number[] | null,
-    order: DateOrder
+    order: DateOrder,
+    by?: RowDateBadge | null
   ) => Promise<{ indices: number[]; dated: number }>;
   /** Whether the worker is initialized and ready */
   isReady: boolean;
@@ -267,11 +268,14 @@ export function useFilterWorker(options: UseFilterWorkerOptions): UseFilterWorke
     return apiRef.current.hasDates(toTransfer(indices));
   }, []);
 
-  const sortByDate = useCallback(async (indices: number[] | null, order: DateOrder) => {
-    if (!apiRef.current) throw new Error('Filter worker is not ready');
-    const sorted = await apiRef.current.sortByDate(toTransfer(indices), order);
-    return { indices: Array.from(sorted.indices), dated: sorted.dated };
-  }, []);
+  const sortByDate = useCallback(
+    async (indices: number[] | null, order: DateOrder, by: RowDateBadge | null = null) => {
+      if (!apiRef.current) throw new Error('Filter worker is not ready');
+      const sorted = await apiRef.current.sortByDate(toTransfer(indices), order, by);
+      return { indices: Array.from(sorted.indices), dated: sorted.dated };
+    },
+    []
+  );
 
   return {
     filterToIndices,

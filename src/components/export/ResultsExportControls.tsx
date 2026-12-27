@@ -44,6 +44,8 @@ export interface ResultsExportControlsProps {
   searchApplied: boolean;
   /** The open list as its heading names it, for the dialog to say what it exports. */
   listName: string;
+  /** The same name when a ready-made list is open: the report names it instead of the filters. */
+  reportListName?: string | null;
   /**
    * Until `settled` the trigger stays focusable but does nothing. A dialog opened past it, after
    * activation or a chunk-failure reload, hands over nothing under this list's name.
@@ -76,6 +78,7 @@ export function ResultsExportControls({
   filters,
   searchApplied,
   listName,
+  reportListName = null,
   listState,
   variant = 'default',
   fullWidth = false,
@@ -146,9 +149,10 @@ export function ResultsExportControls({
         filters: [],
         searchApplied: false,
         listName: t('lists.all'),
+        reportListName: null,
         listState: 'settled' as const,
       }
-    : { indices, filters, searchApplied, listName, listState };
+    : { indices, filters, searchApplied, listName, reportListName, listState };
   // `null` of a list still to come is no answer, so it does not stand for everyone either.
   const holdsEveryone = scope.listState === 'settled' && scope.indices === null;
   const rowCount = scope.indices === null ? totalCount : scope.indices.length;

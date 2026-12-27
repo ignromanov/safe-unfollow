@@ -44,6 +44,8 @@ export interface ReportContext {
 export interface ReportContextOptions {
   lang: string;
   filters: BadgeKey[];
+  /** The name of the ready-made list the rows are of; it stands in place of the filters' names. */
+  listName?: string | null;
   searchApplied: boolean;
   rowCount: number;
   totalCount: number;
@@ -80,9 +82,11 @@ export function buildReportContext(
     o.filters.length > 0
       ? tr('export.report.scopeFiltered', {
           // Filters are OR'd: a disjunction in the report's language says so ("A or B").
-          filters: new Intl.ListFormat(o.lang, { type: 'disjunction' }).format(
-            o.filters.map(f => labels[f] ?? f)
-          ),
+          filters:
+            o.listName ??
+            new Intl.ListFormat(o.lang, { type: 'disjunction' }).format(
+              o.filters.map(f => labels[f] ?? f)
+            ),
           ...counts,
         })
       : o.searchApplied

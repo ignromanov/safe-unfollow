@@ -29,7 +29,8 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { ResultsExportControls } from './export/ResultsExportControls';
 import type { ExportListState } from '@/lib/export/types';
 import type { ListId } from './results/list-visuals';
-import { useListName } from './results/use-list-entry';
+import { ReadyMadeButtons } from './results/ReadyMadeButtons';
+import { useListName, useReadyMadeName } from './results/use-list-entry';
 import type { BadgeKey, BadgeMap } from '@/core/types';
 import { BADGE_ORDER } from '@/core/badges';
 import { RESCUE_PLAN_BANNER_ENABLED } from '@/config/feature-flags';
@@ -46,12 +47,14 @@ import { useListChoices } from '@/hooks/useListChoices';
 import { useListOrder } from '@/hooks/useListOrder';
 import { useMarksWait } from '@/hooks/useMarksWait';
 import { useOpenList } from '@/hooks/useOpenList';
+import { useReadyMadeSelection } from '@/hooks/useReadyMadeSelection';
 import { useTimeOnResults } from '@/hooks/useTimeOnResults';
 import { useFilterSteps } from '@/hooks/useFilterSteps';
 import { relationFromBadges } from '@/lib/cleanup/actions';
 import { applyHiddenIndicesOverlay } from '@/lib/cleanup/filter-overlay';
 import { claimProIntro } from '@/lib/pro/pro-intro';
 import { openListOf } from '@/lib/results/open-list';
+import { offeredUnder, readyMadeList, type ReadyMadeId } from '@/lib/results/ready-made';
 import { recordEmptyResult, resultKeyOf } from '@/lib/stats/filter-session';
 import { cn } from '@/lib/utils';
 import {
@@ -78,9 +81,13 @@ function readiness(
   countsStatus: CountsStatus,
   caveats: UploadCaveatsState,
   isSample: boolean,
-  selectionReady: boolean
+  selectionReady: boolean,
+  /** The sizes are still to come: rows in the sidebar, and maybe buttons under the heading. */
+  readyMadePending: boolean
 ) {
-  const initialReady = selectionReady && countsStatus !== 'loading' && caveats.isRead;
+  // The sample offers no ready-made lists, so it does not wait for their sizes.
+  const sizesReady = isSample || !readyMadePending;
+  const initialReady = selectionReady && sizesReady && countsStatus !== 'loading' && caveats.isRead;
   return {
     initialReady,
     cleanupEnabled: !isSample && initialReady,
@@ -94,16 +101,28 @@ function readiness(
 }
 
 /** For the empty list: the filter that emptied it, when it can only be the one. */
-function activeFilterOf(filters: Set<BadgeKey>, t: TFunction<'results'>) {
+function activeFilterOf(
+  filters: Set<BadgeKey>,
+  readyMadeName: string | null,
+  t: TFunction<'results'>
+) {
+  if (readyMadeName !== null) return { label: readyMadeName };
   const [only] = filters;
   return only && filters.size === 1 ? { label: t(`badges.${only}`) } : undefined;
 }
 
 /** The list the rows on screen are of: right after a choice they are still those of the last one. */
-function useListOfRows(openList: ListId | null, settled: boolean): ListId | null {
-  const [held, setHeld] = useState(openList);
-  if (settled && held !== openList) setHeld(openList);
-  return settled ? openList : held;
+function useListOfRows(openList: ListId | null, readyMade: ReadyMadeId | null, settled: boolean) {
+  const [held, setHeld] = useState({ openList, readyMade });
+  if (!settled || (held.openList === openList && held.readyMade === readyMade)) return held;
+  const now = { openList, readyMade };
+  setHeld(now);
+  return now;
+}
+
+/** The date a ready-made list is built on: its rows show that one and sort by it. */
+function dateBadgeOf(readyMade: ReadyMadeId | null) {
+  return readyMade === null ? null : (readyMadeList(readyMade).date?.badge ?? null);
 }
 
 /** `settled` and not `ready`: while a search waits to be asked, the rows are those without it. */
@@ -252,18 +271,26 @@ export function AccountListSection({
     filteringHash,
     isDefault,
     ready,
-    setFilters,
+    setFilters: setStoredFilters,
     filterCounts,
     countsStatus,
     retryingCounts,
     retryCounts,
   } = useOpenList(fileHash);
   const {
+    selected: readyMade,
+    now,
+    setFilters,
+    openReadyMade,
+  } = useReadyMadeSelection({ fileHash, filters, setFilters: setStoredFilters });
+  const {
     query,
     setQuery,
     filteredIndices,
     candidateCounts,
     candidateCountsFor,
+    readyMadeCounts,
+    readyMadePending,
     dateOrderEngine,
     resultKey,
     resultFailed,
@@ -274,7 +301,12 @@ export function AccountListSection({
     retryEngines,
     wholeFileMatches,
     wholeFilePending,
-  } = useAccountFiltering({ fileHash: filteringHash, accountCount, filters });
+  } = useAccountFiltering({
+    fileHash: filteringHash,
+    accountCount,
+    filters,
+    readyMade: { selected: readyMade, now },
+  });
 
   // Two independent reasons a count on this page can be wrong: a
   // follow-requests file we could not read (GH#41), and a required file that
@@ -288,7 +320,7 @@ export function AccountListSection({
     truncatedRelationshipFile,
     dateZones,
     datesStale,
-  } = readiness(countsStatus, caveats, isSample, ready);
+  } = readiness(countsStatus, caveats, isSample, ready, readyMadePending);
 
   const cleanup = useCleanupQueue({
     fileHash,
@@ -307,6 +339,7 @@ export function AccountListSection({
     engine: dateOrderEngine,
     datesOffered: !isSample,
     datesAllowed: hasPro,
+    dateBadge: dateBadgeOf(readyMade),
   });
 
   const { rowsStatus, cleanupEntry } = useMarksWait(
@@ -363,10 +396,12 @@ export function AccountListSection({
   );
 
   const openList = openListOf(filters);
-  const { titleRef, landed, landOnHeading } = useHeadingFocus(openList);
-  const { chooseList, removeFilter, resetAll, searchWholeFile } = useListChoices({
+  const { titleRef, landed, landOnHeading } = useHeadingFocus(openList, readyMade);
+  const { chooseList, chooseReadyMade, removeFilter, resetAll, searchWholeFile } = useListChoices({
     filters,
+    readyMade,
     setFilters,
+    openReadyMade,
     setQuery,
     trackAction,
     landOnHeading,
@@ -389,6 +424,8 @@ export function AccountListSection({
     filterCounts,
     candidateCounts,
     candidateCountsFor,
+    readyMade,
+    readyMadeCounts,
     appliedUrlFilter,
     search,
   });
@@ -401,7 +438,7 @@ export function AccountListSection({
   // `settled` and `!isFiltering` are load-bearing: a list still resolving is not a dead end, and
   // right after a choice the list on screen is still the previous one. Nor is our own default:
   // the reader has not chosen a list yet.
-  const settled = listStatus === 'ready' && resultKey === resultKeyOf(filters, query);
+  const settled = listStatus === 'ready' && resultKey === resultKeyOf(filters, query, readyMade);
   const isDeadEnd = !isDefault && filters.size > 0 && settled && rawDisplayCount === 0;
   useEffect(() => {
     if (isDeadEnd && hasLoadedData && !isFiltering) {
@@ -410,7 +447,8 @@ export function AccountListSection({
     }
   }, [isDeadEnd, hasLoadedData, isFiltering, fireFilterSummary]);
 
-  const listName = useListName(filters);
+  const readyMadeName = useReadyMadeName(readyMade);
+  const listName = useListName(filters, readyMadeName);
 
   // The header chip's intro plays on the first results view of the tab session
   // only. Set after mount, so the prerender and the hydrated tree agree.
@@ -423,11 +461,13 @@ export function AccountListSection({
   const [rowsShown, markRowsShown] = useReducer(() => true, false);
   useAutoAds(rowsShown && !isSample);
 
-  const listOfRows = useListOfRows(openList, settled && !sort.pending);
+  const listOfRows = useListOfRows(openList, readyMade, settled && !sort.pending);
   const counts = countsStatus === 'ready' ? filterCounts : null;
   const { filterCount, count, matches } = useHeadingCounts({
     filters,
     counts,
+    readyMade,
+    readyMadeCounts,
     totalCount,
     query,
     shown: rawDisplayCount,
@@ -440,6 +480,11 @@ export function AccountListSection({
     totalCount,
     truncated: truncatedRelationshipFile,
     onChoose: chooseList,
+    readyMade: {
+      selected: readyMade,
+      counts: readyMadeCounts,
+      onChoose: (id: ReadyMadeId) => chooseReadyMade(id, 'list'),
+    },
   };
   const fileLine = t('header.fileInfo', { filename, count: totalCount });
 
@@ -482,6 +527,7 @@ export function AccountListSection({
         heading={
           <ResultsHeading
             openList={openList}
+            readyMade={readyMade}
             filterCount={filterCount}
             count={count}
             truncated={truncatedRelationshipFile}
@@ -495,6 +541,12 @@ export function AccountListSection({
               <CountsFailed retrying={retryingCounts} onRetry={retryCounts} />
             )}
             <CombinedFilters filters={filters} onRemove={removeFilter} />
+            <ReadyMadeButtons
+              offered={offeredUnder(openList, truncatedRelationshipFile)}
+              counts={readyMadeCounts}
+              selected={readyMade}
+              onChoose={id => chooseReadyMade(id, 'ready_made')}
+            />
           </>
         }
         // Sample data is demo content — never worth paying to export.
@@ -505,6 +557,7 @@ export function AccountListSection({
           !isSample && (
             <ResultsActions
               openList={openList}
+              readyMade={readyMade}
               truncated={truncatedRelationshipFile}
               cleanup={cleanupEntry}
               renderExport={look => (
@@ -516,6 +569,7 @@ export function AccountListSection({
                   filters={BADGE_ORDER.filter(badge => filters.has(badge))}
                   searchApplied={query.trim() !== ''}
                   listName={listName}
+                  reportListName={readyMadeName}
                   listState={exportStateOf(settled, listStatus)}
                 />
               )}
@@ -545,8 +599,9 @@ export function AccountListSection({
             hasLoadedData={hasLoadedData}
             listStatus={rowsStatus}
             onRetry={retryEngines}
-            openList={listOfRows}
-            activeFilter={activeFilterOf(filters, t)}
+            openList={listOfRows.openList}
+            readyMade={listOfRows.readyMade}
+            activeFilter={activeFilterOf(filters, readyMadeName, t)}
             searchActive={query.length > 0}
             onClearFilters={resetAll}
             emptySearch={

@@ -113,6 +113,64 @@
       "all_one": "{{count, number}} compte dans ce fichier",
       "all_many": "{{count, number}} de comptes dans ce fichier",
       "all_other": "{{count, number}} comptes dans ce fichier"
+    },
+    "readyMade": {
+      "group": "Listes toutes prêtes",
+      "name": {
+        "notBackOver3y": "Suivis depuis plus de 3 ans, ne vous suivent pas",
+        "closeNotBack": "Amis proches qui ne vous suivent pas",
+        "notBackLast30d": "Suivis depuis moins de 30 jours, ne vous suivent pas encore",
+        "unfollowedStillFollows": "Vous ne les suivez plus, ils vous suivent encore",
+        "followerOver3y": "Vous suivent depuis plus de 3 ans, vous ne les suivez pas",
+        "followerLast30d": "Nouveaux abonnés des 30 derniers jours, vous ne les suivez pas",
+        "pendingOver1y": "Demandes en attente depuis plus d’un an",
+        "followedLast30d": "Comptes que vous suivez depuis moins de 30 jours",
+        "followedOver5y": "Comptes que vous suivez depuis plus de 5 ans"
+      },
+      "chip": {
+        "notBackOver3y": "Plus de 3 ans",
+        "closeNotBack": "Amis proches",
+        "notBackLast30d": "30 derniers jours",
+        "unfollowedStillFollows": "Vous suivent encore",
+        "followerOver3y": "Plus de 3 ans",
+        "followerLast30d": "Nouveaux, 30 jours",
+        "pendingOver1y": "Plus d’un an",
+        "followedLast30d": "30 derniers jours",
+        "followedOver5y": "Plus de 5 ans"
+      },
+      "standalone": {
+        "followedLast30d": "Abonnements : 30 derniers jours",
+        "followedOver5y": "Abonnements : plus de 5 ans"
+      },
+      "headline": {
+        "notBackOver3y_one": "{{count, number}} suivi depuis 3+ ans",
+        "notBackOver3y_many": "{{count, number}} de suivis depuis 3+ ans",
+        "notBackOver3y_other": "{{count, number}} suivis depuis 3+ ans",
+        "closeNotBack_one": "Amis proches : {{count, number}}",
+        "closeNotBack_many": "Amis proches : {{count, number}}",
+        "closeNotBack_other": "Amis proches : {{count, number}}",
+        "notBackLast30d_one": "{{count, number}} pas encore abonné",
+        "notBackLast30d_many": "Pas encore abonnés : {{count, number}}",
+        "notBackLast30d_other": "{{count, number}} pas encore abonnés",
+        "unfollowedStillFollows_one": "{{count, number}} vous suit encore",
+        "unfollowedStillFollows_many": "{{count, number}} vous suivent encore",
+        "unfollowedStillFollows_other": "{{count, number}} vous suivent encore",
+        "followerOver3y_one": "{{count, number}} abonné depuis 3+ ans",
+        "followerOver3y_many": "Abonnés 3+ ans : {{count, number}}",
+        "followerOver3y_other": "{{count, number}} abonnés depuis 3+ ans",
+        "followerLast30d_one": "{{count, number}} nouveau non suivi",
+        "followerLast30d_many": "{{count, number}} de nouveaux non suivis",
+        "followerLast30d_other": "{{count, number}} nouveaux non suivis",
+        "pendingOver1y_one": "{{count, number}} en attente depuis 1+ an",
+        "pendingOver1y_many": "{{count, number}} en attente depuis 1+ an",
+        "pendingOver1y_other": "{{count, number}} en attente depuis 1+ an",
+        "followedLast30d_one": "{{count, number}} suivi en 30 jours",
+        "followedLast30d_many": "{{count, number}} de suivis en 30 jours",
+        "followedLast30d_other": "{{count, number}} suivis en 30 jours",
+        "followedOver5y_one": "{{count, number}} suivi depuis 5+ ans",
+        "followedOver5y_many": "{{count, number}} de suivis depuis 5+ ans",
+        "followedOver5y_other": "{{count, number}} suivis depuis 5+ ans"
+      }
     }
   },
   "badges": {

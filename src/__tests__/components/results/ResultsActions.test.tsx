@@ -184,3 +184,21 @@ describe('cleanupEntryOf', () => {
     });
   });
 });
+
+describe('ResultsActions on a ready-made list', () => {
+  beforeAll(initRealI18n);
+
+  it('should offer the cleanup on the oldest follows, where the queue starts too', () => {
+    renderActions({ readyMade: 'notBackOver3y' });
+    expect(cleanupLink()).toBeInTheDocument();
+  });
+
+  it.each(['closeNotBack', 'notBackLast30d'] as const)(
+    'should leave only a filled Export on %s',
+    readyMade => {
+      renderActions({ readyMade });
+      expect(cleanupLink()).toBeNull();
+      expect(exportButton()).toHaveAttribute('data-variant', 'default');
+    }
+  );
+});

@@ -98,10 +98,6 @@
         "suggestions": {
           "title": "“Quem você pode deixar de seguir primeiro”",
           "hint": "Uma lista curta ordenada a partir da sua própria exportação, calculada neste navegador."
-        },
-        "smart_lists": {
-          "title": "Listas prontas",
-          "hint": "Grupos montados a partir da sua própria exportação, como contas que você segue há anos e que não seguem você de volta, ou solicitações pendentes há mais de um ano."
         }
       },
       "planLegend": "Escolha um passe",

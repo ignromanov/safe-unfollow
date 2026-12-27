@@ -98,10 +98,6 @@
         "suggestions": {
           "title": "«A quién dejar de seguir primero»",
           "hint": "Una lista corta ordenada a partir de tu propia exportación, calculada en este navegador."
-        },
-        "smart_lists": {
-          "title": "Listas ya hechas",
-          "hint": "Grupos creados a partir de tu propia exportación, como años siguiendo a alguien que no te sigue de vuelta o solicitudes pendientes desde hace más de un año."
         }
       },
       "planLegend": "Elige un pase",

@@ -749,6 +749,7 @@ describe('AccountListSection', () => {
       fileHash: 'test-hash-123',
       accountCount: 21,
       filters: new Set(['notFollowingBack']),
+      readyMade: { selected: null, now: expect.any(Number) },
     });
   });
 
