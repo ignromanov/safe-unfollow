@@ -74,14 +74,14 @@
   /* Avatars drawn from usernames (UsernameAvatar): lightness and chroma of the four tones of one
      hue, and how far the seven hues may stand from 264. */
   --avatar-spread: 1;
-  --avatar-tile-l: 0.962;
-  --avatar-tile-c: 0.018;
-  --avatar-body-l: 0.862;
-  --avatar-body-c: 0.066;
-  --avatar-detail-l: 0.79;
-  --avatar-detail-c: 0.085;
-  --avatar-ink-l: 0.42;
-  --avatar-ink-c: 0.1;
+  --avatar-sky-l: 0.885;
+  --avatar-sky-c: 0.055;
+  --avatar-ground-l: 0.79;
+  --avatar-ground-c: 0.095;
+  --avatar-light-l: 0.965;
+  --avatar-light-c: 0.025;
+  --avatar-figure-l: 0.41;
+  --avatar-figure-c: 0.115;
 }
 
 .dark {
@@ -137,16 +137,16 @@
   /* --destructive as text is 3.7:1 on this background; this is 7.0:1. */
   --destructive-text: oklch(0.7 0.19 25);
   /* Hues closer to 264: at full spread the pink tile turns brown, which is next to the red
-     that means "not following back". The ink stays dark: light eyes looked like a zombie's. */
+     that means "not following back". */
   --avatar-spread: 0.78;
-  --avatar-tile-l: 0.27;
-  --avatar-tile-c: 0.024;
-  --avatar-body-l: 0.62;
-  --avatar-body-c: 0.07;
-  --avatar-detail-l: 0.53;
-  --avatar-detail-c: 0.078;
-  --avatar-ink-l: 0.2;
-  --avatar-ink-c: 0.045;
+  --avatar-sky-l: 0.325;
+  --avatar-sky-c: 0.06;
+  --avatar-ground-l: 0.25;
+  --avatar-ground-c: 0.048;
+  --avatar-light-l: 0.8;
+  --avatar-light-c: 0.085;
+  --avatar-figure-l: 0.61;
+  --avatar-figure-c: 0.1;
 }
 
 @theme inline {
@@ -475,55 +475,28 @@
 }
 
 @layer components {
-  /* UsernameAvatar. The element sets --avatar-hue, --avatar-chroma and --avatar-depth. */
+  /* UsernameAvatar. The element sets --avatar-hue and --avatar-chroma. */
   .username-avatar {
     --avatar-h: calc(264 + var(--avatar-hue) * var(--avatar-spread));
-    --avatar-body: oklch(
-      calc(var(--avatar-body-l) - var(--avatar-depth))
-        calc(var(--avatar-body-c) * var(--avatar-chroma)) var(--avatar-h)
+    --avatar-sky: oklch(
+      var(--avatar-sky-l) calc(var(--avatar-sky-c) * var(--avatar-chroma)) var(--avatar-h)
     );
-    --avatar-detail: oklch(
-      calc(var(--avatar-detail-l) - var(--avatar-depth))
-        calc(var(--avatar-detail-c) * var(--avatar-chroma)) var(--avatar-h)
+    --avatar-ground: oklch(
+      var(--avatar-ground-l) calc(var(--avatar-ground-c) * var(--avatar-chroma)) var(--avatar-h)
     );
-    --avatar-ink: oklch(
-      var(--avatar-ink-l) calc(var(--avatar-ink-c) * var(--avatar-chroma)) var(--avatar-h)
+    background-image: linear-gradient(var(--avatar-sky), var(--avatar-ground));
+  }
+
+  .avatar-light {
+    fill: oklch(
+      var(--avatar-light-l) calc(var(--avatar-light-c) * var(--avatar-chroma)) var(--avatar-h)
     );
-    background-color: oklch(
-      var(--avatar-tile-l) calc(var(--avatar-tile-c) * var(--avatar-chroma)) var(--avatar-h)
+  }
+
+  .avatar-figure {
+    fill: oklch(
+      var(--avatar-figure-l) calc(var(--avatar-figure-c) * var(--avatar-chroma)) var(--avatar-h)
     );
-  }
-
-  .avatar-body {
-    fill: var(--avatar-body);
-  }
-
-  .avatar-detail {
-    fill: var(--avatar-detail);
-  }
-
-  .avatar-ink {
-    fill: var(--avatar-ink);
-  }
-
-  .avatar-body-line,
-  .avatar-detail-line,
-  .avatar-ink-line {
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .avatar-body-line {
-    stroke: var(--avatar-body);
-  }
-
-  .avatar-detail-line {
-    stroke: var(--avatar-detail);
-  }
-
-  .avatar-ink-line {
-    stroke: var(--avatar-ink);
   }
 }
 
