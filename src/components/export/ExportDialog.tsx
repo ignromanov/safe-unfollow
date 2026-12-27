@@ -59,6 +59,8 @@ export interface ExportDialogProps {
   searchApplied: boolean;
   /** What the list to be exported is called, said above the formats. */
   listName: string;
+  /** What the report calls the list, when that is not the names of its filters. */
+  reportListName?: string | null;
   /** Until `settled` nothing of this list is counted, handed over or sold. */
   listState: ExportListState;
   /** Switches this opening to the whole file; absent when that is already what it holds. */
@@ -359,6 +361,7 @@ export function ExportDialog({
   filters,
   searchApplied,
   listName,
+  reportListName,
   listState,
   onExportEveryone,
   mode,
@@ -439,6 +442,7 @@ export function ExportDialog({
         return {
           format: chosen,
           report: buildReportContext(t, {
+            listName: reportListName,
             lang: i18n.language,
             filters,
             searchApplied,

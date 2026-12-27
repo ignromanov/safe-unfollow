@@ -6,6 +6,7 @@ import type { ResultsExportControlsProps } from '@/components/export/ResultsExpo
 import { PrefixedLink } from '@/components/PrefixedLink';
 import { buttonVariants } from '@/components/ui/button';
 import { namesTruncatedFile, type RelationshipSkew } from '@/core/types';
+import type { ReadyMadeId } from '@/lib/results/ready-made';
 import { cleanupTelemetry } from '@/lib/stats/cleanup-events';
 import { cn } from '@/lib/utils';
 import { ACTION_CLASS } from './action-class';
@@ -20,17 +21,23 @@ type ExportLook = Required<Pick<ResultsExportControlsProps, 'variant' | 'fullWid
  */
 export function ResultsActions({
   openList,
+  readyMade = null,
   truncated,
   cleanup,
   renderExport,
 }: {
   openList: ListId | null;
+  /** The open part of `openList`. */
+  readyMade?: ReadyMadeId | null;
   truncated: RelationshipSkew;
   cleanup: CleanupEntry;
   renderExport: (look: ExportLook) => ReactNode;
 }) {
   const { t } = useTranslation('results');
-  const entry = openList === 'notFollowingBack' ? cleanup : null;
+  // The queue holds everyone who does not follow back, the oldest follows first. On another part
+  // of that list it would start with people who are not on screen.
+  const startsHere = readyMade === null || readyMade === 'notBackOver3y';
+  const entry = openList === 'notFollowingBack' && startsHere ? cleanup : null;
   const loading = entry === 'loading';
   const queue = entry !== 'loading' && entry?.queueTotal ? entry : null;
   // While loading, Export already looks as it will beside the button that is coming.

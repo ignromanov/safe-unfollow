@@ -105,3 +105,51 @@ describe('ListSheet', () => {
     await expectClosedWithFocusOn(opener);
   });
 });
+
+describe('ListSheet with an open ready-made list', () => {
+  beforeAll(initRealI18n);
+
+  const openWith = () => {
+    const onOpenChange = vi.fn();
+    const chooseReadyMade = vi.fn();
+    onChoose.mockReset();
+    render(
+      <ListSheet
+        {...listPickerProps({
+          onChoose,
+          readyMade: {
+            selected: 'notBackOver3y',
+            counts: { notBackOver3y: 64, closeNotBack: 4 },
+            onChoose: chooseReadyMade,
+          },
+        })}
+        onCombine={onCombine}
+        open
+        onOpenChange={onOpenChange}
+        fileLine="export.zip"
+      />
+    );
+    return { sheet: screen.getByRole('dialog'), onOpenChange, chooseReadyMade };
+  };
+
+  it('should open the whole parent', () => {
+    const { sheet, onOpenChange } = openWith();
+    fireEvent.click(row(sheet, 'Not following back, 150'));
+    expect(onChoose).toHaveBeenCalledExactlyOnceWith('notFollowingBack');
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('should pass on another part and close', () => {
+    const { sheet, onOpenChange, chooseReadyMade } = openWith();
+    fireEvent.click(row(sheet, 'Close friends, 4'));
+    expect(chooseReadyMade).toHaveBeenCalledExactlyOnceWith('closeNotBack');
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('should only close on the part that is open', () => {
+    const { sheet, onOpenChange, chooseReadyMade } = openWith();
+    fireEvent.click(row(sheet, 'Over 3 years, 64'));
+    expect(chooseReadyMade).not.toHaveBeenCalled();
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+});

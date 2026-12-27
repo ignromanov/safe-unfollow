@@ -1,8 +1,9 @@
 import type { Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { namesTruncatedFile, type RelationshipSkew } from '@/core/types';
+import type { ReadyMadeId } from '@/lib/results/ready-made';
 import { ACCOUNT_LISTS, MAIN_LISTS, type ListId } from './list-visuals';
-import { useListEntry } from './use-list-entry';
+import { useListEntry, useReadyMadeName } from './use-list-entry';
 
 /** The lists that have a sentence of their own; the rare badges go by name and count. */
 const HEADLINED = [...MAIN_LISTS, ...ACCOUNT_LISTS] as const;
@@ -14,6 +15,7 @@ const SUBLINE = 'mt-[5px] text-[15px] font-medium text-muted-foreground';
 
 export function ResultsHeading({
   openList,
+  readyMade = null,
   filterCount,
   count,
   truncated,
@@ -21,6 +23,8 @@ export function ResultsHeading({
 }: {
   /** `null`: several filters are combined. */
   openList: ListId | null;
+  /** The open part of `openList`; `count` is then its size. */
+  readyMade?: ReadyMadeId | null;
   filterCount: number;
   count: number | null;
   truncated: RelationshipSkew;
@@ -28,6 +32,7 @@ export function ResultsHeading({
   titleRef?: Ref<HTMLHeadingElement>;
 }) {
   const { t } = useTranslation('results');
+  const readyMadeName = useReadyMadeName(readyMade);
   const entry = useListEntry({
     counts: openList === null || count === null ? null : { [openList]: count },
     totalCount: count ?? 0,
@@ -37,7 +42,16 @@ export function ResultsHeading({
   let title: string;
   // What goes before the number under the title; `null`: the title already says it.
   let mark: string | null = null;
-  if (openList === null) {
+  // Every heading of an incomplete export has two lines; one line fewer would move the button
+  // under the finger. It also tells the reader that the parent is another list now.
+  let parent: string | null = null;
+  if (readyMade !== null && openList !== null) {
+    title =
+      count === null
+        ? (readyMadeName ?? '')
+        : t(`lists.readyMade.headline.${readyMade}`, { count });
+    if (namesTruncatedFile(truncated)) parent = entry(openList).name;
+  } else if (openList === null) {
     title = t('lists.filters', { count: filterCount });
     mark = '';
   } else if (count !== null && !namesTruncatedFile(truncated) && hasHeadline(openList)) {
@@ -57,6 +71,7 @@ export function ResultsHeading({
       >
         {title}
       </h1>
+      {parent !== null && <p className={SUBLINE}>{parent}</p>}
       {count !== null && mark !== null && (
         <p className={SUBLINE}>
           {mark}

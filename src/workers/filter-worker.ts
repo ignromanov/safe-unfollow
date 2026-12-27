@@ -9,7 +9,7 @@
 
 import * as Comlink from 'comlink';
 
-import type { DateOrder, DateSorted } from '@/lib/filtering/date-sort';
+import type { DateOrder, DateSorted, RowDateBadge } from '@/lib/filtering/date-sort';
 import { IndexedDBFilterEngine } from '@/lib/filtering/IndexedDBFilterEngine';
 import type { BadgeKey } from '@/core/types';
 import type { ReadyMadeCounts, ReadyMadeId } from '@/lib/results/ready-made';
@@ -105,11 +105,15 @@ export const filterWorkerApi = {
   },
 
   /** The list in the order of the dates on its rows (null: every account in the file) */
-  async sortByDate(indices: Uint32Array | null, order: DateOrder): Promise<DateSorted> {
+  async sortByDate(
+    indices: Uint32Array | null,
+    order: DateOrder,
+    by: RowDateBadge | null = null
+  ): Promise<DateSorted> {
     if (!engineInstance) {
       throw new Error('[FilterWorker] Engine not initialized');
     }
-    const sorted = await engineInstance.sortByDate(indices, order);
+    const sorted = await engineInstance.sortByDate(indices, order, by);
     return Comlink.transfer(sorted, [sorted.indices.buffer]);
   },
 

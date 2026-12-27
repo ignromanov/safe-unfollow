@@ -62,6 +62,23 @@ describe('pickDateLine', () => {
     ).toBeNull());
 });
 
+describe('pickDateLine for a list built on one date', () => {
+  const MUTUAL = { following: 100, followers: 900, mutuals: true };
+  it('should show the date the list is built on, not the later one', () =>
+    expect(pickDateLine(MUTUAL, L, 'following')).toEqual({
+      key: 'following',
+      seconds: 100,
+      zone: 'local',
+    }));
+  it('should let the list date outrank an accepted request', () =>
+    expect(pickDateLine({ permanent: 7, following: 100 }, L, 'following')?.key).toBe('following'));
+  it.each(['pending', 'permanent'] as const)('should call a %s date a request', by =>
+    expect(pickDateLine({ [by]: 5 }, L, by)?.key).toBe('requested')
+  );
+  it('should show nothing when the row lacks that date', () =>
+    expect(pickDateLine({ followers: 900 }, L, 'following')).toBeNull());
+});
+
 describe('createFollowDateFormatter', () => {
   it('formats a utc value in UTC whatever the viewer zone', () => {
     expect(createFollowDateFormatter('en', 'Asia/Jakarta')(SEP30, 'utc')).toBe('Sep 30, 2024');

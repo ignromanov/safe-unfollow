@@ -7,6 +7,7 @@ import {
   startOfDay,
   type CalendarDay,
 } from '@/lib/calendar-day';
+import type { RowDateBadge } from '@/lib/follow-dates';
 
 export type ReadyMadeId =
   | 'notBackOver3y'
@@ -21,9 +22,9 @@ export type ReadyMadeId =
 
 export type ReadyMadeDateRule =
   /** Older than this many years, counted from the newest date in the export. */
-  | { badge: BadgeKey; overYears: number }
+  | { badge: RowDateBadge; overYears: number }
   /** Within this many days, counted from today. */
-  | { badge: BadgeKey; lastDays: number };
+  | { badge: RowDateBadge; lastDays: number };
 
 export interface ReadyMadeList {
   id: ReadyMadeId;
@@ -109,6 +110,30 @@ export const READY_MADE_LISTS: readonly ReadyMadeList[] = [
     survives: SHORT_FOLLOWERS_ONLY,
   },
 ];
+
+/** `standalone`: the button stands where its parent is not named, so it has to say more itself. */
+export interface OfferedReadyMade {
+  id: ReadyMadeId;
+  standalone: boolean;
+}
+
+/**
+ * The buttons under an open list, before anyone asks how many accounts each one holds.
+ *
+ * A short followers file hides every part of "Not following back", so the parts of "Following"
+ * stand there. They keep one label in both places: a press must not change the button.
+ */
+export function offeredUnder(
+  openList: BadgeKey | 'all' | null,
+  truncated: RelationshipSkew
+): OfferedReadyMade[] {
+  const followersShort = truncated === 'followers';
+  const parent = followersShort && openList === 'notFollowingBack' ? 'following' : openList;
+  return READY_MADE_LISTS.filter(list => list.parent === parent).map(({ id }) => ({
+    id,
+    standalone: followersShort && parent === 'following',
+  }));
+}
 
 export function readyMadeList(id: ReadyMadeId): ReadyMadeList {
   const list = READY_MADE_LISTS.find(l => l.id === id);

@@ -64,6 +64,17 @@ describe('PrivacyPolicy Component', () => {
       ).toBeInTheDocument();
     });
 
+    // `ready_made` on filter_step (velum-cdpo, 2026-12-26).
+    it('should name ready-made lists where it lists what is counted', () => {
+      const { container } = render(<PrivacyPolicy onBack={mockOnBack} />);
+      const text = container.textContent?.replace(/\s+/g, ' ');
+
+      expect(text).toContain(
+        'which screens, buttons, filters, ready-made lists, badges and sort orders you use'
+      );
+      expect(text).toContain('how many a filter or a ready-made list shows');
+    });
+
     it('should render the TL;DR summary section', () => {
       render(<PrivacyPolicy onBack={mockOnBack} />);
 

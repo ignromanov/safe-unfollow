@@ -22,7 +22,7 @@ vi.mock('@/hooks/useProExport', () => ({
   }),
 }));
 vi.mock('@/lib/stats/pro-events', () => ({
-  SOON_FEATURES: ['suggestions', 'smart_lists'],
+  SOON_FEATURES: ['suggestions'],
   proTelemetry: {
     featureInterest: vi.fn(),
     soonExpand: vi.fn(),
@@ -114,7 +114,7 @@ describe('ProSheet', () => {
     expect(screen.getByText(S.included.adFree)).toBeInTheDocument();
   });
 
-  it('lists the two soon features in order, each expandable with one interest event', async () => {
+  it('lists the one soon feature, expandable with one interest event', async () => {
     const user = userEvent.setup();
     renderSheet();
     // Folded into one row so the passes and pay fit a phone; opening it is not interest.
@@ -123,28 +123,21 @@ describe('ProSheet', () => {
     await user.click(summary);
     expect(summary).toHaveAttribute('aria-expanded', 'true');
     expect(vi.mocked(proTelemetry.featureInterest)).not.toHaveBeenCalled();
-    const order = ['suggestions', 'smart_lists'] as const;
     const soonListId = summary.getAttribute('aria-controls');
     const soonList = soonListId ? document.getElementById(soonListId) : null;
     expect(soonList).not.toBeNull();
-    expect(within(soonList as HTMLElement).getAllByRole('listitem')).toHaveLength(2);
-    const rows = order.map(feature =>
-      screen.getByRole('button', { name: new RegExp(S.soon[feature].title.replace(/[“”]/g, '.')) })
-    );
+    expect(within(soonList as HTMLElement).getAllByRole('listitem')).toHaveLength(1);
+    const row = screen.getByRole('button', {
+      name: new RegExp(S.soon.suggestions.title.replace(/[“”]/g, '.')),
+    });
 
-    for (let i = 1; i < rows.length; i++) {
-      expect(
-        rows[i - 1].compareDocumentPosition(rows[i]) & Node.DOCUMENT_POSITION_FOLLOWING
-      ).toBeTruthy();
-    }
+    await user.click(row);
+    expect(row).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText(S.soon.suggestions.hint)).toBeInTheDocument();
+    expect(vi.mocked(proTelemetry.featureInterest)).toHaveBeenCalledWith('suggestions');
 
-    await user.click(rows[1]);
-    expect(rows[1]).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText(S.soon.smart_lists.hint)).toBeInTheDocument();
-    expect(vi.mocked(proTelemetry.featureInterest)).toHaveBeenCalledWith('smart_lists');
-
-    await user.click(rows[1]);
-    expect(rows[1]).toHaveAttribute('aria-expanded', 'false');
+    await user.click(row);
+    expect(row).toHaveAttribute('aria-expanded', 'false');
     expect(vi.mocked(proTelemetry.featureInterest)).toHaveBeenCalledTimes(1);
   });
 

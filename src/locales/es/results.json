@@ -113,6 +113,64 @@
       "all_one": "{{count, number}} cuenta en este archivo",
       "all_many": "{{count, number}} de cuentas en este archivo",
       "all_other": "{{count, number}} cuentas en este archivo"
+    },
+    "readyMade": {
+      "group": "Listas ya hechas",
+      "name": {
+        "notBackOver3y": "Los sigues desde hace más de 3 años, no te siguen de vuelta",
+        "closeNotBack": "Mejores amigos que no te siguen de vuelta",
+        "notBackLast30d": "Los sigues desde hace menos de 30 días, aún no te siguen",
+        "unfollowedStillFollows": "Dejaste de seguirlos, aún te siguen",
+        "followerOver3y": "Te siguen desde hace más de 3 años, no los sigues de vuelta",
+        "followerLast30d": "Nuevos seguidores de los últimos 30 días, no los sigues de vuelta",
+        "pendingOver1y": "Solicitudes pendientes desde hace más de un año",
+        "followedLast30d": "Cuentas que empezaste a seguir en los últimos 30 días",
+        "followedOver5y": "Cuentas que sigues desde hace más de 5 años"
+      },
+      "chip": {
+        "notBackOver3y": "Más de 3 años",
+        "closeNotBack": "Mejores amigos",
+        "notBackLast30d": "Últimos 30 días",
+        "unfollowedStillFollows": "Aún te siguen",
+        "followerOver3y": "Más de 3 años",
+        "followerLast30d": "Nuevos, 30 días",
+        "pendingOver1y": "Más de un año",
+        "followedLast30d": "Últimos 30 días",
+        "followedOver5y": "Más de 5 años"
+      },
+      "standalone": {
+        "followedLast30d": "Siguiendo: últimos 30 días",
+        "followedOver5y": "Siguiendo: más de 5 años"
+      },
+      "headline": {
+        "notBackOver3y_one": "Sigues hace +3 años: {{count, number}}",
+        "notBackOver3y_many": "Sigues hace +3 años: {{count, number}}",
+        "notBackOver3y_other": "Sigues hace +3 años: {{count, number}}",
+        "closeNotBack_one": "Mejores amigos: {{count, number}}",
+        "closeNotBack_many": "Mejores amigos: {{count, number}}",
+        "closeNotBack_other": "Mejores amigos: {{count, number}}",
+        "notBackLast30d_one": "{{count, number}} aún no te sigue",
+        "notBackLast30d_many": "{{count, number}} aún no te siguen",
+        "notBackLast30d_other": "{{count, number}} aún no te siguen",
+        "unfollowedStillFollows_one": "{{count, number}} aún te sigue",
+        "unfollowedStillFollows_many": "{{count, number}} aún te siguen",
+        "unfollowedStillFollows_other": "{{count, number}} aún te siguen",
+        "followerOver3y_one": "{{count, number}} te sigue hace +3 años",
+        "followerOver3y_many": "{{count, number}} te siguen hace +3 años",
+        "followerOver3y_other": "{{count, number}} te siguen hace +3 años",
+        "followerLast30d_one": "{{count, number}} nuevo que no sigues",
+        "followerLast30d_many": "{{count, number}} nuevos que no sigues",
+        "followerLast30d_other": "{{count, number}} nuevos que no sigues",
+        "pendingOver1y_one": "{{count, number}} pendiente, +1 año",
+        "pendingOver1y_many": "{{count, number}} pendientes, +1 año",
+        "pendingOver1y_other": "{{count, number}} pendientes, +1 año",
+        "followedLast30d_one": "Seguiste a {{count, number}} en 30 días",
+        "followedLast30d_many": "Seguiste a {{count, number}} en 30 días",
+        "followedLast30d_other": "Seguiste a {{count, number}} en 30 días",
+        "followedOver5y_one": "Sigues hace +5 años: {{count, number}}",
+        "followedOver5y_many": "Sigues hace +5 años: {{count, number}}",
+        "followedOver5y_other": "Sigues hace +5 años: {{count, number}}"
+      }
     }
   },
   "badges": {

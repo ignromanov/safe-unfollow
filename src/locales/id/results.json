@@ -91,6 +91,46 @@
       "followers_other": "{{count, number}} orang mengikuti Anda",
       "following_other": "Anda mengikuti {{count, number}} orang",
       "all_other": "{{count, number}} akun di file ini"
+    },
+    "readyMade": {
+      "group": "Daftar siap pakai",
+      "name": {
+        "notBackOver3y": "Anda ikuti lebih dari 3 tahun, tidak mengikuti balik",
+        "closeNotBack": "Teman dekat yang tidak mengikuti balik",
+        "notBackLast30d": "Anda ikuti dalam 30 hari terakhir, belum mengikuti balik",
+        "unfollowedStillFollows": "Sudah Anda unfollow, masih mengikuti Anda",
+        "followerOver3y": "Mengikuti Anda lebih dari 3 tahun, tidak Anda ikuti balik",
+        "followerLast30d": "Pengikut baru dalam 30 hari terakhir, tidak Anda ikuti balik",
+        "pendingOver1y": "Permintaan tertunda lebih dari setahun",
+        "followedLast30d": "Akun yang Anda ikuti dalam 30 hari terakhir",
+        "followedOver5y": "Akun yang Anda ikuti lebih dari 5 tahun"
+      },
+      "chip": {
+        "notBackOver3y": "Lebih dari 3 tahun",
+        "closeNotBack": "Teman dekat",
+        "notBackLast30d": "30 hari terakhir",
+        "unfollowedStillFollows": "Masih mengikuti Anda",
+        "followerOver3y": "Lebih dari 3 tahun",
+        "followerLast30d": "Baru, 30 hari",
+        "pendingOver1y": "Lebih dari setahun",
+        "followedLast30d": "30 hari terakhir",
+        "followedOver5y": "Lebih dari 5 tahun"
+      },
+      "standalone": {
+        "followedLast30d": "Anda ikuti 30 hari terakhir",
+        "followedOver5y": "Anda ikuti lebih dari 5 tahun"
+      },
+      "headline": {
+        "notBackOver3y_other": "{{count, number}} Anda ikuti 3+ tahun",
+        "closeNotBack_other": "Teman dekat: {{count, number}}",
+        "notBackLast30d_other": "{{count, number}} belum mengikuti balik",
+        "unfollowedStillFollows_other": "{{count, number}} masih mengikuti Anda",
+        "followerOver3y_other": "Pengikut 3+ tahun: {{count, number}}",
+        "followerLast30d_other": "{{count, number}} baru, tak Anda ikuti",
+        "pendingOver1y_other": "{{count, number}} tertunda 1+ tahun",
+        "followedLast30d_other": "{{count, number}} baru Anda ikuti",
+        "followedOver5y_other": "{{count, number}} Anda ikuti 5+ tahun"
+      }
     }
   },
   "badges": {

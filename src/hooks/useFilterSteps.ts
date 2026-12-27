@@ -1,4 +1,5 @@
 import type { BadgeKey } from '@/core/types';
+import type { ReadyMadeCounts, ReadyMadeId } from '@/lib/results/ready-made';
 import type { FilterAnomalyKind } from '@/lib/stats/constants';
 import {
   abandonPendingStep,
@@ -34,6 +35,10 @@ export interface UseFilterStepsOptions {
   filterCounts: Partial<Record<BadgeKey, number>>;
   candidateCounts: Record<BadgeKey, number> | null;
   candidateCountsFor: string | null;
+  /** The open ready-made list, a part of the one in `filters`. */
+  readyMade: ReadyMadeId | null;
+  /** The numbers on their buttons; `null` until known. */
+  readyMadeCounts: ReadyMadeCounts | null;
   appliedUrlFilter?: BadgeKey | null;
   /** The ROUTER's search string. See `AccountListSection` for why not `window.location`. */
   search: string;
@@ -58,8 +63,7 @@ function anomaliesOf(
   step: FilterStep,
   result: NonNullable<FilterStep['result']>,
   failed: boolean,
-  filters: Set<BadgeKey>,
-  filterCounts: Partial<Record<BadgeKey, number>>
+  card: number | undefined
 ): Anomaly[] {
   const actual = result.count;
   // The catch rendered the whole list under the filter's label. That is its own
@@ -72,12 +76,23 @@ function anomaliesOf(
   if (step.predictedCount !== undefined && step.predictedCount !== actual) {
     found.push({ kind: 'predicted_mismatch', expected: step.predictedCount, actual });
   }
-  const [only] = filters;
-  const card = filters.size === 1 && only ? filterCounts[only] : undefined;
   if (card !== undefined && card !== actual) {
     found.push({ kind: 'card_vs_list', expected: card, actual });
   }
   return found;
+}
+
+/** The number the reader saw on the open list before opening it. Never the parent's for its part. */
+function cardOf({
+  filters,
+  filterCounts,
+  readyMade,
+  readyMadeCounts,
+}: Pick<UseFilterStepsOptions, 'filters' | 'filterCounts' | 'readyMade' | 'readyMadeCounts'>):
+  number | undefined {
+  if (readyMade !== null) return readyMadeCounts?.[readyMade];
+  const [only] = filters;
+  return filters.size === 1 && only ? filterCounts[only] : undefined;
 }
 
 function sendSteps(totalCount: number): number {
@@ -118,6 +133,8 @@ export function useFilterSteps({
   filterCounts,
   candidateCounts,
   candidateCountsFor,
+  readyMade,
+  readyMadeCounts,
   appliedUrlFilter,
   search,
 }: UseFilterStepsOptions): void {
@@ -161,11 +178,13 @@ export function useFilterSteps({
   // now. `!isFiltering` alone is not that: it lags `setFilters` by a render, and
   // in that render the previous selection's list is still on screen.
   useEffect(() => {
-    const current = hasLoadedData && !isFiltering && resultKey === resultKeyOf(filters, query);
+    const current =
+      hasLoadedData && !isFiltering && resultKey === resultKeyOf(filters, query, readyMade);
     const step = current ? resolvePendingStep(displayCount, query.trim() !== '') : null;
 
     if (step?.result) {
-      for (const anomaly of anomaliesOf(step, step.result, resultFailed, filters, filterCounts)) {
+      const card = cardOf({ filters, filterCounts, readyMade, readyMadeCounts });
+      for (const anomaly of anomaliesOf(step, step.result, resultFailed, card)) {
         if (claimAnomaly(anomaly.kind)) filterTelemetry.anomaly({ ...anomaly, step }, totalCount);
       }
     }
@@ -180,6 +199,8 @@ export function useFilterSteps({
     displayCount,
     totalCount,
     filterCounts,
+    readyMade,
+    readyMadeCounts,
   ]);
 
   // Leaving. `Layout` flushes the queue on the same two events, but it

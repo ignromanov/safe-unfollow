@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { DateZones } from '@/core/types';
 import type { ListStatus } from '@/hooks/useAccountFiltering';
-import type { DateOrder } from '@/lib/filtering/date-sort';
+import type { DateOrder, RowDateBadge } from '@/lib/filtering/date-sort';
 import { logger } from '@/lib/logger';
 import { filterTelemetry } from '@/lib/stats/filter-step-events';
 
@@ -18,7 +18,11 @@ interface SortedByDate {
 /** What sorts by date: the filter worker, or the engine that stands in for it. */
 export interface DateOrderEngine {
   hasDates: (indices: number[] | null) => Promise<boolean>;
-  sortByDate: (indices: number[] | null, order: DateOrder) => Promise<SortedByDate>;
+  sortByDate: (
+    indices: number[] | null,
+    order: DateOrder,
+    by?: RowDateBadge | null
+  ) => Promise<SortedByDate>;
 }
 
 export interface UseListOrderOptions {
@@ -29,6 +33,8 @@ export interface UseListOrderOptions {
   listStatus: ListStatus;
   /** The file's date zones; null while they are unknown or cannot be shown. */
   dateZones: DateZones | null;
+  /** The date the open list is built on, when its rows show that one. */
+  dateBadge?: RowDateBadge | null;
   /** Absent until an engine is up. */
   engine: DateOrderEngine | null | undefined;
   /** Whether this page has date orders at all (the sample does not). */
@@ -96,6 +102,17 @@ function useAnswer<T>(ask: (() => Promise<T>) | null, onFailure: T): T | null {
   return answer !== null && answer.ask === ask ? answer.value : null;
 }
 
+/**
+ * The date of the list in `indices`. The reader's choice names the next one at once, while the
+ * indices are still those of the last list, which must not be sorted again by a date not its own.
+ */
+function useBadgeOfIndices(dateBadge: RowDateBadge | null, listStatus: ListStatus) {
+  const [held, setHeld] = useState(dateBadge);
+  if (listStatus === 'refreshing') return held;
+  if (held !== dateBadge) setHeld(dateBadge);
+  return dateBadge;
+}
+
 /** What the engine says about the open list, and about it in `chosen` if that is an order by date. */
 function useDates(
   {
@@ -105,7 +122,8 @@ function useDates(
     engine,
     datesOffered,
     datesAllowed,
-  }: Omit<UseListOrderOptions, 'totalCount' | 'listStatus'>,
+  }: Omit<UseListOrderOptions, 'totalCount' | 'listStatus' | 'dateBadge'>,
+  dateBadge: RowDateBadge | null,
   answered: boolean,
   chosen: ListOrder
 ) {
@@ -119,8 +137,9 @@ function useDates(
     [dates, fileHash, indices]
   );
   const askSorted = useMemo(
-    () => (dates && fileHash && dateOrder ? () => dates.sortByDate(indices, dateOrder) : null),
-    [dates, fileHash, indices, dateOrder]
+    () =>
+      dates && fileHash && dateOrder ? () => dates.sortByDate(indices, dateOrder, dateBadge) : null,
+    [dates, fileHash, indices, dateOrder, dateBadge]
   );
   const hasDates = useAnswer(askHasDates, false) === true;
   const sorted = useAnswer(askSorted, NO_DATES);
@@ -138,7 +157,8 @@ export function useListOrder(options: UseListOrderOptions): ListOrderState {
 
   // Until there is an answer null indices are no list, and must not be sorted as every account.
   const answered = listStatus === 'ready' || listStatus === 'refreshing';
-  const { dateOrder, hasDates, sorted, pending } = useDates(options, answered, chosen);
+  const dateBadge = useBadgeOfIndices(options.dateBadge ?? null, listStatus);
+  const { dateOrder, hasDates, sorted, pending } = useDates(options, dateBadge, answered, chosen);
 
   const rows = useMemo((): Rows => {
     if (chosen === 'za') return { order: 'za', indices: reversed(indices, totalCount) };

@@ -13,14 +13,15 @@ function createEngine(hasDates = true) {
   const asked: {
     indices: number[] | null;
     order: DateOrder;
+    by: string | null | undefined;
     answer: (sorted: Sorted) => void;
     fail: () => void;
   }[] = [];
   const engine: DateOrderEngine = {
     hasDates: vi.fn(async () => hasDates),
-    sortByDate: (indices, order) =>
+    sortByDate: (indices, order, by) =>
       new Promise((resolve, reject) => {
-        asked.push({ indices, order, answer: resolve, fail: () => reject(new Error('gone')) });
+        asked.push({ indices, order, by, answer: resolve, fail: () => reject(new Error('gone')) });
       }),
   };
   const reply = (sorted: Sorted) => act(async () => asked.at(-1)!.answer(sorted));
@@ -113,6 +114,34 @@ describe('useListOrder', () => {
         pending: false,
         undatedAtEnd: false,
       });
+    });
+
+    it('sorts again when the list names another date', async () => {
+      const { engine, asked, reply } = createEngine();
+      const { result, settle, change } = setup({ engine });
+      await settle();
+      act(() => result.current.choose('oldest'));
+      await reply({ indices: [5, 9, 2], dated: 3 });
+      change({ dateBadge: 'following' });
+      expect(asked.map(a => a.by)).toEqual([null, 'following']);
+      expect(result.current.pending).toBe(true);
+    });
+
+    it('leaves the last list in its own order while the next one is fetched', async () => {
+      const { engine, asked, reply } = createEngine();
+      const { result, settle, change } = setup({ engine });
+      await settle();
+      act(() => result.current.choose('oldest'));
+      await reply({ indices: [5, 9, 2], dated: 3 });
+
+      // The reader opened a part: its date is known at once, its rows are not.
+      change({ dateBadge: 'following', listStatus: 'refreshing' });
+      expect(asked).toHaveLength(1);
+      expect(result.current.orderedIndices).toEqual([5, 9, 2]);
+
+      change({ indices: [2, 9], listStatus: 'ready' });
+      expect(asked).toHaveLength(2);
+      expect(asked[1]).toMatchObject({ indices: [2, 9], by: 'following' });
     });
 
     it('says when rows without a date are at the end', async () => {

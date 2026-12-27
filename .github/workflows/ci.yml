@@ -14,35 +14,36 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # Placeholders, defined once and referenced by the steps that need them, so they
+  # cannot drift apart. They exist because Vite substitutes `import.meta.env.VITE_*` at
+  # build time: unset, each of these folds to a constant, the guard behind it folds too,
+  # and Rollup eliminates the code path. Measured 2026-09-09 on commit 2f81de0 — CI's
+  # artefact carried neither the checkout path nor the ad injector, while Vercel's
+  # artefact for the same commit carried both and was 4477 bytes larger with a different
+  # content hash. So this job's `dist/` was not the shape of anything we ship, and the
+  # budget measured against it bounded nothing.
+  #
+  # None of these is a secret: all four are public values a browser reads out of the
+  # shipped bundle. These are not those values — they are stand-ins of the same shape,
+  # because this artefact is thrown away and never deployed. `test.checkout.` is
+  # the host `lib/export/license.ts` maps to the test License API, so the code takes the
+  # same branch it takes in production rather than the not-configured one.
+  #
+  # Deliberately NOT set here: VITE_UMAMI_WEBSITE_ID. Its own docblock says absence must
+  # be the safe state, because a preview that inherits it writes into the dataset the
+  # live numbers are read from. A byte budget is not worth that risk.
+  BUDGET_CHECKOUT_URL: https://test.checkout.dodopayments.com/buy/pdt_ci_budget_probe
+  # The two pass products (v1.8 · 07 · цены (код)). Unset, the per-pass checkout link
+  # folds to null and its body leaves the entry chunk — 935 bytes measured on ab07d66.
+  BUDGET_PRODUCT_MONTH: pdt_ci_budget_month
+  BUDGET_PRODUCT_YEAR: pdt_ci_budget_year
+  BUDGET_ADSENSE_CLIENT: ca-pub-0000000000000000
+  BUDGET_ADSENSE_SLOT: '0000000000'
+
 jobs:
   build-test:
     runs-on: ubuntu-latest
-    env:
-      # Placeholders, defined once and referenced by the two steps that need them, so they
-      # cannot drift apart. They exist because Vite substitutes `import.meta.env.VITE_*` at
-      # build time: unset, each of these folds to a constant, the guard behind it folds too,
-      # and Rollup eliminates the code path. Measured 2026-09-09 on commit 2f81de0 — CI's
-      # artefact carried neither the checkout path nor the ad injector, while Vercel's
-      # artefact for the same commit carried both and was 4477 bytes larger with a different
-      # content hash. So this job's `dist/` was not the shape of anything we ship, and the
-      # budget measured against it bounded nothing.
-      #
-      # None of these is a secret: all four are public values a browser reads out of the
-      # shipped bundle. These are not those values — they are stand-ins of the same shape,
-      # because this artefact is thrown away and only its size is read. `test.checkout.` is
-      # the host `lib/export/license.ts` maps to the test License API, so the code takes the
-      # same branch it takes in production rather than the not-configured one.
-      #
-      # Deliberately NOT set here: VITE_UMAMI_WEBSITE_ID. Its own docblock says absence must
-      # be the safe state, because a preview that inherits it writes into the dataset the
-      # live numbers are read from. A byte budget is not worth that risk.
-      BUDGET_CHECKOUT_URL: https://test.checkout.dodopayments.com/buy/pdt_ci_budget_probe
-      # The two pass products (v1.8 · 07 · цены (код)). Unset, the per-pass checkout link
-      # folds to null and its body leaves the entry chunk — 935 bytes measured on ab07d66.
-      BUDGET_PRODUCT_MONTH: pdt_ci_budget_month
-      BUDGET_PRODUCT_YEAR: pdt_ci_budget_year
-      BUDGET_ADSENSE_CLIENT: ca-pub-0000000000000000
-      BUDGET_ADSENSE_SLOT: '0000000000'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -81,3 +82,34 @@ jobs:
       - run: npm test --ignore-scripts
         env:
           EXPECT_DIST: '1'
+
+  # The built site in a real browser: upload, filter, export, repeat visits. A job of its own,
+  # so a failure names itself and does not hold up the unit tests.
+  browser-smoke:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: 'npm'
+      - run: npm ci --prefer-offline --no-audit
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e:types
+      - run: npm run build
+        env:
+          VITE_DODO_CHECKOUT_URL: ${{ env.BUDGET_CHECKOUT_URL }}
+          VITE_DODO_PRODUCT_MONTH: ${{ env.BUDGET_PRODUCT_MONTH }}
+          VITE_DODO_PRODUCT_YEAR: ${{ env.BUDGET_PRODUCT_YEAR }}
+          VITE_ADSENSE_CLIENT: ${{ env.BUDGET_ADSENSE_CLIENT }}
+          VITE_ADSENSE_SLOT_UPLOAD: ${{ env.BUDGET_ADSENSE_SLOT }}
+          VITE_ADSENSE_SLOT_HOME: ${{ env.BUDGET_ADSENSE_SLOT }}
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-smoke-traces
+          path: test-results/
+          retention-days: 7
