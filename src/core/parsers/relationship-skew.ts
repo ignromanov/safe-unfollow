@@ -77,6 +77,36 @@ function oldestTimestamp(timestamps: ReadonlyMap<string, number>): number | null
 }
 
 /**
+ * Whether a followers list too small for the comparison below was cut, rather than being small.
+ *
+ * A range of a week or a month can leave a handful of followers or none, and then every mutual is
+ * listed as not following back. That is the worst case of this defect, and the sample-size guard
+ * alone kept it silent.
+ *
+ * The threshold is the same one, so a new account, or an old one whose few followers go back to its
+ * start, stays quiet. An empty list has no date to compare, so the following list has to cover the
+ * threshold by itself. A follower without a date rules nothing in: the person is there, and only
+ * the date could not be read.
+ *
+ * Followers only. Following few people is ordinary, and no export has been seen to cut that list.
+ */
+function fewFollowersLookCut(
+  following: ReadonlyMap<string, number>,
+  followingOldest: number,
+  followers: ReadonlyMap<string, number>
+): boolean {
+  if (followers.size >= MIN_TIMESTAMPS_FOR_SKEW) return false;
+  const dates = [...followers.values()];
+  if (dates.some(timestamp => timestamp <= 0)) return false;
+
+  const start =
+    dates.length > 0
+      ? Math.min(...dates)
+      : [...following.values()].reduce((newest, date) => Math.max(newest, date), 0);
+  return start - followingOldest >= SKEW_THRESHOLD_DAYS * SECONDS_PER_DAY;
+}
+
+/**
  * Compares where the two lists begin and names the short one, if either.
  *
  * The oldest entry is used rather than a percentile, and that choice was made
@@ -96,7 +126,8 @@ function oldestTimestamp(timestamps: ReadonlyMap<string, number>): number | null
  * exists to prevent.
  *
  * @returns which list is short, `no-skew` when the two begin close enough
- *   together, or `insufficient-data` when either list is too small to judge.
+ *   together, or `insufficient-data` when either list is too small to judge
+ *   and `fewFollowersLookCut` cannot settle it.
  *
  * The last two are separate values rather than one falsy answer, and that is
  * the correction of 2026-08-25. As a single `null` they were read as agreement
@@ -115,7 +146,12 @@ export function detectRelationshipSkew({
   const followingOldest = oldestTimestamp(following);
   const followersOldest = oldestTimestamp(followers);
 
-  if (followingOldest === null || followersOldest === null) return 'insufficient-data';
+  if (followingOldest === null) return 'insufficient-data';
+  if (followersOldest === null) {
+    return fewFollowersLookCut(following, followingOldest, followers)
+      ? 'followers'
+      : 'insufficient-data';
+  }
 
   const skewSeconds = followersOldest - followingOldest;
   if (Math.abs(skewSeconds) < SKEW_THRESHOLD_DAYS * SECONDS_PER_DAY) return 'no-skew';

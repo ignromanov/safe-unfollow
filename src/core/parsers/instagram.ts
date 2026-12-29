@@ -68,6 +68,8 @@ export async function parseFollowingJson(jsonText: string): Promise<string[]> {
 // eventually will not.
 const MAX_ZIP_ENTRIES = 200_000;
 
+const asError = (warning: ParseWarning): ParseWarning => ({ ...warning, severity: 'error' });
+
 // === Main Parser ===
 
 export async function parseInstagramZipFile(file: File): Promise<ParseResult> {
@@ -272,7 +274,13 @@ export async function parseInstagramZipFile(file: File): Promise<ParseResult> {
 
   // === Parse Followers (delegated) ===
   const followersParsed = await parseFollowersFromZip(archive, baseCandidates);
-  warnings.push(...followersParsed.warnings);
+  // With a following list and no followers file, everyone followed would be listed as not
+  // following back. No answer is better than that one, so the upload stops at the error screen.
+  // Without a following list either, `createCriticalError` below has the better diagnosis.
+  const followersMissing = !followersParsed.followersFound && followingUsers.length > 0;
+  warnings.push(
+    ...(followersMissing ? followersParsed.warnings.map(asError) : followersParsed.warnings)
+  );
   fileExpectations.push(followersParsed.fileExpectation);
 
   // === Parse Optional Files (delegated) ===
@@ -307,13 +315,15 @@ export async function parseInstagramZipFile(file: File): Promise<ParseResult> {
   // wrapper half. Which one it was is not lost: it stays in the warning code
   // and in `FileExpectation`. Only the decision is shared, not the diagnosis.
   //
-  // An absent file is not unreadable and must not reach this — "missing" and
-  // "present but unintelligible" are different answers and keeping them apart
-  // is the point of the whole task.
+  // An absent file is not unreadable: "missing" and "present but
+  // unintelligible" are different answers, and the warning code keeps them
+  // apart. An absent followers file still shares the decision, because the
+  // answer it leaves is just as wrong.
   //
   // Both callers of hasMinimalData take the first error warning as the code, so
   // the critical error is withheld to leave ours first.
-  const requiredFileUnreadable = followingParsed.unreadable || followersParsed.unreadable;
+  const requiredFileUnreadable =
+    followingParsed.unreadable || followersParsed.unreadable || followersMissing;
   const hasMinimalData =
     !requiredFileUnreadable &&
     (followingUsers.length > 0 || followersParsed.followersUsers.length > 0);
@@ -332,9 +342,8 @@ export async function parseInstagramZipFile(file: File): Promise<ParseResult> {
     files: fileExpectations,
   };
 
-  // Run unconditionally, including when the parse is already failing. The
-  // detector's own sample-size guard answers `insufficient-data` for the empty
-  // maps an unreadable file leaves behind, so it never invents a second
+  // Run even when the parse is already failing. A file that could not be read
+  // is answered with `insufficient-data`, so this never invents a second
   // diagnosis on top of the one already being reported.
   //
   // That used to be phrased as "returns null, so no branch is needed", and the
@@ -344,10 +353,17 @@ export async function parseInstagramZipFile(file: File): Promise<ParseResult> {
   // here is different too — this exit reports the verdict, it does not act on
   // it. Whether an unjudgeable parse is worth telling the reader about is
   // decided at the layer that has the reader, not here.
-  const truncatedRelationshipFile = detectRelationshipSkew({
-    following: followingParsed.followingTimestamps,
-    followers: followersParsed.followersTimestamps,
-  });
+  //
+  // One exception: an empty map from a followers file that is absent or unreadable is not a list
+  // cut short, which is how the detector reads an empty list beside a long following one.
+  const followersUnread = !followersParsed.followersFound || followersParsed.unreadable;
+  const truncatedRelationshipFile =
+    followersUnread && followersParsed.followersUsers.length === 0
+      ? 'insufficient-data'
+      : detectRelationshipSkew({
+          following: followingParsed.followingTimestamps,
+          followers: followersParsed.followersTimestamps,
+        });
 
   // The two files that feed the comparison above, and only those: an optional
   // file's dates (GH#156) don't reach `detectRelationshipSkew` at all, so
