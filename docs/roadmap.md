@@ -117,8 +117,8 @@ Release notes for each version are in the [CHANGELOG](https://github.com/ignroma
   third parties do receive is spelled out below and in the Privacy Policy
 
 ### Commercial features
-- **Subscriptions** — Finding your unfollowers is free in full, forever. The only paid item is Pro, a one-time payment for 30 days or a year that never renews, for downloading the list as a file, and the download gives you a free sample first
-- **Paywalling the analysis** — Every badge, filter and account stays free however large your export is
+- **Subscriptions** — Finding your unfollowers is free in full, forever. The only paid item is Pro, a one-time payment for 30 days or a year that never renews, for downloading the list as a file and opening the ready-made lists in full, and the download gives you a free sample first
+- **Paywalling the analysis** — Every badge, filter and account stays free however large your export is. The ready-made lists that Pro opens are shortcuts into those free lists
 - **Data monetization** — No selling or monetizing user data, and no advertiser ever receives it
 
 The site does carry advertising, which is how the free analysis is paid for. Ads are served

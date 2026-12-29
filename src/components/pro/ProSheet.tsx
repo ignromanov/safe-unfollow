@@ -37,6 +37,7 @@ const TITLE_KEY = {
   ads: 'pro.sheet.title.ads',
   quota: 'pro.sheet.title.quota',
   sort: 'pro.sheet.title.sort',
+  lists: 'pro.sheet.title.lists',
 } as const satisfies Record<ProSheetSource, string>;
 
 const SUBTITLE_KEY = {
@@ -46,6 +47,7 @@ const SUBTITLE_KEY = {
   ads: 'pro.sheet.subtitle.ads',
   quota: 'pro.sheet.subtitle.quota',
   sort: 'pro.sheet.subtitle.sort',
+  lists: 'pro.sheet.subtitle.lists',
 } as const satisfies Record<ProSheetSource, string>;
 
 const PAY_KEY = {

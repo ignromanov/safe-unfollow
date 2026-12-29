@@ -105,6 +105,8 @@
     },
     "readyMade": {
       "group": "Hazır listeler",
+      "openAll": "Listenin tamamını ({{total, number}}) Pro ile aç",
+      "lockHint": "Ücretsiz sürüm, uzun bir listenin ilk {{names, number}} ismini gösterir.",
       "name": {
         "notBackOver3y": "3 yıldan uzun süredir takip ettiklerin, geri takip yok",
         "closeNotBack": "Geri takip etmeyen yakın arkadaşlar",

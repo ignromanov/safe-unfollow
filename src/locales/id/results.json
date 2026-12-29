@@ -94,6 +94,8 @@
     },
     "readyMade": {
       "group": "Daftar siap pakai",
+      "openAll": "Buka seluruh daftar ({{total, number}}) dengan Pro",
+      "lockHint": "Versi gratis menampilkan {{names, number}} nama pertama dari daftar panjang.",
       "name": {
         "notBackOver3y": "Anda ikuti lebih dari 3 tahun, tidak mengikuti balik",
         "closeNotBack": "Teman dekat yang tidak mengikuti balik",

@@ -68,7 +68,7 @@ SafeUnfollow is built for very large exports:
 - **Privacy**: 100% local processing, and the analytics we run never receive usernames or your export file
 - **Transparency**: Open source, you can see exactly what it does
 - **No login required**: Uses official Instagram data export
-- **Free to analyze**: Every badge, filter and account — the one paid item is Pro, a one-time payment for 30 days or a year that unlocks the full export file and stops ad scripts from loading
+- **Free to analyze**: Every badge, filter and account — the one paid item is Pro, a one-time payment for 30 days or a year that unlocks the full export file, opens the ready-made lists in full and stops ad scripts from loading
 - **Customizable**: Modify the code for your needs
 
 ### How does it compare to Instagram's built-in features?

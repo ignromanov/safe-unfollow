@@ -67,6 +67,7 @@ describe('ProSheet', () => {
     ['ads', S.title.ads, S.subtitle.ads],
     ['quota', S.title.quota, S.subtitle.quota.replace('{{limit}}', '10')],
     ['sort', S.title.sort, S.subtitle.sort],
+    ['lists', S.title.lists, S.subtitle.lists],
   ] as const)('titles the sheet by where it was opened from (%s)', (source, title, subtitle) => {
     renderSheet({ source });
 
@@ -75,9 +76,9 @@ describe('ProSheet', () => {
   });
 
   // The header entry is a tap on the Pro chip, so a title that reads "Pro" says
-  // nothing the reader did not already see: the six ways in get six headlines.
+  // nothing the reader did not already see: the seven ways in get seven headlines.
   it('gives every way in its own headline, none of them the chip', () => {
-    const titles = (['header', 'expired', 'export', 'ads', 'quota', 'sort'] as const).map(
+    const titles = (['header', 'expired', 'export', 'ads', 'quota', 'sort', 'lists'] as const).map(
       source => {
         const { unmount } = renderSheet({ source });
         const name = screen.getByRole('dialog').getAttribute('aria-labelledby');
@@ -87,7 +88,7 @@ describe('ProSheet', () => {
       }
     );
 
-    expect(new Set(titles).size).toBe(6);
+    expect(new Set(titles).size).toBe(7);
     expect(titles).not.toContain('Pro');
   });
 
@@ -389,6 +390,7 @@ describe('ProSheet', () => {
     ['ads', S.included.adFree],
     ['quota', S.included.cleanup],
     ['sort', S.included.sort],
+    ['lists', S.included.lists],
   ] as const)('leads with the benefit the %s entry came for', (source, lead) => {
     renderSheet({ source });
 

@@ -105,6 +105,8 @@
     },
     "readyMade": {
       "group": "Fertige Listen",
+      "openAll": "Ganze Liste ({{total, number}}) mit Pro öffnen",
+      "lockHint": "Kostenlos siehst du die ersten {{names, number}} Namen einer langen Liste.",
       "name": {
         "notBackOver3y": "Du folgst seit über 3 Jahren, folgt dir nicht zurück",
         "closeNotBack": "Enge Freunde, die dir nicht zurückfolgen",

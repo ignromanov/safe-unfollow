@@ -107,7 +107,7 @@
     },
     "free": {
       "question": "Apakah ada pelacak unfollower Instagram gratis?",
-      "answer": "Ya. Analisis SafeUnfollow gratis: semua lencana, filter, dan akun, tanpa pendaftaran dan tanpa batas. Satu-satunya yang berbayar adalah Pro: sekali bayar untuk 30 hari atau setahun, tanpa perpanjangan otomatis, untuk mengekspor daftar terfilter sebagai file. Melihat daftarnya selalu gratis. Kodenya open source (AGPL-3.0)."
+      "answer": "Ya. Analisis SafeUnfollow gratis: semua lencana, filter, dan akun, tanpa pendaftaran dan tanpa batas. Satu-satunya yang berbayar adalah Pro: sekali bayar untuk 30 hari atau setahun, tanpa perpanjangan otomatis, untuk mengekspor daftar terfilter sebagai file. Pro juga membuka daftar siap pakai secara lengkap. Melihat daftar utama selalu gratis. Kodenya open source (AGPL-3.0)."
     },
     "analyzeData": {
       "question": "Bagaimana cara menganalisis unduhan data Instagram saya untuk menemukan unfollower?",

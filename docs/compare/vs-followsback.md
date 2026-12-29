@@ -71,7 +71,7 @@ If you already downloaded that export for followsback, it works here as-is. If y
 No. It reads the export file Instagram gives you. There is no login step, no account connection, and nothing to revoke afterwards.
 
 **Is the analysis really free at any account size?**
-Yes. Every badge, every filter and the complete list are free whatever the export contains. The one paid extra is Pro, a one-time pass for downloading that list as a file, and the download shows you a free sample first.
+Yes. Every badge, every filter and the complete list are free whatever the export contains. The one paid extra is Pro, a one-time pass for downloading that list as a file and opening the ready-made lists in full, and the download shows you a free sample first.
 
 **Can I use the same export file with both?**
 Yes. Both accept Instagram's official JSON export, so one download serves both.

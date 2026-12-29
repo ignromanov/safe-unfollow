@@ -116,6 +116,8 @@
     },
     "readyMade": {
       "group": "Listas ya hechas",
+      "openAll": "Abrir la lista completa ({{total, number}}) con Pro",
+      "lockHint": "Gratis ves los primeros {{names, number}} nombres de una lista larga.",
       "name": {
         "notBackOver3y": "Los sigues desde hace más de 3 años, no te siguen de vuelta",
         "closeNotBack": "Mejores amigos que no te siguen de vuelta",

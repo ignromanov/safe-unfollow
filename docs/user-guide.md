@@ -16,7 +16,7 @@ SafeUnfollow is a privacy-focused tool that analyzes your Instagram data export 
 ### Key benefits
 - **Local processing**: Your Instagram export is read in your browser and never uploaded
 - **No Login Required**: Uses official Instagram data export
-- **Free to analyze**: Every badge, filter and account, at any export size — the one paid item is Pro, a one-time payment for 30 days or a year that unlocks the full export file and stops ad scripts from loading
+- **Free to analyze**: Every badge, filter and account, at any export size — the one paid item is Pro, a one-time payment for 30 days or a year that unlocks the full export file, opens the ready-made lists in full and stops ad scripts from loading
 - **Open Source**: Transparent and auditable code
 - **10 Languages**: Including Arabic with RTL support
 - **PWA Ready**: Install as an app from the browser menu
@@ -79,6 +79,7 @@ A row does not repeat the badges that the open list already tells you.
 - **Multiple filters**: Press "Combine filters" and pick several badges. It is in the side menu on a computer and under "All lists" on a phone
 - **Remove a filter**: When several are combined, press its badge under the heading
 - **Everyone again**: Choose "Everyone in this file"
+- **Ready-made lists**: Buttons under the open list, such as "Over 3 years" under "Not following back". The number on each is free. One with up to 30 accounts opens whole; a longer one shows the first 3 names, and Pro opens the rest
 
 ### Search
 - **Real-time search**: Results update as you type

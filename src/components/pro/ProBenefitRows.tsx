@@ -1,24 +1,34 @@
-import { ArrowRight, ArrowUpDown, Ban, Download, ListChecks, type LucideIcon } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpDown,
+  Ban,
+  Download,
+  LayoutList,
+  ListChecks,
+  type LucideIcon,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import type { ProSheetSource } from '@/lib/export/pro-plans';
 import { cn } from '@/lib/utils';
 
-type Included = 'export' | 'cleanup' | 'sort' | 'adFree';
+type Included = 'export' | 'cleanup' | 'lists' | 'sort' | 'adFree';
 
 const ICON: Record<Included, LucideIcon> = {
   export: Download,
   cleanup: ListChecks,
+  lists: LayoutList,
   sort: ArrowUpDown,
   adFree: Ban,
 };
 
 /** The reason you came goes first (design system: ProPaywallSheet). */
 function orderFor(source: ProSheetSource): readonly Included[] {
-  if (source === 'ads') return ['adFree', 'cleanup', 'export', 'sort'];
-  if (source === 'quota') return ['cleanup', 'export', 'sort', 'adFree'];
-  if (source === 'sort') return ['sort', 'export', 'cleanup', 'adFree'];
-  return ['export', 'cleanup', 'sort', 'adFree'];
+  if (source === 'ads') return ['adFree', 'cleanup', 'export', 'lists', 'sort'];
+  if (source === 'quota') return ['cleanup', 'export', 'lists', 'sort', 'adFree'];
+  if (source === 'sort') return ['sort', 'lists', 'export', 'cleanup', 'adFree'];
+  if (source === 'lists') return ['lists', 'sort', 'export', 'cleanup', 'adFree'];
+  return ['export', 'cleanup', 'lists', 'sort', 'adFree'];
 }
 
 export interface ProBenefitRowsProps {
@@ -49,6 +59,7 @@ export function ProBenefitRows({ source, rowCount, dailyLimit = 10 }: ProBenefit
       t('pro.sheet.value.cleanupNow', { limit: dailyLimit }),
       t('pro.sheet.value.cleanupPro'),
     ],
+    lists: [t('pro.sheet.value.listsNow'), t('pro.sheet.value.listsPro')],
     sort: [t('pro.sheet.value.sortNow'), t('pro.sheet.value.sortPro')],
     adFree: [t('pro.sheet.value.adsNow'), t('pro.sheet.value.adsPro')],
   };

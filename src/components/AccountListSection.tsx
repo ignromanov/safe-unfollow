@@ -30,6 +30,7 @@ import { ResultsExportControls } from './export/ResultsExportControls';
 import type { ExportListState } from '@/lib/export/types';
 import type { ListId } from './results/list-visuals';
 import { ReadyMadeButtons } from './results/ReadyMadeButtons';
+import { ReadyMadeLock } from './results/ReadyMadeLock';
 import { useListName, useReadyMadeName } from './results/use-list-entry';
 import type { BadgeKey, BadgeMap } from '@/core/types';
 import { BADGE_ORDER } from '@/core/badges';
@@ -47,6 +48,7 @@ import { useListChoices } from '@/hooks/useListChoices';
 import { useListOrder } from '@/hooks/useListOrder';
 import { useMarksWait } from '@/hooks/useMarksWait';
 import { useOpenList } from '@/hooks/useOpenList';
+import { useReadyMadePreview } from '@/hooks/useReadyMadePreview';
 import { useReadyMadeSelection } from '@/hooks/useReadyMadeSelection';
 import { useTimeOnResults } from '@/hooks/useTimeOnResults';
 import { useFilterSteps } from '@/hooks/useFilterSteps';
@@ -462,6 +464,13 @@ export function AccountListSection({
   useAutoAds(rowsShown && !isSample);
 
   const listOfRows = useListOfRows(openList, readyMade, settled && !sort.pending);
+  // By the list of the rows and not the chosen one: until the answer the rows are the last list's.
+  const preview = useReadyMadePreview({
+    readyMade: listOfRows.readyMade,
+    counts: readyMadeCounts,
+    hasPro,
+    indices: visibleIndices,
+  });
   const counts = countsStatus === 'ready' ? filterCounts : null;
   const { filterCount, count, matches } = useHeadingCounts({
     filters,
@@ -594,7 +603,7 @@ export function AccountListSection({
           <AccountList
             fileHash={fileHash}
             accountCount={accountCount}
-            accountIndices={visibleIndices}
+            accountIndices={preview.indices}
             rowsOrder={sort.rowsOrder}
             hasLoadedData={hasLoadedData}
             listStatus={rowsStatus}
@@ -622,6 +631,7 @@ export function AccountListSection({
             dateZones={dateZones}
             onRowsShown={markRowsShown}
           />
+          <ReadyMadeLock lockedSize={preview.lockedSize} />
         </div>
         <ResultsAskSwitch enabled={cleanupEnabled} cleanup={cleanup} />
       </ResultsColumns>

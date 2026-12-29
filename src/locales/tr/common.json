@@ -84,13 +84,15 @@
         "ads": "Reklamsız",
         "expired": "Pro paketin sona erdi",
         "quota": "Temizliğe bugün devam et",
-        "sort": "Takip tarihine göre sırala"
+        "sort": "Takip tarihine göre sırala",
+        "lists": "Hazır listeler"
       },
       "included": {
         "export": "Tam dışa aktarma",
         "cleanup": "Temizlik sırası",
         "adFree": "Reklam betikleri ve Google Analytics",
-        "sort": "Takip tarihine göre sırala"
+        "sort": "Takip tarihine göre sırala",
+        "lists": "Hazır listeler"
       },
       "soonHeading": "Yakında",
       "soonTag": "yakında",
@@ -125,7 +127,8 @@
         "ads": "Pro etkinken reklam betikleri ve Google Analytics bu tarayıcıda yüklenmez.",
         "expired": "Tam dışa aktarmayı yeniden açmak ve bu tarayıcıda reklamları gizlemek için bir paket seç.",
         "quota": "Ücretsiz sürüm günde {{limit}} Instagram işlemi içerir. Pro günlük sınırı kaldırır ve tam dışa aktarmayı açar.",
-        "sort": "İlk kimi, en son kimi takip ettiğini gör."
+        "sort": "İlk kimi, en son kimi takip ettiğini gör.",
+        "lists": "Her hazır listedeki tüm isimler, sadece ilk 3 değil."
       },
       "givesHeading": "Pro sana ne verir",
       "nowWithPro": "şimdi · Pro ile",
@@ -133,7 +136,8 @@
         "export": "Rapor, CSV veya JSON",
         "cleanup": "Kayıtlı işaretler, en eskiden başlayarak",
         "adFree": "Pro etkinken yüklenmez",
-        "sort": "Önce en yeni veya en eski"
+        "sort": "Önce en yeni veya en eski",
+        "lists": "Tüm isimler, sadece ilk 3 değil"
       },
       "value": {
         "exportNow": "10",
@@ -143,7 +147,9 @@
         "adsNow": "Açık",
         "adsPro": "Kapalı",
         "sortNow": "A–Z",
-        "sortPro": "Tarihe göre"
+        "sortPro": "Tarihe göre",
+        "listsNow": "3 isim",
+        "listsPro": "Tümü"
       },
       "handoffNote": "Ülkeni, dilini, cihazını ve bir dönüş adresini alır. Kartlar ve yerel ödeme yöntemleri sonraki sayfada gösterilir.",
       "summaryTerms": "Tek ödeme, otomatik yenileme yok",
@@ -162,7 +168,8 @@
         "cleanup": "günlük sınır yok",
         "adFree": "yüklenmiyor",
         "adFreeNextLoad": "yeniledikten sonra kapalı",
-        "sort": "istediğin zaman"
+        "sort": "istediğin zaman",
+        "lists": "tüm isimler"
       },
       "keyLabel": "Anahtarın",
       "checking": "Anahtarın kontrol ediliyor…"

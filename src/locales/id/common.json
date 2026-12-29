@@ -84,13 +84,15 @@
         "ads": "Bebas iklan",
         "expired": "Paket Pro Anda sudah berakhir",
         "quota": "Lanjutkan pembersihan hari ini",
-        "sort": "Urutkan menurut tanggal mengikuti"
+        "sort": "Urutkan menurut tanggal mengikuti",
+        "lists": "Daftar siap pakai"
       },
       "included": {
         "export": "Ekspor lengkap",
         "cleanup": "Antrean pembersihan",
         "adFree": "Skrip iklan dan Google Analytics",
-        "sort": "Urutkan menurut tanggal mengikuti"
+        "sort": "Urutkan menurut tanggal mengikuti",
+        "lists": "Daftar siap pakai"
       },
       "soonHeading": "Segera hadir",
       "soonTag": "segera",
@@ -125,7 +127,8 @@
         "ads": "Selama Pro aktif, skrip iklan dan Google Analytics tidak dimuat di browser ini.",
         "expired": "Pilih paket untuk membuka ekspor lengkap dan menyembunyikan iklan di browser ini lagi.",
         "quota": "Versi gratis mencakup {{limit}} aksi Instagram per hari. Pro menghapus batas harian dan membuka ekspor lengkap.",
-        "sort": "Lihat siapa yang Anda ikuti paling awal dan paling baru."
+        "sort": "Lihat siapa yang Anda ikuti paling awal dan paling baru.",
+        "lists": "Semua nama di setiap daftar siap pakai, bukan hanya 3 pertama."
       },
       "givesHeading": "Yang Anda dapat dari Pro",
       "nowWithPro": "sekarang · dengan Pro",
@@ -133,7 +136,8 @@
         "export": "Laporan, CSV, atau JSON",
         "cleanup": "Tanda tersimpan, paling lama diikuti dulu",
         "adFree": "Tidak dimuat selama Pro aktif",
-        "sort": "Terbaru atau terlama dulu"
+        "sort": "Terbaru atau terlama dulu",
+        "lists": "Semua nama, bukan hanya 3 pertama"
       },
       "value": {
         "exportNow": "10",
@@ -143,7 +147,9 @@
         "adsNow": "Aktif",
         "adsPro": "Nonaktif",
         "sortNow": "A–Z",
-        "sortPro": "Tanggal"
+        "sortPro": "Tanggal",
+        "listsNow": "3 nama",
+        "listsPro": "Semua"
       },
       "handoffNote": "Halaman itu menerima data negara, bahasa, dan perangkat Anda, serta alamat untuk kembali ke sini. Kartu dan metode pembayaran lokal ditampilkan di halaman berikutnya.",
       "summaryTerms": "Sekali bayar, tanpa perpanjangan otomatis",
@@ -162,7 +168,8 @@
         "cleanup": "tanpa batas harian",
         "adFree": "tidak dimuat",
         "adFreeNextLoad": "nonaktif setelah dimuat ulang",
-        "sort": "kapan saja"
+        "sort": "kapan saja",
+        "lists": "semua nama"
       },
       "keyLabel": "Kunci Anda",
       "checking": "Memeriksa kunci Anda…"

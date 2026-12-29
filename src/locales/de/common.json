@@ -84,13 +84,15 @@
         "ads": "Werbefrei",
         "expired": "Dein Pro-Pass ist abgelaufen",
         "quota": "Mach heute mit dem Aufräumen weiter",
-        "sort": "Nach Folgedatum sortieren"
+        "sort": "Nach Folgedatum sortieren",
+        "lists": "Fertige Listen"
       },
       "included": {
         "export": "Vollständiger Export",
         "cleanup": "Aufräumliste",
         "adFree": "Werbeskripte und Google Analytics",
-        "sort": "Nach Folgedatum sortieren"
+        "sort": "Nach Folgedatum sortieren",
+        "lists": "Fertige Listen"
       },
       "soonHeading": "Demnächst",
       "soonTag": "bald",
@@ -125,7 +127,8 @@
         "ads": "Solange Pro aktiv ist, laden Werbeskripte und Google Analytics in diesem Browser nicht.",
         "expired": "Wähle einen Pass, um den vollständigen Export wieder freizuschalten und Werbung in diesem Browser auszublenden.",
         "quota": "Kostenlos sind {{limit}} Instagram-Aktionen pro Tag enthalten. Pro hebt das Tageslimit auf und schaltet den vollständigen Export frei.",
-        "sort": "Sieh, wem du zuerst gefolgt bist und wem zuletzt."
+        "sort": "Sieh, wem du zuerst gefolgt bist und wem zuletzt.",
+        "lists": "Alle Namen in jeder fertigen Liste, nicht nur die ersten 3."
       },
       "givesHeading": "Was Pro dir bringt",
       "nowWithPro": "jetzt · mit Pro",
@@ -133,7 +136,8 @@
         "export": "Bericht, CSV oder JSON",
         "cleanup": "Gespeicherte Markierungen, älteste zuerst",
         "adFree": "Nicht geladen, solange Pro aktiv ist",
-        "sort": "Neueste oder älteste zuerst"
+        "sort": "Neueste oder älteste zuerst",
+        "lists": "Alle Namen, nicht nur die ersten 3"
       },
       "value": {
         "exportNow": "10",
@@ -143,7 +147,9 @@
         "adsNow": "An",
         "adsPro": "Aus",
         "sortNow": "A–Z",
-        "sortPro": "Nach Datum"
+        "sortPro": "Nach Datum",
+        "listsNow": "3 Namen",
+        "listsPro": "Alle"
       },
       "handoffNote": "Die Bezahlseite erhält dein Land, deine Sprache, dein Gerät und eine Rücksprungadresse. Karten und lokale Zahlungsmethoden erscheinen auf der nächsten Seite.",
       "summaryTerms": "Eine Zahlung, keine automatische Verlängerung",
@@ -162,7 +168,8 @@
         "cleanup": "kein Tageslimit",
         "adFree": "nicht geladen",
         "adFreeNextLoad": "nach dem Neuladen aus",
-        "sort": "jederzeit"
+        "sort": "jederzeit",
+        "lists": "alle Namen"
       },
       "keyLabel": "Dein Schlüssel",
       "checking": "Dein Schlüssel wird geprüft…"

@@ -14,6 +14,7 @@ const SOURCE_PURPOSE = {
   ads: 'ads',
   quota: 'cleanup',
   sort: 'general',
+  lists: 'general',
 } as const satisfies Record<ProSheetSource, ProPurpose>;
 
 /**

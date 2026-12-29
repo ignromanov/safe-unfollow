@@ -84,13 +84,15 @@
         "ads": "Ad-free",
         "expired": "Your Pro pass has ended",
         "quota": "Keep your cleanup going today",
-        "sort": "Sort by follow date"
+        "sort": "Sort by follow date",
+        "lists": "Ready-made lists"
       },
       "included": {
         "export": "Full export",
         "cleanup": "Cleanup queue",
         "adFree": "Ad scripts and Google Analytics",
-        "sort": "Sort by follow date"
+        "sort": "Sort by follow date",
+        "lists": "Ready-made lists"
       },
       "soonHeading": "Soon",
       "soonTag": "soon",
@@ -125,7 +127,8 @@
         "ads": "While Pro is on, ad scripts and Google Analytics do not load in this browser.",
         "expired": "Pick a pass to open the full export and hide ads in this browser again.",
         "quota": "Free includes {{limit}} Instagram actions a day. Pro removes the daily cap and opens full exports.",
-        "sort": "See who you followed first and who most recently."
+        "sort": "See who you followed first and who most recently.",
+        "lists": "Every name in every ready-made list, not just the first 3."
       },
       "givesHeading": "What Pro gives you",
       "nowWithPro": "now · with Pro",
@@ -133,7 +136,8 @@
         "export": "Report, CSV or JSON",
         "cleanup": "Saved marks, oldest first",
         "adFree": "Not loaded while Pro is on",
-        "sort": "Newest or oldest first"
+        "sort": "Newest or oldest first",
+        "lists": "Every name, not just the first 3"
       },
       "value": {
         "exportNow": "10",
@@ -143,7 +147,9 @@
         "adsNow": "On",
         "adsPro": "Off",
         "sortNow": "A–Z",
-        "sortPro": "By date"
+        "sortPro": "By date",
+        "listsNow": "3 names",
+        "listsPro": "All"
       },
       "handoffNote": "It gets your country, language, device and a return address. Cards and local methods are shown on the next page.",
       "summaryTerms": "One payment, no auto-renewal",
@@ -162,7 +168,8 @@
         "cleanup": "no daily cap",
         "adFree": "not loaded",
         "adFreeNextLoad": "off after a reload",
-        "sort": "any time"
+        "sort": "any time",
+        "lists": "every name"
       },
       "keyLabel": "Your key",
       "checking": "Checking your key…"

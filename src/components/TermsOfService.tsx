@@ -29,7 +29,7 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
           </div>
           <h1 className="text-4xl md:text-5xl font-display font-bold">Terms of Service</h1>
         </div>
-        <p className="text-muted-foreground text-lg">Last updated: December 2, 2026</p>
+        <p className="text-muted-foreground text-lg">Last updated: January 5, 2027</p>
       </header>
 
       {/* Content */}
@@ -109,9 +109,11 @@ export function TermsOfService({ onBack }: TermsOfServiceProps) {
           <h3 className="text-lg font-semibold mt-6 mb-3">2.1 Pro Passes and Refunds</h3>
           <p className="text-muted-foreground">
             The analysis is free: every badge, filter and account, at any export size. Pro is
-            optional. It unlocks the complete export file (CSV, JSON or HTML report), and in the
-            browsers where it is active it stops ad scripts and Google Analytics from loading. Pro
-            features released while your pass is active are included for the rest of its term.
+            optional. It unlocks the complete export file (CSV, JSON or HTML report), opens the
+            ready-made lists in full, and in the browsers where it is active it stops ad scripts and
+            Google Analytics from loading. Ready-made lists are shortcuts into the free lists:
+            without Pro, one with more than 30 accounts shows how many it has and the first 3 names.
+            Pro features released while your pass is active are included for the rest of its term.
           </p>
           <p className="text-muted-foreground mt-4">
             A pass is a single payment for a fixed term — 30 days or one year from the date of

@@ -94,6 +94,8 @@
     },
     "readyMade": {
       "group": "すぐ使えるリスト",
+      "openAll": "Proでリスト全体（{{total, number}}件）を開く",
+      "lockHint": "無料版では、長いリストの最初の{{names, number}}件が表示されます。",
       "name": {
         "notBackOver3y": "3年以上フォロー中、フォローバックなし",
         "closeNotBack": "フォローバックのない親しい友達",

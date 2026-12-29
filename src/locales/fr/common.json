@@ -84,13 +84,15 @@
         "ads": "Sans publicité",
         "expired": "Votre pass Pro a pris fin",
         "quota": "Continuez votre nettoyage aujourd’hui",
-        "sort": "Trier par date d’abonnement"
+        "sort": "Trier par date d’abonnement",
+        "lists": "Listes toutes prêtes"
       },
       "included": {
         "export": "Export complet",
         "cleanup": "File de nettoyage",
         "adFree": "Scripts publicitaires et Google Analytics",
-        "sort": "Trier par date d’abonnement"
+        "sort": "Trier par date d’abonnement",
+        "lists": "Listes toutes prêtes"
       },
       "soonHeading": "Bientôt",
       "soonTag": "bientôt",
@@ -125,7 +127,8 @@
         "ads": "Tant que Pro est actif, les scripts publicitaires et Google Analytics ne se chargent pas dans ce navigateur.",
         "expired": "Choisissez un pass pour débloquer à nouveau l’export complet et masquer la publicité dans ce navigateur.",
         "quota": "La version gratuite inclut {{limit}} actions Instagram par jour. Pro supprime le plafond quotidien et ouvre l’export complet.",
-        "sort": "Voyez qui vous avez suivi en premier et qui le plus récemment."
+        "sort": "Voyez qui vous avez suivi en premier et qui le plus récemment.",
+        "lists": "Tous les noms de chaque liste toute prête, pas seulement les 3 premiers."
       },
       "givesHeading": "Ce que Pro vous apporte",
       "nowWithPro": "maintenant · avec Pro",
@@ -133,7 +136,8 @@
         "export": "Rapport, CSV ou JSON",
         "cleanup": "Marques enregistrées, des plus anciennes aux plus récentes",
         "adFree": "Non chargés tant que Pro est actif",
-        "sort": "Les plus récents ou les plus anciens d’abord"
+        "sort": "Les plus récents ou les plus anciens d’abord",
+        "lists": "Tous les noms, pas seulement les 3 premiers"
       },
       "value": {
         "exportNow": "10",
@@ -143,7 +147,9 @@
         "adsNow": "Oui",
         "adsPro": "Non",
         "sortNow": "A–Z",
-        "sortPro": "Par date"
+        "sortPro": "Par date",
+        "listsNow": "3 noms",
+        "listsPro": "Tous"
       },
       "handoffNote": "Elle reçoit votre pays, votre langue, votre appareil et une adresse de retour. Les cartes et les moyens de paiement locaux s’affichent sur la page suivante.",
       "summaryTerms": "Un paiement, sans renouvellement automatique",
@@ -162,7 +168,8 @@
         "cleanup": "sans plafond quotidien",
         "adFree": "non chargés",
         "adFreeNextLoad": "désactivés après rechargement",
-        "sort": "à tout moment"
+        "sort": "à tout moment",
+        "lists": "tous les noms"
       },
       "keyLabel": "Votre clé",
       "checking": "Vérification de votre clé…"

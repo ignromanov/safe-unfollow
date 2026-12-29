@@ -105,6 +105,8 @@
     },
     "readyMade": {
       "group": "Ready-made lists",
+      "openAll": "Open the whole list ({{total, number}}) with Pro",
+      "lockHint": "Free shows the first {{names, number}} names of a long list.",
       "name": {
         "notBackOver3y": "Followed for over 3 years, not following back",
         "closeNotBack": "Close friends not following back",

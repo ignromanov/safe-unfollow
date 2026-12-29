@@ -116,6 +116,8 @@
     },
     "readyMade": {
       "group": "Listes toutes prêtes",
+      "openAll": "Ouvrir la liste entière ({{total, number}}) avec Pro",
+      "lockHint": "La version gratuite montre les {{names, number}} premiers noms d’une longue liste.",
       "name": {
         "notBackOver3y": "Suivis depuis plus de 3 ans, ne vous suivent pas",
         "closeNotBack": "Amis proches qui ne vous suivent pas",

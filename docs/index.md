@@ -49,7 +49,7 @@ SafeUnfollow analyzes your Instagram data export to help you understand your fol
 
 - **Privacy First**: Your Instagram export is read in the browser and never uploaded
 - **No Login Required**: Uses official Instagram data export
-- **Free to analyze**: Every badge, filter and account, at any export size — the one paid item is Pro, a one-time payment for 30 days or a year that unlocks the full export file and stops ad scripts from loading
+- **Free to analyze**: Every badge, filter and account, at any export size — the one paid item is Pro, a one-time payment for 30 days or a year that unlocks the full export file, opens the ready-made lists in full and stops ad scripts from loading
 - **Open Source**: Transparent and auditable code
 
 ### What it shows

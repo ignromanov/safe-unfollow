@@ -6,7 +6,7 @@ last_updated: 2026-12-22
 
 # Instagram Unfollow Tracker — Alternatives Compared
 
-**Short version:** three of the four trackers below read the same Instagram export we do, and FollowMeter connects to your account. SafeUnfollow gives you the whole analysis free at any account size, with no login, and it is the only one of the five whose source code is published. The one paid extra is Pro, a one-time pass for 30 days or a year that unlocks downloading your full list as a file and never renews.
+**Short version:** three of the four trackers below read the same Instagram export we do, and FollowMeter connects to your account. SafeUnfollow gives you the whole analysis free at any account size, with no login, and it is the only one of the five whose source code is published. The one paid extra is Pro, a one-time pass for 30 days or a year that unlocks downloading your full list as a file, opens the ready-made lists in full and never renews.
 
 Below is how SafeUnfollow compares with the four trackers you are most likely to meet in the same search results.
 
@@ -26,7 +26,7 @@ Every figure in the rival columns is taken from that product's own homepage or p
 | **Saving the list as a file** | First 10 accounts free, full list with Pro | Not stated | Not stated | CSV, free | Not stated |
 | **Source code published** | Yes (AGPL-3.0) | No | No | No | No |
 
-Free analysis of an export is not unique to us. What you can check here and not elsewhere is the code: SafeUnfollow's client is published, so you can read what happens to your file. The analysis is free at any size, with every badge, every filter and the complete list on screen. Pro is a one-time pass for downloading that list as a file, $7.99 for 30 days or $19.99 for a year, shown in your currency at checkout, with a free sample first.
+Free analysis of an export is not unique to us. What you can check here and not elsewhere is the code: SafeUnfollow's client is published, so you can read what happens to your file. The analysis is free at any size, with every badge, every filter and the complete list on screen. Pro is a one-time pass for downloading that list as a file and opening the ready-made lists in full, $7.99 for 30 days or $19.99 for a year, shown in your currency at checkout, with a free sample first.
 
 ## Why SafeUnfollow is different
 
