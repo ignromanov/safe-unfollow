@@ -1,6 +1,7 @@
 import type { StringColumnReader } from '@/lib/indexeddb/bitset';
 import type { DateColumn } from '@/lib/indexeddb/date-column';
 import { normalizeHandle } from './marks-db';
+import type { QueueList } from './queue-lists';
 
 interface TargetEntry {
   username: string;
@@ -122,24 +123,31 @@ function ensureAscendingIndices(indices: readonly number[]): readonly number[] {
   return indices;
 }
 
+export interface OrderedCandidate {
+  index: number;
+  /** The date the queue is ordered by, in Unix seconds. */
+  dateSeconds: number | null;
+}
+
 /**
- * Two-pointer merge over ascending `notFollowingBackIndices` and `followingDates.indices`.
- * Dated candidates come first sorted ascending by `followedAtSeconds` (ties broken by `index`),
- * followed by undated candidates in ascending `index` order.
+ * Two-pointer merge over ascending `accountIndices` and `dates.indices`.
+ * By date, the dated come first (ties broken by `index`), then the undated in ascending `index`
+ * order. `index` keeps everyone in ascending `index` order, dated or not.
  */
 export function buildOrderedQueueCandidates(
-  notFollowingBackIndices: readonly number[],
-  followingDates: DateColumn | null
-): Array<{ index: number; followedAtSeconds: number | null }> {
-  const sortedIndices = ensureAscendingIndices(notFollowingBackIndices);
-  if (!followingDates || followingDates.indices.length === 0) {
-    return sortedIndices.map(index => ({ index, followedAtSeconds: null }));
+  accountIndices: readonly number[],
+  dates: DateColumn | null,
+  order: QueueList['order'] = 'oldest'
+): OrderedCandidate[] {
+  const sortedIndices = ensureAscendingIndices(accountIndices);
+  if (!dates || dates.indices.length === 0) {
+    return sortedIndices.map(index => ({ index, dateSeconds: null }));
   }
 
-  const dated: Array<{ index: number; followedAtSeconds: number }> = [];
-  const undated: Array<{ index: number; followedAtSeconds: null }> = [];
-  const dateIndices = followingDates.indices;
-  const dateValues = followingDates.values;
+  const dated: Array<{ index: number; dateSeconds: number }> = [];
+  const undated: Array<{ index: number; dateSeconds: null }> = [];
+  const dateIndices = dates.indices;
+  const dateValues = dates.values;
   const dateLen = dateIndices.length;
   let datePtr = 0;
 
@@ -151,16 +159,18 @@ export function buildOrderedQueueCandidates(
     if (datePtr < dateLen && dateIndices[datePtr] === accountIndex) {
       const ts = dateValues[datePtr]!;
       if (ts > 0) {
-        dated.push({ index: accountIndex, followedAtSeconds: ts });
+        dated.push({ index: accountIndex, dateSeconds: ts });
       } else {
-        undated.push({ index: accountIndex, followedAtSeconds: null });
+        undated.push({ index: accountIndex, dateSeconds: null });
       }
       datePtr++;
     } else {
-      undated.push({ index: accountIndex, followedAtSeconds: null });
+      undated.push({ index: accountIndex, dateSeconds: null });
     }
   }
 
-  dated.sort((a, b) => a.followedAtSeconds - b.followedAtSeconds || a.index - b.index);
+  if (order === 'index') return [...dated, ...undated].sort((a, b) => a.index - b.index);
+  const direction = order === 'newest' ? -1 : 1;
+  dated.sort((a, b) => direction * (a.dateSeconds - b.dateSeconds) || a.index - b.index);
   return [...dated, ...undated];
 }

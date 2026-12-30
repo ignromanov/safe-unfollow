@@ -548,7 +548,7 @@ describe('useCleanupQueue', () => {
     expect(result.current.quota.freeRemaining).toBe(1);
   });
 
-  it('treats dateZones: null as undated (followedAtSeconds: null and isYoungAccount: false)', async () => {
+  it('treats dateZones: null as undated (dateSeconds: null and isYoungAccount: false)', async () => {
     const recentFollow = Math.floor(Date.now() / 1000) - 20 * 86_400;
     await seedTracked('null-zones-hash', [
       {
@@ -569,7 +569,7 @@ describe('useCleanupQueue', () => {
     await waitFor(() => expect(result.current.isReady).toBe(true));
 
     expect(result.current.currentCandidate?.username).toBe('recent_but_no_zone');
-    expect(result.current.currentCandidate?.followedAtSeconds).toBeNull();
+    expect(result.current.currentCandidate?.dateSeconds).toBeNull();
     expect(result.current.quota.isYoungAccount).toBe(false);
     expect(result.current.quota.freeLimit).toBe(10);
     expect(result.current.quota.recommendedPace).toBe(40);

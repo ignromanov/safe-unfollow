@@ -123,8 +123,8 @@ function CandidateIdentity({
   const formatDate = useMemo(() => createFollowDateFormatter(i18n.language), [i18n.language]);
   const zone = dateZones?.following;
   const since =
-    candidate.followedAtSeconds !== null && zone !== undefined
-      ? t('dates.following', { date: formatDate(candidate.followedAtSeconds, zone) })
+    candidate.dateSeconds !== null && zone !== undefined
+      ? t('dates.following', { date: formatDate(candidate.dateSeconds, zone) })
       : null;
 
   return (

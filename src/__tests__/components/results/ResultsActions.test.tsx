@@ -164,7 +164,7 @@ describe('cleanupEntryOf', () => {
     loadFailed: false,
     queueTotal: 150,
     queueProcessedCount: 2,
-    currentCandidate: { index: 0, username: 'someone', followedAtSeconds: null },
+    currentCandidate: { index: 0, username: 'someone', dateSeconds: null },
   };
 
   it('waits for the queue, and stops waiting when it could not be read', () => {

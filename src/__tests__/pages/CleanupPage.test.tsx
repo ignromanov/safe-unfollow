@@ -46,7 +46,7 @@ vi.mock('@/hooks/useCleanupQueue', () => ({
       gone: 0,
       total: 3,
     },
-    currentCandidate: { index: 1, username: 'build.jason23', followedAtSeconds: null },
+    currentCandidate: { index: 1, username: 'build.jason23', dateSeconds: null },
     quota: {
       usedToday: 3,
       freeLimit: 10,

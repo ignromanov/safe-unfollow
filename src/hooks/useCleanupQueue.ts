@@ -55,7 +55,7 @@ export type CleanupTriggerSource = 'queue' | 'list';
 export interface QueueCandidateItem {
   index: number;
   username: string;
-  followedAtSeconds: number | null;
+  dateSeconds: number | null;
 }
 
 export interface PendingReturnTarget {
@@ -152,7 +152,7 @@ export interface UseCleanupQueueResult {
 
 interface OrderedCandidate {
   index: number;
-  followedAtSeconds: number | null;
+  dateSeconds: number | null;
 }
 
 interface ArmedReturnState {
@@ -357,7 +357,7 @@ function pickNextCandidate(
   return {
     index: winner.index,
     username: reader.get(winner.index),
-    followedAtSeconds: hasFollowingZone ? winner.followedAtSeconds : null,
+    dateSeconds: hasFollowingZone ? winner.dateSeconds : null,
   };
 }
 

@@ -56,7 +56,7 @@ function makeCardProps(overrides: Partial<CleanupQueueCardProps> = {}): CleanupQ
     currentCandidate: {
       index: 12,
       username: 'build.jason23',
-      followedAtSeconds: 1_615_000_000,
+      dateSeconds: 1_615_000_000,
     },
     dateZones: { following: 'utc' },
     quota: makeQuota(),
@@ -213,11 +213,11 @@ describe('CleanupQueueCard', () => {
     expect(props.notices.dismissIosStorage).toHaveBeenCalledTimes(1);
   });
 
-  it('leaves out the date line when followedAtSeconds or dateZones.following is absent', () => {
+  it('leaves out the date line when dateSeconds or dateZones.following is absent', () => {
     render(
       <CleanupQueueCard
         {...makeCardProps({
-          currentCandidate: { index: 1, username: 'mattcoffee_co', followedAtSeconds: null },
+          currentCandidate: { index: 1, username: 'mattcoffee_co', dateSeconds: null },
           dateZones: null,
         })}
       />
