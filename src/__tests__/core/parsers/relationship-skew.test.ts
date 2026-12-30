@@ -198,6 +198,67 @@ describe('detectRelationshipSkew', () => {
     });
   });
   /**
+   * A short enough date range leaves so few followers that the oldest-entry comparison has
+   * nothing to stand on. Every mutual is then listed as "not following back", so the few
+   * records left have to be enough to say the file looks short.
+   */
+  describe('a followers list below the minimum sample size', () => {
+    const base = 1_600_000_000;
+    const following = mapWithOldest(base, 300, 'fg');
+    const followersOf = (count: number, skewDays: number) =>
+      mapWithOldest(base + skewDays * DAY, count, 'fr');
+
+    it.each([1, MIN_TIMESTAMPS_FOR_SKEW - 1])(
+      'names followers when the %i left all start long after following does',
+      count => {
+        expect(detectRelationshipSkew({ following, followers: followersOf(count, 290) })).toBe(
+          'followers'
+        );
+      }
+    );
+
+    it('names followers when none are left and following covers a long time', () => {
+      expect(detectRelationshipSkew({ following, followers: new Map() })).toBe('followers');
+    });
+
+    it('stays quiet for an old account whose few followers go back to its start', () => {
+      expect(detectRelationshipSkew({ following, followers: followersOf(5, 3) })).toBe(
+        'insufficient-data'
+      );
+    });
+
+    it('stays quiet for a new account that nobody follows yet', () => {
+      expect(
+        detectRelationshipSkew({
+          following: mapWithOldest(base, SKEW_THRESHOLD_DAYS, 'fg'),
+          followers: new Map(),
+        })
+      ).toBe('insufficient-data');
+    });
+
+    // The people are there and only their dates are not: no reason to call the list short.
+    it('does not read followers without dates as missing followers', () => {
+      const undated = new Map([...followersOf(300, 0).keys()].map(name => [name, 0]));
+      expect(detectRelationshipSkew({ following, followers: undated })).toBe('insufficient-data');
+
+      const oneDated = new Map(undated).set('dated', base + 290 * DAY);
+      expect(detectRelationshipSkew({ following, followers: oneDated })).toBe('insufficient-data');
+
+      const fewUndated = new Map([...undated].slice(0, 3));
+      expect(detectRelationshipSkew({ following, followers: fewUndated })).toBe(
+        'insufficient-data'
+      );
+    });
+
+    // A date range has only ever been seen to cut followers, and following few people is ordinary.
+    it('does not apply to a short following list', () => {
+      expect(detectRelationshipSkew({ following: followersOf(3, 290), followers: following })).toBe(
+        'insufficient-data'
+      );
+    });
+  });
+
+  /**
    * The defect this split exists to close.
    *
    * Both of these used to return `null`, and from that point every layer below

@@ -58,7 +58,8 @@ export type LabelResolutionMode = 'fast-path' | 'inferred' | 'unresolved' | 'not
  *   enough together. A measured verdict.
  * - `insufficient-data`: the comparison could not run, because fewer than
  *   `MIN_TIMESTAMPS_FOR_SKEW` records in one of the lists carry a usable
- *   timestamp. **Nothing is known** about whether the export is short. This is
+ *   timestamp, and the few followers there are do not point to a cut file
+ *   either. **Nothing is known** about whether the export is short. This is
  *   the value that must never be read as reassurance.
  */
 export type SkewVerdict = 'no-skew' | 'insufficient-data' | 'followers' | 'following';

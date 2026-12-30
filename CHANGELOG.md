@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A page could stay a grey skeleton for a returning visitor.** With the app already cached,
   its script could start before the browser had read the whole page, find nowhere to attach,
   and give up without an error. It now waits for the page.
+- **Followers could be listed as "Not following back" with no warning.** This happened when an
+  export held fewer than 10 followers, as after a date range of a week or a month, or had no
+  followers file at all. The first case now shows the "Your followers list looks incomplete"
+  notice. The second now stops at the "Missing Followers Data" screen, which says how to request
+  the export again.
 
 ## [1.9.3] - 2026-12-22
 

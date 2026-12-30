@@ -304,7 +304,7 @@ describe('Instagram Parser', () => {
       expect(result.data.followersTimestamps.get('follower1')).toBe(1640995201);
     });
 
-    it('should handle ZIP file with minimal data', async () => {
+    it('refuses an export without a followers file, because everyone would read as not following back', async () => {
       // Add only following file
       mockZipInstance._addFile(
         'connections/followers_and_following/following.json',
@@ -328,11 +328,56 @@ describe('Instagram Parser', () => {
       const mockFile = new File(['test'], 'test.zip', { type: 'application/zip' });
       const result = await parseInstagramZipFile(mockFile);
 
-      // Minimal data = only following.json
-      expect(result.hasMinimalData).toBe(true);
       expect(result.data.following.has('user1')).toBe(true);
       expect(result.data.followers.size).toBe(0);
-      expect(result.data.pendingSent.size).toBe(0);
+      expect(result.hasMinimalData).toBe(false);
+      // The first error names the screen, so it has to be this one and not a generic code.
+      expect(result.warnings.find(w => w.severity === 'error')?.code).toBe('MISSING_FOLLOWERS');
+      expect(result.warnings.filter(w => w.code === 'MISSING_FOLLOWERS')).toHaveLength(1);
+    });
+
+    it('does not also call an absent followers file cut short', async () => {
+      const DAY = 86_400;
+      const following = Array.from({ length: 20 }, (_, i) => ({
+        title: `user${i}`,
+        string_list_data: [
+          { href: `https://www.instagram.com/user${i}`, timestamp: 1_600_000_000 + i * 30 * DAY },
+        ],
+        media_list_data: [],
+      }));
+      const addFollowing = () =>
+        mockZipInstance._addFile(
+          'connections/followers_and_following/following.json',
+          vi.fn().mockResolvedValue(JSON.stringify(following))
+        );
+      const parse = () =>
+        parseInstagramZipFile(new File(['test'], 'test.zip', { type: 'application/zip' }));
+
+      addFollowing();
+      expect((await parse()).truncatedRelationshipFile).toBe('insufficient-data');
+
+      // The same following list beside a file that is there and holds nobody is a cut one.
+      mockZipInstance._addFile(
+        'connections/followers_and_following/followers_1.json',
+        vi.fn().mockResolvedValue('[]')
+      );
+      const empty = await parse();
+      expect(empty.hasMinimalData).toBe(true);
+      expect(empty.truncatedRelationshipFile).toBe('followers');
+    });
+
+    it('keeps the general diagnosis when both relationship files are absent', async () => {
+      mockZipInstance._addFile(
+        'connections/followers_and_following/close_friends.json',
+        vi.fn().mockResolvedValue('[]')
+      );
+
+      const result = await parseInstagramZipFile(
+        new File(['test'], 'test.zip', { type: 'application/zip' })
+      );
+
+      expect(result.hasMinimalData).toBe(false);
+      expect(result.warnings.find(w => w.severity === 'error')?.code).toBe('NO_DATA_FILES');
     });
 
     it('should handle multiple followers files', async () => {
