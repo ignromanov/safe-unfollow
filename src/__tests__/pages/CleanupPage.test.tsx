@@ -38,6 +38,7 @@ vi.mock('@/hooks/useCleanupQueue', () => ({
     queueReady: true,
     queueTotal: 40,
     queueProcessedCount: 3,
+    countsByState: { total: 3 },
     queueCountsByState: {
       unfollowed: 3,
       removed: 0,

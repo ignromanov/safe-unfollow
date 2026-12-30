@@ -71,6 +71,7 @@ function makeCardProps(overrides: Partial<CleanupQueueCardProps> = {}): CleanupQ
     queueTotal: 218,
     queueProcessedCount: 36,
     countsByState: counts({ unfollowed: 30, kept: 5, gone: 1 }),
+    markedTotal: 36,
     currentCandidate: {
       index: 12,
       username: 'build.jason23',
@@ -342,7 +343,7 @@ describe('CleanupQueueCard', () => {
 
   it('renders the Done for today screen when stoppedForToday is true', async () => {
     const user = userEvent.setup();
-    const props = makeCardProps({ stoppedForToday: true, queueProcessedCount: 37 });
+    const props = makeCardProps({ stoppedForToday: true, markedTotal: 37 });
     render(<CleanupQueueCard {...props} />);
 
     expect(screen.getByText('Done for today')).toBeInTheDocument();

@@ -48,6 +48,8 @@ export interface CleanupQueueCardProps {
   queueTotal: number;
   queueProcessedCount: number;
   countsByState: CleanupCountsByState;
+  /** Marks in every list of this export: stopping for today stops them all. */
+  markedTotal: number;
   currentCandidate: QueueCandidateItem | null;
   /** The ready-made list the queue goes through; `null` is the whole "Not following back". */
   list: ReadyMadeId | null;
@@ -289,10 +291,7 @@ export function CleanupQueueCard(props: CleanupQueueCardProps) {
 
   if (props.stoppedForToday) {
     return (
-      <StoppedForTodayCard
-        queueProcessedCount={props.queueProcessedCount}
-        onResumeToday={props.onResumeToday}
-      />
+      <StoppedForTodayCard markedTotal={props.markedTotal} onResumeToday={props.onResumeToday} />
     );
   }
 

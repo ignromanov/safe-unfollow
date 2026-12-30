@@ -131,10 +131,10 @@ export function PaceGateCard({
 }
 
 export function StoppedForTodayCard({
-  queueProcessedCount,
+  markedTotal,
   onResumeToday,
 }: {
-  queueProcessedCount: number;
+  markedTotal: number;
   onResumeToday: () => void;
 }) {
   const { t } = useTranslation('results');
@@ -144,7 +144,7 @@ export function StoppedForTodayCard({
       <CardHead
         id={headingId}
         title={t('cleanup.doneForToday.title')}
-        body={t('cleanup.doneForToday.body', { processed: queueProcessedCount })}
+        body={t('cleanup.doneForToday.body', { processed: markedTotal })}
         bodyClassName="text-sm tabular-nums text-muted-foreground"
       />
       <WrapButton type="button" variant="outline" onClick={onResumeToday}>

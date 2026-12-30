@@ -288,6 +288,23 @@ describe('CleanupQueueSection with the real queue hook', () => {
       expect(screen.queryByText(/unfollowed/)).toBeNull();
     });
 
+    it('still counts what was marked in another list once the reader stops for today', async () => {
+      const user = userEvent.setup();
+      for (let i = 0; i < 9; i++) await marksDB.putMark(name(i), 'unfollowed');
+      await marksDB.putMark('old_oneway', 'unfollowed');
+      const first = openList('followedOver5y');
+      await user.click(
+        await screen.findByRole('button', {
+          name: resultsEN.cleanup.quotaReached.comeBackTomorrow,
+        })
+      );
+      first.unmount();
+
+      openList('pendingOver1y');
+      expect(await screen.findByText(resultsEN.cleanup.doneForToday.title)).toBeInTheDocument();
+      expect(screen.getByText(/^1 marked\./)).toBeInTheDocument();
+    });
+
     it('says so when the list is empty', async () => {
       openList('closeNotBack');
       expect(await screen.findByText(resultsEN.cleanup.page.emptyList)).toBeInTheDocument();

@@ -102,6 +102,7 @@ export function CleanupQueueSection({ fileHash }: { fileHash: string }) {
           queueTotal={cleanup.queueTotal}
           queueProcessedCount={cleanup.queueProcessedCount}
           countsByState={cleanup.queueCountsByState}
+          markedTotal={cleanup.countsByState.total}
           currentCandidate={cleanup.currentCandidate}
           list={list}
           truncated={truncated}
