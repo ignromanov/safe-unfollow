@@ -20,7 +20,7 @@ vi.mock('@/lib/search-index');
  * interface left this fixture silently short of it, and both writers silently
  * uncovered, with the suite green throughout.
  */
-describe('both upload caveats reach IndexedDB', () => {
+describe('upload caveats reach IndexedDB', () => {
   const parseResultWithCaveat = {
     data: {
       following: new Set(['sample_user_a']),
@@ -35,7 +35,20 @@ describe('both upload caveats reach IndexedDB', () => {
       followersTimestamps: new Map<string, number>(),
     },
     warnings: [],
-    discovery: { format: 'json' as const, isInstagramExport: true, files: [] },
+    discovery: {
+      format: 'json' as const,
+      isInstagramExport: true,
+      duplicateRelationshipShards: true,
+      files: [
+        {
+          name: 'followers_*.json',
+          description: '',
+          required: true,
+          found: true,
+          unreadableItemCount: 3,
+        },
+      ],
+    },
     hasMinimalData: true,
     labelResolutionMode: 'fast-path' as const,
     followRequestsUnreadable: true,
@@ -81,6 +94,8 @@ describe('both upload caveats reach IndexedDB', () => {
         followRequestsUnreadable: true,
         unreadableOptionalBadges: ['close', 'unfollowed'],
         truncatedRelationshipFile: 'followers',
+        followersUnreadableCount: 3,
+        duplicateRelationshipShards: true,
       })
     );
     // Dropping this argument stores no date column and still compiles in a test run.
@@ -109,6 +124,8 @@ describe('both upload caveats reach IndexedDB', () => {
         followRequestsUnreadable: true,
         unreadableOptionalBadges: ['close', 'unfollowed'],
         truncatedRelationshipFile: 'followers',
+        followersUnreadableCount: 3,
+        duplicateRelationshipShards: true,
       })
     );
     // Dropping this argument stores no date column and still compiles in a test run.

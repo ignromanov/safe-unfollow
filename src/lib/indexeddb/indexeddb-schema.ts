@@ -9,7 +9,14 @@
  * - indexes: Search index cache (prefix/trigram bitsets)
  */
 
-import type { BadgeKey, DateZones, FileMetadata, RelationshipSkew } from '@/core/types';
+import { FILE_SPECS } from '@/core/parsers/instagram-file-specs';
+import type {
+  BadgeKey,
+  DateZones,
+  FileDiscovery,
+  FileMetadata,
+  RelationshipSkew,
+} from '@/core/types';
 
 export const DB_CONFIG = {
   name: 'instagram-tracker-v2',
@@ -167,6 +174,21 @@ export interface FileMetadataRecord {
    * reach `/results` from this record without ever re-parsing.
    */
   truncatedRelationshipFile?: RelationshipSkew;
+  /**
+   * How many follower records this upload held that could not be read. Comparing
+   * two exports needs it: a follower we failed to read looks like one who left.
+   *
+   * Unlike the caveats above, absent does not mean "nothing wrong". It means the
+   * record was written before this field existed, so nobody knows; `0` is the
+   * measured clean answer.
+   */
+  followersUnreadableCount?: number;
+  /**
+   * True when two folders of the archive supplied the same relationship file, so
+   * it may mix two exports (GH#160). See `FileDiscovery.duplicateRelationshipShards`.
+   * Absent means unknown, and `false` means checked, as for the field above.
+   */
+  duplicateRelationshipShards?: boolean;
 }
 
 // ===== Conversion Utilities =====
@@ -209,26 +231,42 @@ export function fromFileMetadataRecord(record: FileMetadataRecord): FileMetadata
   };
 }
 
+/** The name the followers parser reports its file under in `FileDiscovery.files`. */
+const FOLLOWERS_FILE_NAME = FILE_SPECS.find(spec => spec.badgeKey === 'followers')?.name;
+
 /**
  * Extracts the persisted caveat fields from a `ParseResult` so both writers
  * (`parse-worker.ts` and `parse-orchestration.ts`) store the exact same shape.
  * `unreadableOptionalBadges` is omitted when empty so quiet records carry no
- * extra key.
+ * extra key. The two facts from `discovery` are omitted only when the parser did
+ * not report them: `0` and `false` are answers and are stored.
  */
 export function buildUploadCaveatsMetadata(source: {
   followRequestsUnreadable: boolean;
   unreadableOptionalBadges?: readonly BadgeKey[];
   truncatedRelationshipFile: RelationshipSkew;
+  discovery: FileDiscovery;
 }): Pick<
   FileMetadataRecord,
-  'followRequestsUnreadable' | 'unreadableOptionalBadges' | 'truncatedRelationshipFile'
+  | 'followRequestsUnreadable'
+  | 'unreadableOptionalBadges'
+  | 'truncatedRelationshipFile'
+  | 'followersUnreadableCount'
+  | 'duplicateRelationshipShards'
 > {
+  const { duplicateRelationshipShards, files } = source.discovery;
+  const followersUnreadableCount = files.find(
+    file => file.name === FOLLOWERS_FILE_NAME
+  )?.unreadableItemCount;
+
   return {
     followRequestsUnreadable: source.followRequestsUnreadable,
     ...(source.unreadableOptionalBadges?.length
       ? { unreadableOptionalBadges: [...source.unreadableOptionalBadges] }
       : {}),
     truncatedRelationshipFile: source.truncatedRelationshipFile,
+    ...(followersUnreadableCount === undefined ? {} : { followersUnreadableCount }),
+    ...(duplicateRelationshipShards === undefined ? {} : { duplicateRelationshipShards }),
   };
 }
 
