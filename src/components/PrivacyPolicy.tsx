@@ -150,11 +150,15 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               marked.
             </li>
             <li>
-              <strong className="text-foreground">Your export, as numbers only:</strong> its account
-              count, file size and format, how many accounts each badge holds, and how many a filter
-              or a ready-made list shows. With the cleanup numbers above, also whether the earliest
-              follow date in your export is less than 180 days old, never the date itself. Never a
-              username, never a profile link, never the file's contents.
+              <strong className="text-foreground">
+                Your export, as numbers and a few fixed labels:
+              </strong>{' '}
+              its account count, file size and format, how many accounts each badge holds, and how
+              many a filter or a ready-made list shows. Also whether your followers or following
+              list looks incomplete and, if we show you a notice about it, what you press there.
+              Never the accounts or dates behind that. With the cleanup numbers above, also whether
+              the earliest follow date in your export is less than 180 days old, never the date
+              itself. Never a username, never a profile link, never the file's contents.
             </li>
             <li>
               <strong className="text-foreground">Pro and purchases:</strong> when the Pro screen is

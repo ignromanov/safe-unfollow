@@ -91,6 +91,15 @@ vi.mock('@/lib/indexeddb/indexeddb-service', () => ({
   },
 }));
 
+// The gate's own suite covers the read and the answer; the pages prove only that it stands in front.
+const notice = vi.hoisted(() => ({ state: 'none' as 'reading' | 'due' | 'none' }));
+vi.mock('@/hooks/useIncompleteNotice', () => ({
+  useIncompleteNotice: () => ({ state: notice.state, dismiss: () => {} }),
+}));
+vi.mock('@/components/IncompleteExportNotice', () => ({
+  IncompleteExportNotice: () => <p>incomplete notice</p>,
+}));
+
 const FILE: FileMetadata = {
   name: 'instagram_export.zip',
   size: 1,
@@ -104,6 +113,7 @@ describe('ResultsPage', () => {
     vi.clearAllMocks();
     mockUseLanguagePrefix.mockReturnValue('');
     mockSearch.value = '';
+    notice.state = 'none';
     mockGetFileMetadata.mockResolvedValue({ fileHash: 'abc123', accountCount: 1500 });
     useAppStore.setState({
       uploadStatus: 'idle',
@@ -111,6 +121,19 @@ describe('ResultsPage', () => {
       fileMetadata: null,
       filters: new Set<BadgeKey>(),
     });
+  });
+
+  it.each([
+    ['due', true],
+    ['reading', false],
+  ] as const)('should hold the list back while the incomplete notice is %s', (state, shown) => {
+    notice.state = state;
+    useAppStore.setState({ uploadStatus: 'success', fileMetadata: FILE });
+
+    render(<ResultsPage />);
+
+    expect(screen.queryByTestId('account-list-section')).not.toBeInTheDocument();
+    expect(screen.queryByText('incomplete notice') !== null).toBe(shown);
   });
 
   // Gates the wiring, not the hook — useFilterFromUrl has its own suite. Without these the

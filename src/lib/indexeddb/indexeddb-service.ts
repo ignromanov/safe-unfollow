@@ -179,6 +179,12 @@ export class IndexedDBService {
     return record;
   }
 
+  /** Remembers that the reader opened the results past the incomplete-list notice (GH#327). */
+  async dismissIncompleteNotice(fileHash: string): Promise<void> {
+    const db = await this.init();
+    await fileStore.dismissIncompleteNotice(db, fileHash);
+  }
+
   /**
    * Mark a file's account data as durably present, so `getFileMetadata` stops
    * hiding it. No-op if metadata was never saved for this hash (e.g. `storeAllAccounts`

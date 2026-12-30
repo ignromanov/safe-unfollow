@@ -35,6 +35,9 @@ export const AnalyticsEvents = {
   // Search
   SEARCH_PERFORM: 'search_perform',
 
+  // The full-screen notice for a short followers list. See incomplete-export-events.ts.
+  INCOMPLETE_EXPORT_SCREEN: 'incomplete_export_screen',
+
   // Account interactions (aggregated summary only)
   RESULTS_CLICKS_SUMMARY: 'results_clicks_summary',
 

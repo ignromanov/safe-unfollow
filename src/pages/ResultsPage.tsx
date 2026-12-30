@@ -1,6 +1,7 @@
 import { AccountListSection } from '@/components/AccountListSection';
 import { DiagnosticErrorScreen } from '@/components/DiagnosticErrorScreen';
 import { Hero } from '@/components/Hero';
+import { IncompleteExportGate } from '@/components/IncompleteExportGate';
 import { ResultsSkeleton } from '@/components/ResultsSkeleton';
 import { useFilterFromUrl } from '@/hooks/useFilterFromUrl';
 import { useForgetDeletedFile } from '@/hooks/useForgetDeletedFile';
@@ -72,14 +73,19 @@ export function Component() {
   // Show results if data available
   if (resultsFile) {
     return (
-      <AccountListSection
+      <IncompleteExportGate
         key={resultsFile.fileHash}
         fileHash={resultsFile.fileHash!}
-        accountCount={resultsFile.accountCount!}
-        filename={resultsFile.name}
-        isSample={false}
-        appliedUrlFilter={appliedUrlFilter}
-      />
+        fallback={<ResultsSkeleton />}
+      >
+        <AccountListSection
+          fileHash={resultsFile.fileHash!}
+          accountCount={resultsFile.accountCount!}
+          filename={resultsFile.name}
+          isSample={false}
+          appliedUrlFilter={appliedUrlFilter}
+        />
+      </IncompleteExportGate>
     );
   }
 

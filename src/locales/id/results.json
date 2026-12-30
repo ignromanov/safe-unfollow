@@ -158,7 +158,7 @@
     "truncated": {
       "followers": {
         "title": "Daftar pengikut Anda tampak tidak lengkap.",
-        "body": "Daftar ini dimulai jauh setelah daftar yang Anda ikuti, dan itulah yang terjadi ketika ekspor diminta untuk rentang tanggal terbatas. Jika Anda memilih rentang tanggal, minta data Anda lagi ke Instagram dengan rentang tanggal diatur ke \"Sepanjang waktu\".",
+        "body": "Sepertinya pengikut lama tidak ikut masuk, dan itulah yang terjadi ketika ekspor diminta untuk rentang tanggal terbatas. Jika Anda memilih rentang tanggal, minta data Anda lagi ke Instagram dengan rentang tanggal diatur ke \"Sepanjang waktu\".",
         "chipHint": "Dihitung dari daftar pengikut yang tampak tidak lengkap.",
         "short": "Jumlah bertanda ≈ mungkin tidak tepat. Sebagian akun di \"Tidak mengikuti balik\" mungkin mengikuti Anda."
       },
@@ -170,7 +170,15 @@
       },
       "cleanupShort": "Sebagian akun di sini mungkin mengikuti Anda. Periksa dulu sebelum unfollow.",
       "cleanupShortFollowing": "Mungkin ada akun yang tidak masuk ke antrean ini.",
-      "more": "Penyebab dan cara memperbaikinya"
+      "more": "Penyebab dan cara memperbaikinya",
+      "notice": {
+        "title": "Daftar pengikut Anda tampak tidak lengkap",
+        "body": "Sepertinya pengikut lama tidak ikut masuk, jadi \"Tidak mengikuti balik\" bisa memuat orang yang sebenarnya mengikuti Anda. Instagram otomatis memilih \"Setahun terakhir\". Untuk daftar lengkap, minta data Anda lagi dengan \"Rentang tanggal\" diatur ke \"Sepanjang waktu\".",
+        "guide": "Lihat caranya",
+        "open": "Tetap buka hasil",
+        "complete": "Sudah memilih \"Sepanjang waktu\"? Daftar Anda mungkin sudah lengkap."
+      },
+      "paywall": "\"Tidak mengikuti balik\" bisa memuat orang yang sebenarnya mengikuti Anda."
     }
   },
   "empty": {
@@ -363,7 +371,7 @@
       "footer": "Dibuat dengan SafeUnfollow",
       "caveat": {
         "followRequests": "Sebagian permintaan mengikuti mungkin tidak tampil. Kami tidak dapat membaca file permintaan mengikuti di ekspor Anda, jadi akun yang hanya ada di daftar permintaan Anda mungkin tidak tercantum di “Lainnya”. Bagian lain tidak terpengaruh.",
-        "truncatedFollowers": "Daftar pengikut Anda tampak tidak lengkap. Daftar ini dimulai jauh setelah daftar yang Anda ikuti, dan itulah yang terjadi ketika ekspor diminta untuk rentang tanggal terbatas. Jika Anda memilih rentang tanggal, minta data Anda lagi ke Instagram dengan rentang tanggal diatur ke “Sepanjang waktu”. Sebagian akun di “Tidak mengikuti balik”, “Tidak Anda ikuti balik”, dan “Saling mengikuti” mungkin berada di bagian yang salah atau tidak tercantum, jadi jumlahnya bisa terlalu tinggi atau terlalu rendah.",
+        "truncatedFollowers": "Daftar pengikut Anda tampak tidak lengkap. Sepertinya pengikut lama tidak ikut masuk, dan itulah yang terjadi ketika ekspor diminta untuk rentang tanggal terbatas. Jika Anda memilih rentang tanggal, minta data Anda lagi ke Instagram dengan rentang tanggal diatur ke “Sepanjang waktu”. Sebagian akun di “Tidak mengikuti balik”, “Tidak Anda ikuti balik”, dan “Saling mengikuti” mungkin berada di bagian yang salah atau tidak tercantum, jadi jumlahnya bisa terlalu tinggi atau terlalu rendah.",
         "truncatedFollowing": "Daftar yang Anda ikuti tampak tidak lengkap. Daftar ini dimulai jauh setelah daftar pengikut Anda, dan itulah yang terjadi ketika ekspor diminta untuk rentang tanggal terbatas. Jika Anda memilih rentang tanggal, minta data Anda lagi ke Instagram dengan rentang tanggal diatur ke “Sepanjang waktu”. Sebagian akun di “Tidak mengikuti balik”, “Tidak Anda ikuti balik”, dan “Saling mengikuti” mungkin berada di bagian yang salah atau tidak tercantum, jadi jumlahnya bisa terlalu tinggi atau terlalu rendah.",
         "datesStale": "Laporan ini tidak memuat tanggal mengikuti: ekspor ini dibuka sebelum SafeUnfollow mulai mencatatnya. Buka lagi ZIP Instagram yang sama di SafeUnfollow, lalu ekspor laporan baru."
       },

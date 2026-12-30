@@ -198,7 +198,7 @@
     "truncated": {
       "followers": {
         "title": "Votre liste d'abonnés semble incomplète.",
-        "body": "Elle commence bien après votre liste d'abonnements, ce qui arrive lorsqu'un export est demandé sur une plage de dates limitée. Si vous en avez choisi une, redemandez vos données à Instagram en réglant la plage de dates sur « Depuis le début ».",
+        "body": "Il semble manquer d'anciens abonnés, ce qui arrive lorsqu'un export est demandé sur une plage de dates limitée. Si vous en avez choisi une, redemandez vos données à Instagram en réglant la plage de dates sur « Depuis le début ».",
         "chipHint": "Calculé à partir d'une liste d'abonnés qui semble incomplète.",
         "short": "Les compteurs marqués ≈ peuvent être inexacts. Certains comptes de « Ne vous suivent pas » vous suivent peut-être."
       },
@@ -210,7 +210,15 @@
       },
       "cleanupShort": "Certains de ces comptes vous suivent peut-être. Vérifiez avant de vous désabonner.",
       "cleanupShortFollowing": "Il manque peut-être des comptes dans cette file.",
-      "more": "Pourquoi, et comment y remédier"
+      "more": "Pourquoi, et comment y remédier",
+      "notice": {
+        "title": "Votre liste d'abonnés semble incomplète",
+        "body": "Il semble manquer d'anciens abonnés : « Ne vous suivent pas » peut donc contenir des personnes qui vous suivent. Instagram choisit « Dernière année » par défaut. Pour obtenir la liste complète, redemandez vos données en réglant « Plage de dates » sur « Depuis le début ».",
+        "guide": "Voir comment faire",
+        "open": "Ouvrir quand même les résultats",
+        "complete": "Vous aviez déjà choisi « Depuis le début » ? Votre liste est peut-être complète."
+      },
+      "paywall": "« Ne vous suivent pas » peut contenir des personnes qui vous suivent."
     }
   },
   "empty": {
@@ -407,7 +415,7 @@
       "footer": "Réalisé avec SafeUnfollow",
       "caveat": {
         "followRequests": "Des demandes d’abonnement manquent peut-être. Nous n’avons pas pu lire un fichier de demandes d’abonnement de votre export : les comptes qui figurent seulement dans vos demandes peuvent manquer dans « Autres ». Les autres sections ne sont pas affectées.",
-        "truncatedFollowers": "Votre liste d’abonnés semble incomplète. Elle commence bien après votre liste d’abonnements, ce qui arrive lorsqu’un export est demandé sur une plage de dates limitée. Si vous en avez choisi une, redemandez vos données à Instagram en réglant la plage de dates sur « Depuis le début ». Certains comptes de « Ne vous suivent pas », « Vous ne suivez pas en retour » et « Mutuels » peuvent se trouver dans la mauvaise section ou manquer : ces compteurs peuvent donc être trop élevés ou trop bas.",
+        "truncatedFollowers": "Votre liste d’abonnés semble incomplète. Il semble manquer d’anciens abonnés, ce qui arrive lorsqu’un export est demandé sur une plage de dates limitée. Si vous en avez choisi une, redemandez vos données à Instagram en réglant la plage de dates sur « Depuis le début ». Certains comptes de « Ne vous suivent pas », « Vous ne suivez pas en retour » et « Mutuels » peuvent se trouver dans la mauvaise section ou manquer : ces compteurs peuvent donc être trop élevés ou trop bas.",
         "truncatedFollowing": "Votre liste d’abonnements semble incomplète. Elle commence bien après votre liste d’abonnés, ce qui arrive lorsqu’un export est demandé sur une plage de dates limitée. Si vous en avez choisi une, redemandez vos données à Instagram en réglant la plage de dates sur « Depuis le début ». Certains comptes de « Ne vous suivent pas », « Vous ne suivez pas en retour » et « Mutuels » peuvent se trouver dans la mauvaise section ou manquer : ces compteurs peuvent donc être trop élevés ou trop bas.",
         "datesStale": "Ce rapport ne contient pas de dates d’abonnement : l’export a été ouvert avant que SafeUnfollow ne les conserve. Rouvrez le même ZIP Instagram dans SafeUnfollow, puis exportez un nouveau rapport."
       },

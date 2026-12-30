@@ -6,6 +6,7 @@ import { useInstagramData } from '@/hooks/useInstagramData';
 import { useGuideDialog } from '@/hooks/useGuideDialog';
 import { useIsTouchDevice } from '@/hooks/useIsTouchDevice';
 import { useLanguagePrefix } from '@/hooks/useLanguagePrefix';
+import { returnsBack } from '@/lib/guide-return';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -80,6 +81,17 @@ export function Component() {
   // wasted frame in between.
   const [everOpened, setEverOpened] = useState(false);
   if (guide.isOpen && !everOpened) setEverOpened(true);
+  // A link to the guide, followed with a file already open (the incomplete-list notice on
+  // /results): the guide shows first, and closing it goes back to that file. Only on arrival,
+  // so an upload that finishes here still goes straight to its results.
+  const [cameForGuide] = useState(uploadState.status === 'success' && guide.isOpen);
+  const [stepsBack] = useState(cameForGuide && returnsBack(location.state));
+  // The reader went from the guide to Instagram, or says they already asked: the question, the
+  // waiting block and the upload button are here, so an open file does not send them away.
+  const [isRequesting, setIsRequesting] = useState(false);
+  const hasOpenRequest = isRequesting || request.isAsking || request.block !== 'none';
+  const showsResults =
+    uploadState.status === 'success' && !(cameForGuide && guide.isOpen) && !hasOpenRequest;
   // Kept here because the store drops `fileMetadata` when a parse fails.
   const [fileSizeBytes, setFileSizeBytes] = useState<number>();
   const [everAsked, setEverAsked] = useState(false);
@@ -114,7 +126,8 @@ export function Component() {
 
   // Auto-navigate to results after successful upload
   useEffect(() => {
-    if (uploadState.status === 'success') {
+    // Not before storage is read: a request on file keeps the reader here.
+    if (showsResults && request.isResolved) {
       // The reader chose this filter by clicking a page about it. A multi-second
       // parse and a route change sit between that click and the view, and
       // re-applying it by hand at the other end is the whole point of the
@@ -134,7 +147,7 @@ export function Component() {
       const suffix = carried.toString();
       navigate(`${prefix}/results${suffix ? `?${suffix}` : ''}`, { replace: true });
     }
-  }, [uploadState.status, navigate, prefix, location.search]);
+  }, [showsResults, request.isResolved, navigate, prefix, location.search]);
 
   // Show loader during redirect to prevent flash of upload page
   // Hooks above the early returns.
@@ -144,7 +157,7 @@ export function Component() {
 
   // The hand-off to /results draws the skeleton /results itself starts with, so the two
   // screens read as one continuous load rather than a spinner and then a different layout.
-  if (uploadState.status === 'success') {
+  if (showsResults) {
     return (
       <Suspense fallback={null}>
         <ResultsSkeleton />
@@ -154,6 +167,7 @@ export function Component() {
 
   const handleUploadStart = (file: File) => {
     setFileSizeBytes(file.size);
+    setIsRequesting(false);
     // handleZipUpload already reports failures through uploadState (read
     // above); it also rejects its promise so callers that await it can react.
     // This caller is fire-and-forget, so the rejection must be caught here or
@@ -164,6 +178,15 @@ export function Component() {
   // No navigate: the guide is a dialog on this page now, and the URL it
   // writes is a query on this same path.
   const handleOpenWizard = () => guide.open('zone');
+
+  const handleGuideClose = () => {
+    if (stepsBack && !hasOpenRequest) {
+      navigate(-1);
+      return;
+    }
+    setIsRequesting(false);
+    guide.close();
+  };
 
   return (
     <>
@@ -208,14 +231,16 @@ export function Component() {
               source={guide.source}
               isTouch={isTouch}
               onMetaLink={() => {
+                setIsRequesting(true);
                 guide.close();
                 request.ask();
               }}
               onRequested={() => {
+                setIsRequesting(true);
                 guide.close();
                 setRequestedInGuide(true);
               }}
-              onClose={guide.close}
+              onClose={handleGuideClose}
             />
           </Suspense>
         </ErrorBoundary>
@@ -227,10 +252,14 @@ export function Component() {
               open={request.isAsking && !guide.isOpen}
               onConfirm={() => request.confirm('question')}
               onNotYet={() => {
+                setIsRequesting(true);
                 request.dismissQuestion();
                 guide.open('question');
               }}
-              onClose={request.dismissQuestion}
+              onClose={() => {
+                setIsRequesting(false);
+                request.dismissQuestion();
+              }}
             />
           </Suspense>
         </ErrorBoundary>

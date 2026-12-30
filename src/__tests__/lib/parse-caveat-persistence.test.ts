@@ -81,6 +81,7 @@ describe('both upload caveats reach IndexedDB', () => {
         followRequestsUnreadable: true,
         unreadableOptionalBadges: ['close', 'unfollowed'],
         truncatedRelationshipFile: 'followers',
+        incompleteNotice: 'pending',
       })
     );
     // Dropping this argument stores no date column and still compiles in a test run.
@@ -109,6 +110,7 @@ describe('both upload caveats reach IndexedDB', () => {
         followRequestsUnreadable: true,
         unreadableOptionalBadges: ['close', 'unfollowed'],
         truncatedRelationshipFile: 'followers',
+        incompleteNotice: 'pending',
       })
     );
     // Dropping this argument stores no date column and still compiles in a test run.
@@ -128,4 +130,20 @@ describe('both upload caveats reach IndexedDB', () => {
     const saved = saveFileMetadata.mock.calls[0]?.[0] as Record<string, unknown>;
     expect(saved).not.toHaveProperty('unreadableOptionalBadges');
   });
+
+  it.each(['following', 'no-skew', 'insufficient-data', 'not-applicable'] as const)(
+    'asks for no incomplete-list notice on the verdict %s',
+    async verdict => {
+      const parsers = await import('@/core/parsers/instagram');
+      vi.mocked(parsers.parseInstagramZipFile).mockResolvedValue({
+        ...parseResultWithCaveat,
+        truncatedRelationshipFile: verdict,
+      });
+      const { parseOnMainThread } = await import('@/lib/parse-orchestration');
+
+      await parseOnMainThread(zipFile(), 'caveat-hash');
+
+      expect(saveFileMetadata.mock.calls[0]?.[0]).not.toHaveProperty('incompleteNotice');
+    }
+  );
 });

@@ -39,6 +39,8 @@ describe('useInstagramData', () => {
       });
     });
 
+    mockUseAppStore.getState = vi.fn().mockReturnValue({ uploadStatus: 'success' });
+
     mockUseFileUpload.mockReturnValue({
       handleZipUpload: mockHandleZipUpload,
       abortUpload: mockAbortUpload,

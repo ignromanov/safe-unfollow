@@ -19,6 +19,15 @@ const state = vi.hoisted(() => ({
 vi.mock('@/hooks/useIsClient', () => ({ useIsClient: () => state.isClient }));
 vi.mock('@/hooks/useResultsFile', () => ({ useResultsFile: () => state.file }));
 vi.mock('@/hooks/useForgetDeletedFile', () => ({ useForgetDeletedFile: () => {} }));
+// The gate's own suite covers the read and the answer; the pages prove only that it stands in front.
+const notice = vi.hoisted(() => ({ state: 'none' as 'reading' | 'due' | 'none' }));
+vi.mock('@/hooks/useIncompleteNotice', () => ({
+  useIncompleteNotice: () => ({ state: notice.state, dismiss: () => {} }),
+}));
+vi.mock('@/components/IncompleteExportNotice', () => ({
+  IncompleteExportNotice: () => <p>incomplete notice</p>,
+}));
+
 vi.mock('@/components/Hero', () => ({ Hero: () => <p>hero</p> }));
 vi.mock('@/hooks/useUploadCaveats', () => ({
   useUploadCaveats: () => ({
@@ -118,6 +127,17 @@ describe('CleanupPage', () => {
       'https://instagram.com/build.jason23'
     );
     expect(screen.queryByRole('button', { name: /Collapse/ })).not.toBeInTheDocument();
+  });
+
+  it('holds the queue back until the incomplete notice is answered', () => {
+    state.isClient = true;
+    state.file = { fileHash: 'page-hash', accountCount: 10, name: 'export.zip' };
+    notice.state = 'due';
+    renderPage();
+    notice.state = 'none';
+
+    expect(screen.getByText('incomplete notice')).toBeInTheDocument();
+    expect(screen.queryByText('Cleanup queue')).not.toBeInTheDocument();
   });
 
   it('shows the Hero once hydrated with no file, and a placeholder before hydration', () => {

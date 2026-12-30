@@ -115,6 +115,12 @@ export interface FileMetadataRecord {
    */
   dateZones?: DateZones;
   /**
+   * The full-screen notice for a followers list that looks cut short (GH#327): `pending` until
+   * the reader opens the results anyway, then `dismissed`. Absent: no notice is due, which
+   * includes every file stored before the notice existed.
+   */
+  incompleteNotice?: 'pending' | 'dismissed';
+  /**
    * True when this upload's follow-requests file was found and could not be read,
    * so its follow-request badges are short or empty (GH#41). See
    * `ParseResult.followRequestsUnreadable`.
@@ -221,7 +227,10 @@ export function buildUploadCaveatsMetadata(source: {
   truncatedRelationshipFile: RelationshipSkew;
 }): Pick<
   FileMetadataRecord,
-  'followRequestsUnreadable' | 'unreadableOptionalBadges' | 'truncatedRelationshipFile'
+  | 'followRequestsUnreadable'
+  | 'unreadableOptionalBadges'
+  | 'truncatedRelationshipFile'
+  | 'incompleteNotice'
 > {
   return {
     followRequestsUnreadable: source.followRequestsUnreadable,
@@ -229,6 +238,9 @@ export function buildUploadCaveatsMetadata(source: {
       ? { unreadableOptionalBadges: [...source.unreadableOptionalBadges] }
       : {}),
     truncatedRelationshipFile: source.truncatedRelationshipFile,
+    ...(source.truncatedRelationshipFile === 'followers'
+      ? { incompleteNotice: 'pending' as const }
+      : {}),
   };
 }
 

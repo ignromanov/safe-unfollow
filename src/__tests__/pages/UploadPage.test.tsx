@@ -248,28 +248,51 @@ describe('UploadPage', () => {
     // wholesale, and this is what says so.
     it('should carry only the two parameters results can use', async () => {
       mockLocation.search = '?guide=1&filter=pending&step=3';
+      const { rerender } = render(<UploadPage />);
       mockUseInstagramData.mockReturnValue({
         uploadState: { status: 'success', error: null, fileName: 'export.zip' },
         handleZipUpload: mockHandleZipUpload,
         parseWarnings: [],
       });
-
-      render(<UploadPage />);
+      rerender(<UploadPage />);
 
       await waitFor(() => {
         expect(mockNavigate).toHaveBeenCalledWith('/results?filter=pending', { replace: true });
       });
     });
 
-    it('should navigate without a query string when nothing was carried', async () => {
-      mockLocation.search = '?guide=1';
+    // The incomplete-list notice on /results links here with its file still open. Without this
+    // the page sent the reader straight back to the notice and the guide never showed.
+    it('should show the guide on arrival with a file open, and return to it on closing', async () => {
+      mockLocation.search = '?step=dateRange';
       mockUseInstagramData.mockReturnValue({
         uploadState: { status: 'success', error: null, fileName: 'export.zip' },
         handleZipUpload: mockHandleZipUpload,
         parseWarnings: [],
       });
 
-      render(<UploadPage />);
+      const { rerender } = render(<UploadPage />);
+
+      expect(screen.getByTestId('upload-zone')).toBeInTheDocument();
+      expect(mockNavigate).not.toHaveBeenCalled();
+
+      mockLocation.search = '';
+      rerender(<UploadPage />);
+
+      await waitFor(() => {
+        expect(mockNavigate).toHaveBeenCalledWith('/results', { replace: true });
+      });
+    });
+
+    it('should navigate without a query string when nothing was carried', async () => {
+      mockLocation.search = '?guide=1';
+      const { rerender } = render(<UploadPage />);
+      mockUseInstagramData.mockReturnValue({
+        uploadState: { status: 'success', error: null, fileName: 'export.zip' },
+        handleZipUpload: mockHandleZipUpload,
+        parseWarnings: [],
+      });
+      rerender(<UploadPage />);
 
       await waitFor(() => {
         expect(mockNavigate).toHaveBeenCalledWith('/results', { replace: true });
