@@ -28,9 +28,9 @@ function makeQuota(overrides: Partial<DailyQuotaSnapshot> = {}): DailyQuotaSnaps
   };
 }
 
-const YOU_FOLLOW: CleanupRelation = { following: true, followers: false };
-const MUTUAL: CleanupRelation = { following: true, followers: true };
-const FOLLOWS_YOU: CleanupRelation = { following: false, followers: true };
+const YOU_FOLLOW: CleanupRelation = { following: true, followers: false, pending: false };
+const MUTUAL: CleanupRelation = { following: true, followers: true, pending: false };
+const FOLLOWS_YOU: CleanupRelation = { following: false, followers: true, pending: false };
 
 const TOUCH_HEIGHT = /\b(?:min-)?h-(?:11|12)\b/;
 
@@ -249,7 +249,7 @@ describe('CleanupReturnSheet', () => {
 
     expect(
       screen.getByText(
-        '10 of 10 free actions today. Unfollow, remove, follow and block unlock with Pro; Keep and Later still work.'
+        '10 of 10 free actions today. Unfollow, remove, follow, block and cancel request unlock with Pro; Keep and Later still work.'
       )
     ).toBeInTheDocument();
 

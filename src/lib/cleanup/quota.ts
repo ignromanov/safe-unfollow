@@ -2,13 +2,14 @@ import type { RelationshipSkew } from '@/core/types';
 import { formatLocalDayKey, type CleanupMarkRecord, type CleanupMarkState } from './marks-db';
 
 /**
- * Marks for actions the reader took in Instagram. Instagram rate-limits all four, so all four
- * spend the daily pace; Keep and Account gone are decisions about a row and spend nothing.
+ * Marks for actions the reader took in Instagram. All of them spend the
+ * daily pace; Keep and Account gone are decisions about a row and spend nothing.
  */
 export const QUOTA_ACTIONS: readonly CleanupMarkState[] = [
   'unfollowed',
   'removed',
   'followed',
+  'cancelled',
   'blocked',
 ];
 

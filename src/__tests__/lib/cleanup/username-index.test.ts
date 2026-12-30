@@ -145,20 +145,43 @@ describe('username-index', () => {
       const ordered = buildOrderedQueueCandidates(notFollowingBackIndices, followingDates);
 
       expect(ordered).toEqual([
-        { index: 5, followedAtSeconds: 1_600_000_000 },
-        { index: 12, followedAtSeconds: 1_620_000_000 },
-        { index: 3, followedAtSeconds: 1_650_000_000 },
-        { index: 8, followedAtSeconds: 1_650_000_000 },
-        { index: 1, followedAtSeconds: null },
-        { index: 10, followedAtSeconds: null },
+        { index: 5, dateSeconds: 1_600_000_000 },
+        { index: 12, dateSeconds: 1_620_000_000 },
+        { index: 3, dateSeconds: 1_650_000_000 },
+        { index: 8, dateSeconds: 1_650_000_000 },
+        { index: 1, dateSeconds: null },
+        { index: 10, dateSeconds: null },
+      ]);
+    });
+
+    const DATES: DateColumn = {
+      indices: new Uint32Array([2, 5, 7]),
+      values: new Uint32Array([100, 300, 200]),
+    };
+
+    it('puts the newest first and the undated last', () => {
+      expect(buildOrderedQueueCandidates([2, 4, 5, 7], DATES, 'newest')).toEqual([
+        { index: 5, dateSeconds: 300 },
+        { index: 7, dateSeconds: 200 },
+        { index: 2, dateSeconds: 100 },
+        { index: 4, dateSeconds: null },
+      ]);
+    });
+
+    it('keeps the order of the list', () => {
+      expect(buildOrderedQueueCandidates([7, 4, 2, 5], DATES, 'index')).toEqual([
+        { index: 2, dateSeconds: 100 },
+        { index: 4, dateSeconds: null },
+        { index: 5, dateSeconds: 300 },
+        { index: 7, dateSeconds: 200 },
       ]);
     });
 
     it('returns all items undated in ascending index order when followingDates is null', () => {
       expect(buildOrderedQueueCandidates([2, 7, 9], null)).toEqual([
-        { index: 2, followedAtSeconds: null },
-        { index: 7, followedAtSeconds: null },
-        { index: 9, followedAtSeconds: null },
+        { index: 2, dateSeconds: null },
+        { index: 7, dateSeconds: null },
+        { index: 9, dateSeconds: null },
       ]);
     });
   });

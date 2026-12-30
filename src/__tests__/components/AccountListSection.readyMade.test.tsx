@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import * as queueCandidates from '@/lib/cleanup/queue-candidates';
 import type { AccountBadges, BadgeKey } from '@/core/types';
 import type { ResultsExportControlsProps } from '@/components/export/ResultsExportControls';
 import { IndexedDBFilterEngine } from '@/lib/filtering/IndexedDBFilterEngine';
@@ -32,6 +33,10 @@ vi.mock('@tanstack/react-virtual', () => ({
 // No worker in jsdom: the page falls back to the real engine on the main thread.
 vi.mock('@/hooks/useFilterWorker', () => ({
   useFilterWorker: () => ({ isReady: false, hasError: true, retry: () => {} }),
+}));
+
+vi.mock('@/lib/cleanup/queue-candidates', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/lib/cleanup/queue-candidates')>()),
 }));
 
 const caveats = vi.hoisted(() => ({ truncated: 'no-skew' as 'no-skew' | 'followers' }));
@@ -152,6 +157,23 @@ describe('ready-made lists on the results page', () => {
     await user.click(chip(/^Over 3 years/));
     await waitFor(() => expect(names()).toBe('anna boris clara dora'));
     expect(title()).toBe('4 don’t follow you back');
+  });
+
+  it('should keep the rows and the button while the queue of a list is read', async () => {
+    await openPage();
+    await screen.findByRole('link', { name: 'Start cleanup' });
+    expect(screen.getByRole('switch')).toBeInTheDocument();
+    const read = vi
+      .spyOn(queueCandidates, 'loadQueueCandidates')
+      .mockImplementation(() => new Promise<never>(() => {}));
+    onTestFinished(() => read.mockRestore());
+
+    await user.click(chip(/^Close friends 1$/));
+    await waitFor(() => expect(names()).toBe('dora'));
+    expect(read).toHaveBeenCalledWith(HASH, 'closeNotBack', expect.any(Number));
+    expect(screen.getByRole('link', { name: 'Start one by one' })).toBeInTheDocument();
+    expect(screen.queryByTestId('account-row-skeleton')).toBeNull();
+    expect(screen.getByRole('switch')).toBeInTheDocument();
   });
 
   it('should close it when the reader opens another list, for good', async () => {

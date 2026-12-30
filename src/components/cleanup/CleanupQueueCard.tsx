@@ -6,7 +6,7 @@ import { NewTabHint } from '@/components/NewTabHint';
 import { UsernameAvatar } from '@/components/UsernameAvatar';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { BADGE_STYLES } from '@/constants/badge-styles';
-import type { DateZones } from '@/core/types';
+import type { DateZones, RelationshipSkew } from '@/core/types';
 import type {
   CleanupAction,
   CleanupCountsByState,
@@ -14,8 +14,10 @@ import type {
   QueueCandidateItem,
 } from '@/hooks/useCleanupQueue';
 import type { CleanupMarkState } from '@/lib/cleanup/marks-db';
+import { queueAnswerOf, queueBadgeOf } from '@/lib/cleanup/queue-lists';
 import type { DailyQuotaSnapshot } from '@/lib/cleanup/quota';
-import { createFollowDateFormatter } from '@/lib/follow-dates';
+import { createFollowDateFormatter, type DateLineKey, type RowDateBadge } from '@/lib/follow-dates';
+import type { ReadyMadeId } from '@/lib/results/ready-made';
 import { cn } from '@/lib/utils';
 
 import {
@@ -46,7 +48,12 @@ export interface CleanupQueueCardProps {
   queueTotal: number;
   queueProcessedCount: number;
   countsByState: CleanupCountsByState;
+  /** Marks in every list of this export: stopping for today stops them all. */
+  markedTotal: number;
   currentCandidate: QueueCandidateItem | null;
+  /** The ready-made list the queue goes through; `null` is the whole "Not following back". */
+  list: ReadyMadeId | null;
+  truncated: RelationshipSkew;
   dateZones: DateZones | null;
   quota: DailyQuotaSnapshot;
   isExpanded: boolean;
@@ -59,7 +66,7 @@ export interface CleanupQueueCardProps {
   onExpand: () => void;
   /** Absent on the queue's own page, where there is nothing to collapse into. */
   onCollapse?: () => void;
-  onOpenProfile: (username: string) => void;
+  onOpenProfile: (candidate: QueueCandidateItem) => void;
   onAction: (username: string, action: CleanupAction) => void;
   onUndo: (username: string) => void;
   onUpgrade: () => void;
@@ -70,8 +77,16 @@ export interface CleanupQueueCardProps {
   hideHeading?: boolean;
 }
 
-const MAIN_ACTIONS = ['unfollowed', 'kept', 'later'] as const;
+/** After the first answer (`queueAnswerOf`), the same two everywhere. */
+const OTHER_MAIN_ACTIONS = ['kept', 'later'] as const;
 const QUIET_ACTIONS = ['blocked', 'gone'] as const;
+
+const DATE_LINES: Record<RowDateBadge, DateLineKey> = {
+  following: 'following',
+  followers: 'followers',
+  pending: 'requested',
+  permanent: 'requested',
+};
 
 /** Confirms the last mark and offers to take it back. Polite live region: always mounted. */
 function LastMarkedStatus({
@@ -114,17 +129,21 @@ function LastMarkedStatus({
 
 function CandidateIdentity({
   candidate,
+  list,
+  truncated,
   dateZones,
 }: {
   candidate: QueueCandidateItem;
-  dateZones: DateZones | null;
-}) {
+} & Pick<CleanupQueueCardProps, 'list' | 'truncated' | 'dateZones'>) {
   const { t, i18n } = useTranslation('results');
   const formatDate = useMemo(() => createFollowDateFormatter(i18n.language), [i18n.language]);
-  const zone = dateZones?.following;
+  const badge = queueBadgeOf(list, candidate.relation, truncated);
+  const zone = dateZones?.[candidate.dateBadge];
   const since =
-    candidate.followedAtSeconds !== null && zone !== undefined
-      ? t('dates.following', { date: formatDate(candidate.followedAtSeconds, zone) })
+    candidate.dateSeconds !== null && zone !== undefined
+      ? t(`dates.${DATE_LINES[candidate.dateBadge]}`, {
+          date: formatDate(candidate.dateSeconds, zone),
+        })
       : null;
 
   return (
@@ -138,10 +157,10 @@ function CandidateIdentity({
           <span
             className={cn(
               'shrink-0 rounded-lg border px-2.5 py-1 text-xs leading-none font-black tracking-wider uppercase',
-              BADGE_STYLES.notFollowingBack
+              BADGE_STYLES[badge]
             )}
           >
-            {t('badges.notFollowingBack')}
+            {t(`badges.${badge}`)}
           </span>
           {since && <span className="text-xs text-muted-foreground">{since}</span>}
         </div>
@@ -155,6 +174,7 @@ function ActiveQueueCard(props: CleanupQueueCardProps & { currentCandidate: Queu
   const headingId = useId();
   const identityRef = useRef<HTMLDivElement>(null);
   const { currentCandidate: candidate, notices, quota } = props;
+  const mainActions = [queueAnswerOf(props.list, candidate.relation), ...OTHER_MAIN_ACTIONS];
   const position = Math.min(props.queueTotal, props.queueProcessedCount + 1);
   const profileUrl = `https://instagram.com/${encodeURIComponent(candidate.username)}`;
 
@@ -208,14 +228,19 @@ function ActiveQueueCard(props: CleanupQueueCardProps & { currentCandidate: Queu
       />
 
       <div ref={identityRef} tabIndex={-1} className="rounded-2xl outline-none">
-        <CandidateIdentity candidate={candidate} dateZones={props.dateZones} />
+        <CandidateIdentity
+          candidate={candidate}
+          list={props.list}
+          truncated={props.truncated}
+          dateZones={props.dateZones}
+        />
       </div>
 
       <a
         href={profileUrl}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={() => props.onOpenProfile(candidate.username)}
+        onClick={() => props.onOpenProfile(candidate)}
         className={cn(buttonVariants({ size: 'lg' }), 'w-full no-underline')}
       >
         {t('cleanup.actions.openInInstagram')}
@@ -224,7 +249,7 @@ function ActiveQueueCard(props: CleanupQueueCardProps & { currentCandidate: Queu
       </a>
 
       <div className="grid grid-cols-3 gap-2">
-        {MAIN_ACTIONS.map(action => (
+        {mainActions.map(action => (
           <AnswerButton
             key={action}
             action={action}
@@ -266,10 +291,7 @@ export function CleanupQueueCard(props: CleanupQueueCardProps) {
 
   if (props.stoppedForToday) {
     return (
-      <StoppedForTodayCard
-        queueProcessedCount={props.queueProcessedCount}
-        onResumeToday={props.onResumeToday}
-      />
+      <StoppedForTodayCard markedTotal={props.markedTotal} onResumeToday={props.onResumeToday} />
     );
   }
 

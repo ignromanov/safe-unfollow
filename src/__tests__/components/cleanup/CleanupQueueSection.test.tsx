@@ -1,12 +1,14 @@
 import 'fake-indexeddb/auto';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AccountBadges } from '@/core/types';
 import { MARKS_DATABASE, marksDB } from '@/lib/cleanup/marks-db';
+import { forgetReturn, peekReturn } from '@/lib/cleanup/open-list';
 import { indexedDBService } from '@/lib/indexeddb/indexeddb-service';
+import { READY_MADE_LISTS, type ReadyMadeId } from '@/lib/results/ready-made';
 import commonEN from '@/locales/en/common.json';
 import resultsEN from '@/locales/en/results.json';
 import { createI18nMock } from '@/__tests__/utils/mockI18n';
@@ -20,7 +22,7 @@ const mocks = vi.hoisted(() => ({
     followRequestsUnreadable: false,
     unreadableOptionalBadges: [],
     truncatedRelationshipFile: 'no-skew' as 'no-skew' | 'followers' | 'following',
-    dateZones: { following: 'utc' },
+    dateZones: { following: 'utc', followers: 'utc', pending: 'utc' },
     datesStale: false,
   },
 }));
@@ -165,5 +167,158 @@ describe('CleanupQueueSection with the real queue hook', () => {
 
     expect(await screen.findByText(resultsEN.cleanup.marksUnavailable)).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText('@nfb_00')).toBeInTheDocument());
+  });
+
+  describe('the queue of a ready-made list', () => {
+    const LISTS_HASH = 'section-lists-hash';
+    const YEAR = 365 * 86_400;
+    const ago = (seconds: number) => Math.floor(Date.now() / 1000) - seconds;
+    const INTROS: Record<ReadyMadeId, string> = {
+      notBackOver3y: resultsEN.cleanup.page.intro,
+      closeNotBack: resultsEN.cleanup.page.introBy.plain,
+      notBackLast30d: resultsEN.cleanup.page.introBy.followNewest,
+      followedLast30d: resultsEN.cleanup.page.introBy.followNewest,
+      followedOver5y: resultsEN.cleanup.page.intro,
+      unfollowedStillFollows: resultsEN.cleanup.page.introBy.plain,
+      followerOver3y: resultsEN.cleanup.page.introBy.followerOldest,
+      followerLast30d: resultsEN.cleanup.page.introBy.followerNewest,
+      pendingOver1y: resultsEN.cleanup.page.introBy.requestOldest,
+    };
+
+    const openList = (id: string | null) => {
+      if (id !== null) sessionStorage.setItem('su-cleanup-list', id);
+      return render(
+        <MemoryRouter>
+          <CleanupQueueSection fileHash={LISTS_HASH} />
+        </MemoryRouter>
+      );
+    };
+    const title = () => screen.getByRole('heading', { level: 1 }).textContent;
+    const answers = () =>
+      Array.from(
+        screen.getByRole('dialog').querySelectorAll<HTMLElement>('[data-answer]'),
+        el => el.dataset.answer
+      );
+    const comeBack = () =>
+      act(() => {
+        window.dispatchEvent(new Event('blur'));
+        window.dispatchEvent(new Event('focus'));
+      });
+
+    beforeEach(async () => {
+      forgetReturn();
+      const accounts: AccountBadges[] = [
+        {
+          username: 'old_mutual',
+          badges: { following: ago(7 * YEAR), followers: ago(7 * YEAR), mutuals: true },
+        },
+        { username: 'old_oneway', badges: { following: ago(6 * YEAR), notFollowingBack: true } },
+        { username: 'asked', badges: { pending: ago(2 * YEAR) } },
+        // The dates are counted from the newest one in the export.
+        { username: 'fresh', badges: { following: ago(86_400), notFollowingBack: true } },
+      ];
+      await indexedDBService.saveFileMetadata({
+        fileHash: LISTS_HASH,
+        fileName: 'l.zip',
+        fileSize: 1024,
+        uploadDate: new Date(),
+        accountCount: accounts.length,
+        lastAccessed: Date.now(),
+        version: 2,
+        truncatedRelationshipFile: 'no-skew',
+      });
+      await indexedDBService.storeAllAccounts(LISTS_HASH, accounts, {
+        following: 'utc',
+        followers: 'utc',
+        pending: 'utc',
+      });
+    });
+    afterEach(async () => {
+      await indexedDBService.clearFile(LISTS_HASH).catch(() => {});
+    });
+
+    it.each(READY_MADE_LISTS.map(({ id }) => id))('names the list it goes through: %s', id => {
+      openList(id);
+      expect(title()).toBe(resultsEN.lists.readyMade.name[id]);
+      expect(screen.getByText(INTROS[id])).toBeInTheDocument();
+    });
+
+    it('keeps the heading and the intro of the whole list', () => {
+      openList(null);
+      expect(title()).toBe(resultsEN.cleanup.queue.heading);
+      expect(screen.getByText(resultsEN.cleanup.page.intro)).toBeInTheDocument();
+    });
+
+    it('asks with the real relation', async () => {
+      const user = userEvent.setup();
+      const mutual = openList('followedOver5y');
+      expect(await screen.findByText('@old_mutual')).toBeInTheDocument();
+      expect(screen.getByText('Mutuals')).toBeInTheDocument();
+      await user.click(screen.getByRole('link', { name: /Open in Instagram/ }));
+      comeBack();
+      await screen.findByRole('dialog');
+      expect(answers()).toEqual(expect.arrayContaining(['unfollowed', 'removed']));
+      mutual.unmount();
+
+      openList('pendingOver1y');
+      expect(await screen.findByText('@asked')).toBeInTheDocument();
+      await user.click(screen.getByRole('link', { name: /Open in Instagram/ }));
+      comeBack();
+      await screen.findByRole('dialog');
+      expect(answers()).toContain('cancelled');
+      expect(answers()).not.toContain('followed');
+    });
+
+    it('goes on with the same list after a reload', async () => {
+      const first = openList('followedOver5y');
+      expect(await screen.findByText('Account 1 of 2')).toBeInTheDocument();
+      first.unmount();
+      openList(null);
+      expect(title()).toBe(resultsEN.lists.readyMade.name.followedOver5y);
+      expect(await screen.findByText('Account 1 of 2')).toBeInTheDocument();
+      expect(peekReturn(LISTS_HASH)).toBe('followedOver5y');
+    });
+
+    it('sums up only this list', async () => {
+      await marksDB.putMark('old_mutual', 'unfollowed');
+      await marksDB.putMark('old_oneway', 'unfollowed');
+      await marksDB.putMark('asked', 'cancelled');
+      openList('pendingOver1y');
+      expect(await screen.findByText('1 requests cancelled')).toBeInTheDocument();
+      expect(screen.queryByText(/unfollowed/)).toBeNull();
+    });
+
+    it('still counts what was marked in another list once the reader stops for today', async () => {
+      const user = userEvent.setup();
+      for (let i = 0; i < 9; i++) await marksDB.putMark(name(i), 'unfollowed');
+      await marksDB.putMark('old_oneway', 'unfollowed');
+      const first = openList('followedOver5y');
+      await user.click(
+        await screen.findByRole('button', {
+          name: resultsEN.cleanup.quotaReached.comeBackTomorrow,
+        })
+      );
+      first.unmount();
+
+      openList('pendingOver1y');
+      expect(await screen.findByText(resultsEN.cleanup.doneForToday.title)).toBeInTheDocument();
+      expect(screen.getByText(/^1 marked\./)).toBeInTheDocument();
+    });
+
+    it('says so when the list is empty', async () => {
+      openList('closeNotBack');
+      expect(await screen.findByText(resultsEN.cleanup.page.emptyList)).toBeInTheDocument();
+    });
+
+    it('shows the short-file notice only for the whole list', async () => {
+      mocks.caveats.truncatedRelationshipFile = 'followers';
+      const list = openList('followedOver5y');
+      await screen.findByText('Account 1 of 2');
+      expect(screen.queryByText(resultsEN.caveat.truncated.cleanupShort)).toBeNull();
+      list.unmount();
+      sessionStorage.clear();
+      openList(null);
+      expect(screen.getByText(resultsEN.caveat.truncated.cleanupShort)).toBeInTheDocument();
+    });
   });
 });

@@ -19,14 +19,32 @@ import {
   type CleanupQueueCardProps,
 } from '@/components/cleanup/CleanupQueueCard';
 import { DailyQuotaBar } from '@/components/cleanup/DailyQuotaBar';
+import { QUEUE_RELATION, type CleanupRelation, type InstagramAnswer } from '@/lib/cleanup/actions';
+import { queueListOf } from '@/lib/cleanup/queue-lists';
+import { READY_MADE_LISTS } from '@/lib/results/ready-made';
 import type { CleanupCountsByState } from '@/hooks/useCleanupQueue';
 import type { DailyQuotaSnapshot } from '@/lib/cleanup/quota';
 
 function counts(partial: Partial<CleanupCountsByState> = {}): CleanupCountsByState {
-  const base = { unfollowed: 0, removed: 0, followed: 0, blocked: 0, kept: 0, gone: 0, ...partial };
+  const base = {
+    unfollowed: 0,
+    removed: 0,
+    followed: 0,
+    cancelled: 0,
+    blocked: 0,
+    kept: 0,
+    gone: 0,
+    ...partial,
+  };
   const total =
     partial.total ??
-    base.unfollowed + base.removed + base.followed + base.blocked + base.kept + base.gone;
+    base.unfollowed +
+      base.removed +
+      base.followed +
+      base.cancelled +
+      base.blocked +
+      base.kept +
+      base.gone;
   return { ...base, total };
 }
 
@@ -53,11 +71,16 @@ function makeCardProps(overrides: Partial<CleanupQueueCardProps> = {}): CleanupQ
     queueTotal: 218,
     queueProcessedCount: 36,
     countsByState: counts({ unfollowed: 30, kept: 5, gone: 1 }),
+    markedTotal: 36,
     currentCandidate: {
       index: 12,
       username: 'build.jason23',
-      followedAtSeconds: 1_615_000_000,
+      dateSeconds: 1_615_000_000,
+      dateBadge: 'following',
+      relation: QUEUE_RELATION,
     },
+    list: null,
+    truncated: 'no-skew',
     dateZones: { following: 'utc' },
     quota: makeQuota(),
     isExpanded: true,
@@ -129,7 +152,7 @@ describe('CleanupQueueCard', () => {
     expect(profileLink.className).toMatch(TOUCH_HEIGHT);
 
     await user.click(profileLink);
-    expect(props.onOpenProfile).toHaveBeenCalledWith('build.jason23');
+    expect(props.onOpenProfile).toHaveBeenCalledWith(props.currentCandidate);
 
     const handle = screen.getByText('@build.jason23');
     expect(handle).toHaveAttribute('translate', 'no');
@@ -158,6 +181,87 @@ describe('CleanupQueueCard', () => {
     expect(
       screen.getByText('SafeUnfollow.app never unfollows for you. Your marks stay in this browser.')
     ).toBeInTheDocument();
+  });
+
+  const candidateWith = (relation: CleanupRelation) => ({
+    ...makeCardProps().currentCandidate!,
+    relation,
+  });
+
+  /** A person each first answer is possible for. */
+  const RELATION_FOR = {
+    unfollowed: { following: true, followers: false, pending: false },
+    removed: { following: false, followers: true, pending: false },
+    followed: { following: false, followers: true, pending: false },
+    cancelled: { following: false, followers: false, pending: true },
+  } satisfies Record<InstagramAnswer, CleanupRelation>;
+
+  it.each([
+    ['pendingOver1y', { following: true, followers: false, pending: true }, 'unfollowed'],
+    ['followerLast30d', { following: false, followers: true, pending: true }, 'cancelled'],
+  ] as const)(
+    'offers what can be done with the person when the answer of %s cannot',
+    (list, relation, answer) => {
+      const { container } = render(
+        <CleanupQueueCard {...makeCardProps({ list, currentCandidate: candidateWith(relation) })} />
+      );
+      expect(container.querySelector<HTMLElement>('[data-answer]')?.dataset.answer).toBe(answer);
+    }
+  );
+
+  it.each(READY_MADE_LISTS.map(({ id }) => id))("puts the list's own answer first in %s", list => {
+    const currentCandidate = candidateWith(RELATION_FOR[queueListOf(list).answer]);
+    const { container } = render(
+      <CleanupQueueCard {...makeCardProps({ list, currentCandidate })} />
+    );
+    expect(
+      Array.from(container.querySelectorAll<HTMLElement>('[data-answer]'), el => el.dataset.answer)
+    ).toEqual([queueListOf(list).answer, 'kept', 'later', 'blocked', 'gone']);
+    expect(screen.getByText(resultsEN.cleanup.disclosure)).toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      'pendingOver1y',
+      'pending',
+      { following: false, followers: false, pending: true },
+      /^Request sent /,
+    ],
+    [
+      'followerOver3y',
+      'followers',
+      { following: false, followers: true, pending: false },
+      /^Follows you since /,
+    ],
+  ] as const)(
+    'shows the date and the relation %s is built on',
+    (list, dateBadge, relation, date) => {
+      render(
+        <CleanupQueueCard
+          {...makeCardProps({
+            list,
+            dateZones: { [dateBadge]: 'utc' },
+            currentCandidate: {
+              index: 1,
+              username: 'someone',
+              dateSeconds: 1_615_000_000,
+              dateBadge,
+              relation,
+            },
+          })}
+        />
+      );
+      expect(screen.getByText(date)).toBeInTheDocument();
+      expect(screen.queryByText('Not following back')).toBeNull();
+    }
+  );
+
+  it('does not say a followed account is one-sided when the followers file is short', () => {
+    render(
+      <CleanupQueueCard {...makeCardProps({ list: 'followedOver5y', truncated: 'followers' })} />
+    );
+    expect(screen.queryByText('Not following back')).toBeNull();
+    expect(screen.getByText('Following')).toBeInTheDocument();
   });
 
   it('moves focus off the answer buttons after a mark, so a double tap cannot mark the next account', async () => {
@@ -213,11 +317,11 @@ describe('CleanupQueueCard', () => {
     expect(props.notices.dismissIosStorage).toHaveBeenCalledTimes(1);
   });
 
-  it('leaves out the date line when followedAtSeconds or dateZones.following is absent', () => {
+  it('leaves out the date line when dateSeconds or dateZones.following is absent', () => {
     render(
       <CleanupQueueCard
         {...makeCardProps({
-          currentCandidate: { index: 1, username: 'mattcoffee_co', followedAtSeconds: null },
+          currentCandidate: { ...makeCardProps().currentCandidate!, dateSeconds: null },
           dateZones: null,
         })}
       />
@@ -268,7 +372,7 @@ describe('CleanupQueueCard', () => {
 
   it('renders the Done for today screen when stoppedForToday is true', async () => {
     const user = userEvent.setup();
-    const props = makeCardProps({ stoppedForToday: true, queueProcessedCount: 37 });
+    const props = makeCardProps({ stoppedForToday: true, markedTotal: 37 });
     render(<CleanupQueueCard {...props} />);
 
     expect(screen.getByText('Done for today')).toBeInTheDocument();
@@ -303,7 +407,7 @@ describe('CleanupQueueCard', () => {
     expect(screen.getByText('30 more unlock with Pro')).toBeInTheDocument();
     expect(
       screen.getByText(
-        '40 is the recommended daily pace, not an Instagram limit. Unfollows, follows, removals and blocks count; Keep and Gone don\u2019t.'
+        '40 is the recommended daily pace, not an Instagram limit. Unfollows, follows, removals, blocks and cancelled requests count; Keep and Gone don\u2019t.'
       )
     ).toBeInTheDocument();
 

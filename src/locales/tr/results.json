@@ -422,7 +422,7 @@
       "freeLeft": "{{remaining}} ücretsiz kaldı",
       "unlockWithPro": "Pro ile {{extra}} tane daha açılır",
       "paceHint": "Önerilen tempo: günde {{pace}}",
-      "paceDisclaimer": "{{pace}} önerilen günlük tempodur, Instagram sınırı değildir. Takipten çıkma, takip etme, çıkarma ve engelleme sayılır; «Kalsın» ve «Hesap yok» sayılmaz.",
+      "paceDisclaimer": "{{pace}} önerilen günlük tempodur, Instagram sınırı değildir. Takipten çıkma, takip etme, çıkarma, engelleme ve istek iptali sayılır; «Kalsın» ve «Hesap yok» sayılmaz.",
       "youngAccountNotice": "Hesabın yeni görünüyor: bu dosyadaki en eski takip 6 aydan yeni olduğu için önerilen tempo günde {{pace}}, bunun {{freeLimit}} tanesi ücretsiz."
     },
     "queue": {
@@ -439,6 +439,7 @@
       "unfollowed": "Takipten çıktım",
       "removed": "Takipçiyi çıkardım",
       "followed": "Takip ettim",
+      "requestCancelled": "İsteği iptal ettim",
       "blocked": "Engelledim",
       "keep": "Kalsın",
       "later": "Sonra",
@@ -465,7 +466,7 @@
       "noChange": "Değişiklik yok",
       "removeMark": "İşareti kaldır",
       "quotaFree": "Bugün {{used}} / {{pace}} · {{remaining}} ücretsiz kaldı",
-      "limitReached": "Bugün {{used}} / {{limit}} ücretsiz işlem. Takipten çıkma, çıkarma, takip etme ve engelleme Pro ile açılır; «Kalsın» ve «Sonra» çalışmaya devam eder.",
+      "limitReached": "Bugün {{used}} / {{limit}} ücretsiz işlem. Takipten çıkma, çıkarma, takip etme, engelleme ve istek iptali Pro ile açılır; «Kalsın» ve «Sonra» çalışmaya devam eder.",
       "lockedHint": "Pro ile açılır",
       "pauseToday": "Bugün bir daha sorma"
     },
@@ -484,6 +485,7 @@
       "unfollowedCount": "{{count}} takipten çıkıldı",
       "removedCount": "{{count}} takipçi çıkarıldı",
       "followedCount": "{{count}} takip edildi",
+      "cancelledCount": "{{count}} istek iptal edildi",
       "blockedCount": "{{count}} engellendi",
       "keptCount": "{{count}} kalıyor",
       "goneCount": "{{count}} bulunamadı"
@@ -502,12 +504,21 @@
     },
     "page": {
       "intro": "Her seferinde bir hesap, en eski takiplerden başlayarak. Profili Instagram’da aç, işlemi orada yap, sonra burada ne yaptığını söyle.",
+      "introBy": {
+        "followNewest": "Her seferinde bir hesap, en yeni takiplerden başlayarak. Profili Instagram’da aç, işlemi orada yap, sonra burada ne yaptığını söyle.",
+        "followerOldest": "Her seferinde bir hesap, en eski takipçilerden başlayarak. Profili Instagram’da aç, işlemi orada yap, sonra burada ne yaptığını söyle.",
+        "followerNewest": "Her seferinde bir hesap, en yeni takipçilerden başlayarak. Profili Instagram’da aç, işlemi orada yap, sonra burada ne yaptığını söyle.",
+        "requestOldest": "Her seferinde bir hesap, en eski isteklerden başlayarak. Profili Instagram’da aç, işlemi orada yap, sonra burada ne yaptığını söyle.",
+        "plain": "Her seferinde bir hesap. Profili Instagram’da aç, işlemi orada yap, sonra burada ne yaptığını söyle."
+      },
       "back": "Sonuçlara dön",
-      "empty": "Takip ettiğin herkes seni geri takip ediyor: incelenecek kimse yok."
+      "empty": "Takip ettiğin herkes seni geri takip ediyor: incelenecek kimse yok.",
+      "emptyList": "Şu anda bu listede kimse yok."
     },
     "start": {
       "open": "Temizliğe başla",
-      "continue": "Temizliğe devam et"
+      "continue": "Temizliğe devam et",
+      "continueOneByOne": "Tek tek devam et"
     }
   }
 }

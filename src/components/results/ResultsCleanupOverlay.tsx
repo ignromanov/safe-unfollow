@@ -6,7 +6,8 @@ import { AskAfterProfileSwitch } from './AskAfterProfileSwitch';
 
 /**
  * Under the rows: whether to ask what the reader did after a profile opened from the list. It
- * comes with the queue, so it is there only when the file has someone to review.
+ * comes with the queue, so it is there only when the open list has someone to review; while
+ * another list is read it stays, or it would blink on every press.
  */
 export function ResultsAskSwitch({
   enabled,
@@ -15,7 +16,8 @@ export function ResultsAskSwitch({
   enabled: boolean;
   cleanup: UseCleanupQueueResult;
 }) {
-  if (!enabled || !cleanup.isReady || cleanup.queueTotal === 0) return null;
+  const nobody = cleanup.queueReady && cleanup.queueTotal === 0;
+  if (!enabled || !cleanup.isReady || nobody) return null;
   return (
     <div className="mt-4">
       <AskAfterProfileSwitch

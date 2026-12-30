@@ -35,18 +35,27 @@ const noop = () => {};
 vi.mock('@/hooks/useCleanupQueue', () => ({
   useCleanupQueue: () => ({
     isReady: true,
+    queueReady: true,
     queueTotal: 40,
     queueProcessedCount: 3,
-    countsByState: {
+    countsByState: { total: 3 },
+    queueCountsByState: {
       unfollowed: 3,
       removed: 0,
       followed: 0,
+      cancelled: 0,
       blocked: 0,
       kept: 0,
       gone: 0,
       total: 3,
     },
-    currentCandidate: { index: 1, username: 'build.jason23', followedAtSeconds: null },
+    currentCandidate: {
+      index: 1,
+      username: 'build.jason23',
+      dateSeconds: null,
+      dateBadge: 'following',
+      relation: { following: true, followers: false, pending: false },
+    },
     quota: {
       usedToday: 3,
       freeLimit: 10,

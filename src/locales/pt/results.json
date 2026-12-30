@@ -444,7 +444,7 @@
       "freeLeft": "{{remaining}} grátis restantes",
       "unlockWithPro": "mais {{extra}} liberados com o Pro",
       "paceHint": "Ritmo recomendado: {{pace}} por dia",
-      "paceDisclaimer": "{{pace}} é o ritmo diário recomendado, não um limite do Instagram. Contam deixar de seguir, seguir, remover e bloquear; «Manter» e «Conta sumiu», não.",
+      "paceDisclaimer": "{{pace}} é o ritmo diário recomendado, não um limite do Instagram. Contam deixar de seguir, seguir, remover, bloquear e cancelar solicitações; «Manter» e «Conta sumiu», não.",
       "youngAccountNotice": "Sua conta parece nova: o follow mais antigo neste arquivo tem menos de 6 meses, então o ritmo recomendado é de {{pace}} por dia, com {{freeLimit}} grátis."
     },
     "queue": {
@@ -461,6 +461,7 @@
       "unfollowed": "Deixei de seguir",
       "removed": "Removi o seguidor",
       "followed": "Segui",
+      "requestCancelled": "Solicitação cancelada",
       "blocked": "Bloqueei",
       "keep": "Manter",
       "later": "Depois",
@@ -487,7 +488,7 @@
       "noChange": "Nada mudou",
       "removeMark": "Remover marcação",
       "quotaFree": "{{used}} de {{pace}} hoje · {{remaining}} grátis restantes",
-      "limitReached": "Hoje {{used}} de {{limit}} ações grátis. Deixar de seguir, remover, seguir e bloquear liberam com Pro; «Manter» e «Depois» continuam funcionando.",
+      "limitReached": "Hoje {{used}} de {{limit}} ações grátis. Deixar de seguir, remover, seguir, bloquear e cancelar solicitações liberam com Pro; «Manter» e «Depois» continuam funcionando.",
       "lockedHint": "libera com Pro",
       "pauseToday": "Não perguntar mais hoje"
     },
@@ -506,6 +507,7 @@
       "unfollowedCount": "{{count}} deixados de seguir",
       "removedCount": "{{count}} removidos",
       "followedCount": "{{count}} seguidos",
+      "cancelledCount": "{{count}} solicitações canceladas",
       "blockedCount": "{{count}} bloqueados",
       "keptCount": "{{count}} mantidos",
       "goneCount": "{{count}} indisponíveis"
@@ -524,12 +526,21 @@
     },
     "page": {
       "intro": "Uma conta por vez, dos follows mais antigos primeiro. Abra o perfil no Instagram, faça lá e conte aqui o que você fez.",
+      "introBy": {
+        "followNewest": "Uma conta por vez, dos follows mais recentes primeiro. Abra o perfil no Instagram, faça lá e conte aqui o que você fez.",
+        "followerOldest": "Uma conta por vez, dos seguidores mais antigos primeiro. Abra o perfil no Instagram, faça lá e conte aqui o que você fez.",
+        "followerNewest": "Uma conta por vez, dos seguidores mais recentes primeiro. Abra o perfil no Instagram, faça lá e conte aqui o que você fez.",
+        "requestOldest": "Uma conta por vez, das solicitações mais antigas primeiro. Abra o perfil no Instagram, faça lá e conte aqui o que você fez.",
+        "plain": "Uma conta por vez. Abra o perfil no Instagram, faça lá e conte aqui o que você fez."
+      },
       "back": "Voltar aos resultados",
-      "empty": "Todas as contas que você segue te seguem de volta: não há ninguém para revisar."
+      "empty": "Todas as contas que você segue te seguem de volta: não há ninguém para revisar.",
+      "emptyList": "No momento não há ninguém nesta lista."
     },
     "start": {
       "open": "Começar a limpeza",
-      "continue": "Continuar a limpeza"
+      "continue": "Continuar a limpeza",
+      "continueOneByOne": "Continuar um por um"
     }
   }
 }

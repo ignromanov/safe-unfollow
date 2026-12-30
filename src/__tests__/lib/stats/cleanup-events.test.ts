@@ -13,6 +13,7 @@ const ZERO_COUNTS = {
   unfollowed: 0,
   removed: 0,
   followed: 0,
+  cancelled: 0,
   blocked: 0,
   kept: 0,
   gone: 0,
@@ -37,6 +38,7 @@ describe('cleanupTelemetry', () => {
         unfollowed: 7,
         removed: 2,
         followed: 1,
+        cancelled: 2,
         blocked: 1,
         kept: 3,
         gone: 1,
@@ -67,6 +69,7 @@ describe('cleanupTelemetry', () => {
       unfollowed: 7,
       removed: 2,
       followed: 1,
+      cancelled: 2,
       blocked: 1,
       kept: 3,
       gone: 1,
@@ -153,6 +156,15 @@ describe('cleanupTelemetry', () => {
 
     expect(enqueueEvent).toHaveBeenCalledWith(AnalyticsEvents.CLEANUP_OPEN, {
       surface: 'list_header',
+    });
+  });
+
+  it('adds the id of a ready-made list, and nothing else about it', () => {
+    cleanupTelemetry.queueOpen('list_header', 'pendingOver1y');
+
+    expect(enqueueEvent).toHaveBeenCalledWith(AnalyticsEvents.CLEANUP_OPEN, {
+      surface: 'list_header',
+      ready_made: 'pendingOver1y',
     });
   });
 

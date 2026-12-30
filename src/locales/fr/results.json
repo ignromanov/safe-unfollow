@@ -444,7 +444,7 @@
       "freeLeft": "{{remaining}} gratuits restants",
       "unlockWithPro": "{{extra}} de plus débloqués avec Pro",
       "paceHint": "Rythme recommandé : {{pace}} par jour",
-      "paceDisclaimer": "{{pace}} est le rythme quotidien recommandé, pas une limite d’Instagram. Désabonnements, abonnements, retraits et blocages comptent ; « Garder » et « Compte disparu », non.",
+      "paceDisclaimer": "{{pace}} est le rythme quotidien recommandé, pas une limite d’Instagram. Désabonnements, abonnements, retraits, blocages et annulations de demandes comptent ; « Garder » et « Compte disparu », non.",
       "youngAccountNotice": "Votre compte semble récent : le plus ancien abonnement de ce fichier date de moins de 6 mois, le rythme recommandé est donc de {{pace}} par jour, dont {{freeLimit}} gratuits."
     },
     "queue": {
@@ -461,6 +461,7 @@
       "unfollowed": "Désabonné",
       "removed": "Abonné retiré",
       "followed": "Suivi",
+      "requestCancelled": "Demande annulée",
       "blocked": "Bloqué",
       "keep": "Garder",
       "later": "Plus tard",
@@ -487,7 +488,7 @@
       "noChange": "Rien n’a changé",
       "removeMark": "Retirer la marque",
       "quotaFree": "{{used}} sur {{pace}} aujourd’hui · {{remaining}} gratuits restants",
-      "limitReached": "{{used}} sur {{limit}} actions gratuites aujourd’hui. Se désabonner, retirer, suivre et bloquer se débloquent avec Pro ; « Garder » et « Plus tard » fonctionnent toujours.",
+      "limitReached": "{{used}} sur {{limit}} actions gratuites aujourd’hui. Se désabonner, retirer, suivre, bloquer et annuler une demande se débloquent avec Pro ; « Garder » et « Plus tard » fonctionnent toujours.",
       "lockedHint": "se débloque avec Pro",
       "pauseToday": "Ne plus demander aujourd’hui"
     },
@@ -506,6 +507,7 @@
       "unfollowedCount": "{{count}} désabonnés",
       "removedCount": "{{count}} retirés",
       "followedCount": "{{count}} suivis",
+      "cancelledCount": "{{count}} demandes annulées",
       "blockedCount": "{{count}} bloqués",
       "keptCount": "{{count}} gardés",
       "goneCount": "{{count}} introuvables"
@@ -524,12 +526,21 @@
     },
     "page": {
       "intro": "Un compte à la fois, les abonnements les plus anciens d’abord. Ouvrez le profil dans Instagram, agissez-y, puis dites-nous ici ce que vous avez fait.",
+      "introBy": {
+        "followNewest": "Un compte à la fois, les abonnements les plus récents d’abord. Ouvrez le profil dans Instagram, agissez-y, puis dites-nous ici ce que vous avez fait.",
+        "followerOldest": "Un compte à la fois, les abonnés les plus anciens d’abord. Ouvrez le profil dans Instagram, agissez-y, puis dites-nous ici ce que vous avez fait.",
+        "followerNewest": "Un compte à la fois, les abonnés les plus récents d’abord. Ouvrez le profil dans Instagram, agissez-y, puis dites-nous ici ce que vous avez fait.",
+        "requestOldest": "Un compte à la fois, les demandes les plus anciennes d’abord. Ouvrez le profil dans Instagram, agissez-y, puis dites-nous ici ce que vous avez fait.",
+        "plain": "Un compte à la fois. Ouvrez le profil dans Instagram, agissez-y, puis dites-nous ici ce que vous avez fait."
+      },
       "back": "Retour aux résultats",
-      "empty": "Tous les comptes que vous suivez vous suivent en retour : personne à passer en revue."
+      "empty": "Tous les comptes que vous suivez vous suivent en retour : personne à passer en revue.",
+      "emptyList": "Il n’y a personne dans cette liste pour le moment."
     },
     "start": {
       "open": "Commencer le nettoyage",
-      "continue": "Continuer le nettoyage"
+      "continue": "Continuer le nettoyage",
+      "continueOneByOne": "Continuer un par un"
     }
   }
 }

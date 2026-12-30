@@ -131,7 +131,7 @@
       "nowWithPro": "現在 · Pro",
       "includedDetail": {
         "export": "レポート、CSV、JSON",
-        "cleanup": "記録を保存、古い順に整理",
+        "cleanup": "記録を保存、用意されたリストにも対応",
         "adFree": "Pro が有効な間は読み込みません",
         "sort": "新しい順または古い順"
       },

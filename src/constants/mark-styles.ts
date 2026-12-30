@@ -37,6 +37,12 @@ export const MARK_STYLES: Record<CleanupMarkState, MarkStyle> = {
     button:
       'bg-[oklch(0.62_0.16_245_/_0.1)] border-[oklch(0.62_0.16_245_/_0.4)] hover:bg-[oklch(0.62_0.16_245_/_0.18)]',
   },
+  cancelled: {
+    chip: 'bg-[oklch(0.62_0.16_300_/_0.12)] border-[oklch(0.62_0.16_300_/_0.35)] text-[oklch(0.5_0.16_300)] dark:text-[oklch(0.74_0.12_300)]',
+    icon: 'text-[oklch(0.55_0.17_300)] dark:text-[oklch(0.72_0.13_300)]',
+    button:
+      'bg-[oklch(0.62_0.16_300_/_0.1)] border-[oklch(0.62_0.16_300_/_0.4)] hover:bg-[oklch(0.62_0.16_300_/_0.18)]',
+  },
   blocked: {
     chip: 'bg-foreground border-foreground text-background',
     icon: 'text-foreground',

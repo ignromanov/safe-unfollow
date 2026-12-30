@@ -2,10 +2,12 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ComponentProps } from 'react';
+import type { QueueCandidateItem } from '@/hooks/useCleanupQueue';
 import { initRealI18n } from '@tests/utils/real-i18n';
 import { ResultsExportControls } from '@/components/export/ResultsExportControls';
 import { cleanupEntryOf } from '@/components/results/cleanup-entry';
 import { ResultsActions } from '@/components/results/ResultsActions';
+import { READY_MADE_LISTS, readyMadeList, type ReadyMadeId } from '@/lib/results/ready-made';
 import { cleanupTelemetry } from '@/lib/stats/cleanup-events';
 
 vi.unmock('react-i18next');
@@ -154,32 +156,43 @@ describe('ResultsActions', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'Start cleanup' }));
 
-    expect(cleanupTelemetry.queueOpen).toHaveBeenCalledWith('list_header');
+    expect(cleanupTelemetry.queueOpen).toHaveBeenCalledWith('list_header', undefined);
   });
 });
 
 describe('cleanupEntryOf', () => {
   const state = {
     isReady: true,
+    queueReady: true,
     loadFailed: false,
     queueTotal: 150,
     queueProcessedCount: 2,
-    currentCandidate: { index: 0, username: 'someone', followedAtSeconds: null },
+    currentCandidate: { index: 0, username: 'someone', dateSeconds: null } as QueueCandidateItem,
   };
 
   it('waits for the queue, and stops waiting when it could not be read', () => {
-    expect(cleanupEntryOf(true, { ...state, isReady: false })).toBe('loading');
-    expect(cleanupEntryOf(true, { ...state, isReady: false, loadFailed: true })).toBeNull();
-    expect(cleanupEntryOf(false, state)).toBeNull();
+    expect(cleanupEntryOf(true, { ...state, isReady: false }, 40)).toBe('loading');
+    expect(cleanupEntryOf(true, { ...state, isReady: false, loadFailed: true }, 40)).toBeNull();
+    expect(cleanupEntryOf(false, state, 40)).toBeNull();
+  });
+
+  it('does not redraw the rows while the queue of a list is read', () => {
+    const reading = { ...state, queueReady: false, queueTotal: 0, currentCandidate: null };
+    expect(cleanupEntryOf(true, reading, 40)).toEqual({
+      queueTotal: 40,
+      processed: 0,
+      allReviewed: false,
+    });
+    expect(cleanupEntryOf(true, reading, null)).toBeNull();
   });
 
   it('is all reviewed when nobody is left', () => {
-    expect(cleanupEntryOf(true, state)).toEqual({
+    expect(cleanupEntryOf(true, state, 40)).toEqual({
       queueTotal: 150,
       processed: 2,
       allReviewed: false,
     });
-    expect(cleanupEntryOf(true, { ...state, currentCandidate: null })).toMatchObject({
+    expect(cleanupEntryOf(true, { ...state, currentCandidate: null }, 40)).toMatchObject({
       allReviewed: true,
     });
   });
@@ -187,18 +200,58 @@ describe('cleanupEntryOf', () => {
 
 describe('ResultsActions on a ready-made list', () => {
   beforeAll(initRealI18n);
+  beforeEach(() => {
+    vi.mocked(cleanupTelemetry.queueOpen).mockClear();
+    sessionStorage.clear();
+  });
+  const LIST_KEY = 'su-cleanup-list';
+  const open = (readyMade: ReadyMadeId, overrides: Partial<Props> = {}) =>
+    renderActions({ openList: readyMadeList(readyMade).parent, readyMade, ...overrides });
 
-  it('should offer the cleanup on the oldest follows, where the queue starts too', () => {
-    renderActions({ readyMade: 'notBackOver3y' });
-    expect(cleanupLink()).toBeInTheDocument();
+  it.each(READY_MADE_LISTS.map(({ id }) => id))('offers the queue in %s', id => {
+    open(id);
+    const leads = id === 'notBackOver3y' || id === 'pendingOver1y';
+    const link = screen.getByRole('link', { name: leads ? 'Start cleanup' : 'Start one by one' });
+
+    expect(link).toHaveAttribute('href', '/cleanup');
+    expect(link.classList.contains(FILLED)).toBe(leads);
+    expect(exportButton()).toHaveAttribute('data-variant', leads ? 'outline' : 'default');
   });
 
-  it.each(['closeNotBack', 'notBackLast30d'] as const)(
-    'should leave only a filled Export on %s',
-    readyMade => {
-      renderActions({ readyMade });
-      expect(cleanupLink()).toBeNull();
-      expect(exportButton()).toHaveAttribute('data-variant', 'default');
+  it.each([
+    ['pendingOver1y', 'Continue cleanup'],
+    ['followerOver3y', 'Continue one by one'],
+  ] as const)('says Continue in %s once someone in it is marked', (id, name) => {
+    open(id, { cleanup: { ...queue, processed: 1 } });
+    expect(screen.getByRole('link', { name })).toBeInTheDocument();
+  });
+
+  it.each(['following', 'followers', 'pending', 'mutuals'] as const)(
+    'offers no queue on the main list %s',
+    openList => {
+      renderActions({ openList });
+      expect(screen.queryByRole('link')).toBeNull();
     }
   );
+
+  it('holds the place of the button this list will have', () => {
+    const { container } = open('followerOver3y', { cleanup: 'loading' });
+    expect(container.querySelector('[data-slot="cleanup-place"]')).toHaveTextContent(
+      'Start one by one'
+    );
+    expect(exportButton()).toHaveAttribute('data-variant', 'default');
+  });
+
+  it('remembers the list and reports only its id', () => {
+    const { unmount } = open('followedOver5y');
+    fireEvent.click(screen.getByRole('link'));
+    expect(sessionStorage.getItem(LIST_KEY)).toBe('followedOver5y');
+    expect(cleanupTelemetry.queueOpen).toHaveBeenLastCalledWith('list_header', 'followedOver5y');
+    unmount();
+
+    renderActions();
+    fireEvent.click(screen.getByRole('link'));
+    expect(sessionStorage.getItem(LIST_KEY)).toBeNull();
+    expect(cleanupTelemetry.queueOpen).toHaveBeenLastCalledWith('list_header', undefined);
+  });
 });

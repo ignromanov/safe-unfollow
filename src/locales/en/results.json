@@ -422,7 +422,7 @@
       "freeLeft": "{{remaining}} free left",
       "unlockWithPro": "{{extra}} more unlock with Pro",
       "paceHint": "Recommended pace: {{pace}} a day",
-      "paceDisclaimer": "{{pace}} is the recommended daily pace, not an Instagram limit. Unfollows, follows, removals and blocks count; Keep and Gone don’t.",
+      "paceDisclaimer": "{{pace}} is the recommended daily pace, not an Instagram limit. Unfollows, follows, removals, blocks and cancelled requests count; Keep and Gone don’t.",
       "youngAccountNotice": "Your account looks new: the earliest follow in this file is under 6 months old, so the recommended pace is {{pace}} a day, with {{freeLimit}} free."
     },
     "queue": {
@@ -439,6 +439,7 @@
       "unfollowed": "Unfollowed",
       "removed": "Removed follower",
       "followed": "Followed",
+      "requestCancelled": "Request cancelled",
       "blocked": "Blocked",
       "keep": "Keep",
       "later": "Later",
@@ -465,7 +466,7 @@
       "noChange": "Nothing changed",
       "removeMark": "Remove mark",
       "quotaFree": "{{used}} of {{pace}} today · {{remaining}} free left",
-      "limitReached": "{{used}} of {{limit}} free actions today. Unfollow, remove, follow and block unlock with Pro; Keep and Later still work.",
+      "limitReached": "{{used}} of {{limit}} free actions today. Unfollow, remove, follow, block and cancel request unlock with Pro; Keep and Later still work.",
       "lockedHint": "unlocks with Pro",
       "pauseToday": "Don’t ask again today"
     },
@@ -484,6 +485,7 @@
       "unfollowedCount": "{{count}} unfollowed",
       "removedCount": "{{count}} removed",
       "followedCount": "{{count}} followed",
+      "cancelledCount": "{{count}} requests cancelled",
       "blockedCount": "{{count}} blocked",
       "keptCount": "{{count}} kept",
       "goneCount": "{{count}} gone"
@@ -502,12 +504,21 @@
     },
     "page": {
       "intro": "One account at a time, oldest follow first. Open the profile in Instagram, do it there, then tell us here what you did.",
+      "introBy": {
+        "followNewest": "One account at a time, newest follow first. Open the profile in Instagram, do it there, then tell us here what you did.",
+        "followerOldest": "One account at a time, longest-standing follower first. Open the profile in Instagram, do it there, then tell us here what you did.",
+        "followerNewest": "One account at a time, newest follower first. Open the profile in Instagram, do it there, then tell us here what you did.",
+        "requestOldest": "One account at a time, oldest request first. Open the profile in Instagram, do it there, then tell us here what you did.",
+        "plain": "One account at a time. Open the profile in Instagram, do it there, then tell us here what you did."
+      },
       "back": "Back to results",
-      "empty": "Everyone you follow follows you back: there is no one to review."
+      "empty": "Everyone you follow follows you back: there is no one to review.",
+      "emptyList": "There is no one in this list right now."
     },
     "start": {
       "open": "Start cleanup",
-      "continue": "Continue cleanup"
+      "continue": "Continue cleanup",
+      "continueOneByOne": "Continue one by one"
     }
   }
 }

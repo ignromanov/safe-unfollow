@@ -131,7 +131,7 @@
       "nowWithPro": "ahora · con Pro",
       "includedDetail": {
         "export": "Informe, CSV o JSON",
-        "cleanup": "Marcas guardadas, las más antiguas primero",
+        "cleanup": "Marcas guardadas, también en las listas ya hechas",
         "adFree": "No se cargan mientras Pro está activo",
         "sort": "Más recientes o más antiguos primero"
       },

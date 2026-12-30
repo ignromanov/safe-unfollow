@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AccountBadges, DateSources } from '@/core/types';
 import { MARKS_DATABASE, marksDB } from '@/lib/cleanup/marks-db';
 import { indexedDBService } from '@/lib/indexeddb/indexeddb-service';
+import type { ReadyMadeId } from '@/lib/results/ready-made';
 
 const mocks = vi.hoisted(() => ({
   isUnlocked: false,
@@ -37,11 +38,16 @@ vi.mock('@/lib/stats/cleanup-events', () => ({
   },
 }));
 
+vi.mock('@/lib/cleanup/queue-candidates', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/lib/cleanup/queue-candidates')>()),
+}));
+
 vi.mock('@/lib/cleanup/username-index', async importOriginal => {
   const actual = await importOriginal<typeof import('@/lib/cleanup/username-index')>();
   return { ...actual, findIndicesForUsernames: vi.fn(actual.findIndicesForUsernames) };
 });
 
+import * as queueCandidates from '@/lib/cleanup/queue-candidates';
 import { findIndicesForUsernames } from '@/lib/cleanup/username-index';
 import { MARK_FADE_MS, useCleanupQueue } from '@/hooks/useCleanupQueue';
 
@@ -167,6 +173,7 @@ describe('useCleanupQueue', () => {
       unfollowed: 1,
       removed: 0,
       followed: 0,
+      cancelled: 0,
       blocked: 0,
       kept: 1,
       gone: 1,
@@ -479,7 +486,7 @@ describe('useCleanupQueue', () => {
       expect(result.current.pendingReturn).toEqual({
         username: 'acct_41',
         source: 'queue',
-        relation: { following: true, followers: false },
+        relation: { following: true, followers: false, pending: false },
       });
 
       act(() => {
@@ -547,7 +554,7 @@ describe('useCleanupQueue', () => {
     expect(result.current.quota.freeRemaining).toBe(1);
   });
 
-  it('treats dateZones: null as undated (followedAtSeconds: null and isYoungAccount: false)', async () => {
+  it('treats dateZones: null as undated (dateSeconds: null and isYoungAccount: false)', async () => {
     const recentFollow = Math.floor(Date.now() / 1000) - 20 * 86_400;
     await seedTracked('null-zones-hash', [
       {
@@ -568,7 +575,7 @@ describe('useCleanupQueue', () => {
     await waitFor(() => expect(result.current.isReady).toBe(true));
 
     expect(result.current.currentCandidate?.username).toBe('recent_but_no_zone');
-    expect(result.current.currentCandidate?.followedAtSeconds).toBeNull();
+    expect(result.current.currentCandidate?.dateSeconds).toBeNull();
     expect(result.current.quota.isYoungAccount).toBe(false);
     expect(result.current.quota.freeLimit).toBe(10);
     expect(result.current.quota.recommendedPace).toBe(40);
@@ -647,7 +654,12 @@ describe('useCleanupQueue', () => {
     const scan = vi.mocked(findIndicesForUsernames);
 
     act(() => {
-      result.current.notifyProfileOpened('alice', 'list', { following: false, followers: true }, 0);
+      result.current.notifyProfileOpened(
+        'alice',
+        'list',
+        { following: false, followers: true, pending: false },
+        0
+      );
     });
     scan.mockClear();
     await act(async () => {
@@ -695,7 +707,11 @@ describe('useCleanupQueue', () => {
 
     // Armed via list click -> hidden -> visible opens pendingReturn
     act(() => {
-      result.current.notifyProfileOpened('alice', 'list', { following: false, followers: true });
+      result.current.notifyProfileOpened('alice', 'list', {
+        following: false,
+        followers: true,
+        pending: false,
+      });
     });
     expect(result.current.pendingReturn).toBeNull();
 
@@ -710,7 +726,7 @@ describe('useCleanupQueue', () => {
     expect(result.current.pendingReturn).toEqual({
       username: 'alice',
       source: 'list',
-      relation: { following: false, followers: true },
+      relation: { following: false, followers: true, pending: false },
     });
 
     // Answering clears pendingReturn
@@ -735,7 +751,7 @@ describe('useCleanupQueue', () => {
     expect(result.current.pendingReturn).toEqual({
       username: 'bob',
       source: 'queue',
-      relation: { following: true, followers: false },
+      relation: { following: true, followers: false, pending: false },
     });
 
     act(() => {
@@ -784,6 +800,7 @@ describe('useCleanupQueue', () => {
       unfollowed: 1,
       removed: 0,
       followed: 0,
+      cancelled: 0,
       blocked: 0,
       kept: 1,
       gone: 0,
@@ -813,6 +830,7 @@ describe('useCleanupQueue', () => {
       unfollowed: 1,
       removed: 0,
       followed: 0,
+      cancelled: 0,
       blocked: 0,
       kept: 1,
       gone: 1,
@@ -901,7 +919,11 @@ describe('useCleanupQueue', () => {
     expect(localStorage.getItem('su-cleanup-ask-paused')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 
     act(() => {
-      result.current.notifyProfileOpened('carl', 'list', { following: true, followers: false });
+      result.current.notifyProfileOpened('carl', 'list', {
+        following: true,
+        followers: false,
+        pending: false,
+      });
       setVisibilityState('hidden');
       setVisibilityState('visible');
     });
@@ -942,6 +964,7 @@ describe('useCleanupQueue', () => {
       first.result.current.notifyProfileOpened('dana', 'list', {
         following: true,
         followers: true,
+        pending: false,
       });
       setVisibilityState('hidden');
       setVisibilityState('visible');
@@ -953,7 +976,7 @@ describe('useCleanupQueue', () => {
     expect(JSON.parse(sessionStorage.getItem('su-cleanup-return-resume') ?? 'null')).toEqual({
       username: 'dana',
       source: 'list',
-      relation: { following: true, followers: true },
+      relation: { following: true, followers: true, pending: false },
       fileHash: 'resume-hash',
     });
     expect(first.result.current.pendingReturn?.username).toBe('dana');
@@ -974,7 +997,7 @@ describe('useCleanupQueue', () => {
       expect(second.result.current.pendingReturn).toEqual({
         username: 'dana',
         source: 'list',
-        relation: { following: true, followers: true },
+        relation: { following: true, followers: true, pending: false },
       })
     );
 
@@ -984,6 +1007,28 @@ describe('useCleanupQueue', () => {
     });
     expect(sessionStorage.getItem('su-cleanup-return-resume')).toBeNull();
     second.unmount();
+  });
+
+  it('reads a question kept before requests were known as one without a request', async () => {
+    await seedTracked('old-note-hash', [
+      { username: 'dana', badges: { following: OLD_FOLLOW_BASE, notFollowingBack: true } },
+    ]);
+    const relation = { following: true, followers: false };
+    sessionStorage.setItem(
+      'su-cleanup-return-resume',
+      JSON.stringify({ username: 'dana', source: 'queue', relation, fileHash: 'old-note-hash' })
+    );
+    const { result } = renderHook(() =>
+      useCleanupQueue({
+        fileHash: 'old-note-hash',
+        enabled: true,
+        truncatedRelationshipFile: 'no-skew',
+        dateZones: { following: 'utc' },
+      })
+    );
+    await waitFor(() =>
+      expect(result.current.pendingReturn?.relation).toEqual({ ...relation, pending: false })
+    );
   });
 
   it('degrades gracefully to an inert no-op when enabled is false or indexedDB is undefined', async () => {
@@ -1036,6 +1081,155 @@ describe('useCleanupQueue', () => {
         writable: true,
       });
     }
+  });
+
+  describe('one ready-made list', () => {
+    const YEAR = 365 * 86_400;
+    const ago = (seconds: number) => Math.floor(Date.now() / 1000) - seconds;
+    const ZONES = { following: 'utc', followers: 'utc', pending: 'utc' } as const;
+
+    const seedLists = () =>
+      seedTracked(
+        'lists-hash',
+        [
+          { username: 'old_oneway', badges: { following: ago(6 * YEAR), notFollowingBack: true } },
+          { username: 'mid_oneway', badges: { following: ago(4 * YEAR), notFollowingBack: true } },
+          { username: 'fresh_oneway', badges: { following: ago(700), notFollowingBack: true } },
+          {
+            username: 'old_mutual',
+            badges: { following: ago(7 * YEAR), followers: ago(7 * YEAR), mutuals: true },
+          },
+          { username: 'fan', badges: { followers: ago(3 * 86_400), notFollowedBack: true } },
+          { username: 'newest_fan', badges: { followers: ago(86_400), notFollowedBack: true } },
+          { username: 'asked', badges: { pending: ago(2 * YEAR) } },
+        ],
+        ZONES
+      );
+
+    function renderList(initial: ReadyMadeId | null) {
+      const seen: Array<{ isReady: boolean; queueReady: boolean }> = [];
+      const view = renderHook(
+        ({ list }: { list: ReadyMadeId | null }) => {
+          const queue = useCleanupQueue({
+            fileHash: 'lists-hash',
+            enabled: true,
+            truncatedRelationshipFile: 'no-skew',
+            dateZones: ZONES,
+            list,
+          });
+          seen.push({ isReady: queue.isReady, queueReady: queue.queueReady });
+          return queue;
+        },
+        { initialProps: { list: initial } }
+      );
+      return { ...view, seen };
+    }
+
+    beforeEach(seedLists);
+
+    it('walks only the people of the list', async () => {
+      const { result } = renderList('followerLast30d');
+      await waitFor(() => expect(result.current.queueReady).toBe(true));
+      expect(result.current.queueTotal).toBe(2);
+      expect(result.current.currentCandidate).toMatchObject({
+        username: 'newest_fan',
+        dateBadge: 'followers',
+        relation: { following: false, followers: true, pending: false },
+      });
+      expect(result.current.currentCandidate?.dateSeconds).toBeGreaterThan(0);
+    });
+
+    it('keeps one set of marks for every list', async () => {
+      const { result, rerender } = renderList('followedOver5y');
+      await waitFor(() => expect(result.current.queueReady).toBe(true));
+      await act(async () => {
+        await result.current.applyAction('old_oneway', 'kept', 'queue');
+      });
+
+      rerender({ list: 'notBackOver3y' });
+      await waitFor(() => expect(result.current.queueReady).toBe(true));
+      expect(result.current.queueTotal).toBe(2);
+      expect(result.current.queueProcessedCount).toBe(1);
+      expect(result.current.currentCandidate?.username).toBe('mid_oneway');
+    });
+
+    it('keeps one daily limit for every list', async () => {
+      for (let i = 0; i < 10; i++) await marksDB.putMark(`done_${i}`, 'unfollowed');
+      const { result, rerender } = renderList('followedOver5y');
+      await waitFor(() => expect(result.current.queueReady).toBe(true));
+      rerender({ list: 'pendingOver1y' });
+      await waitFor(() => expect(result.current.currentCandidate?.username).toBe('asked'));
+      await act(async () => {
+        expect(await result.current.applyAction('asked', 'cancelled', 'queue')).toBe('blocked');
+      });
+    });
+
+    it('counts only its own people', async () => {
+      await marksDB.putMark('old_oneway', 'unfollowed');
+      await marksDB.putMark('mid_oneway', 'unfollowed');
+      await marksDB.putMark('fresh_oneway', 'kept');
+      await marksDB.putMark('fan', 'removed');
+      const { result } = renderList('followerLast30d');
+      await waitFor(() => expect(result.current.queueReady).toBe(true));
+      expect(result.current.countsByState.total).toBe(4);
+      expect(result.current.queueCountsByState).toMatchObject({
+        total: 1,
+        removed: 1,
+        unfollowed: 0,
+      });
+    });
+
+    it('stays ready while the list changes', async () => {
+      const { result, rerender, seen } = renderList(null);
+      await waitFor(() => expect(result.current.queueReady).toBe(true));
+      expect(result.current.queueTotal).toBe(3);
+      seen.length = 0;
+      rerender({ list: 'followedOver5y' });
+      expect(seen[0]).toEqual({ isReady: true, queueReady: false });
+      expect(result.current.currentCandidate).toBeNull();
+      await waitFor(() => expect(result.current.queueReady).toBe(true));
+      expect(seen.every(render => render.isReady)).toBe(true);
+      expect(result.current.currentCandidate?.username).toBe('old_mutual');
+    });
+
+    it('ignores the answer for a list already left', async () => {
+      const { result, rerender } = renderList(null);
+      await waitFor(() => expect(result.current.queueReady).toBe(true));
+
+      let release: (() => void) | undefined;
+      const read = queueCandidates.loadQueueCandidates;
+      const held = vi
+        .spyOn(queueCandidates, 'loadQueueCandidates')
+        .mockImplementationOnce(async (...args) => {
+          await new Promise<void>(resolve => {
+            release = resolve;
+          });
+          return read(...args);
+        });
+      rerender({ list: 'followedOver5y' });
+      expect(held).toHaveBeenCalledTimes(1);
+      rerender({ list: 'followerLast30d' });
+      await waitFor(() => expect(result.current.queueReady).toBe(true));
+      await act(async () => {
+        release?.();
+        await held.mock.results[0]!.value;
+      });
+      expect(result.current.queueTotal).toBe(2);
+      expect(result.current.currentCandidate?.username).toBe('newest_fan');
+    });
+
+    it('says a list could not be read, and only for that list', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      const { result, rerender } = renderList(null);
+      await waitFor(() => expect(result.current.queueReady).toBe(true));
+      vi.spyOn(queueCandidates, 'loadQueueCandidates').mockRejectedValueOnce(new Error('gone'));
+      rerender({ list: 'followedOver5y' });
+      await waitFor(() => expect(result.current.loadFailed).toBe(true));
+      expect(result.current.isReady).toBe(true);
+      rerender({ list: null });
+      expect(result.current.loadFailed).toBe(false);
+      expect(result.current.queueReady).toBe(true);
+    });
   });
 
   describe('visit telemetry context', () => {
