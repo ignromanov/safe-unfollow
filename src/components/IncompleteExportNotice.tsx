@@ -2,6 +2,7 @@ import { AlertTriangle } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { RETURNS_BACK } from '@/lib/guide-return';
 import { trackIncompleteExport } from '@/lib/stats/incomplete-export-events';
 import { cn } from '@/lib/utils';
 
@@ -47,6 +48,7 @@ export function IncompleteExportNotice({ onOpenAnyway }: { onOpenAnyway: () => v
         <div className="flex flex-col gap-3 sm:flex-row">
           <PrefixedLink
             to="/upload?step=dateRange"
+            state={RETURNS_BACK}
             onClick={() => trackIncompleteExport('guide')}
             className={cn(ACTION_CLASS, 'bg-primary text-primary-foreground')}
           >

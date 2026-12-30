@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 
 import uploadEN from '@/locales/en/upload.json';
 import wizardEN from '@/locales/en/wizard.json';
@@ -21,10 +21,10 @@ vi.mock('@/lib/analytics', () => ({
 }));
 vi.mock('@/hooks/useIsTouchDevice', () => ({ useIsTouchDevice: () => true }));
 vi.mock('@/lib/share-link', () => ({ shareUploadLink: vi.fn().mockResolvedValue('shared') }));
-const upload = vi.hoisted(() => ({ parseWarnings: [] as unknown[] }));
+const upload = vi.hoisted(() => ({ parseWarnings: [] as unknown[], status: 'idle' }));
 vi.mock('@/hooks/useInstagramData', () => ({
   useInstagramData: () => ({
-    uploadState: { status: 'idle', error: null, fileName: null },
+    uploadState: { status: upload.status, error: null, fileName: null },
     handleZipUpload: vi.fn(),
     handleClearData: vi.fn(),
     parseWarnings: upload.parseWarnings,
@@ -34,6 +34,7 @@ vi.mock('@/hooks/useInstagramData', () => ({
 import { analytics } from '@/lib/analytics';
 import { forgetRequest, hasRequest, rememberRequest, setAsked } from '@/lib/export-request';
 import { shareUploadLink } from '@/lib/share-link';
+import { RETURNS_BACK } from '@/lib/guide-return';
 import { Component as UploadPage } from '@/pages/UploadPage';
 
 const { guide } = wizardEN;
@@ -73,6 +74,7 @@ describe('UploadPage: after the reader asks Instagram for the file', () => {
     localStorage.clear();
     sessionStorage.clear();
     upload.parseWarnings = [];
+    upload.status = 'idle';
     Element.prototype.scrollIntoView = vi.fn();
   });
 
@@ -201,5 +203,99 @@ describe('UploadPage: after the reader asks Instagram for the file', () => {
       'https://safeunfollow.app/id/upload',
       true
     );
+  });
+});
+
+/** GH#327: the notice on /results sends the reader to the guide while their short file is open. */
+describe('UploadPage: asking for a new file with one already open', () => {
+  let back: () => void;
+  function BackButton() {
+    const navigate = useNavigate();
+    back = () => navigate(-1);
+    return null;
+  }
+
+  function fromNotice(entries: Parameters<typeof MemoryRouter>[0]['initialEntries']) {
+    render(
+      <MemoryRouter
+        initialEntries={entries}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+      >
+        <Address />
+        <BackButton />
+        <Routes>
+          <Route path="/upload" element={<UploadPage />} />
+          <Route path="*" element={null} />
+        </Routes>
+      </MemoryRouter>
+    );
+  }
+  const NOTICE_LINK = { pathname: '/upload', search: '?step=dateRange', state: RETURNS_BACK };
+  const isAt = (path: string) => waitFor(() => expect(address()).toBe(path));
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    sessionStorage.clear();
+    upload.parseWarnings = [];
+    upload.status = 'success';
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
+  it('keeps the question, then the waiting block, on the page', async () => {
+    fromNotice(['/results', NOTICE_LINK]);
+    await openInstagram();
+    expect(await theQuestion()).toBeInTheDocument();
+    await press(question.confirm);
+    expect(await screen.findByText(request.title)).toBeInTheDocument();
+    expect(address()).toBe('/upload');
+  });
+
+  it('keeps the waiting block after "I already requested the file"', async () => {
+    fromNotice(['/results', NOTICE_LINK]);
+    await press(guide.alreadyRequested);
+    expect(await screen.findByText(request.title)).toBeInTheDocument();
+    expect(address()).toBe('/upload');
+  });
+
+  it('reopens the guide on "Not yet"', async () => {
+    fromNotice(['/results', NOTICE_LINK]);
+    await openInstagram();
+    await theQuestion();
+    await press(question.notYet);
+    expect(await theGuide()).toBeInTheDocument();
+    expect(address()).toBe('/upload?guide=1');
+  });
+
+  it('returns to the open file when the question is closed', async () => {
+    fromNotice(['/results', NOTICE_LINK]);
+    await openInstagram();
+    await theQuestion();
+    await userEvent.keyboard('{Escape}');
+    await isAt('/results');
+  });
+
+  it('lets a reader who asked come back later and upload', async () => {
+    rememberRequest();
+    fromNotice(['/upload']);
+    expect(await screen.findByText(request.titleReturned)).toBeInTheDocument();
+    expect(address()).toBe('/upload');
+    // A finished read erases the record.
+    act(() => forgetRequest());
+    await isAt('/results');
+  });
+
+  it('sends a reader with no request straight to the open file', async () => {
+    fromNotice(['/', '/upload']);
+    await isAt('/results');
+  });
+
+  it('steps back to the page the notice stood on, with no second copy of it', async () => {
+    fromNotice(['/', '/cleanup', NOTICE_LINK]);
+    await theGuide();
+    await userEvent.keyboard('{Escape}');
+    await isAt('/cleanup');
+    act(() => back());
+    await isAt('/');
   });
 });

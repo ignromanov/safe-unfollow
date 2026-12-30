@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **A link to the guide did nothing while a file was open.** The upload page sent the reader back
   to the results before the guide could show. It now shows the guide first.
+- **A new export can be uploaded without deleting the old one first.** After you say you requested
+  a new file, the upload page stays open with a file already loaded. Cancelling that upload, or
+  picking a wrong file, brings the earlier list back, and cleanup marks are kept.
 - **The incomplete-list notice gave a wrong reason for an empty list.** It said the followers list
   begins later than the following list. It now says that older followers seem to be missing.
 - **A page could stay a grey skeleton for a returning visitor.** With the app already cached,
