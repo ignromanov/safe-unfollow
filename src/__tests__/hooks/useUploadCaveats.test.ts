@@ -38,6 +38,7 @@ describe('useUploadCaveats', () => {
    */
   const QUIET = {
     followRequestsUnreadable: false,
+    unreadableOptionalBadges: [],
     truncatedRelationshipFile: 'not-applicable',
     dateZones: null,
     datesStale: false,
@@ -55,6 +56,43 @@ describe('useUploadCaveats', () => {
     const { result } = renderHook(() => useUploadCaveats('hash'));
 
     await waitFor(() => expect(result.current.followRequestsUnreadable).toBe(true));
+  });
+
+  it('reports unreadable optional badges stored with the upload (GH#117)', async () => {
+    getFileMetadata.mockResolvedValue(
+      record({ unreadableOptionalBadges: ['close', 'unfollowed'] })
+    );
+
+    const { result } = renderHook(() => useUploadCaveats('hash'));
+
+    await waitFor(() =>
+      expect(result.current.unreadableOptionalBadges).toEqual(['close', 'unfollowed'])
+    );
+  });
+
+  it('drops unknown or duplicate entries in stored unreadableOptionalBadges', async () => {
+    getFileMetadata.mockResolvedValue(
+      record({
+        unreadableOptionalBadges: ['close', 'not-a-real-badge', 'close', 'unfollowed'],
+      })
+    );
+
+    const { result } = renderHook(() => useUploadCaveats('hash'));
+
+    await waitFor(() =>
+      expect(result.current.unreadableOptionalBadges).toEqual(['close', 'unfollowed'])
+    );
+  });
+
+  it('stays quiet when stored unreadableOptionalBadges contains only unknown entries', async () => {
+    getFileMetadata.mockResolvedValue(
+      record({ dateZones: null, unreadableOptionalBadges: ['bogus'] })
+    );
+
+    const { result } = renderHook(() => useUploadCaveats('hash'));
+
+    await waitFor(() => expect(result.current.isRead).toBe(true));
+    expect(result.current.unreadableOptionalBadges).toEqual([]);
   });
 
   it('stays quiet for a record written before the field existed', async () => {
@@ -95,9 +133,13 @@ describe('useUploadCaveats', () => {
     expect(result.current.followRequestsUnreadable).toBe(false);
   });
 
-  it('reports both caveats at once, because they are not alternatives', async () => {
+  it('reports all caveats at once, because they are not alternatives', async () => {
     getFileMetadata.mockResolvedValue(
-      record({ followRequestsUnreadable: true, truncatedRelationshipFile: 'following' })
+      record({
+        followRequestsUnreadable: true,
+        unreadableOptionalBadges: ['restricted', 'unfollowed'],
+        truncatedRelationshipFile: 'following',
+      })
     );
 
     const { result } = renderHook(() => useUploadCaveats('hash'));
@@ -107,6 +149,7 @@ describe('useUploadCaveats', () => {
         ...QUIET,
         datesStale: true,
         followRequestsUnreadable: true,
+        unreadableOptionalBadges: ['restricted', 'unfollowed'],
         truncatedRelationshipFile: 'following',
       })
     );

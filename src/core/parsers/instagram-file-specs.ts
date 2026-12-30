@@ -3,7 +3,7 @@
  * Describes all files we look for in Instagram data export
  */
 
-import { RELATIONSHIP_FORMATS, type RelationshipFormat } from '@/core/types';
+import { RELATIONSHIP_FORMATS, type BadgeKey, type RelationshipFormat } from '@/core/types';
 import { escapeRegExp } from './instagram-utils';
 
 export interface FileSpec {
@@ -62,6 +62,13 @@ export interface FileSpec {
    * set rather than naming two results by hand.
    */
   holdsFollowRequests?: boolean;
+  /**
+   * Badge fed by this file (GH#117). Declared on the spec so `parseOptionalFiles`
+   * derives unreadable non-request optional badges from the spec table rather
+   * than naming results by hand — keeping any future optional file from
+   * silently dropping off the results-page caveat.
+   */
+  badgeKey?: BadgeKey;
 }
 
 /**
@@ -75,6 +82,7 @@ export const FILE_SPECS: FileSpec[] = [
     required: true,
     fileNames: ['following.json'],
     propCandidates: ['relationships_following'],
+    badgeKey: 'following',
   },
   {
     name: 'followers_*.json',
@@ -82,6 +90,7 @@ export const FILE_SPECS: FileSpec[] = [
     required: true,
     fileNames: ['followers_1.json', 'followers_2.json', 'followers_3.json'],
     propCandidates: ['relationships_followers'],
+    badgeKey: 'followers',
   },
   {
     name: 'pending_follow_requests.json',
@@ -92,6 +101,7 @@ export const FILE_SPECS: FileSpec[] = [
     driftCode: 'INVALID_PENDING_FORMAT',
     entryDriftCode: 'UNRESOLVED_ENTRIES_PENDING',
     holdsFollowRequests: true,
+    badgeKey: 'pending',
   },
   {
     name: 'restricted_profiles.json',
@@ -102,6 +112,7 @@ export const FILE_SPECS: FileSpec[] = [
     driftCode: 'INVALID_RESTRICTED_FORMAT',
     entryDriftCode: 'UNRESOLVED_ENTRIES_RESTRICTED',
     impliesKnownAccount: true,
+    badgeKey: 'restricted',
   },
   {
     name: 'close_friends.json',
@@ -112,6 +123,7 @@ export const FILE_SPECS: FileSpec[] = [
     driftCode: 'INVALID_CLOSE_FRIENDS_FORMAT',
     entryDriftCode: 'UNRESOLVED_ENTRIES_CLOSE_FRIENDS',
     impliesKnownAccount: true,
+    badgeKey: 'close',
   },
   {
     name: 'recently_unfollowed.json',
@@ -125,6 +137,7 @@ export const FILE_SPECS: FileSpec[] = [
     propCandidates: ['relationships_unfollowed_users'],
     driftCode: 'INVALID_UNFOLLOWED_FORMAT',
     entryDriftCode: 'UNRESOLVED_ENTRIES_UNFOLLOWED',
+    badgeKey: 'unfollowed',
   },
   {
     name: 'dismissed_suggestions.json',
@@ -135,6 +148,7 @@ export const FILE_SPECS: FileSpec[] = [
     driftCode: 'INVALID_DISMISSED_FORMAT',
     entryDriftCode: 'UNRESOLVED_ENTRIES_DISMISSED',
     impliesKnownAccount: true,
+    badgeKey: 'dismissed',
   },
 ];
 
@@ -157,6 +171,7 @@ export const PERMANENT_REQUESTS_SPEC: FileSpec = {
   driftCode: 'INVALID_PERMANENT_FORMAT',
   entryDriftCode: 'UNRESOLVED_ENTRIES_PERMANENT',
   holdsFollowRequests: true,
+  badgeKey: 'permanent',
 };
 
 /**

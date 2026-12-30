@@ -180,6 +180,38 @@ describe('IndexedDBService (Integration Tests)', () => {
 
       const retrieved = await indexedDBService.getFileMetadata(mockFileHash);
       expect(retrieved?.followRequestsUnreadable).toBeUndefined();
+      expect(retrieved?.unreadableOptionalBadges).toBeUndefined();
+    });
+
+    it('should round-trip unreadableOptionalBadges, including through a cache hit (GH#117)', async () => {
+      const optionalHash = 'optional-files-unreadable-hash';
+      usedFileHashes.add(optionalHash);
+
+      await indexedDBService.saveFileMetadata({
+        fileHash: optionalHash,
+        fileName: mockFileName,
+        fileSize: mockFileSize,
+        uploadDate: new Date('2024-01-01'),
+        accountCount: 100,
+        lastAccessed: Date.now(),
+        version: 2,
+        accountsComplete: true,
+        unreadableOptionalBadges: ['close', 'unfollowed'],
+      });
+
+      expect(
+        (await indexedDBService.getFileMetadata(optionalHash))?.unreadableOptionalBadges
+      ).toEqual(['close', 'unfollowed']);
+
+      const stored = await indexedDBService.getFileMetadata(optionalHash);
+      await indexedDBService.saveFileMetadata({
+        ...(stored as NonNullable<typeof stored>),
+        lastAccessed: Date.now(),
+      });
+
+      expect(
+        (await indexedDBService.getFileMetadata(optionalHash))?.unreadableOptionalBadges
+      ).toEqual(['close', 'unfollowed']);
     });
 
     it('should round-trip truncatedRelationshipFile, including through a cache hit', async () => {

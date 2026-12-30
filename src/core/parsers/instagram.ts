@@ -99,6 +99,7 @@ export async function parseInstagramZipFile(file: File): Promise<ParseResult> {
       // no request to lose (GH#41).
       labelResolutionMode: 'not-applicable',
       followRequestsUnreadable: false,
+      unreadableOptionalBadges: [],
       dateSources: {},
       // No relationship file was read on this path, so there is no verdict to
       // give — not `no-skew`, which would assert a comparison that never ran.
@@ -123,6 +124,7 @@ export async function parseInstagramZipFile(file: File): Promise<ParseResult> {
       hasMinimalData: false,
       labelResolutionMode: 'not-applicable',
       followRequestsUnreadable: false,
+      unreadableOptionalBadges: [],
       dateSources: {},
       // No relationship file was read on this path, so there is no verdict to
       // give — not `no-skew`, which would assert a comparison that never ran.
@@ -190,6 +192,7 @@ export async function parseInstagramZipFile(file: File): Promise<ParseResult> {
       hasMinimalData: false,
       labelResolutionMode: 'not-applicable',
       followRequestsUnreadable: false,
+      unreadableOptionalBadges: [],
       dateSources: {},
       // No relationship file was read on this path, so there is no verdict to
       // give — not `no-skew`, which would assert a comparison that never ran.
@@ -404,6 +407,7 @@ export async function parseInstagramZipFile(file: File): Promise<ParseResult> {
     hasMinimalData,
     labelResolutionMode: optionalParsed.labelResolutionMode,
     followRequestsUnreadable: optionalParsed.followRequestsUnreadable,
+    unreadableOptionalBadges: optionalParsed.unreadableOptionalBadges,
     truncatedRelationshipFile,
     datesFitted,
     dateSources,

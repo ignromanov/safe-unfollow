@@ -156,6 +156,7 @@ const realSetFilters = useAppStore.getState().setFilters;
 /** Both caveats quiet unless a test says otherwise. */
 const caveats = (overrides: Partial<ReturnType<typeof useUploadCaveats>> = {}) => ({
   followRequestsUnreadable: false,
+  unreadableOptionalBadges: [],
   truncatedRelationshipFile: 'not-applicable' as const,
   dateZones: null,
   datesStale: false,
@@ -364,6 +365,55 @@ describe('AccountListSection', () => {
       // Suppressing the badge would render "0 Not Following Back", which reads
       // as good news and lies in the other direction — silently, again.
       expect(listButton(rail(), 'notFollowingBack')).toHaveTextContent('3');
+    });
+  });
+
+  /**
+   * GH#117: when any non-request optional file (restricted, close, unfollowed,
+   * dismissed) was present and could not be read, its count drops to 0 and
+   * `ListRail`/`ListMenu`/`FilterChips` hide it or sweep it into empty
+   * categories. This notice tells the reader which lists could not be read.
+   */
+  describe('unreadable optional files caveat (GH#117)', () => {
+    it('says nothing when optional files read fine', () => {
+      renderWithRouter(<AccountListSection {...defaultProps} />);
+
+      expect(screen.queryByText(resultsEN.caveat.optionalFiles.title)).not.toBeInTheDocument();
+    });
+
+    it('shows the notice naming the affected lists when optional files were unreadable', () => {
+      mockUseUploadCaveats.mockReturnValue(
+        caveats({ unreadableOptionalBadges: ['close', 'unfollowed'] })
+      );
+      renderWithRouter(<AccountListSection {...defaultProps} />);
+
+      expect(screen.getByText(resultsEN.caveat.optionalFiles.title)).toBeInTheDocument();
+      const notice = screen.getByText(resultsEN.caveat.optionalFiles.title).closest('[role]');
+      expect(notice).toHaveAttribute('role', 'status');
+      expect(notice).toHaveTextContent(resultsEN.badges.close);
+      expect(notice).toHaveTextContent(resultsEN.badges.unfollowed);
+    });
+
+    it('holds the notice back until the caveats read settles', () => {
+      mockUseUploadCaveats.mockReturnValue(
+        caveats({ isRead: false, unreadableOptionalBadges: ['unfollowed'] })
+      );
+      renderWithRouter(<AccountListSection {...defaultProps} />);
+
+      expect(screen.queryByText(resultsEN.caveat.optionalFiles.title)).not.toBeInTheDocument();
+    });
+
+    it('renders alongside FollowRequestsCaveat when both fire on an archive-wide label failure', () => {
+      mockUseUploadCaveats.mockReturnValue(
+        caveats({
+          followRequestsUnreadable: true,
+          unreadableOptionalBadges: ['restricted', 'close'],
+        })
+      );
+      renderWithRouter(<AccountListSection {...defaultProps} />);
+
+      expect(screen.getByText(resultsEN.caveat.followRequests.title)).toBeInTheDocument();
+      expect(screen.getByText(resultsEN.caveat.optionalFiles.title)).toBeInTheDocument();
     });
   });
 

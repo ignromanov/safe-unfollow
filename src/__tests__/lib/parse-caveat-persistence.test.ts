@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { BadgeKey } from '@/core/types';
 
 vi.mock('@/core/parsers/instagram');
 vi.mock('@/core/badges');
@@ -38,6 +39,7 @@ describe('both upload caveats reach IndexedDB', () => {
     hasMinimalData: true,
     labelResolutionMode: 'fast-path' as const,
     followRequestsUnreadable: true,
+    unreadableOptionalBadges: ['close', 'unfollowed'] as BadgeKey[],
     truncatedRelationshipFile: 'followers' as const,
     dateSources: { following: 'local' as const },
   };
@@ -77,6 +79,7 @@ describe('both upload caveats reach IndexedDB', () => {
     expect(saveFileMetadata).toHaveBeenCalledWith(
       expect.objectContaining({
         followRequestsUnreadable: true,
+        unreadableOptionalBadges: ['close', 'unfollowed'],
         truncatedRelationshipFile: 'followers',
       })
     );
@@ -104,10 +107,25 @@ describe('both upload caveats reach IndexedDB', () => {
     expect(saveFileMetadata).toHaveBeenCalledWith(
       expect.objectContaining({
         followRequestsUnreadable: true,
+        unreadableOptionalBadges: ['close', 'unfollowed'],
         truncatedRelationshipFile: 'followers',
       })
     );
     // Dropping this argument stores no date column and still compiles in a test run.
     expect(storeAllAccounts.mock.calls[0]?.[2]).toEqual({ following: 'local' });
+  });
+
+  it('leaves unreadableOptionalBadges absent on the stored record when no optional file failed', async () => {
+    const parsers = await import('@/core/parsers/instagram');
+    vi.mocked(parsers.parseInstagramZipFile).mockResolvedValue({
+      ...parseResultWithCaveat,
+      unreadableOptionalBadges: [],
+    });
+    const { parseOnMainThread } = await import('@/lib/parse-orchestration');
+
+    await parseOnMainThread(zipFile(), 'caveat-hash');
+
+    const saved = saveFileMetadata.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(saved).not.toHaveProperty('unreadableOptionalBadges');
   });
 });

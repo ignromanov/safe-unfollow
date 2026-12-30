@@ -505,6 +505,90 @@ describe('parseOptionalFiles followRequestsUnreadable (GH#41)', () => {
 });
 
 /**
+ * GH#117: the four non-request optional files (restricted, close, unfollowed,
+ * dismissed) do not set `followRequestsUnreadable`, so without this list a
+ * format drift or archive-wide label failure silently empties their badges
+ * while severity 'warning' reaches no screen.
+ */
+describe('parseOptionalFiles unreadableOptionalBadges (GH#117)', () => {
+  const nonRequestSpecs = FILE_SPECS.slice(2).filter(spec => spec.holdsFollowRequests !== true);
+  const permanentFile = PERMANENT_REQUESTS_SPEC.fileNames[0]!;
+
+  it('declares a badgeKey on every optional file spec so a new file cannot skip caveats', () => {
+    const allOptionalSpecs = [...FILE_SPECS.slice(2), PERMANENT_REQUESTS_SPEC];
+    for (const spec of allOptionalSpecs) {
+      expect(spec.badgeKey, spec.name).toBeDefined();
+    }
+    expect(nonRequestSpecs.map(spec => spec.badgeKey)).toEqual([
+      'restricted',
+      'close',
+      'unfollowed',
+      'dismissed',
+    ]);
+  });
+
+  it.each(nonRequestSpecs.map(spec => [spec.name, spec.fileNames[0]!, spec.badgeKey!] as const))(
+    'names %s (%s -> %s) when its entries cannot be read',
+    async (_name, fileName, badgeKey) => {
+      const reader = makeReader(ARRAY_UNREADABLE_ENTRIES, fileName);
+      const result = await parseOptionalFiles([], reader);
+
+      expect(result.unreadableOptionalBadges).toEqual([badgeKey]);
+      expect(result.followRequestsUnreadable).toBe(false);
+    }
+  );
+
+  it.each(nonRequestSpecs.map(spec => [spec.name, spec.fileNames[0]!, spec.badgeKey!] as const))(
+    'names %s (%s -> %s) when its top-level shape is not recognised',
+    async (_name, fileName, badgeKey) => {
+      const reader = makeReader(UNKNOWN_TOP_LEVEL_KEY, fileName);
+      const result = await parseOptionalFiles([], reader);
+
+      expect(result.unreadableOptionalBadges).toEqual([badgeKey]);
+      expect(result.followRequestsUnreadable).toBe(false);
+    }
+  );
+
+  it('keeps follow-request files out of unreadableOptionalBadges so the two caveats stay disjoint', async () => {
+    const reader = vi.fn(async (patterns: string[]) => {
+      const first = patterns[0];
+      if (!first) return null;
+      return { data: ARRAY_UNREADABLE_ENTRIES, path: first };
+    });
+    const result = await parseOptionalFiles([], reader);
+
+    expect(result.followRequestsUnreadable).toBe(true);
+    expect(result.unreadableOptionalBadges).toEqual([
+      'restricted',
+      'close',
+      'unfollowed',
+      'dismissed',
+    ]);
+    expect(result.unreadableOptionalBadges).not.toContain('pending');
+    expect(result.unreadableOptionalBadges).not.toContain('permanent');
+  });
+
+  it('stays empty when only follow-request files drift', async () => {
+    const reader = makeReader(UNKNOWN_TOP_LEVEL_KEY, permanentFile);
+    const result = await parseOptionalFiles([], reader);
+
+    expect(result.followRequestsUnreadable).toBe(true);
+    expect(result.unreadableOptionalBadges).toEqual([]);
+  });
+
+  it('stays empty when optional files are absent or genuinely empty', async () => {
+    const absent = await parseOptionalFiles([], vi.fn().mockResolvedValue(null));
+    expect(absent.unreadableOptionalBadges).toEqual([]);
+
+    const empty = await parseOptionalFiles(
+      [],
+      makeReader(EMPTY_ARRAY, FILE_SPECS[4]!.fileNames[0]!)
+    );
+    expect(empty.unreadableOptionalBadges).toEqual([]);
+  });
+});
+
+/**
  * GH#21 Task 5: `parseOptionalFiles` now surfaces how the username label was
  * resolved for the archive it just read, so a caller can report it without
  * recomputing anything. `resolveUsernameLabelWithMode` itself is exercised

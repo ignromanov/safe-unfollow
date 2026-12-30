@@ -229,3 +229,30 @@ describe('fully-migrated export — every file on the 2026-08 label_values shape
     expect([...result.data.dismissedSuggestions.keys()]).toEqual(['sam_dismissed']);
   });
 });
+
+describe('unreadable optional files surfaced on ParseResult (GH#117)', () => {
+  it('returns an empty list on a healthy mixed-era ZIP and on a non-Instagram ZIP', async () => {
+    const healthy = await parseZip(mixedEraFiles(ENGLISH_LABELS));
+    expect(healthy.unreadableOptionalBadges).toEqual([]);
+
+    const zip = new JSZip();
+    zip.file('readme.txt', 'not instagram');
+    const nonExport = await parseInstagramZipFile(
+      (await zip.generateAsync({ type: 'blob' })) as File
+    );
+    expect(nonExport.unreadableOptionalBadges).toEqual([]);
+  });
+
+  it('names the unreadable non-request optional badges when a real ZIP carries drifted optional files', async () => {
+    const result = await parseZip({
+      'following.json': [titleOnlyEntry('alice_f'), titleOnlyEntry('bob_f')],
+      'followers_1.json': [classicValueEntry('alice_f')],
+      'close_friends.json': { totally_new_wrapper: [{ value: 'grace_close' }] },
+      'recently_unfollowed_profiles.json': [{ unexpected_shape: 'ivan_unfollowed' }],
+    });
+
+    expect(result.hasMinimalData).toBe(true);
+    expect(result.followRequestsUnreadable).toBe(false);
+    expect(result.unreadableOptionalBadges).toEqual(['close', 'unfollowed']);
+  });
+});

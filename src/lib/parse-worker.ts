@@ -5,6 +5,7 @@ import { buildAccountBadgeIndex } from '@/core/badges';
 import { parseInstagramZipFile } from '@/core/parsers/instagram';
 import { classifyErrorMessage } from './error-classifier';
 import { generateFileHash } from './indexeddb/indexeddb-cache';
+import { buildUploadCaveatsMetadata } from './indexeddb/indexeddb-schema';
 import { indexedDBService } from './indexeddb/indexeddb-service';
 import { buildAllSearchIndexes } from './search-index';
 import { logger } from './logger';
@@ -78,10 +79,9 @@ self.onmessage = async (
         accountCount: unified.length,
         lastAccessed: Date.now(),
         version: 2,
-        // GH#41: the caveat has to survive the parse — /results reads this
-        // record, not the ParseResult that is about to go out of scope.
-        followRequestsUnreadable: parseResult.followRequestsUnreadable,
-        truncatedRelationshipFile: parseResult.truncatedRelationshipFile,
+        // GH#41 / GH#117: caveats have to survive the parse — /results reads
+        // this record, not the ParseResult that is about to go out of scope.
+        ...buildUploadCaveatsMetadata(parseResult),
       });
 
       // Store all accounts at once (optimized bulk mode)

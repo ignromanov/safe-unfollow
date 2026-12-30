@@ -3,7 +3,7 @@
  * Handles parsing of optional relationship files (pending, restricted, close friends, etc.)
  */
 
-import type { FileExpectation, LabelResolutionMode, ParseWarning } from '@/core/types';
+import type { BadgeKey, FileExpectation, LabelResolutionMode, ParseWarning } from '@/core/types';
 import { FILE_SPECS, PERMANENT_REQUESTS_SPEC, type FileSpec } from './instagram-file-specs';
 import { resolveUsernameLabelWithMode } from './instagram-labels';
 import {
@@ -52,6 +52,12 @@ export interface OptionalFilesParsed {
    * `ParseResult` for what depends on it.
    */
   followRequestsUnreadable: boolean;
+  /**
+   * Non-request optional badges whose file was found and could not be read
+   * (GH#117). Disjoint from `followRequestsUnreadable`, which covers `pending`
+   * and `permanent`.
+   */
+  unreadableOptionalBadges: BadgeKey[];
 }
 
 /**
@@ -236,6 +242,21 @@ export async function parseOptionalFiles(
       (!result.formatValid || result.unresolvedEntries > 0)
   );
 
+  // GH#117. Non-request optional files (restricted, close, unfollowed,
+  // dismissed) do not set `followRequestsUnreadable`, so without this list a
+  // drift or archive-wide label failure silently empties their badges while
+  // severity 'warning' reaches no screen. Derived from `specs` (the same
+  // index alignment the request flag relies on) so a future optional file
+  // cannot inherit the hole.
+  const unreadableOptionalBadges: BadgeKey[] = optionalResults.flatMap((result, index) => {
+    const spec = specs[index];
+    return spec?.badgeKey &&
+      spec.holdsFollowRequests !== true &&
+      (!result.formatValid || result.unresolvedEntries > 0)
+      ? [spec.badgeKey]
+      : [];
+  });
+
   // Build file expectations and drift warnings for optional files.
   //
   // Severity 'warning', not 'error': optional-file drift costs one badge
@@ -301,5 +322,6 @@ export async function parseOptionalFiles(
     warnings,
     labelResolutionMode,
     followRequestsUnreadable,
+    unreadableOptionalBadges,
   };
 }

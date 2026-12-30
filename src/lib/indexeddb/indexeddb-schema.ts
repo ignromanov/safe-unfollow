@@ -134,6 +134,17 @@ export interface FileMetadataRecord {
    */
   followRequestsUnreadable?: boolean;
   /**
+   * Non-request optional badges whose file was found in this upload and could
+   * not be read, so their counts may be empty or too low (GH#117). See
+   * `ParseResult.unreadableOptionalBadges`.
+   *
+   * Stored here for the same reason as `followRequestsUnreadable`: `/results`
+   * outlives the parse, and a returning visitor never re-parses. Optional and
+   * absent when empty (or on records written before this field existed) so old
+   * records stay quiet and no DB version bump is needed.
+   */
+  unreadableOptionalBadges?: BadgeKey[];
+  /**
    * Which required relationship file this upload appears to have been missing
    * part of, because a date range was chosen when the export was requested.
    * See `ParseResult.truncatedRelationshipFile`.
@@ -195,6 +206,29 @@ export function fromFileMetadataRecord(record: FileMetadataRecord): FileMetadata
     lastAccessed: record.lastAccessed,
     version: record.version,
     processingTime: record.processingTime,
+  };
+}
+
+/**
+ * Extracts the persisted caveat fields from a `ParseResult` so both writers
+ * (`parse-worker.ts` and `parse-orchestration.ts`) store the exact same shape.
+ * `unreadableOptionalBadges` is omitted when empty so quiet records carry no
+ * extra key.
+ */
+export function buildUploadCaveatsMetadata(source: {
+  followRequestsUnreadable: boolean;
+  unreadableOptionalBadges?: readonly BadgeKey[];
+  truncatedRelationshipFile: RelationshipSkew;
+}): Pick<
+  FileMetadataRecord,
+  'followRequestsUnreadable' | 'unreadableOptionalBadges' | 'truncatedRelationshipFile'
+> {
+  return {
+    followRequestsUnreadable: source.followRequestsUnreadable,
+    ...(source.unreadableOptionalBadges?.length
+      ? { unreadableOptionalBadges: [...source.unreadableOptionalBadges] }
+      : {}),
+    truncatedRelationshipFile: source.truncatedRelationshipFile,
   };
 }
 

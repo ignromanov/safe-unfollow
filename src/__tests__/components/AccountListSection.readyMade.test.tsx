@@ -39,6 +39,7 @@ vi.mock('@/hooks/useUploadCaveats', () => ({
   useUploadCaveats: () => ({
     isRead: true,
     followRequestsUnreadable: false,
+    unreadableOptionalBadges: [],
     truncatedRelationshipFile: caveats.truncated,
     dateZones: { following: 'utc', followers: 'utc' },
     datesStale: false,

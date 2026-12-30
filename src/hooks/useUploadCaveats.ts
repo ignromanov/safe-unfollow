@@ -1,5 +1,6 @@
+import { BADGE_ORDER } from '@/core/badges';
 import { namesTruncatedFile } from '@/core/types';
-import type { DateZones, RelationshipSkew } from '@/core/types';
+import type { BadgeKey, DateZones, RelationshipSkew } from '@/core/types';
 import { datesStale as isDatesStale } from '@/lib/follow-dates';
 import { indexedDBService } from '@/lib/indexeddb/indexeddb-service';
 import { useEffect, useMemo, useState } from 'react';
@@ -7,12 +8,15 @@ import { useEffect, useMemo, useState } from 'react';
 /**
  * Everything `/results` must warn the reader about for this dataset.
  *
- * Two independent reasons a badge count can be wrong, both recorded at parse
- * time and both read back from the same stored record (alongside the date zones
- * and the stale-dates marker, described on the fields below):
+ * Independent reasons a badge count can be wrong, all recorded at parse time
+ * and read back from the same stored record (alongside the date zones and the
+ * stale-dates marker, described on the fields below):
  *
  * - `followRequestsUnreadable` — a follow-requests file was found and could
  *   not be read, so the follow-request counts are short or empty (GH#41).
+ * - `unreadableOptionalBadges` — another optional relationship file (such as
+ *   close friends or recently unfollowed) was found and could not be read, so
+ *   those counts are short or empty (GH#117).
  * - `truncatedRelationshipFile` — a date range chosen when the export was
  *   requested left one of the two required files short, so four counts are
  *   wrong in two directions (`core/badges/index.ts`).
@@ -21,6 +25,7 @@ import { useEffect, useMemo, useState } from 'react';
  */
 export interface UploadCaveats {
   followRequestsUnreadable: boolean;
+  unreadableOptionalBadges: readonly BadgeKey[];
   truncatedRelationshipFile: RelationshipSkew;
   /** The file's zones once read; null while loading, on any failure, without a record, or for a pre-PR-2 record. */
   dateZones: DateZones | null;
@@ -34,6 +39,28 @@ export interface UploadCaveatsState extends UploadCaveats {
   isRead: boolean;
 }
 
+const VALID_BADGES: ReadonlySet<string> = new Set(BADGE_ORDER);
+const EMPTY_BADGES: readonly BadgeKey[] = [];
+
+/**
+ * Filters a stored badge list against `BADGE_ORDER` and deduplicates it so a
+ * corrupt or legacy IndexedDB value can never reach `t('badges.<key>')` and
+ * render a raw i18n key on screen.
+ */
+function normalizeUnreadableBadges(raw: unknown): readonly BadgeKey[] {
+  if (!Array.isArray(raw) || raw.length === 0) return EMPTY_BADGES;
+  const seen = new Set<BadgeKey>();
+  const valid: BadgeKey[] = [];
+  for (const item of raw) {
+    if (typeof item === 'string' && VALID_BADGES.has(item) && !seen.has(item as BadgeKey)) {
+      const badge = item as BadgeKey;
+      seen.add(badge);
+      valid.push(badge);
+    }
+  }
+  return valid.length > 0 ? valid : EMPTY_BADGES;
+}
+
 /**
  * The quiet answer, and the one every failure falls back to.
  *
@@ -43,6 +70,7 @@ export interface UploadCaveatsState extends UploadCaveats {
  */
 const NO_CAVEATS: UploadCaveats = {
   followRequestsUnreadable: false,
+  unreadableOptionalBadges: EMPTY_BADGES,
   truncatedRelationshipFile: 'not-applicable',
   dateZones: null,
   datesStale: false,
@@ -62,7 +90,7 @@ const NO_CAVEATS: UploadCaveats = {
  * all: it names specific badges as unreliable on a page where every other
  * number is correct.
  *
- * One read for all four fields, deliberately. A second hook would be a second
+ * One read for all fields, deliberately. A second hook would be a second
  * `getFileMetadata` call against the same record on every visit to the page,
  * to answer a question the first call already returned.
  */
@@ -85,6 +113,9 @@ export function useUploadCaveats(fileHash: string | null): UploadCaveatsState {
       .then(record => {
         if (cancelled) return;
         const followRequestsUnreadable = record?.followRequestsUnreadable === true;
+        const unreadableOptionalBadges = normalizeUnreadableBadges(
+          record?.unreadableOptionalBadges
+        );
         // Absent means a record written before the field existed, or before the
         // verdict was widened — either way nothing is known about this parse's
         // skew, which is what `not-applicable` says. `no-skew` would turn a
@@ -109,11 +140,18 @@ export function useUploadCaveats(fileHash: string | null): UploadCaveatsState {
         const datesStale = isDatesStale(record);
         setCaveats(
           !followRequestsUnreadable &&
+            unreadableOptionalBadges.length === 0 &&
             !namesTruncatedFile(truncatedRelationshipFile) &&
             dateZones === null &&
             !datesStale
             ? NO_CAVEATS
-            : { followRequestsUnreadable, truncatedRelationshipFile, dateZones, datesStale }
+            : {
+                followRequestsUnreadable,
+                unreadableOptionalBadges,
+                truncatedRelationshipFile,
+                dateZones,
+                datesStale,
+              }
         );
         setReadFor(fileHash);
       })
