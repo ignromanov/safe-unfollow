@@ -167,6 +167,7 @@ describe('useCleanupQueue', () => {
       unfollowed: 1,
       removed: 0,
       followed: 0,
+      cancelled: 0,
       blocked: 0,
       kept: 1,
       gone: 1,
@@ -479,7 +480,7 @@ describe('useCleanupQueue', () => {
       expect(result.current.pendingReturn).toEqual({
         username: 'acct_41',
         source: 'queue',
-        relation: { following: true, followers: false },
+        relation: { following: true, followers: false, pending: false },
       });
 
       act(() => {
@@ -647,7 +648,12 @@ describe('useCleanupQueue', () => {
     const scan = vi.mocked(findIndicesForUsernames);
 
     act(() => {
-      result.current.notifyProfileOpened('alice', 'list', { following: false, followers: true }, 0);
+      result.current.notifyProfileOpened(
+        'alice',
+        'list',
+        { following: false, followers: true, pending: false },
+        0
+      );
     });
     scan.mockClear();
     await act(async () => {
@@ -695,7 +701,11 @@ describe('useCleanupQueue', () => {
 
     // Armed via list click -> hidden -> visible opens pendingReturn
     act(() => {
-      result.current.notifyProfileOpened('alice', 'list', { following: false, followers: true });
+      result.current.notifyProfileOpened('alice', 'list', {
+        following: false,
+        followers: true,
+        pending: false,
+      });
     });
     expect(result.current.pendingReturn).toBeNull();
 
@@ -710,7 +720,7 @@ describe('useCleanupQueue', () => {
     expect(result.current.pendingReturn).toEqual({
       username: 'alice',
       source: 'list',
-      relation: { following: false, followers: true },
+      relation: { following: false, followers: true, pending: false },
     });
 
     // Answering clears pendingReturn
@@ -735,7 +745,7 @@ describe('useCleanupQueue', () => {
     expect(result.current.pendingReturn).toEqual({
       username: 'bob',
       source: 'queue',
-      relation: { following: true, followers: false },
+      relation: { following: true, followers: false, pending: false },
     });
 
     act(() => {
@@ -784,6 +794,7 @@ describe('useCleanupQueue', () => {
       unfollowed: 1,
       removed: 0,
       followed: 0,
+      cancelled: 0,
       blocked: 0,
       kept: 1,
       gone: 0,
@@ -813,6 +824,7 @@ describe('useCleanupQueue', () => {
       unfollowed: 1,
       removed: 0,
       followed: 0,
+      cancelled: 0,
       blocked: 0,
       kept: 1,
       gone: 1,
@@ -901,7 +913,11 @@ describe('useCleanupQueue', () => {
     expect(localStorage.getItem('su-cleanup-ask-paused')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 
     act(() => {
-      result.current.notifyProfileOpened('carl', 'list', { following: true, followers: false });
+      result.current.notifyProfileOpened('carl', 'list', {
+        following: true,
+        followers: false,
+        pending: false,
+      });
       setVisibilityState('hidden');
       setVisibilityState('visible');
     });
@@ -942,6 +958,7 @@ describe('useCleanupQueue', () => {
       first.result.current.notifyProfileOpened('dana', 'list', {
         following: true,
         followers: true,
+        pending: false,
       });
       setVisibilityState('hidden');
       setVisibilityState('visible');
@@ -953,7 +970,7 @@ describe('useCleanupQueue', () => {
     expect(JSON.parse(sessionStorage.getItem('su-cleanup-return-resume') ?? 'null')).toEqual({
       username: 'dana',
       source: 'list',
-      relation: { following: true, followers: true },
+      relation: { following: true, followers: true, pending: false },
       fileHash: 'resume-hash',
     });
     expect(first.result.current.pendingReturn?.username).toBe('dana');
@@ -974,7 +991,7 @@ describe('useCleanupQueue', () => {
       expect(second.result.current.pendingReturn).toEqual({
         username: 'dana',
         source: 'list',
-        relation: { following: true, followers: true },
+        relation: { following: true, followers: true, pending: false },
       })
     );
 
@@ -984,6 +1001,28 @@ describe('useCleanupQueue', () => {
     });
     expect(sessionStorage.getItem('su-cleanup-return-resume')).toBeNull();
     second.unmount();
+  });
+
+  it('reads a question kept before requests were known as one without a request', async () => {
+    await seedTracked('old-note-hash', [
+      { username: 'dana', badges: { following: OLD_FOLLOW_BASE, notFollowingBack: true } },
+    ]);
+    const relation = { following: true, followers: false };
+    sessionStorage.setItem(
+      'su-cleanup-return-resume',
+      JSON.stringify({ username: 'dana', source: 'queue', relation, fileHash: 'old-note-hash' })
+    );
+    const { result } = renderHook(() =>
+      useCleanupQueue({
+        fileHash: 'old-note-hash',
+        enabled: true,
+        truncatedRelationshipFile: 'no-skew',
+        dateZones: { following: 'utc' },
+      })
+    );
+    await waitFor(() =>
+      expect(result.current.pendingReturn?.relation).toEqual({ ...relation, pending: false })
+    );
   });
 
   it('degrades gracefully to an inert no-op when enabled is false or indexedDB is undefined', async () => {

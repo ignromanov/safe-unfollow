@@ -55,6 +55,7 @@ export const cleanupTelemetry = {
       unfollowed: counts.unfollowed,
       removed: counts.removed,
       followed: counts.followed,
+      cancelled: counts.cancelled,
       blocked: counts.blocked,
       kept: counts.kept,
       gone: counts.gone,

@@ -81,7 +81,7 @@ function PauseLink({ onPause }: { onPause: () => void }) {
  *
  * Answers follow the relationship (unfollow someone you follow, remove a follower, follow
  * someone you don't), then Keep and Later, then the rare ones (Blocked, Account gone). Each mark
- * answer wears its mark's colour. The four Instagram actions spend the daily limit: once a free
+ * answer wears its mark's colour. The Instagram actions spend the daily limit: once a free
  * reader has used it, they are shown locked behind Pro and a press opens Pro instead of saving.
  *
  * An account that already carries a mark gets a different question: "Anything new with @name?",

@@ -42,6 +42,19 @@ describe('quota', () => {
     expect(YOUNG_ACCOUNT_WINDOW_SECONDS).toBe(180 * 86_400);
   });
 
+  it('spends the daily limit on a cancelled request', () => {
+    const marks = new Map(
+      Array.from({ length: 10 }, (_, i) => makeMark(`asked_${i}`, 'cancelled', todayNoon))
+    );
+    const snapshot = computeDailyQuotaSnapshot({
+      marks,
+      isPro: false,
+      isYoungAccount: false,
+      todayKey: formatLocalDayKey(todayNoon),
+    });
+    expect(snapshot.isFreeQuotaReached).toBe(true);
+  });
+
   describe('accountAge young/established', () => {
     it('returns true when earliest follow is < 180 days old and following is not truncated', () => {
       const recentFollow = todayNowSeconds - 90 * 86_400;

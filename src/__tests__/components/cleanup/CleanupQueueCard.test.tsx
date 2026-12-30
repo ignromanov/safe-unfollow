@@ -303,7 +303,7 @@ describe('CleanupQueueCard', () => {
     expect(screen.getByText('30 more unlock with Pro')).toBeInTheDocument();
     expect(
       screen.getByText(
-        '40 is the recommended daily pace, not an Instagram limit. Unfollows, follows, removals and blocks count; Keep and Gone don\u2019t.'
+        '40 is the recommended daily pace, not an Instagram limit. Unfollows, follows, removals, blocks and cancelled requests count; Keep and Gone don\u2019t.'
       )
     ).toBeInTheDocument();
 

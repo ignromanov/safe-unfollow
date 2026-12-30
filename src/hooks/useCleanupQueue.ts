@@ -190,6 +190,7 @@ function freshSessionCounts(): CleanupSessionCounts {
     unfollowed: 0,
     removed: 0,
     followed: 0,
+    cancelled: 0,
     blocked: 0,
     kept: 0,
     gone: 0,
@@ -295,7 +296,9 @@ function readReturnResume(fileHash: string): PendingReturnTarget | null {
     ) {
       return null;
     }
-    return { username: value.username, source: value.source, relation: value.relation };
+    // A question kept before requests were known has no `pending`.
+    const relation = { ...value.relation, pending: value.relation.pending === true };
+    return { username: value.username, source: value.source, relation };
   } catch {
     return null;
   }

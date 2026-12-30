@@ -422,7 +422,7 @@
       "freeLeft": "{{remaining}} free left",
       "unlockWithPro": "{{extra}} more unlock with Pro",
       "paceHint": "Recommended pace: {{pace}} a day",
-      "paceDisclaimer": "{{pace}} is the recommended daily pace, not an Instagram limit. Unfollows, follows, removals and blocks count; Keep and Gone don’t.",
+      "paceDisclaimer": "{{pace}} is the recommended daily pace, not an Instagram limit. Unfollows, follows, removals, blocks and cancelled requests count; Keep and Gone don’t.",
       "youngAccountNotice": "Your account looks new: the earliest follow in this file is under 6 months old, so the recommended pace is {{pace}} a day, with {{freeLimit}} free."
     },
     "queue": {
@@ -439,6 +439,7 @@
       "unfollowed": "Unfollowed",
       "removed": "Removed follower",
       "followed": "Followed",
+      "requestCancelled": "Request cancelled",
       "blocked": "Blocked",
       "keep": "Keep",
       "later": "Later",
@@ -465,7 +466,7 @@
       "noChange": "Nothing changed",
       "removeMark": "Remove mark",
       "quotaFree": "{{used}} of {{pace}} today · {{remaining}} free left",
-      "limitReached": "{{used}} of {{limit}} free actions today. Unfollow, remove, follow and block unlock with Pro; Keep and Later still work.",
+      "limitReached": "{{used}} of {{limit}} free actions today. Unfollow, remove, follow, block and cancel request unlock with Pro; Keep and Later still work.",
       "lockedHint": "unlocks with Pro",
       "pauseToday": "Don’t ask again today"
     },
@@ -484,6 +485,7 @@
       "unfollowedCount": "{{count}} unfollowed",
       "removedCount": "{{count}} removed",
       "followedCount": "{{count}} followed",
+      "cancelledCount": "{{count}} requests cancelled",
       "blockedCount": "{{count}} blocked",
       "keptCount": "{{count}} kept",
       "goneCount": "{{count}} gone"

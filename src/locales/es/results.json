@@ -444,7 +444,7 @@
       "freeLeft": "quedan {{remaining}} gratis",
       "unlockWithPro": "{{extra}} más se desbloquean con Pro",
       "paceHint": "Ritmo recomendado: {{pace}} al día",
-      "paceDisclaimer": "{{pace}} es el ritmo diario recomendado, no un límite de Instagram. Cuentan dejar de seguir, seguir, quitar y bloquear; «Mantener» y «Cuenta eliminada», no.",
+      "paceDisclaimer": "{{pace}} es el ritmo diario recomendado, no un límite de Instagram. Cuentan dejar de seguir, seguir, quitar, bloquear y cancelar solicitudes; «Mantener» y «Cuenta eliminada», no.",
       "youngAccountNotice": "Tu cuenta parece nueva: el seguimiento más antiguo en este archivo tiene menos de 6 meses, así que el ritmo recomendado es de {{pace}} al día, con {{freeLimit}} gratis."
     },
     "queue": {
@@ -461,6 +461,7 @@
       "unfollowed": "Dejé de seguir",
       "removed": "Quité al seguidor",
       "followed": "Seguí",
+      "requestCancelled": "Solicitud cancelada",
       "blocked": "Bloqueé",
       "keep": "Mantener",
       "later": "Luego",
@@ -487,7 +488,7 @@
       "noChange": "Nada cambió",
       "removeMark": "Quitar marca",
       "quotaFree": "{{used}} de {{pace}} hoy · quedan {{remaining}} gratis",
-      "limitReached": "Hoy {{used}} de {{limit}} acciones gratis. Dejar de seguir, quitar, seguir y bloquear se desbloquean con Pro; «Mantener» y «Luego» siguen disponibles.",
+      "limitReached": "Hoy {{used}} de {{limit}} acciones gratis. Dejar de seguir, quitar, seguir, bloquear y cancelar solicitudes se desbloquean con Pro; «Mantener» y «Luego» siguen disponibles.",
       "lockedHint": "se desbloquea con Pro",
       "pauseToday": "No preguntar más hoy"
     },
@@ -506,6 +507,7 @@
       "unfollowedCount": "{{count}} dejadas de seguir",
       "removedCount": "{{count}} quitadas de seguidores",
       "followedCount": "{{count}} seguidas",
+      "cancelledCount": "{{count}} solicitudes canceladas",
       "blockedCount": "{{count}} bloqueadas",
       "keptCount": "{{count}} mantenidas",
       "goneCount": "{{count}} no disponibles"

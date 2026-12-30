@@ -173,6 +173,7 @@ const ALLOWED_EVENT_PROPERTIES: Record<AnalyticsEventName, readonly string[]> = 
     'unfollowed',
     'removed',
     'followed',
+    'cancelled',
     'blocked',
     'kept',
     'gone',

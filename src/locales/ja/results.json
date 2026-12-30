@@ -400,7 +400,7 @@
       "freeLeft": "無料あと{{remaining}}件",
       "unlockWithPro": "Pro であと{{extra}}件利用可能",
       "paceHint": "推奨ペース：1日 {{pace}} 件",
-      "paceDisclaimer": "{{pace}}件は1日の推奨ペースであり、Instagram の公式上限ではありません。フォロー解除・フォロー・削除・ブロックがカウントされ、「残す」「アカウントなし」はカウントされません。",
+      "paceDisclaimer": "{{pace}}件は1日の推奨ペースであり、Instagram の公式上限ではありません。フォロー解除・フォロー・削除・ブロック・リクエストの取り消しがカウントされ、「残す」「アカウントなし」はカウントされません。",
       "youngAccountNotice": "新しいアカウントのようです。このファイルで最も古いフォローが6か月未満のため、推奨ペースは1日{{pace}}件（無料枠{{freeLimit}}件）になります。"
     },
     "queue": {
@@ -417,6 +417,7 @@
       "unfollowed": "解除済み",
       "removed": "フォロワー削除済み",
       "followed": "フォロー済み",
+      "requestCancelled": "リクエスト取消済み",
       "blocked": "ブロック済み",
       "keep": "残す",
       "later": "あとで",
@@ -443,7 +444,7 @@
       "noChange": "変更なし",
       "removeMark": "記録を外す",
       "quotaFree": "今日 {{used}} / {{pace}}件 · 無料あと{{remaining}}件",
-      "limitReached": "本日の無料アクションは {{used}} / {{limit}} 件です。フォロー解除・削除・フォロー・ブロックは Pro で使えます。「残す」「あとで」は引き続き使えます。",
+      "limitReached": "本日の無料アクションは {{used}} / {{limit}} 件です。フォロー解除・削除・フォロー・ブロック・リクエストの取り消しは Pro で使えます。「残す」「あとで」は引き続き使えます。",
       "lockedHint": "Pro で使えます",
       "pauseToday": "今日はもう聞かない"
     },
@@ -462,6 +463,7 @@
       "unfollowedCount": "解除済み {{count}}",
       "removedCount": "フォロワー削除 {{count}}",
       "followedCount": "フォロー済み {{count}}",
+      "cancelledCount": "リクエスト取消 {{count}}",
       "blockedCount": "ブロック済み {{count}}",
       "keptCount": "残した {{count}}",
       "goneCount": "アカウントなし {{count}}"

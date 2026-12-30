@@ -400,7 +400,7 @@
       "freeLeft": "tersisa {{remaining}} gratis",
       "unlockWithPro": "{{extra}} lagi terbuka dengan Pro",
       "paceHint": "Kecepatan yang disarankan: {{pace}} per hari",
-      "paceDisclaimer": "{{pace}} adalah kecepatan harian yang disarankan, bukan batas dari Instagram. Berhenti mengikuti, mengikuti, menghapus, dan memblokir dihitung; Pertahankan dan Akun hilang tidak.",
+      "paceDisclaimer": "{{pace}} adalah kecepatan harian yang disarankan, bukan batas dari Instagram. Berhenti mengikuti, mengikuti, menghapus, memblokir, dan membatalkan permintaan dihitung; Pertahankan dan Akun hilang tidak.",
       "youngAccountNotice": "Akun Anda terlihat baru: tanggal mengikuti paling awal di file ini kurang dari 6 bulan, jadi kecepatan yang disarankan adalah {{pace}} per hari, dengan {{freeLimit}} gratis."
     },
     "queue": {
@@ -417,6 +417,7 @@
       "unfollowed": "Berhenti mengikuti",
       "removed": "Pengikut dihapus",
       "followed": "Diikuti",
+      "requestCancelled": "Permintaan dibatalkan",
       "blocked": "Diblokir",
       "keep": "Pertahankan",
       "later": "Nanti",
@@ -443,7 +444,7 @@
       "noChange": "Tidak ada perubahan",
       "removeMark": "Hapus tanda",
       "quotaFree": "{{used}} dari {{pace}} hari ini · tersisa {{remaining}} gratis",
-      "limitReached": "Hari ini {{used}} dari {{limit}} aksi gratis. Berhenti mengikuti, hapus, ikuti, dan blokir terbuka dengan Pro; Pertahankan dan Nanti tetap bisa dipakai.",
+      "limitReached": "Hari ini {{used}} dari {{limit}} aksi gratis. Berhenti mengikuti, hapus, ikuti, blokir, dan batalkan permintaan terbuka dengan Pro; Pertahankan dan Nanti tetap bisa dipakai.",
       "lockedHint": "terbuka dengan Pro",
       "pauseToday": "Jangan tanya lagi hari ini"
     },
@@ -462,6 +463,7 @@
       "unfollowedCount": "{{count}} berhenti mengikuti",
       "removedCount": "{{count}} pengikut dihapus",
       "followedCount": "{{count}} diikuti",
+      "cancelledCount": "{{count}} permintaan dibatalkan",
       "blockedCount": "{{count}} diblokir",
       "keptCount": "{{count}} dipertahankan",
       "goneCount": "{{count}} hilang"

@@ -131,7 +131,7 @@
       "nowWithPro": "jetzt · mit Pro",
       "includedDetail": {
         "export": "Bericht, CSV oder JSON",
-        "cleanup": "Gespeicherte Markierungen, älteste zuerst",
+        "cleanup": "Gespeicherte Markierungen, auch in fertigen Listen",
         "adFree": "Nicht geladen, solange Pro aktiv ist",
         "sort": "Neueste oder älteste zuerst"
       },
