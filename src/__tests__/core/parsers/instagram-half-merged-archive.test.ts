@@ -1,3 +1,4 @@
+import { buildUploadCaveatsMetadata } from '@/lib/indexeddb/indexeddb-schema';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseInstagramZipFile } from '@/core/parsers/instagram';
 import { analyzeZipStructure } from '@/core/parsers/instagram-zip-analysis';
@@ -131,6 +132,12 @@ describe('parseFollowersFromZip reads one shard per name, whatever base it came 
     // `following` is read from — so both required files come from one export.
     expect([...result.data.followers]).toEqual(['alice']);
     expect(result.discovery.duplicateRelationshipShards).toBe(true);
+    // The stored record looks the followers file up by the name the parser gives
+    // it, so this runs on a real parse: a renamed entry would store no count.
+    expect(buildUploadCaveatsMetadata(result)).toMatchObject({
+      followersUnreadableCount: 0,
+      duplicateRelationshipShards: true,
+    });
   });
 
   it('prefers the JSON twin when the duplicate shards differ in format', async () => {

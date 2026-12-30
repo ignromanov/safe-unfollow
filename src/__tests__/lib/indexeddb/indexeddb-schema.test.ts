@@ -4,6 +4,7 @@ import {
   STORE_CONFIGS,
   toFileMetadataRecord,
   fromFileMetadataRecord,
+  buildUploadCaveatsMetadata,
   TIME_BASED_BADGES,
   BOOLEAN_BADGES,
   ALL_BADGES,
@@ -293,6 +294,62 @@ describe('IndexedDB Schema', () => {
       expect(CACHE_CONFIG.FILE_CACHE_DAYS).toBeGreaterThan(0);
       expect(CACHE_CONFIG.INDEX_CACHE_DAYS).toBeGreaterThan(0);
       expect(CACHE_CONFIG.INDEX_CACHE_DAYS).toBeLessThanOrEqual(CACHE_CONFIG.FILE_CACHE_DAYS);
+    });
+  });
+
+  describe('buildUploadCaveatsMetadata', () => {
+    const caveats = {
+      followRequestsUnreadable: false,
+      truncatedRelationshipFile: 'no-skew' as const,
+    };
+    const followersFile = {
+      name: 'followers_*.json',
+      description: '',
+      required: true,
+      found: true,
+    };
+    const discovery = { format: 'json' as const, isInstagramExport: true };
+
+    it('should store what the comparison must know about the followers file', () => {
+      const saved = buildUploadCaveatsMetadata({
+        ...caveats,
+        discovery: {
+          ...discovery,
+          duplicateRelationshipShards: true,
+          files: [
+            { ...followersFile, name: 'following.json', unreadableItemCount: 7 },
+            { ...followersFile, unreadableItemCount: 3 },
+          ],
+        },
+      });
+      expect(saved).toMatchObject({
+        followersUnreadableCount: 3,
+        duplicateRelationshipShards: true,
+      });
+    });
+
+    it('should store a clean answer, which is not the same as no answer', () => {
+      const saved = buildUploadCaveatsMetadata({
+        ...caveats,
+        discovery: {
+          ...discovery,
+          duplicateRelationshipShards: false,
+          files: [{ ...followersFile, unreadableItemCount: 0 }],
+        },
+      });
+      expect(saved).toMatchObject({
+        followersUnreadableCount: 0,
+        duplicateRelationshipShards: false,
+      });
+    });
+
+    it('should leave both absent when the parser did not report them', () => {
+      const saved = buildUploadCaveatsMetadata({
+        ...caveats,
+        discovery: { ...discovery, files: [] },
+      });
+      expect(saved).not.toHaveProperty('followersUnreadableCount');
+      expect(saved).not.toHaveProperty('duplicateRelationshipShards');
     });
   });
 });

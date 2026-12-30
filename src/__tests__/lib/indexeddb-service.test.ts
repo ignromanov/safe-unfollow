@@ -251,6 +251,33 @@ describe('IndexedDBService (Integration Tests)', () => {
       ).toBe('followers');
     });
 
+    it('should round-trip what the followers file lost, including through a cache hit', async () => {
+      const lossHash = 'followers-file-loss-hash';
+      usedFileHashes.add(lossHash);
+      // `false` and not `true`: a stored "no" must not come back as "unknown".
+      const facts = { followersUnreadableCount: 3, duplicateRelationshipShards: false };
+
+      await indexedDBService.saveFileMetadata({
+        fileHash: lossHash,
+        fileName: mockFileName,
+        fileSize: mockFileSize,
+        uploadDate: new Date('2024-01-01'),
+        accountCount: 100,
+        lastAccessed: Date.now(),
+        version: 2,
+        accountsComplete: true,
+        ...facts,
+      });
+      const stored = await indexedDBService.getFileMetadata(lossHash);
+      expect(stored).toMatchObject(facts);
+
+      await indexedDBService.saveFileMetadata({
+        ...(stored as NonNullable<typeof stored>),
+        lastAccessed: Date.now(),
+      });
+      expect(await indexedDBService.getFileMetadata(lossHash)).toMatchObject(facts);
+    });
+
     it('should leave truncatedRelationshipFile absent when neither file was short', async () => {
       const cleanHash = 'no-truncation-hash';
       usedFileHashes.add(cleanHash);
