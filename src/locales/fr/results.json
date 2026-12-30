@@ -526,8 +526,16 @@
     },
     "page": {
       "intro": "Un compte à la fois, les abonnements les plus anciens d’abord. Ouvrez le profil dans Instagram, agissez-y, puis dites-nous ici ce que vous avez fait.",
+      "introBy": {
+        "followNewest": "Un compte à la fois, les abonnements les plus récents d’abord. Ouvrez le profil dans Instagram, agissez-y, puis dites-nous ici ce que vous avez fait.",
+        "followerOldest": "Un compte à la fois, les abonnés les plus anciens d’abord. Ouvrez le profil dans Instagram, agissez-y, puis dites-nous ici ce que vous avez fait.",
+        "followerNewest": "Un compte à la fois, les abonnés les plus récents d’abord. Ouvrez le profil dans Instagram, agissez-y, puis dites-nous ici ce que vous avez fait.",
+        "requestOldest": "Un compte à la fois, les demandes les plus anciennes d’abord. Ouvrez le profil dans Instagram, agissez-y, puis dites-nous ici ce que vous avez fait.",
+        "plain": "Un compte à la fois. Ouvrez le profil dans Instagram, agissez-y, puis dites-nous ici ce que vous avez fait."
+      },
       "back": "Retour aux résultats",
-      "empty": "Tous les comptes que vous suivez vous suivent en retour : personne à passer en revue."
+      "empty": "Tous les comptes que vous suivez vous suivent en retour : personne à passer en revue.",
+      "emptyList": "Il n’y a personne dans cette liste pour le moment."
     },
     "start": {
       "open": "Commencer le nettoyage",

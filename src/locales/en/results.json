@@ -504,8 +504,16 @@
     },
     "page": {
       "intro": "One account at a time, oldest follow first. Open the profile in Instagram, do it there, then tell us here what you did.",
+      "introBy": {
+        "followNewest": "One account at a time, newest follow first. Open the profile in Instagram, do it there, then tell us here what you did.",
+        "followerOldest": "One account at a time, longest-standing follower first. Open the profile in Instagram, do it there, then tell us here what you did.",
+        "followerNewest": "One account at a time, newest follower first. Open the profile in Instagram, do it there, then tell us here what you did.",
+        "requestOldest": "One account at a time, oldest request first. Open the profile in Instagram, do it there, then tell us here what you did.",
+        "plain": "One account at a time. Open the profile in Instagram, do it there, then tell us here what you did."
+      },
       "back": "Back to results",
-      "empty": "Everyone you follow follows you back: there is no one to review."
+      "empty": "Everyone you follow follows you back: there is no one to review.",
+      "emptyList": "There is no one in this list right now."
     },
     "start": {
       "open": "Start cleanup",

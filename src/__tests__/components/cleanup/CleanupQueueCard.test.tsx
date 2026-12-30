@@ -19,14 +19,32 @@ import {
   type CleanupQueueCardProps,
 } from '@/components/cleanup/CleanupQueueCard';
 import { DailyQuotaBar } from '@/components/cleanup/DailyQuotaBar';
+import { QUEUE_RELATION } from '@/lib/cleanup/actions';
+import { queueListOf } from '@/lib/cleanup/queue-lists';
+import { READY_MADE_LISTS } from '@/lib/results/ready-made';
 import type { CleanupCountsByState } from '@/hooks/useCleanupQueue';
 import type { DailyQuotaSnapshot } from '@/lib/cleanup/quota';
 
 function counts(partial: Partial<CleanupCountsByState> = {}): CleanupCountsByState {
-  const base = { unfollowed: 0, removed: 0, followed: 0, blocked: 0, kept: 0, gone: 0, ...partial };
+  const base = {
+    unfollowed: 0,
+    removed: 0,
+    followed: 0,
+    cancelled: 0,
+    blocked: 0,
+    kept: 0,
+    gone: 0,
+    ...partial,
+  };
   const total =
     partial.total ??
-    base.unfollowed + base.removed + base.followed + base.blocked + base.kept + base.gone;
+    base.unfollowed +
+      base.removed +
+      base.followed +
+      base.cancelled +
+      base.blocked +
+      base.kept +
+      base.gone;
   return { ...base, total };
 }
 
@@ -57,7 +75,11 @@ function makeCardProps(overrides: Partial<CleanupQueueCardProps> = {}): CleanupQ
       index: 12,
       username: 'build.jason23',
       dateSeconds: 1_615_000_000,
+      dateBadge: 'following',
+      relation: QUEUE_RELATION,
     },
+    list: null,
+    truncated: 'no-skew',
     dateZones: { following: 'utc' },
     quota: makeQuota(),
     isExpanded: true,
@@ -129,7 +151,7 @@ describe('CleanupQueueCard', () => {
     expect(profileLink.className).toMatch(TOUCH_HEIGHT);
 
     await user.click(profileLink);
-    expect(props.onOpenProfile).toHaveBeenCalledWith('build.jason23');
+    expect(props.onOpenProfile).toHaveBeenCalledWith(props.currentCandidate);
 
     const handle = screen.getByText('@build.jason23');
     expect(handle).toHaveAttribute('translate', 'no');
@@ -158,6 +180,58 @@ describe('CleanupQueueCard', () => {
     expect(
       screen.getByText('SafeUnfollow.app never unfollows for you. Your marks stay in this browser.')
     ).toBeInTheDocument();
+  });
+
+  it.each(READY_MADE_LISTS.map(({ id }) => id))("puts the list's own answer first in %s", list => {
+    const { container } = render(<CleanupQueueCard {...makeCardProps({ list })} />);
+    expect(
+      Array.from(container.querySelectorAll<HTMLElement>('[data-answer]'), el => el.dataset.answer)
+    ).toEqual([queueListOf(list).answer, 'kept', 'later', 'blocked', 'gone']);
+    expect(screen.getByText(resultsEN.cleanup.disclosure)).toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      'pendingOver1y',
+      'pending',
+      { following: false, followers: false, pending: true },
+      /^Request sent /,
+    ],
+    [
+      'followerOver3y',
+      'followers',
+      { following: false, followers: true, pending: false },
+      /^Follows you since /,
+    ],
+  ] as const)(
+    'shows the date and the relation %s is built on',
+    (list, dateBadge, relation, date) => {
+      render(
+        <CleanupQueueCard
+          {...makeCardProps({
+            list,
+            dateZones: { [dateBadge]: 'utc' },
+            currentCandidate: {
+              index: 1,
+              username: 'someone',
+              dateSeconds: 1_615_000_000,
+              dateBadge,
+              relation,
+            },
+          })}
+        />
+      );
+      expect(screen.getByText(date)).toBeInTheDocument();
+      expect(screen.queryByText('Not following back')).toBeNull();
+    }
+  );
+
+  it('does not say a followed account is one-sided when the followers file is short', () => {
+    render(
+      <CleanupQueueCard {...makeCardProps({ list: 'followedOver5y', truncated: 'followers' })} />
+    );
+    expect(screen.queryByText('Not following back')).toBeNull();
+    expect(screen.getByText('Following')).toBeInTheDocument();
   });
 
   it('moves focus off the answer buttons after a mark, so a double tap cannot mark the next account', async () => {

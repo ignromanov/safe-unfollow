@@ -504,8 +504,16 @@
     },
     "page": {
       "intro": "Her seferinde bir hesap, en eski takiplerden başlayarak. Profili Instagram’da aç, işlemi orada yap, sonra burada ne yaptığını söyle.",
+      "introBy": {
+        "followNewest": "Her seferinde bir hesap, en yeni takiplerden başlayarak. Profili Instagram’da aç, işlemi orada yap, sonra burada ne yaptığını söyle.",
+        "followerOldest": "Her seferinde bir hesap, en eski takipçilerden başlayarak. Profili Instagram’da aç, işlemi orada yap, sonra burada ne yaptığını söyle.",
+        "followerNewest": "Her seferinde bir hesap, en yeni takipçilerden başlayarak. Profili Instagram’da aç, işlemi orada yap, sonra burada ne yaptığını söyle.",
+        "requestOldest": "Her seferinde bir hesap, en eski isteklerden başlayarak. Profili Instagram’da aç, işlemi orada yap, sonra burada ne yaptığını söyle.",
+        "plain": "Her seferinde bir hesap. Profili Instagram’da aç, işlemi orada yap, sonra burada ne yaptığını söyle."
+      },
       "back": "Sonuçlara dön",
-      "empty": "Takip ettiğin herkes seni geri takip ediyor: incelenecek kimse yok."
+      "empty": "Takip ettiğin herkes seni geri takip ediyor: incelenecek kimse yok.",
+      "emptyList": "Şu anda bu listede kimse yok."
     },
     "start": {
       "open": "Temizliğe başla",

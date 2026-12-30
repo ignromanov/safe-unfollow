@@ -94,7 +94,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             <li>Timestamps from Instagram's export</li>
             <li>
               Cleanup marks you set on accounts (unfollowed, removed follower, followed, blocked,
-              keep, or gone), saved in a local IndexedDB store in your browser
+              request cancelled, keep, or gone), saved in a local IndexedDB store in your browser
             </li>
           </ul>
           <p className="text-muted-foreground mt-4">
@@ -214,6 +214,12 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               account a &ldquo;What did you do with&rdquo; question was about while you open Pro, so
               the question is still there when you come back from the payment page. Kept only for
               that browser tab, removed once you answer or close it, and never sent anywhere.
+            </li>
+            <li>
+              Open cleanup list (<code>su-cleanup-list</code>, session storage) — which ready-made
+              list you are going through, so the queue can continue with it when you come back. It
+              holds no accounts and no dates. Kept only for that browser tab, and removed by
+              &quot;Clear Data&quot;.
             </li>
             <li>
               Your file request (<code>su-export-requested-at</code>) — the time you told us you had

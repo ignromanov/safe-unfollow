@@ -504,8 +504,16 @@
     },
     "page": {
       "intro": "Ein Konto nach dem anderen, die ältesten Follows zuerst. Öffne das Profil in Instagram, erledige es dort und sag hier, was du getan hast.",
+      "introBy": {
+        "followNewest": "Ein Konto nach dem anderen, die neuesten Follows zuerst. Öffne das Profil in Instagram, erledige es dort und sag hier, was du getan hast.",
+        "followerOldest": "Ein Konto nach dem anderen, die ältesten Follower zuerst. Öffne das Profil in Instagram, erledige es dort und sag hier, was du getan hast.",
+        "followerNewest": "Ein Konto nach dem anderen, die neuesten Follower zuerst. Öffne das Profil in Instagram, erledige es dort und sag hier, was du getan hast.",
+        "requestOldest": "Ein Konto nach dem anderen, die ältesten Anfragen zuerst. Öffne das Profil in Instagram, erledige es dort und sag hier, was du getan hast.",
+        "plain": "Ein Konto nach dem anderen. Öffne das Profil in Instagram, erledige es dort und sag hier, was du getan hast."
+      },
       "back": "Zurück zu den Ergebnissen",
-      "empty": "Alle, denen du folgst, folgen dir zurück: Es gibt niemanden zu prüfen."
+      "empty": "Alle, denen du folgst, folgen dir zurück: Es gibt niemanden zu prüfen.",
+      "emptyList": "In dieser Liste ist gerade niemand."
     },
     "start": {
       "open": "Aufräumen starten",

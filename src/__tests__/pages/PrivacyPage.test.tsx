@@ -109,7 +109,7 @@ describe('PrivacyPage', () => {
       );
 
       expect(text).toMatch(
-        /Cleanup marks you set on accounts \(unfollowed, removed follower, followed, blocked, keep, or gone\), saved in a local IndexedDB store in your browser/i
+        /Cleanup marks you set on accounts \(unfollowed, removed follower, followed, blocked, request cancelled, keep, or gone\), saved in a local IndexedDB store in your browser/i
       );
       expect(text).toMatch(
         /When you use the cleanup queue, or come back within seven days of marking accounts: how many accounts you mark in a visit by mark type, how many of them from the queue and how many from the list, how many you set aside for later, whether you reached the daily limit, a range for the last seven days \(such as “20–49”\), whether you marked any the day before, how often the queue's questions are shown and answered, whether your browser could read your saved marks, whether the site is open inside another app, and whether you showed marked accounts from the list header or the filters\. Your browser works out the range from marks that stay on your device\. Never which accounts you marked\./i
@@ -122,6 +122,9 @@ describe('PrivacyPage', () => {
       );
       expect(text).toContain('su-cleanup-ask-paused');
       expect(text).toContain('su-cleanup-return-resume');
+      expect(text).toContain(
+        'Open cleanup list (su-cleanup-list, session storage) — which ready-made list you are going through, so the queue can continue with it when you come back. It holds no accounts and no dates. Kept only for that browser tab, and removed by "Clear Data".'
+      );
       expect(text).toContain(
         'The other account lists in the export: close friends, restricted accounts, follow requests you sent, accounts you recently unfollowed, and suggestions you dismissed'
       );

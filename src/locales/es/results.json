@@ -526,8 +526,16 @@
     },
     "page": {
       "intro": "Una cuenta a la vez, empezando por los seguimientos más antiguos. Abre el perfil en Instagram, hazlo allí y cuéntanos aquí qué hiciste.",
+      "introBy": {
+        "followNewest": "Una cuenta a la vez, empezando por los seguimientos más recientes. Abre el perfil en Instagram, hazlo allí y cuéntanos aquí qué hiciste.",
+        "followerOldest": "Una cuenta a la vez, empezando por los seguidores más antiguos. Abre el perfil en Instagram, hazlo allí y cuéntanos aquí qué hiciste.",
+        "followerNewest": "Una cuenta a la vez, empezando por los seguidores más recientes. Abre el perfil en Instagram, hazlo allí y cuéntanos aquí qué hiciste.",
+        "requestOldest": "Una cuenta a la vez, empezando por las solicitudes más antiguas. Abre el perfil en Instagram, hazlo allí y cuéntanos aquí qué hiciste.",
+        "plain": "Una cuenta a la vez. Abre el perfil en Instagram, hazlo allí y cuéntanos aquí qué hiciste."
+      },
       "back": "Volver a los resultados",
-      "empty": "Todas las cuentas que sigues te siguen: no hay nada que revisar."
+      "empty": "Todas las cuentas que sigues te siguen: no hay nada que revisar.",
+      "emptyList": "Ahora mismo no hay nadie en esta lista."
     },
     "start": {
       "open": "Empezar la limpieza",

@@ -526,8 +526,16 @@
     },
     "page": {
       "intro": "Uma conta por vez, dos follows mais antigos primeiro. Abra o perfil no Instagram, faça lá e conte aqui o que você fez.",
+      "introBy": {
+        "followNewest": "Uma conta por vez, dos follows mais recentes primeiro. Abra o perfil no Instagram, faça lá e conte aqui o que você fez.",
+        "followerOldest": "Uma conta por vez, dos seguidores mais antigos primeiro. Abra o perfil no Instagram, faça lá e conte aqui o que você fez.",
+        "followerNewest": "Uma conta por vez, dos seguidores mais recentes primeiro. Abra o perfil no Instagram, faça lá e conte aqui o que você fez.",
+        "requestOldest": "Uma conta por vez, das solicitações mais antigas primeiro. Abra o perfil no Instagram, faça lá e conte aqui o que você fez.",
+        "plain": "Uma conta por vez. Abra o perfil no Instagram, faça lá e conte aqui o que você fez."
+      },
       "back": "Voltar aos resultados",
-      "empty": "Todas as contas que você segue te seguem de volta: não há ninguém para revisar."
+      "empty": "Todas as contas que você segue te seguem de volta: não há ninguém para revisar.",
+      "emptyList": "No momento não há ninguém nesta lista."
     },
     "start": {
       "open": "Começar a limpeza",

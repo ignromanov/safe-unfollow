@@ -482,8 +482,16 @@
     },
     "page": {
       "intro": "Satu akun setiap kali, mulai dari yang paling lama diikuti. Buka profilnya di Instagram, lakukan di sana, lalu beri tahu kami di sini apa yang Anda lakukan.",
+      "introBy": {
+        "followNewest": "Satu akun setiap kali, mulai dari yang terakhir diikuti. Buka profilnya di Instagram, lakukan di sana, lalu beri tahu kami di sini apa yang Anda lakukan.",
+        "followerOldest": "Satu akun setiap kali, mulai dari pengikut terlama. Buka profilnya di Instagram, lakukan di sana, lalu beri tahu kami di sini apa yang Anda lakukan.",
+        "followerNewest": "Satu akun setiap kali, mulai dari pengikut terbaru. Buka profilnya di Instagram, lakukan di sana, lalu beri tahu kami di sini apa yang Anda lakukan.",
+        "requestOldest": "Satu akun setiap kali, mulai dari permintaan terlama. Buka profilnya di Instagram, lakukan di sana, lalu beri tahu kami di sini apa yang Anda lakukan.",
+        "plain": "Satu akun setiap kali. Buka profilnya di Instagram, lakukan di sana, lalu beri tahu kami di sini apa yang Anda lakukan."
+      },
       "back": "Kembali ke hasil",
-      "empty": "Semua akun yang Anda ikuti mengikuti balik: tidak ada yang perlu diperiksa."
+      "empty": "Semua akun yang Anda ikuti mengikuti balik: tidak ada yang perlu diperiksa.",
+      "emptyList": "Saat ini tidak ada akun di daftar ini."
     },
     "start": {
       "open": "Mulai pembersihan",
