@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Cleanup from any ready-made list.** Each ready-made list on `/results` now opens a cleanup
+  queue of exactly its own people, in an order that fits the list, with the answer that fits it
+  first: "Unfollowed", "Removed follower", "Followed" or the new "Request cancelled". The marks
+  and the daily limit are shared by all lists, and "Back to results" opens the same list again.
+
 ### Fixed
 
 - **A page could stay a grey skeleton for a returning visitor.** With the app already cached,
