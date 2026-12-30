@@ -1,7 +1,7 @@
 import type { BadgeKey, RelationshipSkew } from '@/core/types';
 import type { RowDateBadge } from '@/lib/follow-dates';
 import type { ReadyMadeId } from '@/lib/results/ready-made';
-import type { CleanupRelation, InstagramAnswer } from './actions';
+import { instagramActionsFor, type CleanupRelation, type InstagramAnswer } from './actions';
 
 export type IntroKey =
   'followNewest' | 'followerOldest' | 'followerNewest' | 'requestOldest' | 'plain';
@@ -80,6 +80,16 @@ const QUEUE_LISTS: Record<ReadyMadeId, QueueList> = {
 /** `null`: the whole "Not following back". */
 export function queueListOf(id: ReadyMadeId | null): QueueList {
   return id === null ? WHOLE_LIST : QUEUE_LISTS[id];
+}
+
+/**
+ * The first answer for this person: the list's own when it is possible with them. An export can list
+ * a request to somebody you already follow, and a new follower can have your request waiting.
+ */
+export function queueAnswerOf(id: ReadyMadeId | null, relation: CleanupRelation): InstagramAnswer {
+  const { answer } = queueListOf(id);
+  const possible = instagramActionsFor(relation);
+  return possible.includes(answer) ? answer : (possible[0] ?? answer);
 }
 
 /** What the card says about the person, from their own relation: some lists also hold mutuals. */

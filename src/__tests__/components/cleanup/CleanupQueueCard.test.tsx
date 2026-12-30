@@ -19,7 +19,7 @@ import {
   type CleanupQueueCardProps,
 } from '@/components/cleanup/CleanupQueueCard';
 import { DailyQuotaBar } from '@/components/cleanup/DailyQuotaBar';
-import { QUEUE_RELATION } from '@/lib/cleanup/actions';
+import { QUEUE_RELATION, type CleanupRelation, type InstagramAnswer } from '@/lib/cleanup/actions';
 import { queueListOf } from '@/lib/cleanup/queue-lists';
 import { READY_MADE_LISTS } from '@/lib/results/ready-made';
 import type { CleanupCountsByState } from '@/hooks/useCleanupQueue';
@@ -183,8 +183,37 @@ describe('CleanupQueueCard', () => {
     ).toBeInTheDocument();
   });
 
+  const candidateWith = (relation: CleanupRelation) => ({
+    ...makeCardProps().currentCandidate!,
+    relation,
+  });
+
+  /** A person each first answer is possible for. */
+  const RELATION_FOR = {
+    unfollowed: { following: true, followers: false, pending: false },
+    removed: { following: false, followers: true, pending: false },
+    followed: { following: false, followers: true, pending: false },
+    cancelled: { following: false, followers: false, pending: true },
+  } satisfies Record<InstagramAnswer, CleanupRelation>;
+
+  it.each([
+    ['pendingOver1y', { following: true, followers: false, pending: true }, 'unfollowed'],
+    ['followerLast30d', { following: false, followers: true, pending: true }, 'cancelled'],
+  ] as const)(
+    'offers what can be done with the person when the answer of %s cannot',
+    (list, relation, answer) => {
+      const { container } = render(
+        <CleanupQueueCard {...makeCardProps({ list, currentCandidate: candidateWith(relation) })} />
+      );
+      expect(container.querySelector<HTMLElement>('[data-answer]')?.dataset.answer).toBe(answer);
+    }
+  );
+
   it.each(READY_MADE_LISTS.map(({ id }) => id))("puts the list's own answer first in %s", list => {
-    const { container } = render(<CleanupQueueCard {...makeCardProps({ list })} />);
+    const currentCandidate = candidateWith(RELATION_FOR[queueListOf(list).answer]);
+    const { container } = render(
+      <CleanupQueueCard {...makeCardProps({ list, currentCandidate })} />
+    );
     expect(
       Array.from(container.querySelectorAll<HTMLElement>('[data-answer]'), el => el.dataset.answer)
     ).toEqual([queueListOf(list).answer, 'kept', 'later', 'blocked', 'gone']);
@@ -292,7 +321,7 @@ describe('CleanupQueueCard', () => {
     render(
       <CleanupQueueCard
         {...makeCardProps({
-          currentCandidate: { index: 1, username: 'mattcoffee_co', dateSeconds: null },
+          currentCandidate: { ...makeCardProps().currentCandidate!, dateSeconds: null },
           dateZones: null,
         })}
       />

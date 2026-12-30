@@ -14,7 +14,7 @@ import type {
   QueueCandidateItem,
 } from '@/hooks/useCleanupQueue';
 import type { CleanupMarkState } from '@/lib/cleanup/marks-db';
-import { queueBadgeOf, queueListOf } from '@/lib/cleanup/queue-lists';
+import { queueAnswerOf, queueBadgeOf } from '@/lib/cleanup/queue-lists';
 import type { DailyQuotaSnapshot } from '@/lib/cleanup/quota';
 import { createFollowDateFormatter, type DateLineKey, type RowDateBadge } from '@/lib/follow-dates';
 import type { ReadyMadeId } from '@/lib/results/ready-made';
@@ -77,7 +77,7 @@ export interface CleanupQueueCardProps {
   hideHeading?: boolean;
 }
 
-/** After the list's own answer (`queueListOf`), the same two everywhere. */
+/** After the first answer (`queueAnswerOf`), the same two everywhere. */
 const OTHER_MAIN_ACTIONS = ['kept', 'later'] as const;
 const QUIET_ACTIONS = ['blocked', 'gone'] as const;
 
@@ -174,7 +174,7 @@ function ActiveQueueCard(props: CleanupQueueCardProps & { currentCandidate: Queu
   const headingId = useId();
   const identityRef = useRef<HTMLDivElement>(null);
   const { currentCandidate: candidate, notices, quota } = props;
-  const mainActions = [queueListOf(props.list).answer, ...OTHER_MAIN_ACTIONS];
+  const mainActions = [queueAnswerOf(props.list, candidate.relation), ...OTHER_MAIN_ACTIONS];
   const position = Math.min(props.queueTotal, props.queueProcessedCount + 1);
   const profileUrl = `https://instagram.com/${encodeURIComponent(candidate.username)}`;
 
