@@ -12,6 +12,8 @@ import {
 } from '@/lib/cleanup/marks-db';
 import { QUEUE_RELATION, type CleanupRelation } from '@/lib/cleanup/actions';
 import { whenNoDialogOpen } from '@/lib/cleanup/dialog-wait';
+import { loadQueueCandidates, type QueueCandidates } from '@/lib/cleanup/queue-candidates';
+import { queueListOf } from '@/lib/cleanup/queue-lists';
 import { isEmbeddedInAppBrowser, isIOSDevice } from '@/lib/cleanup/platform-notices';
 import {
   bucketMarks7d,
@@ -37,12 +39,14 @@ import {
   writeStorageItem,
 } from '@/lib/cleanup/storage-keys';
 import {
-  buildOrderedQueueCandidates,
   findEarliestTimestamp,
   findIndicesForUsernames,
+  type OrderedCandidate,
 } from '@/lib/cleanup/username-index';
 import type { StringColumnReader } from '@/lib/indexeddb/bitset';
+import type { RowDateBadge } from '@/lib/follow-dates';
 import { indexedDBService } from '@/lib/indexeddb/indexeddb-service';
+import type { ReadyMadeId } from '@/lib/results/ready-made';
 import { cleanupTelemetry, type CleanupSessionCounts } from '@/lib/stats/cleanup-events';
 import { currentFilterSessionId } from '@/lib/stats/filter-session';
 
@@ -56,6 +60,9 @@ export interface QueueCandidateItem {
   index: number;
   username: string;
   dateSeconds: number | null;
+  /** Whose date `dateSeconds` is. */
+  dateBadge: RowDateBadge;
+  relation: CleanupRelation;
 }
 
 export interface PendingReturnTarget {
@@ -70,6 +77,8 @@ export interface UseCleanupQueueOptions {
   enabled: boolean;
   truncatedRelationshipFile: RelationshipSkew;
   dateZones: DateZones | null;
+  /** The ready-made list to go through; `null` (the default) is the whole "Not following back". */
+  list?: ReadyMadeId | null;
 }
 
 export type CleanupCountsByState = Record<CleanupMarkState, number> & { total: number };
@@ -83,11 +92,16 @@ export interface CleanupPlatformNotices {
 
 export interface UseCleanupQueueResult {
   isReady: boolean;
-  /** The export could not be read for the queue: `isReady` will not come for this file. */
+  /** The people of the current `list` are read. Changing the list resets this, not `isReady`. */
+  queueReady: boolean;
+  /** The export could not be read for the queue of the current list. */
   loadFailed: boolean;
   marks: ReadonlyMap<string, CleanupMarkRecord>;
   markedIndices: ReadonlySet<number>;
+  /** Every mark on an account of this export. */
   countsByState: CleanupCountsByState;
+  /** Only the marks on people of the current list. */
+  queueCountsByState: CleanupCountsByState;
   /** True when no marked state is shown in the list (the default). */
   hideProcessed: boolean;
   /** Show (false) or hide (true) every marked state at once. */
@@ -150,11 +164,6 @@ export interface UseCleanupQueueResult {
   notices: CleanupPlatformNotices;
 }
 
-interface OrderedCandidate {
-  index: number;
-  dateSeconds: number | null;
-}
-
 interface ArmedReturnState {
   username: string;
   source: CleanupTriggerSource;
@@ -167,7 +176,7 @@ interface ArmedReturnState {
 interface LoadedCleanupState {
   marks: Map<string, CleanupMarkRecord>;
   knownIndices: Map<string, number>;
-  orderedCandidates: OrderedCandidate[];
+  queue: QueueCandidates;
   reader: StringColumnReader | null;
   earliestFollowSeconds: number | null;
   marksUnavailable: boolean;
@@ -183,7 +192,8 @@ export const RETURN_ARM_TTL_MS = 10 * 60 * 1000;
 
 const EMPTY_MARKS: ReadonlyMap<string, CleanupMarkRecord> = new Map();
 const EMPTY_INDICES: ReadonlyMap<string, number> = new Map();
-const EMPTY_CANDIDATES: readonly OrderedCandidate[] = [];
+const NO_QUEUES: ReadonlyMap<ReadyMadeId | null, QueueCandidates> = new Map();
+const EMPTY_QUEUE: QueueCandidates = { ordered: [], relationOf: () => QUEUE_RELATION };
 
 function freshSessionCounts(): CleanupSessionCounts {
   return {
@@ -211,23 +221,25 @@ function msUntilNextLocalMidnight(nowMs: number): number {
   return Math.max(1000, nextMidnight.getTime() - nowMs);
 }
 
-async function loadCleanupData(fileHash: string): Promise<LoadedCleanupState> {
+async function loadCleanupData(
+  fileHash: string,
+  list: ReadyMadeId | null,
+  now: number
+): Promise<LoadedCleanupState> {
   let marksUnavailable = false;
-  const [loadedMarks, [nfbBitset, reader, followingDates]] = await Promise.all([
+  const [loadedMarks, [queue, reader, followingDates]] = await Promise.all([
     marksDB.getAllMarks().catch(error => {
       console.error('[CleanupQueue] Failed to read marks:', error);
       marksUnavailable = true;
       return new Map<string, CleanupMarkRecord>();
     }),
     Promise.all([
-      indexedDBService.getBadgeBitset(fileHash, 'notFollowingBack'),
+      loadQueueCandidates(fileHash, list, now),
       indexedDBService.getUsernameReader(fileHash),
       indexedDBService.getDateColumn(fileHash, 'following'),
     ]),
   ]);
 
-  const nfbIndices = nfbBitset ? nfbBitset.toIndices() : [];
-  const orderedCandidates = buildOrderedQueueCandidates(nfbIndices, followingDates);
   const knownIndices =
     reader && loadedMarks.size > 0
       ? findIndicesForUsernames(reader, new Set(loadedMarks.keys()))
@@ -237,32 +249,43 @@ async function loadCleanupData(fileHash: string): Promise<LoadedCleanupState> {
   return {
     marks: loadedMarks,
     knownIndices,
-    orderedCandidates,
+    queue,
     reader,
     earliestFollowSeconds,
     marksUnavailable,
   };
 }
 
-function deriveMarkedSummary(
-  marks: ReadonlyMap<string, CleanupMarkRecord>,
-  knownIndices: ReadonlyMap<string, number>
-): { markedIndices: ReadonlySet<number>; countsByState: CleanupCountsByState } {
-  const indices = new Set<number>();
-  const counts = Object.fromEntries(CLEANUP_MARK_STATES.map(state => [state, 0])) as Record<
+function emptyCounts(): Record<CleanupMarkState, number> {
+  return Object.fromEntries(CLEANUP_MARK_STATES.map(state => [state, 0])) as Record<
     CleanupMarkState,
     number
   >;
+}
+
+function deriveMarkedSummary(
+  marks: ReadonlyMap<string, CleanupMarkRecord>,
+  knownIndices: ReadonlyMap<string, number>
+): {
+  markedIndices: ReadonlySet<number>;
+  stateByIndex: ReadonlyMap<number, CleanupMarkState>;
+  countsByState: CleanupCountsByState;
+} {
+  const stateByIndex = new Map<number, CleanupMarkState>();
+  const indices = new Set<number>();
+  const counts = emptyCounts();
 
   for (const [username, record] of marks) {
     const idx = knownIndices.get(username);
     if (idx === undefined) continue;
     indices.add(idx);
+    stateByIndex.set(idx, record.state);
     if (record.state in counts) counts[record.state] += 1;
   }
 
   return {
     markedIndices: indices,
+    stateByIndex,
     countsByState: { ...counts, total: indices.size },
   };
 }
@@ -312,25 +335,28 @@ function readAskPause(todayKey: string): AskPause {
   return readStorageItem(ASK_PAUSED_KEY) === todayKey ? 'today' : 'none';
 }
 
-function countProcessedInQueue(
+function countMarksInQueue(
   orderedCandidates: readonly OrderedCandidate[],
-  markedIndices: ReadonlySet<number>
-): number {
-  let count = 0;
+  stateByIndex: ReadonlyMap<number, CleanupMarkState>
+): CleanupCountsByState {
+  const counts = emptyCounts();
+  let total = 0;
   for (let i = 0; i < orderedCandidates.length; i++) {
-    if (markedIndices.has(orderedCandidates[i]!.index)) {
-      count++;
-    }
+    const state = stateByIndex.get(orderedCandidates[i]!.index);
+    if (state === undefined) continue;
+    total += 1;
+    if (state in counts) counts[state] += 1;
   }
-  return count;
+  return { ...counts, total };
 }
 
 function pickNextCandidate(
-  orderedCandidates: readonly OrderedCandidate[],
+  { ordered: orderedCandidates, relationOf }: QueueCandidates,
   markedIndices: ReadonlySet<number>,
   laterWeights: ReadonlyMap<number, number>,
   reader: StringColumnReader | null,
-  hasFollowingZone: boolean
+  dateBadge: RowDateBadge,
+  dateZones: DateZones | null
 ): QueueCandidateItem | null {
   if (!reader || orderedCandidates.length === 0) return null;
 
@@ -357,7 +383,9 @@ function pickNextCandidate(
   return {
     index: winner.index,
     username: reader.get(winner.index),
-    dateSeconds: hasFollowingZone ? winner.dateSeconds : null,
+    dateSeconds: dateZones?.[dateBadge] !== undefined ? winner.dateSeconds : null,
+    dateBadge,
+    relation: relationOf(winner.index),
   };
 }
 
@@ -423,6 +451,7 @@ export function useCleanupQueue({
   enabled,
   truncatedRelationshipFile,
   dateZones,
+  list = null,
 }: UseCleanupQueueOptions): UseCleanupQueueResult {
   // An own build on this computer has no daily cap either; the recommended pace stays.
   const isPro = useHasPro();
@@ -435,8 +464,9 @@ export function useCleanupQueue({
   const [dayKey, setDayKey] = useState<string>(() => formatLocalDayKey(Date.now()));
   const [marks, setMarks] = useState<ReadonlyMap<string, CleanupMarkRecord>>(EMPTY_MARKS);
   const [knownIndices, setKnownIndices] = useState<ReadonlyMap<string, number>>(EMPTY_INDICES);
-  const [orderedCandidates, setOrderedCandidates] =
-    useState<readonly OrderedCandidate[]>(EMPTY_CANDIDATES);
+  // One entry per list already read: an answer that comes late cannot land on another list.
+  const [queues, setQueues] = useState(NO_QUEUES);
+  const [failedList, setFailedList] = useState<ReadyMadeId | null | undefined>(undefined);
   const [reader, setReader] = useState<StringColumnReader | null>(null);
   const [earliestFollowSeconds, setEarliestFollowSeconds] = useState<number | null>(null);
   const [laterWeights, setLaterWeights] = useState<ReadonlyMap<number, number>>(new Map());
@@ -454,6 +484,9 @@ export function useCleanupQueue({
   // Refs prevent stale closures across rapid sequential actions and event listeners.
   const isActiveRef = useRef(isActive);
   isActiveRef.current = isActive;
+  const listRef = useRef(list);
+  listRef.current = list;
+  const nowRef = useRef(0);
   const marksRef = useRef<ReadonlyMap<string, CleanupMarkRecord>>(marks);
   const knownIndicesRef = useRef<ReadonlyMap<string, number>>(knownIndices);
   const readerRef = useRef<StringColumnReader | null>(reader);
@@ -506,7 +539,7 @@ export function useCleanupQueue({
     [marks, isPro, isYoungAccount, dayKey]
   );
 
-  const { markedIndices, countsByState } = useMemo(
+  const { markedIndices, stateByIndex, countsByState } = useMemo(
     () => deriveMarkedSummary(marks, knownIndices),
     [marks, knownIndices]
   );
@@ -598,16 +631,18 @@ export function useCleanupQueue({
     return whenNoDialogOpen(() => setPendingReturn(resumed));
   }, [isActive, isReady, fileHash]);
 
-  const queueTotal = orderedCandidates.length;
-  const queueProcessedCount = useMemo(
-    () => countProcessedInQueue(orderedCandidates, markedIndices),
-    [orderedCandidates, markedIndices]
+  const queue = queues.get(list) ?? EMPTY_QUEUE;
+  const queueReady = isReady && queue !== EMPTY_QUEUE;
+  const { dateBadge } = queueListOf(list);
+  const queueTotal = queue.ordered.length;
+  const queueCountsByState = useMemo(
+    () => countMarksInQueue(queue.ordered, stateByIndex),
+    [queue, stateByIndex]
   );
 
   const currentCandidate = useMemo(
-    () =>
-      pickNextCandidate(orderedCandidates, markedIndices, laterWeights, reader, hasFollowingZone),
-    [orderedCandidates, markedIndices, laterWeights, reader, hasFollowingZone]
+    () => pickNextCandidate(queue, markedIndices, laterWeights, reader, dateBadge, dateZones),
+    [queue, markedIndices, laterWeights, reader, dateBadge, dateZones]
   );
   currentCandidateRef.current = currentCandidate;
 
@@ -680,7 +715,8 @@ export function useCleanupQueue({
       setSaveFailed(false);
       setMarks(EMPTY_MARKS);
       setKnownIndices(EMPTY_INDICES);
-      setOrderedCandidates(EMPTY_CANDIDATES);
+      setQueues(NO_QUEUES);
+      setFailedList(undefined);
       setReader(null);
       setEarliestFollowSeconds(null);
       setLaterWeights(new Map());
@@ -696,13 +732,17 @@ export function useCleanupQueue({
     marksLoadedRef.current = false;
     setIsReady(false);
     setLoadFailed(false);
+    setFailedList(undefined);
     setLaterWeights(new Map());
     setLastMarkedUsername(null);
     setPendingReturn(null);
     armedReturnRef.current = null;
     laterSeqRef.current = 0;
 
-    loadCleanupData(fileHash)
+    const firstList = listRef.current;
+    // One clock per file, so its lists cannot disagree about "over 3 years".
+    nowRef.current = Date.now();
+    loadCleanupData(fileHash, firstList, nowRef.current)
       .then(loaded => {
         if (cancelled) return;
         marksRef.current = loaded.marks;
@@ -727,7 +767,7 @@ export function useCleanupQueue({
 
         setMarks(loaded.marks);
         setKnownIndices(loaded.knownIndices);
-        setOrderedCandidates(loaded.orderedCandidates);
+        setQueues(new Map([[firstList, loaded.queue]]));
         setReader(loaded.reader);
         setEarliestFollowSeconds(loaded.earliestFollowSeconds);
         setIsExpanded(hasMarks);
@@ -746,6 +786,24 @@ export function useCleanupQueue({
       cancelled = true;
     };
   }, [isActive, fileHash]);
+
+  // Another list of the same file: its people only, the marks and the names are already here.
+  useEffect(() => {
+    if (!isReady || queues.has(list)) return;
+    let cancelled = false;
+    setFailedList(undefined);
+    loadQueueCandidates(fileHash, list, nowRef.current)
+      .then(loaded => {
+        if (!cancelled) setQueues(prev => new Map(prev).set(list, loaded));
+      })
+      .catch(error => {
+        console.error('[CleanupQueue] Failed to read the list:', error);
+        if (!cancelled) setFailedList(list);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isReady, queues, list, fileHash]);
 
   const flushMarkSummary = useCallback((checkpoint: boolean) => {
     const counts = sessionCountsRef.current;
@@ -952,9 +1010,11 @@ export function useCleanupQueue({
     quota.isAtOrAbovePace &&
     !paceConfirmedToday;
   useEffect(() => {
+    // Reading another list is not the dialog closing: it must not count as shown twice.
+    if (isReady && !queueReady) return;
     if (paceDialogShown && !paceShownRef.current) sessionCountsRef.current.pacePrompt += 1;
     paceShownRef.current = paceDialogShown;
-  }, [paceDialogShown]);
+  }, [paceDialogShown, isReady, queueReady]);
 
   const dismissReturn = useCallback(() => {
     if (pendingReturnRef.current !== null) sessionCountsRef.current.returnNoChange += 1;
@@ -1114,10 +1174,12 @@ export function useCleanupQueue({
 
   return {
     isReady,
-    loadFailed,
+    queueReady,
+    loadFailed: loadFailed || failedList === list,
     marks,
     markedIndices,
     countsByState,
+    queueCountsByState,
     hideProcessed,
     setHideProcessed,
     shownMarkStates,
@@ -1130,7 +1192,7 @@ export function useCleanupQueue({
     keepReturnAcrossCheckout,
     quota,
     queueTotal,
-    queueProcessedCount,
+    queueProcessedCount: queueCountsByState.total,
     currentCandidate,
     lastMarkedUsername,
     isExpanded,

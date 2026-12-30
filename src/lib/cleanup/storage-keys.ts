@@ -10,6 +10,8 @@ export const ABOVE_PACE_DAY_KEY = 'su-cleanup-above-pace-day';
 export const ASK_PAUSED_KEY = 'su-cleanup-ask-paused';
 /** sessionStorage: the open return question, kept across the checkout redirect. */
 export const RETURN_RESUME_KEY = 'su-cleanup-return-resume';
+/** sessionStorage: the id of the ready-made list the queue goes through. */
+export const CLEANUP_LIST_KEY = 'su-cleanup-list';
 
 export const CLEANUP_LOCAL_STORAGE_KEYS = [
   INAPP_NOTICE_DISMISSED_KEY,
@@ -19,7 +21,7 @@ export const CLEANUP_LOCAL_STORAGE_KEYS = [
   ASK_PAUSED_KEY,
 ] as const;
 
-export const CLEANUP_SESSION_STORAGE_KEYS = [RETURN_RESUME_KEY] as const;
+export const CLEANUP_SESSION_STORAGE_KEYS = [RETURN_RESUME_KEY, CLEANUP_LIST_KEY] as const;
 
 type StorageKind = 'localStorage' | 'sessionStorage';
 
