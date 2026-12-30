@@ -159,6 +159,15 @@ describe('cleanupTelemetry', () => {
     });
   });
 
+  it('adds the id of a ready-made list, and nothing else about it', () => {
+    cleanupTelemetry.queueOpen('list_header', 'pendingOver1y');
+
+    expect(enqueueEvent).toHaveBeenCalledWith(AnalyticsEvents.CLEANUP_OPEN, {
+      surface: 'list_header',
+      ready_made: 'pendingOver1y',
+    });
+  });
+
   it('keeps cleanup emitters off the entry-chunk analytics object', () => {
     expect('cleanupMark' in analytics).toBe(false);
     expect('cleanupQuotaReached' in analytics).toBe(false);

@@ -509,7 +509,8 @@
     },
     "start": {
       "open": "Aufräumen starten",
-      "continue": "Aufräumen fortsetzen"
+      "continue": "Aufräumen fortsetzen",
+      "continueOneByOne": "Einzeln fortsetzen"
     }
   }
 }

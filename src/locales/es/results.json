@@ -531,7 +531,8 @@
     },
     "start": {
       "open": "Empezar la limpieza",
-      "continue": "Seguir con la limpieza"
+      "continue": "Seguir con la limpieza",
+      "continueOneByOne": "Seguir uno por uno"
     }
   }
 }

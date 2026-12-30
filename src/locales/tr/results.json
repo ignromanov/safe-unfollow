@@ -509,7 +509,8 @@
     },
     "start": {
       "open": "Temizliğe başla",
-      "continue": "Temizliğe devam et"
+      "continue": "Temizliğe devam et",
+      "continueOneByOne": "Tek tek devam et"
     }
   }
 }

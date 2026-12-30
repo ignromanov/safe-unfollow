@@ -6,7 +6,7 @@ import { StaleDatesHint } from './StaleDatesHint';
 import { AccountList } from './AccountList';
 import { FeedbackPrompt } from './FeedbackPrompt';
 import { PrefixedLink } from './PrefixedLink';
-import { cleanupEntryOf } from './results/cleanup-entry';
+import { cleanupEntryOf, queueSizeOf } from './results/cleanup-entry';
 import { CombinedFilters } from './results/CombinedFilters';
 import { CountsFailed } from './results/CountsFailed';
 import { RESULTS_FIELD_HEIGHT, RESULTS_PAGE, RESULTS_SEARCH } from './results/layout-class';
@@ -334,6 +334,7 @@ export function AccountListSection({
     enabled: cleanupEnabled,
     truncatedRelationshipFile,
     dateZones,
+    list: readyMade,
   });
 
   const hasPro = useHasPro();
@@ -351,7 +352,7 @@ export function AccountListSection({
 
   const { rowsStatus, cleanupEntry } = useMarksWait(
     sort.listStatus,
-    cleanupEntryOf(cleanupEnabled, cleanup)
+    cleanupEntryOf(cleanupEnabled, cleanup, queueSizeOf(readyMade, readyMadeCounts, filterCounts))
   );
 
   const [sheet, setSheet] = useState<'lists' | 'filters' | null>(null);

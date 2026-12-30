@@ -1,5 +1,6 @@
 import type { CleanupMarkState } from '@/lib/cleanup/marks-db';
 import type { Marks7dBucket } from '@/lib/cleanup/telemetry-window';
+import type { ReadyMadeId } from '@/lib/results/ready-made';
 
 import { AnalyticsEvents } from './constants';
 import { trackBeacon } from './core';
@@ -89,9 +90,15 @@ export const cleanupTelemetry = {
     enqueueEvent(AnalyticsEvents.CLEANUP_MARKED_TOGGLE, { surface, state, shown });
   },
 
-  /** One row per press on "Start cleanup". Nothing about the list or the marks. */
-  queueOpen: (surface: CleanupInviteSurface): void => {
-    enqueueEvent(AnalyticsEvents.CLEANUP_OPEN, { surface });
+  /**
+   * One row per press on the way into the queue. Of a ready-made list it names the id, one of a
+   * fixed set, and never its size; the whole "Not following back" leaves the property out.
+   */
+  queueOpen: (surface: CleanupInviteSurface, readyMade?: ReadyMadeId): void => {
+    enqueueEvent(AnalyticsEvents.CLEANUP_OPEN, {
+      surface,
+      ...(readyMade === undefined ? {} : { ready_made: readyMade }),
+    });
   },
 
   /** `null`: the export cannot tell the account's age, so the property is left out. */

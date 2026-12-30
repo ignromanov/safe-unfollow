@@ -1,14 +1,20 @@
 import type { BadgeKey } from '@/core/types';
 import { useReadyMadeSelection } from '@/hooks/useReadyMadeSelection';
+import { forgetReturn, rememberReturn } from '@/lib/cleanup/open-list';
 import { act, renderHook } from '@testing-library/react';
-import { useState } from 'react';
+import { StrictMode, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /** The hook over a plain selection. `taken: false` is a page that does not know its list yet. */
-function setup({ taken = true } = {}) {
+function setup({
+  taken = true,
+  stored = 'notFollowingBack',
+  fileHash: opened = 'a',
+  strict = false,
+}: { taken?: boolean; stored?: BadgeKey; fileHash?: string; strict?: boolean } = {}) {
   return renderHook(
     ({ fileHash }: { fileHash: string }) => {
-      const [filters, setStored] = useState(new Set<BadgeKey>(['notFollowingBack']));
+      const [filters, setStored] = useState(new Set<BadgeKey>([stored]));
       const readyMade = useReadyMadeSelection({
         fileHash,
         filters,
@@ -20,7 +26,7 @@ function setup({ taken = true } = {}) {
       });
       return { filters, ...readyMade };
     },
-    { initialProps: { fileHash: 'a' } }
+    { initialProps: { fileHash: opened }, wrapper: strict ? StrictMode : undefined }
   );
 }
 
@@ -30,6 +36,7 @@ describe('useReadyMadeSelection', () => {
   });
   afterEach(() => {
     vi.useRealTimers();
+    forgetReturn();
   });
 
   it('should open the parent together with the list', () => {
@@ -70,6 +77,20 @@ describe('useReadyMadeSelection', () => {
     expect(result.current.selected).toBeNull();
     rerender({ fileHash: 'a' });
     expect(result.current.selected).toBeNull();
+  });
+
+  it.each([true, false])('opens the list again after the queue (StrictMode: %s)', strict => {
+    rememberReturn('a', 'followedOver5y');
+    const first = setup({ stored: 'following', strict });
+    expect(first.result.current.selected).toBe('followedOver5y');
+    act(() => first.result.current.setFilters(new Set(['mutuals'])));
+    first.unmount();
+    expect(setup({ stored: 'following', strict }).result.current.selected).toBeNull();
+  });
+
+  it('does not open it on another file', () => {
+    rememberReturn('a', 'followedOver5y');
+    expect(setup({ stored: 'following', fileHash: 'b' }).result.current.selected).toBeNull();
   });
 
   it('should read the clock once per file', () => {

@@ -509,7 +509,8 @@
     },
     "start": {
       "open": "Start cleanup",
-      "continue": "Continue cleanup"
+      "continue": "Continue cleanup",
+      "continueOneByOne": "Continue one by one"
     }
   }
 }

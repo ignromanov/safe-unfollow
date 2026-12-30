@@ -487,7 +487,8 @@
     },
     "start": {
       "open": "Mulai pembersihan",
-      "continue": "Lanjutkan pembersihan"
+      "continue": "Lanjutkan pembersihan",
+      "continueOneByOne": "Lanjutkan satu per satu"
     }
   }
 }

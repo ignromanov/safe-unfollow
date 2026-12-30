@@ -487,7 +487,8 @@
     },
     "start": {
       "open": "整理を始める",
-      "continue": "整理を続ける"
+      "continue": "整理を続ける",
+      "continueOneByOne": "1件ずつ続ける"
     }
   }
 }
