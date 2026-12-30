@@ -80,6 +80,11 @@ export function Component() {
   // wasted frame in between.
   const [everOpened, setEverOpened] = useState(false);
   if (guide.isOpen && !everOpened) setEverOpened(true);
+  // A link to the guide, followed with a file already open (the incomplete-list notice on
+  // /results): the guide shows first, and closing it goes back to that file. Only on arrival,
+  // so an upload that finishes here still goes straight to its results.
+  const [cameForGuide] = useState(uploadState.status === 'success' && guide.isOpen);
+  const showsResults = uploadState.status === 'success' && !(cameForGuide && guide.isOpen);
   // Kept here because the store drops `fileMetadata` when a parse fails.
   const [fileSizeBytes, setFileSizeBytes] = useState<number>();
   const [everAsked, setEverAsked] = useState(false);
@@ -114,7 +119,7 @@ export function Component() {
 
   // Auto-navigate to results after successful upload
   useEffect(() => {
-    if (uploadState.status === 'success') {
+    if (showsResults) {
       // The reader chose this filter by clicking a page about it. A multi-second
       // parse and a route change sit between that click and the view, and
       // re-applying it by hand at the other end is the whole point of the
@@ -134,7 +139,7 @@ export function Component() {
       const suffix = carried.toString();
       navigate(`${prefix}/results${suffix ? `?${suffix}` : ''}`, { replace: true });
     }
-  }, [uploadState.status, navigate, prefix, location.search]);
+  }, [showsResults, navigate, prefix, location.search]);
 
   // Show loader during redirect to prevent flash of upload page
   // Hooks above the early returns.
@@ -144,7 +149,7 @@ export function Component() {
 
   // The hand-off to /results draws the skeleton /results itself starts with, so the two
   // screens read as one continuous load rather than a spinner and then a different layout.
-  if (uploadState.status === 'success') {
+  if (showsResults) {
     return (
       <Suspense fallback={null}>
         <ResultsSkeleton />

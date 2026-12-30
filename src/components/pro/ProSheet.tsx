@@ -24,6 +24,7 @@ import { cn } from '@/lib/utils';
 import { proTelemetry, type SoonFeature } from '@/lib/stats/pro-events';
 
 import { ProBenefitRows } from './ProBenefitRows';
+import { IncompleteFileLine } from './IncompleteFileLine';
 import { ProCheckoutOpening } from './ProCheckoutOpening';
 import { ProMark } from './ProMark';
 import { ProPassPicker } from './ProPassPicker';
@@ -183,6 +184,7 @@ export function ProSheet({
           <ProCheckoutOpening plan={plan} source={source} />
         ) : (
           <>
+            <IncompleteFileLine source={source} />
             <ProBenefitRows source={source} rowCount={rowCount} dailyLimit={effectiveDailyLimit} />
             <ProSoonList expanded={expanded} onToggle={toggleSoon} onOpen={countSoonOpen} />
             <p className="text-center text-xs leading-snug text-muted-foreground">

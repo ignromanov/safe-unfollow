@@ -198,7 +198,7 @@
     "truncated": {
       "followers": {
         "title": "A sua lista de seguidores parece incompleta.",
-        "body": "Ela começa muito depois da sua lista de seguindo, que é o que acontece quando uma exportação é pedida para um período limitado. Se você escolheu um período, peça os seus dados ao Instagram de novo com o período definido como \"Desde o início\".",
+        "body": "Parece que faltam seguidores antigos, que é o que acontece quando uma exportação é pedida para um período limitado. Se você escolheu um período, peça os seus dados ao Instagram de novo com o período definido como \"Desde o início\".",
         "chipHint": "Calculado a partir de uma lista de seguidores que parece incompleta.",
         "short": "As contagens com ≈ podem não ser exatas. Algumas contas de \"Não te seguem de volta\" talvez sigam você."
       },
@@ -210,7 +210,15 @@
       },
       "cleanupShort": "Algumas destas contas talvez sigam você. Confira antes de deixar de seguir.",
       "cleanupShortFollowing": "Talvez faltem contas nesta fila.",
-      "more": "Por que isso acontece e como resolver"
+      "more": "Por que isso acontece e como resolver",
+      "notice": {
+        "title": "A sua lista de seguidores parece incompleta",
+        "body": "Parece que faltam seguidores antigos, então \"Não te seguem de volta\" pode incluir pessoas que seguem você. O Instagram escolhe \"Último ano\" por padrão. Para ter a lista completa, peça os seus dados de novo com \"Intervalo de datas\" em \"Desde o início\".",
+        "guide": "Ver como fazer",
+        "open": "Abrir os resultados mesmo assim",
+        "complete": "Já tinha escolhido \"Desde o início\"? A sua lista pode estar completa."
+      },
+      "paywall": "\"Não te seguem de volta\" pode incluir pessoas que seguem você."
     }
   },
   "empty": {
@@ -407,7 +415,7 @@
       "footer": "Feito com SafeUnfollow",
       "caveat": {
         "followRequests": "Algumas solicitações de seguir podem estar faltando. Não conseguimos ler um arquivo de solicitações de seguir da sua exportação, então contas que só aparecem nas suas solicitações podem faltar em “Outras”. As demais seções não são afetadas.",
-        "truncatedFollowers": "A sua lista de seguidores parece incompleta. Ela começa muito depois da sua lista de quem você segue, que é o que acontece quando uma exportação é pedida para um período limitado. Se você escolheu um período, peça os seus dados ao Instagram de novo com o período definido como \"Desde o início\". Algumas contas em “Não te seguem de volta”, “Você não segue de volta” e “Mútuos” podem estar na seção errada ou faltar, então essas contagens podem estar altas ou baixas demais.",
+        "truncatedFollowers": "A sua lista de seguidores parece incompleta. Parece que faltam seguidores antigos, que é o que acontece quando uma exportação é pedida para um período limitado. Se você escolheu um período, peça os seus dados ao Instagram de novo com o período definido como \"Desde o início\". Algumas contas em “Não te seguem de volta”, “Você não segue de volta” e “Mútuos” podem estar na seção errada ou faltar, então essas contagens podem estar altas ou baixas demais.",
         "truncatedFollowing": "A sua lista de quem você segue parece incompleta. Ela começa muito depois da sua lista de seguidores, que é o que acontece quando uma exportação é pedida para um período limitado. Se você escolheu um período, peça os seus dados ao Instagram de novo com o período definido como \"Desde o início\". Algumas contas em “Não te seguem de volta”, “Você não segue de volta” e “Mútuos” podem estar na seção errada ou faltar, então essas contagens podem estar altas ou baixas demais.",
         "datesStale": "Este relatório não tem as datas de seguimento: a exportação foi aberta antes de o SafeUnfollow começar a salvá-las. Abra o mesmo ZIP do Instagram no SafeUnfollow de novo e exporte um relatório novo."
       },

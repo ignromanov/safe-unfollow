@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A full-screen notice when the followers list looks incomplete.** It comes before the results,
+  because people who do follow you can then be listed under "Not following back". "Show me how"
+  opens the guide at the date-range step, and "Open results anyway" goes on and is remembered for
+  that file. Files opened before this version do not show it.
+- **The Pro sheet says so before payment.** Opened from the export or the cleanup limit on such a
+  file, it warns that "Not following back" may include people who follow you.
 - **Cleanup from any ready-made list.** Each ready-made list on `/results` now opens a cleanup
   queue of exactly its own people, in an order that fits the list, with the answer that fits it
   first: "Unfollowed", "Removed follower", "Followed" or the new "Request cancelled". The marks
@@ -16,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A link to the guide did nothing while a file was open.** The upload page sent the reader back
+  to the results before the guide could show. It now shows the guide first.
+- **The incomplete-list notice gave a wrong reason for an empty list.** It said the followers list
+  begins later than the following list. It now says that older followers seem to be missing.
 - **A page could stay a grey skeleton for a returning visitor.** With the app already cached,
   its script could start before the browser had read the whole page, find nowhere to attach,
   and give up without an error. It now waits for the page.

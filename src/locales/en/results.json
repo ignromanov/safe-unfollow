@@ -178,7 +178,7 @@
     "truncated": {
       "followers": {
         "title": "Your followers list looks incomplete.",
-        "body": "It begins long after your following list does, which is what happens when an export is requested for a limited date range. If you chose one, ask Instagram for your data again with the date range set to “All time”.",
+        "body": "It seems to be missing older followers, which is what happens when an export is requested for a limited date range. If you chose one, ask Instagram for your data again with the date range set to “All time”.",
         "chipHint": "Counted from a followers list that looks incomplete.",
         "short": "Counts marked ≈ may be off. Some accounts in “Not following back” may follow you."
       },
@@ -190,7 +190,15 @@
       },
       "cleanupShort": "Some people here may follow you back. Check before you unfollow.",
       "cleanupShortFollowing": "Some accounts may be missing from this queue.",
-      "more": "Why, and how to fix it"
+      "more": "Why, and how to fix it",
+      "notice": {
+        "title": "Your followers list looks incomplete",
+        "body": "It seems to be missing older followers, so “Not following back” may include people who do follow you. Instagram picks “Last year” for you. For the full list, request your data again with Date range set to “All time”.",
+        "guide": "Show me how",
+        "open": "Open results anyway",
+        "complete": "Already chose “All time”? Your list may be complete."
+      },
+      "paywall": "“Not following back” may include people who follow you."
     }
   },
   "empty": {
@@ -399,7 +407,7 @@
       "footer": "Made with SafeUnfollow",
       "caveat": {
         "followRequests": "Some follow requests may be missing. We could not read a follow-requests file in your export, so accounts that appear only in your requests may be missing from “Other”. The other sections are unaffected.",
-        "truncatedFollowers": "Your followers list looks incomplete. It begins long after your following list does, which is what happens when an export is requested for a limited date range. If you chose one, ask Instagram for your data again with the date range set to “All time”. Some accounts in “Not following back”, “Not followed back” and “Mutuals” may be in the wrong section or missing, so those counts may be too high or too low.",
+        "truncatedFollowers": "Your followers list looks incomplete. It seems to be missing older followers, which is what happens when an export is requested for a limited date range. If you chose one, ask Instagram for your data again with the date range set to “All time”. Some accounts in “Not following back”, “Not followed back” and “Mutuals” may be in the wrong section or missing, so those counts may be too high or too low.",
         "truncatedFollowing": "Your following list looks incomplete. It begins long after your followers list does, which is what happens when an export is requested for a limited date range. If you chose one, ask Instagram for your data again with the date range set to “All time”. Some accounts in “Not following back”, “Not followed back” and “Mutuals” may be in the wrong section or missing, so those counts may be too high or too low.",
         "datesStale": "This report has no follow dates: the export was opened before SafeUnfollow kept them. Open the same Instagram ZIP in SafeUnfollow again, then export a new report."
       }

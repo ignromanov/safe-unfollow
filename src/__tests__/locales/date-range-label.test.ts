@@ -52,4 +52,16 @@ describe('the "All time" option has one name per language', () => {
       expect(sentences.filter(Boolean).at(-1)).toContain(copy[LABEL_KEY]);
     }
   });
+
+  // The notice sends the reader to the setting, so it uses the names the guide and the list use.
+  it.each(SUPPORTED_LANGUAGES)('%s names the setting and the list in the notice', lang => {
+    const copy = copyOf(lang);
+    const body = copy['results:caveat.truncated.notice.body'];
+    expect(body).toContain(copy['wizard:guide.dateRange.label']);
+    expect(body).toContain(copy['wizard:guide.dateRange.from']);
+    expect(body).toContain(copy['results:badges.notFollowingBack']);
+    expect(copy['results:caveat.truncated.paywall']).toContain(
+      copy['results:badges.notFollowingBack']
+    );
+  });
 });

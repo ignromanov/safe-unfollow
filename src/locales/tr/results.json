@@ -178,7 +178,7 @@
     "truncated": {
       "followers": {
         "title": "Takipçi listen eksik görünüyor.",
-        "body": "Takip ettiklerin listesinden çok daha geç başlıyor; bu da dışa aktarma sınırlı bir tarih aralığı için istendiğinde olur. Bir aralık seçtiysen verilerini Instagram'dan yeniden iste ve tarih aralığını \"Tüm zamanlar\" olarak ayarla.",
+        "body": "Eski takipçilerin listede yok gibi görünüyor; bu da dışa aktarma sınırlı bir tarih aralığı için istendiğinde olur. Bir aralık seçtiysen verilerini Instagram'dan yeniden iste ve tarih aralığını \"Tüm zamanlar\" olarak ayarla.",
         "chipHint": "Eksik görünen bir takipçi listesinden hesaplandı.",
         "short": "≈ işaretli sayılar kesin olmayabilir. \"Geri takip etmeyenler\" listesindeki bazı hesaplar seni takip ediyor olabilir."
       },
@@ -190,7 +190,15 @@
       },
       "cleanupShort": "Buradaki bazı hesaplar seni takip ediyor olabilir. Takibi bırakmadan önce kontrol et.",
       "cleanupShortFollowing": "Bu sırada bazı hesaplar eksik olabilir.",
-      "more": "Nedeni ve çözümü"
+      "more": "Nedeni ve çözümü",
+      "notice": {
+        "title": "Takipçi listen eksik görünüyor",
+        "body": "Eski takipçilerin listede yok gibi görünüyor; bu yüzden \"Geri takip etmeyenler\" listesinde aslında seni takip eden kişiler olabilir. Instagram kendiliğinden \"Son bir yıl\" seçer. Tam liste için verilerini yeniden iste ve \"Tarih aralığı\" ayarını \"Tüm zamanlar\" yap.",
+        "guide": "Nasıl yapılır?",
+        "open": "Sonuçları yine de aç",
+        "complete": "Zaten \"Tüm zamanlar\" seçili miydi? O zaman listen tam olabilir."
+      },
+      "paywall": "\"Geri takip etmeyenler\" listesinde aslında seni takip eden kişiler olabilir."
     }
   },
   "empty": {
@@ -385,7 +393,7 @@
       "footer": "SafeUnfollow ile oluşturuldu",
       "caveat": {
         "followRequests": "Takip isteklerinin bir kısmı eksik olabilir. Dışa aktardığın verilerdeki bir takip istekleri dosyasını okuyamadık, bu yüzden yalnızca isteklerinde yer alan hesaplar “Diğer” bölümünde eksik olabilir. Öteki bölümler bundan etkilenmedi.",
-        "truncatedFollowers": "Takipçi listen eksik görünüyor. Takip ettiklerin listesinden çok daha geç başlıyor; bu da dışa aktarma sınırlı bir tarih aralığı için istendiğinde olur. Bir aralık seçtiysen verilerini Instagram'dan yeniden iste ve tarih aralığını \"Tüm zamanlar\" olarak ayarla. “Geri takip etmeyenler”, “Geri takip etmediklerin” ve “Karşılıklı takip” bölümlerindeki bazı hesaplar yanlış bölümde ya da eksik olabilir; bu yüzden bu sayılar fazla yüksek veya fazla düşük olabilir.",
+        "truncatedFollowers": "Takipçi listen eksik görünüyor. Eski takipçilerin listede yok gibi görünüyor; bu da dışa aktarma sınırlı bir tarih aralığı için istendiğinde olur. Bir aralık seçtiysen verilerini Instagram'dan yeniden iste ve tarih aralığını \"Tüm zamanlar\" olarak ayarla. “Geri takip etmeyenler”, “Geri takip etmediklerin” ve “Karşılıklı takip” bölümlerindeki bazı hesaplar yanlış bölümde ya da eksik olabilir; bu yüzden bu sayılar fazla yüksek veya fazla düşük olabilir.",
         "truncatedFollowing": "Takip ettiklerin listesi eksik görünüyor. Takipçi listenden çok daha geç başlıyor; bu da dışa aktarma sınırlı bir tarih aralığı için istendiğinde olur. Bir aralık seçtiysen verilerini Instagram'dan yeniden iste ve tarih aralığını \"Tüm zamanlar\" olarak ayarla. “Geri takip etmeyenler”, “Geri takip etmediklerin” ve “Karşılıklı takip” bölümlerindeki bazı hesaplar yanlış bölümde ya da eksik olabilir; bu yüzden bu sayılar fazla yüksek veya fazla düşük olabilir.",
         "datesStale": "Bu raporda takip tarihleri yok: dışa aktarım, SafeUnfollow tarihleri saklamaya başlamadan önce açıldı. Aynı Instagram ZIP dosyasını SafeUnfollow'da yeniden aç, sonra yeni bir rapor dışa aktar."
       },

@@ -178,7 +178,7 @@
     "truncated": {
       "followers": {
         "title": "Deine Follower-Liste wirkt unvollständig.",
-        "body": "Sie beginnt deutlich später als deine Gefolgt-Liste, und genau das passiert, wenn ein Export für einen begrenzten Zeitraum angefordert wird. Falls du einen Zeitraum gewählt hast, fordere deine Daten bei Instagram erneut an und setze den Zeitraum auf \"Gesamter Zeitraum\".",
+        "body": "Offenbar fehlen ältere Follower, und genau das passiert, wenn ein Export für einen begrenzten Zeitraum angefordert wird. Falls du einen Zeitraum gewählt hast, fordere deine Daten bei Instagram erneut an und setze den Zeitraum auf \"Gesamter Zeitraum\".",
         "chipHint": "Aus einer Follower-Liste berechnet, die unvollständig wirkt.",
         "short": "Zahlen mit ≈ können abweichen. Einige Konten in „Folgt dir nicht zurück“ folgen dir vielleicht doch."
       },
@@ -190,7 +190,15 @@
       },
       "cleanupShort": "Einige dieser Konten folgen dir vielleicht doch. Prüf das, bevor du entfolgst.",
       "cleanupShortFollowing": "In dieser Aufräumliste fehlen vielleicht Konten.",
-      "more": "Warum das so ist und was hilft"
+      "more": "Warum das so ist und was hilft",
+      "notice": {
+        "title": "Deine Follower-Liste wirkt unvollständig",
+        "body": "Offenbar fehlen ältere Follower, deshalb können in „Folgt dir nicht zurück“ Leute stehen, die dir doch folgen. Instagram wählt von sich aus „Letztes Jahr“. Für die vollständige Liste fordere deine Daten noch einmal an und stelle „Datumsbereich“ auf „Gesamter Zeitraum“.",
+        "guide": "So geht’s",
+        "open": "Ergebnisse trotzdem öffnen",
+        "complete": "Du hattest schon „Gesamter Zeitraum“ gewählt? Dann ist deine Liste vielleicht vollständig."
+      },
+      "paywall": "In „Folgt dir nicht zurück“ können Leute stehen, die dir doch folgen."
     }
   },
   "empty": {
@@ -385,7 +393,7 @@
       "footer": "Erstellt mit SafeUnfollow",
       "caveat": {
         "followRequests": "Follow-Anfragen fehlen möglicherweise. Wir konnten eine Datei mit Follow-Anfragen in deinem Export nicht lesen. Konten, die nur in deinen Anfragen vorkommen, können deshalb unter „Sonstige“ fehlen. Die anderen Abschnitte sind davon nicht betroffen.",
-        "truncatedFollowers": "Deine Follower-Liste wirkt unvollständig. Sie beginnt deutlich später als deine Gefolgt-Liste, und genau das passiert, wenn ein Export für einen begrenzten Zeitraum angefordert wird. Falls du einen Zeitraum gewählt hast, fordere deine Daten bei Instagram erneut an und setze den Zeitraum auf \"Gesamter Zeitraum\". Einige Konten in „Folgt dir nicht zurück“, „Du folgst nicht zurück“ und „Gegenseitig“ stehen womöglich im falschen Abschnitt oder fehlen, deshalb können diese Zahlen zu hoch oder zu niedrig sein.",
+        "truncatedFollowers": "Deine Follower-Liste wirkt unvollständig. Offenbar fehlen ältere Follower, und genau das passiert, wenn ein Export für einen begrenzten Zeitraum angefordert wird. Falls du einen Zeitraum gewählt hast, fordere deine Daten bei Instagram erneut an und setze den Zeitraum auf \"Gesamter Zeitraum\". Einige Konten in „Folgt dir nicht zurück“, „Du folgst nicht zurück“ und „Gegenseitig“ stehen womöglich im falschen Abschnitt oder fehlen, deshalb können diese Zahlen zu hoch oder zu niedrig sein.",
         "truncatedFollowing": "Deine Gefolgt-Liste wirkt unvollständig. Sie beginnt deutlich später als deine Follower-Liste, und genau das passiert, wenn ein Export für einen begrenzten Zeitraum angefordert wird. Falls du einen Zeitraum gewählt hast, fordere deine Daten bei Instagram erneut an und setze den Zeitraum auf \"Gesamter Zeitraum\". Einige Konten in „Folgt dir nicht zurück“, „Du folgst nicht zurück“ und „Gegenseitig“ stehen womöglich im falschen Abschnitt oder fehlen, deshalb können diese Zahlen zu hoch oder zu niedrig sein.",
         "datesStale": "Dieser Bericht enthält keine Datumsangaben: Der Export wurde geöffnet, bevor SafeUnfollow sie aufbewahrt hat. Öffne dieselbe Instagram-ZIP-Datei erneut in SafeUnfollow und exportiere einen neuen Bericht."
       },
@@ -439,7 +447,7 @@
       "unfollowed": "Entfolgt",
       "removed": "Follower entfernt",
       "followed": "Gefolgt",
-      "requestCancelled": "Anfrage zurück\u00adgezogen",
+      "requestCancelled": "Anfrage zurück­gezogen",
       "blocked": "Blockiert",
       "keep": "Behalten",
       "later": "Später",
