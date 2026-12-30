@@ -75,6 +75,16 @@ describe('PrivacyPolicy Component', () => {
       expect(text).toContain('how many a filter or a ready-made list shows');
     });
 
+    it('should name the incomplete-list verdict and the presses on its notice', () => {
+      const { container } = render(<PrivacyPolicy onBack={mockOnBack} />);
+      const text = container.textContent?.replace(/\s+/g, ' ');
+
+      expect(text).toContain('Your export, as numbers and a few fixed labels:');
+      expect(text).toContain(
+        'Also whether your followers or following list looks incomplete and, if we show you a notice about it, what you press there. Never the accounts or dates behind that.'
+      );
+    });
+
     it('should render the TL;DR summary section', () => {
       render(<PrivacyPolicy onBack={mockOnBack} />);
 

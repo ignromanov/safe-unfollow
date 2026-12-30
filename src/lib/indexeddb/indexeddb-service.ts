@@ -182,9 +182,7 @@ export class IndexedDBService {
   /** Remembers that the reader opened the results past the incomplete-list notice (GH#327). */
   async dismissIncompleteNotice(fileHash: string): Promise<void> {
     const db = await this.init();
-    const existing = await fileStore.getFileMetadata(db, fileHash);
-    if (existing?.incompleteNotice !== 'pending') return;
-    await fileStore.saveFileMetadata(db, { ...existing, incompleteNotice: 'dismissed' });
+    await fileStore.dismissIncompleteNotice(db, fileHash);
   }
 
   /**

@@ -11,6 +11,7 @@ vi.unmock('react-i18next');
 vi.mock('@/lib/stats/incomplete-export-events', () => ({ trackIncompleteExport: vi.fn() }));
 
 import { IncompleteExportGate } from '@/components/IncompleteExportGate';
+import { clearIndexedDBCache } from '@/lib/indexeddb/clear-cache';
 import { dbCache } from '@/lib/indexeddb/indexeddb-cache';
 import { indexedDBService } from '@/lib/indexeddb/indexeddb-service';
 import { trackIncompleteExport } from '@/lib/stats/incomplete-export-events';
@@ -91,6 +92,22 @@ describe('IncompleteExportGate', () => {
     show();
     expect(await screen.findByText('results')).toBeInTheDocument();
     expect(screen.queryByText(copy.title)).not.toBeInTheDocument();
+  });
+
+  it('loses the answer with the file on "Clear data", and a late answer does not bring it back', async () => {
+    await store('dismissed');
+    const db = await indexedDBService.init();
+    const raw = () =>
+      new Promise(resolve => {
+        const request = db.transaction('files').objectStore('files').get(HASH);
+        request.onsuccess = () => resolve(request.result);
+      });
+    expect(await raw()).toMatchObject({ incompleteNotice: 'dismissed' });
+
+    await clearIndexedDBCache();
+    await indexedDBService.dismissIncompleteNotice(HASH);
+
+    expect(await raw()).toBeUndefined();
   });
 
   it('asks again after a cache hit when there was no answer', async () => {

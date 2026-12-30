@@ -29,6 +29,14 @@ export async function getFileMetadata(
   return data ?? null;
 }
 
+/** One transaction, so a "Clear data" in another tab cannot fall between the read and the write. */
+export async function dismissIncompleteNotice(db: IDBDatabase, fileHash: string): Promise<void> {
+  const store = db.transaction([STORES.FILES], 'readwrite').objectStore(STORES.FILES);
+  const record = await executeRead<FileMetadataRecord>(store, fileHash);
+  if (record?.incompleteNotice !== 'pending') return;
+  await executeWrite(store, { ...record, incompleteNotice: 'dismissed' });
+}
+
 export async function getAllFiles(db: IDBDatabase): Promise<FileMetadataRecord[]> {
   const tx = db.transaction([STORES.FILES], 'readonly');
   const store = tx.objectStore(STORES.FILES);
